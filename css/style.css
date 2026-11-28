@@ -9997,3 +9997,11 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 @media (max-width: 1024px) {
     .bcard.bcard-vshop .xcard-title { font-size: clamp(24px, calc((100dvh - 340px) / 8.6), 34px); }
 }
+
+/* ===== 卡片不要光暈（2026-11-29 擁有者：版面維持原樣，只拿掉光暈）=====
+   拿掉卡片外圍的金色光暈和大陰影，只留細金線外框；獨角獸標誌的金光也拿掉。 */
+.xcard .xpanel,
+.xcard .xpanel.pcard-back,
+.xcard .xpanel.xpanel-rpg,
+.xcard .xpanel.xpanel-store { box-shadow: none; }
+#brand .bcard-logo-img { filter: none; }
