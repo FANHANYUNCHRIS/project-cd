@@ -9997,3 +9997,116 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 @media (max-width: 1024px) {
     .bcard.bcard-vshop .xcard-title { font-size: clamp(24px, calc((100dvh - 340px) / 8.6), 34px); }
 }
+
+/* ===== 抽卡機封面（2026-11-29 擁有者：手機以卡片介面為主）=====
+   手機版：首頁是一台滿版抽卡機，各區的卡片疊在同一個畫面（position: fixed），
+   js/gacha.js 依滑動切換：吐卡 .g-out、吸回 .g-in。電腦版不套用。 */
+.gacha-stage { display: none; }
+@media (max-width: 1024px) {
+    html.gacha, html.gacha body { height: 100%; overflow: hidden; overscroll-behavior: none; scroll-snap-type: none; }
+    html.gacha body { touch-action: pinch-zoom; }
+    html.gacha #home { display: none; }
+    html.gacha .gacha-stage {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: rgb(8 7 6);
+        overflow: hidden;
+    }
+    .gacha-machine { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+    /* 出卡口吐卡時亮一下 */
+    .gacha-slot-glow {
+        position: absolute;
+        left: 50%;
+        top: var(--slot-y, 60%);
+        width: var(--slot-w, 50%);
+        height: 10px;
+        border-radius: 999px;
+        background: radial-gradient(closest-side, rgb(255 226 160 / 0.95), rgb(216 192 145 / 0));
+        transform: translate(-50%, -50%) scaleX(0.6);
+        opacity: 0;
+        pointer-events: none;
+    }
+    .gacha-stage.is-ejecting .gacha-slot-glow { animation: gacha-glow 0.9s ease-out; }
+    @keyframes gacha-glow {
+        0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.6); }
+        20% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.15); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1); }
+    }
+    .gacha-hint {
+        position: absolute;
+        left: 50%;
+        bottom: calc(var(--card-bottom, 96px) + var(--sp-2));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--sp-1);
+        transform: translateX(-50%);
+        color: rgb(244 241 234 / 0.82);
+        font-size: 13px;
+        letter-spacing: 0.24em;
+        white-space: nowrap;
+        transition: opacity 0.3s ease;
+    }
+    .gacha-hint svg { width: 22px; height: 22px; fill: none; stroke: var(--gold-soft, #d8c091); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: gacha-hint 1.6s ease-in-out infinite; }
+    .gacha-hint.is-hidden { opacity: 0; }
+    @keyframes gacha-hint { 0%, 100% { transform: translateY(3px); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
+
+    /* 每一步是一個疊在機器上的全螢幕層，平常藏起來 */
+    html.gacha .gacha-slide {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        visibility: hidden;
+        background: transparent;
+        scroll-snap-align: none;
+    }
+    html.gacha .gacha-slide::before, html.gacha .gacha-slide::after { display: none; }
+    html.gacha .gacha-slide.is-out, html.gacha .gacha-slide.is-anim { visibility: visible; }
+    html.gacha .gacha-slide.is-anim { pointer-events: none; }
+    html.gacha #brand, html.gacha .shop-footer-screen { min-height: 0; height: 0; padding: 0; }
+    /* 商城卡原本有用 id 寫的 position: relative，要用同樣的 id 蓋過去 */
+    html.gacha #shop.gacha-slide, html.gacha #products.gacha-slide { position: fixed; inset: 0; height: 100dvh; min-height: 0; margin: 0; }
+    /* 頁尾也變成一張卡，一樣從機器吐出來（擁有者：首頁以後全部是卡） */
+    html.gacha #footer.gacha-slide {
+        display: flex;
+        padding: var(--g-pad, 48px 32px 124px); /* js/gacha.js 照商城卡的留白抄過來，四邊跟其他卡一樣 */
+        background: transparent;
+    }
+    html.gacha #footer .site-footer-inner {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: var(--sp-8) var(--sp-6) var(--sp-6);
+        border-radius: 26px;
+        background: radial-gradient(80% 40% at 50% 0%, rgb(216 192 145 / 0.12), rgb(216 192 145 / 0)), rgb(11 13 18);
+        box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55), 0 28px 56px -10px rgb(0 0 0 / 0.95);
+    }
+    /* 三塊內容平均分掉卡片高度，不在下面留一大塊空白 */
+    html.gacha #footer .site-footer-grid { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+    html.gacha #footer .site-footer-links { width: 100%; max-width: none; }
+    /* 吐卡：卡片縮成出卡口寬，從出卡口往上冒出來（出卡口以下被裁掉），整張出來後放大到原位 */
+    html.gacha .gacha-slide.g-out { animation: gacha-clip var(--g-ms, 950ms) linear both; }
+    html.gacha .gacha-slide.g-out > :first-child { transform-origin: 50% 100%; animation: gacha-card var(--g-ms, 950ms) both; }
+    /* 吸回：同一段倒著播 */
+    html.gacha .gacha-slide.g-in { animation: gacha-clip var(--g-ms, 560ms) linear reverse both; }
+    html.gacha .gacha-slide.g-in > :first-child { transform-origin: 50% 100%; animation: gacha-card var(--g-ms, 560ms) reverse both; }
+}
+@keyframes gacha-clip {
+    0%, 44% { clip-path: inset(-100vh -100vw var(--g-clip, 0px) -100vw); }
+    46%, 100% { clip-path: inset(-100vh -100vw -100vh -100vw); }
+}
+@keyframes gacha-card {
+    0% { transform: translate(var(--g-x, 0px), var(--g-in, 0px)) scale(var(--g-s, 0.5)); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+    45% { transform: translate(var(--g-x, 0px), var(--g-out, 0px)) scale(var(--g-s, 0.5)); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    100% { transform: none; }
+}
