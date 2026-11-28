@@ -10060,3 +10060,11 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     .store-row { padding-block: var(--sp-3); }
     .xpanel.xpanel-store { gap: var(--sp-3); }
 }
+/* Gemini 審查補強：圖片窗四角一定裁成圓角；細框改用 outline，人物照片蓋不掉；
+   電腦版品牌卡是左圖右文，圖片窗四邊都要留黑邊 */
+.xcard .pcard-front > .xcard-bg-product { overflow: hidden; }
+#brand .bcard-stage-top { box-shadow: none; outline: 1px solid rgb(255 255 255 / 0.08); outline-offset: -1px; }
+@media (min-width: 1025px) {
+    #brand .bcard-stage-top { margin: var(--sp-3); }
+    .bcard-vshop-img { margin: var(--sp-3) var(--sp-3) 0; }
+}
