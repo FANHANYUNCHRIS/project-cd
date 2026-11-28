@@ -16,6 +16,8 @@
     let steps = [];          // [{ el, frame, nav }]，第 0 步是只有機器的封面
     let current = 0;
     let busy = false;
+    let pending = 0;
+    let runId = 0;
     let queued = null;
     let on = false;
     let stage, machine, hint;
@@ -42,34 +44,43 @@
             [pick('#footer'), '.site-footer-inner']
         ];
         steps = [{ el: null }].concat(list.filter(([el]) => el).map(([el, f]) => ({
-            el, frame: f ? el.querySelector(f) : null
+            el, sel: f, frame: f ? el.querySelector(f) : null
         })));
     }
 
     // 算出「卡片縮成出卡口寬度、底邊對齊出卡口」需要的位移與縮放，寫進 CSS 變數給動畫用
     function measure(step) {
         if (!step.frame || !machine) return;
-        const vw = window.innerWidth, vh = window.innerHeight;
-        const nw = machine.naturalWidth || 9, nh = machine.naturalHeight || 16;
-        const scale = Math.max(vw / nw, vh / nh);          // object-fit: cover
-        const dw = nw * scale, dh = nh * scale;
-        const slotY = (vh - dh) / 2 + dh * SLOT.y;
-        const slotW = dw * SLOT.w;
+        const slot = slotRect();
+        const slotY = slot.y, slotW = slot.w;
+        const vh = window.innerHeight;
+        if (!step.frame) step.frame = step.el.querySelector(step.sel);
         const f = step.frame;
+        if (!f) return;
         const prev = f.style.animation;
         f.style.animation = 'none';
         const r = f.getBoundingClientRect();
         f.style.animation = prev;
         const s = Math.min(1, slotW / r.width);
-        const dx = vw * SLOT.x - (r.left + r.width / 2);
+        const dx = slot.cx - (r.left + r.width / 2);
         const el = step.el;
         el.style.setProperty('--g-s', s.toFixed(4));
         el.style.setProperty('--g-x', dx.toFixed(1) + 'px');
         el.style.setProperty('--g-out', (slotY - r.bottom).toFixed(1) + 'px');
         el.style.setProperty('--g-in', (slotY - r.bottom + r.height * s + 8).toFixed(1) + 'px');
         el.style.setProperty('--g-clip', Math.max(0, vh - slotY).toFixed(1) + 'px');
-        stage.style.setProperty('--slot-y', slotY.toFixed(1) + 'px');
-        stage.style.setProperty('--slot-w', slotW.toFixed(1) + 'px');
+    }
+    // 出卡口在畫面上的位置：用機器圖實際畫出來的框去算（Safari 網址列伸縮時 innerHeight 不準）
+    function slotRect() {
+        const mr = machine.getBoundingClientRect();
+        const nw = machine.naturalWidth || 936, nh = machine.naturalHeight || 1664;
+        const scale = Math.max(mr.width / nw, mr.height / nh);   // object-fit: cover
+        const dw = nw * scale, dh = nh * scale;
+        const left = mr.left + (mr.width - dw) / 2, top = mr.top + (mr.height - dh) / 2;
+        const r = { cx: left + dw * SLOT.x, y: top + dh * SLOT.y, w: dw * SLOT.w };
+        stage.style.setProperty('--slot-y', (r.y - mr.top).toFixed(1) + 'px');
+        stage.style.setProperty('--slot-w', r.w.toFixed(1) + 'px');
+        return r;
     }
 
     function setNav(i) {
@@ -91,7 +102,7 @@
             if (reduce.matches) {
                 el.classList.add('is-anim');
                 el.animate([{ opacity: name === 'in' ? 1 : 0 }, { opacity: name === 'in' ? 0 : 1 }], { duration: 220, fill: 'none' })
-                    .finished.then(() => { el.classList.remove('is-anim'); resolve(); });
+                    .finished.catch(() => {}).then(() => { el.classList.remove('is-anim'); resolve(); });
                 return;
             }
             measure(step);
@@ -106,26 +117,45 @@
         });
     }
 
+    // 連續滑動要從「最後一次要去的那張」往下算，不是從畫面上還在動的那張算
+    const aim = () => (queued !== null ? queued : busy ? pending : current);
+    const clamp = i => Math.max(0, Math.min(steps.length - 1, i));
     async function go(target) {
         if (!on) return;
-        target = Math.max(0, Math.min(steps.length - 1, target));
-        if (busy) { queued = target; return; }
+        target = clamp(target);
+        if (busy) { queued = target; setNav(target); return; }
         if (target === current) return;
         busy = true;
-        const from = steps[current], to = steps[target];
+        pending = target;
+        const id = runId;
+        const from = steps[current];
         setNav(target);
-        // 現在這張先吸回機器（頁尾是往下收）
         if (from.el) {
             await play(from, 'in', SUCK_MS);
+            if (id !== runId) return;
             show(from, false);
         }
+        // 吸回的時候又滑了：直接吐最新要去的那張，不先吐一張又馬上收回
+        if (queued !== null) { target = queued; queued = null; }
         current = target;
+        const to = steps[target];
         if (to.el) {
             show(to, true);
             await play(to, 'out', EJECT_MS);
+            if (id !== runId) return;
+            focusCard(to);
         }
         busy = false;
         if (queued !== null) { const q = queued; queued = null; if (q !== current) go(q); }
+    }
+    // 換卡後把鍵盤焦點和報讀交給新卡（舊卡 inert 後焦點會掉回頁首）
+    function focusCard(step) {
+        const live = document.querySelector('.gacha-live');
+        const name = step.el.getAttribute('aria-label') || step.el.querySelector('h2, h3')?.textContent || '';
+        if (live) live.textContent = name.trim();
+        if (step.el.contains(document.activeElement)) return;
+        if (!step.el.hasAttribute('tabindex')) step.el.tabIndex = -1;
+        step.el.focus({ preventScroll: true });
     }
 
     function jump(target) {
@@ -135,11 +165,12 @@
     }
 
     /* 輸入：手指上下滑、滾輪、鍵盤 */
-    const blocked = t => !!(t && t.closest && t.closest('[role="dialog"], .modal-overlay, .modal-container, input, textarea, select'))
-        || !!document.querySelector('.modal-overlay.active, #cart-modal.active, #account-modal.active, #auth-modal.active');
+    const modalOpen = () => !!document.querySelector('.modal-overlay.active, #cart-modal.active, #account-modal.active, #auth-modal.active, dialog[open], [aria-modal="true"].active');
+    const zoomed = () => (window.visualViewport?.scale || 1) > 1.01; // 放大來看字時，單指拖動是在移畫面，不是換卡
+    const blocked = t => !!(t && t.closest && t.closest('[role="dialog"], dialog, .modal-overlay, .modal-container, input, textarea, select')) || modalOpen();
     let touch = null;
     function onTouchStart(e) {
-        if (!on || e.touches.length !== 1 || blocked(e.target)) { touch = null; return; }
+        if (!on || e.touches.length !== 1 || zoomed() || blocked(e.target)) { touch = null; return; }
         touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() };
     }
     function onTouchEnd(e) {
@@ -148,32 +179,36 @@
         const dx = p.clientX - touch.x, dy = p.clientY - touch.y;
         const fast = Math.abs(dy) > 24 && Math.abs(dy) / (performance.now() - touch.t) > 0.35;
         touch = null;
+        if (zoomed() || modalOpen()) return;
         if (Math.abs(dy) < Math.abs(dx) * 1.2) return;   // 橫向滑交給卡片左右切換
-        if (Math.abs(dy) >= 50 || fast) go(current + (dy < 0 ? 1 : -1));
+        if (Math.abs(dy) >= 50 || fast) go(aim() + (dy < 0 ? 1 : -1));
     }
     let wheelSum = 0, wheelTimer = 0, wheelLock = 0;
     function onWheel(e) {
-        if (!on || blocked(e.target)) return;
+        if (!on || e.ctrlKey || blocked(e.target)) return;   // ctrl＋滾輪是觸控板縮放
         e.preventDefault();
         wheelSum += e.deltaY;
         clearTimeout(wheelTimer);
         wheelTimer = setTimeout(() => { wheelSum = 0; }, 220);
         if (Math.abs(wheelSum) < 60 || performance.now() < wheelLock) return;
-        go(current + (wheelSum > 0 ? 1 : -1));
+        go(aim() + (wheelSum > 0 ? 1 : -1));
         wheelSum = 0;
         wheelLock = performance.now() + 650;
     }
     function onKey(e) {
         if (!on || blocked(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
-        const down = ['ArrowDown', 'PageDown', ' '].includes(e.key), up = ['ArrowUp', 'PageUp'].includes(e.key);
+        const space = e.key === ' ';
+        const down = ['ArrowDown', 'PageDown'].includes(e.key) || (space && !e.shiftKey);
+        const up = ['ArrowUp', 'PageUp'].includes(e.key) || (space && e.shiftKey);
         if (!down && !up) return;
-        if (e.key === ' ' && e.target.closest && e.target.closest('button, a')) return;
+        // 按鈕、摺疊列、頁籤自己會用到空白鍵和方向鍵
+        if (e.target.closest && e.target.closest('button, a, summary, [role="tab"], [role="tablist"], [role="button"], [role="slider"]')) return;
         e.preventDefault();
-        go(current + (down ? 1 : -1));
+        go(aim() + (down ? 1 : -1));
     }
     // 導覽列和頁面裡的 #產品／#品牌／#商城 連結：改成切到那一步
     function onLink(e) {
-        if (!on) return;
+        if (!on || modalOpen()) return;   // 彈窗開著時讓彈窗自己處理（例如空購物車的「去逛逛」要先關彈窗）
         const a = e.target.closest && e.target.closest('a[href^="#"]');
         if (!a) return;
         const href = a.getAttribute('href');
@@ -184,32 +219,59 @@
         go(i);
     }
 
+    // 頁尾卡的四邊留白跟商城卡一樣（變數算法寫在商城卡的 CSS 裡，直接抄算好的值）；轉向時要重抄
+    function copyFooterPad() {
+        const shop = document.getElementById('shop'), foot = document.getElementById('footer');
+        if (!shop || !foot) return;
+        const c = getComputedStyle(shop);
+        foot.style.setProperty('--g-pad', `${c.paddingTop} ${c.paddingRight} ${c.paddingBottom} ${c.paddingLeft}`);
+    }
+    let navTimer = 0;
+    let ready = false;
     function enable() {
-        if (on || !document.getElementById('products')) return;
+        if (on || !ready) return;
         build();
         if (!stage || steps.length < 2) return;
+        // 從電腦版縮窄過來：停在原本看到的那一區
+        let startStep = 0;
+        if (window.scrollY > 0 || document.body.scrollTop > 0) {
+            const mid = window.innerHeight / 2;
+            steps.forEach((s, i) => { if (s.el) { const r = s.el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) startStep = i; } });
+        }
         on = true;
         root.classList.add('gacha');
+        window.scrollTo(0, 0);
+        document.body.scrollTop = 0;
         steps.forEach(s => s.el && s.el.classList.add('gacha-slide'));
-        // 頁尾卡的四邊留白跟商城卡一樣（變數算法寫在商城卡的 CSS 裡，直接抄算好的值）
-        const shop = document.getElementById('shop'), foot = document.getElementById('footer');
-        if (shop && foot) { const c = getComputedStyle(shop); foot.style.setProperty('--g-pad', `${c.paddingTop} ${c.paddingRight} ${c.paddingBottom} ${c.paddingLeft}`); }
+        copyFooterPad();
+        if (machine) slotRect();
         const hashStep = { '#products': 1, '#brand': 2, '#shop': steps.findIndex(s => s.el && s.el.id === 'shop') }[location.hash];
-        jump(hashStep > 0 ? hashStep : 0);
+        jump(hashStep > 0 ? hashStep : startStep);
         // 導覽列高亮的觀察者會在一開始全部觸發一次，等它跑完再蓋回正確的選項
-        setTimeout(() => setNav(current), 60);
+        clearTimeout(navTimer);
+        navTimer = setTimeout(() => on && setNav(current), 60);
     }
     function disable() {
         if (!on) return;
         on = false;
+        runId++;
+        busy = false;
+        queued = null;
+        clearTimeout(navTimer);
         root.classList.remove('gacha');
+        if (stage) stage.classList.remove('is-ejecting');
         steps.forEach(s => {
             if (!s.el) return;
             s.el.classList.remove('gacha-slide', 'is-out', 'is-anim', 'g-in', 'g-out');
             s.el.inert = false;
         });
     }
-    const sync = () => (mq.matches ? enable() : disable());
+    function sync() {
+        if (!mq.matches) return disable();
+        if (!on) return enable();
+        copyFooterPad();   // 手機轉向：留白和出卡口重算
+        if (machine) slotRect();
+    }
 
     function init() {
         document.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -219,16 +281,20 @@
         document.addEventListener('click', onLink, true);
         mq.addEventListener('change', sync);
         window.addEventListener('resize', sync); // 有些瀏覽器拉寬視窗時不一定觸發 change，多一道保險
-        // 產品卡是 script.js 之後才產生的：等 #products 出現再開始，才不會漏掉第一張
-        if (document.getElementById('products')) { sync(); return; }
+        // 產品卡是 script.js 之後才產生的：等產品卡出現再開始，才不會漏掉第一張。
+        // 4 秒還沒出現就先用其他卡開始，之後產品卡出來再重新整理一次步驟。
+        const has = () => !!document.querySelector('#products .product-carousel');
+        const start = () => { ready = true; sync(); };
+        if (has()) { start(); return; }
         const wait = new MutationObserver(() => {
-            if (!document.getElementById('products')) return;
+            if (!has()) return;
             wait.disconnect();
             clearTimeout(giveUp);
-            sync();
+            if (on) disable();
+            start();
         });
         wait.observe(document.body, { childList: true, subtree: true });
-        const giveUp = setTimeout(() => { wait.disconnect(); sync(); }, 4000);
+        const giveUp = setTimeout(start, 4000);
     }
     window.gachaStage = { go: i => go(i), get step() { return current; }, get count() { return steps.length; } };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
