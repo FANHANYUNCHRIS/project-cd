@@ -941,8 +941,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const navObserver = new IntersectionObserver((entries) => {
-        // 手機抽卡機模式：卡片都疊在同一個畫面，導覽列高亮改由 js/gacha.js 決定
-        if (document.documentElement.classList.contains('gacha')) return;
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 // 有些滿版區塊（例如品牌介紹）沒有自己的導覽列項目，用 data-nav-group 歸類到既有項目底下
