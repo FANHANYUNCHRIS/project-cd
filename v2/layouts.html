@@ -164,6 +164,138 @@ section { scroll-margin-top: 130px; }
 .H .sub { margin: 0; font-size: 13px; color: rgb(0 0 0 / .55); }
 .H .sig { font: italic 700 22px 'Cormorant Garamond', serif; color: #ff5c8a; transform: rotate(-8deg); white-space: nowrap; }
 
+
+/* ===================== 第二批：遊戲王與手機版做法 ===================== */
+.batch { grid-column: 1 / -1; margin: 8px 0 -16px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .12); }
+.batch h2 { margin: 0; font: 900 20px var(--serif); }
+.batch p { margin: 4px 0 0; font-size: 13px; color: rgb(255 255 255 / .55); }
+.seal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 900 16px var(--serif); color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffe7a0, #c9971f 55%, #6b4a08); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5), 0 2px 6px rgb(0 0 0 / .4); }
+.seal.cool { background: radial-gradient(circle at 35% 30%, #fff, #aab3c2 55%, #4b5361); color: #111; }
+
+/* ===== I 框色分類卡（遊戲王式） ===== */
+.I { --frame: #b8741f; --tex: #8a5414; padding: 9px; border-radius: 14px; background: #1a1410; }
+.I.cool { --frame: #c9ccd3; --tex: #8b9099; }
+.I .in { height: 100%; border-radius: 6px; padding: 9px; display: flex; flex-direction: column; gap: 6px;
+  background: repeating-linear-gradient(115deg, transparent 0 6px, rgb(0 0 0 / .08) 6px 7px), linear-gradient(160deg, var(--frame), var(--tex)); }
+.I .plate { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 4px; background: rgb(255 255 255 / .82); color: #111; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .35); }
+.I .plate h2 { margin: 0; flex: 1; font: 900 20px var(--serif); }
+.I .stars { display: flex; justify-content: flex-end; gap: 3px; color: #ffd84a; font-size: 13px; text-shadow: 0 0 2px #7a3d00; }
+.I .art { flex: 1; min-height: 0; border: 3px solid #2a1d10; border-radius: 2px; overflow: hidden; background: radial-gradient(70% 70% at 50% 60%, #3a3122, #0d0d0f); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+.I .art img { width: 100%; height: 100%; object-fit: cover; }
+.I .art img.cut { object-fit: contain; object-position: bottom; }
+.I .box { padding: 6px 9px; border-radius: 3px; background: #f4ecd8; color: #1d160c; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3); }
+.I .box .id { margin: 0; font-size: 12px; font-weight: 700; }
+.I .box ol { margin: 3px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.6; }
+.I .stat { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 3px; border-top: 1px solid #1d160c; font: 700 12px var(--en); letter-spacing: .06em; }
+.I .stat b { font-size: 14px; }
+.I .edge { display: flex; justify-content: space-between; align-items: center; font: 600 9px var(--en); letter-spacing: .14em; color: rgb(0 0 0 / .65); }
+.mark { width: 14px; height: 14px; border-radius: 2px; background: linear-gradient(135deg, #fff2c4, #c9971f 50%, #fff2c4); box-shadow: 0 0 0 1px rgb(0 0 0 / .3); }
+
+/* ===== J 漢字圓章極簡卡 ===== */
+.J { background: #0c0c0e; border: 1px solid rgb(255 255 255 / .16); display: flex; flex-direction: column; }
+.J .art { position: relative; flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 65%, #2a2418, #0c0c0e); }
+.J .art img { width: 100%; height: 100%; object-fit: cover; }
+.J .art img.cut { object-fit: contain; object-position: bottom; }
+.J .art .seal { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; font-size: 22px; }
+.J .body { padding: 14px 18px 16px; }
+.J h2 { margin: 0; font: 900 26px var(--serif); }
+.J .id { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: rgb(255 255 255 / .6); }
+.J .anchor { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .2); }
+.J .anchor small { font: 600 10px var(--en); letter-spacing: .16em; color: rgb(255 255 255 / .45); }
+.J .anchor b { font: 700 20px var(--en); color: var(--gold2); }
+
+/* ===== K 翻面卡 ===== */
+.K { overflow: visible; perspective: 1200px; cursor: pointer; }
+.K .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.K.is-flipped .flip { transform: rotateY(180deg); }
+.K .face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid rgb(212 175 55 / .45); background: #0d0d0f; display: flex; flex-direction: column; }
+.K .back { transform: rotateY(180deg); padding: 20px; background: radial-gradient(circle, rgb(212 175 55 / .12) 1px, transparent 1.5px) 0 0 / 10px 10px, #0d0d0f; }
+.K .art { flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 65%, #2a2418, #0d0d0f); }
+.K .art img { width: 100%; height: 100%; object-fit: cover; }
+.K .art img.cut { object-fit: contain; object-position: bottom; }
+.K .row1 { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; }
+.K h2 { margin: 0; font: 900 24px var(--serif); }
+.K .price { font: 700 20px var(--en); color: var(--gold2); }
+.K .hint { position: absolute; top: 12px; right: 12px; padding: 5px 10px; border-radius: 999px; background: rgb(0 0 0 / .6); font-size: 12px; font-weight: 700; }
+.K .back h3 { margin: 0 0 4px; font: 900 20px var(--serif); }
+.K .back .id { margin: 0 0 12px; font-size: 12px; color: rgb(255 255 255 / .55); }
+.K .back ol { flex: 1; margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 10px; align-content: space-evenly; }
+.K .back li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgb(255 255 255 / .1); font-size: 15px; }
+.K .back li i { font-style: normal; font: 700 15px var(--en); color: var(--gold); }
+.K .back li span { font-weight: 700; color: var(--gold2); }
+.K .back .foot { margin-top: 0; }
+
+/* ===== L 傾斜分層反光卡 ===== */
+.L { overflow: visible; perspective: 900px; }
+.L .tilt { position: relative; height: 100%; border-radius: 22px; overflow: hidden; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out;
+  background: #0d0d0f; display: flex; flex-direction: column; box-shadow: 0 18px 40px rgb(0 0 0 / .5); }
+.L .tilt::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; z-index: 4; pointer-events: none;
+  background: conic-gradient(from calc(var(--ry, 0deg) * 8), #6b4a08, #fff2c4, #c9971f, #6b4a08, #fff2c4, #6b4a08);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.L .art { position: relative; flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 65%, #2a2418, #0d0d0f); }
+.L .art img { width: 100%; height: 100%; object-fit: cover; }
+.L .art img.cut { object-fit: contain; object-position: bottom; }
+.L .art::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--glare, 0); transition: opacity .3s;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 242 196 / .35) 48%, transparent 60%); background-size: 250% 100%; background-position: var(--mx, 50%) 0; }
+.L .seal { position: absolute; top: 14px; right: 14px; filter: brightness(calc(1 + var(--glare, 0) * .4)); }
+.L .body { padding: 14px 18px 16px; }
+.L h2 { margin: 0; font: 900 24px var(--serif); }
+.L .sub { margin: 2px 0 0; font-size: 13px; color: rgb(255 255 255 / .6); }
+.L .card-hint { margin: 8px 0 0; font-size: 12px; color: rgb(255 255 255 / .4); }
+
+/* ===== M 破框＋紀念章 ===== */
+.M { overflow: visible; }
+.M .base { position: absolute; inset: 0; border-radius: 22px; background: #0d0d0f; border: 1px solid rgb(212 175 55 / .4); }
+.M .win { position: absolute; left: 16px; right: 16px; top: 64px; bottom: 150px; border-radius: 12px; overflow: hidden; border: 2px solid var(--gold); background: radial-gradient(70% 70% at 50% 65%, #3a2f12, #0d0d0f); }
+.M .win img { width: 100%; height: 100%; object-fit: cover; }
+.M .pop { position: absolute; z-index: 3; left: 8%; right: 8%; top: -18px; bottom: 150px; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+.M .pop img { height: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .6)); }
+.M .stamp { position: absolute; z-index: 4; right: 26px; bottom: 166px; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; text-align: center; transform: rotate(-12deg);
+  border: 2px solid var(--gold2); color: var(--gold2); background: rgb(0 0 0 / .55); font: 700 10px/1.25 var(--en); letter-spacing: .12em; box-shadow: inset 0 0 0 4px rgb(0 0 0 / .5), inset 0 0 0 5px rgb(243 220 138 / .6); }
+.M .stamp b { display: block; font-size: 18px; letter-spacing: .04em; }
+.M .t { position: absolute; z-index: 5; left: 20px; right: 20px; top: 16px; display: flex; justify-content: space-between; align-items: center; }
+.M .t h2 { margin: 0; font: 900 24px var(--serif); }
+.M .b { position: absolute; left: 20px; right: 20px; bottom: 16px; }
+.M .rule { margin: 0 0 8px; padding: 7px 10px; border-radius: 6px; background: rgb(212 175 55 / .14); border-left: 3px solid var(--gold); font-size: 13px; font-weight: 700; }
+
+/* ===== N 縮圖牌桌＋點開大卡 ===== */
+.N { background: #0d0d0f; border: 1px solid rgb(255 255 255 / .14); padding: 12px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+.N .tile { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgb(255 255 255 / .16); background: #141416; display: flex; flex-direction: column; cursor: pointer; padding: 0; color: #fff; font: inherit; text-align: left; }
+.N .tile .im { flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 65%, #2a2418, #141416); }
+.N .tile img { width: 100%; height: 100%; object-fit: cover; }
+.N .tile img.cut { object-fit: contain; object-position: bottom; }
+.N .tile .seal { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; font-size: 12px; }
+.N .tile .cap { padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.N .tile b { font-size: 13px; }
+.N .tile span.p { font: 700 12px var(--en); color: var(--gold2); }
+.N .tile.empty { align-items: center; justify-content: center; border-style: dashed; color: rgb(255 255 255 / .35); font-size: 13px; cursor: default; }
+.N .zoom { position: absolute; inset: 0; z-index: 7; border-radius: 22px; overflow: hidden; background: #0d0d0f; display: flex; flex-direction: column; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .25s, transform .3s cubic-bezier(.2, .8, .2, 1); }
+.N.is-open .zoom { opacity: 1; transform: none; pointer-events: auto; }
+.N .zoom .im { flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 65%, #2a2418, #0d0d0f); }
+.N .zoom img { width: 100%; height: 100%; object-fit: cover; }
+.N .zoom img.cut { object-fit: contain; object-position: bottom; }
+.N .zoom .body { padding: 14px 18px 16px; }
+.N .zoom h2 { margin: 0; font: 900 24px var(--serif); }
+.N .zoom .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .6); color: #fff; font-size: 20px; cursor: pointer; }
+
+/* ===== O 九宮格收藏冊 ===== */
+.O { background: linear-gradient(160deg, #1c1a16, #0d0d0f); border: 1px solid rgb(212 175 55 / .35); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.O .hd { display: flex; justify-content: space-between; align-items: baseline; }
+.O .hd h2 { margin: 0; font: 900 20px var(--serif); }
+.O .hd span { font: 700 14px var(--en); color: var(--gold2); }
+.O .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; }
+.O .slot { position: relative; border-radius: 8px; border: 1px dashed rgb(212 175 55 / .35); background: rgb(0 0 0 / .35); box-shadow: inset 0 2px 6px rgb(0 0 0 / .6); cursor: pointer; overflow: hidden; padding: 0; }
+.O .slot.on { border-style: solid; border-color: var(--gold); animation: snap .35s cubic-bezier(.2, .8, .2, 1); }
+.O .slot img { width: 100%; height: 100%; object-fit: cover; }
+.O .slot img.cut { object-fit: contain; object-position: bottom; }
+.O .slot::after { content: '+'; position: absolute; inset: 0; display: grid; place-items: center; color: rgb(212 175 55 / .5); font-size: 22px; }
+.O .slot.on::after { content: none; }
+.O.is-full { box-shadow: 0 0 0 2px var(--gold), 0 0 30px rgb(212 175 55 / .35); transition: box-shadow .4s; }
+.O .tip { margin: 0; font-size: 12px; color: rgb(255 255 255 / .5); text-align: center; }
+@keyframes snap { from { transform: scale(1.15); opacity: .4; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .K .flip, .L .tilt, .N .zoom { transition: none; } .O .slot.on { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .shine { display: none; } }
 </style>
 </head>
@@ -200,7 +332,15 @@ const V = [
   ['E', '反閃卡', '圖片乾淨不反光，反而是底板有獨角獸暗紋和彩虹反光。'],
   ['F', '金卡', '全金框＋網點底，最高等級的限定款用。'],
   ['G', '證件檔案卡', '像員工證：條碼、大編號、左圖右資料，偏潮牌感。'],
-  ['H', '韓系偶像小卡', '白邊小卡＋貼紙＋簽名，韓團周邊的感覺。']
+  ['H', '韓系偶像小卡', '白邊小卡＋貼紙＋簽名，韓團周邊的感覺。'],
+  ['batch', '第二批：遊戲王＋手機版做法', '固定位置、漢字圓章、翻面、傾斜反光、點開大卡、收藏冊。'],
+  ['I', '框色分類卡', '學遊戲王：外框顏色代表卡片種類（產品暖橘、人物銀白），名字刻在銘牌上，右上漢字圓章，下面【身分列】＋①②條列，右下固定價格。'],
+  ['J', '漢字圓章極簡卡', '只借兩個重點：右上一個漢字圓章分類，右下固定價格／數量。其他維持現在的極簡。'],
+  ['K', '翻面卡（點一下）', '正面只有圖、名字、價格；點一下立體翻面，背面看規格。卡片裡不用上下滑。'],
+  ['L', '傾斜反光卡（手指拖）', '手指在卡上拖動，卡片跟著傾斜；只有金邊、圓章和圖片反光，文字不閃。'],
+  ['M', '破框＋紀念章卡', '招牌款才讓人物衝出框外，角落蓋一枚限定紀念章，底部一條限購規則。（產品要有去背照才能破框，先只用紀念章）'],
+  ['N', '縮圖牌桌（點開大卡）', '一頁四張小卡只放圖、名字、價格；點一張才放大看完整卡。'],
+  ['O', '九宮格收藏冊（點空格）', '以後「自選禮盒」可以這樣做：點空格把甜點填進去，填滿九格外框會亮起來。']
 ];
 const img = d => `<img ${d.cut ? 'class="cut"' : ''} src="${d.img}" alt="" loading="lazy">`;
 const imgBg = d => `<img class="bg ${d.cut ? 'cut' : ''}" src="${d.img}" alt="" loading="lazy">`;
@@ -220,14 +360,34 @@ const T = {
   G: d => `<div class="bar"><span>PROJECT.CD ${d === D.product ? 'ITEM' : 'STAFF'}</span><b>${d.set}</b></div>
     <div class="mid"><div class="ph">${img(d)}</div><dl><div><dt>NAME</dt><dd class="big">${d.name}</dd></div><div><dt>${d === D.product ? 'TYPE' : 'ROLE'}</dt><dd>${d.sub.split('｜')[0]}</dd></div>${d.cells.map(c => `<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join('')}</dl></div>
     ${tags(d)}<div class="code"><span class="barcode"></span><span>${d.no}</span></div>`,
-  H: d => `<div class="ph">${img(d)}<span class="stk">${d === D.product ? 'NEW' : 'STAFF'}</span><span class="heart">♥</span></div><div class="cap"><div><h2>${d.name}</h2><p class="sub">${d.sub}</p></div><span class="sig">${d === D.product ? 'Pineapple' : 'Kami'}</span></div>`
+  H: d => `<div class="ph">${img(d)}<span class="stk">${d === D.product ? 'NEW' : 'STAFF'}</span><span class="heart">♥</span></div><div class="cap"><div><h2>${d.name}</h2><p class="sub">${d.sub}</p></div><span class="sig">${d === D.product ? 'Pineapple' : 'Kami'}</span></div>`,
+  I: d => { const p = d === D.product; return `<div class="in"><div class="plate"><h2>${d.name}</h2><span class="seal ${p ? '' : 'cool'}">${d.badge}</span></div>
+    <div class="stars">${'★'.repeat(p ? 4 : 6)}</div><div class="art">${img(d)}</div>
+    <div class="box"><p class="id">【${p ? '甜點／土鳳梨／冷藏' : '人物／品管／咖啡甜點專家'}】</p><ol>${(p ? ['① 土鳳梨餡，酸感派', '② 接單才做，做完就寄'] : ['① 新品試吃十輪才上市', '② 店裡最後一關']).map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="stat"><span>${p ? 'NT$' : 'LV'} <b>${d.hp}</b></span><span>${p ? '10 入' : 'No.01'}</span></div></div>
+    <div class="edge"><span>${p ? '20261129' : '20261101'}</span><span>${d.set}-${d.no}</span><span class="mark"></span></div></div>`; },
+  J: d => `<div class="art">${img(d)}<span class="seal">${d.badge}</span></div><div class="body"><h2>${d.name}</h2><p class="id">${d.sub}</p>${tags(d)}
+    <div class="anchor"><small>${d.set} · ${d.num}</small><b>${d === D.product ? 'NT$ 500 ／ 10 入' : 'LV.99 ／ No.01'}</b></div></div>`,
+  K: d => `<div class="flip"><div class="face front"><div class="art">${img(d)}</div><span class="hint">點我翻面 ↻</span>
+    <div class="row1"><h2>${d.name}</h2><span class="price">${d.hpL} ${d.hp}</span></div></div>
+    <div class="face back"><h3>${d.name}</h3><p class="id">${d.spec}</p><ol>${d.cells.concat(d.moves.map(m => [m[1], m[2]])).map((c, i) => `<li><i>${'①②③④⑤'[i]}</i>${c[0]}<span>${c[1]}</span></li>`).join('')}</ol>${foot(d)}</div></div>`,
+  L: d => `<div class="tilt"><div class="art">${img(d)}<span class="seal">${d.badge}</span></div><div class="body"><h2>${d.name}</h2><p class="sub">${d.sub}</p>${tags(d)}<p class="card-hint">手指按住卡片拖動看看</p></div></div>`,
+  M: d => { const p = d === D.product; return `<div class="base"></div><div class="win">${p ? img(d) : ''}</div>${p ? '' : `<div class="pop">${img(d)}</div>`}
+    <span class="stamp"><span>${p ? 'BATCH' : 'STAFF'}<b>${p ? 'No.01' : 'S1'}</b>LIMITED</span></span>
+    <div class="t"><h2>${d.name}</h2><span class="seal">${d.badge}</span></div>
+    <div class="b"><p class="rule">${p ? '限定批次・每單限購 1 盒' : '看板角色・全店唯一'}</p>${tags(d)}${foot(d)}</div>`; },
+  N: d => { const items = [D.product, D.person]; return `${items.map((x, i) => `<button type="button" class="tile" data-i="${i}"><span class="im">${img(x)}</span><span class="seal">${x.badge}</span><span class="cap"><b>${x.name}</b><span class="p">${x.hpL}${x.hp}</span></span></button>`).join('')}
+    <div class="tile empty">準備中</div><div class="tile empty">準備中</div>
+    <div class="zoom"><span class="im"></span><div class="body"></div><button type="button" class="x" aria-label="關閉">×</button></div>`; },
+  O: d => `<div class="hd"><h2>自選禮盒</h2><span class="cnt">0 / 9</span></div><div class="grid">${Array.from({ length: 9 }, (_, i) => `<button type="button" class="slot" aria-label="第 ${i + 1} 格"></button>`).join('')}</div><p class="tip">點空格放進甜點，再點一次拿出來</p>`
 };
 let kind = 'product';
 function render() {
   const d = D[kind];
-  document.getElementById('list').innerHTML = V.map(([k, name, note]) => `
-    <section><div class="head"><b>${k}</b><span>${name}</span></div><p class="note">${note}</p>
-    <article class="card ${k}">${T[k](d)}<span class="shine"></span></article></section>`).join('');
+  document.getElementById('list').innerHTML = V.map(([k, name, note]) => k === 'batch'
+    ? `<div class="batch"><h2>${name}</h2><p>${note}</p></div>`
+    : `<section><div class="head"><b>${k}</b><span>${name}</span></div><p class="note">${note}</p>
+    <article class="card ${k}${k === 'I' && kind === 'person' ? ' cool' : ''}">${T[k](d)}${'KLNO'.includes(k) ? '' : '<span class="shine"></span>'}</article></section>`).join('');
 }
 render();
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
@@ -246,6 +406,44 @@ document.addEventListener('pointermove', e => {
   c.classList.add('is-touch');
 });
 document.addEventListener('pointerleave', () => document.querySelectorAll('.card.is-touch').forEach(x => x.classList.remove('is-touch')));
+
+// 第二批互動：翻面、傾斜、點開大卡、收藏冊
+document.addEventListener('click', e => {
+  const k = e.target.closest('.card.K');
+  if (k) { k.classList.toggle('is-flipped'); return; }
+  const n = e.target.closest('.card.N');
+  if (n) {
+    if (e.target.closest('.x')) { n.classList.remove('is-open'); return; }
+    const t = e.target.closest('.tile[data-i]');
+    if (t) {
+      const x = [D.product, D.person][t.dataset.i];
+      n.querySelector('.zoom .im').innerHTML = img(x);
+      n.querySelector('.zoom .body').innerHTML = `<h2>${x.name}</h2><p style="margin:2px 0 0;font-size:13px;color:rgb(255 255 255 / .6)">${x.sub}</p>${tags(x)}${foot(x)}`;
+      n.classList.add('is-open');
+    }
+    return;
+  }
+  const slot = e.target.closest('.card.O .slot');
+  if (slot) {
+    const o = slot.closest('.card');
+    if (slot.classList.toggle('on')) slot.innerHTML = img(D.product); else slot.innerHTML = '';
+    const c = o.querySelectorAll('.slot.on').length;
+    o.querySelector('.cnt').textContent = `${c} / 9`;
+    o.classList.toggle('is-full', c === 9);
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointermove', e => {
+  const l = e.target.closest && e.target.closest('.card.L');
+  document.querySelectorAll('.card.L').forEach(x => { if (x !== l) { x.style.setProperty('--rx', '0deg'); x.style.setProperty('--ry', '0deg'); x.style.setProperty('--glare', 0); } });
+  if (!l || reduce) return;
+  const r = l.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  l.style.setProperty('--ry', ((px - .5) * 18).toFixed(1) + 'deg');
+  l.style.setProperty('--rx', ((.5 - py) * 18).toFixed(1) + 'deg');
+  l.style.setProperty('--mx', (100 - px * 100).toFixed(1) + '%');
+  l.style.setProperty('--glare', 1);
+});
 </script>
 </body>
 </html>
