@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
             name: "土鳳梨酥",
             price: "NT$ 500",
             qty: "10入/盒",
-            desc: "嚴選台灣在地小農土鳳梨，慢火熬煮酸甜鳳梨餡，搭配法國奶油酥皮，入口散發濃郁奶香與自然果酸層次。",
+            desc: "土鳳梨餡 × 奶油酥皮。酸感派。",
             allergens: "蛋、奶、麩質",
             ingredients: ["土鳳梨餡", "法國奶油", "中筋麵粉", "雞蛋", "細砂糖", "鹽"],
             notice: genericProductNotices
@@ -520,10 +520,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="pcard-lower">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-intro" aria-labelledby="pcard-pill-intro">
                         <ul class="pcard-rows">
-                            ${row('土鳳梨餡', '在地土鳳梨', '台灣小農種植，酸甜分明', true)}
-                            ${row('pot', '慢火熬餡', '保留果肉纖維，不把酸煮掉')}
-                            ${row('法國奶油', '法國奶油酥皮', '先是奶香，再來果酸')}
-                            ${row('box', '現做現寄', '接單現做，新鮮寄出')}
+                            ${row('土鳳梨餡', '土鳳梨', '酸感派', true)}
+                            ${row('pot', '熬餡', '留果肉纖維')}
+                            ${row('法國奶油', '酥皮', '奶油系')}
+                            ${row('box', '接單才做', '做完就寄')}
                         </ul>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing" aria-hidden="true">
@@ -536,10 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('warn', '過敏注意', '含蛋、奶、麩質，過敏者請勿食用', true)}
-                            ${row('cold', '收到請冷藏', '無防腐劑，請於期限內吃完')}
-                            ${row('sun', '回溫再吃', '冰過酥皮較硬，室溫放一下更香')}
-                            ${row('hand', '手工製作', '大小、烤色略有不同，不是瑕疵')}
+                            ${row('warn', '過敏', '蛋・奶・麩質', true)}
+                            ${row('cold', '冷藏', '無防腐劑')}
+                            ${row('sun', '回溫', '室溫放一下再吃')}
+                            ${row('hand', '手作', '大小烤色各不同')}
                         </ul>
                     </section>
                 </div>

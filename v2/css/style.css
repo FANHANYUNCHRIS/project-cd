@@ -10005,3 +10005,8 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 .xcard .xpanel.xpanel-rpg,
 .xcard .xpanel.xpanel-store { box-shadow: none; }
 #brand .bcard-logo-img { filter: none; }
+
+/* 短標籤元件（2026-11-29 文案改短：一段介紹改成幾顆標籤） */
+.xtags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.xtags li { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: rgb(255 255 255 / 0.9); background: rgb(255 255 255 / 0.06); }
+.xtags li b { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #d4af37); }
