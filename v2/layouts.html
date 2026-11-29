@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>【改版預覽】卡片版面比較</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=League+Spartan:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0e0e10; color: #fff; font-family: 'Noto Sans TC', sans-serif; -webkit-text-size-adjust: 100%; }
+:root { --gold: #d4af37; --gold2: #f3dc8a; --silver: #c9ccd3; --en: 'League Spartan', sans-serif; --serif: 'Noto Serif TC', serif; }
+.top { position: sticky; top: 0; z-index: 10; padding: 12px 20px; background: rgb(14 14 16 / .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgb(255 255 255 / .08); }
+.top h1 { margin: 0; font: 700 18px var(--serif); }
+.top p { margin: 4px 0 10px; font-size: 13px; color: rgb(255 255 255 / .6); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .08); }
+.seg button { min-height: 36px; min-width: 88px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: rgb(255 255 255 / .7); font: 700 14px 'Noto Sans TC', sans-serif; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #111; }
+.list { display: grid; gap: 44px; padding: 28px 20px 80px; max-width: 1200px; margin: 0 auto; }
+@media (min-width: 800px) { .list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } }
+.head { display: flex; align-items: baseline; gap: 10px; }
+.head b { font: 700 34px/1 var(--en); }
+.head span { font-size: 16px; font-weight: 700; }
+.note { margin: 4px 0 12px; font-size: 13px; line-height: 1.6; color: rgb(255 255 255 / .55); }
+
+/* ===== 共用卡片底 ===== */
+.card { position: relative; width: 100%; aspect-ratio: 63 / 88; max-height: 640px; border-radius: 22px; overflow: hidden; color: #fff; isolation: isolate; touch-action: pan-y; }
+.card img { display: block; }
+.en { font-family: var(--en); letter-spacing: .14em; }
+.serif { font-family: var(--serif); }
+.shine { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / .28), transparent 42%); mix-blend-mode: overlay; }
+.card.is-touch .shine { opacity: 1; }
+.rar { color: var(--gold); letter-spacing: .1em; }
+
+/* ===== A 現在 ===== */
+.A { background: linear-gradient(170deg, #18181b, #0b0b0d 70%); border: 1px solid rgb(255 255 255 / .18); display: flex; flex-direction: column; }
+.A .art { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; background: radial-gradient(60% 55% at 50% 55%, rgb(212 175 55 / .16), transparent 70%); }
+.A .art img { height: 100%; width: 100%; object-fit: cover; }
+.A .art img.cut { object-fit: contain; width: auto; max-width: 100%; }
+.A .body { padding: 16px 20px 20px; }
+.A .eb { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .1em; }
+.A .eb i { font: 700 20px 'Cormorant Garamond', serif; color: var(--gold); font-style: normal; margin-right: 6px; }
+.A h2 { margin: 2px 0 0; font: 900 28px/1.25 var(--serif); }
+.A .sub { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: rgb(255 255 255 / .7); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.tags li { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 13px; border: 1px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .06); }
+
+/* ===== B 標準收藏卡 ===== */
+.B { padding: 10px; background: linear-gradient(140deg, #e9ebef, #9a9ea8 45%, #e2e4e9 60%, #8d919b); }
+.B .in { height: 100%; border-radius: 14px; background: #121214; display: flex; flex-direction: column; padding: 12px 12px 10px; }
+.B .top1 { display: flex; align-items: center; gap: 8px; }
+.B .kind { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .75); }
+.B h2 { margin: 0; flex: 1; font: 900 22px/1.2 var(--serif); }
+.B .hp { display: flex; align-items: center; gap: 6px; font: 700 20px var(--en); letter-spacing: .02em; }
+.B .hp small { font-size: 10px; letter-spacing: .1em; color: rgb(255 255 255 / .6); }
+.badge { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #111; font: 900 13px var(--serif); flex: none; }
+.B .frame { position: relative; margin-top: 8px; flex: 1; min-height: 0; border-radius: 8px; overflow: hidden; border: 2px solid var(--silver); background: radial-gradient(70% 70% at 50% 60%, #2a2418, #0d0d0f); }
+.B .frame img { width: 100%; height: 100%; object-fit: cover; }
+.B .frame img.cut { object-fit: contain; object-position: bottom; }
+.B .spec { margin: 6px 0 0; padding: 4px 8px; border-radius: 6px; background: rgb(255 255 255 / .07); font-size: 11px; color: rgb(255 255 255 / .7); text-align: center; letter-spacing: .04em; }
+.moves { margin: 8px 0 0; padding: 0; list-style: none; }
+.moves li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid rgb(255 255 255 / .08); }
+.moves .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .1); font-size: 13px; }
+.moves b { font-size: 15px; }
+.moves em { font: 700 18px var(--en); font-style: normal; color: var(--gold2); }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 0; padding: 5px 0; border-top: 1px solid rgb(255 255 255 / .25); border-bottom: 1px solid rgb(255 255 255 / .25); }
+.cells div { text-align: center; }
+.cells div + div { border-left: 1px solid rgb(255 255 255 / .12); }
+.cells small { display: block; font-size: 10px; color: rgb(255 255 255 / .55); }
+.cells span { font-size: 12px; font-weight: 700; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 600 10px var(--en); letter-spacing: .12em; color: rgb(255 255 255 / .55); }
+.foot .set { padding: 1px 5px; border-radius: 3px; background: #fff; color: #111; }
+.foot .sp { flex: 1; }
+
+/* ===== C 數值條卡 ===== */
+.C { background: #0d0d0f; border: 1px solid rgb(212 175 55 / .4); display: flex; flex-direction: column; }
+.C .art { position: relative; flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(70% 70% at 50% 70%, #2a2418, #0d0d0f); }
+.C .art img { width: 100%; height: 100%; object-fit: cover; }
+.C .art img.cut { object-fit: contain; object-position: bottom; }
+.C .no { position: absolute; left: 14px; top: 10px; font: 700 54px/1 var(--en); color: var(--gold2); text-shadow: 0 2px 12px rgb(0 0 0 / .7); }
+section { scroll-margin-top: 130px; }
+.C .rar2 { position: absolute; right: 14px; top: 16px; font-size: 14px; }
+.C .body { padding: 14px 18px 16px; display: flex; flex-direction: column; }
+.C .row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.C h2 { margin: 0; font: 900 26px var(--serif); }
+.C .price { font: 700 22px var(--en); color: var(--gold2); }
+.C .sub { margin: 0 0 8px; font-size: 13px; color: rgb(255 255 255 / .6); }
+.bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 42px 1fr 26px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.bars i { height: 8px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; position: relative; }
+.bars i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: linear-gradient(90deg, #9b7a22, var(--gold2)); }
+.bars span { font: 700 13px var(--en); text-align: right; color: rgb(255 255 255 / .7); }
+.C .tags { margin-top: 12px; }
+
+/* ===== D 滿版主角卡 ===== */
+.D { background: #000; border: 1px solid rgb(255 255 255 / .25); }
+.D .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.D .bg.cut { object-fit: contain; object-position: bottom; background: radial-gradient(70% 60% at 50% 55%, #3b2f12, #000 75%); }
+.D::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(0 0 0 / .55), transparent 22%, transparent 52%, rgb(0 0 0 / .92) 82%); }
+.D .t { position: absolute; z-index: 2; left: 18px; right: 18px; top: 16px; display: flex; justify-content: space-between; align-items: center; }
+.D .t h2 { margin: 0; font: 900 26px var(--serif); text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+.D .t .hp { font: 700 20px var(--en); }
+.D .b { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 16px; }
+.D .b .sub { margin: 0; font-size: 14px; font-weight: 700; color: rgb(255 255 255 / .8); }
+.D .foot { color: rgb(255 255 255 / .7); }
+
+/* ===== E 反閃卡（圖乾淨，底板有暗紋） ===== */
+.E { background: #101012; border: 1px solid rgb(255 255 255 / .15); padding: 14px; display: flex; flex-direction: column; }
+.E::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .22;
+  background: url("../images/unicorn-logo-white.png") center 38% / 70% no-repeat, repeating-linear-gradient(45deg, transparent 0 10px, rgb(255 255 255 / .05) 10px 11px); }
+.E .holo { position: absolute; inset: 0; z-index: -1; opacity: .35; background: linear-gradient(115deg, transparent 20%, rgb(255 154 213 / .4), rgb(138 216 255 / .4), rgb(159 255 203 / .35), transparent 80%); background-size: 220% 220%; background-position: var(--mx, 50%) var(--my, 50%); mix-blend-mode: screen; }
+.E .top1 { display: flex; justify-content: space-between; align-items: center; }
+.E h2 { margin: 0; font: 900 24px var(--serif); }
+.E .hp { font: 700 20px var(--en); }
+.E .frame { margin-top: 10px; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: #0b0b0c; border: 1px solid rgb(255 255 255 / .25); }
+.E .frame img { width: 100%; height: 100%; object-fit: cover; }
+.E .frame img.cut { object-fit: contain; object-position: bottom; }
+.E .sub { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: rgb(255 255 255 / .75); }
+.E .foot .set { background: #111; color: #fff; border: 1px solid #fff; }
+
+/* ===== F 金卡 ===== */
+.F { padding: 8px; background: linear-gradient(135deg, #8a6a1f, #f6e3a1 25%, #b8912e 45%, #fff2c4 60%, #9c7a26 80%, #e9cf7c); }
+.F .in { position: relative; height: 100%; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  background: radial-gradient(circle, rgb(212 175 55 / .25) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(170deg, #3a2d0c, #120e05 70%); }
+.F .top1 { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 0; color: var(--gold2); }
+.F h2 { margin: 0; font: 900 24px var(--serif); color: var(--gold2); }
+.F .hp { font: 700 20px var(--en); }
+.F .art { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; }
+.F .art img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.35) saturate(1.2); }
+.F .art img.cut { object-fit: contain; object-position: bottom; filter: sepia(.25) saturate(1.1) drop-shadow(0 0 2px #f3dc8a); }
+.F .b { padding: 10px 14px 12px; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .6)); }
+.F .sub { margin: 0; font-size: 14px; font-weight: 700; color: var(--gold2); }
+.F .foot { color: rgb(243 220 138 / .8); }
+.F .foot .set { background: var(--gold); }
+
+/* ===== G 證件檔案卡 ===== */
+.G { background: #f2f0ea; color: #111; border-radius: 18px; display: flex; flex-direction: column; padding: 14px; }
+.G .bar { display: flex; justify-content: space-between; align-items: center; font: 700 11px var(--en); letter-spacing: .2em; padding-bottom: 8px; border-bottom: 2px solid #111; }
+.G .bar b { background: #111; color: var(--gold2); padding: 3px 8px; border-radius: 4px; }
+.G .mid { flex: 1; min-height: 0; display: grid; grid-template-columns: 46% 1fr; gap: 12px; margin-top: 12px; }
+.G .ph { border-radius: 10px; overflow: hidden; background: #111; }
+.G .ph img { width: 100%; height: 100%; object-fit: cover; }
+.G .ph img.cut { object-fit: contain; object-position: bottom; background: radial-gradient(70% 60% at 50% 60%, #3b3b3f, #111); }
+.G dl { margin: 0; display: grid; gap: 8px; align-content: start; }
+.G dt { font: 600 10px var(--en); letter-spacing: .18em; color: rgb(0 0 0 / .45); }
+.G dd { margin: 0; font-size: 15px; font-weight: 700; }
+.G dd.big { font: 900 24px/1.2 var(--serif); }
+.G .code { margin-top: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.G .barcode { height: 34px; flex: 1; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 5px, transparent 5px 8px, #111 8px 11px, transparent 11px 12px); }
+.G .code span { font: 700 26px/1 var(--en); }
+.G .tags li { border-color: rgb(0 0 0 / .2); background: #fff; color: #111; }
+
+/* ===== H 韓系偶像小卡 ===== */
+.H { background: #fff; color: #111; border-radius: 18px; padding: 10px 10px 0; display: flex; flex-direction: column; box-shadow: 0 1px 0 rgb(255 255 255 / .2); }
+.H .ph { flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #ffe3ec, #c9e8ff); position: relative; }
+.H .ph img { width: 100%; height: 100%; object-fit: cover; }
+.H .ph img.cut { object-fit: contain; object-position: bottom; }
+.H .stk { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: #fff; font: 700 12px var(--en); letter-spacing: .1em; transform: rotate(-6deg); }
+.H .heart { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; background: #ff5c8a; color: #fff; display: grid; place-items: center; font-size: 18px; }
+.H .cap { padding: 10px 6px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.H h2 { margin: 0; font: 900 22px var(--serif); }
+.H .sub { margin: 0; font-size: 13px; color: rgb(0 0 0 / .55); }
+.H .sig { font: italic 700 22px 'Cormorant Garamond', serif; color: #ff5c8a; transform: rotate(-8deg); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .shine { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>卡片版面比較</h1>
+  <p>參考寶可夢卡的排法，只學原理不抄外觀。顏色先用現在的黑金，之後再換。手指按住卡片滑動會有反光。</p>
+  <div class="seg" role="group" aria-label="切換卡片內容">
+    <button type="button" aria-pressed="true" data-kind="product">產品卡</button>
+    <button type="button" aria-pressed="false" data-kind="person">人物卡</button>
+  </div>
+</header>
+<main class="list" id="list"></main>
+<script>
+const D = {
+  product: { name: '土鳳梨酥', sub: '鳳梨酥系｜10 入／盒', kind: '甜點', hp: '500', hpL: 'NT$', badge: '酸', img: '../images/xmas/product.jpg', cut: false,
+    spec: 'NO.001｜10 入｜接單才做｜冷藏', no: '001',
+    moves: [['🍍', '土鳳梨餡', '酸 4'], ['🧈', '奶油酥皮', '酥 4']],
+    bars: [['酸感', 80], ['酥度', 80], ['甜度', 40]],
+    cells: [['過敏', '蛋奶麩質'], ['保存', '冷藏'], ['取貨', '5 天後']],
+    tags: ['#酸感派', '#接單才做', '#冷藏'], set: 'CD-S1', num: '001/008', rar: '✦' },
+  person: { name: '武裝神姬', sub: '咖啡甜點專家', kind: '人物', hp: '99', hpL: 'LV.', badge: '品', img: '../images/staff01-nobg.webp', cut: true,
+    spec: 'ID.01｜品管｜試吃十輪才上市', no: '01',
+    moves: [['☕', '盲測', '10 輪'], ['🛡', '品管', 'MAX']],
+    bars: [['品管', 100], ['手速', 70], ['耐心', 30]],
+    cells: [['職位', '品管'], ['武器', '味覺'], ['弱點', '甜點']],
+    tags: ['#品管魔王', '#十輪盲測', '#最後一關'], set: 'CD-S1', num: '01/02', rar: '✦✦' }
+};
+const V = [
+  ['A', '現在（比較基準）', '現在網站的卡片：上面大圖、下面字。'],
+  ['B', '標準收藏卡', '銀框＋圖框。左上名字、右上價格和口味圓標；圖下一行規格；中間兩列重點；底部三格固定資訊；最下面印系列編號和稀有度。'],
+  ['C', '數值條卡', '大編號壓在圖上，用遊戲數值條代替文字介紹。'],
+  ['D', '滿版主角卡', '拿掉圖框，圖片撐滿整張，字壓在底部暗影上。適合招牌商品和人物。'],
+  ['E', '反閃卡', '圖片乾淨不反光，反而是底板有獨角獸暗紋和彩虹反光。'],
+  ['F', '金卡', '全金框＋網點底，最高等級的限定款用。'],
+  ['G', '證件檔案卡', '像員工證：條碼、大編號、左圖右資料，偏潮牌感。'],
+  ['H', '韓系偶像小卡', '白邊小卡＋貼紙＋簽名，韓團周邊的感覺。']
+];
+const img = d => `<img ${d.cut ? 'class="cut"' : ''} src="${d.img}" alt="" loading="lazy">`;
+const imgBg = d => `<img class="bg ${d.cut ? 'cut' : ''}" src="${d.img}" alt="" loading="lazy">`;
+const tags = d => `<ul class="tags">${d.tags.map(t => `<li>${t}</li>`).join('')}</ul>`;
+const foot = d => `<div class="foot"><span class="set">${d.set}</span><span>${d.num}</span><span class="sp"></span><span class="rar">${d.rar}</span></div>`;
+const T = {
+  A: d => `<div class="art">${img(d)}</div><div class="body"><p class="eb"><i>0${d === D.product ? 1 : 2}</i>${d.kind}</p><h2>${d.name}</h2><p class="sub">${d.sub}</p>${tags(d)}</div>`,
+  B: d => `<div class="in"><div class="top1"><span class="kind">${d.kind}</span><h2>${d.name}</h2><span class="hp"><small>${d.hpL}</small>${d.hp}</span><span class="badge">${d.badge}</span></div>
+    <div class="frame">${img(d)}</div><p class="spec">${d.spec}</p>
+    <ul class="moves">${d.moves.map(m => `<li><span class="ic">${m[0]}</span><b>${m[1]}</b><em>${m[2]}</em></li>`).join('')}</ul>
+    <div class="cells">${d.cells.map(c => `<div><small>${c[0]}</small><span>${c[1]}</span></div>`).join('')}</div>${foot(d)}</div>`,
+  C: d => `<div class="art">${img(d)}<span class="no">${d.no}</span><span class="rar rar2">${d.rar}</span></div><div class="body"><div class="row1"><h2>${d.name}</h2><span class="price">${d.hpL} ${d.hp}</span></div><p class="sub">${d.sub}</p>
+    <ul class="bars">${d.bars.map(b => `<li>${b[0]}<i style="--v:${b[1]}%"></i><span>${b[1] / 20}</span></li>`).join('')}</ul>${tags(d)}</div>`,
+  D: d => `${imgBg(d)}<div class="t"><h2>${d.name}</h2><span class="hp">${d.hpL} ${d.hp}</span></div><div class="b"><p class="sub">${d.sub}</p>${tags(d)}${foot(d)}</div>`,
+  E: d => `<span class="holo"></span><div class="top1"><h2>${d.name}</h2><span class="hp">${d.hpL} ${d.hp}</span></div><div class="frame">${img(d)}</div><p class="sub">${d.sub}</p>${tags(d)}${foot(d)}`,
+  F: d => `<div class="in"><div class="top1"><h2>${d.name}</h2><span class="hp">${d.hpL} ${d.hp}</span></div><div class="art">${img(d)}</div><div class="b"><p class="sub">${d.sub}</p>${foot({ ...d, rar: '★★★' })}</div></div>`,
+  G: d => `<div class="bar"><span>PROJECT.CD ${d === D.product ? 'ITEM' : 'STAFF'}</span><b>${d.set}</b></div>
+    <div class="mid"><div class="ph">${img(d)}</div><dl><div><dt>NAME</dt><dd class="big">${d.name}</dd></div><div><dt>${d === D.product ? 'TYPE' : 'ROLE'}</dt><dd>${d.sub.split('｜')[0]}</dd></div>${d.cells.map(c => `<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join('')}</dl></div>
+    ${tags(d)}<div class="code"><span class="barcode"></span><span>${d.no}</span></div>`,
+  H: d => `<div class="ph">${img(d)}<span class="stk">${d === D.product ? 'NEW' : 'STAFF'}</span><span class="heart">♥</span></div><div class="cap"><div><h2>${d.name}</h2><p class="sub">${d.sub}</p></div><span class="sig">${d === D.product ? 'Pineapple' : 'Kami'}</span></div>`
+};
+let kind = 'product';
+function render() {
+  const d = D[kind];
+  document.getElementById('list').innerHTML = V.map(([k, name, note]) => `
+    <section><div class="head"><b>${k}</b><span>${name}</span></div><p class="note">${note}</p>
+    <article class="card ${k}">${T[k](d)}<span class="shine"></span></article></section>`).join('');
+}
+render();
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  kind = b.dataset.kind;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+}));
+// 手指或滑鼠在卡片上移動：反光跟著走
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  document.querySelectorAll('.card.is-touch').forEach(x => x !== c && x.classList.remove('is-touch'));
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+  c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  c.classList.add('is-touch');
+});
+document.addEventListener('pointerleave', () => document.querySelectorAll('.card.is-touch').forEach(x => x.classList.remove('is-touch')));
+</script>
+</body>
+</html>
