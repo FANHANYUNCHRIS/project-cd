@@ -5,10 +5,10 @@
 **最後更新**：2026-11-28，Claude（品牌區改直排）
 
 ## 改版方式（擁有者決定 2026-11-29）
-- **正式網站先保留不動**，改版一律在  資料夾做，網址 https://fanhanyunchris.github.io/project-cd/v2/ （標題前面有【改版預覽】，不給搜尋引擎收錄）。
-- 保存點：git 標籤 （= c7cd802，改版前的正式網站）。要回到這版：。
--  只複製了 index.html、css/style.css、js/ 裡首頁用的 6 個檔；照片（images/）和 3D 大樓（building/）跟正式網站共用，路徑都改成 、，CSS 裡是 。改版要換新圖就放 images/，兩邊都看得到但正式網站不會用到。
-- 改版滿意、擁有者說要換上去時：把 v2/ 的 index.html、css、js 搬回根目錄，路徑改回（→ 等），拿掉標題的【改版預覽】，再刪掉 v2/（刪之前先問擁有者）。
+- **正式網站先保留不動**，改版一律在 `v2/` 資料夾做，網址 https://fanhanyunchris.github.io/project-cd/v2/ （分頁標題前面有【改版預覽】；整站本來就設了不給搜尋引擎收錄）。
+- 保存點：git 標籤 `save-2026-11-29`（= c7cd802，改版前的正式網站）。要把正式網站拿回這版：`git checkout save-2026-11-29 -- index.html css js`。
+- `v2/` 只複製了 index.html、css/style.css、js/ 裡首頁用的 6 個檔；照片（images/）和 3D 大樓（building/）跟正式網站共用，路徑改成 `../images/`、`../building/`，CSS 裡是 `../../images/`。改版要換新圖就放 images/。
+- 改版滿意、擁有者說要換上去時：把 v2/ 的 index.html、css、js 搬回根目錄，路徑改回（`../images/` → `images/`、`../../images/` → `../images/`、`../sw.js` → `sw.js`），拿掉標題的【改版預覽】，再刪掉 v2/（刪之前先問擁有者）。
 - admin.html、latte.html、building/ 沒有複製，還是用正式那份。
 
 ## 目前狀態（全部已上線 https://fanhanyunchris.github.io/project-cd/ ）
