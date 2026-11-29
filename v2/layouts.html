@@ -408,6 +408,49 @@ section { scroll-margin-top: 130px; }
 .T .bt { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgb(255 255 255 / .6); }
 .T .bt b { font: 700 13px var(--en); letter-spacing: .1em; color: var(--gold); }
 
+/* ===== U 寶可夢 ex 全套（照擁有者參考圖） ===== */
+.U { padding: 10px; border-radius: 18px;
+  background: radial-gradient(circle, rgb(255 255 255 / .9) 0 1px, transparent 1.6px) 0 0 / 18px 18px, radial-gradient(circle, rgb(255 255 255 / .6) 0 1px, transparent 1.4px) 9px 9px / 26px 26px,
+  conic-gradient(from 210deg at var(--mx, 50%) var(--my, 40%), #ffd84a, #ff9ad5, #9fd8ff, #b9ffd2, #fff2a8, #ffd84a); }
+.U .pn { --p1: #ffe792; --p2: #f2b935; height: 100%; border-radius: 10px; padding: 8px 10px 7px; display: flex; flex-direction: column; gap: 5px; color: #161616;
+  background: radial-gradient(120% 60% at 30% 75%, rgb(255 255 255 / .3), transparent 60%), linear-gradient(180deg, var(--p1), var(--p2)); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); }
+.U.cool .pn { --p1: #b4f0ea; --p2: #46abb2; }
+.U .hd { display: flex; align-items: center; gap: 5px; }
+.U .stg { padding: 3px 8px; border-radius: 999px; background: rgb(255 255 255 / .9); font-size: 11px; font-weight: 900; box-shadow: 0 1px 2px rgb(0 0 0 / .3); white-space: nowrap; }
+.U h2 { margin: 0; font: 900 22px var(--serif); white-space: nowrap; }
+.U .ex { font: italic 700 28px/1 'Cormorant Garamond', serif; color: #b8860b; text-shadow: 0 1px 0 #fff, 0 -1px 0 #fff; }
+.U .sp { flex: 1; }
+.U .hp { font: 700 24px var(--en); white-space: nowrap; }
+.U .hp small { font: 700 10px var(--en); margin-right: 2px; }
+.U .hd .seal { width: 30px; height: 30px; font-size: 14px; }
+.U .art { position: relative; flex: 1; min-height: 0; }
+.U .win { position: absolute; inset: 0; overflow: hidden; border: 3px solid; border-color: #fff2c4 #c9971f #8a6a14 #fff2c4; box-shadow: 0 3px 8px rgb(0 0 0 / .35);
+  background: radial-gradient(circle, rgb(255 255 255 / .7) 0 1px, transparent 1.5px) 0 0 / 14px 14px, radial-gradient(70% 70% at 55% 55%, #4a3e1e, #0d0d0f); }
+.U.cool .win { background: radial-gradient(circle, rgb(255 255 255 / .7) 0 1px, transparent 1.5px) 0 0 / 14px 14px, radial-gradient(70% 70% at 55% 55%, #1f5c63, #0b1418); }
+.U .win img { width: 100%; height: 100%; object-fit: cover; }
+.U .pop { position: absolute; z-index: 2; left: 0; right: 0; top: -14px; bottom: -4px; display: flex; justify-content: center; pointer-events: none; }
+.U .pop img { height: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .45)); }
+.U .evo { position: absolute; z-index: 3; top: 6px; left: -4px; display: flex; align-items: center; }
+.U .evo .seal { width: 30px; height: 30px; font-size: 14px; border-radius: 6px; box-shadow: 0 0 0 2px #fff, 0 2px 4px rgb(0 0 0 / .4); }
+.U .evo em { margin-left: -2px; padding: 3px 16px 3px 8px; font-style: normal; font-size: 10px; font-weight: 700; background: rgb(255 255 255 / .88); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.U .mv { position: relative; z-index: 3; margin: 0; padding: 0; list-style: none; }
+.U .mv li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; min-height: 34px; }
+.U .cost { display: flex; gap: 3px; }
+.U .cost i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 900 10px var(--serif); font-style: normal; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffe7a0, #c9971f 55%, #6b4a08); box-shadow: 0 0 0 1.5px #fff, 0 1px 2px rgb(0 0 0 / .4); }
+.U .cost i.n { color: #111; background: radial-gradient(circle at 35% 30%, #fff, #cfd3da 60%, #8b9099); }
+.U .mv h3 { margin: 0; text-align: center; font: 900 19px var(--serif); }
+.U .mv b { font: 700 24px var(--en); }
+.U .mv p { grid-column: 1 / -1; margin: -3px 0 2px; font-size: 11px; font-weight: 700; }
+.U .wr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.U .wr div { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: 4px; background: linear-gradient(180deg, #f4f5f7, #c9ccd3); font-size: 11px; font-weight: 700; box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+.U .wr small { font-size: 10px; color: rgb(0 0 0 / .55); }
+.U .ft { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.U .cr { font: italic 600 9px var(--en); letter-spacing: .04em; line-height: 1.4; }
+.U .cr span { display: block; font-style: normal; font-size: 11px; letter-spacing: 2px; }
+.U .rule { flex: 1; max-width: 70%; padding: 4px 14px 4px 16px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); background: linear-gradient(90deg, #f3dc8a, #c9971f 70%, #fff2c4); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.U .rule b { display: inline-block; padding: 0 6px; background: #151515; color: #f3dc8a; font: italic 700 10px var(--en); letter-spacing: .06em; }
+
 @media (prefers-reduced-motion: reduce) { .K .flip, .L .tilt, .N .zoom { transition: none; } .O .slot.on { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .shine { display: none; } }
 </style>
@@ -459,7 +502,8 @@ const V = [
   ['Q', '星級全圖卡', '寶可夢的滿版大圖，加遊戲王的等級星和漢字圓章；底部半透明面板放招式和價格。'],
   ['R', '融合進化卡', '遊戲王的「融合」：上面兩個材料圓章相加；圖片左上角是寶可夢的「進化自」小標。'],
   ['S', '靈擺雙色卡', '遊戲王靈擺卡的上下雙色框，中間一條左右刻度（酸／甜），下面固定價格。'],
-  ['T', '連結箭頭＋ex 卡', '圖片四周八個箭頭，亮起的代表搭配方向（遊戲王連結）；名字旁加寶可夢 ex 標，下面一條限定規則。']
+  ['T', '連結箭頭＋ex 卡', '圖片四周八個箭頭，亮起的代表搭配方向（遊戲王連結）；名字旁加寶可夢 ex 標，下面一條限定規則。'],
+  ['U', '寶可夢 ex 全套（照你給的圖）', '彩虹閃卡底＋手指滑過會流動、人物衝出圖框、左上進化小圖、能量圓點招式列、兩條灰色小格、右下 ex 規則金條。官方的 ex 字和能量符號換成我們的字體和漢字圓章。']
 ];
 const img = d => `<img ${d.cut ? 'class="cut"' : ''} src="${d.img}" alt="" loading="lazy">`;
 const imgBg = d => `<img class="bg ${d.cut ? 'cut' : ''}" src="${d.img}" alt="" loading="lazy">`;
@@ -524,7 +568,14 @@ const T = {
     return `<div class="hd"><h2>${d.name}</h2><span class="ex">ex</span><span class="sp"></span><span class="hp"><small>${d.hpL}</small>${d.hp}</span></div>
     <div class="lk">${['tl', 't', 'tr', 'r', 'br', 'b', 'bl', 'l'].map(x => `<span class="ar ${x}${lit.includes(x) ? ' on' : ''}"></span>`).join('')}<div class="art">${img(d)}</div></div>
     <div class="rule"><small>ex 規則</small>${p ? '限定批次・每單限購 1 盒' : '看板角色・全店唯一'}</div>
-    <div class="bt"><b>LINK-${lit.length}</b><span>${p ? '搭配：咖啡・拿鐵・茶' : '搭檔：強襲魔女'}</span></div>`; }
+    <div class="bt"><b>LINK-${lit.length}</b><span>${p ? '搭配：咖啡・拿鐵・茶' : '搭檔：強襲魔女'}</span></div>`; },
+  U: d => { const p = d === D.product; const c = (s) => s.split('').map(x => x === '★' ? '<i class="n">★</i>' : `<i>${x}</i>`).join('');
+    const mv = p ? [['酸', '土鳳梨餡', '80', ''], ['酥酥★', '奶油酥皮', '80+', '室溫放一下再吃，酥度再＋20。']] : [['品', '十輪盲測', '10', ''], ['品品★', '品管', 'MAX', '新品沒過她這關就不上市。']];
+    return `<div class="pn"><div class="hd"><span class="stg">${p ? '1階進化' : '2階進化'}</span><h2>${d.name}</h2><span class="ex">ex</span><span class="sp"></span><span class="hp"><small>${d.hpL}</small>${d.hp}</span><span class="seal ${p ? '' : 'cool'}">${d.badge}</span></div>
+    <div class="art"><div class="win">${p ? img(d) : ''}</div>${p ? '' : `<div class="pop">${img(d)}</div>`}<span class="evo"><span class="seal cool">${p ? '鳳' : '見'}</span><em>${p ? '從 一般鳳梨酥 進化' : '從 見習店員 進化'}</em></span></div>
+    <ul class="mv">${mv.map(m => `<li><span class="cost">${c(m[0])}</span><h3>${m[1]}</h3><b>${m[2]}</b>${m[3] ? `<p>${m[3]}</p>` : ''}</li>`).join('')}</ul>
+    <div class="wr">${(p ? [['過敏', '蛋・奶・麩質'], ['保存', '冷藏']] : [['弱點', '甜點 ×2'], ['撤退', '★★★']]).map(w => `<div><small>${w[0]}</small>${w[1]}</div>`).join('')}</div>
+    <div class="ft"><span class="cr">Illus. Project.CD<span>◇◇◇◇</span></span><span class="rule"><b>ex 規則</b><br>${p ? '限定批次・每單限購 1 盒' : '看板角色・全店唯一'}</span></div></div>`; }
 };
 let kind = 'product';
 function render() {
@@ -532,7 +583,7 @@ function render() {
   document.getElementById('list').innerHTML = V.map(([k, name, note]) => k === 'batch'
     ? `<div class="batch"><h2>${name}</h2><p>${note}</p></div>`
     : `<section><div class="head"><b>${k}</b><span>${name}</span></div><p class="note">${note}</p>
-    <article class="card ${k}${'IPRS'.includes(k) && kind === 'person' ? ' cool' : ''}">${T[k](d)}${'KLNO'.includes(k) ? '' : '<span class="shine"></span>'}</article></section>`).join('');
+    <article class="card ${k}${'IPRSU'.includes(k) && kind === 'person' ? ' cool' : ''}">${T[k](d)}${'KLNO'.includes(k) ? '' : '<span class="shine"></span>'}</article></section>`).join('');
 }
 render();
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
