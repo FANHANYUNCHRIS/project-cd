@@ -11088,6 +11088,41 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
     font-family: Inter, 'Noto Sans TC', sans-serif;
 }
 
+/* 登入接續購物與聯絡入口 */
+.hsheet .auth-cart-intent {
+    margin: 0;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid currentColor;
+    border-radius: var(--sp-2);
+    font-size: 13px;
+    line-height: 1.4;
+}
+#auth-modal:has(#auth-cart-intent:not([hidden])) .auth-modal-logo-icon { display: none; }
+#contact-modal .contact-line {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    justify-items: stretch;
+    gap: var(--sp-3);
+    width: min(100%, 420px);
+    margin-inline: auto;
+}
+.contact-line h2, .contact-line p { margin: 0; }
+#contact-modal .contact-line-link {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    padding-inline: var(--sp-3);
+    border-radius: var(--sp-3);
+    background: #06c755;
+    color: #08160e;
+    font-weight: 700;
+    text-decoration: none;
+}
+.contact-line-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */

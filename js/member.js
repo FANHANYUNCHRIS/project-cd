@@ -3,12 +3,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const auth = firebase.auth();
     const db = firebase.firestore();
     let currentUser = null;
+    let pendingCartItem = null;
 
     /* =========================================
        1. 會員登入／註冊
        ========================================= */
     const authModal = document.getElementById('auth-modal');
     const authModalClose = document.getElementById('auth-modal-close');
+    const authCartIntent = document.getElementById('auth-cart-intent');
     const authTabs = document.querySelectorAll('.auth-tab');
     const loginForm = document.getElementById('login-form');
     const signupForm = document.getElementById('signup-form');
@@ -58,7 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.addEventListener('click', () => switchAuthTab(tab.dataset.tab));
     });
 
-    function openAuthModal(tab) {
+    function openAuthModal(tab, cartItem = null) {
+        pendingCartItem = cartItem;
+        authCartIntent.hidden = !cartItem;
+        authCartIntent.textContent = cartItem ? `登入後會加入 ${cartItem.name} × ${cartItem.qty} 盒` : '';
         switchAuthTab(tab || 'login');
         openModal(authModal);
     }
@@ -378,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
         auth.setPersistence(persistence)
             .then(() => auth.signInWithEmailAndPassword(email, password))
             .then(cred => {
+                resumePendingCart(cred.user.uid);
                 loginForm.reset();
                 closeModal(authModal);
                 db.collection('users').doc(cred.user.uid).update({
@@ -435,6 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         auth.createUserWithEmailAndPassword(email, password)
             .then(cred => {
+                resumePendingCart(cred.user.uid);
                 return db.collection('users').doc(cred.user.uid).set({
                     displayName: name,
                     phone: phone,
@@ -487,6 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             auth.signInWithPopup(googleProvider)
                 .then(result => {
+                    resumePendingCart(result.user.uid);
                     return db.collection('users').doc(result.user.uid).set({
                         displayName: result.user.displayName || '',
                         email: result.user.email || '',
@@ -511,6 +519,10 @@ document.addEventListener('DOMContentLoaded', () => {
         [navAccountIconPersonMobile, navAccountIconCrownMobile],
     ];
 
+    new MutationObserver(() => {
+        if (authModal.getAttribute('aria-hidden') === 'true') pendingCartItem = null;
+    }).observe(authModal, { attributes: true, attributeFilter: ['aria-hidden'] });
+
     auth.onAuthStateChanged(user => {
         currentUser = user;
         if (user) {
@@ -532,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 navAccountBtns.forEach(btn => { btn.title = name + '（點擊登出）'; });
             });
             subscribeCart(user.uid);
+            resumePendingCart(user.uid);
         } else {
             navAccountIconPairs.forEach(([person, crown]) => {
                 person.removeAttribute('hidden');
@@ -607,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addToCartBtn = document.getElementById('product-modal-add-cart');
     const addCartNote = document.getElementById('product-modal-add-note');
     const cartBody = document.getElementById('cart-body');
+    const cartResumeError = document.getElementById('cart-resume-error');
     const cartLoginGate = document.getElementById('cart-login-gate');
     const cartLoginGateCta = document.getElementById('cart-login-gate-cta');
 
@@ -712,6 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function unsubscribeCart() {
         if (cartUnsubscribe) { cartUnsubscribe(); cartUnsubscribe = null; }
         cartItems = [];
+        cartResumeError.hidden = true;
         renderCartModal();
     }
 
@@ -740,11 +755,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 寫進購物車的共用入口：產品彈窗、首頁產品區的「加入購物車」都走這裡，
     // 登入檢查、Firestore 同步、徽章動畫只維護一份。未登入回傳 false 並開登入彈窗
+    async function resumePendingCart(uid) {
+        const item = pendingCartItem;
+        if (!item) return;
+        pendingCartItem = null;
+        cartResumeError.hidden = true;
+        const ref = db.collection('carts').doc(uid);
+        try {
+            await db.runTransaction(async transaction => {
+                const snapshot = await transaction.get(ref);
+                const items = (snapshot.exists && snapshot.data().items) || [];
+                const existing = items.find(entry => entry.productId === item.productId);
+                if (existing) existing.qty += item.qty;
+                else items.push(item);
+                transaction.set(ref, { items, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            });
+            if (currentUser?.uid !== uid) return;
+            animateCartBadge = true;
+            renderCartBadge();
+            if (typeof window.showItemGet === 'function') window.showItemGet(item.name, item.qty);
+        } catch (error) {
+            console.error('登入後加入購物車失敗', error);
+            if (currentUser?.uid !== uid) return;
+            cartResumeError.textContent = '剛選的商品尚未加入，請回商品頁再試一次。';
+            cartResumeError.hidden = false;
+        }
+    }
+
     function addItemToCart({ productId, name, price, qty }) {
         if (!currentUser) {
-            openAuthModal('login');
+            openAuthModal('login', { productId, name, price, qty });
             return false;
         }
+        cartResumeError.hidden = true;
         const existing = cartItems.find(it => it.productId === productId);
         if (existing) {
             existing.qty += qty;

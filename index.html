@@ -109,7 +109,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261130-loot-box">
+    <link rel="stylesheet" href="css/style.css?v=20261130-cart-contact">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
@@ -124,7 +124,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261130-checkout" defer></script>
-    <script src="js/member.js?v=20261130-checkout" defer></script>
+    <script src="js/member.js?v=20261130-cart-contact" defer></script>
     <script src="js/pagination.js?v=20261130-checkout" defer></script>
 </head>
 
@@ -552,18 +552,17 @@
         <button class="modal-close" id="contact-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         <!-- 2026-11-30 擁有者：與我聯繫改成跟會員登入、購物車同一種全滿黑卡，叉叉同款 -->
         <p class="hs-eyebrow contact-eyebrow"><span class="hs-tri" aria-hidden="true"></span>與我聯繫<span class="hs-en" lang="en">CONTACT</span></p>
-        <div class="contact-glass-card">
-            <div class="contact-glass-intro">
-                <div class="contact-title-row">
-                    <h2 class="contact-visual-title sr-only" id="contact-modal-title">與我聯繫</h2>
-                    <p class="contact-visual-sub">沒有 LINE 也沒關係，填好下面的表單，我們會用 Email 回覆你。</p>
-                </div>
-
-                <!-- LINE 區塊拿掉（2026-11-30 擁有者：關於我們卡已經有 LINE），這裡只留給沒有 LINE 的人用 Email 聯絡 -->
-            </div>
-
-            <div class="contact-glass-form">
-                <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" class="contact-form" id="contact-form">
+        <div class="contact-line">
+            <h2 id="contact-modal-title">用 LINE 聯絡</h2>
+            <p>商品、訂單與取貨問題都可以在 LINE 詢問。</p>
+            <a class="contact-line-link" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-line" aria-hidden="true"></i> 開啟官方 LINE
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+        <!-- 取得正式 Formspree 網址後再啟用表單。 -->
+        <template>
+            <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" class="contact-form" id="contact-form">
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="name">姓名 <span class="required-star">*</span></label>
@@ -610,8 +609,7 @@
                         <p class="form-note">我們通常會在 24 小時內回覆您。</p>
                     </div>
                 </form>
-            </div>
-        </div>
+        </template>
         </div>
     </div>
 
@@ -798,6 +796,7 @@
             <button class="modal-close" id="auth-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <p class="hs-eyebrow auth-eyebrow"><span class="hs-tri" aria-hidden="true"></span>會員<span class="hs-en" lang="en">MEMBER</span></p>
             <h3 id="auth-modal-title" class="sr-only">會員登入</h3>
+            <p id="auth-cart-intent" class="auth-cart-intent" role="status" hidden></p>
 
             <div class="auth-modal-logo">
                 <img src="images/unicorn-logo-white.png" alt="" class="auth-modal-logo-icon">
@@ -1047,6 +1046,7 @@
             </div>
 
             <div id="cart-body">
+                <p id="cart-resume-error" class="auth-cart-intent" role="alert" hidden></p>
                 <!-- 2026-11-30 擁有者：購物車改條列式（小圖＋名稱＋數量一列），下面列取貨與付款，不用滿版大圖 -->
                 <p class="cart-list-head"><span>購買清單</span><span id="cart-count"></span></p>
                 <ul id="cart-items-list" class="cart-items-list"></ul>
