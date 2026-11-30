@@ -687,6 +687,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         cartSubtotalEl.textContent = 'NT$ ' + cartTotal();
+        const cartCountEl = document.getElementById('cart-count');
+        if (cartCountEl) cartCountEl.textContent = '共 ' + cartItems.reduce((n, i) => n + i.qty, 0) + ' 盒';
         renderCartBadge();
     }
 
