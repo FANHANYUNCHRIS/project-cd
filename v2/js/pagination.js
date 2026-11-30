@@ -1,8 +1,9 @@
 /* Responsive pages preserve the original DOM, event handlers and form values. */
+/* 2026-11-30 全滿黑卡彈窗（.hsheet：購物說明、會員登入）不分頁，自己撐滿畫面。 */
 document.addEventListener('DOMContentLoaded', () => {
     const controllers = new Map();
     let scheduled = false;
-    const rootSelector = '.modal-overlay > .modal-container, #brand-story-panel, #brand-team-panel, #brand-building-panel, #products .pastry-content';
+    const rootSelector = '.modal-overlay > .modal-container:not(.hsheet), #brand-story-panel, #brand-team-panel, #brand-building-panel, #products .pastry-content';
     const pendingRoots = new Set();
     const observer = new MutationObserver(records => {
         for (const record of records) {
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (root) pendingRoots.add(root);
             // Opening a dialog changes the overlay itself, outside its content root.
             else if (target.matches('.modal-overlay')) {
-                const content = target.querySelector(':scope > .modal-container');
+                const content = target.querySelector(':scope > .modal-container:not(.hsheet)');
                 if (content) pendingRoots.add(content);
             }
         }
