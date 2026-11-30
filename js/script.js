@@ -2221,3 +2221,20 @@ function initFlipCard(card) {
         document.getElementById('nav-btn-contact')?.click();
     }));
 })();
+
+/* 手機鍵盤打開時（擁有者 2026-11-30）：iPhone 鍵盤是半透明的，後面的金色按鈕會透上來。
+   用 visualViewport 量出鍵盤高度，全滿彈窗縮到鍵盤上方，鍵盤後面只剩純色底。 */
+(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const sync = () => {
+        const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        root.style.setProperty('--kb', kb + 'px');
+        root.style.setProperty('--vv-top', Math.round(vv.offsetTop) + 'px');
+        root.classList.toggle('kb-open', kb > 120);
+    };
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    sync();
+})();

@@ -10939,6 +10939,20 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 }
 
 
+/* ===================== 鍵盤打開時（擁有者 2026-11-30：鍵盤半透明，後面的金色按鈕會透上來）=====================
+   全滿彈窗縮到鍵盤上方（多的內容在彈窗內捲動，只在打字時），標誌先收起來，鍵盤後面改成純色底。 */
+html.kb-open .hsheet-overlay.modal-overlay { background: #000; }
+html.kb-open .hsheet-overlay .modal-container.hsheet {
+    top: calc(var(--vv-top, 0px) + var(--sp-2)) !important;
+    bottom: calc(var(--kb, 0px) + var(--sp-2)) !important;
+    overflow-y: auto; overscroll-behavior: contain;
+}
+html.kb-open #auth-modal .auth-modal-logo { display: none; }
+html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #eef0f6 !important; }
+@media (prefers-color-scheme: light) {
+    html.kb-open:not([data-theme="dark"]) .hsheet-overlay.modal-overlay { background: #eef0f6 !important; }
+}
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
