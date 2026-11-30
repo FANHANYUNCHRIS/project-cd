@@ -10050,7 +10050,7 @@ body { background: var(--glass-page); }
 
 /* ---- 淺色模式：14 極光玻璃 ---- */
 @media (prefers-color-scheme: light) {
-    :root {
+    :root:not([data-theme="dark"]) {
         --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
         --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
                       radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
@@ -10212,7 +10212,7 @@ body { background: var(--glass-page); }
         #22d3ee, #818cf8 22%, #ec4899 45%, #f8fafc 52%, #ec4899 58%, #818cf8 78%, #22d3ee);
 }
 @media (prefers-color-scheme: light) {
-    :root {
+    :root:not([data-theme="dark"]) {
         --ring-flow: conic-gradient(from var(--ring-angle),
             #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
     }
@@ -10244,7 +10244,7 @@ body { background: var(--glass-page); }
 .xcard .xpanel.bcard-brand.xpanel-rpg::before { background: radial-gradient(60% 34% at 50% 30%, rgb(216 192 145 / 0.16), rgb(0 0 0 / 0) 70%); }
 .xcard .xpanel.pcard-back { background-image: none; }
 @media (prefers-color-scheme: light) {
-    .xcard .xpanel, .hero-flip .pcard-face { box-shadow: 0 24px 48px -12px rgb(40 30 80 / 0.45); }
+    :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face) { box-shadow: 0 24px 48px -12px rgb(40 30 80 / 0.45); }
 }
 
 /* 封面背面：公告 */
@@ -10354,17 +10354,30 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #home:has(.hero-flip.is-flipped) .xcard-hero-next { opacity: 0; pointer-events: none; }
 .fcard-foot .xcard-eyebrow-en, .hero-news .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
 
-/* ===================== 標題區置中（擁有者 2026-11-30：靠左排左重右空）=====================
-   每張卡的小標、大標、副標、標籤都置中；價格格子、按鈕、清單本來就撐滿整寬，不動。 */
-.xpanel :is(.xcard-copy, .bcard-vshop-copy, .store-head) { align-items: center; text-align: center; }
-.xpanel .xcard-eyebrow { justify-content: center; }
-.xpanel :is(.fcard-foot, .hero-news) > .xcard-eyebrow,
-.hero-news > .xcard-eyebrow { align-self: stretch; }
+/* ===================== 左右都有字（擁有者 2026-11-30：左重右空嚴禁；不是全部置中，是從左到右排、左右兩邊都有字）=====================
+   小標：左邊「▶ 編號 名稱」、右邊英文或頁數；大標那一行：左邊標題、右邊價格／職稱／數量；標籤平均撐滿整排。 */
+.xpanel .xcard-eyebrow,
+.hero-news > .xcard-eyebrow,
+.fcard-foot > .xcard-eyebrow { align-self: stretch; }
+.xcard-eyebrow .xcard-eyebrow-en { margin-left: auto; padding-left: 0; border-left: 0; }
 .xpanel .xcard-copy > :is(.rpg-card-stats, .xcard-actions),
 .xpanel .bcard-vshop-copy > .xcard-actions { align-self: stretch; }
-.xpanel .xtags,
-.hero-news .xtags { justify-content: center; }
-.fback-title, .news-heading { text-align: center; }
+.xpanel .xtags { align-self: stretch; display: flex; flex-wrap: nowrap; }
+.xpanel .xtags li { flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap; }
+.lr-row { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.lr-row > .xcard-title, .lr-row > .bcard-member-name, .lr-row > .news-heading { margin: 0; }
+.lr-side { flex: 0 1 auto; margin: 0; text-align: right; font-family: 'Noto Serif TC', serif; font-weight: 700; color: rgb(255 255 255 / 0.85); }
+.lr-price { font: 700 30px/1 'Cormorant Garamond', serif; color: var(--gold-soft); white-space: nowrap; }
+.lr-price small { font-size: 15px; margin-right: 2px; }
+.lr-price span { font: 500 14px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+.lr-count { font-size: 15px; color: rgb(255 255 255 / 0.6); }
+.bcard-person .lr-row > .bcard-member-job { margin: 0; font-size: 17px; text-align: right; }
+/* 品牌：兩行標題一左一右 */
+.xcard-title.lr-stagger { align-self: stretch; display: flex; flex-direction: column; }
+.lr-stagger > span:last-child { align-self: flex-end; }
+/* 品牌：C 咖啡 × D 甜點 撐滿一整行 */
+.xcard-title.lr-spread { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; }
+.lr-spread .lr-x { font-size: 0.7em; color: var(--gold-soft); }
 
 /* ===================== 關於我們：背面跟正面同一種排版（擁有者 2026-11-30）=====================
    背面五個連結做成跟正面社群按鈕一樣的大格子，平均撐滿；不放大標題（正面也沒有）。 */
@@ -10415,7 +10428,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .contact-glass-card { flex-direction: column; gap: 0; }
 .contact-glass-intro { flex: none; max-width: 100%; text-align: center; }
 .contact-glass-form { padding-left: 0; padding-top: var(--sp-6); border-left: none; border-top: 1px solid var(--ink-line); }
-.fcard-foot-back .pcard-back-head { justify-content: center; }
 .fcard-foot-nav .site-footer-links i { width: 48px; height: 48px; border-radius: 14px; font-size: 22px; }
 .fcard-foot-nav .site-footer-links a { font-size: 20px; }
 #contact-modal .contact-title-row { align-items: center; text-align: center; }
@@ -10423,3 +10435,45 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .fcard-foot-nav .site-footer-links,
 .fcard-foot-nav .site-footer-links li { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .fcard-foot-nav .site-footer-links i { flex: 0 0 48px; }
+
+/* ===================== 深色／淺色切換按鈕（擁有者 2026-11-30）=====================
+   預設跟著手機；按了就固定成選的那種（記在這台手機），html 上加 data-theme="light" 或 "dark"。
+   上面三段淺色規則都寫成「手機是淺色而且沒被切成深色」，這裡再補「被切成淺色」。 */
+:root[data-theme="light"] {
+    --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
+    --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
+                  radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
+                  radial-gradient(55% 36% at 12% 82%, #a5f3fc, transparent 70%),
+                  radial-gradient(50% 34% at 92% 92%, #c4b5fd, transparent 70%), #eef0f5;
+    --glass-ink: #1b1b2a;
+    --glass-sub: rgb(27 27 42 / 0.62);
+    --ring-flow: conic-gradient(from var(--ring-angle),
+        #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
+}
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face) { box-shadow: 0 24px 48px -12px rgb(40 30 80 / 0.45); }
+.theme-toggle {
+    position: absolute;
+    top: var(--sp-4);
+    right: var(--sp-4);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 500 14px 'Noto Sans TC', sans-serif;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+.theme-toggle:active { transform: scale(0.96); }
+.theme-toggle:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .ic-sun { display: none; }
+.theme-toggle.to-dark .ic-sun { display: none; }
+.theme-toggle.to-light .ic-sun { display: block; }
+.theme-toggle.to-light .ic-moon { display: none; }
+

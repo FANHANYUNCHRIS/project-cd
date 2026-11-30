@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="xcard-body">
                 <div class="xcard-copy">
                     <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
-                    <h2 class="xcard-title" id="products-title">土鳳梨酥</h2>
+                    <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
                     <dl class="rpg-card-stats xcard-price">
                         <div><dt>價格</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
                         <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 入／盒</dd></div>
@@ -2013,6 +2013,34 @@ function initFlipCard(card) {
             if (e.target.classList.contains('pcard-inner') && !box.closest('.pcard').classList.contains('is-flipped')) showList();
         });
     });
+    // 公告右上角的則數跟著列表數量走
+    document.querySelectorAll('.hero-news').forEach(box => {
+        const n = box.querySelector('.news-count');
+        if (n) n.textContent = box.querySelectorAll('.news-item').length;
+    });
+    // 深色／淺色切換：預設跟手機，按了記在這台手機
+    (function initThemeToggle() {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        const root = document.documentElement;
+        const media = window.matchMedia('(prefers-color-scheme: light)');
+        const current = () => root.dataset.theme || (media.matches ? 'light' : 'dark');
+        const paint = () => {
+            const next = current() === 'light' ? 'dark' : 'light';
+            btn.classList.toggle('to-light', next === 'light');
+            btn.classList.toggle('to-dark', next === 'dark');
+            btn.querySelector('.theme-toggle-label').textContent = next === 'light' ? '淺色' : '深色';
+            btn.setAttribute('aria-label', '切換成' + (next === 'light' ? '淺色' : '深色') + '風格');
+        };
+        btn.addEventListener('click', () => {
+            const next = current() === 'light' ? 'dark' : 'light';
+            root.dataset.theme = next;
+            try { localStorage.setItem('cd-theme', next); } catch (e) {}
+            paint();
+        });
+        media.addEventListener?.('change', paint);
+        paint();
+    })();
     // 頁尾卡背面「與我聯繫」：打開原本的聯絡表單彈窗
     document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', e => {
         e.preventDefault();
