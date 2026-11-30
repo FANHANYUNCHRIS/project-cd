@@ -99,7 +99,18 @@
             }
         };
     }
-    var fakeDb = { collection: collectionRef };
+    var fakeDb = {
+        collection: collectionRef,
+        runTransaction: async function (work) {
+            var writes = [];
+            var result = await work({
+                get: function (ref) { return ref.get(); },
+                set: function (ref, data, options) { writes.push(() => ref.set(data, options)); }
+            });
+            for (var write of writes) await write();
+            return result;
+        }
+    };
 
     var authCallbacks = [];
     var fakeAuth = {

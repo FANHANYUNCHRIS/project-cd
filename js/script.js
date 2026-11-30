@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </dl>
                     <div class="xcard-actions pcard-buy-row">
                         <div class="pcard-qty" role="group" aria-label="購買盒數">
-                            <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一盒">&minus;</button>
+                            <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一盒" disabled>&minus;</button>
                             <output class="pcard-qty-value" aria-live="polite">1</output>
                             <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一盒">&plus;</button>
                         </div>
@@ -568,10 +568,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const qtyValue = section.querySelector('.pcard-qty-value');
         const totalEl = section.querySelector('.pcard-total');
         const countEl = section.querySelector('.pcard-count');
+        const minus = section.querySelector('.pcard-qty-btn[data-step="-1"]');
+        const plus = section.querySelector('.pcard-qty-btn[data-step="1"]');
         // 價格格子顯示「單價 × 盒數」的總價，數量一變就跟著變（2026-11-25 擁有者要求）
         function setBuyQty(n) {
             buyQty = Math.max(1, Math.min(99, n));
             qtyValue.textContent = buyQty;
+            minus.disabled = buyQty === 1;
+            plus.disabled = buyQty === 99;
             totalEl.textContent = (unitPrice * buyQty).toLocaleString();
             // 數量格子跟著變，但格式不變（擁有者 2026-11-25）：標籤固定「數量」，內容維持「○入／○盒」
             countEl.textContent = buyQty === 1 ? '10 入／盒' : `${10 * buyQty} 入／${buyQty} 盒`; // 窄空格：兩位數盒數也放得進一行
@@ -580,13 +584,30 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => setBuyQty(buyQty + Number(btn.dataset.step)));
         });
         const buyText = section.querySelector('.xcard-buy-text');
-        section.querySelector('.xcard-buy').addEventListener('click', () => {
+        const buyButton = section.querySelector('.xcard-buy');
+        let buyFeedbackTimer;
+        buyButton.addEventListener('click', async () => {
             if (typeof window.addItemToCart !== 'function') return;
-            const added = window.addItemToCart({ productId: '1', name: product.name, price: unitPrice, qty: buyQty });
-            if (!added) return;
-            buyText.textContent = '已加入！';
-            setBuyQty(1);
-            setTimeout(() => { buyText.textContent = '加入購物車'; }, 1200);
+            clearTimeout(buyFeedbackTimer);
+            buyButton.disabled = true;
+            minus.disabled = true;
+            plus.disabled = true;
+            buyText.textContent = '加入中…';
+            try {
+                const added = await window.addItemToCart({ productId: '1', name: product.name, price: unitPrice, qty: buyQty });
+                buyText.textContent = added ? '已加入！' : '加入購物車';
+                if (added) {
+                    setBuyQty(1);
+                    buyFeedbackTimer = setTimeout(() => { buyText.textContent = '加入購物車'; }, 1200);
+                }
+            } catch (error) {
+                console.error('加入購物車失敗', error);
+                buyText.textContent = '重試加入';
+            } finally {
+                buyButton.disabled = false;
+                minus.disabled = buyQty === 1;
+                plus.disabled = buyQty === 99;
+            }
         });
 
         /* 翻面：正面點按鈕以外的地方翻到背面；背面用「正面」鍵或點空白處翻回來。

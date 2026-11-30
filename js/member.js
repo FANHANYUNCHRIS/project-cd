@@ -679,14 +679,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="cart-line-price">NT$ ${item.price} × ${item.qty}</div>
                 </div>
                 <div class="qty-stepper">
-                    <button type="button" class="qty-btn cart-qty-minus" aria-label="減少數量">&minus;</button>
+                    <button type="button" class="qty-btn cart-qty-minus" aria-label="減少數量" ${item.qty <= 1 ? 'disabled' : ''}>&minus;</button>
                     <span>${item.qty}</span>
                     <button type="button" class="qty-btn cart-qty-plus" aria-label="增加數量">&plus;</button>
                 </div>
                 <button type="button" class="cart-line-remove" aria-label="移除"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
             `;
             li.querySelector('.cart-qty-minus').addEventListener('click', () => {
-                if (item.qty > 1) { item.qty -= 1; } else { cartItems.splice(index, 1); }
+                if (item.qty <= 1) return;
+                item.qty -= 1;
                 saveCart();
             });
             li.querySelector('.cart-qty-plus').addEventListener('click', () => {
@@ -755,25 +756,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 寫進購物車的共用入口：產品彈窗、首頁產品區的「加入購物車」都走這裡，
     // 登入檢查、Firestore 同步、徽章動畫只維護一份。未登入回傳 false 並開登入彈窗
+    async function writeCartAddition(uid, item) {
+        const ref = db.collection('carts').doc(uid);
+        await db.runTransaction(async transaction => {
+            const snapshot = await transaction.get(ref);
+            const items = ((snapshot.exists && snapshot.data().items) || []).map(entry => ({ ...entry }));
+            const existing = items.find(entry => entry.productId === item.productId);
+            if (existing) existing.qty += item.qty;
+            else items.push(item);
+            transaction.set(ref, { items, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        });
+        if (currentUser?.uid !== uid) return false;
+        animateCartBadge = true;
+        renderCartBadge();
+        if (typeof window.showItemGet === 'function') window.showItemGet(item.name, item.qty);
+        return true;
+    }
+
     async function resumePendingCart(uid) {
         const item = pendingCartItem;
         if (!item) return;
         pendingCartItem = null;
         cartResumeError.hidden = true;
-        const ref = db.collection('carts').doc(uid);
         try {
-            await db.runTransaction(async transaction => {
-                const snapshot = await transaction.get(ref);
-                const items = (snapshot.exists && snapshot.data().items) || [];
-                const existing = items.find(entry => entry.productId === item.productId);
-                if (existing) existing.qty += item.qty;
-                else items.push(item);
-                transaction.set(ref, { items, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-            });
-            if (currentUser?.uid !== uid) return;
-            animateCartBadge = true;
-            renderCartBadge();
-            if (typeof window.showItemGet === 'function') window.showItemGet(item.name, item.qty);
+            await writeCartAddition(uid, item);
         } catch (error) {
             console.error('登入後加入購物車失敗', error);
             if (currentUser?.uid !== uid) return;
@@ -782,42 +788,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function addItemToCart({ productId, name, price, qty }) {
+    async function addItemToCart(item) {
         if (!currentUser) {
-            openAuthModal('login', { productId, name, price, qty });
+            openAuthModal('login', item);
             return false;
         }
         cartResumeError.hidden = true;
-        const existing = cartItems.find(it => it.productId === productId);
-        if (existing) {
-            existing.qty += qty;
-        } else {
-            cartItems.push({ productId, name, price, qty });
-        }
-        saveCart();
-        animateCartBadge = true;
-        renderCartBadge();
-        if (typeof window.showItemGet === 'function') window.showItemGet(name, qty);
-        return true;
+        return writeCartAddition(currentUser.uid, item);
     }
     window.addItemToCart = addItemToCart;
 
-    addToCartBtn.addEventListener('click', () => {
-        // 讀 dataset 存的單價，不是 #product-modal-price 畫面上的文字——
-        // 那格現在顯示的是「單價×數量」小計（見上面 updateModalPrice），
-        // 購物車每一行需要的是單價本身，乘法留給 renderCartModal 自己算
-        const added = addItemToCart({
-            productId: productModalEl.dataset.productId,
-            name: document.getElementById('product-modal-title').textContent,
-            price: parseInt(productModalEl.dataset.unitPrice, 10) || 0,
-            qty: parseInt(qtyValue.textContent, 10) || 1
-        });
-        addCartNote.hidden = added;
-        if (!added) return;
-
-        const originalText = addToCartBtn.textContent;
-        addToCartBtn.textContent = '已加入！';
-        setTimeout(() => { addToCartBtn.textContent = originalText; }, 1200);
+    addToCartBtn.addEventListener('click', async () => {
+        addToCartBtn.disabled = true;
+        addToCartBtn.textContent = '加入中…';
+        addCartNote.hidden = true;
+        try {
+            const added = await addItemToCart({
+                productId: productModalEl.dataset.productId,
+                name: document.getElementById('product-modal-title').textContent,
+                price: parseInt(productModalEl.dataset.unitPrice, 10) || 0,
+                qty: parseInt(qtyValue.textContent, 10) || 1
+            });
+            addToCartBtn.textContent = added ? '已加入！' : '加入購物車';
+        } catch (error) {
+            console.error('加入購物車失敗', error);
+            addCartNote.textContent = '尚未加入，請再試一次。';
+            addCartNote.hidden = false;
+            addToCartBtn.textContent = '重試加入';
+        } finally {
+            addToCartBtn.disabled = false;
+        }
     });
 
     /* =========================================
