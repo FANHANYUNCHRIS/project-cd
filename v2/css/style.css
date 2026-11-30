@@ -10630,3 +10630,15 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     #brand .bcard-brand .xcard-title { font-size: 26px; }
     .bcard-brand .bcard-desc { font-size: 15px; line-height: 1.7; }
 }
+
+/* ===================== 人物卡翻面（擁有者 2026-11-30：人物也要正反面）=====================
+   正面跟其他卡同一版型（圖、名字｜職稱、一句介紹、發光提示）；背面四列「圖示 項目……內容」左右都有字。 */
+.pcard-back-head > .xcard-eyebrow { flex: 1 1 auto; }
+#brand-part-people .fback-rows li { grid-template-columns: 36px auto 1fr; }
+#brand-part-people .fback-rows li > span { justify-self: end; text-align: right; font: 700 17px/1.4 'Noto Serif TC', serif; color: #fff; }
+#brand-part-people .fback-rows b { font: 500 15px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+
+#brand-part-people .fback-rows li { align-content: center; padding: 0; }
+#brand-part-people .fback-rows { display: flex; flex-direction: column; }
+#brand-part-people .fback-rows li { flex: 1 1 0; }
+#brand-part-people .fback-rows li:first-child { border-top: 1px solid rgb(216 192 145 / 0.16); }
