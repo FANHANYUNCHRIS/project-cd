@@ -620,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (moveFocus) (flipped ? back.querySelector('.pcard-to-front') : front.querySelector('.pcard-to-back')).focus({ preventScroll: true });
         }
+        pcard._setFlipped = flipped => setFlipped(flipped, false);
         const interactive = 'button, a, input, output, canvas, .pcard-qty';
         front.addEventListener('click', e => {
             if (e.target.closest(interactive) && !e.target.closest('.pcard-to-back')) return;
@@ -1793,9 +1794,11 @@ function initCardCarousel(carousel, { ignore = 'a, button', capture = true, loop
             if (loop) offset = (offset + cards.length) % cards.length === cards.length - 1 && cards.length > 2 ? -1 : (offset + cards.length) % cards.length;
             card.dataset.position = offset === 0 ? 'center' : offset < 0 ? 'left' : 'right';
             card.inert = index !== current;
+            // 換走的卡如果翻在背面，先翻回正面（2026-11-30 擁有者：全部卡片都能翻面＋左右滑）
+            if (index !== current && card.classList.contains('is-flipped')) card._setFlipped?.(false);
         });
         arrows.forEach(arrow => arrow.classList.toggle('is-end', !canMove(Number(arrow.dataset.step))));
-        const label = (cards[current].querySelector('.bcard-member-name') || cards[current].querySelector('h2')).innerText.trim().replace(/\s+/g, ' ');
+        const label = (cards[current].querySelector('.bcard-member-name') || cards[current].querySelector('h2, h3') || cards[current]).innerText.trim().replace(/\s+/g, ' ');
         status.textContent = (current + 1) + ' / ' + cards.length + '，' + label;
     }
 
@@ -1956,4 +1959,40 @@ function initBcardSwitch(carousel) {
     // 人物兩張卡左右切換（跟產品卡同一套：手指左右滑或點金色三角，不繞回）
     const people = brand.querySelector('.person-carousel');
     if (people) initCardCarousel(people, { ignore: 'input', capture: false, loop: false });
+})();
+
+/* 通用翻面卡（2026-11-30 擁有者：首頁全部由卡片組成，每張都能點一下翻到背面）。
+   HTML：.pcard[data-flip] > .pcard-inner > .pcard-front ＋ .pcard-back（背面先加 inert）。
+   點正面（連結、按鈕以外）翻到背面；點背面（連結、按鈕、表單以外）翻回正面。
+   「點卡片看背面」小按鈕是給鍵盤和讀屏用的，點了也會翻。產品卡有自己的版本（3D 模型），不在這裡。 */
+function initFlipCard(card) {
+    const front = card.querySelector(':scope > .pcard-inner > .pcard-front');
+    const back = card.querySelector(':scope > .pcard-inner > .pcard-back');
+    if (!front || !back) return;
+    const skip = 'a, button:not(.pcard-flip-hint), input, select, textarea, label, canvas';
+    function setFlipped(on, moveFocus) {
+        card.classList.toggle('is-flipped', on);
+        front.inert = on;
+        back.inert = !on;
+        if (moveFocus) (on ? back : front).querySelector('.pcard-flip-hint')?.focus({ preventScroll: true });
+    }
+    card._setFlipped = on => setFlipped(on, false);
+    front.addEventListener('click', e => {
+        if (e.target.closest(skip)) return;
+        setFlipped(true, e.detail === 0);
+    });
+    back.addEventListener('click', e => {
+        if (e.target.closest(skip)) return;
+        setFlipped(false, e.detail === 0);
+    });
+}
+(function initCardGroups() {
+    document.querySelectorAll('.pcard[data-flip]').forEach(initFlipCard);
+    // 品牌兩張（獨角獸／CD）、商城三張、常見問題：左右滑換卡（不繞回）
+    document.querySelectorAll('.story-carousel, .shop-carousel, .faq-carousel').forEach(c =>
+        initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
+    // 聯絡卡背面「寫留言」：打開原本的聯絡表單彈窗
+    document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('nav-btn-contact')?.click();
+    }));
 })();
