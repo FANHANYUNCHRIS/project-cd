@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
                     <h2 class="xcard-title" id="products-title">土鳳梨酥</h2>
                     <dl class="rpg-card-stats xcard-price">
                         <div><dt>價格</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
@@ -508,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xpanel pcard-face pcard-back" inert>
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>土鳳梨酥<span class="xcard-eyebrow-en">介紹</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>土鳳梨酥<span class="xcard-eyebrow-en">介紹</span></p>
                 </div>
                 <div class="pcard-view">
                     <div class="pcard-stage pineapple-model-stage">
@@ -1991,6 +1991,28 @@ function initFlipCard(card) {
     // 品牌兩張（獨角獸／CD）：左右滑換卡（不繞回）
     document.querySelectorAll('.story-carousel').forEach(c =>
         initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
+    // 封面卡背面的公告：點一則看內容，「回到公告列表」回來；翻回正面時也回到列表
+    document.querySelectorAll('.hero-news').forEach(box => {
+        const list = box.querySelector('.news-list');
+        const heading = box.querySelector('.news-heading');
+        const showList = () => {
+            box.querySelectorAll('.news-detail').forEach(d => { d.hidden = true; });
+            list.hidden = false; heading.hidden = false;
+        };
+        box.querySelectorAll('.news-item').forEach(btn => btn.addEventListener('click', () => {
+            const detail = box.querySelector('.news-detail[data-news="' + btn.dataset.news + '"]');
+            list.hidden = true; heading.hidden = true; detail.hidden = false;
+            detail.querySelector('.news-back').focus({ preventScroll: true });
+        }));
+        box.querySelectorAll('.news-back').forEach(btn => btn.addEventListener('click', () => {
+            const n = btn.closest('.news-detail').dataset.news;
+            showList();
+            box.querySelector('.news-item[data-news="' + n + '"]').focus({ preventScroll: true });
+        }));
+        box.closest('.pcard').addEventListener('transitionend', e => {
+            if (e.target.classList.contains('pcard-inner') && !box.closest('.pcard').classList.contains('is-flipped')) showList();
+        });
+    });
     // 頁尾卡背面「與我聯繫」：打開原本的聯絡表單彈窗
     document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', e => {
         e.preventDefault();
