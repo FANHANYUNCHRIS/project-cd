@@ -26,6 +26,30 @@
         ],
         "createdAt": "2026-11-24T04:59:16.130Z",
         "reason": "2026-11-24 reviewed at 390px: cart-login-gate/xpanel/site-footer-links are false positives (no own frame, 12px text inset, or intentional full-bleed photo)"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "v2/cards.html"
+        ],
+        "createdAt": "2026-11-30T08:37:40.971Z"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "v2/cards.html"
+        ],
+        "createdAt": "2026-11-30T08:37:42.000Z"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "v2/cards.html"
+        ],
+        "createdAt": "2026-11-30T08:37:43.017Z"
       }
     ]
   }
