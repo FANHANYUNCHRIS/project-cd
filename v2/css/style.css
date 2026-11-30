@@ -10353,3 +10353,15 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xcard-hero-next { transition: opacity 0.3s ease; }
 #home:has(.hero-flip.is-flipped) .xcard-hero-next { opacity: 0; pointer-events: none; }
 .fcard-foot .xcard-eyebrow-en, .hero-news .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
+
+/* ===================== 標題區置中（擁有者 2026-11-30：靠左排左重右空）=====================
+   每張卡的小標、大標、副標、標籤都置中；價格格子、按鈕、清單本來就撐滿整寬，不動。 */
+.xpanel :is(.xcard-copy, .bcard-vshop-copy, .store-head) { align-items: center; text-align: center; }
+.xpanel .xcard-eyebrow { justify-content: center; }
+.xpanel :is(.fcard-foot, .hero-news) > .xcard-eyebrow,
+.hero-news > .xcard-eyebrow { align-self: stretch; }
+.xpanel .xcard-copy > :is(.rpg-card-stats, .xcard-actions),
+.xpanel .bcard-vshop-copy > .xcard-actions { align-self: stretch; }
+.xpanel .xtags,
+.hero-news .xtags { justify-content: center; }
+.fback-title, .news-heading { text-align: center; }
