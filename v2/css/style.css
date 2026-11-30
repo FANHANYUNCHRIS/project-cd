@@ -10577,3 +10577,56 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 }
 .bcard-switch .bcard-brand .bcard-stage-top { position: static; }
 .bcard-brand .bcard-logos { position: relative; }
+
+/* ===================== 統一卡片版型（擁有者 2026-11-30）=====================
+   每張會翻面的卡正面都一樣：中間上方放圖片（還沒有就放「圖片準備中」）、中間下方放標題＋精簡介紹，
+   卡片最下方是會發光的「點卡片看背面」。 */
+.xpanel.ucard { display: flex; flex-direction: column; padding: 0; background-image: none; color: rgb(255 255 255 / 0.92); }
+.ucard-pic { flex: 1 1 0; min-height: 0; margin: var(--sp-5) var(--sp-5) 0; }
+.ucard-copy { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-4); }
+.ucard-copy .xcard-title { color: #fff; }
+.xpanel-store.fback .store-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.xpanel-store.fback .store-list li { flex: 1 1 0; display: flex; }
+.xpanel-store.fback .store-row { flex: 1; }
+.fback .lr-row .fback-title { margin: 0; }
+.bcard-vshop-copy .lr-row .xcard-title { position: static; writing-mode: horizontal-tb; max-height: none; font-size: 30px; }
+.bcard-vshop-copy .lr-row .xcard-title::before { content: none; }
+.bcard-vshop-copy { gap: var(--sp-3); }
+
+/* 封面：標誌在中間上方、店名在中間下方，「點卡片看背面」在最下方；往下的箭頭拿掉（會跟提示字疊在一起） */
+.hero-flip .pcard-front {
+    display: grid;
+    grid-template-rows: 1fr auto auto auto 1fr auto;
+    justify-items: center;
+    padding: var(--sp-6) var(--sp-5) var(--sp-4);
+}
+.hero-flip .pcard-front > .xcard-hero-logo { grid-row: 1; align-self: end; }
+.hero-flip .pcard-front > .xcard-hero-title { grid-row: 2; }
+.hero-flip .pcard-front > .xcard-hero-tagline { grid-row: 3; }
+.hero-flip .pcard-front > .xcard-hero-script { grid-row: 4; align-self: start; }
+.hero-flip .pcard-front > .pcard-flip-hint { grid-row: 6; align-self: end; }
+#home .xcard-hero-next { display: none; }
+
+/* 「點卡片看背面／回正面」發光：青→粉的光暈，慢慢呼吸 */
+.pcard-flip-hint {
+    color: #fff;
+    text-shadow: 0 0 6px rgb(103 232 249 / 0.9), 0 0 14px rgb(129 140 248 / 0.7), 0 0 26px rgb(236 72 153 / 0.5);
+    animation: hint-glow 2.4s ease-in-out infinite alternate;
+}
+.pcard-flip-hint svg { filter: drop-shadow(0 0 4px rgb(103 232 249 / 0.9)); }
+@keyframes hint-glow { from { opacity: 0.7; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pcard-flip-hint { animation: none; } }
+
+/* 品牌卡：文字緊接在切換鈕下面，提示字貼齊卡片最下方（跟其他卡一樣離底 16px） */
+.bcard-brand .xcard-body { justify-content: flex-start; padding-bottom: var(--sp-4); }
+.bcard-brand .xcard-copy { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; }
+.bcard-brand .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
+.ucard-copy > .pcard-flip-hint { margin: 0; }
+.ucard-copy { padding-bottom: var(--sp-4); }
+/* 矮螢幕（iPhone SE 這類）：品牌卡下半的字距收一點，才不會超出卡片 */
+@media (max-height: 720px) {
+    .bcard-brand .xcard-body { padding-top: calc(22px + var(--sp-2)); }
+    .bcard-brand .xcard-copy { gap: var(--sp-2); }
+    #brand .bcard-brand .xcard-title { font-size: 26px; }
+    .bcard-brand .bcard-desc { font-size: 15px; line-height: 1.7; }
+}
