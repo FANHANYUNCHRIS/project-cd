@@ -10992,6 +10992,58 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 .item-get-qty { color: rgb(255 255 255 / 0.6); }
 
 
+/* ===================== 會員卡全滿（擁有者 2026-11-30：跟會員登入、購物車同一種黑卡流光框，叉叉同款）=====================
+   上面「▶ 會員卡 … MEMBER CARD ✕」、三格切換（選中金底）、資料列平均撐滿，最下面登出。
+   顏色用 .account-modal-box.hsheet 開頭（不用 id），淺色毛玻璃規則才蓋得過。 */
+#account-modal.modal-overlay { z-index: 2100; }
+#account-modal .modal-container.account-modal-box.hsheet {
+    position: fixed;
+    inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3) max(var(--sp-3), calc(env(safe-area-inset-bottom) + var(--sp-2)));
+    width: auto; max-width: none; height: auto; margin: 0;
+    display: flex; flex-direction: column;
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+    border: 0; border-radius: var(--card-radius, 28px);
+    background: #000; box-shadow: none; transform: none;
+}
+@media (min-width: 1025px) {
+    #account-modal .modal-container.account-modal-box.hsheet { inset: var(--sp-6) max(var(--sp-6), calc(50vw - 300px)); }
+}
+#account-modal .modal-close {
+    position: absolute; top: var(--sp-4); right: var(--sp-4); z-index: 5;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 18px;
+}
+#account-modal .hsheet .game-card {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: var(--sp-4);
+    padding: 0; border-radius: 0; background: none; box-shadow: none;
+}
+#account-modal .game-eyebrow { padding-right: 52px; }
+#account-modal .game-card-stage { min-height: 0; }
+#account-modal .game-card-inner { height: 100%; }
+/* 第一面：資料列平均分掉剩下的高度，不留空白 */
+#account-modal #game-face-0 .game-stats { flex: 1 1 auto; display: flex; flex-direction: column; }
+#account-modal #game-face-0 .game-stats > div { flex: 1 1 0; min-height: 48px; align-items: center; }
+#account-modal .game-card-tabs { gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; }
+#account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'Noto Sans TC', sans-serif; }
+#account-modal .game-card-cursor { display: none; }
+#account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; }
+
+.account-modal-box.hsheet .game-card { color: #fff; }
+.account-modal-box.hsheet .game-card-tabs { background: rgb(255 255 255 / 0.05); border-bottom-color: rgb(255 255 255 / 0.16); }
+.account-modal-box.hsheet .game-card-tab { background: none; color: rgb(255 255 255 / 0.7); }
+.account-modal-box.hsheet .game-card-tab[aria-selected="true"] { background: var(--gold-soft); color: #111; }
+.account-modal-box.hsheet .game-face-tag { color: rgb(255 255 255 / 0.5); }
+.account-modal-box.hsheet .game-avatar { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
+.account-modal-box.hsheet .game-stats > div { border-color: rgb(255 255 255 / 0.12); }
+.account-modal-box.hsheet .game-card-hint { color: rgb(255 255 255 / 0.55); }
+.account-modal-box.hsheet .game-item { background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.account-modal-box.hsheet .game-item-icon { box-shadow: none; }
+.account-modal-box.hsheet .account-logout-btn { background: rgb(255 255 255 / 0.06); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
+
+
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
@@ -11046,6 +11098,18 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
 :root[data-theme="light"] .item-get-card .item-get-label::before, :root[data-theme="light"] .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
 :root[data-theme="light"] .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.14) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(27 27 42 / 0.7) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1b1b2a !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #8a6420 !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(27 27 42 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(27 27 42 / 0.1) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
@@ -11099,5 +11163,17 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
 :root:not([data-theme="dark"]) .item-get-card .item-get-label::before, :root:not([data-theme="dark"]) .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
 :root:not([data-theme="dark"]) .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.14) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(27 27 42 / 0.7) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1b1b2a !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #8a6420 !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(27 27 42 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(27 27 42 / 0.1) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
