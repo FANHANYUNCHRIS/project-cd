@@ -10113,41 +10113,112 @@ body { background: var(--glass-page); }
 .hero-back-tags li b { font-size: 24px; }
 .xcard-hero-copy .pcard-flip-hint { margin: 0; }
 
-/* 商城：一個平台一張卡 */
-.xpanel.scard { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.scard-main { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); text-align: center; }
-.scard-tag { font: 700 14px 'League Spartan', 'Noto Sans TC', sans-serif; letter-spacing: 0.2em; color: var(--gold-soft); }
-.xpanel .scard-name.xcard-title { margin: 0; font-size: 44px; line-height: 1.2; }
-.scard-sub { margin: 0; font-size: 16px; color: rgb(255 255 255 / 0.7); }
-.scard .store-state { align-self: center; }
-
-/* 常見問題：正面問題、背面答案 */
-.xpanel.qcard { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.qcard-main { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-5); text-align: center; }
-.qcard-icon { font-size: 48px; color: var(--gold-soft); }
-.xpanel .qcard-q.xcard-title { margin: 0; font-size: 30px; line-height: 1.35; }
-.qback-a { flex: 1 1 auto; display: flex; align-items: center; margin: 0; font-size: 17px; line-height: 1.9; color: rgb(255 255 255 / 0.85); }
-
-/* 聯絡卡 */
-.xpanel.ccard { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.ccard .xcard-title { margin: 0; }
-.ccard-qr { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); font-size: 13px; color: rgb(255 255 255 / 0.7); }
-.ccard-qr img { width: min(160px, 42vw); height: auto; padding: 10px; border-radius: 16px; background: #fff; }
-.ccard .xbtn { align-self: stretch; justify-content: center; gap: 8px; flex: 0 0 auto; min-height: 48px; }
-
 /* 新卡片沒有 .xpanel-rpg，要自己蓋掉 .xpanel 預設的白底黑字 */
-.xpanel.scard, .xpanel.qcard, .xpanel.ccard { background-image: none; color: rgb(255 255 255 / 0.92); }
-:is(.scard, .qcard, .ccard) :is(.xcard-title, .xcard-eyebrow) { color: inherit; }
-:is(.scard, .qcard, .ccard) .xcard-eyebrow-no { color: var(--gold-soft); }
+.xpanel.fcard-foot { background-image: none; color: rgb(255 255 255 / 0.92); }
 /* 換卡三角一律在卡片正中間左右（跟產品、人物卡一樣） */
-.story-carousel .brand-carousel-arrow:not([hidden]),
-.shop-carousel .brand-carousel-arrow:not([hidden]),
-.faq-carousel .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); }
+.story-carousel .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); }
 /* 新加的兩段（常見問題、聯絡）：跟品牌區一樣，每段自己一個畫面 */
 .xcard.card-stack { height: auto; min-height: 0; padding: 0; background: transparent; scroll-snap-align: none; scroll-snap-stop: normal; }
-/* 淺色模式：新卡片的字改深色 */
-@media (prefers-color-scheme: light) {
-    .xcard .xpanel:is(.scard, .qcard, .ccard) { color: var(--glass-ink); }
-    .xcard .xpanel :is(.scard-sub, .ccard-qr, .qback-a, .store-state) { color: var(--glass-sub); }
-    .xcard .xpanel .scard-name.xcard-title, .xcard .xpanel .qcard-q.xcard-title { color: var(--glass-ink); }
+
+/* ===================== 封面、頁尾也是卡片；圖片先拿掉（擁有者 2026-11-30）=====================
+   卡片排版定案：封面 → 產品 → 品牌（獨角獸／CD）→ 人物（兩位）→ 虛擬店 → 商城（三個平台同一張）→ 頁尾。
+   每張都能翻面；常見問題、與我聯繫放在頁尾卡背面（點了開原本的彈窗）。
+   除了標誌，照片都先拿掉，原位置放「圖片準備中」框（圖檔還在 images/，舊網站照用）。 */
+/* 封面卡：跟其他卡一樣四周留邊、毛玻璃、漸層細框 */
+#home.xcard { background: transparent; }
+.hero-flip { inset: calc(96px + var(--sp-8)) var(--sp-8) var(--sp-8); }
+@media (max-width: 1024px) {
+    .hero-flip {
+        inset: max(var(--sp-12), calc(env(safe-area-inset-top) + var(--sp-6))) var(--sp-8)
+               calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-8));
+    }
 }
+.hero-flip .pcard-face {
+    border-radius: 26px;
+    overflow: hidden;
+    background-color: rgb(14 18 40 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+}
+.hero-flip .pcard-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--glass-ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+.hero-flip .xcard-hero-copy { padding: 0 var(--sp-5); }
+#home .xcard-hero-next { z-index: 3; }
+
+/* 商城卡：跟其他卡一樣撐滿一個畫面高 */
+.pcard.shop-flip {
+    min-height: calc(100vh - var(--card-top) - var(--card-bottom));
+    min-height: calc(100dvh - var(--card-top) - var(--card-bottom));
+}
+.pcard.shop-flip > .pcard-inner { min-height: inherit; }
+
+/* 頁尾卡 */
+.site-footer.card-stack { padding: 0; background: transparent; color: inherit; }
+.xpanel.fcard-foot { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
+.fcard-foot .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
+.fcard-foot .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+.fcard-foot .site-footer-logo { margin: 0; font: 700 40px/1.1 'League Spartan', sans-serif; color: inherit; }
+.fcard-foot .site-footer-facts { flex: 1 1 auto; display: grid; align-content: space-evenly; margin: 0; }
+.fcard-foot .site-footer-facts div { display: grid; grid-template-columns: 4em 1fr; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid rgb(255 255 255 / 0.12); }
+.fcard-foot .site-footer-facts dt { color: var(--gold-soft); font-weight: 700; }
+.fcard-foot .site-footer-facts dd { margin: 0; }
+.fcard-foot-social { display: flex; align-items: center; justify-content: space-between; }
+.fcard-foot-social .site-footer-heading { margin: 0; font-size: 15px; }
+.fcard-foot-copy { margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
+.fcard-foot-nav { flex: 1 1 auto; display: flex; }
+.fcard-foot-nav .site-footer-links { flex: 1; display: grid; align-content: space-evenly; margin: 0; padding: 0; list-style: none; }
+.fcard-foot-nav .site-footer-links a { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; color: inherit; font-size: 17px; text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.fcard-foot-nav .site-footer-links i { width: 24px; color: var(--gold-soft); }
+
+/* 圖片準備中框 */
+.img-pending {
+    display: grid;
+    place-items: center;
+    margin: var(--sp-5);
+    border: 1.5px dashed rgb(255 255 255 / 0.3);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+}
+.bcard-person .bcard-stage-top.bcard-people { position: relative; flex: 1 1 auto; min-height: 0; }
+.bcard-people .bcard-person-empty.img-pending { position: absolute; inset: 0; margin: var(--sp-5) var(--sp-5) var(--sp-2); }
+.vshop-pending { flex: 1 1 0; min-height: 0; }
+.xpanel.xpanel-rpg.bcard-vshop { background: transparent; }
+.xcard-bg-product,
+.xpanel .xcard-bg-product { background-image: none; }
+.xcard-bg-product::before {
+    content: "圖片準備中";
+    position: absolute;
+    inset: var(--sp-5) var(--sp-5) 48%;
+    display: grid;
+    place-items: center;
+    border: 1.5px dashed rgb(255 255 255 / 0.3);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+}
+
+@media (prefers-color-scheme: light) {
+    .hero-flip .pcard-face { background-color: rgb(255 255 255 / 0.38); box-shadow: 0 20px 40px rgb(80 80 140 / 0.16); }
+    .hero-flip :is(.xcard-hero-title, .xcard-hero-tagline, .xcard-hero-script, .hero-back-title, .xcard-eyebrow, .pcard-flip-hint, .xtags li) { color: var(--glass-ink); text-shadow: none; }
+    .hero-flip .xcard-hero-logo { filter: brightness(0) opacity(0.85); }
+    .xcard .xpanel.fcard-foot { color: var(--glass-ink); }
+    .fcard-foot-copy { color: var(--glass-sub); }
+    .fcard-foot .site-footer-facts dt, .fcard-foot-nav .site-footer-links i { color: #8a6a2e; }
+    .xcard .xpanel :is(.site-footer-social a, .fcard-foot-nav a) { color: var(--glass-ink); }
+    .fcard-foot .site-footer-facts div, .fcard-foot-nav .site-footer-links a { border-color: rgb(27 27 42 / 0.12); }
+    .img-pending, .xcard-bg-product::before { border-color: rgb(27 27 42 / 0.25); color: var(--glass-sub); }
+}
+

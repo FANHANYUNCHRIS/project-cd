@@ -116,11 +116,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261130-cards1">
+    <link rel="stylesheet" href="css/style.css?v=20261130-cards7">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-    <script src="js/pineapple-model.js?v=20261130-cards1" defer></script>
-    <script src="js/script.js?v=20261130-cards1" defer></script>
+    <script src="js/pineapple-model.js?v=20261130-cards7" defer></script>
+    <script src="js/script.js?v=20261130-cards7" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -130,9 +130,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/demo-login.js?v=20261130-cards1" defer></script>
-    <script src="js/member.js?v=20261130-cards1" defer></script>
-    <script src="js/pagination.js?v=20261130-cards1" defer></script>
+    <script src="js/demo-login.js?v=20261130-cards7" defer></script>
+    <script src="js/member.js?v=20261130-cards7" defer></script>
+    <script src="js/pagination.js?v=20261130-cards7" defer></script>
 </head>
 
 <body>
@@ -344,8 +344,7 @@
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="0">
                         <div class="bcard-stage-top bcard-people">
-                            <img class="bcard-person-img" src="../images/staff01-nobg.webp" alt="武裝神姬" width="789" height="960" decoding="async">
-                            <span class="bcard-person-empty" hidden>照片準備中</span>
+                            <span class="bcard-person-empty img-pending">圖片準備中</span>
                             <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
                         </div>
                         <div class="xcard-body">
@@ -370,8 +369,7 @@
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="1">
                         <div class="bcard-stage-top bcard-people">
-                            <img class="bcard-person-img is-photo" src="../images/team-2.jpg" alt="強襲魔女" width="789" height="960" decoding="async">
-                            <span class="bcard-person-empty" hidden>照片準備中</span>
+                            <span class="bcard-person-empty img-pending">圖片準備中</span>
                             <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
                         </div>
                         <div class="xcard-body">
@@ -405,7 +403,7 @@
             <div class="pcard " data-flip>
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-vshop pcard-face pcard-front">
-                <img class="bcard-vshop-img" src="../images/virtual-cafe.webp?v=3" alt="店內插畫：吧台、咖啡機、甜點櫃和小桌椅" width="900" height="1600" decoding="async" loading="lazy">
+                <span class="img-pending vshop-pending">圖片準備中</span>
                 <div class="bcard-vshop-copy">
                     <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>店<span class="xcard-eyebrow-en" lang="en">VIRTUAL SHOP</span></p>
                     <h2 class="xcard-title">虛擬咖啡甜點店</h2>
@@ -640,278 +638,85 @@
                  拿到網址後：在那一列 a.store-row 加 href="網址" target="_blank" rel="noopener"，
                  拿掉 is-locked 與 aria-disabled，「即將開放」改成「前往購買」，鎖頭換成箭頭
                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg> -->
-            <!-- 商城（2026-11-30 擁有者：一個平台一張卡，左右滑、可翻面）。拿到網址後：背面「網址」那列改成前往按鈕，正面鎖頭換箭頭。 -->
-            <div class="brand-carousel brand-part-frame shop-carousel" role="group" aria-label="購買平台">
-                <div class="brand-carousel-cards">
-                    <div class="pcard brand-carousel-card" data-flip data-position="center">
-                    <div class="pcard-inner">
-                        <div class="xpanel scard pcard-face pcard-front" data-channel="shopee">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">1 / 3</span></p>
-                            <div class="scard-main">
-                                <span class="scard-tag">蝦皮</span>
-                                <h2 class="xcard-title scard-name" id="shop-title">蝦皮購物</h2>
-                                <p class="scard-sub">帳號直購</p>
-                            </div>
-                            <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">蝦皮購物</span></p></div>
-                            <h3 class="fback-title">怎麼買</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>平台</b><span>蝦皮 蝦皮購物</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>怎麼買</b><span>帳號直購</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>網址</b><span>準備中</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel scard pcard-face pcard-front" data-channel="seven">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">2 / 3</span></p>
-                            <div class="scard-main">
-                                <span class="scard-tag">7-ELEVEN</span>
-                                <h2 class="xcard-title scard-name">賣貨便</h2>
-                                <p class="scard-sub">門市取貨</p>
-                            </div>
-                            <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">賣貨便</span></p></div>
-                            <h3 class="fback-title">怎麼買</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>平台</b><span>7-ELEVEN 賣貨便</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>怎麼買</b><span>門市取貨</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>網址</b><span>準備中</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel scard pcard-face pcard-front" data-channel="family">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">3 / 3</span></p>
-                            <div class="scard-main">
-                                <span class="scard-tag">全家</span>
-                                <h2 class="xcard-title scard-name">好賣+</h2>
-                                <p class="scard-sub">門市取貨</p>
-                            </div>
-                            <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">好賣+</span></p></div>
-                            <h3 class="fback-title">怎麼買</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>平台</b><span>全家 好賣+</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>怎麼買</b><span>門市取貨</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>網址</b><span>準備中</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
+            <!-- 商城（2026-11-30 擁有者：蝦皮、賣貨便、好賣+ 共用一張卡，可翻面）。拿到網址的做法見下面舊註解。 -->
+            <div class="pcard shop-flip" data-flip>
+            <div class="pcard-inner">
+            <div class="xpanel xpanel-shop xpanel-store pcard-face pcard-front">
+                <div class="store-head">
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en" lang="en">SHOP</span></p>
+                    <h2 id="shop-title" class="xcard-title">在哪裡買</h2>
                 </div>
-                <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一個平台" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一個平台" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                <span class="sr-only" role="status" aria-atomic="true"></span>
+                <ul class="store-list" aria-label="購買平台">
+                    <li><a class="store-row is-locked" role="link" data-channel="shopee" aria-disabled="true">
+                        <span class="store-info"><span class="store-tag">蝦皮</span><b>蝦皮購物</b><small>帳號直購</small></span>
+                        <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
+                    </a></li>
+                    <li><a class="store-row is-locked" role="link" data-channel="seven" aria-disabled="true">
+                        <span class="store-info"><span class="store-tag">7-ELEVEN</span><b>賣貨便</b><small>門市取貨</small></span>
+                        <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
+                    </a></li>
+                    <li><a class="store-row is-locked" role="link" data-channel="family" aria-disabled="true">
+                        <span class="store-info"><span class="store-tag">全家</span><b>好賣+</b><small>門市取貨</small></span>
+                        <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
+                    </a></li>
+                </ul>
+                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
             </div>
-        </section>
-
-        <!-- 常見問題（2026-11-30 擁有者：一題一張卡，左右滑換題，翻面看答案；文字取自原本的常見問題彈窗） -->
-        <section id="faq" class="xcard card-stack dark-section" aria-label="常見問題">
-            <div class="brand-part">
-            <div class="brand-carousel brand-part-frame faq-carousel" role="group" aria-label="常見問題">
-                <div class="brand-carousel-cards">
-                    <div class="pcard brand-carousel-card" data-flip data-position="center">
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">1 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-snowflake qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">保存期限與方式</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">保存期限與方式</h3>
-                            <p class="qback-a">建議冷藏保存，賞味期限依產品不同約 5-7 天，收到後請盡快冷藏並於期限內享用完畢。</p>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">2 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-truck-fast qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">取貨與保存須知</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">取貨與保存須知</h3>
-                            <p class="qback-a">官網訂單採匯款付款、超商取貨，可指定取貨日期（至少 5 天後），點擊查看完整說明。</p>
-                            <a href="#" class="xbtn xbtn-solid fback-btn policy-link" data-policy="shipping">看完整說明</a>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">3 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-leaf qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">無添加防腐劑</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">無添加防腐劑</h3>
-                            <p class="qback-a">所有甜點皆為新鮮手工現做，堅持無添加防腐劑，正因如此取貨後需要冷藏保存。</p>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">4 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-seedling qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">素食與過敏原選項</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">素食與過敏原選項</h3>
-                            <p class="qback-a">部分品項含有奶油、堅果等成分，若有特殊飲食需求或過敏原顧慮，歡迎透過 LINE 或聯絡表單洽詢。</p>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">5 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-gift qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">客製化與大量訂購</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">客製化與大量訂購</h3>
-                            <p class="qback-a">無論是節慶禮盒、企業訂購或客製化需求，歡迎透過 LINE 官方帳號或聯絡表單與我們討論細節。</p>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">6 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-rotate-left qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">退換貨政策</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">退換貨政策</h3>
-                            <p class="qback-a">烘焙食品不適用七天鑑賞期；若商品有嚴重毀損或品項不符，點擊查看完整退換貨規定。</p>
-                            <a href="#" class="xbtn xbtn-solid fback-btn policy-link" data-policy="returns">看完整說明</a>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">7 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-calendar-check qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">會員線上訂購與取貨</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">會員線上訂購與取貨</h3>
-                            <p class="qback-a">登入會員即可線上選購並指定取貨日期（至少 5 個工作天後，週一公休除外），送出訂單後匯款，確認款項後寄到超商取貨。</p>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <div class="xpanel qcard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">8 / 8</span></p>
-                            <div class="qcard-main"><i class="fa-solid fa-shield-halved qcard-icon" aria-hidden="true"></i><h3 class="xcard-title qcard-q">隱私權政策</h3></div>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback qback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>常見問題<span class="xcard-eyebrow-en">答</span></p></div>
-                            <h3 class="fback-title">隱私權政策</h3>
-                            <p class="qback-a">僅於訂購、配送及客戶服務之必要範圍內使用您的資料，絕不提供給第三方，點擊查看完整政策。</p>
-                            <a href="#" class="xbtn xbtn-solid fback-btn policy-link" data-policy="privacy">看完整說明</a>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-                <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一題" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一題" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                <span class="sr-only" role="status" aria-atomic="true"></span>
+            <div class="xpanel pcard-face pcard-back fback" inert>
+                <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en">怎麼買</span></p></div>
+                <h3 class="fback-title">怎麼買</h3>
+                <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>蝦皮購物</b><span>帳號直購</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>7-ELEVEN 賣貨便</b><span>門市取貨</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg></i><b>全家 好賣+</b><span>門市取貨</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>網址</b><span>準備中</span></li></ul>
+                <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+            </div>
             </div>
             </div>
         </section>
 
-        <!-- 聯絡卡（2026-11-30）：正面 LINE，背面信箱與留言（留言打開原本的聯絡表單彈窗） -->
-        <section id="contact-card" class="xcard card-stack dark-section" aria-label="聯絡我們">
+        <!-- 頁尾也是一張卡（2026-11-30 擁有者）：正面品牌資訊＋社群，背面購物說明（常見問題、與我聯繫等都在這裡，點了開原本的彈窗） -->
+        <footer class="site-footer xcard card-stack" id="footer">
             <div class="brand-part">
             <div class="brand-carousel brand-part-frame">
-                <div class="brand-carousel-cards">
-                    <div class="pcard " data-flip>
-                    <div class="pcard-inner">
-                        <div class="xpanel ccard pcard-face pcard-front">
-                            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>聯絡<span class="xcard-eyebrow-en">CONTACT</span></p>
-                            <h2 class="xcard-title">與我聯繫</h2>
-                            <div class="ccard-qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=0&amp;data=https%3A%2F%2Fline.me%2FR%2Fti%2Fp%2F%40572bkqdy" alt="LINE 官方帳號 QR Code" loading="lazy" width="160" height="160"><span>掃描加入 LINE</span></div>
-                            <a href="https://line.me/R/ti/p/@572bkqdy" class="xbtn xbtn-solid" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-line" aria-hidden="true"></i> 開啟 LINE 對話</a>
-                            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>聯絡<span class="xcard-eyebrow-en">CONTACT</span></p></div>
-                            <h3 class="fback-title">其他聯絡方式</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></i><b>LINE</b><span>@572bkqdy</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></i><b>信箱</b><span>contact@project.cd.com</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>回覆</b><span>24 小時內</span></li></ul>
-                            <button type="button" class="xbtn xbtn-solid fback-btn js-open-contact">寫留言給我們</button>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-        </section>
-
-        <footer class="site-footer" id="footer">
-            <div class="site-footer-inner">
-                <div class="site-footer-grid">
-                    <div class="site-footer-brand">
-                        <p class="site-footer-logo">Project.CD</p>
-                        <dl class="site-footer-facts">
+            <div class="brand-carousel-cards">
+            <div class="pcard" data-flip>
+            <div class="pcard-inner">
+                <div class="xpanel fcard-foot pcard-face pcard-front">
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>關於<span class="xcard-eyebrow-en" lang="en">ABOUT</span></p>
+                    <p class="site-footer-logo">Project.CD</p>
+                    <dl class="site-footer-facts">
                             <div><dt>地點</dt><dd>台北市內湖區</dd></div>
                             <div><dt>公休</dt><dd>每週一</dd></div>
                             <div><dt>取貨</dt><dd>可指定，至少 5 天後</dd></div>
                         </dl>
-                    </div>
-
-                    <nav class="site-footer-col" aria-labelledby="site-footer-help-title">
-                        <h2 class="site-footer-heading" id="site-footer-help-title">購物說明</h2>
+                    <div class="fcard-foot-social"><h2 class="site-footer-heading">追蹤我們</h2>
+                    <div class="site-footer-social">
+                            <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer" aria-label="LINE"><i class="fa-brands fa-line" aria-hidden="true"></i></a>
+                            <a href="#" aria-label="YouTube" hidden><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+                            <a href="#" aria-label="Facebook" hidden><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                            <a href="#" aria-label="Instagram" hidden><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+                        </div></div>
+                    <p class="fcard-foot-copy">&copy; 2026 Project.CD</p>
+                    <!-- 遊戲入口目前用相對路徑指到本機資料夾，正式網站會找不到頁面；2026-11-28 先加 hidden 藏起來，有正式網址再打開。YouTube／FB／IG 也是有網址才拿掉 hidden -->
+                    <a href="../../project-cd-playground/index.html" class="site-footer-pill" hidden><i class="fa-solid fa-gamepad" aria-hidden="true"></i>小遊戲</a>
+                    <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                </div>
+                <div class="xpanel fback fcard-foot-back pcard-face pcard-back" inert>
+                    <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>關於<span class="xcard-eyebrow-en">購物說明</span></p></div>
+                    <h2 class="fback-title" id="site-footer-help-title">購物說明</h2>
+                    <nav class="fcard-foot-nav" aria-labelledby="site-footer-help-title">
                         <ul class="site-footer-links">
                             <li><a href="#" id="footer-link-faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>常見問題</span></a></li>
                             <li><a href="#" class="policy-link" data-policy="returns"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>退換貨說明</span></a></li>
                             <li><a href="#" class="policy-link" data-policy="terms"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>服務條款</span></a></li>
                             <li><a href="#" class="policy-link" data-policy="privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>隱私權政策</span></a></li>
+                            <li><a href="#" class="js-open-contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>與我聯繫</span></a></li>
                         </ul>
                     </nav>
-
-                    <div class="site-footer-col">
-                        <h2 class="site-footer-heading">追蹤我們</h2>
-                        <div class="site-footer-social">
-                            <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer" aria-label="LINE"><i class="fa-brands fa-line" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="YouTube" hidden><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="Facebook" hidden><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="Instagram" hidden><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
-                        </div>
-                    </div>
+                    <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
-
-                <div class="site-footer-bottom">
-                    <p>&copy; 2026 Project.CD</p>
-                    <!-- 遊戲入口目前用相對路徑指到本機資料夾，正式網站會找不到頁面；2026-11-28 先加 hidden 藏起來，有正式網址再打開。YouTube／FB／IG 也是有網址才拿掉 hidden -->
-                    <a href="../../project-cd-playground/index.html" class="site-footer-pill" hidden><i class="fa-solid fa-gamepad" aria-hidden="true"></i>小遊戲</a>
-                </div>
+            </div>
+            </div>
+            </div>
+            </div>
             </div>
         </footer>
     </div>

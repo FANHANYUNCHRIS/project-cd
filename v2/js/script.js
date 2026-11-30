@@ -1988,11 +1988,12 @@ function initFlipCard(card) {
 }
 (function initCardGroups() {
     document.querySelectorAll('.pcard[data-flip]').forEach(initFlipCard);
-    // 品牌兩張（獨角獸／CD）、商城三張、常見問題：左右滑換卡（不繞回）
-    document.querySelectorAll('.story-carousel, .shop-carousel, .faq-carousel').forEach(c =>
+    // 品牌兩張（獨角獸／CD）：左右滑換卡（不繞回）
+    document.querySelectorAll('.story-carousel').forEach(c =>
         initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
-    // 聯絡卡背面「寫留言」：打開原本的聯絡表單彈窗
-    document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', () => {
+    // 頁尾卡背面「與我聯繫」：打開原本的聯絡表單彈窗
+    document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', e => {
+        e.preventDefault();
         document.getElementById('nav-btn-contact')?.click();
     }));
 })();
