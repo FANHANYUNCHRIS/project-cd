@@ -10802,3 +10802,10 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     #auth-modal #signup-form input, #auth-modal #signup-form .date-picker-trigger { min-height: 44px; }
     #auth-modal #signup-form .form-group > label { margin-bottom: 4px; }
 }
+
+/* 在哪裡買：左邊放平台標誌（白底圓角小方塊，標誌顏色才看得清楚），中間名稱，右邊狀態 */
+.store-row { display: flex; align-items: center; gap: var(--sp-4); }
+.store-logo { flex: none; display: grid; place-items: center; width: 64px; height: 64px; padding: 10px; border-radius: 16px; background: #fff; }
+.store-logo img { width: 100%; height: 100%; object-fit: contain; }
+.store-row .store-info { flex: 1 1 auto; min-width: 0; }
+
