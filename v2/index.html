@@ -117,11 +117,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261130-lr1">
+    <link rel="stylesheet" href="css/style.css?v=20261130-four1">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-    <script src="js/pineapple-model.js?v=20261130-lr1" defer></script>
-    <script src="js/script.js?v=20261130-lr1" defer></script>
+    <script src="js/pineapple-model.js?v=20261130-four1" defer></script>
+    <script src="js/script.js?v=20261130-four1" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -131,9 +131,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/demo-login.js?v=20261130-lr1" defer></script>
-    <script src="js/member.js?v=20261130-lr1" defer></script>
-    <script src="js/pagination.js?v=20261130-lr1" defer></script>
+    <script src="js/demo-login.js?v=20261130-four1" defer></script>
+    <script src="js/member.js?v=20261130-four1" defer></script>
+    <script src="js/pagination.js?v=20261130-four1" defer></script>
 </head>
 
 <body>
@@ -310,59 +310,46 @@
          品牌故事 → 人物介紹 → 建築，每段一個滿版畫面（2026-11-28 擁有者：上方的三格專屬導覽列拿掉）。
          左右滑只留給同一段裡的多張照片（例如之後的建築照片一排）。 -->
     <section id="brand" class="fullscreen-section xcard xcard-photo dark-section" aria-label="品牌介紹">
-        <div class="brand-part" id="brand-part-story" role="region" aria-label="品牌故事">
-            <div class="brand-carousel brand-part-frame story-carousel" role="group" aria-label="品牌卡片">
+        <!-- 品牌卡（2026-11-30 擁有者：一張卡，中間的切換鈕換獨角獸／CD 標誌；上半標誌、下半標題＋一句介紹）。
+             切換鈕會一起換掉有 data-pane 的東西（標誌、標題、介紹、背面）。程式是 script.js 的 initBcardSwitch。 -->
+        <div class="brand-part" id="brand-part-story" role="region" aria-label="品牌介紹">
+            <div class="brand-carousel brand-part-frame">
                 <div class="brand-carousel-cards">
-                    <div class="pcard brand-carousel-card" data-flip data-position="center">
+                    <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center">
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-brand pcard-face pcard-front">
                 <div class="bcard-stage-top">
-                    <div class="bcard-logos"><img class="bcard-logo-img" src="../images/unicorn-logo-white.png" alt="Project.CD 獨角獸標誌" width="512" height="512" decoding="async"></div>
+                    <div class="bcard-logos">
+                        <img class="bcard-logo-img" data-pane="0" src="../images/unicorn-logo-white.png" alt="Project.CD 獨角獸標誌" width="512" height="512" decoding="async">
+                        <img class="bcard-logo-img" data-pane="1" src="../images/cd-logo-white.png" alt="Project.CD 的 CD 標誌" width="512" height="430" decoding="async" hidden>
+                    </div>
+                    <div class="bcard-seg" role="group" aria-label="切換標誌">
+                        <button type="button" aria-pressed="true">獨角獸</button>
+                        <button type="button" aria-pressed="false">CD</button>
+                    </div>
                 </div>
                 <div class="xcard-body">
                     <div class="xcard-copy">
-                        <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en">BRAND</span></p>
-                        <h2 id="brand-title" class="xcard-title lr-stagger"><span>用理論，</span><span>烤一顆鳳梨酥。</span></h2>
-                        <ul class="xtags" aria-label="品牌重點"><li><b>C</b>咖啡</li><li><b>D</b>甜點</li><li>一人工作室</li></ul>
+                        <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en" lang="en">BRAND</span></p>
+                        <h2 id="brand-title" class="xcard-title lr-stagger" data-pane="0"><span>用理論，</span><span>烤一顆鳳梨酥。</span></h2>
+                        <h2 class="xcard-title lr-spread" data-pane="1" hidden><span>C 咖啡</span><span class="lr-x" aria-hidden="true">×</span><span>D 甜點</span></h2>
+                        <p class="bcard-desc" data-pane="0">一個人的甜點研究室，先研究、再動手，把每一顆鳳梨酥當成實驗來做。</p>
+                        <p class="bcard-desc" data-pane="1" hidden>C 是咖啡、D 是甜點，Project.CD 就是一個人的咖啡甜點計畫。</p>
                         <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                     </div>
                 </div>
             </article>
                         <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en">1 / 2</span></p></div>
-                            <h3 class="fback-title">研究方法</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/></svg></i><b>讀文獻</b><span>做之前先研究</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>算比例</b><span>配方寫成數字</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>記溫度</b><span>每一爐都記錄</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一個人</b><span>研發到出貨</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
-                    <div class="pcard-inner">
-                        <article class="xpanel xpanel-rpg bcard bcard-brand pcard-face pcard-front">
-                <div class="bcard-stage-top">
-                    <div class="bcard-logos"><img class="bcard-logo-img" data-pane="1" src="../images/cd-logo-white.png" alt="Project.CD 的 CD 標誌" width="512" height="430" decoding="async"></div>
-                </div>
-                <div class="xcard-body">
-                    <div class="xcard-copy">
-                        <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en">BRAND</span></p>
-                        <h2 class="xcard-title lr-spread"><span>C 咖啡</span><span class="lr-x" aria-hidden="true">×</span><span>D 甜點</span></h2>
-                        <ul class="xtags" aria-label="品牌重點"><li><b>C</b>咖啡</li><li><b>D</b>甜點</li><li>一人工作室</li></ul>
-                        <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                    </div>
-                </div>
-            </article>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en">2 / 2</span></p></div>
-                            <h3 class="fback-title">名字的意思</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3.5v2"/></svg></i><b>C</b><span>咖啡</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 .5M12 13V9.5"/><path d="M12 9.5c-1 0-1.6-1-1-2l1-2 1 2c.6 1 0 2-1 2z"/></svg></i><b>D</b><span>甜點</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>Project.CD</b><span>甜點研究室</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一人工作室</b><span>自己做、自己寄</span></li></ul>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en" data-pane="0">研究方法</span><span class="xcard-eyebrow-en" data-pane="1" hidden>名字的意思</span></p></div>
+                            <h3 class="fback-title" data-pane="0">研究方法</h3>
+                            <h3 class="fback-title" data-pane="1" hidden>名字的意思</h3>
+                            <ul class="pcard-rows fback-rows" data-pane="0"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/></svg></i><b>讀文獻</b><span>做之前先研究</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>算比例</b><span>配方寫成數字</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>記溫度</b><span>每一爐都記錄</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一個人</b><span>研發到出貨</span></li></ul>
+                            <ul class="pcard-rows fback-rows" data-pane="1" hidden><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3.5v2"/></svg></i><b>C</b><span>咖啡</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 .5M12 13V9.5"/><path d="M12 9.5c-1 0-1.6-1-1-2l1-2 1 2c.6 1 0 2-1 2z"/></svg></i><b>D</b><span>甜點</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>Project.CD</b><span>甜點研究室</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一人工作室</b><span>自己做、自己寄</span></li></ul>
                             <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
                     </div>
                     </div>
                 </div>
-                <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一張品牌卡" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一張品牌卡" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                <span class="sr-only" role="status" aria-atomic="true"></span>
             </div>
         </div>
         <!-- 人物介紹（2026-11-28 擁有者：目前預計兩位，用左右切換兩張卡；「認識團隊」按鈕拿掉；貓貓先拿掉）。
@@ -375,23 +362,15 @@
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="0">
                         <div class="bcard-stage-top bcard-people">
                             <span class="bcard-person-empty img-pending">圖片準備中</span>
-                            <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
                                 <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p>
                                 <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">咖啡甜點專家</p></div>
-                                <ul class="xtags" aria-label="角色標籤"><li>#品管魔王</li><li>#十輪盲測</li><li>#最後一關</li></ul>
-                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                                <p class="bcard-member-intro">對品質近乎苛求，新品上市前都要先通過十輪盲測，是店裡最後、也最嚴格的把關者。</p>
                             </div>
                         </div>
                     </article>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">角色檔案</span></p></div>
-                            <h3 class="fback-title">武裝神姬</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>咖啡甜點專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>戰鬥專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>武士刀×狙擊槍</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>數據與匠心</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
                     </div>
                     </div>
                     <div class="pcard brand-carousel-card" data-flip data-position="right" inert>
@@ -399,23 +378,15 @@
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="1">
                         <div class="bcard-stage-top bcard-people">
                             <span class="bcard-person-empty img-pending">圖片準備中</span>
-                            <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
                                 <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2 / 2</span></p>
                                 <div class="lr-row"><h3 class="bcard-member-name">強襲魔女</h3><p class="bcard-member-job">代理店長×最強雜工</p></div>
-                                <ul class="xtags" aria-label="角色標籤"><li>#全能補位</li><li>#溫度控制</li><li>#載貨</li></ul>
-                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                                <p class="bcard-member-intro">配方溫度控制最嚴謹的把關者；缺人手時補收銀、缺食材時開車去載貨，什麼都攬在身上。</p>
                             </div>
                         </div>
                     </article>
-                        <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">角色檔案</span></p></div>
-                            <h3 class="fback-title">強襲魔女</h3>
-                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>代理店長×最強雜工</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>移動基地</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>車</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>差一度，就不是了</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                        </div>
                     </div>
                     </div>
                 </div>
@@ -434,7 +405,7 @@
                 <span class="img-pending vshop-pending">圖片準備中</span>
                 <div class="bcard-vshop-copy">
                     <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>虛擬店<span class="xcard-eyebrow-en" lang="en">VIRTUAL SHOP</span></p>
-                    <h2 class="xcard-title">虛擬咖啡甜點店</h2>
+                    <h2 class="sr-only">虛擬店</h2>
                     <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
             </article>
@@ -689,22 +660,18 @@
             <div class="brand-carousel-cards">
             <div class="pcard" data-flip>
             <div class="pcard-inner">
-                <!-- 關於我們正面（2026-11-30 擁有者）：不放標誌，只放 LINE、FB、IG、YouTube 四個連結。只有 LINE 有正式網址，其他拿到網址後把 span 換成 a。 -->
+                <!-- 關於我們（2026-11-30 擁有者：重要資訊都放正面、不翻面，免得客訴時客人說沒看到）：
+                     上面四個社群（只有 LINE 有網址，其他拿到網址把 span 換成 a），下面購物說明五項（點了開原本的彈窗）。 -->
                 <div class="xpanel fcard-foot pcard-face pcard-front">
                     <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">07</span>關於我們<span class="xcard-eyebrow-en" lang="en">ABOUT</span></p>
-                    <ul class="fsocial-list" aria-label="社群連結">
+                    <div class="lr-row fabout-head"><h2 class="fabout-title">追蹤我們</h2><p class="lr-side">LINE 可以直接聊</p></div>
+                    <ul class="fsocial-list fsocial-grid" aria-label="社群連結">
                         <li><a class="fsocial is-line" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-line" aria-hidden="true"></i><span class="fsocial-name">LINE</span><span class="fsocial-state">加好友</span></a></li>
                         <li><span class="fsocial is-fb is-soon" aria-disabled="true"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i><span class="fsocial-name">Facebook</span><span class="fsocial-state">準備中</span></span></li>
                         <li><span class="fsocial is-ig is-soon" aria-disabled="true"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span class="fsocial-name">Instagram</span><span class="fsocial-state">準備中</span></span></li>
                         <li><span class="fsocial is-yt is-soon" aria-disabled="true"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span class="fsocial-name">YouTube</span><span class="fsocial-state">準備中</span></span></li>
                     </ul>
-                    <!-- 遊戲入口目前用相對路徑指到本機資料夾，正式網站會找不到頁面；2026-11-28 先加 hidden 藏起來，有正式網址再打開。YouTube／FB／IG 也是有網址才拿掉 hidden -->
-                    <a href="../../project-cd-playground/index.html" class="site-footer-pill" hidden><i class="fa-solid fa-gamepad" aria-hidden="true"></i>小遊戲</a>
-                    <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
-                </div>
-                <div class="xpanel fback fcard-foot-back pcard-face pcard-back" inert>
-                    <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">07</span>關於我們<span class="xcard-eyebrow-en">購物說明</span></p></div>
-                    <h2 class="sr-only" id="site-footer-help-title">購物說明</h2>
+                    <div class="lr-row fabout-head"><h2 class="fabout-title" id="site-footer-help-title">購物說明</h2><p class="lr-side">買之前先看看</p></div>
                     <nav class="fcard-foot-nav" aria-labelledby="site-footer-help-title">
                         <ul class="site-footer-links">
                             <li><a href="#" id="footer-link-faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>常見問題</span></a></li>
@@ -714,7 +681,8 @@
                             <li><a href="#" class="js-open-contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>與我聯繫</span></a></li>
                         </ul>
                     </nav>
-                    <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                    <!-- 遊戲入口目前用相對路徑指到本機資料夾，正式網站會找不到頁面；2026-11-28 先加 hidden 藏起來，有正式網址再打開。YouTube／FB／IG 也是有網址才拿掉 hidden -->
+                    <a href="../../project-cd-playground/index.html" class="site-footer-pill" hidden><i class="fa-solid fa-gamepad" aria-hidden="true"></i>小遊戲</a>
                 </div>
             </div>
             </div>
