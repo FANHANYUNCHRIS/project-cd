@@ -10834,3 +10834,87 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xpanel.showcase .xcard-copy > .pcard-flip-hint,
 .xpanel.showcase > .bcard-vshop-copy > .pcard-flip-hint { margin: var(--sp-1) 0 0; align-self: center; }
 
+
+
+
+
+
+
+
+/* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
+   深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
+   手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
+        background-image: none !important;
+        -webkit-backdrop-filter: blur(22px) saturate(1.6);
+        backdrop-filter: blur(22px) saturate(1.6);
+        color: #1b1b2a; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(27 27 42 / 0.14); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(27 27 42 / 0.72) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #8a6420 !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #8a6420; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #8a6420; color: #8a6420; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: none !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(27 27 42 / 0.7) !important; background: none; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(27 27 42 / 0.22) !important; color: rgb(27 27 42 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(27 27 42 / 0.4); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1b1b2a !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1b1b2a; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet)::before { background: none !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(27 27 42 / 0.22); color: rgb(27 27 42 / 0.55); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(216 192 145 / 0.35), rgb(216 192 145 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(27 27 42 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: rgb(27 27 42 / 0.75) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a; }
+:root[data-theme="light"] .hsheet { background: rgb(250 250 255 / 0.9) !important; }
+:root[data-theme="light"] .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
+        background-image: none !important;
+        -webkit-backdrop-filter: blur(22px) saturate(1.6);
+        backdrop-filter: blur(22px) saturate(1.6);
+        color: #1b1b2a; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(27 27 42 / 0.14); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(27 27 42 / 0.72) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #8a6420 !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #8a6420; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #8a6420; color: #8a6420; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: none !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(27 27 42 / 0.7) !important; background: none; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(27 27 42 / 0.22) !important; color: rgb(27 27 42 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(27 27 42 / 0.4); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1b1b2a !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1b1b2a; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet)::before { background: none !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(27 27 42 / 0.22); color: rgb(27 27 42 / 0.55); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(216 192 145 / 0.35), rgb(216 192 145 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(27 27 42 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: rgb(27 27 42 / 0.75) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a; }
+:root:not([data-theme="dark"]) .hsheet { background: rgb(250 250 255 / 0.9) !important; }
+:root:not([data-theme="dark"]) .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
+}
