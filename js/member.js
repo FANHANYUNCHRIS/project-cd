@@ -813,6 +813,52 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkoutPhoneInput = document.getElementById('checkout-phone');
     const checkoutError = document.getElementById('checkout-error');
     const btnCheckoutSubmit = document.getElementById('btn-checkout-submit');
+    const checkoutSteps = Array.from(checkoutForm.querySelectorAll('.checkout-step'));
+    const checkoutPrev = document.getElementById('checkout-prev');
+    const checkoutNext = document.getElementById('checkout-next');
+    const checkoutProgress = document.getElementById('checkout-progress');
+    const checkoutPickupTrigger = document.getElementById('pickup-trigger');
+    let checkoutStep = 0;
+
+    function showCheckoutStep(index, focus = true) {
+        checkoutStep = index;
+        checkoutSteps.forEach((step, position) => { step.hidden = position !== index; });
+        checkoutPrev.disabled = index === 0;
+        checkoutNext.hidden = index === checkoutSteps.length - 1;
+        btnCheckoutSubmit.hidden = !checkoutNext.hidden;
+        checkoutProgress.textContent = `${index + 1} / ${checkoutSteps.length}`;
+        if (focus) checkoutSteps[index].querySelector('h3').focus({ preventScroll: true });
+    }
+
+    function validateCheckoutDetails() {
+        if (!isValidPickupDate(checkoutDateInput.value)) {
+            showCheckoutStep(1, false);
+            checkoutDateError.hidden = false;
+            checkoutPickupTrigger.focus({ preventScroll: true });
+            return false;
+        }
+
+        const invalidField = [checkoutNameInput, checkoutPhoneInput].find(field => !field.validity.valid);
+        if (invalidField) {
+            showCheckoutStep(1, false);
+            invalidField.reportValidity();
+            return false;
+        }
+        return true;
+    }
+
+    checkoutPrev.addEventListener('click', () => showCheckoutStep(checkoutStep - 1));
+    checkoutNext.addEventListener('click', () => {
+        if (checkoutStep === 1) {
+            if (!validateCheckoutDetails()) return;
+            document.getElementById('checkout-review-total').textContent = `NT$ ${cartTotal()}`;
+            document.getElementById('checkout-review-date').textContent = checkoutDateInput.value;
+            document.getElementById('checkout-review-name').textContent = checkoutNameInput.value.trim();
+            document.getElementById('checkout-review-phone').textContent = checkoutPhoneInput.value.trim();
+        }
+        showCheckoutStep(checkoutStep + 1);
+    });
+
 
     btnGoCheckout.addEventListener('click', () => {
         if (cartItems.length === 0) return;
@@ -838,6 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        showCheckoutStep(0, false);
         openModal(checkoutModal);
     });
 
@@ -998,12 +1045,10 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         checkoutError.hidden = true;
 
-        if (!isValidPickupDate(checkoutDateInput.value)) {
-            checkoutDateError.hidden = false;
-            return;
-        }
+        if (checkoutStep !== checkoutSteps.length - 1 || btnCheckoutSubmit.disabled || !validateCheckoutDetails()) return;
 
         setSubmitLoading(btnCheckoutSubmit, true);
+        checkoutPrev.disabled = true;
 
         const orderData = {
             uid: currentUser.uid,
@@ -1043,7 +1088,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 checkoutError.textContent = '訂單送出失敗，請稍後再試（' + err.code + '）';
                 checkoutError.hidden = false;
             })
-            .finally(() => setSubmitLoading(btnCheckoutSubmit, false));
+            .finally(() => {
+                setSubmitLoading(btnCheckoutSubmit, false);
+                checkoutPrev.disabled = checkoutStep === 0;
+            });
     });
 
 });
