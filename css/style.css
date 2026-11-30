@@ -10885,6 +10885,60 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-empty:not([hidden]) ~ .cart-summary { margin-top: 0; }
 
 
+/* ===================== 與我聯繫全滿（擁有者 2026-11-30：跟會員登入、購物車同一種黑卡流光框，叉叉同款）=====================
+   上面「▶ 與我聯繫 … CONTACT ✕」、一句說明、表單兩兩並排，留言框撐滿中間剩下的高度，金色送出鍵在底部。 */
+#contact-modal.modal-overlay { z-index: 2100; }
+#contact-modal .modal-container.contact-modal-box.hsheet {
+    position: fixed;
+    inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3) max(var(--sp-3), calc(env(safe-area-inset-bottom) + var(--sp-2)));
+    width: auto; max-width: none; height: auto; margin: 0;
+    display: flex; flex-direction: column; gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+    border-radius: var(--card-radius, 28px);
+    background: #000; color: #fff; box-shadow: none; transform: none;
+}
+@media (min-width: 1025px) {
+    #contact-modal .modal-container.contact-modal-box.hsheet { inset: var(--sp-6) max(var(--sp-6), calc(50vw - 300px)); }
+}
+#contact-modal .contact-eyebrow { flex: none; padding-right: 52px; }
+#contact-modal .modal-close {
+    position: absolute; top: var(--sp-4); right: var(--sp-4); z-index: 5;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 18px;
+}
+#contact-modal .contact-glass-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-4); padding: 0; margin: 0; background: none; border: 0; box-shadow: none; }
+#contact-modal .contact-glass-intro { flex: none; max-width: none; text-align: left; }
+#contact-modal .contact-title-row { display: block; margin: 0; padding: 0; text-align: left; }
+#contact-modal .contact-visual-sub { margin: 0; text-align: left; color: rgb(255 255 255 / 0.7); font-size: 15px; line-height: 1.6; }
+#contact-modal .contact-glass-form { flex: 1 1 auto; min-height: 0; display: flex; padding: 0; border: 0; }
+#contact-modal .contact-form { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+#contact-modal .contact-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0; }
+#contact-modal .form-group { margin: 0; }
+#contact-modal .contact-form .form-group-full { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+#contact-modal .form-group > label { display: block; margin: 0 0 6px; color: rgb(255 255 255 / 0.7); font-size: 13px; font-weight: 500; }
+#contact-modal .form-group :is(input, select, textarea) {
+    width: 100%; min-height: 48px; padding: 0 var(--sp-3);
+    border: 1px solid rgb(255 255 255 / 0.2); border-radius: 14px;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 16px; box-shadow: none;
+}
+#contact-modal .form-group select { color-scheme: dark; }
+#contact-modal .form-group textarea { flex: 1 1 auto; min-height: 88px; padding: var(--sp-3); resize: none; }
+#contact-modal .form-group :is(input, textarea)::placeholder { color: rgb(255 255 255 / 0.35); }
+#contact-modal .form-group :is(input, select, textarea):focus { outline: 2px solid var(--gold-soft); outline-offset: 1px; border-color: transparent !important; box-shadow: none; }
+#contact-modal .select-wrapper::after { color: rgb(255 255 255 / 0.6); }
+#contact-modal .contact-privacy-note { flex: none; margin: 0; color: rgb(255 255 255 / 0.6); font-size: 13px; line-height: 1.6; }
+#contact-modal .contact-privacy-note a { color: rgb(255 255 255 / 0.85); text-decoration: underline; text-underline-offset: 3px; }
+#contact-modal .form-submit-area { flex: none; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+#contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#contact-modal .form-note { margin: 0; text-align: center; color: rgb(255 255 255 / 0.55); font-size: 12px; }
+@media (max-height: 720px) {
+    #contact-modal .contact-glass-card, #contact-modal .contact-form { gap: var(--sp-2); }
+    #contact-modal .form-group :is(input, select) { min-height: 44px; }
+    #contact-modal .form-note { display: none; }
+}
+
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
@@ -10929,6 +10983,11 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color-scheme: light; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
@@ -10972,5 +11031,10 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color-scheme: light; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
