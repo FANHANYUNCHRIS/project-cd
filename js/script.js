@@ -769,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="item-get-card">
                         <span class="item-get-glow" aria-hidden="true"></span>
                         <span class="item-get-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>
-                        <span class="item-get-art" aria-hidden="true"></span>
+                        <span class="item-get-art" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span>
                         <span class="item-get-label">獲得道具</span>
                         <b class="item-get-name"></b>
                         <span class="item-get-qty"></span>

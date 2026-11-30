@@ -9198,8 +9198,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     height: 84px;
     margin-bottom: var(--sp-3);
     border-radius: 50%;
-    background: url(../images/xmas/product.jpg) 56% 46% / 300% auto no-repeat, #0b0d12;
-    box-shadow: 0 0 0 2px var(--gold-soft), 0 0 0 5px #0b0d12, 0 0 0 6px rgb(216 192 145 / 0.5);
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #202a47, #0b1020);
+    color: var(--gold-soft);
+    font-size: 34px;
 }
 .item-get-glow {
     position: absolute;
