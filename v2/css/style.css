@@ -10222,3 +10222,54 @@ body { background: var(--glass-page); }
     .img-pending, .xcard-bg-product::before { border-color: rgb(27 27 42 / 0.25); color: var(--glass-sub); }
 }
 
+
+/* ===================== 卡片撐滿畫面＋粗流光外框（擁有者 2026-11-30）=====================
+   距離：手機四周 12px（上面再避開瀏海），下面剛好讓出底部導覽列＋12px；電腦版四周 16px。
+   外框：3px，青→紫→粉的光沿著框慢慢繞（一圈 8 秒），再加一點點忽亮忽暗（3 秒）。
+   手機設定「減少動態」時不動。 */
+@property --ring-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+#products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
+    --card-gutter: var(--sp-4);
+    --card-top: calc(96px + var(--sp-4));
+}
+@media (max-width: 1024px) {
+    #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
+        --card-gutter: var(--sp-3);
+        --card-top: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2)));
+        --card-nav-space: calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-3));
+    }
+}
+.hero-flip { inset: calc(96px + var(--sp-4)) var(--sp-4) var(--sp-4); }
+@media (max-width: 1024px) {
+    .hero-flip {
+        inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3)
+               calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-3));
+    }
+}
+:root {
+    --ring-w: 3px;
+    --ring-flow: conic-gradient(from var(--ring-angle),
+        #22d3ee, #818cf8 22%, #ec4899 45%, #f8fafc 52%, #ec4899 58%, #818cf8 78%, #22d3ee);
+}
+@media (prefers-color-scheme: light) {
+    :root {
+        --ring-flow: conic-gradient(from var(--ring-angle),
+            #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
+    }
+}
+.xcard .xpanel::after,
+.hero-flip .pcard-face::after {
+    padding: var(--ring-w);
+    background: var(--ring-flow);
+    animation: ring-flow 8s linear infinite, ring-glint 3s ease-in-out infinite alternate;
+}
+@keyframes ring-flow { to { --ring-angle: 360deg; } }
+@keyframes ring-glint { from { opacity: 0.72; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .xcard .xpanel::after,
+    .hero-flip .pcard-face::after { animation: none; }
+}
