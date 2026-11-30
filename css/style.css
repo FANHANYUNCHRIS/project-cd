@@ -7032,7 +7032,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 }
 .section-index, .hud-frame { display: none !important; }
 
-#home.xcard, #products.xcard, #brand.xcard, #shop.xcard {
+#home.xcard, #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -7217,7 +7217,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 
 /* 手機：資訊放在卡片下方，留出底部分頁列 */
 @media (max-width: 1024px) {
-    #home.xcard, #products.xcard, #brand.xcard, #shop.xcard { min-height: 600px; }
+    #home.xcard, #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack { min-height: 600px; }
     .xcard-hero-next { bottom: calc(128px + env(safe-area-inset-bottom)); }
     .xcard-body {
         left: var(--sp-6);
@@ -7509,7 +7509,7 @@ body { background-color: var(--x-night); }
 }
 .shop-footer-screen { background: transparent; }
 
-#products.xcard, #brand.xcard, #shop.xcard {
+#products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
     --card-gutter: var(--sp-4);
     --card-radius: 28px;
     --card-nav-space: calc(96px + var(--card-gutter));
@@ -7519,7 +7519,7 @@ body { background-color: var(--x-night); }
     --card-right: max(var(--card-gutter), env(safe-area-inset-right));
 }
 
-#products.xcard, #brand.xcard, #shop.xcard {
+#products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
     display: block;
     height: auto;
     min-height: 0;
@@ -7614,7 +7614,7 @@ body { background-color: var(--x-night); }
 
 
 @media (max-width: 1024px) {
-    #products.xcard, #brand.xcard, #shop.xcard {
+    #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
         --card-gutter: var(--sp-3);
         --card-radius: 26px;
         --card-nav-space: calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-2));
@@ -9444,12 +9444,12 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    - 陰影＝下方一大片深色落影＋貼邊一圈淡金光，黑底上也看得出浮起。
    - 換卡的外框會裁切（避免左右卡露出來），所以外框往外擴一圈、內部補回同樣的距離，陰影才不會被切掉。
    ========================================= */
-#products.xcard, #brand.xcard, #shop.xcard {
+#products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
     --card-gutter: var(--sp-8);
     --card-float: var(--sp-6);
 }
 @media (max-width: 1024px) {
-    #products.xcard, #brand.xcard, #shop.xcard {
+    #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
         --card-gutter: var(--sp-8);
         --card-top: max(var(--sp-12), calc(env(safe-area-inset-top) + var(--sp-6)));
         --card-nav-space: calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-8));
@@ -10005,3 +10005,800 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 .xcard .xpanel.xpanel-rpg,
 .xcard .xpanel.xpanel-store { box-shadow: none; }
 #brand .bcard-logo-img { filter: none; }
+
+/* 短標籤元件（2026-11-29 文案改短：一段介紹改成幾顆標籤） */
+.xtags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.xtags li { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: rgb(255 255 255 / 0.9); background: rgb(255 255 255 / 0.06); }
+.xtags li b { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #d4af37); }
+
+/* ===================== 玻璃極光配色（擁有者 2026-11-30）=====================
+   跟著手機切換：深色模式＝13 霓虹玻璃（深藍底＋青／紫／粉光），淺色模式＝14 極光玻璃（白灰底＋粉嫩光）。
+   卡片版面完全不動，只換底色、卡片材質、外框和字色。金色留在編號、價格這些重點。
+   比較頁：v2/cards.html 的 13、14 號。 */
+:root {
+    --glass-ring: linear-gradient(135deg, #22d3ee, #818cf8 40%, #ec4899 75%, #22d3ee);
+    --glass-page: radial-gradient(55% 32% at 8% 12%, rgb(34 211 238 / 0.32), transparent 70%),
+                  radial-gradient(60% 38% at 100% 48%, rgb(168 85 247 / 0.36), transparent 70%),
+                  radial-gradient(60% 34% at 20% 96%, rgb(236 72 153 / 0.28), transparent 70%), #0b1020;
+}
+/* 頁面底：光透在後面，卡片是毛玻璃 */
+body { background: var(--glass-page); }
+#products.xcard, #brand.xcard, #shop.xcard, .shop-footer-screen { background: transparent; }
+.xcard .xpanel {
+    --x-night: rgb(14 16 38 / 0.82);
+    background-color: rgb(14 18 40 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+}
+.xcard .xpanel .xcard-bg { background-color: transparent; }
+/* 外框：細金線換成青→紫→粉的漸層細線 */
+.xcard .xpanel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1.5px;
+    box-shadow: none;
+    background: var(--glass-ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+.xtags li { border-color: rgb(94 234 212 / 0.45); background: rgb(255 255 255 / 0.08); }
+
+/* ---- 淺色模式：14 極光玻璃 ---- */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
+        --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
+                      radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
+                      radial-gradient(55% 36% at 12% 82%, #a5f3fc, transparent 70%),
+                      radial-gradient(50% 34% at 92% 92%, #c4b5fd, transparent 70%), #eef0f5;
+        --glass-ink: #1b1b2a;
+        --glass-sub: rgb(27 27 42 / 0.62);
+    }
+}
+
+/* ===================== 全部卡片化（擁有者 2026-11-30）=====================
+   首頁每一段都是卡片：點一下翻到背面（.pcard[data-flip]，程式在 script.js initFlipCard），
+   同類資訊一組左右滑（品牌兩張、人物兩張、商城三張、常見問題八張）。
+   背面共用 .fback：上面小標＋大標，中間四列「圖示＋標題＋一句話」平均撐滿，下面「點卡片回正面」。 */
+.pcard[data-flip] .pcard-inner { height: 100%; }
+.pcard[data-flip] .pcard-face { min-height: 0; }
+.fback-rows svg.pcard-ico { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.xpanel.fback { justify-content: space-between; }
+.fback-title { margin: 0; font: 900 26px/1.3 'Noto Serif TC', serif; }
+.fback-rows { flex: 1 1 auto; align-content: space-evenly; }
+.fback-rows li { padding: var(--sp-3) 0; }
+.fback-rows li:first-child { padding-top: var(--sp-3); }
+.fback-rows b { font-size: 17px; }
+.fback-rows span { font-size: 14px; }
+.fback-btn { align-self: stretch; justify-content: center; flex: 0 0 auto; min-height: 48px; }
+
+/* 開場卡：整個畫面就是一張卡，正面標誌、背面三顆標籤 */
+.hero-flip { position: absolute; inset: 0; z-index: 2; perspective: 1800px; }
+.hero-flip .pcard-inner { position: relative; height: 100%; }
+.hero-flip .pcard-face { position: absolute; inset: 0; }
+.hero-flip .hero-back { transform: rotateY(180deg); }
+.hero-back-title { margin: 0; font: 900 34px/1.3 'Noto Serif TC', serif; color: #fff; }
+.hero-back-tags { justify-content: center; }
+.hero-back-tags li { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.hero-back-tags li b { font-size: 24px; }
+.xcard-hero-copy .pcard-flip-hint { margin: 0; }
+
+/* 新卡片沒有 .xpanel-rpg，要自己蓋掉 .xpanel 預設的白底黑字 */
+.xpanel.fcard-foot { background-image: none; color: rgb(255 255 255 / 0.92); }
+/* 換卡三角一律在卡片正中間左右（跟產品、人物卡一樣） */
+.story-carousel .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); }
+/* 新加的兩段（常見問題、聯絡）：跟品牌區一樣，每段自己一個畫面 */
+.xcard.card-stack { height: auto; min-height: 0; padding: 0; background: transparent; scroll-snap-align: none; scroll-snap-stop: normal; }
+
+/* ===================== 封面、頁尾也是卡片；圖片先拿掉（擁有者 2026-11-30）=====================
+   卡片排版定案：封面 → 產品 → 品牌（獨角獸／CD）→ 人物（兩位）→ 虛擬店 → 商城（三個平台同一張）→ 頁尾。
+   每張都能翻面；常見問題、與我聯繫放在頁尾卡背面（點了開原本的彈窗）。
+   除了標誌，照片都先拿掉，原位置放「圖片準備中」框（圖檔還在 images/，舊網站照用）。 */
+/* 封面卡：跟其他卡一樣四周留邊、毛玻璃、漸層細框 */
+#home.xcard { background: transparent; }
+.hero-flip { inset: calc(96px + var(--sp-8)) var(--sp-8) var(--sp-8); }
+@media (max-width: 1024px) {
+    .hero-flip {
+        inset: max(var(--sp-12), calc(env(safe-area-inset-top) + var(--sp-6))) var(--sp-8)
+               calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-8));
+    }
+}
+.hero-flip .pcard-face {
+    border-radius: 26px;
+    overflow: hidden;
+    background-color: rgb(14 18 40 / 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+}
+.hero-flip .pcard-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--glass-ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+.hero-flip .xcard-hero-copy { padding: 0 var(--sp-5); }
+#home .xcard-hero-next { z-index: 3; }
+
+/* 商城卡：跟其他卡一樣撐滿一個畫面高 */
+.pcard.shop-flip {
+    min-height: calc(100vh - var(--card-top) - var(--card-bottom));
+    min-height: calc(100dvh - var(--card-top) - var(--card-bottom));
+}
+.pcard.shop-flip > .pcard-inner { min-height: inherit; }
+
+/* 頁尾卡 */
+.site-footer.card-stack { padding: 0; background: transparent; color: inherit; }
+.xpanel.fcard-foot { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
+.fcard-foot .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
+.fcard-foot .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+.fcard-foot-nav { flex: 1 1 auto; display: flex; }
+.fcard-foot-nav .site-footer-links { flex: 1; display: grid; align-content: space-evenly; margin: 0; padding: 0; list-style: none; }
+.fcard-foot-nav .site-footer-links a { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; color: inherit; font-size: 17px; text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.fcard-foot-nav .site-footer-links i { width: 24px; color: var(--gold-soft); }
+
+/* 圖片準備中框 */
+.img-pending {
+    display: grid;
+    place-items: center;
+    margin: var(--sp-5);
+    border: 1.5px dashed rgb(255 255 255 / 0.3);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+}
+.bcard-person .bcard-stage-top.bcard-people { position: relative; flex: 1 1 auto; min-height: 0; }
+.bcard-people .bcard-person-empty.img-pending { position: absolute; inset: 0; margin: var(--sp-5) var(--sp-5) var(--sp-2); }
+.vshop-pending { flex: 1 1 0; min-height: 0; }
+.xpanel.xpanel-rpg.bcard-vshop { background: #000; }
+.xcard-bg-product,
+.xpanel .xcard-bg-product { background-image: none; }
+.xcard-bg-product::before {
+    content: "圖片準備中";
+    position: absolute;
+    inset: var(--sp-5) var(--sp-5) 48%;
+    display: grid;
+    place-items: center;
+    border: 1.5px dashed rgb(255 255 255 / 0.3);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+}
+
+
+
+/* ===================== 卡片撐滿畫面＋粗流光外框（擁有者 2026-11-30）=====================
+   距離：手機四周 12px（上面再避開瀏海），下面剛好讓出底部導覽列＋12px；電腦版四周 16px。
+   外框：3px，青→紫→粉的光沿著框慢慢繞（一圈 8 秒），再加一點點忽亮忽暗（3 秒）。
+   手機設定「減少動態」時不動。 */
+@property --ring-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+#products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
+    --card-gutter: var(--sp-4);
+    --card-top: calc(96px + var(--sp-4));
+}
+@media (max-width: 1024px) {
+    #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
+        --card-gutter: var(--sp-3);
+        --card-top: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2)));
+        --card-nav-space: calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-3));
+    }
+}
+.hero-flip { inset: calc(96px + var(--sp-4)) var(--sp-4) var(--sp-4); }
+@media (max-width: 1024px) {
+    .hero-flip {
+        inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3)
+               calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-3));
+    }
+}
+:root {
+    --ring-w: 3px;
+    --ring-flow: conic-gradient(from var(--ring-angle),
+        #22d3ee, #818cf8 22%, #ec4899 45%, #f8fafc 52%, #ec4899 58%, #818cf8 78%, #22d3ee);
+}
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --ring-flow: conic-gradient(from var(--ring-angle),
+            #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
+    }
+}
+.xcard .xpanel::after,
+.hero-flip .pcard-face::after {
+    padding: var(--ring-w);
+    background: var(--ring-flow);
+    animation: ring-flow 8s linear infinite, ring-glint 3s ease-in-out infinite alternate;
+}
+@keyframes ring-flow { to { --ring-angle: 360deg; } }
+@keyframes ring-glint { from { opacity: 0.72; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .xcard .xpanel::after,
+    .hero-flip .pcard-face::after { animation: none; }
+}
+
+/* ===================== 黑色卡面＋封面公告＋關於我們四個連結（擁有者 2026-11-30）=====================
+   卡面一律純黑、白字；深色／淺色模式只換頁面背景和外框流光的顏色，卡片本身不變。
+   七張卡：01 公告（封面）→ 02 產品 → 03 品牌介紹 → 04 人物介紹 → 05 虛擬店 → 06 電商商城 → 07 關於我們。 */
+.xcard .xpanel,
+.hero-flip .pcard-face {
+    --x-night: #000;
+    background-color: #000;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.xcard .xpanel.xpanel-rpg::before { background: linear-gradient(180deg, rgb(0 0 0 / 0) 46%, rgb(0 0 0 / 0.92) 62%, #000 70%); }
+.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: radial-gradient(60% 34% at 50% 30%, rgb(216 192 145 / 0.16), rgb(0 0 0 / 0) 70%); }
+.xcard .xpanel.pcard-back { background-image: none; }
+
+/* 封面背面：公告 */
+.hero-news {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-6) var(--sp-5) var(--sp-4);
+    color: rgb(255 255 255 / 0.92);
+    text-align: left;
+}
+.hero-news .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
+.hero-news .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+.news-heading { margin: 0; font: 900 28px/1.3 'Noto Serif TC', serif; color: #fff; }
+.news-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.news-list[hidden], .news-heading[hidden] { display: none; }
+.news-list li { flex: 1 1 0; display: flex; }
+.news-item {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: var(--sp-3);
+    row-gap: var(--sp-2);
+    min-height: 72px;
+    padding: var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.04);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.16s ease;
+}
+.news-item:active { transform: scale(0.98); background: rgb(255 255 255 / 0.08); }
+.news-item:focus-visible, .news-back:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.news-item time { grid-column: 1; font: 700 22px/1 'Cormorant Garamond', serif; color: var(--gold-soft); }
+.news-item .news-tag { grid-column: 2; justify-self: start; }
+.news-item .news-title { grid-column: 1 / 3; font: 700 18px/1.4 'Noto Serif TC', serif; color: #fff; }
+.news-arrow { grid-column: 3; grid-row: 1 / 3; align-self: center; width: 20px; height: 20px; fill: none; stroke: rgb(255 255 255 / 0.5); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.news-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 100px;
+    background: linear-gradient(135deg, rgb(34 211 238 / 0.22), rgb(236 72 153 / 0.22));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fff;
+}
+.news-detail { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-4); }
+.news-detail[hidden] { display: none; }
+.news-meta { display: flex; align-items: center; gap: var(--sp-3); margin: 0; }
+.news-meta time { font: 700 22px/1 'Cormorant Garamond', serif; color: var(--gold-soft); }
+.news-detail-title { margin: 0; font: 900 28px/1.35 'Noto Serif TC', serif; color: #fff; }
+.news-body { flex: 1 1 auto; margin: 0; font-size: 17px; line-height: 1.9; color: rgb(255 255 255 / 0.85); }
+.news-sample { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.45); }
+.news-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: 48px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 500 16px 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+}
+.news-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-news .pcard-flip-hint { align-self: center; }
+
+/* 關於我們：四個社群連結平均撐滿 */
+.fsocial-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.fsocial-list li { flex: 1 1 0; display: flex; }
+.fsocial {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: 0 var(--sp-5);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.04);
+    color: #fff;
+    text-decoration: none;
+}
+a.fsocial:active { transform: scale(0.98); }
+a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.fsocial i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; font-size: 26px; color: #fff; }
+.fsocial.is-line i { background: #06c755; }
+.fsocial.is-fb i { background: #1877f2; }
+.fsocial.is-ig i { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
+.fsocial.is-yt i { background: #ff0000; }
+.fsocial-name { flex: 1; font: 700 20px/1.2 'Noto Sans TC', sans-serif; }
+.fsocial-state { font-size: 14px; color: rgb(255 255 255 / 0.6); }
+.fsocial.is-soon { opacity: 0.55; }
+
+/* 封面翻到公告那面時，往下的箭頭先藏起來，免得蓋到「點卡片回正面」 */
+.xcard-hero-next { transition: opacity 0.3s ease; }
+#home:has(.hero-flip.is-flipped) .xcard-hero-next { opacity: 0; pointer-events: none; }
+.fcard-foot .xcard-eyebrow-en, .hero-news .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
+
+/* ===================== 左右都有字（擁有者 2026-11-30：左重右空嚴禁；不是全部置中，是從左到右排、左右兩邊都有字）=====================
+   小標：左邊「▶ 編號 名稱」、右邊英文或頁數；大標那一行：左邊標題、右邊價格／職稱／數量；標籤平均撐滿整排。 */
+.xpanel .xcard-eyebrow,
+.hero-news > .xcard-eyebrow,
+.fcard-foot > .xcard-eyebrow { align-self: stretch; }
+.xcard-eyebrow .xcard-eyebrow-en { margin-left: auto; padding-left: 0; border-left: 0; }
+.xpanel .xcard-copy > :is(.rpg-card-stats, .xcard-actions),
+.xpanel .bcard-vshop-copy > .xcard-actions { align-self: stretch; }
+.xpanel .xtags { align-self: stretch; display: flex; flex-wrap: nowrap; }
+.xpanel .xtags li { flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap; }
+.lr-row { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.lr-row > .xcard-title, .lr-row > .bcard-member-name, .lr-row > .news-heading { margin: 0; }
+.lr-side { flex: 0 1 auto; margin: 0; text-align: right; font-family: 'Noto Serif TC', serif; font-weight: 700; color: rgb(255 255 255 / 0.85); }
+.lr-price { font: 700 30px/1 'Cormorant Garamond', serif; color: var(--gold-soft); white-space: nowrap; }
+.lr-price small { font-size: 15px; margin-right: 2px; }
+.lr-price span { font: 500 14px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+.lr-count { font-size: 15px; color: rgb(255 255 255 / 0.6); }
+.bcard-person .lr-row > .bcard-member-job { margin: 0; font-size: 17px; text-align: right; }
+/* 品牌：兩行標題一左一右 */
+.xcard-title.lr-stagger { align-self: stretch; display: flex; flex-direction: column; }
+.lr-stagger > span:last-child { align-self: flex-end; }
+/* 品牌：C 咖啡 × D 甜點 撐滿一整行 */
+.xcard-title.lr-spread { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; }
+.lr-spread .lr-x { font-size: 0.7em; color: var(--gold-soft); }
+
+/* ===================== 關於我們：背面跟正面同一種排版（擁有者 2026-11-30）=====================
+   背面五個連結做成跟正面社群按鈕一樣的大格子，平均撐滿；不放大標題（正面也沒有）。 */
+.xpanel.fcard-foot-back { justify-content: flex-start; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
+.fcard-foot-back .pcard-back-head { align-self: stretch; }
+.fcard-foot-back .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
+.fcard-foot-back .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+.fcard-foot-back .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
+.fcard-foot-nav .site-footer-links { display: flex; flex-direction: column; gap: var(--sp-3); }
+.fcard-foot-nav .site-footer-links li { flex: 1 1 0; display: flex; }
+.fcard-foot-nav .site-footer-links a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: 56px;
+    padding: 0 var(--sp-5);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.04);
+    color: #fff;
+    font: 700 18px/1.2 'Noto Sans TC', sans-serif;
+}
+.fcard-foot-nav .site-footer-links a:active { transform: scale(0.98); }
+.fcard-foot-nav .site-footer-links a:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.fcard-foot-nav .site-footer-links i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgb(216 192 145 / 0.16);
+    color: var(--gold-soft);
+    font-size: 18px;
+}
+.fcard-foot-nav .site-footer-links span { flex: 1; }
+.fcard-foot-nav .site-footer-links a::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid rgb(255 255 255 / 0.45);
+    border-right: 2px solid rgb(255 255 255 / 0.45);
+    transform: rotate(45deg);
+}
+.fcard-foot-back > .pcard-flip-hint { align-self: center; }
+
+/* 與我聯繫彈窗：LINE 區塊拿掉後，說明放上面、表單放下面（電腦版也一樣，左邊不會空一大塊） */
+.contact-glass-card { flex-direction: column; gap: 0; }
+.contact-glass-intro { flex: none; max-width: 100%; text-align: center; }
+.contact-glass-form { padding-left: 0; padding-top: var(--sp-6); border-left: none; border-top: 1px solid var(--ink-line); }
+.fcard-foot-nav .site-footer-links i { width: 48px; height: 48px; border-radius: 14px; font-size: 22px; }
+.fcard-foot-nav .site-footer-links a { font-size: 20px; }
+#contact-modal .contact-title-row { align-items: center; text-align: center; }
+#contact-modal :is(.contact-visual-title, .contact-visual-sub) { text-align: center; margin-left: auto; margin-right: auto; }
+.fcard-foot-nav .site-footer-links,
+.fcard-foot-nav .site-footer-links li { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fcard-foot-nav .site-footer-links i { flex: 0 0 48px; }
+
+/* ===================== 深色／淺色切換按鈕（擁有者 2026-11-30）=====================
+   預設跟著手機；按了就固定成選的那種（記在這台手機），html 上加 data-theme="light" 或 "dark"。
+   上面三段淺色規則都寫成「手機是淺色而且沒被切成深色」，這裡再補「被切成淺色」。 */
+:root[data-theme="light"] {
+    --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
+    --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
+                  radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
+                  radial-gradient(55% 36% at 12% 82%, #a5f3fc, transparent 70%),
+                  radial-gradient(50% 34% at 92% 92%, #c4b5fd, transparent 70%), #eef0f5;
+    --glass-ink: #1b1b2a;
+    --glass-sub: rgb(27 27 42 / 0.62);
+    --ring-flow: conic-gradient(from var(--ring-angle),
+        #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
+}
+.theme-toggle {
+    position: absolute;
+    top: var(--sp-4);
+    right: var(--sp-4);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 500 14px 'Noto Sans TC', sans-serif;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+.theme-toggle:active { transform: scale(0.96); }
+.theme-toggle:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .ic-sun { display: none; }
+.theme-toggle.to-dark .ic-sun { display: none; }
+.theme-toggle.to-light .ic-sun { display: block; }
+.theme-toggle.to-light .ic-moon { display: none; }
+
+/* ===================== 品牌一張卡、人物精簡、關於我們全放正面（擁有者 2026-11-30）===================== */
+.bcard-switch [data-pane][hidden] { display: none !important; }
+.bcard-brand .bcard-stage-top { gap: var(--sp-5); }
+.bcard-desc, .bcard-member-intro { align-self: stretch; margin: 0; font-size: 16px; line-height: 1.8; color: rgb(255 255 255 / 0.78); }
+.bcard-person .xcard-copy { gap: var(--sp-3); }
+
+/* 關於我們：上面社群 2×2，下面購物說明五列，全部撐滿、不翻面 */
+.xpanel.fcard-foot { gap: var(--sp-3); }
+.fabout-head { align-items: baseline; }
+.fabout-title { margin: 0; font: 900 20px/1.3 'Noto Serif TC', serif; color: #fff; }
+.fabout-head .lr-side { font: 500 13px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.55); }
+.fsocial-list.fsocial-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.fsocial-grid li { display: flex; }
+.fsocial-grid .fsocial {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: var(--sp-3);
+    align-content: center;
+    min-height: 64px;
+    padding: var(--sp-2) var(--sp-3);
+}
+.fsocial-grid .fsocial i { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+.fsocial-grid .fsocial-name { font-size: 16px; }
+.fsocial-grid .fsocial-state { font-size: 12px; }
+.fcard-foot > .fcard-foot-nav { flex: 1 1 auto; display: flex; min-height: 0; }
+.fcard-foot .fcard-foot-nav .site-footer-links { gap: var(--sp-2); }
+.fcard-foot .fcard-foot-nav .site-footer-links a { min-height: 48px; font-size: 17px; padding: 0 var(--sp-4); }
+.fcard-foot .fcard-foot-nav .site-footer-links i { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+
+/* 卡片不要影子（擁有者 2026-11-30：影子邊緣被切成一塊很醜）。外框流光就夠了。 */
+.xpanel,
+.xpanel.xpanel-rpg,
+.xpanel.xpanel-shop,
+.xpanel.xpanel-story,
+.xcard .xpanel,
+.hero-flip .pcard-face,
+.pcard,
+.pcard-inner { box-shadow: none; filter: none; }
+
+/* ===================== 公告條列式＋分頁（擁有者 2026-11-30）=====================
+   一條＝上排「日期……類別」、下排「標題……›」，條與條之間一條細線。每條至少 72px，
+   一頁幾條由 script.js 依卡片剩下的高度算，剛好撐滿；較舊的往下一頁。 */
+.news-list { gap: 0; overflow: hidden; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.news-list li { flex: none; display: flex; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+.news-list li[hidden] { display: none; }
+.news-item {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: var(--sp-1);
+    min-height: 0;
+    padding: 0 var(--sp-1);
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.news-item:active { background: rgb(255 255 255 / 0.05); }
+.news-item time { grid-column: 1; grid-row: 1; font-size: 20px; }
+.news-item .news-tag { grid-column: 2; grid-row: 1; justify-self: end; }
+.news-item .news-title { grid-column: 1; grid-row: 2; font-size: 17px; }
+.news-item .news-arrow { grid-column: 2; grid-row: 2; justify-self: end; }
+.news-pager { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.news-pager[hidden], .news-head[hidden] { display: none; }
+.news-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 500 15px 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+}
+.news-page-btn:disabled { opacity: 0.3; cursor: default; }
+.news-page-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.news-page-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.news-page-no { font: 700 18px 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
+
+
+/* 品牌卡：切換鈕固定在卡片正中心（擁有者 2026-11-30）。上半放標誌、下半放文字，各自在自己那一半置中撐滿。 */
+.xpanel.bcard-brand.pcard-front { position: relative; display: flex; flex-direction: column; }
+.bcard-brand .bcard-seg { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); }
+.bcard-brand .bcard-stage-top {
+    flex: 0 0 50%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6) var(--sp-5) calc(22px + var(--sp-4));
+}
+.bcard-brand .bcard-logos { flex: 1 1 auto; height: 100%; }
+.bcard-brand .xcard-body {
+    flex: 0 0 50%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: calc(22px + var(--sp-4));
+}
+.bcard-switch .bcard-brand .bcard-stage-top { position: static; }
+.bcard-brand .bcard-logos { position: relative; }
+
+/* ===================== 統一卡片版型（擁有者 2026-11-30）=====================
+   每張會翻面的卡正面都一樣：中間上方放圖片（還沒有就放「圖片準備中」）、中間下方放標題＋精簡介紹，
+   卡片最下方是會發光的「點卡片看背面」。 */
+.xpanel.ucard { display: flex; flex-direction: column; padding: 0; background-image: none; color: rgb(255 255 255 / 0.92); }
+.ucard-pic { flex: 1 1 0; min-height: 0; margin: var(--sp-5) var(--sp-5) 0; }
+.ucard-copy { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-4); }
+.ucard-copy .xcard-title { color: #fff; }
+.xpanel-store.fback .store-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.xpanel-store.fback .store-list li { flex: 1 1 0; display: flex; }
+.xpanel-store.fback .store-row { flex: 1; }
+.fback .lr-row .fback-title { margin: 0; }
+.bcard-vshop-copy .lr-row .xcard-title { position: static; writing-mode: horizontal-tb; max-height: none; font-size: 30px; }
+.bcard-vshop-copy .lr-row .xcard-title::before { content: none; }
+.bcard-vshop-copy { gap: var(--sp-3); }
+
+/* 封面：標誌在中間上方、店名在中間下方，「點卡片看背面」在最下方；往下的箭頭拿掉（會跟提示字疊在一起） */
+.hero-flip .pcard-front {
+    display: grid;
+    grid-template-rows: 1fr auto auto auto 1fr auto;
+    justify-items: center;
+    padding: var(--sp-6) var(--sp-5) var(--sp-4);
+}
+.hero-flip .pcard-front > .xcard-hero-logo { grid-row: 1; align-self: end; }
+.hero-flip .pcard-front > .xcard-hero-title { grid-row: 2; }
+.hero-flip .pcard-front > .xcard-hero-tagline { grid-row: 3; }
+.hero-flip .pcard-front > .xcard-hero-script { grid-row: 4; align-self: start; }
+.hero-flip .pcard-front > .pcard-flip-hint { grid-row: 6; align-self: end; }
+#home .xcard-hero-next { display: none; }
+
+/* 「點卡片看背面／回正面」發光：青→粉的光暈，慢慢呼吸 */
+.pcard-flip-hint {
+    color: #fff;
+    text-shadow: 0 0 6px rgb(103 232 249 / 0.9), 0 0 14px rgb(129 140 248 / 0.7), 0 0 26px rgb(236 72 153 / 0.5);
+    animation: hint-glow 2.4s ease-in-out infinite alternate;
+}
+.pcard-flip-hint svg { filter: drop-shadow(0 0 4px rgb(103 232 249 / 0.9)); }
+@keyframes hint-glow { from { opacity: 0.7; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pcard-flip-hint { animation: none; } }
+
+/* 品牌卡：文字緊接在切換鈕下面，提示字貼齊卡片最下方（跟其他卡一樣離底 16px） */
+.bcard-brand .xcard-body { justify-content: flex-start; padding-bottom: var(--sp-4); }
+.bcard-brand .xcard-copy { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; }
+.bcard-brand .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
+.ucard-copy > .pcard-flip-hint { margin: 0; }
+.ucard-copy { padding-bottom: var(--sp-4); }
+/* 矮螢幕（iPhone SE 這類）：品牌卡下半的字距收一點，才不會超出卡片 */
+@media (max-height: 720px) {
+    .bcard-brand .xcard-body { padding-top: calc(22px + var(--sp-2)); }
+    .bcard-brand .xcard-copy { gap: var(--sp-2); }
+    #brand .bcard-brand .xcard-title { font-size: 26px; }
+    .bcard-brand .bcard-desc { font-size: 15px; line-height: 1.7; }
+}
+
+/* ===================== 人物卡翻面（擁有者 2026-11-30：人物也要正反面）=====================
+   正面跟其他卡同一版型（圖、名字｜職稱、一句介紹、發光提示）；背面四列「圖示 項目……內容」左右都有字。 */
+.pcard-back-head > .xcard-eyebrow { flex: 1 1 auto; }
+#brand-part-people .fback-rows li { grid-template-columns: 36px auto 1fr; }
+#brand-part-people .fback-rows li > span { justify-self: end; text-align: right; font: 700 17px/1.4 'Noto Serif TC', serif; color: #fff; }
+#brand-part-people .fback-rows b { font: 500 15px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+
+#brand-part-people .fback-rows li { align-content: center; padding: 0; }
+#brand-part-people .fback-rows { display: flex; flex-direction: column; }
+#brand-part-people .fback-rows li { flex: 1 1 0; }
+#brand-part-people .fback-rows li:first-child { border-top: 1px solid rgb(216 192 145 / 0.16); }
+
+/* 品牌標題一行不分段（擁有者 2026-11-30）：字級跟著卡片寬度縮，保證一行放得下 */
+#brand .bcard-brand .xcard-title.bcard-oneline { white-space: nowrap; font-size: min(30px, calc((100vw - 72px) / 10.5)); line-height: 1.3; }
+
+/* ===================== 購物說明全滿彈窗（擁有者 2026-11-30：點進去要全滿，跟卡片同一種樣子）=====================
+   黑底白字、3px 流光框、四周留 12px；上面「▶ 購物說明 … 英文 ✕」、標題｜幾項，中間編號條列平均撐滿，最下面「我知道了」。 */
+.hsheet-overlay.modal-overlay { padding: 0; background: rgb(0 0 0 / 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); align-items: stretch; justify-content: stretch; }
+.hsheet-overlay .modal-container.hsheet {
+    position: fixed;
+    inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3) max(var(--sp-3), calc(env(safe-area-inset-bottom) + var(--sp-2)));
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+    border: 0;
+    border-radius: var(--card-radius, 28px);
+    background: #000;
+    color: #fff;
+    box-shadow: none;
+    overflow: hidden;
+    transform: none;
+}
+.hsheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: var(--ring-w, 3px);
+    background: var(--ring-flow);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: ring-flow 8s linear infinite, ring-glint 3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .hsheet::after { animation: none; } }
+@media (min-width: 1025px) {
+    .hsheet-overlay .modal-container.hsheet { inset: var(--sp-6) max(var(--sp-6), calc(50vw - 300px)); }
+}
+.hs-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.hs-eyebrow { flex: 1; display: flex; align-items: center; gap: var(--sp-2); margin: 0; font: 700 17px 'Noto Serif TC', serif; letter-spacing: 0.12em; color: #fff; }
+.hs-tri { width: 0; height: 0; border-left: 8px solid var(--gold-soft); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.hs-en { margin-left: auto; font: 700 12px 'Noto Sans TC', sans-serif; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.55); }
+.hs-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; padding: 0; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.06); color: #fff; cursor: pointer; }
+.hs-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.hs-x:focus-visible, .hs-done:focus-visible, .hs-seg button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.hs-titlerow { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.hs-title { margin: 0; font: 900 30px/1.25 'Noto Serif TC', serif; color: #fff; }
+.hs-count { margin: 0; flex: none; font: 700 15px 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.6); }
+.hs-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
+.hs-seg[hidden] { display: none; }
+.hs-seg button { min-height: 40px; border: 0; border-radius: 100px; background: none; color: rgb(255 255 255 / 0.7); font: 700 15px 'Noto Sans TC', sans-serif; cursor: pointer; }
+.hs-seg button[aria-selected="true"] { background: var(--gold-soft); color: #111; }
+.hs-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.hs-list li { flex: 1 0 auto; display: grid; grid-template-columns: 44px 1fr; align-items: center; column-gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+.hs-num { align-self: center; font: 700 26px/1 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.04em; }
+.hs-text b { display: block; font: 900 18px/1.4 'Noto Serif TC', serif; color: #fff; }
+.hs-text p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: rgb(255 255 255 / 0.78); text-align: justify; }
+.hs-note { flex: none; margin: 0; font-size: 12px; line-height: 1.6; color: rgb(255 255 255 / 0.5); }
+.hs-note[hidden] { display: none; }
+.hs-done {
+    flex: none;
+    min-height: 52px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 700 17px 'Noto Sans TC', sans-serif;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    text-shadow: 0 0 6px rgb(103 232 249 / 0.9), 0 0 14px rgb(129 140 248 / 0.7), 0 0 26px rgb(236 72 153 / 0.5);
+}
+.hs-done:active, .hs-x:active { transform: scale(0.97); }
+
+/* ===================== 人物卡中間「真實／2D」切換（擁有者 2026-11-30）=====================
+   跟品牌卡一樣：上半圖、切換鈕固定在卡片正中心、下半名字｜職稱＋介紹，最下面發光提示。 */
+.xpanel.bcard-person.pcard-front { position: relative; display: flex; flex-direction: column; }
+.bcard-person > .bcard-seg { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); }
+.bcard-person .bcard-stage-top.bcard-people { flex: 0 0 50%; min-height: 0; }
+.bcard-people .bcard-person-empty.img-pending { margin: var(--sp-5) var(--sp-5) calc(22px + var(--sp-4)); }
+.bcard-person .xcard-body { flex: 0 0 50%; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(22px + var(--sp-4)); padding-bottom: var(--sp-4); }
+.bcard-person .xcard-copy { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; }
+.bcard-person .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
+
+
+/* ===================== 會員登入全滿（擁有者 2026-11-30：跟購物說明同一種黑卡流光框）=====================
+   上面「▶ 會員 … MEMBER ✕」、白色獨角獸標誌撐滿上半、登入／註冊切換（金色）、深色輸入框、金色主按鈕。 */
+#auth-modal .modal-container.hsheet { padding-top: var(--sp-5); overflow-y: auto; overscroll-behavior: contain; }
+#auth-modal .auth-eyebrow { flex: none; padding-right: 52px; }
+#auth-modal .modal-close {
+    position: absolute; top: var(--sp-4); right: var(--sp-4); z-index: 5;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 18px;
+}
+#auth-modal .auth-modal-logo { flex: 1 1 auto; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); margin: 0; }
+#auth-modal .auth-modal-logo-icon { width: auto; height: clamp(56px, 14vh, 120px); filter: none; }
+#auth-modal .auth-modal-logo-text { color: #fff; font-size: 26px; }
+#auth-modal .auth-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
+#auth-modal .auth-tab { min-height: 44px; border: 0; border-radius: 100px; background: none; box-shadow: none; color: rgb(255 255 255 / 0.7); font: 700 16px 'Noto Sans TC', sans-serif; }
+#auth-modal .auth-tab.active { background: var(--gold-soft); color: #111; }
+#auth-modal .auth-form { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
+#auth-modal .auth-form[hidden] { display: none; }
+#auth-modal .form-grid { display: flex; flex-direction: column; gap: var(--sp-3); }
+#auth-modal .form-group { margin: 0; }
+#auth-modal label, #auth-modal .form-group > label { color: rgb(255 255 255 / 0.7); font-size: 14px; font-weight: 500; }
+#auth-modal input[type="email"], #auth-modal input[type="password"], #auth-modal input[type="text"], #auth-modal input[type="tel"], #auth-modal .date-picker-trigger {
+    min-height: 52px; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 14px;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 16px; box-shadow: none;
+}
+#auth-modal input::placeholder { color: rgb(255 255 255 / 0.35); }
+#auth-modal input:focus, #auth-modal .date-picker-trigger:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 1px; border-color: transparent; }
+#auth-modal .password-toggle-btn { color: rgb(255 255 255 / 0.7); background: none; }
+#auth-modal .auth-checkbox-text, #auth-modal .auth-checkbox-text a { color: rgb(255 255 255 / 0.85); }
+#auth-modal .auth-checkbox-text a { text-decoration: underline; text-underline-offset: 3px; }
+#auth-modal .auth-checkbox-mark { border-color: rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.06); }
+#auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .auth-checkbox-mark { background: var(--gold-soft); border-color: var(--gold-soft); color: #111; }
+#auth-modal .ios-toggle-track { background: rgb(255 255 255 / 0.2); }
+#auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .ios-toggle-track { background: var(--gold-soft); }
+#auth-modal .form-submit-area { margin: 0; }
+#auth-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#auth-modal .auth-forgot-link { align-self: center; color: rgb(255 255 255 / 0.7); background: none; }
+#auth-modal .auth-error { color: #fda4af; }
+#auth-modal .date-picker-panel, #auth-modal .custom-select-panel { background: #111; color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
+#auth-modal .custom-select-option, #auth-modal .date-picker-month-label, #auth-modal .date-picker-weekdays span, #auth-modal .date-picker-text-btn, #auth-modal .date-picker-nav { color: #fff; }
+#auth-modal.modal-overlay { z-index: 2010; }
+/* 全滿彈窗要蓋過底部導覽列（導覽列 2060）；購物說明可能從註冊頁打開，所以再高一層 */
+#auth-modal.modal-overlay { z-index: 2100; }
+#policy-modal.modal-overlay { z-index: 2110; }
+/* 註冊欄位多：藏標誌、短欄位兩兩並排，一個畫面放得下 */
+#auth-modal .hsheet:has(#signup-form:not([hidden])) .auth-modal-logo { flex: 1 1 0; min-height: 0; overflow: hidden; }
+#auth-modal .hsheet:has(#signup-form:not([hidden])) .auth-modal-logo-text { display: none; }
+#auth-modal .hsheet:has(#signup-form:not([hidden])) .auth-modal-logo-icon { height: 100%; max-height: 110px; min-height: 0; object-fit: contain; }
+#auth-modal #signup-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+#auth-modal #signup-form .form-grid > .form-group:nth-child(3),
+#auth-modal #signup-form .form-grid > .form-group:nth-child(4) { grid-column: 1 / -1; }
+#auth-modal #signup-form input, #auth-modal #signup-form .date-picker-trigger { min-height: 48px; }
+#auth-modal #signup-form .form-group > label { display: block; margin-bottom: 6px; font-size: 13px; }
+#auth-modal .date-picker-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 var(--sp-3); color: #fff; }
+#auth-modal .date-picker-trigger span, #auth-modal .date-picker-trigger i { color: rgb(255 255 255 / 0.6); }
+#auth-modal #signup-form .auth-checkbox-row { margin: 0; }
+#auth-modal .hsheet:has(#signup-form:not([hidden])) { gap: var(--sp-3); }
+.hs-pager { flex: none; }
+.hs-pager[hidden] { display: none; }
+.hs-list { overflow: hidden; }
+.hs-list li[hidden] { display: none; }
+
+@media (max-height: 720px) {
+    #auth-modal .hsheet:has(#signup-form:not([hidden])) { gap: var(--sp-2); padding-top: var(--sp-4); }
+    #auth-modal #signup-form { gap: var(--sp-2); }
+    #auth-modal #signup-form .form-grid { gap: var(--sp-2); }
+    #auth-modal #signup-form input, #auth-modal #signup-form .date-picker-trigger { min-height: 44px; }
+    #auth-modal #signup-form .form-group > label { margin-bottom: 4px; }
+}

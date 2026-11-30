@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 注意事項改成條列式（見 setProductModalNotices），notice 欄位對應改成陣列，
     // 每個元素是一條列點
     const genericProductNotices = [
-        "本產品為手工新鮮現做，不添加防腐劑，請盡快冷藏保存並於期限內食用完畢。",
+        "本產品為手工現做、不添加防腐劑，請放陰涼乾燥處、不建議冷藏，並於外盒標示期限內食用完畢。",
         "因應手工製作與食材天然差異，商品外觀、顏色可能略有不同，以實際到貨為準。"
     ];
 
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
             name: "土鳳梨酥",
             price: "NT$ 500",
             qty: "10入/盒",
-            desc: "嚴選台灣在地小農土鳳梨，慢火熬煮酸甜鳳梨餡，搭配法國奶油酥皮，入口散發濃郁奶香與自然果酸層次。",
+            desc: "土鳳梨餡 × 奶油酥皮。酸感派。",
             allergens: "蛋、奶、麩質",
             ingredients: ["土鳳梨餡", "法國奶油", "中筋麵粉", "雞蛋", "細砂糖", "鹽"],
             notice: genericProductNotices
@@ -487,8 +487,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
-                    <h2 class="xcard-title" id="products-title">土鳳梨酥</h2>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
+                    <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
                     <dl class="rpg-card-stats xcard-price">
                         <div><dt>價格</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
                         <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 入／盒</dd></div>
@@ -508,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xpanel pcard-face pcard-back" inert>
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>土鳳梨酥<span class="xcard-eyebrow-en">介紹</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>土鳳梨酥<span class="xcard-eyebrow-en">介紹</span></p>
                 </div>
                 <div class="pcard-view">
                     <div class="pcard-stage pineapple-model-stage">
@@ -520,10 +520,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="pcard-lower">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-intro" aria-labelledby="pcard-pill-intro">
                         <ul class="pcard-rows">
-                            ${row('土鳳梨餡', '在地土鳳梨', '台灣小農種植，酸甜分明', true)}
-                            ${row('pot', '慢火熬餡', '保留果肉纖維，不把酸煮掉')}
-                            ${row('法國奶油', '法國奶油酥皮', '先是奶香，再來果酸')}
-                            ${row('box', '現做現寄', '接單現做，新鮮寄出')}
+                            ${row('土鳳梨餡', '土鳳梨', '酸感派', true)}
+                            ${row('pot', '熬餡', '留果肉纖維')}
+                            ${row('法國奶油', '酥皮', '奶油系')}
+                            ${row('box', '接單才做', '做完就寄')}
                         </ul>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing" aria-hidden="true">
@@ -536,10 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('warn', '過敏注意', '含蛋、奶、麩質，過敏者請勿食用', true)}
-                            ${row('cold', '收到請冷藏', '無防腐劑，請於期限內吃完')}
-                            ${row('sun', '回溫再吃', '冰過酥皮較硬，室溫放一下更香')}
-                            ${row('hand', '手工製作', '大小、烤色略有不同，不是瑕疵')}
+                            ${row('warn', '過敏', '蛋・奶・麩質', true)}
+                            ${row('cold', '常溫', '陰涼處・不冷藏')}
+                            ${row('sun', '回溫', '室溫放一下再吃')}
+                            ${row('hand', '手作', '大小烤色各不同')}
                         </ul>
                     </section>
                 </div>
@@ -620,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (moveFocus) (flipped ? back.querySelector('.pcard-to-front') : front.querySelector('.pcard-to-back')).focus({ preventScroll: true });
         }
+        pcard._setFlipped = flipped => setFlipped(flipped, false);
         const interactive = 'button, a, input, output, canvas, .pcard-qty';
         front.addEventListener('click', e => {
             if (e.target.closest(interactive) && !e.target.closest('.pcard-to-back')) return;
@@ -1166,61 +1167,202 @@ document.addEventListener('DOMContentLoaded', () => {
     const policyBody = document.getElementById('policy-modal-body');
     const policyLinks = document.querySelectorAll('.policy-link');
 
-    const policyData = {
-        shipping: {
-            title: "取貨與保存須知",
-            content: `
-                <p><strong>1. 付款與取貨：</strong>官網訂單一律採匯款付款；確認款項後寄到超商，出貨前會透過 LINE 提供取貨資訊。</p>
-                <p><strong>2. 取貨日期：</strong>下單時可以指定取貨日期，最早為下單後 5 天；每週一公休，不提供週一取貨。</p>
-                <p><strong>3. 保存方式：</strong>甜點為新鮮手工現做、無添加防腐劑，取貨後請盡快冷藏，並於期限內享用完畢。</p>
-            `
+    // 購物說明（2026-11-30 擁有者）：常見問題、退換貨、服務條款與隱私權共用一個全滿彈窗。
+    // 每項＝[標題, 一句內容]；改字只改這裡（搜尋結果用的常見問題在 index.html 開頭，要一起改）。
+    const helpData = {
+        "faq": {
+            "title": "常見問題",
+            "en": "FAQ",
+            "items": [
+                [
+                    "官網怎麼買、怎麼取貨？",
+                    "加入會員後選好盒數和取貨日，送出訂單後 48 小時內匯款；確認款項後寄到你選的 7-11 或全家門市，出貨前用 LINE 通知你。取貨日最早是下單 5 天後，週一不取貨。"
+                ],
+                [
+                    "可以放多久？怎麼保存？",
+                    "每顆單獨密封、內附脫氧劑，常溫未開封約 14 天，實際以外盒日期為準。請放陰涼乾燥處，不建議冷藏（餅皮會變硬）；吃不完可以整袋冷凍約一個月，退冰後回烤 3～5 分鐘。"
+                ],
+                [
+                    "袋子裡那一小包是什麼？",
+                    "是脫氧劑，用來保持新鮮，不能吃，也不要連袋放進微波爐或烤箱。"
+                ],
+                [
+                    "有哪些過敏原？",
+                    "含蛋、奶、麩質，不含堅果；對這些過敏的朋友請不要食用。"
+                ],
+                [
+                    "可以大量訂購或客製嗎？",
+                    "可以。節慶禮盒、公司訂購都歡迎，請用 LINE 官方帳號或「與我聯繫」告訴我們數量和日期，我們會回覆報價。"
+                ]
+            ]
         },
-        returns: {
-            title: "退換貨政策",
-            content: `
-                <p><strong>1. 食品類別聲明：</strong>依據消費者保護法規定，烘焙食品屬易於腐敗、保存期限較短之商品，不適用 7 天鑑賞期。</p>
-                <p><strong>2. 瑕疵退換：</strong>若您收到的商品有嚴重毀損、變質或品項不符，請於收到商品 2 小時內拍照留存，並透過官方管道聯繫我們，我們將立即為您辦理退換作業。</p>
-            `
+        "returns": {
+            "title": "退換貨說明",
+            "en": "RETURNS",
+            "items": [
+                [
+                    "不適用七天鑑賞期",
+                    "土鳳梨酥是接單手作、無防腐劑的短效期食品，依規定不適用七天無條件退貨；口味不合、買錯或改變心意，出貨後無法退換。"
+                ],
+                [
+                    "收到有問題，48 小時內告訴我們",
+                    "寄錯數量、包裝破損或變質，請保留商品和外盒，取貨後 48 小時內拍照，用 LINE 官方帳號或「與我聯繫」通知我們。建議開箱時錄影。"
+                ],
+                [
+                    "確認後免費補寄",
+                    "是我們的疏失或商品瑕疵，就免費補寄新品，運費我們出；不能補寄時改成退款。"
+                ],
+                [
+                    "退款方式",
+                    "確認後 5 個工作天內匯回你指定的帳戶。運送中掉一點餅皮屑屬正常，不算瑕疵。"
+                ],
+                [
+                    "在其他平台買的",
+                    "在蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 下單的，請在該平台規定的期限內聯繫我們，依平台流程退換貨與退款。"
+                ]
+            ]
         },
-        privacy: {
-            title: "隱私權政策",
-            content: `
-                <p><strong>1. 資料蒐集：</strong>我們僅會於訂購、配送及客戶服務之必要範圍內，蒐集您的姓名、電話、地址與 Email。</p>
-                <p><strong>2. 資料保護：</strong>Project.CD 絕不向第三方出售、出租或交換您的個人隱私資料，請安心購物。</p>
-            `
-        },
-        terms: {
-            title: "服務條款",
-            content: `
-                <p><strong>1. 帳號使用：</strong>會員帳號僅供本人使用，請妥善保管您的登入<span style="white-space: nowrap;">密碼</span>，因帳號外洩所生之損害由使用者自行負責。</p>
-                <p><strong>2. 訂購流程：</strong>官網會員訂購為現做商品，取貨日期需至少於下單後 5 個工作天，並不提供週一取貨；送出訂單即表示同意上述取貨時程安排。</p>
-                <p><strong>3. 條款修訂：</strong>我們得因應營運需要修訂本條款，修訂後將公告於本頁面，請留意最新版本內容。</p>
-            `
+        "terms": {
+            "title": "服務條款與隱私權",
+            "en": "TERMS",
+            "tabs": [
+                {
+                    "label": "服務條款",
+                    "items": [
+                        [
+                            "訂單什麼時候成立",
+                            "官網是接單手作。送出訂單後完成匯款，我們核對無誤並通知你，訂單才算成立、開始排單製作。"
+                        ],
+                        [
+                            "48 小時內匯款",
+                            "請在下單後 48 小時內匯款，並在備註留下帳號末五碼；超過時間沒有匯款，訂單會自動取消。"
+                        ],
+                        [
+                            "取貨日與出貨通知",
+                            "可指定 7-11 或全家取貨日，最早是下單 5 天後，週一不取貨；出貨前用 LINE 通知。超商物流偶爾會延誤，指定日是預計到店日。"
+                        ],
+                        [
+                            "超商沒有去領",
+                            "到店後請在 7 天內領取。逾期退回時，如果還在保存期限內，可在通知後 3 天內補付運費重寄一次；已過期或沒有回覆，商品只能報廢，無法退款。"
+                        ],
+                        [
+                            "價格錯誤與天災",
+                            "訂單成立前發現標錯價，我們會通知取消並全額退款。遇到颱風、地震、停電或物流異常，可能延後出貨，或跟你改期、退款。"
+                        ],
+                        [
+                            "條款修改",
+                            "條款修改後會公告在官網，公告前已成立的訂單照下單時的條款處理。"
+                        ]
+                    ]
+                },
+                {
+                    "label": "隱私權",
+                    "items": [
+                        [
+                            "為什麼要收資料",
+                            "Project.CD 只為了會員登入、訂單、對帳、超商寄送、出貨通知和客服回覆這些用途，蒐集你的資料。"
+                        ],
+                        [
+                            "收哪些資料",
+                            "註冊時的姓名、手機、Email、密碼（由 Google Firebase 加密保管，我們看不到），選填的生日和偏好超商；訂單的取貨門市、匯款帳號末五碼；你在表單或 LINE 主動提供的內容。"
+                        ],
+                        [
+                            "會交給誰處理",
+                            "不出售、不出租。只在必要範圍交給：超商物流（姓名、手機、門市，用來寄送）、Google Firebase（存放會員和訂單資料）、LINE（出貨通知與客服）、Formspree（把聯絡表單轉成 Email 寄給我們）。"
+                        ],
+                        [
+                            "保存多久、存在哪",
+                            "從註冊或下單起，到你要求刪除，或法律規定的保存期限結束為止。資料存在 Google 的雲端主機上，主機可能在台灣以外。"
+                        ],
+                        [
+                            "你的權利",
+                            "你可以隨時要求查詢、閱覽、複製、補充或更正、停止使用或刪除你的資料，請透過 LINE 官方帳號或「與我聯繫」告訴我們。"
+                        ],
+                        [
+                            "不提供會怎樣",
+                            "可以選擇不提供，但少了姓名、手機、取貨門市這些必要資料，就沒辦法註冊、出貨或回覆你。在蝦皮等平台下單的，另依該平台的隱私權政策。"
+                        ]
+                    ]
+                }
+            ]
         }
     };
+    helpData.privacy = helpData.terms;
+    const hsEn = document.getElementById('hs-en');
+    const hsCount = document.getElementById('hs-count');
+    const hsSeg = document.getElementById('hs-seg');
+    const hsNote = document.getElementById('hs-note');
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const drawHelp = (data, tab) => {
+        const part = data.tabs ? data.tabs[tab] : data;
+        policyTitle.textContent = data.title;
+        hsEn.textContent = data.en;
+        hsCount.textContent = part.items.length + ' 項';
+        policyBody.innerHTML = part.items.map((it, i) =>
+            '<li><span class="hs-num">' + String(i + 1).padStart(2, '0') + '</span><div class="hs-text"><b>' + esc(it[0]) + '</b><p>' + esc(it[1]) + '</p></div></li>').join('');
+        hsNote.hidden = !part.note;
+        hsNote.textContent = part.note || '';
+        hsSeg.hidden = !data.tabs;
+        if (data.tabs) {
+            hsSeg.innerHTML = data.tabs.map((t, i) =>
+                '<button type="button" role="tab" aria-selected="' + (i === tab) + '" data-tab="' + i + '">' + esc(t.label) + '</button>').join('');
+            hsSeg.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => drawHelp(data, +btn.dataset.tab)));
+        }
+        paginateHelp();
+    };
 
-    // 常見問題彈窗裡的服務條款區塊固定顯示同一份內容（不像 policy-modal 要依點擊的連結
-    // 切換），直接用上面 policyData.terms 填一次即可，不用等使用者點擊才填
-    const faqTermsBody = document.getElementById('faq-terms-body');
-    if (faqTermsBody) {
-        faqTermsBody.innerHTML = policyData.terms.content;
+    // 一個畫面放不下就自動分頁（跟公告一樣，卡片裡不捲動）：依列表高度把項目分到幾頁
+    const hsPager = document.getElementById('hs-pager');
+    const [hsPrev, hsNext] = hsPager.querySelectorAll('.news-page-btn');
+    const hsPageNo = hsPager.querySelector('.news-page-no');
+    let hsPages = [], hsPage = 0;
+    const showHelpPage = () => {
+        const rows = [...policyBody.children];
+        rows.forEach((li, i) => { li.hidden = !hsPages[hsPage].includes(i); });
+        hsPageNo.textContent = (hsPage + 1) + ' / ' + hsPages.length;
+        hsPrev.disabled = hsPage === 0;
+        hsNext.disabled = hsPage >= hsPages.length - 1;
+    };
+    function paginateHelp() {
+        hsPage = 0;
+        const rows = [...policyBody.children];
+        const measure = () => {
+            rows.forEach(li => { li.hidden = false; li.style.flex = 'none'; });
+            hsPager.hidden = false;
+            const avail = policyBody.clientHeight - 2;
+            hsPages = [[]];
+            let used = 0;
+            rows.forEach((li, i) => {
+                const h = li.getBoundingClientRect().height;
+                if (used + h > avail && hsPages[hsPages.length - 1].length) { hsPages.push([]); used = 0; }
+                hsPages[hsPages.length - 1].push(i);
+                used += h;
+            });
+            rows.forEach(li => { li.style.flex = ''; });
+            if (hsPages.length === 1) {
+                hsPager.hidden = true;
+                hsPages = [rows.map((_, i) => i)];
+            }
+            showHelpPage();
+        };
+        if (policyModal.classList.contains('active')) measure();
+        else requestAnimationFrame(() => requestAnimationFrame(measure));
     }
+    hsPrev.addEventListener('click', () => { hsPage--; showHelpPage(); });
+    hsNext.addEventListener('click', () => { hsPage++; showHelpPage(); });
 
     policyLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const type = link.getAttribute('data-policy');
-            if (policyData[type]) {
-                policyTitle.textContent = policyData[type].title;
-                policyBody.innerHTML = policyData[type].content;
-                openModal(policyModal);
-            }
+            if (!helpData[type]) return;
+            openModal(policyModal);
+            drawHelp(helpData[type], type === 'privacy' ? 1 : 0);
         });
     });
 
-    policyModalClose.addEventListener('click', () => {
-        closeModal(policyModal);
-    });
+    policyModalClose.addEventListener('click', () => closeModal(policyModal));
+    document.getElementById('hs-x').addEventListener('click', () => closeModal(policyModal));
 
     /* =========================================
        16. 產品多圖彈窗 (Product Gallery Modal - 支持 6 張縮圖)
@@ -1793,9 +1935,11 @@ function initCardCarousel(carousel, { ignore = 'a, button', capture = true, loop
             if (loop) offset = (offset + cards.length) % cards.length === cards.length - 1 && cards.length > 2 ? -1 : (offset + cards.length) % cards.length;
             card.dataset.position = offset === 0 ? 'center' : offset < 0 ? 'left' : 'right';
             card.inert = index !== current;
+            // 換走的卡如果翻在背面，先翻回正面（2026-11-30 擁有者：全部卡片都能翻面＋左右滑）
+            if (index !== current && card.classList.contains('is-flipped')) card._setFlipped?.(false);
         });
         arrows.forEach(arrow => arrow.classList.toggle('is-end', !canMove(Number(arrow.dataset.step))));
-        const label = (cards[current].querySelector('.bcard-member-name') || cards[current].querySelector('h2')).innerText.trim().replace(/\s+/g, ' ');
+        const label = (cards[current].querySelector('.bcard-member-name') || cards[current].querySelector('h2, h3') || cards[current]).innerText.trim().replace(/\s+/g, ' ');
         status.textContent = (current + 1) + ' / ' + cards.length + '，' + label;
     }
 
@@ -1956,4 +2100,124 @@ function initBcardSwitch(carousel) {
     // 人物兩張卡左右切換（跟產品卡同一套：手指左右滑或點金色三角，不繞回）
     const people = brand.querySelector('.person-carousel');
     if (people) initCardCarousel(people, { ignore: 'input', capture: false, loop: false });
+})();
+
+/* 通用翻面卡（2026-11-30 擁有者：首頁全部由卡片組成，每張都能點一下翻到背面）。
+   HTML：.pcard[data-flip] > .pcard-inner > .pcard-front ＋ .pcard-back（背面先加 inert）。
+   點正面（連結、按鈕以外）翻到背面；點背面（連結、按鈕、表單以外）翻回正面。
+   「點卡片看背面」小按鈕是給鍵盤和讀屏用的，點了也會翻。產品卡有自己的版本（3D 模型），不在這裡。 */
+function initFlipCard(card) {
+    const front = card.querySelector(':scope > .pcard-inner > .pcard-front');
+    const back = card.querySelector(':scope > .pcard-inner > .pcard-back');
+    if (!front || !back) return;
+    const skip = 'a, button:not(.pcard-flip-hint), input, select, textarea, label, canvas';
+    function setFlipped(on, moveFocus) {
+        card.classList.toggle('is-flipped', on);
+        front.inert = on;
+        back.inert = !on;
+        if (moveFocus) (on ? back : front).querySelector('.pcard-flip-hint')?.focus({ preventScroll: true });
+    }
+    card._setFlipped = on => setFlipped(on, false);
+    front.addEventListener('click', e => {
+        if (e.target.closest(skip)) return;
+        setFlipped(true, e.detail === 0);
+    });
+    back.addEventListener('click', e => {
+        if (e.target.closest(skip)) return;
+        setFlipped(false, e.detail === 0);
+    });
+}
+(function initCardGroups() {
+    document.querySelectorAll('.pcard[data-flip]').forEach(initFlipCard);
+    // 品牌兩張（獨角獸／CD）：左右滑換卡（不繞回）
+    document.querySelectorAll('.story-carousel').forEach(c =>
+        initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
+    // 封面卡背面的公告（擁有者 2026-11-30）：條列式、最新在上；一頁放幾條依卡片高度算（每條至少 72px），
+    // 放不下的較舊公告排到下一頁。點一則看內容，「回到公告列表」回到原本那一頁。
+    document.querySelectorAll('.hero-news').forEach(box => {
+        const list = box.querySelector('.news-list');
+        const head = box.querySelector('.news-head');
+        const pager = box.querySelector('.news-pager');
+        const pageNo = box.querySelector('.news-page-no');
+        const [prevBtn, nextBtn] = box.querySelectorAll('.news-page-btn');
+        const ROW_MIN = 72, GAP = 0;
+        const rows = [...list.children].sort((x, y) =>
+            (y.querySelector('time').getAttribute('datetime')).localeCompare(x.querySelector('time').getAttribute('datetime')));
+        rows.forEach(li => list.appendChild(li));
+        let perPage = rows.length, page = 0;
+        const render = () => {
+            const pages = Math.max(1, Math.ceil(rows.length / perPage));
+            page = Math.min(page, pages - 1);
+            rows.forEach((li, i) => { li.hidden = Math.floor(i / perPage) !== page; });
+            pageNo.textContent = (page + 1) + ' / ' + pages;
+            prevBtn.disabled = page === 0;
+            nextBtn.disabled = page >= pages - 1;
+        };
+        const measure = () => {
+            if (list.hidden) return;
+            rows.forEach(li => { li.hidden = false; li.style.height = ''; });
+            list.style.flex = '1 1 auto';
+            const avail = list.clientHeight;
+            perPage = Math.max(1, Math.floor((avail + GAP) / (ROW_MIN + GAP)));
+            const h = Math.floor((avail - GAP * (perPage - 1)) / perPage);
+            rows.forEach(li => { li.style.height = h + 'px'; });
+            box.dataset.perPage = perPage;
+            box.dataset.rowHeight = h;
+            render();
+        };
+        prevBtn.addEventListener('click', () => { page--; render(); });
+        nextBtn.addEventListener('click', () => { page++; render(); });
+        const showList = () => {
+            box.querySelectorAll('.news-detail').forEach(d => { d.hidden = true; });
+            list.hidden = false; head.hidden = false; pager.hidden = false;
+        };
+        box.querySelectorAll('.news-item').forEach(btn => btn.addEventListener('click', () => {
+            const detail = box.querySelector('.news-detail[data-news="' + btn.dataset.news + '"]');
+            list.hidden = true; head.hidden = true; pager.hidden = true; detail.hidden = false;
+            detail.querySelector('.news-back').focus({ preventScroll: true });
+        }));
+        box.querySelectorAll('.news-back').forEach(btn => btn.addEventListener('click', () => {
+            const n = btn.closest('.news-detail').dataset.news;
+            showList();
+            box.querySelector('.news-item[data-news="' + n + '"]').focus({ preventScroll: true });
+        }));
+        box.closest('.pcard').addEventListener('transitionend', e => {
+            if (e.target.classList.contains('pcard-inner') && !box.closest('.pcard').classList.contains('is-flipped')) showList();
+        });
+        new ResizeObserver(measure).observe(box);
+        measure();
+    });
+    // 公告右上角的則數跟著列表數量走
+    document.querySelectorAll('.hero-news').forEach(box => {
+        const n = box.querySelector('.news-count');
+        if (n) n.textContent = box.querySelectorAll('.news-item').length;
+    });
+    // 深色／淺色切換：預設跟手機，按了記在這台手機
+    (function initThemeToggle() {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        const root = document.documentElement;
+        const media = window.matchMedia('(prefers-color-scheme: light)');
+        const current = () => root.dataset.theme || (media.matches ? 'light' : 'dark');
+        const paint = () => {
+            const next = current() === 'light' ? 'dark' : 'light';
+            btn.classList.toggle('to-light', next === 'light');
+            btn.classList.toggle('to-dark', next === 'dark');
+            btn.querySelector('.theme-toggle-label').textContent = next === 'light' ? '淺色' : '深色';
+            btn.setAttribute('aria-label', '切換成' + (next === 'light' ? '淺色' : '深色') + '風格');
+        };
+        btn.addEventListener('click', () => {
+            const next = current() === 'light' ? 'dark' : 'light';
+            root.dataset.theme = next;
+            try { localStorage.setItem('cd-theme', next); } catch (e) {}
+            paint();
+        });
+        media.addEventListener?.('change', paint);
+        paint();
+    })();
+    // 頁尾卡背面「與我聯繫」：打開原本的聯絡表單彈窗
+    document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('nav-btn-contact')?.click();
+    }));
 })();

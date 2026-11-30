@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+    <script>try{var t=localStorage.getItem("cd-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+    <!-- 改版預覽區（2026-11-29 擁有者）：正式網站在上一層，這裡改好才換上去。照片與 3D 大樓共用上一層的 images/、building/ -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
@@ -8,12 +10,12 @@
     <link rel="icon" type="image/png" href="images/favicon.png">
 
     <!-- 2026-11-23「加到主畫面」App 設定 -->
-    <link rel="manifest" href="manifest.webmanifest?v=cd2">
+    <link rel="manifest" href="manifest.webmanifest?v=cd3">
     <meta name="theme-color" content="#ffffff">
     <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png?v=cd2">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Project.CD">
+    <meta name="apple-mobile-web-app-title" content="CD 新版">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
     <link rel="canonical" href="https://fanhanyunchris.github.io/project-cd/">
@@ -55,71 +57,63 @@
 
     <!-- 結構化資料 (FAQPage，讓常見問題有機會顯示在 Google 搜尋結果摘要中) -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "甜點的保存期限多久？該怎麼保存？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "建議冷藏保存，賞味期限依產品不同約 5-7 天。收到商品後請盡快放入冰箱冷藏，並於期限內享用完畢以確保最佳風味。"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "官網訂購要怎麼取貨？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "官網訂單一律採匯款付款，確認款項後寄到超商取貨；下單時可以指定取貨日期（至少 5 天後，每週一公休不提供取貨）。商品為新鮮現做，取貨後請盡快冷藏保存。"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "甜點有添加防腐劑嗎？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "我們堅持無添加防腐劑，所有甜點皆為新鮮手工現做，正因如此取貨後需要冷藏保存，也建議盡快食用完畢。"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "有素食或不含堅果的選項嗎？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "目前部分品項含有奶油、堅果等成分，若您有特殊飲食需求或過敏原顧慮，歡迎透過 LINE 或聯絡表單與我們洽詢，我們會盡力協助建議適合的品項。"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "可以客製化或大量訂購嗎？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "可以，無論是節慶禮盒、企業訂購或客製化需求，歡迎透過 LINE 官方帳號或聯絡表單與我們討論細節，我們會依需求提供報價與建議。"
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "商品有問題可以退換貨嗎？",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "烘焙食品不適用七天鑑賞期。若收到的商品有品質疑慮（例如嚴重毀損、變質或品項不符），請直接與我們聯繫，我們會協助您處理；之後若在蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 等平台下單，則依各平台的退換貨規定辦理。"
-                }
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "官網怎麼買、怎麼取貨？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "加入會員後選好盒數和取貨日，送出訂單後 48 小時內匯款；確認款項後寄到你選的 7-11 或全家門市，出貨前用 LINE 通知你。取貨日最早是下單 5 天後，週一不取貨。"
             }
-        ]
-    }
+        },
+        {
+            "@type": "Question",
+            "name": "可以放多久？怎麼保存？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "每顆單獨密封、內附脫氧劑，常溫未開封約 14 天，實際以外盒日期為準。請放陰涼乾燥處，不建議冷藏（餅皮會變硬）；吃不完可以整袋冷凍約一個月，退冰後回烤 3～5 分鐘。"
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "袋子裡那一小包是什麼？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "是脫氧劑，用來保持新鮮，不能吃，也不要連袋放進微波爐或烤箱。"
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "有哪些過敏原？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "含蛋、奶、麩質，不含堅果；對這些過敏的朋友請不要食用。"
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "可以大量訂購或客製嗎？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "可以。節慶禮盒、公司訂購都歡迎，請用 LINE 官方帳號或「與我聯繫」告訴我們數量和日期，我們會回覆報價。"
+            }
+        }
+    ]
+}
     </script>
 
     <!-- CSS 樣式表與字體庫 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261129-noglow1">
+    <link rel="stylesheet" href="css/style.css?v=20261130-hpage3">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-    <script src="js/pineapple-model.js?v=20261129-noglow1" defer></script>
-    <script src="js/script.js?v=20261129-noglow1" defer></script>
+    <script src="js/pineapple-model.js?v=20261130-hpage3" defer></script>
+    <script src="js/script.js?v=20261130-hpage3" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -129,9 +123,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/demo-login.js?v=20261129-noglow1" defer></script>
-    <script src="js/member.js?v=20261129-noglow1" defer></script>
-    <script src="js/pagination.js?v=20261129-noglow1" defer></script>
+    <script src="js/demo-login.js?v=20261130-hpage3" defer></script>
+    <script src="js/member.js?v=20261130-hpage3" defer></script>
+    <script src="js/pagination.js?v=20261130-hpage3" defer></script>
 </head>
 
 <body>
@@ -248,11 +242,98 @@
             <span class="xbokeh" style="--x:72%;--y:82%;--s:28px;--o:.32"></span>
         </div>
         <div class="hero-snow" aria-hidden="true"></div>
-        <div class="xcard-hero-copy">
+        <!-- 開場卡（2026-11-30 擁有者：首頁全部是卡片，每張都能翻面） -->
+        <div class="pcard hero-flip" data-flip>
+        <div class="pcard-inner">
+        <div class="xcard-hero-copy pcard-face pcard-front">
+            <!-- 深色／淺色切換（2026-11-30 擁有者要能自己看淺色樣子），程式在 script.js 最後 -->
+            <button type="button" class="theme-toggle" id="theme-toggle"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="theme-toggle-label">淺色</span></button>
             <img class="xcard-hero-logo" src="images/unicorn-logo-white.png" alt="Project.CD 獨角獸標誌" width="512" height="512" fetchpriority="high">
             <h1 class="xcard-hero-title">Project.CD</h1>
-            <p class="xcard-hero-tagline">一個人的甜點研究室</p>
-            <p class="xcard-hero-script" lang="en">a one-person dessert lab</p>
+            <p class="xcard-hero-tagline">甜點研究室</p>
+            <p class="xcard-hero-script" lang="en">solo dessert lab</p>
+            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+        </div>
+        <!-- 封面卡背面＝公司公告（2026-11-30 擁有者）：條列式，最新的在最上面，一頁放不下的較舊公告自動排到下一頁（script.js 依卡片高度算一頁幾條，排序看 time 的 datetime，順序寫亂也沒關係）。
+             新增一則：在 news-list 加一個 li、下面加一個同樣 data-news 編號的 article。目前八則都是範例。 -->
+        <div class="hero-back hero-news pcard-face pcard-back" inert>
+            <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>公告<span class="xcard-eyebrow-en" lang="en">NEWS</span></p>
+            <div class="lr-row news-head"><h2 class="news-heading">最新公告</h2><p class="lr-side lr-count"><span class="news-count">3</span> 則</p></div>
+            <ul class="news-list" aria-label="公告列表">
+                <li><button type="button" class="news-item" data-news="0"><time datetime="2026-12-01">12.01</time><span class="news-tag">優惠</span><span class="news-title">新品上市優惠</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="1"><time datetime="2026-12-20">12.20</time><span class="news-tag">活動</span><span class="news-title">聖誕限定禮盒</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="2"><time datetime="2027-01-01">01.01</time><span class="news-tag">慶祝</span><span class="news-title">新年快樂與出貨時間</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="3"><time datetime="2026-11-20">11.20</time><span class="news-tag">公告</span><span class="news-title">一週年感謝</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="4"><time datetime="2026-11-05">11.05</time><span class="news-tag">優惠</span><span class="news-title">會員回饋日</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="5"><time datetime="2026-10-18">10.18</time><span class="news-tag">活動</span><span class="news-title">新口味試吃</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="6"><time datetime="2026-10-01">10.01</time><span class="news-tag">公告</span><span class="news-title">取貨時間調整</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="7"><time datetime="2026-09-15">09.15</time><span class="news-tag">公告</span><span class="news-title">中秋連假出貨</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+            </ul>
+            <nav class="news-pager" aria-label="公告分頁">
+                <button type="button" class="news-page-btn" data-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>較新</button>
+                <span class="news-page-no" aria-live="polite">1 / 1</span>
+                <button type="button" class="news-page-btn" data-step="1">較舊<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </nav>
+            <article class="news-detail" data-news="0" hidden>
+                <p class="news-meta"><time datetime="2026-12-01">2026.12.01</time><span class="news-tag">優惠</span></p>
+                <h3 class="news-detail-title">新品上市優惠</h3>
+                <p class="news-body">這裡寫優惠內容，例如哪個商品打幾折、活動到哪一天、怎麼使用。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="1" hidden>
+                <p class="news-meta"><time datetime="2026-12-20">2026.12.20</time><span class="news-tag">活動</span></p>
+                <h3 class="news-detail-title">聖誕限定禮盒</h3>
+                <p class="news-body">這裡寫活動內容，例如限定禮盒的內容、預購時間、數量多少。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="2" hidden>
+                <p class="news-meta"><time datetime="2027-01-01">2027.01.01</time><span class="news-tag">慶祝</span></p>
+                <h3 class="news-detail-title">新年快樂與出貨時間</h3>
+                <p class="news-body">這裡寫慶祝或公告內容，例如新年公休日期、最後出貨日。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="3" hidden>
+                <p class="news-meta"><time datetime="2026-11-20">2026.11.20</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">一週年感謝</h3>
+                <p class="news-body">這裡寫慶祝內容，例如感謝的話、週年活動辦法。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="4" hidden>
+                <p class="news-meta"><time datetime="2026-11-05">2026.11.05</time><span class="news-tag">優惠</span></p>
+                <h3 class="news-detail-title">會員回饋日</h3>
+                <p class="news-body">這裡寫優惠內容，例如會員專屬折扣、使用期限。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="5" hidden>
+                <p class="news-meta"><time datetime="2026-10-18">2026.10.18</time><span class="news-tag">活動</span></p>
+                <h3 class="news-detail-title">新口味試吃</h3>
+                <p class="news-body">這裡寫活動內容，例如試吃日期、怎麼報名。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="6" hidden>
+                <p class="news-meta"><time datetime="2026-10-01">2026.10.01</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">取貨時間調整</h3>
+                <p class="news-body">這裡寫公告內容，例如新的取貨時段從哪天開始。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="7" hidden>
+                <p class="news-meta"><time datetime="2026-09-15">2026.09.15</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">中秋連假出貨</h3>
+                <p class="news-body">這裡寫公告內容，例如連假最後出貨日、恢復出貨日。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+        </div>
+        </div>
+        </div>
         </div>
         <a href="#products" class="xcard-hero-next" aria-label="往下看產品">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -267,10 +348,14 @@
          品牌故事 → 人物介紹 → 建築，每段一個滿版畫面（2026-11-28 擁有者：上方的三格專屬導覽列拿掉）。
          左右滑只留給同一段裡的多張照片（例如之後的建築照片一排）。 -->
     <section id="brand" class="fullscreen-section xcard xcard-photo dark-section" aria-label="品牌介紹">
-        <div class="brand-part" id="brand-part-story" role="region" aria-label="品牌故事">
+        <!-- 品牌卡（2026-11-30 擁有者：一張卡，中間的切換鈕換獨角獸／CD 標誌；上半標誌、下半標題＋一句介紹）。
+             切換鈕會一起換掉有 data-pane 的東西（標誌、標題、介紹、背面）。程式是 script.js 的 initBcardSwitch。 -->
+        <div class="brand-part" id="brand-part-story" role="region" aria-label="品牌介紹">
             <div class="brand-carousel brand-part-frame">
                 <div class="brand-carousel-cards">
-            <article class="xpanel xpanel-rpg brand-carousel-card bcard bcard-brand bcard-switch" data-position="center">
+                    <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center">
+                    <div class="pcard-inner">
+                        <article class="xpanel xpanel-rpg bcard bcard-brand pcard-face pcard-front">
                 <div class="bcard-stage-top">
                     <div class="bcard-logos">
                         <img class="bcard-logo-img" data-pane="0" src="images/unicorn-logo-white.png" alt="Project.CD 獨角獸標誌" width="512" height="512" decoding="async">
@@ -283,50 +368,90 @@
                 </div>
                 <div class="xcard-body">
                     <div class="xcard-copy">
-                        <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>品牌<span class="xcard-eyebrow-en" lang="en">BRAND</span></p>
-                        <h2 id="brand-title" class="xcard-title">用理論，<br>烤一顆鳳梨酥。</h2>
-                        <p class="xcard-text bcard-intro">C 是咖啡，D 是甜點。用做研究的方式做甜點，讀文獻、算比例、記溫度；從研發、烘烤到包裝出貨，全部一個人親手完成。</p>
+                        <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en" lang="en">BRAND</span></p>
+                        <h2 id="brand-title" class="xcard-title bcard-oneline" data-pane="0">用理論，烤一顆鳳梨酥。</h2>
+                        <h2 class="xcard-title bcard-oneline" data-pane="1" hidden>C 咖啡 × D 甜點</h2>
+                        <p class="bcard-desc" data-pane="0">一個人的甜點研究室，先研究、再動手，把每一顆鳳梨酥當成實驗來做。</p>
+                        <p class="bcard-desc" data-pane="1" hidden>C 是咖啡、D 是甜點，Project.CD 就是一個人的咖啡甜點計畫。</p>
+                        <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                     </div>
                 </div>
             </article>
+                        <div class="xpanel pcard-face pcard-back fback" inert>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en" data-pane="0">研究方法</span><span class="xcard-eyebrow-en" data-pane="1" hidden>名字的意思</span></p></div>
+                            <h3 class="fback-title" data-pane="0">研究方法</h3>
+                            <h3 class="fback-title" data-pane="1" hidden>名字的意思</h3>
+                            <ul class="pcard-rows fback-rows" data-pane="0"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/></svg></i><b>讀文獻</b><span>做之前先研究</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>算比例</b><span>配方寫成數字</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>記溫度</b><span>每一爐都記錄</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一個人</b><span>研發到出貨</span></li></ul>
+                            <ul class="pcard-rows fback-rows" data-pane="1" hidden><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3.5v2"/></svg></i><b>C</b><span>咖啡</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 .5M12 13V9.5"/><path d="M12 9.5c-1 0-1.6-1-1-2l1-2 1 2c.6 1 0 2-1 2z"/></svg></i><b>D</b><span>甜點</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>Project.CD</b><span>甜點研究室</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一人工作室</b><span>自己做、自己寄</span></li></ul>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                        </div>
+                    </div>
+                    </div>
                 </div>
             </div>
         </div>
+        <!-- 人物卡中間的「真實／2D」切換（2026-11-30 擁有者）：換上半部的圖，照片到了把 span 換成 img（data-pane 0＝真實、1＝2D）。 -->
         <!-- 人物介紹（2026-11-28 擁有者：目前預計兩位，用左右切換兩張卡；「認識團隊」按鈕拿掉；貓貓先拿掉）。
              要加人：複製一張 article、data-person 往下編，並在 js/script.js initBrandFlipCards 的 people 補背面資料。 -->
         <div class="brand-part" id="brand-part-people" role="region" aria-label="人物介紹">
             <div class="brand-carousel brand-part-frame person-carousel" role="group" aria-label="人物卡片">
                 <div class="brand-carousel-cards">
-                    <article class="xpanel xpanel-rpg brand-carousel-card bcard bcard-team bcard-switch bcard-person" data-person="0" data-position="center">
+                    <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center">
+                    <div class="pcard-inner">
+                        <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="0">
                         <div class="bcard-stage-top bcard-people">
-                            <img class="bcard-person-img" src="images/staff01-nobg.webp" alt="武裝神姬" width="789" height="960" decoding="async">
-                            <span class="bcard-person-empty" hidden>照片準備中</span>
-                            <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
+                            <span class="bcard-person-empty img-pending" data-pane="0">真實照片準備中</span>
+                            <span class="bcard-person-empty img-pending" data-pane="1" hidden>2D 圖準備中</span>
+                        </div>
+                        <div class="bcard-seg" role="group" aria-label="切換照片">
+                            <button type="button" aria-pressed="true">真實</button>
+                            <button type="button" aria-pressed="false">2D</button>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
-                                <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>人物<span class="xcard-eyebrow-en">1 / 2</span></p>
-                                <h3 class="bcard-member-name">武裝神姬</h3>
-                                <p class="bcard-member-job">咖啡甜點專家</p>
-                                <p class="bcard-member-intro">對品質近乎苛求，食材有一絲落差就退回，新品要通過十輪盲測才上市，是店裡最後也最嚴格的把關者。</p>
+                                <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p>
+                                <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">咖啡甜點專家</p></div>
+                                <p class="bcard-member-intro">對品質近乎苛求，新品上市前都要先通過十輪盲測，是店裡最後、也最嚴格的把關者。</p>
+                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                             </div>
                         </div>
                     </article>
-                    <article class="xpanel xpanel-rpg brand-carousel-card bcard bcard-team bcard-switch bcard-person" data-person="1" data-position="right" inert>
+                        <div class="xpanel pcard-face pcard-back fback" inert>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p></div>
+                            <div class="lr-row"><h3 class="fback-title">武裝神姬</h3><p class="lr-side lr-count">角色檔案</p></div>
+                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>咖啡甜點專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>戰鬥專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>武士刀×狙擊槍</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>數據與匠心</span></li></ul>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="right" inert>
+                    <div class="pcard-inner">
+                        <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front" data-person="1">
                         <div class="bcard-stage-top bcard-people">
-                            <img class="bcard-person-img is-photo" src="images/team-2.jpg" alt="強襲魔女" width="789" height="960" decoding="async">
-                            <span class="bcard-person-empty" hidden>照片準備中</span>
-                            <h2 class="xcard-title bcard-vtitle">人物介紹</h2>
+                            <span class="bcard-person-empty img-pending" data-pane="0">真實照片準備中</span>
+                            <span class="bcard-person-empty img-pending" data-pane="1" hidden>2D 圖準備中</span>
+                        </div>
+                        <div class="bcard-seg" role="group" aria-label="切換照片">
+                            <button type="button" aria-pressed="true">真實</button>
+                            <button type="button" aria-pressed="false">2D</button>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
-                                <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>人物<span class="xcard-eyebrow-en">2 / 2</span></p>
-                                <h3 class="bcard-member-name">強襲魔女</h3>
-                                <p class="bcard-member-job">代理店長×最強雜工</p>
-                                <p class="bcard-member-intro">缺人手就補收銀，缺食材就開車去載貨，什麼都攬在身上；店裡每道配方的溫度控制，也都由這位嚴格把關。</p>
+                                <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2 / 2</span></p>
+                                <div class="lr-row"><h3 class="bcard-member-name">強襲魔女</h3><p class="bcard-member-job">代理店長×最強雜工</p></div>
+                                <p class="bcard-member-intro">配方溫度控制最嚴謹的把關者；缺人手時補收銀、缺食材時開車去載貨，什麼都攬在身上。</p>
+                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                             </div>
                         </div>
                     </article>
+                        <div class="xpanel pcard-face pcard-back fback" inert>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2 / 2</span></p></div>
+                            <div class="lr-row"><h3 class="fback-title">強襲魔女</h3><p class="lr-side lr-count">角色檔案</p></div>
+                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>代理店長×最強雜工</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>移動基地</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>車</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>差一度，就不是了</span></li></ul>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                        </div>
+                    </div>
+                    </div>
                 </div>
                 <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一位" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                 <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一位" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
@@ -337,14 +462,26 @@
             <div class="brand-carousel brand-part-frame">
                 <div class="brand-carousel-cards">
             <!-- 虛擬咖啡甜點店（2026-11-28 擁有者：不分樓層、不放介紹文字，只放一張虛擬店的圖） -->
-            <article class="xpanel xpanel-rpg bcard bcard-vshop">
-                <img class="bcard-vshop-img" src="images/virtual-cafe.webp?v=3" alt="店內插畫：吧台、咖啡機、甜點櫃和小桌椅" width="900" height="1600" decoding="async" loading="lazy">
+            <div class="pcard " data-flip>
+                    <div class="pcard-inner">
+                        <article class="xpanel xpanel-rpg bcard bcard-vshop pcard-face pcard-front">
+                <span class="img-pending vshop-pending">圖片準備中</span>
                 <div class="bcard-vshop-copy">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>店<span class="xcard-eyebrow-en" lang="en">VIRTUAL SHOP</span></p>
-                    <h2 class="xcard-title">虛擬咖啡甜點店</h2>
-                    <a class="xbtn xbtn-solid" href="building/index.html">走進虛擬店</a>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>虛擬店<span class="xcard-eyebrow-en" lang="en">VIRTUAL SHOP</span></p>
+                    <div class="lr-row"><h2 class="xcard-title">虛擬店</h2><p class="lr-side lr-count">3D</p></div>
+                    <p class="bcard-desc">一間用 3D 做的咖啡甜點店，可以走進去逛逛吧台和甜點櫃。</p>
+                    <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
             </article>
+                        <div class="xpanel pcard-face pcard-back fback" inert>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>虛擬店<span class="xcard-eyebrow-en">VIRTUAL SHOP</span></p></div>
+                            <h3 class="fback-title">虛擬咖啡甜點店</h3>
+                            <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v8"/></svg></i><b>3D</b><span>可以走進去逛</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3.5v2"/></svg></i><b>吧台</b><span>咖啡機</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 .5M12 13V9.5"/><path d="M12 9.5c-1 0-1.6-1-1-2l1-2 1 2c.6 1 0 2-1 2z"/></svg></i><b>甜點櫃</b><span>小桌椅</span></li></ul>
+                            <a class="xbtn xbtn-solid fback-btn" href="building/index.html">走進虛擬店</a>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                        </div>
+                    </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -406,70 +543,6 @@
 
 
     <!-- 常見問題彈窗：只有點選頁尾「常見問題與服務條款」才會出現，不排在首頁滾動流程裡 -->
-    <div id="faq-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="faq-modal-title" aria-hidden="true" inert>
-        <div class="modal-container faq-modal-box">
-            <button class="modal-close" id="faq-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h2 class="faq-title" id="faq-modal-title">常見問題與服務條款</h2>
-            <div class="faq-grid">
-                <div class="faq-card">
-                    <div class="faq-card-icon"><i class="fa-solid fa-snowflake" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">保存期限與方式</h3>
-                    <p class="faq-card-desc">建議冷藏保存，賞味期限依產品不同約 5-7 天，收到後請盡快冷藏並於期限內享用完畢。</p>
-                </div>
-
-                <a href="#" class="faq-card policy-link" data-policy="shipping">
-                    <div class="faq-card-icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">取貨與保存須知</h3>
-                    <p class="faq-card-desc">官網訂單採匯款付款、超商取貨，可指定取貨日期（至少 5 天後），點擊查看完整說明。</p>
-                </a>
-
-                <div class="faq-card">
-                    <div class="faq-card-icon"><i class="fa-solid fa-leaf" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">無添加防腐劑</h3>
-                    <p class="faq-card-desc">所有甜點皆為新鮮手工現做，堅持無添加防腐劑，正因如此取貨後需要冷藏保存。</p>
-                </div>
-
-                <div class="faq-card">
-                    <div class="faq-card-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">素食與過敏原選項</h3>
-                    <p class="faq-card-desc">部分品項含有奶油、堅果等成分，若有特殊飲食需求或過敏原顧慮，歡迎透過 LINE 或聯絡表單洽詢。</p>
-                </div>
-
-                <div class="faq-card">
-                    <div class="faq-card-icon"><i class="fa-solid fa-gift" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">客製化與大量訂購</h3>
-                    <p class="faq-card-desc">無論是節慶禮盒、企業訂購或客製化需求，歡迎透過 LINE 官方帳號或聯絡表單與我們討論細節。</p>
-                </div>
-
-                <a href="#" class="faq-card policy-link" data-policy="returns">
-                    <div class="faq-card-icon"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">退換貨政策</h3>
-                    <p class="faq-card-desc">烘焙食品不適用七天鑑賞期；若商品有嚴重毀損或品項不符，點擊查看完整退換貨規定。</p>
-                </a>
-
-                <div class="faq-card">
-                    <div class="faq-card-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">會員線上訂購與取貨</h3>
-                    <p class="faq-card-desc">登入會員即可線上選購並指定取貨日期（至少 5 個工作天後，週一公休除外），送出訂單後匯款，確認款項後寄到超商取貨。</p>
-                </div>
-
-                <a href="#" class="faq-card policy-link" data-policy="privacy">
-                    <div class="faq-card-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-                    <h3 class="faq-card-title">隱私權政策</h3>
-                    <p class="faq-card-desc">僅於訂購、配送及客戶服務之必要範圍內使用您的資料，絕不提供給第三方，點擊查看完整政策。</p>
-                </a>
-            </div>
-
-            <!-- 服務條款維持完整獨立一塊，不是把兩者文字混進常見問題卡片裡——
-                 內容用 script.js 既有的 policyData.terms 動態塞進 #faq-terms-body，
-                 只維護一份，不會跟 policy-link 那邊（會員註冊條款打勾等情境）分岔 -->
-            <div class="faq-terms-section">
-                <h3 class="faq-terms-title">服務條款</h3>
-                <div id="faq-terms-body" class="policy-modal-body"></div>
-            </div>
-        </div>
-    </div>
-
     <!-- 聯繫我們區塊 -->
     <!-- 聯繫我們：改成彈窗，只有點選導覽列的聯繫圖示才會出現，不會排在首頁滾動流程裡 -->
     <div id="contact-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" aria-hidden="true" inert>
@@ -479,28 +552,10 @@
             <div class="contact-glass-intro">
                 <div class="contact-title-row">
                     <h2 class="contact-visual-title" id="contact-modal-title">與我聯繫</h2>
-                    <p class="contact-visual-sub">有任何問題，歡迎隨時與我們聯繫</p>
+                    <p class="contact-visual-sub">沒有 LINE 也沒關係，填好下面的表單，我們會用 Email 回覆你。</p>
                 </div>
 
-                <!-- 門市/出貨/信箱這份清單拿掉了——footer 已經有同樣的內容
-                     （地址/出貨時間/信箱），彈窗裡再放一次是重複資訊 -->
-                <div class="line-service-box">
-                    <div class="line-status-bar">
-                        <span class="line-status-dot">ONLINE</span>
-                    </div>
-                    <h3 class="line-title"><i class="fa-brands fa-line" aria-hidden="true"></i> LINE 官方帳號客服</h4>
-                    <p class="line-desc">不想等待 Email 回覆？加入 LINE 官方帳號，專人即時為您服務。</p>
-                    <!-- QR Code 用 api.qrserver.com 即時產生，data 是官方帳號 @572bkqdy
-                         的加好友連結，跟下面 .btn-line-cta 指向同一個網址 -->
-                    <div class="line-qr-wrap">
-                        <img class="line-qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=https%3A%2F%2Fline.me%2FR%2Fti%2Fp%2F%40572bkqdy" alt="LINE 官方帳號 QR Code" loading="lazy" width="120" height="120">
-                        <span class="line-qr-caption">掃描加入好友</span>
-                    </div>
-                    <a href="https://line.me/R/ti/p/@572bkqdy" class="btn-line-cta" target="_blank" rel="noopener noreferrer">
-                        <span>開啟 LINE 線上對話</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
+                <!-- LINE 區塊拿掉（2026-11-30 擁有者：關於我們卡已經有 LINE），這裡只留給沒有 LINE 的人用 Email 聯絡 -->
             </div>
 
             <div class="contact-glass-form">
@@ -564,67 +619,67 @@
                  拿到網址後：在那一列 a.store-row 加 href="網址" target="_blank" rel="noopener"，
                  拿掉 is-locked 與 aria-disabled，「即將開放」改成「前往購買」，鎖頭換成箭頭
                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg> -->
-            <div class="xpanel xpanel-shop xpanel-store">
+            <!-- 商城（2026-11-30 擁有者：蝦皮、賣貨便、好賣+ 共用一張卡，不翻面，三個平台直接列在正面）。拿到網址的做法見下面舊註解。 -->
+            <div class="pcard shop-flip" data-flip>
+            <div class="pcard-inner">
+            <div class="xpanel xpanel-shop xpanel-store pcard-face pcard-front">
                 <div class="store-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>商城<span class="xcard-eyebrow-en" lang="en">SHOP</span></p>
-                    <h2 id="shop-title" class="xcard-title">在哪裡買</h2>
-                    <p class="xcard-text">選你習慣的平台下單。</p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">06</span>電商商城<span class="xcard-eyebrow-en" lang="en">SHOP</span></p>
+                    <div class="lr-row"><h2 id="shop-title" class="xcard-title">在哪裡買</h2><p class="lr-side lr-count">3 個平台</p></div>
                 </div>
                 <ul class="store-list" aria-label="購買平台">
                     <li><a class="store-row is-locked" role="link" data-channel="shopee" aria-disabled="true">
-                        <span class="store-info"><span class="store-tag">蝦皮</span><b>蝦皮購物</b><small>用蝦皮帳號直接下單。</small></span>
+                        <span class="store-info"><span class="store-tag">蝦皮</span><b>蝦皮購物</b><small>帳號直購</small></span>
                         <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
                     </a></li>
                     <li><a class="store-row is-locked" role="link" data-channel="seven" aria-disabled="true">
-                        <span class="store-info"><span class="store-tag">7-ELEVEN</span><b>賣貨便</b><small>到 7-ELEVEN 門市取貨。</small></span>
+                        <span class="store-info"><span class="store-tag">7-ELEVEN</span><b>賣貨便</b><small>門市取貨</small></span>
                         <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
                     </a></li>
                     <li><a class="store-row is-locked" role="link" data-channel="family" aria-disabled="true">
-                        <span class="store-info"><span class="store-tag">全家</span><b>好賣+</b><small>到全家門市取貨。</small></span>
+                        <span class="store-info"><span class="store-tag">全家</span><b>好賣+</b><small>門市取貨</small></span>
                         <span class="store-state"><span class="store-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>即將開放</span>
                     </a></li>
                 </ul>
             </div>
+            </div>
+            </div>
         </section>
 
-        <footer class="site-footer" id="footer">
-            <div class="site-footer-inner">
-                <div class="site-footer-grid">
-                    <div class="site-footer-brand">
-                        <p class="site-footer-logo">Project.CD</p>
-                        <dl class="site-footer-facts">
-                            <div><dt>地點</dt><dd>台北市內湖區</dd></div>
-                            <div><dt>公休</dt><dd>每週一</dd></div>
-                            <div><dt>取貨</dt><dd>可指定，至少 5 天後</dd></div>
-                        </dl>
-                    </div>
-
-                    <nav class="site-footer-col" aria-labelledby="site-footer-help-title">
-                        <h2 class="site-footer-heading" id="site-footer-help-title">購物說明</h2>
+        <!-- 頁尾也是一張卡（2026-11-30 擁有者）：正面品牌資訊＋社群，背面購物說明（常見問題、與我聯繫等都在這裡，點了開原本的彈窗） -->
+        <footer class="site-footer xcard card-stack" id="footer">
+            <div class="brand-part">
+            <div class="brand-carousel brand-part-frame">
+            <div class="brand-carousel-cards">
+            <div class="pcard" data-flip>
+            <div class="pcard-inner">
+                <!-- 關於我們（2026-11-30 擁有者：重要資訊都放正面、不翻面，免得客訴時客人說沒看到）：
+                     上面四個社群（只有 LINE 有網址，其他拿到網址把 span 換成 a），下面購物說明五項（點了開原本的彈窗）。 -->
+                <div class="xpanel fcard-foot pcard-face pcard-front">
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">07</span>關於我們<span class="xcard-eyebrow-en" lang="en">ABOUT</span></p>
+                    <div class="lr-row fabout-head"><h2 class="fabout-title">追蹤我們</h2><p class="lr-side">LINE 可以直接聊</p></div>
+                    <ul class="fsocial-list fsocial-grid" aria-label="社群連結">
+                        <li><a class="fsocial is-line" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-line" aria-hidden="true"></i><span class="fsocial-name">LINE</span><span class="fsocial-state">加好友</span></a></li>
+                        <li><span class="fsocial is-fb is-soon" aria-disabled="true"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i><span class="fsocial-name">Facebook</span><span class="fsocial-state">準備中</span></span></li>
+                        <li><span class="fsocial is-ig is-soon" aria-disabled="true"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span class="fsocial-name">Instagram</span><span class="fsocial-state">準備中</span></span></li>
+                        <li><span class="fsocial is-yt is-soon" aria-disabled="true"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span class="fsocial-name">YouTube</span><span class="fsocial-state">準備中</span></span></li>
+                    </ul>
+                    <div class="lr-row fabout-head"><h2 class="fabout-title" id="site-footer-help-title">購物說明</h2><p class="lr-side">買之前先看看</p></div>
+                    <nav class="fcard-foot-nav" aria-labelledby="site-footer-help-title">
                         <ul class="site-footer-links">
-                            <li><a href="#" id="footer-link-faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>常見問題</span></a></li>
+                            <li><a href="#" id="footer-link-faq" class="policy-link" data-policy="faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>常見問題</span></a></li>
                             <li><a href="#" class="policy-link" data-policy="returns"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>退換貨說明</span></a></li>
-                            <li><a href="#" class="policy-link" data-policy="terms"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>服務條款</span></a></li>
-                            <li><a href="#" class="policy-link" data-policy="privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>隱私權政策</span></a></li>
+                            <li><a href="#" class="policy-link" data-policy="terms"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>服務條款與隱私權</span></a></li>
+                            <li><a href="#" class="js-open-contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>與我聯繫</span></a></li>
                         </ul>
                     </nav>
-
-                    <div class="site-footer-col">
-                        <h2 class="site-footer-heading">追蹤我們</h2>
-                        <div class="site-footer-social">
-                            <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer" aria-label="LINE"><i class="fa-brands fa-line" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="YouTube" hidden><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="Facebook" hidden><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
-                            <a href="#" aria-label="Instagram" hidden><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="site-footer-bottom">
-                    <p>&copy; 2026 Project.CD</p>
                     <!-- 遊戲入口目前用相對路徑指到本機資料夾，正式網站會找不到頁面；2026-11-28 先加 hidden 藏起來，有正式網址再打開。YouTube／FB／IG 也是有網址才拿掉 hidden -->
                     <a href="../project-cd-playground/index.html" class="site-footer-pill" hidden><i class="fa-solid fa-gamepad" aria-hidden="true"></i>小遊戲</a>
                 </div>
+            </div>
+            </div>
+            </div>
+            </div>
             </div>
         </footer>
     </div>
@@ -647,15 +702,27 @@
     </div>
 
     <!-- 顧客服務條款彈窗 -->
-    <div id="policy-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title" aria-hidden="true" inert>
-        <div class="modal-container policy-modal-box">
-            <button class="modal-close" id="policy-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <h3 id="policy-modal-title" class="modal-title">條款須知</h3>
-            <div id="policy-modal-body" class="policy-modal-body"></div>
+    <!-- 購物說明（2026-11-30 擁有者：點進去要全滿，跟卡片同一種黑底流光框）。
+         常見問題、退換貨說明、服務條款與隱私權都用這一個彈窗，內容在 script.js 的 helpData。 -->
+    <div id="policy-modal" class="modal-overlay hsheet-overlay" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title" aria-hidden="true" inert>
+        <div class="modal-container policy-modal-box hsheet">
+            <div class="hs-top">
+                <p class="hs-eyebrow"><span class="hs-tri" aria-hidden="true"></span>購物說明<span class="hs-en" id="hs-en" lang="en"></span></p>
+                <button type="button" class="hs-x" id="hs-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="hs-titlerow"><h2 id="policy-modal-title" class="hs-title"></h2><p class="hs-count" id="hs-count"></p></div>
+            <div class="hs-seg" id="hs-seg" role="tablist" hidden></div>
+            <ol id="policy-modal-body" class="hs-list"></ol>
+            <p class="hs-note" id="hs-note" hidden></p>
+            <nav class="news-pager hs-pager" id="hs-pager" aria-label="說明分頁" hidden>
+                <button type="button" class="news-page-btn" data-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>上一頁</button>
+                <span class="news-page-no" aria-live="polite">1 / 1</span>
+                <button type="button" class="news-page-btn" data-step="1">下一頁<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </nav>
+            <button type="button" class="hs-done" id="policy-modal-close">我知道了</button>
         </div>
     </div>
 
-    <!-- 產品詳細介紹與多圖藝廊彈窗 (支持 6 張縮圖) -->
     <div id="product-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" aria-hidden="true" inert>
         <div class="modal-container product-modal-box pastry-glass-dialog">
             <button class="modal-close" id="product-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -721,13 +788,14 @@
     </div>
 
     <!-- 會員登入／註冊彈窗 -->
-    <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true" inert>
-        <div class="modal-container auth-modal-box">
+    <div id="auth-modal" class="modal-overlay hsheet-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true" inert>
+        <div class="modal-container auth-modal-box hsheet">
             <button class="modal-close" id="auth-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <p class="hs-eyebrow auth-eyebrow"><span class="hs-tri" aria-hidden="true"></span>會員<span class="hs-en" lang="en">MEMBER</span></p>
             <h3 id="auth-modal-title" class="sr-only">會員登入</h3>
 
             <div class="auth-modal-logo">
-                <img src="images/unicorn-logo-256.png" alt="" class="auth-modal-logo-icon">
+                <img src="images/unicorn-logo-white.png" alt="" class="auth-modal-logo-icon">
                 <span class="auth-modal-logo-text">Project.CD</span>
             </div>
 
