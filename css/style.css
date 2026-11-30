@@ -10841,6 +10841,50 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 
 
 
+/* ===================== 購物車全滿（擁有者 2026-11-30：跟會員登入同一種黑卡流光框，叉叉同款）=====================
+   上面「▶ 購物車 … SHOPPING BAG ✕」，中間未登入貓咪／商品列／空車，小計和結帳鍵固定在底部。 */
+#cart-modal.modal-overlay { z-index: 2100; }
+#cart-modal .modal-container.cart-modal-box.hsheet {
+    position: fixed;
+    inset: max(var(--sp-3), calc(env(safe-area-inset-top) + var(--sp-2))) var(--sp-3) max(var(--sp-3), calc(env(safe-area-inset-bottom) + var(--sp-2)));
+    width: auto; max-width: none; height: auto; margin: 0;
+    display: flex; flex-direction: column; gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+    border-radius: var(--card-radius, 28px);
+    background: #000; box-shadow: none; transform: none;
+}
+@media (min-width: 1025px) {
+    #cart-modal .modal-container.cart-modal-box.hsheet { inset: var(--sp-6) max(var(--sp-6), calc(50vw - 300px)); }
+}
+#cart-modal .cart-eyebrow { flex: none; padding-right: 52px; }
+#cart-modal .modal-close {
+    position: absolute; top: var(--sp-4); right: var(--sp-4); z-index: 5;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%;
+    background: rgb(255 255 255 / 0.06); color: #fff; font-size: 18px;
+}
+#cart-modal #cart-body, #cart-modal .cart-login-gate { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; }
+#cart-modal #cart-body[hidden], #cart-modal .cart-login-gate[hidden], #cart-modal .cart-empty[hidden] { display: none; }
+#cart-modal .cart-login-gate { justify-content: center; }
+/* 商品列撐滿中間：上面大圖、下面左邊名稱價錢、右邊數量和刪除（不留大片空白，多件時平分高度） */
+#cart-modal .cart-items-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
+#cart-modal .cart-line-item {
+    flex: 1 1 0; min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "thumb thumb thumb" "info stepper remove";
+    row-gap: var(--sp-3); column-gap: var(--sp-2);
+    padding: var(--sp-3); border-radius: 20px;
+}
+#cart-modal .cart-line-thumb { width: 100%; height: 100%; min-height: 88px; border-radius: 14px; background: url(../images/xmas/product.jpg) center / cover no-repeat, #0b0d12; }
+#cart-modal .cart-line-name { font: 700 18px 'Noto Serif TC', serif; }
+#cart-modal .cart-line-item .qty-stepper { justify-self: end; align-self: center; }
+#cart-modal .cart-line-remove { align-self: center; }
+#cart-modal .cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#cart-modal .cart-summary { margin-top: auto; }
+#cart-modal .cart-empty:not([hidden]) ~ .cart-summary { margin-top: 0; }
+
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
@@ -10879,6 +10923,12 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 :root[data-theme="light"] .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(27 27 42 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #8a6420 !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
@@ -10916,5 +10966,11 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 :root:not([data-theme="dark"]) .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(27 27 42 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #8a6420 !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
