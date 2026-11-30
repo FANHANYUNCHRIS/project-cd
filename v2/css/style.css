@@ -10365,3 +10365,61 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xpanel .xtags,
 .hero-news .xtags { justify-content: center; }
 .fback-title, .news-heading { text-align: center; }
+
+/* ===================== 關於我們：背面跟正面同一種排版（擁有者 2026-11-30）=====================
+   背面五個連結做成跟正面社群按鈕一樣的大格子，平均撐滿；不放大標題（正面也沒有）。 */
+.xpanel.fcard-foot-back { justify-content: flex-start; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
+.fcard-foot-back .pcard-back-head { align-self: stretch; }
+.fcard-foot-back .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
+.fcard-foot-back .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+.fcard-foot-back .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
+.fcard-foot-nav .site-footer-links { display: flex; flex-direction: column; gap: var(--sp-3); }
+.fcard-foot-nav .site-footer-links li { flex: 1 1 0; display: flex; }
+.fcard-foot-nav .site-footer-links a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: 56px;
+    padding: 0 var(--sp-5);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.04);
+    color: #fff;
+    font: 700 18px/1.2 'Noto Sans TC', sans-serif;
+}
+.fcard-foot-nav .site-footer-links a:active { transform: scale(0.98); }
+.fcard-foot-nav .site-footer-links a:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.fcard-foot-nav .site-footer-links i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgb(216 192 145 / 0.16);
+    color: var(--gold-soft);
+    font-size: 18px;
+}
+.fcard-foot-nav .site-footer-links span { flex: 1; }
+.fcard-foot-nav .site-footer-links a::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid rgb(255 255 255 / 0.45);
+    border-right: 2px solid rgb(255 255 255 / 0.45);
+    transform: rotate(45deg);
+}
+.fcard-foot-back > .pcard-flip-hint { align-self: center; }
+
+/* 與我聯繫彈窗：LINE 區塊拿掉後，說明放上面、表單放下面（電腦版也一樣，左邊不會空一大塊） */
+.contact-glass-card { flex-direction: column; gap: 0; }
+.contact-glass-intro { flex: none; max-width: 100%; text-align: center; }
+.contact-glass-form { padding-left: 0; padding-top: var(--sp-6); border-left: none; border-top: 1px solid var(--ink-line); }
+.fcard-foot-back .pcard-back-head { justify-content: center; }
+.fcard-foot-nav .site-footer-links i { width: 48px; height: 48px; border-radius: 14px; font-size: 22px; }
+.fcard-foot-nav .site-footer-links a { font-size: 20px; }
+#contact-modal .contact-title-row { align-items: center; text-align: center; }
+#contact-modal :is(.contact-visual-title, .contact-visual-sub) { text-align: center; margin-left: auto; margin-right: auto; }
+.fcard-foot-nav .site-footer-links,
+.fcard-foot-nav .site-footer-links li { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fcard-foot-nav .site-footer-links i { flex: 0 0 48px; }
