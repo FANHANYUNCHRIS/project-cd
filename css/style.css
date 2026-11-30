@@ -10880,6 +10880,12 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-line-name { font: 700 18px 'Noto Serif TC', serif; }
 #cart-modal .cart-line-item .qty-stepper { justify-self: end; align-self: center; }
 #cart-modal .cart-line-remove { align-self: center; }
+/* 擁有者 2026-11-30：拿掉舊的金色細框，改成跟現在卡片一樣的淡白細線（照片不再框兩層） */
+#cart-modal .cart-line-item { background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+#cart-modal .cart-line-thumb { box-shadow: none; }
+#cart-modal .qty-btn { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
+#cart-modal .qty-btn:hover { background: rgb(255 255 255 / 0.12); }
+#cart-modal .cart-summary { border-top-color: rgb(255 255 255 / 0.16); }
 #cart-modal .cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #cart-modal .cart-summary { margin-top: auto; }
 #cart-modal .cart-empty:not([hidden]) ~ .cart-summary { margin-top: 0; }
