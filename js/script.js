@@ -502,6 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span></button>
                     </div>
+                    <p class="pcard-legal">短效期手作食品・不適用七天鑑賞期</p>
                     <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看介紹<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
             </div>
@@ -1225,6 +1226,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 {
                     "label": "服務條款",
                     "items": [
+                        [
+                            "賣家資訊",
+                            "Project.CD（一人手作土鳳梨酥），地址：台北市內湖區。聯絡方式：LINE 官方帳號或官網「與我聯繫」。"
+                        ],
                         [
                             "訂單成立與匯款期限",
                             "送出訂單後請在 48 小時內匯款並留帳號末五碼，逾時自動取消。我們核對款項、通知你之後，訂單才算成立並開始製作；雙方同意以電子文件往來。"
@@ -2182,6 +2187,23 @@ function initFlipCard(card) {
         });
         new ResizeObserver(measure).observe(box);
         measure();
+    });
+    // 封面正面「最新公告」一行：抓日期最新的那則，點了翻到背面直接打開
+    document.querySelectorAll('.hero-flip').forEach(card => {
+        const line = card.querySelector('.hero-latest');
+        const items = [...card.querySelectorAll('.hero-news .news-item')];
+        if (!line || !items.length) return;
+        const newest = items.sort((x, y) => y.querySelector('time').getAttribute('datetime').localeCompare(x.querySelector('time').getAttribute('datetime')))[0];
+        line.querySelector('time').textContent = newest.querySelector('time').textContent;
+        line.querySelector('time').setAttribute('datetime', newest.querySelector('time').getAttribute('datetime'));
+        line.querySelector('.hero-latest-title').textContent = newest.querySelector('.news-title').textContent;
+        line.setAttribute('aria-label', '最新公告：' + newest.querySelector('.news-title').textContent);
+        line.hidden = false;
+        line.addEventListener('click', e => {
+            e.stopPropagation();
+            card._setFlipped?.(true);
+            newest.click();
+        });
     });
     // 公告右上角的則數跟著列表數量走
     document.querySelectorAll('.hero-news').forEach(box => {

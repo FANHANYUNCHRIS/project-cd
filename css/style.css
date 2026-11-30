@@ -11044,6 +11044,28 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 
 
 
+/* ===================== 七天鑑賞期提示＋封面最新公告（擁有者 2026-11-30）===================== */
+.pcard-legal { flex: none; margin: 0; text-align: center; font-size: 12px; letter-spacing: 0.04em; color: rgb(255 255 255 / 0.55); }
+.checkout-legal { margin: 44px 0 0; padding: var(--sp-3); border-radius: 12px; font-size: 13px; line-height: 1.6; color: rgb(255 255 255 / 0.8); background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.checkout-legal strong { color: var(--gold-soft); }
+.hero-flip .pcard-front { grid-template-rows: 1fr auto auto auto 1fr auto auto; }
+.hero-flip .pcard-front > .hero-latest { grid-row: 6; }
+.hero-flip .pcard-front > .pcard-flip-hint { grid-row: 7; }
+.hero-latest {
+    display: flex; align-items: center; gap: var(--sp-2);
+    width: 100%; min-height: 48px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px;
+    background: rgb(255 255 255 / 0.05); color: #fff; font: 500 14px 'Noto Sans TC', sans-serif; text-align: left; cursor: pointer;
+}
+.hero-latest[hidden] { display: none; }
+.hero-latest-label { flex: none; padding: 2px 8px; border-radius: 100px; background: var(--gold-soft); color: #111; font-size: 12px; font-weight: 700; }
+.hero-latest time { flex: none; font-family: 'Cormorant Garamond', serif; font-size: 16px; color: rgb(255 255 255 / 0.6); }
+.hero-latest-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hero-latest svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.6; }
+.hero-latest:active { transform: scale(0.98); }
+.hero-latest:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
@@ -11110,6 +11132,10 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(27 27 42 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(27 27 42 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
@@ -11175,5 +11201,9 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(27 27 42 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(27 27 42 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
