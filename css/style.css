@@ -9983,10 +9983,9 @@ body { background: var(--glass-page); }
 @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
         --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
-        --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
-                      radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
-                      radial-gradient(55% 36% at 12% 82%, #a5f3fc, transparent 70%),
-                      radial-gradient(50% 34% at 92% 92%, #c4b5fd, transparent 70%), #eef0f5;
+        --glass-page: radial-gradient(65% 55% at 88% 20%, #a79cca, transparent),
+                  radial-gradient(65% 56% at 12% 86%, #8baec4, transparent),
+                  linear-gradient(150deg, #9baec3, #b4a6c8);
         --glass-ink: #1b1b2a;
         --glass-sub: rgb(27 27 42 / 0.62);
     }
@@ -10369,10 +10368,9 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
    上面三段淺色規則都寫成「手機是淺色而且沒被切成深色」，這裡再補「被切成淺色」。 */
 :root[data-theme="light"] {
     --glass-ring: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.95));
-    --glass-page: radial-gradient(50% 32% at 10% 10%, #ffc6a8, transparent 70%),
-                  radial-gradient(50% 34% at 95% 32%, #f9a8d4, transparent 70%),
-                  radial-gradient(55% 36% at 12% 82%, #a5f3fc, transparent 70%),
-                  radial-gradient(50% 34% at 92% 92%, #c4b5fd, transparent 70%), #eef0f5;
+    --glass-page: radial-gradient(65% 55% at 88% 20%, #a79cca, transparent),
+                  radial-gradient(65% 56% at 12% 86%, #8baec4, transparent),
+                  linear-gradient(150deg, #9baec3, #b4a6c8);
     --glass-ink: #1b1b2a;
     --glass-sub: rgb(27 27 42 / 0.62);
     --ring-flow: conic-gradient(from var(--ring-angle),
@@ -11076,11 +11074,23 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
     display: none;
 }
 
+/* 官網品牌字、英數與中文標題 */
+:is(.xcard, .hsheet) :is(h1, h2, h3, .xcard-title, .hs-eyebrow, .bcard-member-name, .news-title, .lr-side, .fabout-title) {
+    font-family: 'Noto Sans TC', sans-serif;
+}
+:is(.xcard, .hsheet) :is(.xcard-hero-title, .xcard-eyebrow-no, .lr-price, .news-page-no, .hs-num, .news-item time, .news-meta time, .hero-latest time) {
+    font-family: var(--font-brand);
+}
+:is(.xcard, .hsheet) :is(.xcard-eyebrow-en, .hs-en) {
+    font-family: Inter, 'Noto Sans TC', sans-serif;
+}
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.78) !important;
         background-image: none !important;
+        box-shadow: inset 0 0 0 1px rgb(45 49 74 / 0.5), 0 4px 10px rgb(32 36 67 / 0.2);
         -webkit-backdrop-filter: blur(22px) saturate(1.6);
         backdrop-filter: blur(22px) saturate(1.6);
         color: #1b1b2a; }
@@ -11162,8 +11172,9 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.78) !important;
         background-image: none !important;
+        box-shadow: inset 0 0 0 1px rgb(45 49 74 / 0.5), 0 4px 10px rgb(32 36 67 / 0.2);
         -webkit-backdrop-filter: blur(22px) saturate(1.6);
         backdrop-filter: blur(22px) saturate(1.6);
         color: #1b1b2a; }
