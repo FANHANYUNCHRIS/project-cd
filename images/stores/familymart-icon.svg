@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><!-- 全家 App 圖示樣式：招牌的綠、白、藍三條色帶＋「全家」 -->
+<defs><clipPath id="r"><rect width="120" height="120" rx="26"/></clipPath></defs>
+<g clip-path="url(#r)">
+<rect width="120" height="120" fill="#fff"/>
+<rect width="120" height="30" fill="#00a73c"/>
+<rect y="90" width="120" height="30" fill="#0068b7"/>
+<text x="60" y="73" text-anchor="middle" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-weight="900" font-size="34" fill="#0068b7">全家</text>
+</g>
+</svg>
