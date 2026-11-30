@@ -10513,3 +10513,44 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .pcard,
 .pcard-inner { box-shadow: none; filter: none; }
 
+/* ===================== 公告條列式＋分頁（擁有者 2026-11-30）=====================
+   一條＝上排「日期……類別」、下排「標題……›」，條與條之間一條細線。每條至少 72px，
+   一頁幾條由 script.js 依卡片剩下的高度算，剛好撐滿；較舊的往下一頁。 */
+.news-list { gap: 0; overflow: hidden; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.news-list li { flex: none; display: flex; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+.news-list li[hidden] { display: none; }
+.news-item {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: var(--sp-1);
+    min-height: 0;
+    padding: 0 var(--sp-1);
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.news-item:active { background: rgb(255 255 255 / 0.05); }
+.news-item time { grid-column: 1; grid-row: 1; font-size: 20px; }
+.news-item .news-tag { grid-column: 2; grid-row: 1; justify-self: end; }
+.news-item .news-title { grid-column: 1; grid-row: 2; font-size: 17px; }
+.news-item .news-arrow { grid-column: 2; grid-row: 2; justify-self: end; }
+.news-pager { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.news-pager[hidden], .news-head[hidden] { display: none; }
+.news-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 100px;
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+    font: 500 15px 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+}
+.news-page-btn:disabled { opacity: 0.3; cursor: default; }
+.news-page-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.news-page-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.news-page-no { font: 700 18px 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
+

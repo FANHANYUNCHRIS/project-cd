@@ -117,11 +117,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261130-noshadow1">
+    <link rel="stylesheet" href="css/style.css?v=20261130-news1">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-    <script src="js/pineapple-model.js?v=20261130-noshadow1" defer></script>
-    <script src="js/script.js?v=20261130-noshadow1" defer></script>
+    <script src="js/pineapple-model.js?v=20261130-news1" defer></script>
+    <script src="js/script.js?v=20261130-news1" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -131,9 +131,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/demo-login.js?v=20261130-noshadow1" defer></script>
-    <script src="js/member.js?v=20261130-noshadow1" defer></script>
-    <script src="js/pagination.js?v=20261130-noshadow1" defer></script>
+    <script src="js/demo-login.js?v=20261130-news1" defer></script>
+    <script src="js/member.js?v=20261130-news1" defer></script>
+    <script src="js/pagination.js?v=20261130-news1" defer></script>
 </head>
 
 <body>
@@ -262,7 +262,8 @@
             <p class="xcard-hero-script" lang="en">solo dessert lab</p>
             <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
         </div>
-        <!-- 封面卡背面＝公司公告（2026-11-30 擁有者）：列表顯示日期＋類別＋主題，點一則看內容。目前三則都是範例，換成真的公告時改這裡。 -->
+        <!-- 封面卡背面＝公司公告（2026-11-30 擁有者）：條列式，最新的在最上面，一頁放不下的較舊公告自動排到下一頁（script.js 依卡片高度算一頁幾條，排序看 time 的 datetime，順序寫亂也沒關係）。
+             新增一則：在 news-list 加一個 li、下面加一個同樣 data-news 編號的 article。目前八則都是範例。 -->
         <div class="hero-back hero-news pcard-face pcard-back" inert>
             <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">01</span>公告<span class="xcard-eyebrow-en" lang="en">NEWS</span></p>
             <div class="lr-row news-head"><h2 class="news-heading">最新公告</h2><p class="lr-side lr-count"><span class="news-count">3</span> 則</p></div>
@@ -270,7 +271,17 @@
                 <li><button type="button" class="news-item" data-news="0"><time datetime="2026-12-01">12.01</time><span class="news-tag">優惠</span><span class="news-title">新品上市優惠</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
                 <li><button type="button" class="news-item" data-news="1"><time datetime="2026-12-20">12.20</time><span class="news-tag">活動</span><span class="news-title">聖誕限定禮盒</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
                 <li><button type="button" class="news-item" data-news="2"><time datetime="2027-01-01">01.01</time><span class="news-tag">慶祝</span><span class="news-title">新年快樂與出貨時間</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="3"><time datetime="2026-11-20">11.20</time><span class="news-tag">公告</span><span class="news-title">一週年感謝</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="4"><time datetime="2026-11-05">11.05</time><span class="news-tag">優惠</span><span class="news-title">會員回饋日</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="5"><time datetime="2026-10-18">10.18</time><span class="news-tag">活動</span><span class="news-title">新口味試吃</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="6"><time datetime="2026-10-01">10.01</time><span class="news-tag">公告</span><span class="news-title">取貨時間調整</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+                <li><button type="button" class="news-item" data-news="7"><time datetime="2026-09-15">09.15</time><span class="news-tag">公告</span><span class="news-title">中秋連假出貨</span><svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
             </ul>
+            <nav class="news-pager" aria-label="公告分頁">
+                <button type="button" class="news-page-btn" data-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>較新</button>
+                <span class="news-page-no" aria-live="polite">1 / 1</span>
+                <button type="button" class="news-page-btn" data-step="1">較舊<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </nav>
             <article class="news-detail" data-news="0" hidden>
                 <p class="news-meta"><time datetime="2026-12-01">2026.12.01</time><span class="news-tag">優惠</span></p>
                 <h3 class="news-detail-title">新品上市優惠</h3>
@@ -289,6 +300,41 @@
                 <p class="news-meta"><time datetime="2027-01-01">2027.01.01</time><span class="news-tag">慶祝</span></p>
                 <h3 class="news-detail-title">新年快樂與出貨時間</h3>
                 <p class="news-body">這裡寫慶祝或公告內容，例如新年公休日期、最後出貨日。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="3" hidden>
+                <p class="news-meta"><time datetime="2026-11-20">2026.11.20</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">一週年感謝</h3>
+                <p class="news-body">這裡寫慶祝內容，例如感謝的話、週年活動辦法。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="4" hidden>
+                <p class="news-meta"><time datetime="2026-11-05">2026.11.05</time><span class="news-tag">優惠</span></p>
+                <h3 class="news-detail-title">會員回饋日</h3>
+                <p class="news-body">這裡寫優惠內容，例如會員專屬折扣、使用期限。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="5" hidden>
+                <p class="news-meta"><time datetime="2026-10-18">2026.10.18</time><span class="news-tag">活動</span></p>
+                <h3 class="news-detail-title">新口味試吃</h3>
+                <p class="news-body">這裡寫活動內容，例如試吃日期、怎麼報名。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="6" hidden>
+                <p class="news-meta"><time datetime="2026-10-01">2026.10.01</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">取貨時間調整</h3>
+                <p class="news-body">這裡寫公告內容，例如新的取貨時段從哪天開始。</p>
+                <p class="news-sample">範例公告，之後換成真的內容</p>
+                <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
+            </article>
+            <article class="news-detail" data-news="7" hidden>
+                <p class="news-meta"><time datetime="2026-09-15">2026.09.15</time><span class="news-tag">公告</span></p>
+                <h3 class="news-detail-title">中秋連假出貨</h3>
+                <p class="news-body">這裡寫公告內容，例如連假最後出貨日、恢復出貨日。</p>
                 <p class="news-sample">範例公告，之後換成真的內容</p>
                 <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
             </article>

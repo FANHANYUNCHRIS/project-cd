@@ -1991,17 +1991,48 @@ function initFlipCard(card) {
     // 品牌兩張（獨角獸／CD）：左右滑換卡（不繞回）
     document.querySelectorAll('.story-carousel').forEach(c =>
         initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
-    // 封面卡背面的公告：點一則看內容，「回到公告列表」回來；翻回正面時也回到列表
+    // 封面卡背面的公告（擁有者 2026-11-30）：條列式、最新在上；一頁放幾條依卡片高度算（每條至少 72px），
+    // 放不下的較舊公告排到下一頁。點一則看內容，「回到公告列表」回到原本那一頁。
     document.querySelectorAll('.hero-news').forEach(box => {
         const list = box.querySelector('.news-list');
-        const heading = box.querySelector('.news-heading');
+        const head = box.querySelector('.news-head');
+        const pager = box.querySelector('.news-pager');
+        const pageNo = box.querySelector('.news-page-no');
+        const [prevBtn, nextBtn] = box.querySelectorAll('.news-page-btn');
+        const ROW_MIN = 72, GAP = 0;
+        const rows = [...list.children].sort((x, y) =>
+            (y.querySelector('time').getAttribute('datetime')).localeCompare(x.querySelector('time').getAttribute('datetime')));
+        rows.forEach(li => list.appendChild(li));
+        let perPage = rows.length, page = 0;
+        const render = () => {
+            const pages = Math.max(1, Math.ceil(rows.length / perPage));
+            page = Math.min(page, pages - 1);
+            rows.forEach((li, i) => { li.hidden = Math.floor(i / perPage) !== page; });
+            pageNo.textContent = (page + 1) + ' / ' + pages;
+            prevBtn.disabled = page === 0;
+            nextBtn.disabled = page >= pages - 1;
+        };
+        const measure = () => {
+            if (list.hidden) return;
+            rows.forEach(li => { li.hidden = false; li.style.height = ''; });
+            list.style.flex = '1 1 auto';
+            const avail = list.clientHeight;
+            perPage = Math.max(1, Math.floor((avail + GAP) / (ROW_MIN + GAP)));
+            const h = Math.floor((avail - GAP * (perPage - 1)) / perPage);
+            rows.forEach(li => { li.style.height = h + 'px'; });
+            box.dataset.perPage = perPage;
+            box.dataset.rowHeight = h;
+            render();
+        };
+        prevBtn.addEventListener('click', () => { page--; render(); });
+        nextBtn.addEventListener('click', () => { page++; render(); });
         const showList = () => {
             box.querySelectorAll('.news-detail').forEach(d => { d.hidden = true; });
-            list.hidden = false; heading.hidden = false;
+            list.hidden = false; head.hidden = false; pager.hidden = false;
         };
         box.querySelectorAll('.news-item').forEach(btn => btn.addEventListener('click', () => {
             const detail = box.querySelector('.news-detail[data-news="' + btn.dataset.news + '"]');
-            list.hidden = true; heading.hidden = true; detail.hidden = false;
+            list.hidden = true; head.hidden = true; pager.hidden = true; detail.hidden = false;
             detail.querySelector('.news-back').focus({ preventScroll: true });
         }));
         box.querySelectorAll('.news-back').forEach(btn => btn.addEventListener('click', () => {
@@ -2012,6 +2043,8 @@ function initFlipCard(card) {
         box.closest('.pcard').addEventListener('transitionend', e => {
             if (e.target.classList.contains('pcard-inner') && !box.closest('.pcard').classList.contains('is-flipped')) showList();
         });
+        new ResizeObserver(measure).observe(box);
+        measure();
     });
     // 公告右上角的則數跟著列表數量走
     document.querySelectorAll('.hero-news').forEach(box => {
