@@ -10826,7 +10826,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 }
 .xpanel.showcase > .bcard-stage-top > .img-pending { position: absolute; inset: 0; margin: 0; }
 .xpanel.showcase .bcard-logos { position: relative; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
-.xpanel.showcase .bcard-logo-img { width: auto; height: auto; max-width: 78%; max-height: 88%; object-fit: contain; }
+.xpanel.showcase .bcard-logo-img { width: auto; height: auto; max-width: 54%; max-height: 62%; object-fit: contain; }
 .xpanel.showcase .bcard-stage-top > .bcard-seg { position: absolute; top: auto; bottom: 12px; left: 50%; z-index: 4; transform: translateX(-50%); margin: 0; }
 .xpanel.showcase > .xcard-body { flex: none; display: block; min-height: 0; padding: 0; }
 .xpanel.showcase .xcard-copy,
