@@ -10953,6 +10953,39 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
     html.kb-open:not([data-theme="dark"]) .hsheet-overlay.modal-overlay { background: #eef0f6 !important; }
 }
 
+/* ===================== 獲得道具小卡改新風格（擁有者 2026-11-30：跟現在的卡片一樣）=====================
+   黑底＋3px 流光框＋大圓角，拿掉白色雙框和金色光暈；商品照圓章改細白框，星點改白色帶藍光。 */
+.item-get-card {
+    width: min(260px, 100%);
+    border-radius: var(--card-radius, 28px);
+    background: #000;
+    box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.75);
+    isolation: isolate;
+}
+.item-get-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: var(--ring-w, 3px);
+    background: var(--ring-flow);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: ring-flow 8s linear infinite, ring-glint 3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .item-get-card::after { animation: none; } }
+.item-get-art { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+.item-get-glow { background: radial-gradient(circle, rgb(103 232 249 / 0.35) 0%, rgb(236 72 153 / 0.12) 45%, rgb(236 72 153 / 0) 70%); }
+.item-get-sparks i { background: #fff; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
+.item-get-label { color: rgb(255 255 255 / 0.7); letter-spacing: 0.3em; }
+.item-get-label::before, .item-get-label::after { background: rgb(255 255 255 / 0.35); }
+.item-get-name { color: #fff; }
+.item-get-qty { color: rgb(255 255 255 / 0.6); }
+
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
@@ -11002,6 +11035,11 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
+:root[data-theme="light"] .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(27 27 42 / 0.35) !important; }
+:root[data-theme="light"] .item-get-card :is(.item-get-name) { color: #1b1b2a !important; }
+:root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
+:root[data-theme="light"] .item-get-card .item-get-label::before, :root[data-theme="light"] .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
+:root[data-theme="light"] .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.42) !important;
@@ -11050,5 +11088,10 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(27 27 42 / 0.35) !important; }
+:root:not([data-theme="dark"]) .item-get-card :is(.item-get-name) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
+:root:not([data-theme="dark"]) .item-get-card .item-get-label::before, :root:not([data-theme="dark"]) .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
+:root:not([data-theme="dark"]) .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
