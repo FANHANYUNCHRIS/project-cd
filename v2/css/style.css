@@ -10554,3 +10554,26 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .news-page-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .news-page-no { font: 700 18px 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
 
+
+/* 品牌卡：切換鈕固定在卡片正中心（擁有者 2026-11-30）。上半放標誌、下半放文字，各自在自己那一半置中撐滿。 */
+.xpanel.bcard-brand.pcard-front { position: relative; display: flex; flex-direction: column; }
+.bcard-brand .bcard-seg { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); }
+.bcard-brand .bcard-stage-top {
+    flex: 0 0 50%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6) var(--sp-5) calc(22px + var(--sp-4));
+}
+.bcard-brand .bcard-logos { flex: 1 1 auto; height: 100%; }
+.bcard-brand .xcard-body {
+    flex: 0 0 50%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: calc(22px + var(--sp-4));
+}
+.bcard-switch .bcard-brand .bcard-stage-top { position: static; }
+.bcard-brand .bcard-logos { position: relative; }
