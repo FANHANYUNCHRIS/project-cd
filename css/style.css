@@ -11347,3 +11347,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: rgb(27 27 42 / 0.6); border-bottom-color: rgb(27 27 42 / 0.14); }
 }
+
+/* 與我聯繫：拿掉性別後，信箱佔整排（2026-12-01） */
+#contact-form .form-grid > .contact-email-full { grid-column: 1 / -1; }
+#contact-form .field-optional { font-weight: 400; opacity: 0.6; }
