@@ -11057,7 +11057,15 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 #checkout-modal .form-group textarea { resize: none; }
 #checkout-modal #pickup-panel { padding-inline: var(--sp-2); }
 #checkout-modal .pickup-grid, #checkout-modal .pickup-weekdays { gap: 0; }
-#checkout-modal .checkout-review-facts { flex: 1; padding-block: 0; }
+/* 第 3 步（擁有者 2026-12-01）：三組小標＋明細列，列高平分剩下空間，但不拉得過高 */
+#checkout-modal .checkout-review-groups { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+#checkout-modal .checkout-review-groups .checkout-subhead { margin-top: var(--sp-2); }
+#checkout-modal .checkout-review-groups .checkout-subhead:first-child { margin-top: 0; }
+#checkout-modal .checkout-review-facts { flex: 1 1 auto; padding: 0; justify-content: stretch; }
+#checkout-modal .checkout-review-facts > div { max-height: 64px; min-height: 40px; }
+#checkout-modal .checkout-review-facts > div:last-child { border-bottom: 0; }
+#checkout-modal .checkout-review-facts dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#checkout-modal .checkout-legal { font-size: 13px; padding: var(--sp-2) var(--sp-3); margin: 0 !important; }
 .checkout-review-facts > div {
     display: flex; flex: 1; align-items: center; justify-content: space-between;
     gap: var(--sp-3); min-height: 40px; border-bottom: 1px solid rgb(255 255 255 / 0.14);

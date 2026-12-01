@@ -895,7 +895,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (checkoutStep === 1) {
             if (!validateCheckoutDetails()) return;
             document.getElementById('checkout-review-total').textContent = `NT$ ${cartTotal()}`;
-            document.getElementById('checkout-review-date').textContent = checkoutDateInput.value;
+            document.getElementById('checkout-review-items').textContent = cartItems.map(i => `${i.name} × ${i.qty}`).join('、');
+            const pickDate = new Date(checkoutDateInput.value + 'T00:00:00');
+            document.getElementById('checkout-review-date').textContent = isNaN(pickDate) ? checkoutDateInput.value
+                : `${pickDate.getMonth() + 1}/${pickDate.getDate()}（${'日一二三四五六'[pickDate.getDay()]}）`;
+            document.getElementById('checkout-review-note').textContent = document.getElementById('checkout-note').value.trim() || '—';
             document.getElementById('checkout-review-name').textContent = checkoutNameInput.value.trim();
             document.getElementById('checkout-review-phone').textContent = checkoutPhoneInput.value.trim();
         }
