@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>立體卡片範例｜Project.CD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=Noto+Sans+TC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<!-- 2026-12-01 擁有者要看「卡片更立體真實」的範例：手機傾斜轉動＋表面反光＋影子＋前後層次。只是範例頁，不影響官網。 -->
+<style>
+@property --ring-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    font-family: 'Noto Sans TC', sans-serif; color: #fff; overflow: hidden;
+    background:
+        radial-gradient(60% 40% at 15% 10%, rgb(34 211 238 / .28), transparent 70%),
+        radial-gradient(60% 40% at 90% 85%, rgb(236 72 153 / .26), transparent 70%),
+        radial-gradient(50% 35% at 85% 20%, rgb(129 140 248 / .22), transparent 70%), #05060c;
+    -webkit-tap-highlight-color: transparent;
+}
+/* 背景光點：跟卡片反方向微移，做出空間感 */
+.bg { position: fixed; inset: -40px; pointer-events: none;
+    background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff6, transparent),
+        radial-gradient(1.5px 1.5px at 40% 80%, #fff7, transparent), radial-gradient(1px 1px at 85% 60%, #fff5, transparent),
+        radial-gradient(1px 1px at 10% 70%, #fff6, transparent), radial-gradient(1.5px 1.5px at 60% 50%, #fff4, transparent);
+    transform: translate(calc(var(--ry, 0) * -0.6px), calc(var(--rx, 0) * 0.6px)); }
+
+.stage { perspective: 1100px; width: min(86vw, 360px); aspect-ratio: 5 / 7.4; position: relative; }
+/* 影子：在卡片底下，跟著傾斜往反方向移、變形 */
+.shadow { position: absolute; inset: 6% 8% -2%; border-radius: 28px; background: #000; filter: blur(26px); opacity: .75;
+    transform: translate(calc(var(--ry, 0) * -1.1px), calc(18px + var(--rx, 0) * 1.1px)) scale(.96); }
+.card { position: absolute; inset: 0; transform-style: preserve-3d; cursor: pointer;
+    transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg + var(--flip, 0deg)));
+    transition: --flip .7s; }
+.card.flipping { transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.face { position: absolute; inset: 0; border-radius: 26px; background: #000; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    transform-style: preserve-3d; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .08) inset; }
+.back { transform: rotateY(180deg); justify-content: flex-start; align-items: stretch; }
+/* 流光框（官網同款） */
+.face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none;
+    background: conic-gradient(from var(--ring-angle), #22d3ee, #818cf8 22%, #ec4899 45%, #f8fafc 52%, #ec4899 58%, #818cf8 78%, #22d3ee);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: ring 8s linear infinite; }
+@keyframes ring { to { --ring-angle: 360deg; } }
+/* 表面反光：一道斜光跟著傾斜滑過 */
+.sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+    background:
+        linear-gradient(115deg, transparent calc(var(--sx, 50%) - 22%), rgb(255 255 255 / .16) calc(var(--sx, 50%) - 4%), rgb(255 255 255 / .28) var(--sx, 50%), rgb(255 255 255 / .16) calc(var(--sx, 50%) + 4%), transparent calc(var(--sx, 50%) + 22%)),
+        radial-gradient(70% 50% at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .12), transparent 70%);
+    opacity: var(--sheen-o, .9); }
+/* 前後層次：每層浮在不同深度 */
+.logo { width: 46%; transform: translateZ(70px); filter: drop-shadow(0 10px 18px rgb(0 0 0 / .6)); }
+.name { margin: 8px 0 0; font: 700 40px 'League Spartan', sans-serif; letter-spacing: .01em; transform: translateZ(50px); }
+.sub { margin: 0; color: #d8c091; font-size: 15px; letter-spacing: .3em; transform: translateZ(36px); }
+.script { margin: 0; color: rgb(255 255 255 / .5); font: italic 500 17px 'Cormorant Garamond', serif; transform: translateZ(28px); }
+.hint { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; color: rgb(255 255 255 / .7); transform: translateZ(20px); }
+.back h2 { margin: 6px 0 14px; font-size: 22px; transform: translateZ(40px); }
+.back dl { flex: 1; display: flex; flex-direction: column; margin: 0; transform: translateZ(26px); }
+.back dl div { flex: 1; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgb(255 255 255 / .12); }
+.back dt { color: rgb(255 255 255 / .55); font-size: 14px; } .back dd { margin: 0; font-weight: 500; }
+
+.controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.controls button { min-height: 44px; padding: 0 18px; border-radius: 100px; border: 1px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .07); color: #fff; font: 500 14px 'Noto Sans TC', sans-serif; }
+.controls button[aria-pressed="true"] { background: #d8c091; color: #111; border-color: transparent; }
+.note { margin: 0; max-width: 340px; text-align: center; font-size: 13px; line-height: 1.6; color: rgb(255 255 255 / .6); }
+
+/* 關掉立體效果（對照用） */
+body.flat .card { transform: rotateY(var(--flip, 0deg)) !important; }
+body.flat .shadow, body.flat .sheen { display: none; }
+body.flat .face > * { transform: none !important; }
+body.flat .bg { transform: none; }
+@media (prefers-reduced-motion: reduce) { .face::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="stage">
+    <div class="shadow" aria-hidden="true"></div>
+    <div class="card" id="card" role="button" tabindex="0" aria-label="點一下翻面">
+        <section class="face front">
+            <img class="logo" src="../images/unicorn-logo-white.png" alt="">
+            <p class="name">Project.CD</p>
+            <p class="sub">甜點研究室</p>
+            <p class="script" lang="en">solo dessert lab</p>
+            <p class="hint">點卡片翻面</p>
+            <span class="sheen"></span>
+        </section>
+        <section class="face back">
+            <h2>卡片背面</h2>
+            <dl>
+                <div><dt>立體轉動</dt><dd>手機一歪就跟著轉</dd></div>
+                <div><dt>表面反光</dt><dd>斜光跟著滑過</dd></div>
+                <div><dt>影子</dt><dd>往反方向移動</dd></div>
+                <div><dt>前後層次</dt><dd>標誌浮最前面</dd></div>
+            </dl>
+            <span class="sheen"></span>
+        </section>
+    </div>
+</div>
+<div class="controls">
+    <button type="button" id="btn-gyro">開啟手機傾斜感應</button>
+    <button type="button" id="btn-flat" aria-pressed="false">關掉立體（對照）</button>
+</div>
+<p class="note">手機：按「開啟手機傾斜感應」後歪手機看看。<br>電腦或沒開感應：用滑鼠移動，或手指在卡片上拖。</p>
+
+<script>
+(() => {
+    const root = document.documentElement, card = document.getElementById('card');
+    const MAX = 14;                 // 最多傾斜幾度
+    let tx = 0, ty = 0, cx = 0, cy = 0, flipped = false, dragging = false, moved = false;
+    const clamp = v => Math.max(-MAX, Math.min(MAX, v));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function loop() {             // 平滑跟上，不會一抖一抖
+        cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+        root.style.setProperty('--rx', cx.toFixed(2));
+        root.style.setProperty('--ry', cy.toFixed(2));
+        const sx = 50 + cy * 3.2, gx = 50 + cy * 2.5, gy = 30 - cx * 2.5;
+        document.querySelectorAll('.sheen').forEach(s => {
+            s.style.setProperty('--sx', sx + '%'); s.style.setProperty('--gx', gx + '%'); s.style.setProperty('--gy', gy + '%');
+        });
+        requestAnimationFrame(loop);
+    }
+    if (!reduce) loop();
+
+    // 滑鼠／手指
+    function fromPoint(x, y) {
+        const r = card.getBoundingClientRect();
+        ty = clamp(((x - r.left) / r.width - 0.5) * 2 * MAX);
+        tx = clamp(-((y - r.top) / r.height - 0.5) * 2 * MAX);
+    }
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || dragging) { fromPoint(e.clientX, e.clientY); if (dragging) moved = true; } });
+    card.addEventListener('pointerdown', e => { dragging = true; moved = false; card.setPointerCapture(e.pointerId); });
+    addEventListener('pointerup', () => { dragging = false; if (!gyroOn) { tx = 0; ty = 0; } });
+    document.body.addEventListener('pointerleave', () => { if (!gyroOn) { tx = 0; ty = 0; } });
+    card.style.touchAction = 'none';
+
+    // 手機陀螺儀（iPhone 要客人按一下同意）
+    let gyroOn = false, base = null;
+    const btnGyro = document.getElementById('btn-gyro');
+    function onOrient(e) {
+        if (e.beta == null) return;
+        if (!base) base = { b: e.beta, g: e.gamma };
+        tx = clamp(-(e.beta - base.b) * 0.7);
+        ty = clamp((e.gamma - base.g) * 0.7);
+    }
+    btnGyro.addEventListener('click', async () => {
+        try {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                if (await DeviceOrientationEvent.requestPermission() !== 'granted') { btnGyro.textContent = '沒有開啟（可用手指拖）'; return; }
+            }
+            base = null; addEventListener('deviceorientation', onOrient); gyroOn = true;
+            btnGyro.textContent = '感應已開啟・再按一次歸零'; btnGyro.onclick = () => { base = null; };
+        } catch { btnGyro.textContent = '這台不支援（可用手指拖）'; }
+    });
+
+    // 翻面
+    function flip() { flipped = !flipped; card.classList.add('flipping'); card.style.setProperty('--flip', flipped ? '180deg' : '0deg');
+        setTimeout(() => card.classList.remove('flipping'), 720); }
+    card.addEventListener('click', () => { if (!moved) flip(); moved = false; });
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+
+    // 對照開關
+    const btnFlat = document.getElementById('btn-flat');
+    btnFlat.addEventListener('click', () => {
+        const on = document.body.classList.toggle('flat');
+        btnFlat.setAttribute('aria-pressed', on); btnFlat.textContent = on ? '打開立體' : '關掉立體（對照）';
+    });
+})();
+</script>
+</body>
+</html>
