@@ -11294,3 +11294,13 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
+
+/* 淺色：與我聯繫表單的輸入框框線加深（擁有者 2026-12-01 改回 Email 表單；原本 0.16 在白卡上看不到框） */
+:root[data-theme="light"] #contact-modal :is(input, select, textarea) { border-color: rgb(27 27 42 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) #contact-modal :is(input, select, textarea) { border-color: rgb(27 27 42 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
+}
+:root[data-theme="light"] #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
+}
