@@ -11123,6 +11123,24 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 }
 .contact-line-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
+/* ===================== 按鈕按下去凹陷（擁有者 2026-12-01）=====================
+   所有按鈕、連結列按住時微微縮小＋變暗＋內陰影，像真的按進去；放開彈回。
+   用獨立的 scale 屬性，不會蓋掉按鈕原本的 transform／translate。卡片本身（點了翻面的大卡）不套。 */
+:is(button, .btn-modal-cta, .btn-modal-cta-secondary, a.fsocial, .store-row, .site-footer-links a, .contact-line-link, .hero-latest, .nav-links a, .nav-icon-btn, .nav-icon-link):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard) {
+    transition-property: scale, filter, box-shadow, background-color, color, opacity, transform;
+    transition-duration: 0.18s;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:is(button, .btn-modal-cta, .btn-modal-cta-secondary, a.fsocial, .store-row, .site-footer-links a, .contact-line-link, .hero-latest, .nav-links a, .nav-icon-btn, .nav-icon-link):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active {
+    scale: 0.96;
+    filter: brightness(0.9);
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
+    transition-duration: 0.06s;
+}
+@media (prefers-reduced-motion: reduce) {
+    :is(button, .btn-modal-cta, .btn-modal-cta-secondary, a.fsocial, .store-row, .site-footer-links a, .contact-line-link, .hero-latest, .nav-links a, .nav-icon-btn, .nav-icon-link):active { scale: none; }
+}
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */

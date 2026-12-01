@@ -12,7 +12,7 @@
 5. **已完成（Antigravity 21:04，5ad63e5）：購物車**數量剩 1 時「－」變灰不能按（要刪請按垃圾桶，不再一按就刪掉）；加入購物車改成確定寫進資料庫後才跳「獲得道具」；示範模式（`js/demo-login.js`）的假資料庫補了交易功能讓 `?demo=1` 也能測。
 - 以上 2–5 是 Claude 12-01 看程式差異補記，Antigravity 自己有沒有測、測了哪些不知道；Claude 也沒有在瀏覽器逐項重測。
 - Antigravity 寫的「四平台官方帳號建立手冊」已放進 `notes/2026-11-30-antigravity-四平台官方帳號建立手冊.md`。裡面有四個正式帳號：LINE `@572bkqdy`（https://lin.ee/NJG804w）、FB https://www.facebook.com/project.cd.tw 、IG https://www.instagram.com/project.cd/ 、YouTube https://www.youtube.com/@project-cd-tw 。官網「關於我們」卡的 FB／IG／YouTube 已在 12-01 接上這些網址（原本「準備中」），首頁結構化資料也加了 sameAs 四個帳號。
-- **立體卡片範例（12-01，擁有者：先不要套用）**：`lab/3d-card.html`（https://fanhanyunchris.github.io/project-cd/lab/3d-card.html）示範手機傾斜轉動、表面斜光、反向影子、前後層次、翻面。只是範例，官網沒套。Claude 另提的建議（換卡像翻一疊卡、加入購物車飛進圖示、按鈕按下凹陷、會員卡銅銀金材質、背景極光流動——擁有者說背景已經在動，不用做）也都還沒做。**12-01 已做**：開場變快（Google 字型、Font Awesome 樣式表改成背景下載不擋第一個畫面；封面進場動畫 0.9 秒→0.5 秒、間隔縮短；Material Symbols 圖示字型沒動，因為還沒載入時會先露出英文字）；淺色卡片陰影拿掉內側深色細線、改成三層柔和陰影。
+- **立體卡片範例（12-01，擁有者：先不要套用）**：`lab/3d-card.html`（https://fanhanyunchris.github.io/project-cd/lab/3d-card.html）示範手機傾斜轉動、表面斜光、反向影子、前後層次、翻面。只是範例，官網沒套。Claude 另提的建議（換卡像翻一疊卡、加入購物車飛進圖示、按鈕按下凹陷、會員卡銅銀金材質、背景極光流動——擁有者說背景已經在動，不用做）也都還沒做。**12-01 已做**：開場變快（Google 字型、Font Awesome 樣式表改成背景下載不擋第一個畫面；封面進場動畫 0.9 秒→0.5 秒、間隔縮短；Material Symbols 圖示字型沒動，因為還沒載入時會先露出英文字）；淺色卡片陰影拿掉內側深色細線、改成三層柔和陰影。按鈕按下去凹陷（12-01）：所有按鈕和連結列按住時縮到 96%、變暗、內陰影，放開彈回（style.css「按鈕按下去凹陷」段；script.js 最後加空的 touchstart 讓 iPhone 觸發）。注意這段統一設定了這些按鈕的 transition，若某顆按鈕原本的過場動畫不見，要在那顆單獨補回。
 
 ## 改版文案與設計規則（擁有者 2026-11-29）
 - **會員卡資訊頁（擁有者 11-30）**：上面的獨角獸標誌和大名字拿掉，改成清單六列：名字、等級（金色）、信箱、電話、生日、加入，平均撐滿。393×852 深淺看過。

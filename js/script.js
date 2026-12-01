@@ -2277,3 +2277,6 @@ function initFlipCard(card) {
     vv.addEventListener('scroll', sync);
     sync();
 })();
+
+// 2026-12-01 擁有者：按鈕按下去要有凹陷感。iPhone Safari 預設不觸發 :active，掛一個空的 touchstart 才會。
+document.addEventListener('touchstart', () => {}, { passive: true });
