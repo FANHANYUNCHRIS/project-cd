@@ -11039,7 +11039,17 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 #checkout-modal .checkout-payment-title { margin: 0; }
 #checkout-modal .checkout-payment-account { min-width: 0; }
 #checkout-modal .checkout-copy-btn { flex: none; }
-#checkout-modal .checkout-details { justify-content: space-between; }
+#checkout-modal .checkout-details { justify-content: flex-start; gap: var(--sp-4); }
+/* 第 2 步重新排版（擁有者 2026-12-01）：分組小標＋姓名電話並排＋備註撐滿 */
+#checkout-modal .checkout-subhead { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--sp-1) * -1); padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
+#checkout-modal .checkout-subhead [lang="en"] { font-family: Inter, sans-serif; font-size: 11px; letter-spacing: 0.2em; }
+#checkout-modal .checkout-details .form-group label { display: block; margin-bottom: var(--sp-2); }
+#checkout-modal .checkout-details .field-hint { margin: var(--sp-2) 0 0; font-size: 13px; }
+#checkout-modal .checkout-details .field-error { margin: var(--sp-1) 0 0; font-size: 13px; }
+#checkout-modal .checkout-row { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+#checkout-modal .checkout-row input { width: 100%; min-width: 0; }
+#checkout-modal .checkout-note-group { flex: 1 1 auto; min-height: 96px; display: flex; flex-direction: column; }
+#checkout-modal .checkout-note-group textarea { flex: 1; min-height: 72px; }
 #checkout-modal .form-group { margin: 0; }
 #checkout-modal .form-group input:not([type="hidden"]),
 #checkout-modal .form-group textarea,
@@ -11073,7 +11083,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus) .
     justify-content: center;
 }
 html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
-    :is(.checkout-details > h3, .checkout-details > .form-group:not(:focus-within), .checkout-actions) {
+    :is(.checkout-details > h3, .checkout-details > .checkout-subhead, .checkout-details .form-group:not(:focus-within), .checkout-details > .checkout-row:not(:focus-within), .checkout-actions) {
     display: none;
 }
 
@@ -11321,4 +11331,10 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
 @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
+}
+
+/* 淺色：結帳第 2 步分組小標（2026-12-01） */
+:root[data-theme="light"] #checkout-modal .checkout-subhead { color: rgb(27 27 42 / 0.6); border-bottom-color: rgb(27 27 42 / 0.14); }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: rgb(27 27 42 / 0.6); border-bottom-color: rgb(27 27 42 / 0.14); }
 }
