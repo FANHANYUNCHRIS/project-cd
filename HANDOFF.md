@@ -11,7 +11,7 @@
 4. **已完成（Antigravity 20:30，0af4656）：沒登入就按加入購物車** → 登入框會寫「登入後會加入 ○○ × N 盒」，登入／註冊成功後自動把那件加進購物車並跳「獲得道具」；失敗時購物車裡顯示「剛選的商品尚未加入，請回商品頁再試一次」。關掉登入框就取消。**與我聯繫彈窗改成 LINE 優先**：只顯示「用 LINE 聯絡」＋開啟官方 LINE 按鈕（@572bkqdy）；Email 表單收進 `<template>` 暫不顯示，等拿到正式 Formspree 網址再打開。
 5. **已完成（Antigravity 21:04，5ad63e5）：購物車**數量剩 1 時「－」變灰不能按（要刪請按垃圾桶，不再一按就刪掉）；加入購物車改成確定寫進資料庫後才跳「獲得道具」；示範模式（`js/demo-login.js`）的假資料庫補了交易功能讓 `?demo=1` 也能測。
 - 以上 2–5 是 Claude 12-01 看程式差異補記，Antigravity 自己有沒有測、測了哪些不知道；Claude 也沒有在瀏覽器逐項重測。
-- Antigravity 寫的「四平台官方帳號建立手冊」已放進 `notes/2026-11-30-antigravity-四平台官方帳號建立手冊.md`。裡面有四個正式帳號：LINE `@572bkqdy`（https://lin.ee/NJG804w）、FB https://www.facebook.com/project.cd.tw 、IG https://www.instagram.com/project.cd/ 、YouTube https://www.youtube.com/@project-cd-tw 。**官網「關於我們」卡的 FB／IG／YouTube 還沒換成這些網址**。
+- Antigravity 寫的「四平台官方帳號建立手冊」已放進 `notes/2026-11-30-antigravity-四平台官方帳號建立手冊.md`。裡面有四個正式帳號：LINE `@572bkqdy`（https://lin.ee/NJG804w）、FB https://www.facebook.com/project.cd.tw 、IG https://www.instagram.com/project.cd/ 、YouTube https://www.youtube.com/@project-cd-tw 。官網「關於我們」卡的 FB／IG／YouTube 已在 12-01 接上這些網址（原本「準備中」），首頁結構化資料也加了 sameAs 四個帳號。
 
 ## 改版文案與設計規則（擁有者 2026-11-29）
 - **會員卡資訊頁（擁有者 11-30）**：上面的獨角獸標誌和大名字拿掉，改成清單六列：名字、等級（金色）、信箱、電話、生日、加入，平均撐滿。393×852 深淺看過。
