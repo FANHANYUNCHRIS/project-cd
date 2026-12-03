@@ -10024,6 +10024,8 @@ body { background: var(--glass-page); }
 
 /* 新卡片沒有 .xpanel-rpg，要自己蓋掉 .xpanel 預設的白底黑字 */
 .xpanel.fcard-foot { background-image: none; color: rgb(255 255 255 / 0.92); }
+/* 擁有者 12-03：關於我們卡外面多一圈白邊（.xpanel 預設 2px 白框），其他卡都沒有，拿掉跟大家一樣 */
+.xpanel.fcard-foot, .xpanel.fcard-foot-back { border: 0; }
 /* 換卡三角一律在卡片正中間左右（跟產品、人物卡一樣） */
 .story-carousel .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); }
 /* 新加的兩段（常見問題、聯絡）：跟品牌區一樣，每段自己一個畫面 */
