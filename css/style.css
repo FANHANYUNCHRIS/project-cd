@@ -9910,7 +9910,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     min-height: 0;
     width: 100%;
     object-fit: cover;
-    object-position: 50% 55%;
+    object-position: 50% 30%;   /* 封面建築在上半部（2026-12-03）：電腦橫卡裁上下時保住建築 */
 }
 .bcard-vshop-copy {
     display: flex;

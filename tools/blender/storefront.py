@@ -132,18 +132,20 @@ mBagBlack = mat('bag_black', '#232327', 0.5)
 mCup = mat('cup', '#fbfaf7', 0.2)
 mLedLine = mat('led_line', '#ffffff', 0.5, emit='#ffffff', es=12)
 mText = mat('text', '#2a2a2e', 0.35, 0.2)
+mWalk = mat('walk', '#cfcac2', 0.9)
+mSoil = mat('soil', '#4a3b2e', 0.95)
 
 # ── 地面：白色石材廣場 ─────────────────────
 box(600, 600, 0.1, 0, 250, -0.1, mPave)
 for i in range(-14, 15):                       # 鋪面分割線
-    box(0.015, 40, 0.002, i * 1.2, 15, 0.0, mPave2)
-for j in range(-3, 30):
+    box(0.015, 60, 0.002, i * 1.2, 10, 0.0, mPave2)
+for j in range(-10, 30):
     box(40, 0.015, 0.002, 0, -8 + j * 1.2, 0.0, mPave2)
 box(9.6, 6.2, 0.15, 0, 1.4, 0, mWhiteMatte, bevel=0.03)   # 店的平台
 box(3.2, 0.5, 0.08, 0, -1.9, 0, mWhiteMatte, bevel=0.02)  # 入口台階
 
 # ── 建築：整面落地玻璃盒子＋白色屋頂板往前懸挑 ─────────
-Wd, Dp, Ht = 8.4, 5.0, 4.4
+Wd, Dp, Ht = 8.4, 5.0, 7.2          # 挑高兩層樓的玻璃盒（擁有者 12-03：建築是畫面上半部的主角）
 F = 0.15
 fy = -1.5                                      # 玻璃面的位置
 box(Wd, Dp, 0.02, 0, fy + Dp / 2, F, mFloorIn)
@@ -178,7 +180,7 @@ C.objects.link(t)
 
 # ── 室內：發光天花板、後牆大螢幕、木頭長桌、層架、樹 ─────────
 box(Wd - 0.8, Dp - 0.4, 0.03, 0, fy + Dp / 2, F + Ht - 0.06, mCeiling)
-box(4.2, 0.05, 2.0, 0, fy + Dp - 0.2, F + 1.0, mScreen)
+box(4.6, 0.05, 3.4, 0, fy + Dp - 0.2, F + 2.6, mScreen)
 for s in (-1, 1):                              # 兩側層架＋商品
     x = s * 3.1
     for k in range(4):
@@ -197,13 +199,31 @@ for x in (-1.7, 1.7):                          # 兩張原木長桌，上面擺�
         cyl(0.05, 0.1, x - 0.5 + i * 0.5, fy + 2.25, F + 0.92, mCup, r2=0.06)
 for x in (-0.0,):                              # 室內正中一棵樹（白色大花盆）
     cyl(0.45, 0.6, x, fy + 3.2, F, mWhite, bevel=0.03)
-    cyl(0.06, 1.8, x, fy + 3.2, F + 0.6, mTrunk, r2=0.04)
-    for (dx, dy, dz, r, m) in ((0, 0, 2.7, 0.75, mLeaf), (0.45, 0.2, 2.4, 0.55, mLeaf2), (-0.45, -0.1, 2.45, 0.6, mLeaf2), (0.1, -0.3, 3.1, 0.5, mLeaf)):
+    cyl(0.08, 3.4, x, fy + 3.2, F + 0.6, mTrunk, r2=0.05)
+    for (dx, dy, dz, r, m) in ((0, 0, 4.6, 1.1, mLeaf), (0.7, 0.2, 4.1, 0.8, mLeaf2), (-0.7, -0.1, 4.15, 0.85, mLeaf2), (0.15, -0.3, 5.3, 0.75, mLeaf)):
         ball(r, x + dx, fy + 3.2 + dy, F + dz, m, 0.85)
 
+box(Wd - 0.8, 1.6, 0.25, 0, fy + Dp - 1.0, F + 3.6, mWhite, bevel=0.03)          # 二樓夾層（後半）
+box(Wd - 0.8, 0.02, 0.9, 0, fy + Dp - 1.8, F + 3.85, mGlass)
+box(Wd - 0.8, 0.012, 0.02, 0, fy + Dp - 1.82, F + 3.84, mLedLine)
+for i in range(7):                             # 夾層上的層架
+    box(0.9, 0.3, 1.6, -3.2 + i * 1.07, fy + Dp - 0.32, F + 5.6, mWood if i % 2 else mWhite, bevel=0.02)
 # ── 外面：兩個白色大花盆（樹）＋長椅 ─────────────────
-box(2.2, 0.5, 0.45, -3.2, -3.2, 0, mWhiteMatte, bevel=0.05)
-box(2.2, 0.5, 0.45, 3.2, -3.2, 0, mWhiteMatte, bevel=0.05)
+# 廣場（擁有者 12-03：建築放畫面上半部，下半部是廣場）：中間淺色步道、兩側白色圓花盆的樹、長椅、地燈
+box(3.0, 14.0, 0.012, 0, -9.0, 0.0, mWalk)
+for s in (-1, 1):
+    box(0.05, 14.0, 0.014, s * 1.5, -9.0, 0.0, mAlu)
+    for y, x in ((-3.6, s * 3.8), (-7.0, s * 3.0)):   # 矮的白色圓花盆＋灌木（整個都在畫面裡，不擋建築）
+        cyl(0.55, 0.5, x, y, 0, mWhiteMatte, bevel=0.05)
+        cyl(0.5, 0.05, x, y, 0.47, mSoil)
+        for (dx, dy, dz, r, m) in ((0, 0, 0.85, 0.48, mLeaf), (0.28, 0.1, 0.72, 0.36, mLeaf2), (-0.3, -0.05, 0.74, 0.38, mLeaf2)):
+            ball(r, x + dx, y + dy, dz, m, 0.85)
+    for y in (-5.2,):
+        box(1.8, 0.55, 0.42, s * 2.9, y, 0, mWhiteMatte, bevel=0.05)
+        box(1.7, 0.48, 0.05, s * 2.9, y, 0.42, mWood, bevel=0.02)
+    for y in (-3.0, -5.4, -7.8, -10.2, -12.6):
+        cyl(0.07, 0.45, s * 1.75, y, 0, mAlu, seg=24)
+        cyl(0.075, 0.03, s * 1.75, y, 0.45, mLedLine, seg=24)
 
 # ── 晴天的天空＋太陽 ────────────────────────
 sc = bpy.context.scene
@@ -248,11 +268,11 @@ C.objects.link(so)
 cam = bpy.data.cameras.new('cam')
 cam.lens = 34
 co = bpy.data.objects.new('cam', cam)
-co.location = (0, -14.0, 1.7)
+co.location = (0, -18.4, 3.5)
 co.rotation_euler = (math.radians(90), 0, 0)
 C.objects.link(co)
 sc.camera = co
-cam.shift_y = 0.13
+cam.shift_y = -0.15             # 鏡頭平視（建築直線不歪），畫面往下移：建築在上半部、天空只留一點，下半部是廣場
 
 sc.render.engine = 'CYCLES'
 sc.cycles.samples = SAMPLES
