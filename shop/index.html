@@ -76,6 +76,14 @@ body {
     background: linear-gradient(180deg, color-mix(in srgb, var(--wall) 85%, #fff) 0%, var(--wall) 60%, color-mix(in srgb, var(--wall) 90%, #000) 100%);
 }
 .bd-wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: color-mix(in srgb, var(--wall) 82%, #000); }
+/* 牆面木條紋（擁有者 2026-12-03：上方不留白）：直條木格柵，靠上暗一點、像有燈從下往上打 */
+.bd-wall::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 45%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 2px, rgba(0, 0, 0, 0.06) 2px 4px, rgba(0, 0, 0, 0) 4px 11px, rgba(0, 0, 0, 0.09) 11px 13px, rgba(0, 0, 0, 0) 13px 14px);
+}
+.is-exterior .bd-wall::before { display: none; }
 .bd-floor {
     position: absolute; left: 0; right: 0; top: var(--hz, 55%); bottom: 0; overflow: hidden;
     background: linear-gradient(180deg, color-mix(in srgb, var(--floor) 82%, #000) 0%, var(--floor) 22%, color-mix(in srgb, var(--floor) 72%, #fff) 100%);
@@ -106,29 +114,39 @@ body {
     transition: opacity 0.4s ease;
 }
 .stage-msg.is-done { display: none; }
-.hint {
-    position: absolute; z-index: 2; left: 50%; bottom: 12px;
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: rgba(22, 22, 26, 0.78);
-    color: #fff;
-    font-size: 13px; letter-spacing: 0.06em; white-space: nowrap;
-    transform: translateX(-50%);
-    pointer-events: none;
-    transition: opacity 0.5s ease;
+/* 換區箭頭（擁有者 2026-12-03）：浮在畫面右下、會發光，讓客人知道可以往右滑 */
+.arrow-btn {
+    position: absolute; z-index: 2; bottom: 14px;
+    display: grid; place-items: center;
+    width: 52px; height: 52px; padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 50%;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--accent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: opacity 0.3s ease, transform 0.15s ease;
 }
-.hint.is-gone { opacity: 0; }
-.hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hint .l { animation: nudge-l 1.6s ease-in-out infinite; }
-.hint .r { animation: nudge-r 1.6s ease-in-out infinite; }
-@keyframes nudge-l { 50% { transform: translateX(-3px); } }
-@keyframes nudge-r { 50% { transform: translateX(3px); } }
+.arrow-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.arrow-btn.next {
+    right: 16px;
+    box-shadow: 0 10px 22px rgba(22, 22, 26, 0.16), 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: arrow-float 2.4s ease-in-out infinite, arrow-glow 2.4s ease-in-out infinite;
+}
+.arrow-btn.next svg { animation: arrow-nudge 2.4s ease-in-out infinite; }
+.arrow-btn.prev { left: 16px; width: 44px; height: 44px; opacity: 0.8; box-shadow: 0 6px 16px rgba(22, 22, 26, 0.12); }
+.arrow-btn[hidden] { display: none; }
+.arrow-btn:active { transform: scale(0.94); }
+@keyframes arrow-float { 50% { translate: 0 -4px; } }
+@keyframes arrow-glow {
+    0%, 100% { box-shadow: 0 10px 22px rgba(22, 22, 26, 0.16), 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+    50% { box-shadow: 0 14px 26px rgba(22, 22, 26, 0.14), 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent), 0 0 28px color-mix(in srgb, var(--accent) 70%, transparent); }
+}
+@keyframes arrow-nudge { 50% { transform: translateX(3px); } }
 
 /* 下方：區名、標籤、換區 */
 .panel {
     margin: 0 12px calc(env(safe-area-inset-bottom) + 12px);
-    padding: 16px 16px 12px;
+    padding: 18px 20px;
     border-radius: 22px;
     background: rgba(255, 255, 255, 0.74);
     border: 1px solid rgba(255, 255, 255, 0.95);
@@ -140,32 +158,8 @@ body {
 .zone-name { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.04em; }
 .zone-name b { font-family: 'League Spartan', sans-serif; font-size: 18px; color: var(--accent); margin-right: 8px; transition: color 0.4s ease; }
 .zone-en { font-family: 'League Spartan', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); transition: color 0.4s ease; }
-.tags { display: flex; gap: 6px; margin: 12px 0 8px; padding: 0; list-style: none; }
-.tags li {
-    flex: 1 1 0;
-    padding: 7px 4px;
-    border-radius: 999px;
-    background: rgba(22, 22, 26, 0.06);
-    font-size: 13px; font-weight: 500; text-align: center; white-space: nowrap;
-}
 .swap { transition: opacity 0.18s ease, transform 0.18s ease; }
 .swap.is-out { opacity: 0; transform: translateY(4px); }
-.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.nav-btn {
-    display: flex; align-items: center; gap: 4px;
-    min-width: 96px; min-height: 44px;
-    padding: 0 4px;
-    border: 0; background: none;
-    color: var(--ink); font: 500 14px 'Noto Sans TC', sans-serif;
-    cursor: pointer;
-}
-.nav-btn.next { justify-content: flex-end; }
-.nav-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.nav-btn[disabled] { visibility: hidden; }
-.dots { display: flex; }
-.dot { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-.dot::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: rgba(22, 22, 26, 0.2); transition: width 0.3s ease, background 0.3s ease; }
-.dot[aria-current="true"]::before { width: 22px; background: var(--accent); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
 .round-btn:focus-visible { border-radius: 50%; }
 
@@ -173,9 +167,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     .panel { width: 480px; margin: 0 auto 24px; }
     .top { padding: 20px 32px 8px; }
 }
-.snap .top, .snap .panel, .snap .hint, .snap .stage-msg { display: none; }
+.snap .top, .snap .panel, .snap .arrow-btn, .snap .stage-msg { display: none; }
 @media (prefers-reduced-motion: reduce) {
-    .hint .l, .hint .r { animation: none; }
+    .arrow-btn.next, .arrow-btn.next svg { animation: none; }
     .swap { transition: none; }
 }
 </style>
@@ -194,11 +188,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 <main class="stage" id="stage" aria-label="虛擬店立體畫面，左右滑動換區">
     <div class="backdrop" aria-hidden="true"><div class="bd-wall"></div><div class="bd-floor"></div></div>
     <div class="stage-msg" id="msg">載入中…</div>
-    <div class="hint" id="hint" aria-hidden="true">
-        <svg class="l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        左右滑動，逛下一區
-        <svg class="r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-    </div>
+    <button class="arrow-btn prev" id="prev" type="button" aria-label="上一區">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="arrow-btn next" id="next" type="button" aria-label="下一區">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
 </main>
 
 <section class="panel" aria-label="目前區域">
@@ -207,17 +202,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
             <h1 class="zone-name"><b id="z-no">01</b><span id="z-name">咖啡區</span></h1>
             <span class="zone-en" id="z-en" lang="en">COFFEE BAR</span>
         </div>
-        <ul class="tags" id="z-tags"></ul>
     </div>
-    <nav class="nav" aria-label="換區">
-        <button class="nav-btn prev" id="prev" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>
-        </button>
-        <div class="dots" id="dots"></div>
-        <button class="nav-btn next" id="next" type="button">
-            <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-    </nav>
     <p class="sr-only" id="live" aria-live="polite"></p>
 </section>
 
@@ -226,7 +211,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 'use strict';
 
 const ZONES = [
-    { no: '01', name: '咖啡區', en: 'COFFEE BAR', tags: ['烘豆機', '義式咖啡機', '拉花'], color: '#b8893f', ui: '#8a6424', bg: '#efe5d8', floor: '#d6bf9f' },
+    { no: '01', name: '咖啡區', en: 'COFFEE BAR', tags: ['烘豆機', '義式咖啡機', '拉花'], color: '#b8893f', ui: '#8a6424', bg: '#dcc6a6', floor: '#cdb595' },
     { no: '02', name: '甜點區', en: 'DESSERT LAB', tags: ['烤箱', '攪拌機', '各式甜點'], color: '#d6478f', ui: '#b02f6c', bg: '#f5e4ea', floor: '#e6ccd5' },
     { no: '03', name: '商品區', en: 'SHOP', tags: ['咖啡豆', '蛋糕盒', '店員介紹'], color: '#1f97b3', ui: '#12728a', bg: '#e0eff2', floor: '#c6dce1' },
     { no: '04', name: '辦公室', en: 'OFFICE', tags: ['工學椅', '電腦', '研發'], color: '#7a4fe0', ui: '#6438cf', bg: '#e9e5f5', floor: '#d3cde6' },
@@ -241,15 +226,6 @@ if (snapMode) document.body.classList.add('snap');
 
 /* ---------- 介面：區名、標籤、圓點、上下一區 ---------- */
 const $ = id => document.getElementById(id);
-const dotsBox = $('dots');
-ZONES.forEach((z, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'dot';
-    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 區：' + z.name);
-    b.addEventListener('click', () => goTo(i));
-    dotsBox.appendChild(b);
-});
 let shown = -1;
 function renderUI(i) {
     if (i === shown) return;
@@ -260,18 +236,14 @@ function renderUI(i) {
         $('z-no').textContent = z.no;
         $('z-name').textContent = z.name;
         $('z-en').textContent = z.en;
-        $('z-tags').innerHTML = z.tags.map(t => '<li>' + t + '</li>').join('');
         $('swap').classList.remove('is-out');
     };
     if (first || reduceMotion) fill();
     else { $('swap').classList.add('is-out'); setTimeout(fill, 180); }
     document.documentElement.style.setProperty('--accent', z.ui);
-    [...dotsBox.children].forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
     const prev = $('prev'), next = $('next');
-    prev.disabled = i === 0;
-    next.disabled = i === LAST;
-    prev.querySelector('span').textContent = i > 0 ? ZONES[i - 1].name : '';
-    next.querySelector('span').textContent = i < LAST ? ZONES[i + 1].name : '';
+    prev.hidden = i === 0;
+    next.hidden = i === LAST;
     prev.setAttribute('aria-label', i > 0 ? '上一區：' + ZONES[i - 1].name : '上一區');
     next.setAttribute('aria-label', i < LAST ? '下一區：' + ZONES[i + 1].name : '下一區');
     if (!first) $('live').textContent = '第 ' + (i + 1) + ' 區，' + z.name;
@@ -297,20 +269,12 @@ let target = Math.min(LAST, Math.max(0, (parseInt(location.hash.slice(1), 10) ||
 let pos = target;
 renderUI(target);
 
-let hintGone = false;
-function hideHint() {
-    if (hintGone) return;
-    hintGone = true;
-    $('hint').classList.add('is-gone');
-}
-setTimeout(hideHint, 5000);
 
 function goTo(i) {
     i = Math.min(LAST, Math.max(0, i));
     target = i;
     if (reduceMotion) pos = i;
     renderUI(i);
-    if (i !== 0) hideHint();
 }
 
 /* ---------- 左右滑 ---------- */
@@ -318,6 +282,7 @@ const stage = $('stage');
 let drag = null;
 stage.addEventListener('pointerdown', e => {
     if (drag || e.button !== 0) return;       // 只跟第一根手指，第二根手指不理
+    if (e.target.closest('.arrow-btn')) return;   // 按箭頭不算拖曳
     drag = { id: e.pointerId, x: e.clientX, start: pos, t: performance.now(), moved: false };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 少數瀏覽器抓不到就算了 */ }
 });
@@ -384,7 +349,7 @@ function start() {
     // 地上只接影子，看不到地板本身
     const ground = new T.Mesh(new T.PlaneGeometry(STEP * 6 + 12, 16), new T.ShadowMaterial({ opacity: 0.13 }));
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(STEP, 0, 0);
+    ground.position.set(STEP, 0, -2.4 + 8);   // 地板從後牆腳開始往前，影子不會投到牆上
     ground.receiveShadow = true;
     scene.add(ground);
 
@@ -575,7 +540,8 @@ function start() {
     }
     const SMOKY = { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 };
 
-    /* 01 咖啡區（擁有者 2026-12-03 第四版：改用 Blender 建模）：
+    /* 01 咖啡區（擁有者 2026-12-03 第五版：Blender 建模；後排左到右＝橫式烘豆機→圓盤冷卻盤→整理咖啡豆和包裝的桌子；
+       前台往前、咖啡機和磨豆機朝店員（我們看到背面）；沒有內用桌；店員在三個工作點之間走動）：
        靜態的器材都在 models/coffee.glb（tools/blender/coffee_zone.py 產生，含倒角細節），
        柔和陰影事先烘焙在 models/coffee-ao.webp。會動的東西留在這裡：
        咖啡師、冷卻盤攪拌臂與豆子、儀表指針、看火窗火光、烘焙曲線螢幕、招牌菜單、冒煙。 */
@@ -650,7 +616,7 @@ function start() {
     }
     (function () {
         const g = zonesG[0], gold = ZONES[0].color;
-        const MV = '?v=3';
+        const MV = '?v=8';
         Promise.all([
             loadGLB('models/coffee.glb' + MV),
             new Promise((ok, no) => new T.TextureLoader().load('models/coffee-ao.webp' + MV, ok, undefined, no)),
@@ -673,11 +639,11 @@ function start() {
             refit();
         }).catch(err => console.warn('咖啡區模型載入失敗', err));
 
-        // ── 烘豆機上會動的部分（位置對齊模型）
-        const r = group(g, -1.15, 0, -1.85);
+        // 位置要跟 tools/blender/coffee_zone.py 的 ROASTER、TRAY、TABLE、COUNTER_Z 一樣
+        // ── 橫式烘豆機上會動的部分
+        const r = group(g, -1.6, 0, -1.85, 1.1);
         const peep = put(r, new T.Mesh(new T.CircleGeometry(0.1, 32), glow('#ff9a3c')), 0.13, 1.33, 0.366);
         peep.castShadow = false;
-        // 儀表：白色錶面＋紅指針
         function dial(p, x, y, z, rr) {
             put(p, new T.Mesh(new T.CircleGeometry(rr, 32), mat('#fafafa', { roughness: 0.3 })), x, y, z).castShadow = false;
             const n = group(p, x, y, z + 0.004);
@@ -701,51 +667,95 @@ function start() {
             }
             ctx.stroke();
         });
-        steam(r, -0.32, 3.0, -0.3, 5, '#d7d2cc', 0.055, 0.45);
-        // 冷卻盤的攪拌臂＋翻動的豆子
-        const tray = group(r, -0.98, 0, 0.3);
+                // ── 圓盤冷卻盤：攪拌臂＋翻動的豆子
+        const tray = group(g, -0.55, 0, -1.6);
         const arm = group(tray, 0, 0.71, 0);
         blk(arm, 0.8, 0.03, 0.035, '#c9cdd3', 0, 0, 0, METAL);
         blk(arm, 0.035, 0.03, 0.8, '#c9cdd3', 0, 0, 0, METAL);
         cyl(arm, 0.045, 0.045, 0.07, '#16161a', 0, 0, 0, METAL);
         const beans = [];
-        for (let k = 0; k < 22; k++) {
+        for (let k = 0; k < 26; k++) {
             const b = new T.Mesh(new T.SphereGeometry(0.026, 10, 8), mat('#5a3520'));
             b.scale.set(1, 0.6, 0.78);
             tray.add(b);
-            beans.push({ b, a: k / 22 * Math.PI * 2 + k, rad: 0.1 + (k % 4) * 0.075 });
+            beans.push({ b, a: k / 26 * Math.PI * 2 + k, rad: 0.1 + (k % 4) * 0.075 });
         }
-        // ── 招牌和菜單（畫在模型的黑色底板上，不標價）
-        panel(g, 1.4, 0.38, 1.35, 2.35, -2.3, signDraw('COFFEE BAR', gold));
-        panel(g, 1.4, 0.8, 1.35, 1.65, -2.3, (ctx, w, h) => {
-            ctx.fillStyle = '#1b1b21'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = gold; ctx.font = '700 56px "League Spartan", sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('MENU', w / 2, 70);
-            ctx.font = '500 28px "League Spartan", sans-serif';
-            ['Espresso', 'Americano', 'Latte', 'Pour Over'].forEach((n, k) => {
-                ctx.fillStyle = '#ececf0'; ctx.fillText(n, w / 2, 120 + k * 44);
-            });
-        });
-        // ── 義式咖啡機的兩個儀表指針、蒸氣、拿鐵的熱氣
-        const m = group(g, -0.55, 1.06, 0.3);
-        const mg1 = dial(m, -0.3, 0.37, 0.114, 0.036);
-        const mg2 = dial(m, 0.3, 0.37, 0.114, 0.036);
+        // ── 招牌（畫在模型的黑色底板上）
+        panel(g, 1.9, 0.44, 0, 3.2, -2.24, signDraw('COFFEE BAR', gold));
+        // ── 蒸氣：咖啡機蒸氣管（店員那側）、做好的拿鐵
+        const m = group(g, -0.4, 1.06, 1.07, Math.PI);
         steam(m, 0.43, 0.1, 0.22, 3, '#ffffff', 0.025, 0.2);
-        for (const x of [0.85, 1.25]) steam(g, x, 1.2, 0.45, 4);
+        for (const x of [0.45, 0.85]) steam(g, x, 1.2, 1.3, 4);
 
+        // ── 店員：在前台做咖啡 → 走去烘豆機 → 走去後面桌子整理咖啡豆 → 回前台
         const b = person({ shirt: '#2b2b30', apron: '#8a5a3c', hat: 'cap', capColor: gold });
-        b.root.position.set(0.55, 0, -0.42);
         g.add(b.root);
+        const SPOTS = [
+            { x: 0.22, z: 0.5, face: -0.35, stay: 7, act: 'brew' },      // 前台咖啡機右邊：做咖啡、拉花（不被機器擋住）
+            { x: -0.9, z: -0.85, face: -2.83, stay: 6, act: 'roast' },  // 烘豆機前：看火、看儀表
+            { x: 0.9, z: -1.2, face: Math.PI, stay: 6, act: 'sort' },    // 後面桌子：挑豆、裝袋
+        ];
+        const SPEED = 0.6;
+        const legs = [];
+        SPOTS.forEach((s, i) => {
+            const n = SPOTS[(i + 1) % SPOTS.length];
+            legs.push({ stay: s }, { from: s, to: n, d: Math.hypot(n.x - s.x, n.z - s.z) / SPEED });
+        });
+        const dur = l => l.stay ? l.stay.stay : l.d;
+        const CYCLE = legs.reduce((a, l) => a + dur(l), 0);
+        let yaw = 0;
+        const angTo = (a, b2, k) => { let d = b2 - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
+        const smooth = u => u * u * (3 - 2 * u);
+        b.root.position.set(SPOTS[0].x, 0, SPOTS[0].z);
+
         let lastCurve = -1;
-        anim.push(t => {
-            // 咖啡師：左手端杯、右手拿鋼杯拉花，身體只小幅轉動（不擋烘豆機）
-            b.body.rotation.y = -0.18 + 0.12 * Math.sin(t * 0.6);
-            b.head.rotation.x = 0.2;
-            b.arms[1].sh.rotation.x = -1.0;
-            b.arms[1].el.rotation.x = -0.9;
-            b.arms[0].sh.rotation.x = -1.05 + 0.08 * Math.sin(t * 4);
-            b.arms[0].sh.rotation.z = -0.25;
-            b.arms[0].el.rotation.x = -0.7 + 0.18 * Math.sin(t * 4 + 0.6);
+        anim.push((t, dt) => {
+            // 走到哪一段
+            let tt = t % CYCLE, leg = legs[0];
+            for (const l of legs) { if (tt < dur(l)) { leg = l; break; } tt -= dur(l); }
+            let wantYaw, walking = false, act = null;
+            if (leg.stay) {
+                b.root.position.x = leg.stay.x; b.root.position.z = leg.stay.z;
+                wantYaw = leg.stay.face; act = leg.stay.act;
+            } else {
+                const u = smooth(Math.min(1, tt / leg.d));
+                b.root.position.x = leg.from.x + (leg.to.x - leg.from.x) * u;
+                b.root.position.z = leg.from.z + (leg.to.z - leg.from.z) * u;
+                wantYaw = Math.atan2(leg.to.x - leg.from.x, leg.to.z - leg.from.z);
+                walking = true;
+            }
+            yaw = angTo(yaw, wantYaw, Math.min(1, (dt || 0.016) * 7));
+            b.root.rotation.y = yaw;
+            // 走路：腳和手前後擺
+            const sw = walking ? Math.sin(t * 8) : 0;
+            b.legs[0].hip.rotation.x = 0.45 * sw; b.legs[1].hip.rotation.x = -0.45 * sw;
+            b.legs[0].knee.rotation.x = walking ? Math.max(0, -sw) * 0.5 : 0;
+            b.legs[1].knee.rotation.x = walking ? Math.max(0, sw) * 0.5 : 0;
+            b.root.position.y = walking ? Math.abs(Math.sin(t * 8)) * 0.025 : 0;
+            const A0 = b.arms[0], A1 = b.arms[1];
+            A0.sh.rotation.z = -0.08; A1.sh.rotation.z = 0.08;
+            b.body.rotation.y = 0;
+            b.head.rotation.y = 0;
+            if (walking) {
+                A0.sh.rotation.x = -0.4 * sw; A1.sh.rotation.x = 0.4 * sw;
+                A0.el.rotation.x = -0.25; A1.el.rotation.x = -0.25;
+                b.head.rotation.x = 0.05;
+            } else if (act === 'brew') {           // 左手端杯、右手拿鋼杯拉花
+                b.body.rotation.y = 0.1 * Math.sin(t * 0.6);
+                b.head.rotation.x = 0.3;
+                A1.sh.rotation.x = -1.0; A1.el.rotation.x = -0.9;
+                A0.sh.rotation.x = -1.05 + 0.08 * Math.sin(t * 4);
+                A0.sh.rotation.z = -0.25;
+                A0.el.rotation.x = -0.7 + 0.18 * Math.sin(t * 4 + 0.6);
+            } else if (act === 'roast') {          // 一手扶著機器、一手拿取樣棒看豆色
+                b.head.rotation.x = 0.1 + 0.05 * Math.sin(t * 1.3);
+                A0.sh.rotation.x = -1.25; A0.el.rotation.x = -0.25 + 0.15 * Math.sin(t * 1.5);
+                A1.sh.rotation.x = -0.7; A1.el.rotation.x = -0.9;
+            } else if (act === 'sort') {           // 低頭在桌上挑豆、裝袋
+                b.head.rotation.x = 0.45;
+                A0.sh.rotation.x = -0.95 + 0.12 * Math.sin(t * 3); A0.el.rotation.x = -0.55;
+                A1.sh.rotation.x = -0.95 + 0.12 * Math.sin(t * 3 + 1.6); A1.el.rotation.x = -0.55;
+            }
             arm.rotation.y = t * 1.1;
             beans.forEach(o => {
                 const a = o.a + t * 0.9;
@@ -754,8 +764,6 @@ function start() {
             peep.material.color.setHSL(0.07, 1, 0.55 + 0.07 * Math.sin(t * 3));
             g1.rotation.z = -0.4 - 0.25 * Math.sin(t * 0.7);
             g2.rotation.z = -0.8 + 0.1 * Math.sin(t * 1.3);
-            mg1.rotation.z = -0.5 + 0.06 * Math.sin(t * 5);
-            mg2.rotation.z = -0.3 + 0.06 * Math.sin(t * 4);
             const n = Math.floor(t * 4);
             if (n !== lastCurve) { lastCurve = n; curve.redraw(t); }
         });
@@ -1192,7 +1200,7 @@ function start() {
         }
     }
     /* 鏡頭（擁有者 2026-12-03 第三版）：一律正對、不左右擺；每區自動算距離，讓所有東西完整入鏡、不被切到。 */
-    const PITCH = exteriorMode ? 0.1 : 0.6;                 // 往下看約 34 度：正對、不歪，又看得到桌面
+    const PITCH = exteriorMode ? 0.1 : 0.78;                 // 往下看約 34 度：正對、不歪，又看得到桌面
     const DIR = new T.Vector3(0, Math.sin(PITCH), Math.cos(PITCH));
     const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const tmpV = new T.Vector3();
@@ -1249,7 +1257,8 @@ function start() {
             }
             dist = hi;
             const s = span(dist);
-            const cy = (s.y0 + s.y1) / 2 - (bandT + bandB) / 2;   // 在可用範圍裡上下置中
+            // 店內：東西貼齊下方介紹卡（前台靠近介紹卡）；封面：上下置中
+            const cy = exteriorMode ? (s.y0 + s.y1) / 2 - (bandT + bandB) / 2 : s.y0 - (bandB + 0.02);
             camUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
             const k2 = cy * dist * tanV;
             ty += camUp.y * k2;
@@ -1283,7 +1292,8 @@ function start() {
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const lerp = (a, b, u) => a + (b - a) * u;
 
-    let last = performance.now(), clockT = 0;
+    // ?t=秒數：從某個時間點開始播（截圖檢查用，例如看店員走到哪裡）
+    let last = performance.now(), clockT = parseFloat(new URLSearchParams(location.search).get('t')) || 0;
     if (exteriorMode) pos = target = 0;
     function frame(now) {
         const dt = Math.min(0.05, (now - last) / 1000);

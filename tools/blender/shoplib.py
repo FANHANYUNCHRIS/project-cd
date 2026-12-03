@@ -1,0 +1,252 @@
+# 虛擬店建模共用工具（給 coffee_zone.py 等各區的建模程式 import）。
+# 座標一律寫「網頁裡的座標」（three.js：y 往上、z 往鏡頭），這裡自己換成 Blender 的（z 往上）。
+# 每個零件可以放在一個「群組座標」裡（at(x, y, z, ry)），跟網頁的 group() 一樣。
+import bpy, bmesh, math, sys, os
+from mathutils import Vector, Matrix, Euler
+
+B = Matrix.Rotation(math.radians(90), 4, 'X')      # 網頁座標 → Blender 座標
+BI = B.inverted()
+PARTS = []
+MATS = {}
+
+
+def args():
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    out = os.path.abspath(a[0] if a else '.')
+    os.makedirs(out, exist_ok=True)
+    return out, int(a[1]) if len(a) > 1 else 2048, int(a[2]) if len(a) > 2 else 96
+
+
+def reset():
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    PARTS.clear()
+
+
+def col():
+    return bpy.context.scene.collection
+
+
+# ── 材質 ─────────────────────────────────────────
+def hexrgb(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+
+def M(name, color, rough=0.6, metal=0.0, alpha=1.0, emit=None, emit_strength=1.0):
+    if name in MATS:
+        return MATS[name]
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (*hexrgb(color), 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if alpha < 1:
+        b.inputs['Alpha'].default_value = alpha
+        try:
+            m.surface_render_method = 'BLENDED'
+        except Exception:
+            m.blend_method = 'BLEND'
+    if emit:
+        b.inputs['Emission Color'].default_value = (*hexrgb(emit), 1)
+        b.inputs['Emission Strength'].default_value = emit_strength
+    MATS[name] = m
+    return m
+
+
+# ── 群組座標 ─────────────────────────────────────
+class Frame:
+    def __init__(self, m=None):
+        self.m = m if m is not None else Matrix.Identity(4)
+
+    def at(self, x=0, y=0, z=0, ry=0):
+        return Frame(self.m @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(ry, 4, 'Y'))
+
+    def pt(self, p):
+        return self.m @ Vector(p)
+
+    # 下面這些跟網頁的 blk / cyl 一樣：y 是物體底部的高度
+    def box(self, w, h, d, x, y, z, mat, bevel=0.008, rx=0, ry=0, rz=0, seg=2):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1)
+        bmesh.ops.scale(bm, vec=(w, d, h), verts=bm.verts)
+        o = _obj(bm, 'box')
+        self._place(o, (x, y + h / 2, z), (rx, ry, rz))
+        return _finish(o, mat, min(bevel, w / 2.2, h / 2.2, d / 2.2), seg, smooth=bevel > 0)
+
+    def cyl(self, rt, rb, h, x, y, z, mat, seg=36, bevel=0.004, rx=0, ry=0, rz=0, caps=True):
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=seg, radius1=rb, radius2=rt, depth=h)
+        o = _obj(bm, 'cyl')
+        self._place(o, (x, y + h / 2, z), (rx, ry, rz))
+        return _finish(o, mat, min(bevel, h / 3, max(rt, rb) / 3), 2)
+
+    def ball(self, r, x, y, z, mat, sx=1, sy=1, sz=1, seg=24, rx=0, ry=0, rz=0):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(4, seg // 2), radius=r)
+        o = _obj(bm, 'ball')
+        self._place(o, (x, y, z), (rx, ry, rz), (sx, sy, sz))
+        return _finish(o, mat)
+
+    def torus(self, R, r, x, y, z, mat, axis='z', seg=48, rx=0, ry=0):
+        """axis='z'：圓環立著面向鏡頭（像錶框）；axis='y'：平放"""
+        bm = bmesh.new()
+        # 用圓管掃一圈做圓環
+        ring = []
+        for i in range(seg):
+            a = i / seg * math.tau
+            c = []
+            for j in range(12):
+                b2 = j / 12 * math.tau
+                rr = R + r * math.cos(b2)
+                c.append(bm.verts.new((rr * math.cos(a), rr * math.sin(a), r * math.sin(b2))))
+            ring.append(c)
+        for i in range(seg):
+            for j in range(12):
+                a, b2 = ring[i], ring[(i + 1) % seg]
+                bm.faces.new((a[j], b2[j], b2[(j + 1) % 12], a[(j + 1) % 12]))
+        o = _obj(bm, 'torus')
+        # 上面做出來的圓環在 Blender 的 xy 平面（軸朝 Blender z＝網頁 y）
+        self._place(o, (x, y, z), ((math.pi / 2 if axis == 'z' else 0) + rx, ry, 0))
+        return _finish(o, mat)
+
+    def tube(self, pts, r, mat):
+        """沿著一串點畫圓管（壺嘴、蒸氣管、把手）"""
+        cu = bpy.data.curves.new('tube', 'CURVE')
+        cu.dimensions = '3D'
+        cu.bevel_depth = r
+        cu.bevel_resolution = 3
+        cu.use_fill_caps = True
+        sp = cu.splines.new('BEZIER')
+        sp.bezier_points.add(len(pts) - 1)
+        for bp, p in zip(sp.bezier_points, pts):
+            bp.co = B @ self.pt(p)
+            bp.handle_left_type = bp.handle_right_type = 'AUTO'
+        o = bpy.data.objects.new('tube', cu)
+        col().objects.link(o)
+        bpy.ops.object.select_all(action='DESELECT')
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.convert(target='MESH')
+        o = bpy.context.active_object
+        o.data.materials.clear()
+        o.data.materials.append(mat)
+        for p in o.data.polygons:
+            p.use_smooth = True
+        PARTS.append(o)
+        return o
+
+    def _place(self, o, pos, rot, scl=(1, 1, 1)):
+        t = self.m @ Matrix.LocRotScale(Vector(pos), Euler(rot, 'XYZ'), Vector(scl))
+        o.matrix_world = B @ t @ BI
+
+
+ROOT = Frame()
+
+
+def _obj(bm, name):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    return bpy.data.objects.new(name, me)
+
+
+def _finish(obj, mat, bevel=0.0, seg=2, smooth=True):
+    obj.data.materials.append(mat)
+    if bevel > 0:
+        md = obj.modifiers.new('bevel', 'BEVEL')
+        md.width = bevel
+        md.segments = seg
+        md.limit_method = 'ANGLE'
+        md.harden_normals = True
+    if smooth:
+        for p in obj.data.polygons:
+            p.use_smooth = True
+    col().objects.link(obj)
+    PARTS.append(obj)
+    return obj
+
+
+# ── 合併、展 UV、烘焙柔和陰影、匯出 ─────────────────
+def bake_and_export(name, out, res, samples, wall_z=-2.36):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in PARTS:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = PARTS[0]
+    bpy.ops.object.convert(target='MESH')            # 套用倒角
+    bpy.ops.object.join()
+    obj = bpy.context.active_object
+    obj.name = name
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004, scale_to_bounds=False)
+    bpy.ops.uv.pack_islands(margin=0.004, rotate=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('TRIS', sum(len(p.vertices) - 2 for p in obj.data.polygons), 'VERTS', len(obj.data.vertices))
+
+    # 地板和後牆只拿來算陰影，不匯出
+    white = M('occluder', '#ffffff', 0.8)
+    for loc, rot, size in (((0, 0, 0), (0, 0, 0), 10), ((0, -wall_z, 3), (math.pi / 2, 0, 0), 8)):
+        bm = bmesh.new()
+        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=size)
+        o = _obj(bm, 'occluder')
+        o.location = loc
+        o.rotation_euler = rot
+        col().objects.link(o)
+        o.data.materials.append(white)
+
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = samples
+    sc.cycles.device = 'CPU'
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        for t in ('OPTIX', 'CUDA'):
+            try:
+                prefs.compute_device_type = t
+                prefs.get_devices()
+                if any(d.type == t for d in prefs.devices):
+                    for d in prefs.devices:
+                        d.use = True
+                    sc.cycles.device = 'GPU'
+                    break
+            except Exception:
+                pass
+    except Exception:
+        pass
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new('World')
+    sc.world.light_settings.distance = 0.35
+
+    img = bpy.data.images.new(name + '_ao', res, res, alpha=False)
+    for mat in obj.data.materials:
+        nt = mat.node_tree
+        n = nt.nodes.new('ShaderNodeTexImage')
+        n.image = img
+        nt.nodes.active = n
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    sc.render.bake.margin = 6
+    bpy.ops.object.bake(type='AO')
+    img.filepath_raw = os.path.join(out, name.lower() + '-ao.png')
+    img.file_format = 'PNG'
+    img.save()
+    for mat in obj.data.materials:
+        nt = mat.node_tree
+        for n in [n for n in nt.nodes if n.type == 'TEX_IMAGE']:
+            nt.nodes.remove(n)
+
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(out, name.lower() + '.glb'), export_format='GLB', use_selection=True,
+        export_apply=True, export_yup=True, export_texcoords=True, export_normals=True,
+        export_materials='EXPORT', export_extras=False)
+    print('DONE', out)
