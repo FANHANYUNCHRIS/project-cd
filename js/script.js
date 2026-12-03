@@ -2291,8 +2291,11 @@ document.addEventListener('touchstart', () => {}, { passive: true });
     });
     let back = null;
     try { back = sessionStorage.getItem('cd-return'); sessionStorage.removeItem('cd-return'); } catch (e) { /* 同上 */ }
+    // iPhone 按上一頁時整頁從快取還原、這段不會重跑，要另外把記號清掉，免得之後重新整理被拉回這張卡
+    addEventListener('pageshow', ev => { if (ev.persisted) { try { sessionStorage.removeItem('cd-return'); } catch (e) { /* 同上 */ } } });
     if (back !== 'vshop') return;
-    const go = () => card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const target = card.closest('.brand-part') || card;   // 捲到整個虛擬店區塊（跟上下滑換區對齊的那一層）
+    const go = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (document.readyState === 'complete') setTimeout(go, 300);
     else addEventListener('load', () => setTimeout(go, 300), { once: true });
 })();

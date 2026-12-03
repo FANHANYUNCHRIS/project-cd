@@ -283,12 +283,12 @@ function goTo(i) {
 const stage = $('stage');
 let drag = null;
 stage.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, start: pos, t: performance.now(), moved: false };
+    if (drag || e.button !== 0) return;       // 只跟第一根手指，第二根手指不理
+    drag = { id: e.pointerId, x: e.clientX, start: pos, t: performance.now(), moved: false };
     stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove', e => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) < 6) return;
     drag.moved = true;
@@ -297,20 +297,22 @@ stage.addEventListener('pointermove', e => {
     if (p > LAST) p = LAST + (p - LAST) * 0.3;
     pos = p;
 });
-function endDrag(e) {
-    if (!drag) return;
+function endDrag(e, cancelled) {
+    if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x;
     const dt = Math.max(1, performance.now() - drag.t);
     const from = Math.round(drag.start);
     let to = Math.round(pos);
-    if (drag.moved && to === from && (Math.abs(dx) > stage.clientWidth * 0.15 || Math.abs(dx) / dt > 0.45)) {
-        to = from + (dx < 0 ? 1 : -1);        // 輕輕一撥也換區
+    // 輕輕一撥也換區；被系統手勢打斷（例如 iPhone 邊緣返回）就只回到最近的一區
+    if (!cancelled && drag.moved && to === from && (Math.abs(dx) > stage.clientWidth * 0.15 || Math.abs(dx) / dt > 0.45)) {
+        to = from + (dx < 0 ? 1 : -1);
     }
     drag = null;
     goTo(to);
 }
-stage.addEventListener('pointerup', endDrag);
-stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('pointerup', e => endDrag(e, false));
+stage.addEventListener('pointercancel', e => endDrag(e, true));
+stage.addEventListener('lostpointercapture', e => endDrag(e, true));
 
 /* ---------- 立體店 ---------- */
 function start() {

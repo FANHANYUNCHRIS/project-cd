@@ -11166,7 +11166,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 .vshop-shot { display: block; background: #eceef3; object-position: 50% 45%; }
 .vshop-tags { width: 100%; margin: 0; }
 .vshop-tags li { flex: 1 1 0; justify-content: center; }
-.bcard-vshop-copy > .vshop-enter { position: static; text-decoration: none; }
+.bcard-vshop-copy > .vshop-enter { position: static; text-decoration: none; -webkit-touch-callout: none; }
 .vshop-enter::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
 
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
