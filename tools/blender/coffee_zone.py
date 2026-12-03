@@ -170,16 +170,9 @@ for k, y in enumerate((1.55, 2.1)):
             sh.cyl(0.08, 0.08, 0.26, x, 0.035, 0, mGlass, caps=False, bevel=0)
             sh.cyl(0.074, 0.074, 0.12 + (i % 3) * 0.04, x, 0.037, 0, (mBean, mBeanLight)[i % 2])
             sh.cyl(0.084, 0.084, 0.03, x, 0.295, 0, mWalnutLight, bevel=0.006)
-# 大招牌底板（字在網頁裡畫），在整區正中間上方
-ROOT.box(2.0, 0.5, 0.035, 0, 2.95, -2.26, mBlackGloss, bevel=0.01)
-# 時鐘（冷卻盤上方的牆）
-ck = ROOT.at(TRAY[0], 2.3, -2.25)
-ck.cyl(0.2, 0.2, 0.035, 0, -0.0175, 0, mBlackGloss, seg=48, bevel=0.008, rx=math.pi / 2)
-ck.cyl(0.18, 0.18, 0.004, 0, 0.0, 0.02, mCeramic, seg=48, bevel=0, rx=math.pi / 2)
-for i in range(12):
-    a = i / 12 * math.tau
-    ck.box(0.008, 0.03 if i % 3 else 0.045, 0.004, 0.15 * math.sin(a), 0.15 * math.cos(a) - 0.015, 0.025, mBlackGloss, bevel=0, rz=-a)
-ck.cyl(0.012, 0.012, 0.01, 0, 0.0, 0.03, mGold, seg=16, rx=math.pi / 2)
+# 咖啡菜單板（擁有者 12-03：牆上只放菜單，不放招牌、品牌）；字在網頁裡畫，不標價
+ROOT.box(1.7, 1.06, 0.035, -0.2, 2.42, -2.26, mBlackGloss, bevel=0.012)
+ROOT.box(1.76, 0.03, 0.05, -0.2, 2.39, -2.25, mOak, bevel=0.008)
 # 煙囪接進牆裡的彎管
 r.cyl(0.075, 0.075, 0.55, -0.32, 3.38, -0.3, mSteel, bevel=0.004)          # 煙囪直直往上通到天花板
 r.cyl(0.088, 0.088, 0.04, -0.32, 3.55, -0.3, mBlackGloss, bevel=0.006)

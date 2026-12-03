@@ -616,7 +616,7 @@ function start() {
     }
     (function () {
         const g = zonesG[0], gold = ZONES[0].color;
-        const MV = '?v=8';
+        const MV = '?v=9';
         Promise.all([
             loadGLB('models/coffee.glb' + MV),
             new Promise((ok, no) => new T.TextureLoader().load('models/coffee-ao.webp' + MV, ok, undefined, no)),
@@ -680,8 +680,22 @@ function start() {
             tray.add(b);
             beans.push({ b, a: k / 26 * Math.PI * 2 + k, rad: 0.1 + (k % 4) * 0.075 });
         }
-        // ── 招牌（畫在模型的黑色底板上）
-        panel(g, 1.9, 0.44, 0, 3.2, -2.24, signDraw('COFFEE BAR', gold));
+        // ── 咖啡菜單（畫在模型的黑板上；牆上只放菜單，不放招牌、品牌，不標價）
+        panel(g, 1.64, 1.0, -0.2, 2.95, -2.235, (ctx, w, h) => {
+            ctx.fillStyle = '#18181c'; ctx.fillRect(0, 0, w, h);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = gold; ctx.font = '700 34px "Noto Sans TC", sans-serif';
+            ctx.fillText('咖啡菜單', w / 2, 52);
+            ctx.fillStyle = 'rgba(184,137,63,0.5)'; ctx.fillRect(w / 2 - 40, 66, 80, 2);
+            const items = [['義式濃縮', 'Espresso'], ['美式', 'Americano'], ['拿鐵', 'Latte'], ['卡布奇諾', 'Cappuccino'], ['手沖單品', 'Pour Over'], ['冷萃', 'Cold Brew']];
+            items.forEach(([zh, en], k) => {
+                const cx = k % 2 ? w * 0.74 : w * 0.26, y = 118 + Math.floor(k / 2) * 66;
+                ctx.fillStyle = '#f1efe9'; ctx.font = '700 26px "Noto Sans TC", sans-serif';
+                ctx.fillText(zh, cx, y);
+                ctx.fillStyle = 'rgba(241,239,233,0.55)'; ctx.font = '500 17px "League Spartan", sans-serif';
+                ctx.fillText(en, cx, y + 22);
+            });
+        });
         // ── 蒸氣：咖啡機蒸氣管（店員那側）、做好的拿鐵
         const m = group(g, -0.4, 1.06, 1.07, Math.PI);
         steam(m, 0.43, 0.1, 0.22, 3, '#ffffff', 0.025, 0.2);
