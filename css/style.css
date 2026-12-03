@@ -11163,7 +11163,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 /* ===================== 虛擬店卡（擁有者 2026-12-03）=====================
    卡片不翻面，整張點下去進全螢幕立體店 shop/。上面的圖是立體店咖啡區的畫面（程式畫的，不是照片／AI 圖）。 */
 .vshop-card .bcard-vshop { cursor: pointer; }
-.vshop-shot { display: block; background: #eceef3; object-position: 50% 45%; }
+.vshop-shot { display: block; background: #efe5d8; object-position: 50% 45%; }
 .vshop-tags { width: 100%; margin: 0; }
 .vshop-tags li { flex: 1 1 0; justify-content: center; }
 .bcard-vshop-copy > .vshop-enter { position: static; text-decoration: none; -webkit-touch-callout: none; }
