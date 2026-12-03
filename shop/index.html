@@ -67,19 +67,35 @@ body {
 .en { font-family: 'League Spartan', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; color: var(--ink-soft); }
 
 /* 中間：立體店（撐滿剩下的高度） */
-.stage { position: relative; flex: 1 1 0; min-height: 0; touch-action: none; cursor: grab; }
+.stage { position: relative; flex: 1 1 0; min-height: 0; touch-action: none; cursor: grab; --wall: #efe5d8; --floor: #d6bf9f; }
 /* 背景是平的（擁有者 2026-12-03），只在地面加一圈淡淡的亮光，東西才有站的地方 */
-.stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 34% at 50% 72%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%); pointer-events: none; }
+/* 背景的牆和地板（擁有者 2026-12-03）：用平面畫、只做出立體感；牆腳線的高度由程式對齊每區最後面的東西（--hz） */
+.backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bd-wall {
+    position: absolute; left: 0; right: 0; top: 0; height: var(--hz, 55%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--wall) 85%, #fff) 0%, var(--wall) 60%, color-mix(in srgb, var(--wall) 90%, #000) 100%);
+}
+.bd-wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: color-mix(in srgb, var(--wall) 82%, #000); }
+.bd-floor {
+    position: absolute; left: 0; right: 0; top: var(--hz, 55%); bottom: 0; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--floor) 82%, #000) 0%, var(--floor) 22%, color-mix(in srgb, var(--floor) 72%, #fff) 100%);
+    perspective: 240px; perspective-origin: 50% 0;
+}
+.bd-floor::before {
+    content: ''; position: absolute; left: -300%; right: -300%; top: 0; height: 1000%;
+    transform-origin: 50% 0; transform: rotateX(80deg);
+    background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 90px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 90px);
+}
 .stage:active { cursor: grabbing; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
 .stage-msg {
-    position: absolute; inset: 0; display: grid; place-items: center;
+    position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
     font-size: 14px; color: var(--ink-soft); letter-spacing: 0.08em;
     transition: opacity 0.4s ease;
 }
 .stage-msg.is-done { display: none; }
 .hint {
-    position: absolute; left: 50%; bottom: 12px;
+    position: absolute; z-index: 2; left: 50%; bottom: 12px;
     display: flex; align-items: center; gap: 8px;
     padding: 8px 16px;
     border-radius: 999px;
@@ -164,6 +180,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 </header>
 
 <main class="stage" id="stage" aria-label="虛擬店立體畫面，左右滑動換區">
+    <div class="backdrop" aria-hidden="true"><div class="bd-wall"></div><div class="bd-floor"></div></div>
     <div class="stage-msg" id="msg">載入中…</div>
     <div class="hint" id="hint" aria-hidden="true">
         <svg class="l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -197,10 +214,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 'use strict';
 
 const ZONES = [
-    { no: '01', name: '咖啡區', en: 'COFFEE BAR', tags: ['烘豆機', '義式咖啡機', '拉花'], color: '#b8893f', ui: '#8a6424', bg: '#efe5d8' },
-    { no: '02', name: '甜點區', en: 'DESSERT LAB', tags: ['烤箱', '攪拌機', '各式甜點'], color: '#d6478f', ui: '#b02f6c', bg: '#f5e4ea' },
-    { no: '03', name: '商品區', en: 'SHOP', tags: ['咖啡豆', '蛋糕盒', '店員介紹'], color: '#1f97b3', ui: '#12728a', bg: '#e0eff2' },
-    { no: '04', name: '辦公室', en: 'OFFICE', tags: ['工學椅', '電腦', '研發'], color: '#7a4fe0', ui: '#6438cf', bg: '#e9e5f5' },
+    { no: '01', name: '咖啡區', en: 'COFFEE BAR', tags: ['烘豆機', '義式咖啡機', '拉花'], color: '#b8893f', ui: '#8a6424', bg: '#efe5d8', floor: '#d6bf9f' },
+    { no: '02', name: '甜點區', en: 'DESSERT LAB', tags: ['烤箱', '攪拌機', '各式甜點'], color: '#d6478f', ui: '#b02f6c', bg: '#f5e4ea', floor: '#e6ccd5' },
+    { no: '03', name: '商品區', en: 'SHOP', tags: ['咖啡豆', '蛋糕盒', '店員介紹'], color: '#1f97b3', ui: '#12728a', bg: '#e0eff2', floor: '#c6dce1' },
+    { no: '04', name: '辦公室', en: 'OFFICE', tags: ['工學椅', '電腦', '研發'], color: '#7a4fe0', ui: '#6438cf', bg: '#e9e5f5', floor: '#d3cde6' },
 ];
 const LAST = ZONES.length - 1;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -534,200 +551,347 @@ function start() {
     const zonesG = ZONES.map((z, i) => group(scene, i * STEP, 0, 0));
     const anim = [];
 
-    /* 01 咖啡區：後面烘豆機、前面吧台和咖啡機、咖啡師 */
+    // 儀表（圓框、白底、紅指針）；回傳指針，之後可以讓它擺動
+    function gauge(p, x, y, z, r) {
+        r = r || 0.045;
+        put(p, new T.Mesh(new T.TorusGeometry(r, r * 0.18, 8, 24), mat('#c3c8cf', METAL)), x, y, z);
+        put(p, new T.Mesh(new T.CircleGeometry(r, 24), mat('#fafafa')), x, y, z - 0.002).castShadow = false;
+        const n = group(p, x, y, z + 0.004);
+        blk(n, r * 0.14, r * 0.8, 0.003, '#d8233f', 0, 0, 0).castShadow = false;
+        n.rotation.z = -0.6;
+        return n;
+    }
+    const SMOKY = { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 };
+
+    /* 01 咖啡區（擁有者 2026-12-03 第三版）：
+       後排＝烘豆機（左）＋手沖工作檯（右）；前台＝義式咖啡機、磨豆機；右前方一張放咖啡的小桌。
+       咖啡師站在前台右邊，不擋到後面的烘豆機。 */
     (function () {
         const g = zonesG[0], gold = ZONES[0].color;
-        // 烘豆機（滾筒在正面、上面進豆斗、後面煙囪、右前方冷卻盤會轉）
-        const r = group(g, -1.55, 0, -1.95);
-        blk(r, 1.05, 0.72, 0.85, '#2b2b30', 0, 0, 0);
-        const drum = put(r, new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.8, 32), mat(gold, METAL)), 0, 1.1, 0);
+
+        // ── 烘豆機（正面朝前：黑色面板、看火窗、溫度表、出豆槽；上面進豆斗、後面煙囪；左邊冷卻盤會轉）
+        const r = group(g, -1.15, 0, -1.85);
+        for (const sx of [-0.4, 0.4]) for (const sz of [-0.28, 0.28]) cyl(r, 0.035, 0.03, 0.16, '#1b1b21', sx, 0, sz, METAL);
+        blk(r, 1.0, 0.64, 0.78, '#1f1f24', 0, 0.16, 0, { roughness: 0.45 });
+        blk(r, 1.02, 0.04, 0.8, gold, 0, 0.8, 0, METAL);
+        const drum = put(r, new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.7, 40), mat(gold, METAL)), 0, 1.24, -0.04);
         drum.rotation.x = Math.PI / 2;
-        const door = put(r, new T.Mesh(new T.CylinderGeometry(0.31, 0.31, 0.05, 32), mat('#1b1b21', METAL)), 0, 1.1, 0.42);
-        door.rotation.x = Math.PI / 2;
-        const peep = put(r, new T.Mesh(new T.CircleGeometry(0.1, 24), glow('#ff9a3c')), 0, 1.16, 0.447);
+        for (const z of [-0.3, 0.22]) put(r, new T.Mesh(new T.TorusGeometry(0.405, 0.02, 8, 40), mat('#1b1b21', METAL)), 0, 1.24, z);
+        const face = put(r, new T.Mesh(new T.CylinderGeometry(0.43, 0.43, 0.06, 40), mat('#16161a', METAL)), 0, 1.24, 0.33);
+        face.rotation.x = Math.PI / 2;
+        put(r, new T.Mesh(new T.TorusGeometry(0.11, 0.022, 8, 24), mat('#c3c8cf', METAL)), 0.13, 1.33, 0.37);
+        const peep = put(r, new T.Mesh(new T.CircleGeometry(0.1, 24), glow('#ff9a3c')), 0.13, 1.33, 0.366);
         peep.castShadow = false;
-        cyl(r, 0.05, 0.05, 0.12, '#c3c8cf', 0, 0.84, 0.5, METAL);
-        cyl(r, 0.26, 0.07, 0.36, '#c3c8cf', 0.05, 1.46, -0.05, METAL);       // 進豆斗
-        cyl(r, 0.09, 0.09, 1.5, '#c3c8cf', -0.32, 1.25, -0.25, METAL);        // 煙囪
-        steam(r, -0.32, 2.8, -0.25, 5, '#d7d2cc', 0.06, 0.5);
-        blk(r, 0.22, 0.16, 0.03, glow('#2b2b30'), 0.38, 0.45, 0.44);
-        blk(r, 0.16, 0.08, 0.01, glow('#7fe0a8'), 0.38, 0.49, 0.456);
-        // 冷卻盤
-        cyl(r, 0.3, 0.34, 0.62, '#2b2b30', 1.02, 0, 0.42);
-        cyl(r, 0.46, 0.46, 0.1, '#c3c8cf', 1.02, 0.62, 0.42, METAL);
-        cyl(r, 0.42, 0.42, 0.02, '#5a3a24', 1.02, 0.7, 0.42);
-        const arm = group(r, 1.02, 0.73, 0.42);
-        blk(arm, 0.82, 0.04, 0.05, '#c3c8cf', 0, 0, 0, METAL);
-        blk(arm, 0.05, 0.04, 0.82, '#c3c8cf', 0, 0, 0, METAL);
-        cyl(arm, 0.05, 0.05, 0.08, '#1b1b21', 0, 0, 0);
-        // 豆子在冷卻盤上翻
+        const g1 = gauge(r, -0.16, 1.4, 0.37, 0.05);
+        const g2 = gauge(r, -0.2, 1.1, 0.37, 0.04);
+        blk(r, 0.05, 0.05, 0.16, '#7a5236', 0.2, 1.06, 0.38);          // 取樣棒把手
+        const chute = blk(r, 0.18, 0.05, 0.3, '#c3c8cf', 0.05, 0.86, 0.48, METAL);
+        chute.rotation.x = 0.45;
+        // 控制面板：小螢幕畫烘焙曲線
+        blk(r, 0.3, 0.2, 0.03, '#16161a', 0.3, 0.42, 0.405);
+        const curve = panel(r, 0.26, 0.16, 0.3, 0.52, 0.422, (ctx, w, h, t) => {
+            ctx.fillStyle = '#0d1016'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+            for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(0, h * k / 4); ctx.lineTo(w, h * k / 4); ctx.stroke(); }
+            const end = 0.25 + 0.75 * ((t * 0.08) % 1);
+            ctx.strokeStyle = '#ff9a3c'; ctx.lineWidth = 6; ctx.beginPath();
+            for (let k = 0; k <= 40; k++) {
+                const u = k / 40 * end;
+                const v = 0.15 + 0.7 * (1 - Math.exp(-u * 3.2));
+                if (k) ctx.lineTo(u * w, h - v * h); else ctx.moveTo(0, h - v * h);
+            }
+            ctx.stroke();
+        });
+        // 進豆斗（半透明，看得到豆子）
+        cyl(r, 0.3, 0.3, 0.03, '#c3c8cf', 0, 2.0, -0.08, METAL);
+        cyl(r, 0.28, 0.07, 0.36, '#cfd6dd', 0, 1.64, -0.08, SMOKY);
+        cyl(r, 0.21, 0.08, 0.16, '#6b4226', 0, 1.67, -0.08);
+        cyl(r, 0.06, 0.06, 0.06, '#c3c8cf', 0, 1.6, -0.08, METAL);
+        // 煙囪（有接環）＋冒煙
+        cyl(r, 0.075, 0.075, 1.35, '#c3c8cf', -0.32, 1.5, -0.3, METAL);
+        for (const y of [1.85, 2.35]) cyl(r, 0.09, 0.09, 0.04, '#1b1b21', -0.32, y, -0.3, METAL);
+        steam(r, -0.32, 2.85, -0.3, 5, '#d7d2cc', 0.055, 0.45);
+        // 集塵筒
+        cyl(r, 0.13, 0.13, 0.5, '#c3c8cf', 0.6, 0.32, -0.25, METAL);
+        cyl(r, 0.13, 0.04, 0.16, '#c3c8cf', 0.6, 0.16, -0.25, METAL);
+        const pipe = cyl(r, 0.04, 0.04, 0.3, '#c3c8cf', 0.48, 1.0, -0.25, METAL);
+        pipe.rotation.z = Math.PI / 2;
+        // 冷卻盤（烘豆機左邊）
+        const tray = group(r, -0.98, 0, 0.3);
+        cyl(tray, 0.26, 0.3, 0.6, '#1f1f24', 0, 0, 0);
+        cyl(tray, 0.44, 0.44, 0.1, '#c3c8cf', 0, 0.6, 0, METAL);
+        cyl(tray, 0.41, 0.41, 0.02, '#5a3a24', 0, 0.68, 0);
+        const arm = group(tray, 0, 0.71, 0);
+        blk(arm, 0.8, 0.035, 0.04, '#c3c8cf', 0, 0, 0, METAL);
+        blk(arm, 0.04, 0.035, 0.8, '#c3c8cf', 0, 0, 0, METAL);
+        cyl(arm, 0.045, 0.045, 0.08, '#1b1b21', 0, 0, 0);
         const beans = [];
-        for (let k = 0; k < 14; k++) {
-            const b = new T.Mesh(new T.SphereGeometry(0.03, 8, 6), mat('#6b4226'));
+        for (let k = 0; k < 16; k++) {
+            const b = new T.Mesh(new T.SphereGeometry(0.028, 8, 6), mat('#6b4226'));
             b.scale.set(1, 0.6, 0.8);
-            r.add(b);
-            beans.push({ b, a: k / 14 * Math.PI * 2, rad: 0.12 + (k % 4) * 0.07 });
+            tray.add(b);
+            beans.push({ b, a: k / 16 * Math.PI * 2, rad: 0.1 + (k % 4) * 0.075 });
         }
-        // 右後：工作櫃、杯子、菜單
-        blk(g, 2.4, 0.9, 0.6, '#9a6b45', 1.45, 0, -2.2);
-        blk(g, 2.5, 0.05, 0.66, '#f6f3ee', 1.45, 0.9, -2.2);
-        for (let k = 0; k < 6; k++) cyl(g, 0.07, 0.06, 0.12, k % 2 ? '#ffffff' : '#2b2b30', 0.5 + k * 0.36, 0.95, -2.3);
-        panel(g, 1.5, 1.0, 1.45, 1.75, -2.45, (ctx, w, h) => {
+
+        // ── 手沖工作檯（右後）：手沖架＋濾杯、細口壺、電子秤、豆罐、杯子
+        blk(g, 2.2, 0.9, 0.6, '#9a6b45', 1.35, 0, -2.0);
+        blk(g, 2.3, 0.05, 0.66, '#f6f3ee', 1.35, 0.9, -2.0);
+        const st = group(g, 0.75, 0.95, -2.0);
+        blk(st, 0.5, 0.03, 0.18, '#1b1b21', 0, 0.28, 0);
+        for (const s of [-1, 1]) blk(st, 0.03, 0.3, 0.03, '#1b1b21', 0.23 * s, 0, 0);
+        for (const dx of [-0.12, 0.12]) {
+            cyl(st, 0.07, 0.025, 0.09, '#ffffff', dx, 0.31, 0);                   // 濾杯
+            cyl(st, 0.06, 0.06, 0.12, '#cfd6dd', dx, 0, 0, SMOKY);                // 玻璃分享壺
+            cyl(st, 0.055, 0.055, 0.05, '#5a3a24', dx, 0.005, 0);
+        }
+        const kettle = group(g, 1.3, 0.95, -1.95);
+        cyl(kettle, 0.09, 0.1, 0.17, '#1b1b21', 0, 0, 0, METAL);
+        cyl(kettle, 0.03, 0.05, 0.03, '#1b1b21', 0, 0.17, 0, METAL);
+        const spout = cyl(kettle, 0.012, 0.016, 0.26, '#1b1b21', 0.13, 0.06, 0, METAL);
+        spout.rotation.z = -0.95;
+        blk(kettle, 0.03, 0.14, 0.03, '#1b1b21', -0.11, 0.03, 0);
+        blk(g, 0.26, 0.025, 0.2, '#e8e6e1', 1.75, 0.95, -1.95);                // 電子秤
+        blk(g, 0.1, 0.03, 0.005, glow('#7fe0a8'), 1.75, 0.955, -1.849);
+        for (let k = 0; k < 3; k++) {
+            cyl(g, 0.07, 0.07, 0.22, '#cfd6dd', 2.05 + k * 0.17, 0.95, -2.1, SMOKY);
+            cyl(g, 0.06, 0.06, 0.13 + k * 0.02, ['#6b4226', '#4a2c1a', '#8a5a36'][k], 2.05 + k * 0.17, 0.96, -2.1);
+            cyl(g, 0.072, 0.072, 0.03, '#1b1b21', 2.05 + k * 0.17, 1.17, -2.1);
+        }
+        panel(g, 1.4, 0.38, 1.35, 2.35, -2.3, signDraw('COFFEE BAR', gold));
+        panel(g, 1.4, 0.8, 1.35, 1.65, -2.3, (ctx, w, h) => {
             ctx.fillStyle = '#1b1b21'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = gold; ctx.font = '700 60px "League Spartan", sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('MENU', w / 2, 80);
-            const items = [['Espresso', '80'], ['Americano', '100'], ['Latte', '120'], ['Pour Over', '150']];
-            ctx.font = '500 30px "League Spartan", sans-serif';
-            items.forEach(([n, pr], k) => {
-                const y = 145 + k * 54;
-                ctx.textAlign = 'left'; ctx.fillStyle = '#ececf0'; ctx.fillText(n, 44, y);
-                ctx.textAlign = 'right'; ctx.fillStyle = gold; ctx.fillText(pr, w - 44, y);
+            ctx.fillStyle = gold; ctx.font = '700 56px "League Spartan", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('MENU', w / 2, 70);
+            const items = ['Espresso', 'Americano', 'Latte', 'Pour Over'];   // 不標價
+            ctx.font = '500 28px "League Spartan", sans-serif';
+            items.forEach((n, k) => {
+                const y = 120 + k * 44;
+                ctx.textAlign = 'center'; ctx.fillStyle = '#ececf0'; ctx.fillText(n, w / 2, y);
             });
         });
-        panel(g, 1.5, 0.42, 1.45, 2.55, -2.45, signDraw('COFFEE BAR', gold));
-        // 前面吧台
-        blk(g, 3.6, 1.0, 0.7, '#7a5236', -0.3, 0, 0.2);
-        blk(g, 3.7, 0.06, 0.8, '#f6f3ee', -0.3, 1.0, 0.2);
-        blk(g, 3.6, 0.05, 0.01, gold, -0.3, 0.8, 0.56);
-        // 義式咖啡機（正面朝咖啡師）
-        blk(g, 0.8, 0.46, 0.46, '#c3c8cf', -1.3, 1.06, 0.22, METAL);
-        blk(g, 0.82, 0.05, 0.48, gold, -1.3, 1.52, 0.22, METAL);
-        for (const dx of [-0.18, 0.18]) {
-            cyl(g, 0.05, 0.05, 0.08, '#2b2b30', -1.3 + dx, 1.2, -0.04, METAL);
-            cyl(g, 0.045, 0.04, 0.07, '#ffffff', -1.3 + dx, 1.07, -0.04);
+
+        // ── 前台
+        blk(g, 3.5, 1.0, 0.72, '#7a5236', 0, 0, 0.35);
+        blk(g, 3.6, 0.06, 0.82, '#f6f3ee', 0, 1.0, 0.35);
+        blk(g, 3.5, 0.04, 0.01, gold, 0, 0.82, 0.715);
+        // 義式咖啡機（正面朝前：兩個沖煮頭、把手、儀表、蒸氣管、溫杯盤）
+        const m = group(g, -0.55, 1.06, 0.3);
+        blk(m, 0.98, 0.05, 0.52, '#1b1b21', 0, 0, 0);
+        blk(m, 0.94, 0.42, 0.36, '#d7dbe0', 0, 0.05, -0.07, METAL);
+        for (const s of [-1, 1]) blk(m, 0.03, 0.42, 0.37, '#1b1b21', 0.485 * s, 0.05, -0.07);
+        blk(m, 0.98, 0.03, 0.4, gold, 0, 0.47, -0.07, METAL);
+        for (let k = 0; k < 4; k++) cyl(m, 0.04, 0.032, 0.06, k % 2 ? '#1b1b21' : '#ffffff', -0.27 + k * 0.18, 0.5, -0.07);   // 溫杯盤上的杯子
+        blk(m, 0.3, 0.05, 0.005, gold, 0, 0.36, 0.112, METAL);
+        const mg1 = gauge(m, -0.3, 0.37, 0.113, 0.042);
+        const mg2 = gauge(m, 0.3, 0.37, 0.113, 0.042);
+        for (let k = 0; k < 4; k++) blk(m, 0.045, 0.02, 0.006, glow(k === 1 ? '#7fe0a8' : '#ffffff'), -0.12 + k * 0.08, 0.3, 0.113).castShadow = false;
+        for (const dx of [-0.2, 0.2]) {
+            cyl(m, 0.065, 0.065, 0.07, '#c3c8cf', dx, 0.2, 0.15, METAL);       // 沖煮頭
+            cyl(m, 0.055, 0.05, 0.035, '#1b1b21', dx, 0.165, 0.15, METAL);     // 把手的濾杯
+            const h = blk(m, 0.035, 0.035, 0.2, '#1b1b21', dx, 0.165, 0.27);
+            h.rotation.x = -0.15;
+            cyl(m, 0.032, 0.028, 0.05, '#ffffff', dx, 0.075, 0.15);            // 下面接咖啡的小杯
         }
-        steam(g, -1.48, 1.62, 0.15, 4);
-        // 磨豆機
-        cyl(g, 0.12, 0.14, 0.32, '#2b2b30', -0.6, 1.06, 0.25);
-        cyl(g, 0.16, 0.06, 0.22, '#6b4a33', -0.6, 1.38, 0.25, { roughness: 0.4 });
-        // 做好的咖啡
-        for (const x of [0.55, 0.95]) {
-            cyl(g, 0.12, 0.12, 0.015, '#ffffff', x, 1.06, 0.4);
-            cyl(g, 0.065, 0.05, 0.1, '#ffffff', x, 1.075, 0.4);
-            cyl(g, 0.058, 0.058, 0.005, '#8a5a36', x, 1.172, 0.4);
-            steam(g, x, 1.2, 0.4, 5);
+        blk(m, 0.8, 0.025, 0.18, '#9aa0a8', 0, 0.05, 0.16, METAL);              // 滴水盤
+        for (let k = 0; k < 9; k++) blk(m, 0.01, 0.004, 0.17, '#5a5f66', -0.36 + k * 0.09, 0.076, 0.16);
+        for (const s of [-1, 1]) {
+            cyl(m, 0.009, 0.009, 0.26, '#c3c8cf', 0.43 * s, 0.06, 0.2, METAL);  // 蒸氣管
+            ball(m, 0.025, '#1b1b21', 0.43 * s, 0.4, 0.13);                      // 旋鈕
         }
-        for (const x of [-1.4, -0.4, 0.6]) {
-            cyl(g, 0.17, 0.17, 0.03, '#2b2b30', x, 0, 1.0, METAL);
-            cyl(g, 0.03, 0.03, 0.66, '#9aa0a8', x, 0.03, 1.0, METAL);
-            cyl(g, 0.2, 0.2, 0.06, '#7a5236', x, 0.69, 1.0);
+        steam(m, 0.43, 0.08, 0.2, 3, '#ffffff', 0.025, 0.2);
+        // 磨豆機（半透明豆倉、出粉口、把手架、小螢幕）
+        const gr = group(g, -1.45, 1.06, 0.3);
+        blk(gr, 0.26, 0.05, 0.32, '#1b1b21', 0, 0, 0);
+        blk(gr, 0.22, 0.46, 0.26, '#1b1b21', 0, 0.05, -0.04, { roughness: 0.35 });
+        blk(gr, 0.08, 0.02, 0.005, glow('#ffffff'), 0, 0.4, 0.092).castShadow = false;
+        blk(gr, 0.06, 0.06, 0.08, '#c3c8cf', 0, 0.27, 0.12, METAL);
+        for (const s of [-1, 1]) blk(gr, 0.015, 0.02, 0.1, '#c3c8cf', 0.05 * s, 0.18, 0.13, METAL);
+        cyl(gr, 0.06, 0.06, 0.05, '#2b2b30', 0, 0.51, -0.04);
+        cyl(gr, 0.14, 0.06, 0.3, '#cfd6dd', 0, 0.56, -0.04, SMOKY);
+        cyl(gr, 0.11, 0.06, 0.18, '#6b4226', 0, 0.58, -0.04);
+        cyl(gr, 0.145, 0.145, 0.03, '#1b1b21', 0, 0.86, -0.04);
+        // 拉花鋼杯、敲渣桶、做好的拿鐵
+        const pitcher = cyl(g, 0.05, 0.06, 0.13, '#c3c8cf', 0.15, 1.06, 0.45, METAL);
+        cyl(g, 0.09, 0.09, 0.14, '#1b1b21', -1.0, 1.06, 0.55);
+        for (const x of [0.85, 1.25]) {
+            cyl(g, 0.12, 0.12, 0.015, '#ffffff', x, 1.06, 0.45);
+            cyl(g, 0.07, 0.055, 0.1, '#ffffff', x, 1.075, 0.45);
+            cyl(g, 0.062, 0.062, 0.005, '#8a5a36', x, 1.172, 0.45);
+            const art = ball(g, 0.03, '#f6efe4', x, 1.177, 0.45); art.scale.set(1, 0.08, 1.3);
+            steam(g, x, 1.2, 0.45, 4);
         }
-        cyl(g, 0.4, 0.4, 0.04, '#f6f3ee', 2.0, 0.72, 1.3);
-        cyl(g, 0.04, 0.04, 0.72, '#2b2b30', 2.0, 0, 1.3);
-        cyl(g, 0.065, 0.05, 0.1, '#ffffff', 1.9, 0.76, 1.25);
-        plant(g, -2.65, 0.9, 1.1);
+        // ── 放咖啡的小桌（右前）＋兩張椅子
+        const tb = group(g, 1.15, 0, 1.4);
+        cyl(tb, 0.24, 0.28, 0.04, '#1b1b21', 0, 0, 0, METAL);
+        cyl(tb, 0.035, 0.035, 0.7, '#1b1b21', 0, 0.04, 0, METAL);
+        cyl(tb, 0.42, 0.42, 0.04, '#f6f3ee', 0, 0.74, 0);
+        cyl(tb, 0.065, 0.05, 0.1, '#ffffff', -0.12, 0.78, 0.05);
+        cyl(tb, 0.11, 0.11, 0.012, '#ffffff', 0.15, 0.78, -0.05);
+        blk(tb, 0.14, 0.04, 0.1, '#e8b562', 0.15, 0.792, -0.05);
+        for (const s of [-1, 1]) {
+            const ch = group(tb, 0.62 * s, 0, 0);
+            for (const a of [-1, 1]) for (const b2 of [-1, 1]) cyl(ch, 0.018, 0.018, 0.44, '#1b1b21', 0.15 * a, 0, 0.15 * b2, METAL);
+            blk(ch, 0.38, 0.04, 0.38, '#9a6b45', 0, 0.44, 0);
+            blk(ch, 0.04, 0.4, 0.38, '#9a6b45', 0.17 * s, 0.48, 0);
+        }
+        // 吊燈（在前台上方）
+        for (const x of [0, 1.1]) {          // 左邊那盞拿掉，免得擋到烘豆機
+            cyl(g, 0.006, 0.006, 0.45, '#2b2b30', x, 2.45, 0.35);
+            cyl(g, 0.05, 0.16, 0.16, '#2b2b30', x, 2.3, 0.35, METAL);
+            ball(g, 0.055, glow('#ffe2a8'), x, 2.3, 0.35).castShadow = false;
+        }
 
         const b = person({ shirt: '#2b2b30', apron: '#8a5a3c', hat: 'cap', capColor: gold });
-        b.root.position.set(-0.45, 0, -0.62);
+        b.root.position.set(0.55, 0, -0.42);
         g.add(b.root);
+        let lastCurve = -1;
         anim.push(t => {
-            b.body.rotation.y = -0.3 + 0.45 * Math.sin(t * 0.7);   // 在咖啡機和杯子之間轉身
-            b.head.rotation.y = 0.15 * Math.sin(t * 1.3);
-            b.arms[0].sh.rotation.x = -0.95 - 0.22 * Math.sin(t * 5.5);
-            b.arms[0].el.rotation.x = -0.6 + 0.2 * Math.sin(t * 5.5 + 1);
-            b.arms[1].sh.rotation.x = -0.8 + 0.12 * Math.sin(t * 2.2);
-            b.arms[1].el.rotation.x = -0.75;
-            b.body.position.y = 0.74 + 0.01 * Math.sin(t * 5.5);
-            arm.rotation.y = t * 1.2;
+            // 咖啡師：左手端杯、右手拿鋼杯拉花，身體只小幅轉動（不擋烘豆機）
+            b.body.rotation.y = -0.18 + 0.12 * Math.sin(t * 0.6);
+            b.head.rotation.x = 0.2;
+            b.arms[1].sh.rotation.x = -1.0;
+            b.arms[1].el.rotation.x = -0.9;
+            b.arms[0].sh.rotation.x = -1.05 + 0.08 * Math.sin(t * 4);
+            b.arms[0].sh.rotation.z = -0.25;
+            b.arms[0].el.rotation.x = -0.7 + 0.18 * Math.sin(t * 4 + 0.6);
+            arm.rotation.y = t * 1.1;
             beans.forEach(o => {
                 const a = o.a + t * 0.9;
-                o.b.position.set(1.02 + Math.cos(a) * o.rad, 0.735, 0.42 + Math.sin(a) * o.rad);
+                o.b.position.set(Math.cos(a) * o.rad, 0.705, Math.sin(a) * o.rad);
             });
             peep.material.color.setHSL(0.07, 1, 0.55 + 0.07 * Math.sin(t * 3));
+            g1.rotation.z = -0.4 - 0.25 * Math.sin(t * 0.7);
+            g2.rotation.z = -0.8 + 0.1 * Math.sin(t * 1.3);
+            mg1.rotation.z = -0.5 + 0.06 * Math.sin(t * 5);
+            mg2.rotation.z = -0.3 + 0.06 * Math.sin(t * 4);
+            pitcher.rotation.z = 0.15 * Math.sin(t * 1.5);
+            const n = Math.floor(t * 4);
+            if (n !== lastCurve) { lastCurve = n; curve.redraw(t); }
         });
     })();
 
-    /* 02 甜點區：烤箱、生產台輸送帶（各式甜點）、攪拌機、展示櫃 */
+    /* 02 甜點區（擁有者 2026-12-03 第三版，排法跟咖啡區一樣）：
+       後排＝雙層烤箱（左）、立式攪拌機（中）、小攪拌機＋甜點架（右）在運作；
+       前面＝做甜點的工作桌（轉台上抹蛋糕、杯子蛋糕、馬卡龍、水果塔），甜點師站在桌子後面。 */
     (function () {
         const g = zonesG[1], pink = ZONES[1].color;
-        // 雙層烤箱
-        blk(g, 1.05, 1.75, 0.95, '#c9ced6', -2.2, 0, -0.2, METAL);
-        const wins = [0.55, 1.15].map(y => {
-            const w = blk(g, 0.66, 0.34, 0.02, glow('#ff9a3c'), -2.2, y, 0.29);
+        // ── 雙層烤箱
+        const ov = group(g, -1.6, 0, -1.85);
+        for (const sx of [-0.5, 0.5]) for (const sz of [-0.35, 0.35]) cyl(ov, 0.035, 0.03, 0.16, '#1b1b21', sx, 0, sz, METAL);
+        blk(ov, 1.2, 1.75, 0.85, '#c9ced6', 0, 0.16, 0, METAL);
+        blk(ov, 1.22, 0.04, 0.87, '#1b1b21', 0, 1.91, 0);
+        const wins = [0.55, 1.2].map(y => {
+            blk(ov, 0.8, 0.42, 0.02, '#1b1b21', -0.08, y - 0.04, 0.43);
+            const w = blk(ov, 0.7, 0.32, 0.02, glow('#ff9a3c'), -0.08, y + 0.01, 0.44);
             w.castShadow = false;
-            blk(g, 0.74, 0.04, 0.05, '#2b2b30', -2.2, y + 0.4, 0.3, METAL);
+            blk(ov, 0.74, 0.035, 0.05, '#e8e6e1', -0.08, y + 0.42, 0.46, METAL);
+            for (let k = 0; k < 3; k++) dessert(ov, k + (y > 1 ? 3 : 0), -0.3 + k * 0.22, y + 0.03, 0.2, 0.9);
             return w;
         });
-        for (const dx of [-0.25, 0, 0.25]) cyl(g, 0.035, 0.035, 0.03, '#2b2b30', -2.2 + dx, 1.62, 0.28);
-        // 生產台輸送帶
-        const L = 3.4, bx = 0.1, bz = -0.2;
-        blk(g, L, 0.08, 0.6, '#8e959f', bx, 0.82, bz, METAL);
-        const beltC = document.createElement('canvas'); beltC.width = 64; beltC.height = 8;
-        const bctx = beltC.getContext('2d');
-        bctx.fillStyle = '#3a3d44'; bctx.fillRect(0, 0, 64, 8);
-        bctx.fillStyle = '#4c5059'; bctx.fillRect(0, 0, 8, 8);
-        const beltTex = new T.CanvasTexture(beltC);
-        beltTex.wrapS = T.RepeatWrapping; beltTex.repeat.set(12, 1);
-        blk(g, L, 0.02, 0.5, new T.MeshStandardMaterial({ map: beltTex, roughness: 0.9 }), bx, 0.9, bz).castShadow = false;
-        for (const s of [-1, 1]) blk(g, L, 0.07, 0.04, pink, bx, 0.88, bz + 0.29 * s);
-        for (const dx of [-1.6, 1.6]) for (const s of [-1, 1]) blk(g, 0.08, 0.82, 0.08, '#8e959f', bx + dx, 0, bz + 0.24 * s, METAL);
-        const items = [];
-        for (let k = 0; k < 8; k++) items.push(dessert(g, k, 0, 0.92, bz));
-        // 輸送帶尾端的展示櫃（玻璃）
-        const cx = 2.35, cz = -0.2;
-        blk(g, 0.8, 0.8, 0.7, '#ffffff', cx, 0, cz);
-        blk(g, 0.82, 0.04, 0.72, pink, cx, 0.8, cz);
-        blk(g, 0.78, 0.02, 0.66, '#f6f3ee', cx, 1.12, cz);
-        [[0, 0.84], [1, 1.14]].forEach(([row, y]) => {
-            for (let k = 0; k < 3; k++) dessert(g, row * 3 + k, cx - 0.24 + k * 0.24, y, cz, 0.85);
+        blk(ov, 0.18, 1.3, 0.02, '#1b1b21', 0.48, 0.4, 0.43);
+        const ovenBoard = panel(ov, 0.14, 0.2, 0.48, 1.45, 0.445, (ctx, w, h, t) => {
+            ctx.fillStyle = '#0d1016'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#ff9a3c'; ctx.textAlign = 'center';
+            ctx.font = '700 170px "League Spartan", sans-serif';
+            ctx.fillText('170', w / 2, h * 0.38);
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = '700 120px "League Spartan", sans-serif';
+            const s = 600 - Math.floor(t) % 600;
+            ctx.fillText(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), w / 2, h * 0.75);
         });
-        const glass = new T.MeshStandardMaterial({ color: '#dff3f7', transparent: true, opacity: 0.22, roughness: 0.1, depthWrite: false });
-        const gl = blk(g, 0.8, 0.62, 0.7, glass, cx, 0.84, cz);
-        gl.castShadow = false;
-        // 後面：甜點架
-        blk(g, 0.05, 1.9, 0.42, '#b9c0c9', -0.95, 0, -2.2, METAL);
-        blk(g, 0.05, 1.9, 0.42, '#b9c0c9', 1.05, 0, -2.2, METAL);
-        [0.45, 0.9, 1.35, 1.8].forEach((y, row) => {
-            blk(g, 2.0, 0.03, 0.42, '#cfd5dc', 0.05, y, -2.2, METAL);
-            for (let k = 0; k < 6; k++) dessert(g, k + row, -0.75 + k * 0.3, y + 0.03, -2.2, 0.85);
-        });
-        panel(g, 1.8, 0.45, 0.05, 2.35, -2.4, signDraw('DESSERT LAB', pink));
-        const ovenBoard = panel(g, 1.0, 0.62, -2.2, 2.25, -0.2, (ctx, w, h, t) => {
-            ctx.fillStyle = '#1b1b21'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '500 34px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText('爐溫', 36, 74); ctx.fillText('本爐', 36, 210);
-            ctx.fillStyle = pink; ctx.font = '700 80px "League Spartan", sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText('170°C', w - 36, 110);
-            ctx.fillText(String(120 + Math.floor(t / 2) % 80), w - 36, 250);
-        });
-        // 前面工作台：攪拌機在打麵糊
-        blk(g, 1.5, 0.85, 0.65, '#f6f3ee', -0.9, 0, 1.25);
-        const mx = group(g, -1.2, 0.85, 1.25);
-        blk(mx, 0.36, 0.06, 0.42, pink, 0, 0, 0);
-        blk(mx, 0.14, 0.55, 0.16, pink, 0, 0.06, -0.14);
-        const headM = put(mx, new T.Mesh(new T.CapsuleGeometry(0.1, 0.32, 6, 14), mat(pink)), 0, 0.62, -0.02);
-        headM.rotation.x = Math.PI / 2;
-        put(mx, new T.Mesh(new T.SphereGeometry(0.15, 24, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#d4d9df', METAL)), 0, 0.24, 0.05);
-        cyl(mx, 0.13, 0.13, 0.015, '#f3e6c8', 0, 0.21, 0.05);
-        const beater = group(mx, 0, 0.5, 0.05);
-        cyl(beater, 0.012, 0.012, 0.22, '#c3c8cf', 0, -0.22, 0, METAL);
-        const whisk = put(beater, new T.Mesh(new T.TorusGeometry(0.045, 0.008, 6, 16), mat('#c3c8cf', METAL)), 0, -0.25, 0);
-        whisk.rotation.y = Math.PI / 2;
-        // 桌上：麵粉、雞蛋、打好的鮮奶油
-        blk(g, 0.26, 0.3, 0.18, '#f1ead8', -0.6, 0.85, 1.2);
-        for (let k = 0; k < 3; k++) { const e = ball(g, 0.04, '#f3e1c4', -0.3 + k * 0.08, 0.89, 1.32); e.scale.y = 1.25; }
-        cyl(g, 0.1, 0.07, 0.08, '#ffffff', -0.35, 0.85, 1.1);
-        plant(g, 2.7, 1.3, 1);
+        for (const y of [0.75, 0.6]) gauge(ov, 0.48, y, 0.44, 0.04);
+        steam(ov, -0.3, 1.95, -0.2, 4, '#ffffff', 0.05, 0.4);
+
+        // ── 立式攪拌機（落地型：機身、升降臂、大鋼盆、攪拌頭在轉）
+        const mx = group(g, 0.55, 0, -1.85);
+        blk(mx, 0.6, 0.1, 0.7, '#1b1b21', 0, 0, 0);
+        blk(mx, 0.34, 1.55, 0.36, '#ffffff', 0, 0.1, -0.15);
+        blk(mx, 0.36, 0.04, 0.38, pink, 0, 0.9, -0.15);
+        blk(mx, 0.36, 0.3, 0.6, '#ffffff', 0, 1.55, 0.02);
+        blk(mx, 0.37, 0.05, 0.61, pink, 0, 1.55, 0.02);
+        blk(mx, 0.08, 0.04, 0.006, glow('#7fe0a8'), 0.08, 1.72, 0.323).castShadow = false;
+        for (const s of [-1, 1]) blk(mx, 0.04, 0.5, 0.04, '#c3c8cf', 0.2 * s, 0.6, 0.1, METAL);
+        put(mx, new T.Mesh(new T.SphereGeometry(0.26, 28, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#d4d9df', METAL)), 0, 1.02, 0.18);
+        cyl(mx, 0.27, 0.27, 0.02, '#c3c8cf', 0, 1.01, 0.18, METAL);
+        cyl(mx, 0.22, 0.22, 0.02, '#f3e6c8', 0, 0.97, 0.18);
+        const beater = group(mx, 0, 1.55, 0.18);
+        cyl(beater, 0.02, 0.02, 0.5, '#c3c8cf', 0, -0.5, 0, METAL);
+        for (const a of [0, Math.PI / 2]) {
+            const w = put(beater, new T.Mesh(new T.TorusGeometry(0.09, 0.01, 6, 20), mat('#c3c8cf', METAL)), 0, -0.5, 0);
+            w.rotation.y = a;
+        }
+        // ── 右後：工作櫃＋小攪拌機＋甜點架
+        blk(g, 1.5, 0.9, 0.6, '#ffffff', 1.75, 0, -2.0);
+        blk(g, 1.6, 0.05, 0.66, '#f6f3ee', 1.75, 0.9, -2.0);
+        const sm = group(g, 1.35, 0.95, -1.95);
+        blk(sm, 0.3, 0.05, 0.36, pink, 0, 0, 0);
+        blk(sm, 0.12, 0.45, 0.14, pink, 0, 0.05, -0.12);
+        const smHead = put(sm, new T.Mesh(new T.CapsuleGeometry(0.09, 0.28, 6, 14), mat(pink)), 0, 0.52, -0.02);
+        smHead.rotation.x = Math.PI / 2;
+        put(sm, new T.Mesh(new T.SphereGeometry(0.13, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#d4d9df', METAL)), 0, 0.2, 0.05);
+        const smBeat = group(sm, 0, 0.42, 0.05);
+        cyl(smBeat, 0.01, 0.01, 0.2, '#c3c8cf', 0, -0.2, 0, METAL);
+        put(smBeat, new T.Mesh(new T.TorusGeometry(0.04, 0.007, 6, 16), mat('#c3c8cf', METAL)), 0, -0.2, 0).rotation.y = Math.PI / 2;
+        for (const y of [1.35, 1.8]) {
+            blk(g, 1.4, 0.03, 0.3, '#e4e0d8', 1.75, y, -2.15);
+            for (let k = 0; k < 5; k++) dessert(g, k + (y > 1.5 ? 2 : 0), 1.2 + k * 0.27, y + 0.03, -2.15, 0.9);
+        }
+        blk(g, 0.4, 0.3, 0.22, '#f1ead8', 2.15, 0.95, -2.0);
+        panel(g, 1.4, 0.38, 1.75, 2.35, -2.3, signDraw('DESSERT LAB', pink));
+
+        // ── 前面：做甜點的工作桌（不鏽鋼）
+        blk(g, 3.4, 0.86, 0.75, '#c9ced6', 0, 0, 0.35, METAL);
+        blk(g, 3.5, 0.05, 0.82, '#e3e6ea', 0, 0.86, 0.35, METAL);
+        blk(g, 3.3, 0.03, 0.68, '#b9c0c9', 0, 0.3, 0.35, METAL);           // 下層板
+        for (let k = 0; k < 4; k++) blk(g, 0.5, 0.06, 0.4, '#f6f3ee', -1.2 + k * 0.8, 0.33, 0.35);
+        const TOP = 0.91;
+        // 轉台上抹到一半的蛋糕（會轉）
+        const tt = group(g, -0.3, TOP, 0.4);
+        cyl(tt, 0.08, 0.1, 0.08, '#e8e6e1', 0, 0, 0, METAL);
+        const plate = group(tt, 0, 0.08, 0);
+        cyl(plate, 0.2, 0.2, 0.02, '#ffffff', 0, 0, 0);
+        cyl(plate, 0.15, 0.15, 0.16, '#f0d6a8', 0, 0.02, 0);
+        cyl(plate, 0.152, 0.152, 0.05, '#ffffff', 0, 0.13, 0);
+        for (let k = 0; k < 8; k++) {
+            const a = k / 8 * Math.PI * 2;
+            ball(plate, 0.022, k % 2 ? '#d8233f' : '#ffffff', Math.cos(a) * 0.12, 0.2, Math.sin(a) * 0.12);
+        }
+        // 杯子蛋糕烤盤、馬卡龍盤、水果塔、鮮奶油碗、草莓碗、擠花袋
+        blk(g, 0.5, 0.02, 0.34, '#9aa0a8', -1.25, TOP, 0.4, METAL);
+        for (let k = 0; k < 6; k++) dessert(g, 0, -1.4 + (k % 3) * 0.15, TOP + 0.02, 0.32 + Math.floor(k / 3) * 0.16, 0.85);
+        blk(g, 0.42, 0.015, 0.22, '#ffffff', 0.45, TOP, 0.3);
+        dessert(g, 1, 0.45, TOP + 0.015, 0.3, 0.9);
+        cyl(g, 0.16, 0.16, 0.015, '#ffffff', 1.0, TOP, 0.45);
+        dessert(g, 3, 1.0, TOP + 0.015, 0.45, 1);
+        cyl(g, 0.11, 0.07, 0.09, '#d4d9df', 1.4, TOP, 0.3, METAL);
+        cyl(g, 0.095, 0.095, 0.01, '#fff8ef', 1.4, TOP + 0.075, 0.3);
+        cyl(g, 0.1, 0.07, 0.07, '#ffffff', 0.5, TOP, 0.6);
+        for (let k = 0; k < 5; k++) ball(g, 0.025, '#d8233f', 0.47 + (k % 3) * 0.03, TOP + 0.075, 0.58 + (k > 2 ? 0.03 : 0));
+        const bag = cyl(g, 0.045, 0.005, 0.2, '#ffffff', 1.25, TOP + 0.04, 0.6);
+        bag.rotation.z = Math.PI / 2;
 
         const w = person({ shirt: '#ffffff', apron: pink, hat: 'chef', sleeve: '#ffffff' });
-        w.root.position.set(0.1, 0, -0.88);
+        w.root.position.set(-0.3, 0, -0.35);
         g.add(w.root);
+        // 右手拿抹刀
+        const spat = group(w.arms[0].el, 0, -0.3, 0.02);
+        blk(spat, 0.02, 0.1, 0.02, '#1b1b21', 0, -0.02, 0);
+        blk(spat, 0.03, 0.005, 0.2, '#c3c8cf', 0, -0.02, 0.1, METAL);
         let lastBoard = -1;
-        anim.push((t, dt) => {
-            beltTex.offset.x -= dt * 0.3 * 12 / L;
-            items.forEach((it, k) => {
-                const u = (t * 0.085 + k / items.length) % 1;
-                it.position.x = bx - L / 2 + 0.2 + u * (L - 0.4);
-                it.scale.setScalar(Math.max(0.001, Math.min(u / 0.06, (1 - u) / 0.06, 1)));
-            });
-            wins.forEach((m, k) => m.material.color.setHSL(0.08, 1, 0.55 + 0.06 * Math.sin(t * 2.4 + k)));
-            beater.rotation.y = t * 9;
-            w.body.rotation.y = 0.3 * Math.sin(t * 0.8);
-            w.head.rotation.x = 0.28;
-            w.arms[0].sh.rotation.x = -0.75 - 0.2 * Math.sin(t * 3);
-            w.arms[1].sh.rotation.x = -0.75 - 0.2 * Math.sin(t * 3 + Math.PI);
-            w.arms[0].el.rotation.x = w.arms[1].el.rotation.x = -0.35;
-            const n = Math.floor(t / 2);
+        anim.push(t => {
+            wins.forEach((m2, k) => m2.material.color.setHSL(0.08, 1, 0.55 + 0.06 * Math.sin(t * 2.4 + k)));
+            beater.rotation.y = t * 8;
+            smBeat.rotation.y = t * 11;
+            plate.rotation.y = t * 0.8;
+            w.head.rotation.x = 0.35;
+            w.body.rotation.y = 0.05 * Math.sin(t * 0.7);
+            w.arms[0].sh.rotation.x = -0.85 + 0.06 * Math.sin(t * 3);
+            w.arms[0].sh.rotation.z = 0.15;
+            w.arms[0].el.rotation.x = -0.55 + 0.1 * Math.sin(t * 3);
+            w.arms[1].sh.rotation.x = -0.6;
+            w.arms[1].sh.rotation.z = -0.2;
+            w.arms[1].el.rotation.x = -0.6;
+            const n = Math.floor(t);
             if (n !== lastBoard) { lastBoard = n; ovenBoard.redraw(t); }
         });
     })();
@@ -807,75 +971,78 @@ function start() {
         });
     })();
 
-    /* 04 辦公室：工學椅、銀色一體機和筆電（不放任何品牌標誌） */
+    /* 04 辦公室（擁有者 2026-12-03 第三版：轉正）：桌子正對鏡頭，人坐在工學椅上面向我們打字；
+       銀色一體機放左邊、轉向他（我們看到的是銀色機背），筆電在右邊；牆上一塊數據螢幕。不放任何品牌標誌。 */
     (function () {
         const g = zonesG[3], purple = ZONES[3].color;
-        panel(g, 1.3, 0.4, -0.2, 2.4, -2.1, signDraw('OFFICE', purple));
-        // 書櫃
-        blk(g, 1.1, 2.0, 0.4, '#f6f3ee', 1.75, 0, -2.0);
-        const bookCols = ['#1b1b21', '#c9a25e', purple, '#d6478f', '#1f97b3', '#8e959f'];
-        [0.12, 0.78, 1.44].forEach((y, r) => {
-            blk(g, 1.0, 0.03, 0.36, '#e4e0d8', 1.75, y, -1.97);
-            for (let k = 0; k < 7; k++) {
-                const h = 0.38 + ((k * 7 + r * 3) % 5) * 0.04;
-                blk(g, 0.1, h, 0.26, bookCols[(k + r) % bookCols.length], 1.35 + k * 0.13, y + 0.03, -1.94);
-            }
-        });
-        // 檔案櫃、落地燈、植物
-        blk(g, 0.5, 0.72, 0.5, '#ffffff', -1.9, 0, -1.6);
-        for (const y of [0.1, 0.34, 0.58]) blk(g, 0.2, 0.025, 0.02, '#c3c8cf', -1.9, y, -1.34, METAL);
-        cyl(g, 0.16, 0.16, 0.03, '#2b2b30', -2.2, 0, 0.4, METAL);
-        cyl(g, 0.015, 0.015, 1.7, '#2b2b30', -2.2, 0.03, 0.4, METAL);
-        cyl(g, 0.08, 0.16, 0.18, '#2b2b30', -2.2, 1.68, 0.4, METAL);
-        ball(g, 0.05, glow('#ffe2a8'), -2.2, 1.68, 0.4).castShadow = false;
-        plant(g, 2.1, 1.3, 1.15);
-
-        // 桌子（轉個角度，看得到螢幕和人的側面）
-        const d = group(g, -0.1, 0, -0.25, 0.85);
-        d.scale.setScalar(1.25);
-        blk(d, 1.5, 0.04, 0.75, '#f6f3ee', 0, 0.7, 0);
-        for (const s of [-1, 1]) {
-            blk(d, 0.05, 0.7, 0.05, '#c3c8cf', 0.68 * s, 0, 0, ALU);
-            blk(d, 0.06, 0.03, 0.66, '#c3c8cf', 0.68 * s, 0, 0, ALU);
-        }
-        // 一體機：極薄銀色機身、白色邊框、斜立腳架
-        const stand = blk(d, 0.2, 0.34, 0.02, '#c9cdd2', 0, 0.72, -0.24, ALU);
-        stand.rotation.x = -0.22;
-        blk(d, 0.22, 0.01, 0.17, '#c9cdd2', 0, 0.74, -0.22, ALU);
-        blk(d, 0.92, 0.58, 0.02, '#c9cdd2', 0, 0.9, -0.2, ALU);
-        blk(d, 0.9, 0.56, 0.002, '#f7f7f8', 0, 0.91, -0.189);
-        const scr = panel(d, 0.84, 0.44, 0, 1.21, -0.187, (ctx, w, h, t) => {
+        panel(g, 1.0, 0.32, -1.55, 2.3, -2.1, signDraw('OFFICE', purple));
+        const dash = panel(g, 1.3, 0.72, 0.45, 2.15, -2.08, (ctx, w, h, t) => {
             ctx.fillStyle = '#17171d'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '500 22px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText('配方試算', 22, 36);
-            ctx.fillStyle = purple; ctx.font = '700 24px "League Spartan", sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText('R&D', w - 22, 36);
-            for (let k = 0; k < 8; k++) {
+            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '500 26px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('配方試算', 26, 44);
+            ctx.fillStyle = purple; ctx.font = '700 28px "League Spartan", sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText('R&D', w - 26, 44);
+            for (let k = 0; k < 7; k++) {
                 const v = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.9 + k * 0.9)) + 0.04 * k;
-                const bh = (h - 90) * v;
-                ctx.fillStyle = k === 7 ? purple : 'rgba(155,107,242,0.45)';
-                ctx.fillRect(26 + k * 58, h - 24 - bh, 36, bh);
+                const bh = (h - 100) * v;
+                ctx.fillStyle = k === 6 ? purple : 'rgba(155,107,242,0.45)';
+                ctx.fillRect(34 + k * 66, h - 26 - bh, 42, bh);
             }
         });
-        // 鍵盤、滑鼠
-        blk(d, 0.42, 0.012, 0.13, '#eceef1', 0, 0.74, 0.1, ALU);
-        const mouse = ball(d, 0.045, '#f7f7f8', 0.32, 0.745, 0.1); mouse.scale.set(0.7, 0.3, 1.1);
-        // 筆電（左邊打開）
-        blk(d, 0.32, 0.014, 0.22, '#c9cdd2', -0.52, 0.74, 0.02, ALU);
-        const lid = group(d, -0.52, 0.754, -0.09);
-        lid.rotation.x = -0.3;
-        blk(lid, 0.32, 0.21, 0.01, '#c9cdd2', 0, 0, 0, ALU);
-        const lscr = blk(lid, 0.29, 0.18, 0.002, glow('#2c2f45'), 0, 0.015, 0.006);
-        lscr.castShadow = false;
-        // 手機、杯子
-        blk(d, 0.07, 0.008, 0.14, '#1b1b21', 0.52, 0.74, -0.05);
-        cyl(d, 0.045, 0.04, 0.09, purple, 0.55, 0.74, 0.2);
-        steam(d, 0.55, 0.85, 0.2, 4);
+        blk(g, 1.36, 0.78, 0.03, '#2b2b30', 0.45, 1.76, -2.11);
+        // 書櫃（右後）、檔案櫃（左後）、落地燈、植物
+        blk(g, 1.0, 1.9, 0.03, '#f6f3ee', 1.95, 0, -2.12);                  // 書櫃背板（前面開放，看得到書）
+        for (const s of [-1, 1]) blk(g, 0.04, 1.9, 0.38, '#f6f3ee', 1.95 + 0.48 * s, 0, -1.95);
+        blk(g, 1.0, 0.04, 0.38, '#f6f3ee', 1.95, 1.86, -1.95);
+        const bookCols = ['#1b1b21', '#c9a25e', purple, '#d6478f', '#1f97b3', '#8e959f'];
+        [0.12, 0.75, 1.38].forEach((y, r) => {
+            blk(g, 0.9, 0.03, 0.34, '#e4e0d8', 1.95, y, -1.92);
+            for (let k = 0; k < 6; k++) {
+                const h = 0.36 + ((k * 7 + r * 3) % 5) * 0.04;
+                blk(g, 0.1, h, 0.24, bookCols[(k + r) % bookCols.length], 1.62 + k * 0.13, y + 0.03, -1.9);
+            }
+        });
+        blk(g, 0.5, 0.72, 0.5, '#ffffff', -1.75, 0, -1.8);
+        for (const y of [0.1, 0.34, 0.58]) blk(g, 0.2, 0.025, 0.02, '#c3c8cf', -1.75, y, -1.54, METAL);
+        cyl(g, 0.16, 0.16, 0.03, '#2b2b30', -2.15, 0, -0.2, METAL);
+        cyl(g, 0.015, 0.015, 1.6, '#2b2b30', -2.15, 0.03, -0.2, METAL);
+        cyl(g, 0.08, 0.16, 0.18, '#2b2b30', -2.15, 1.58, -0.2, METAL);
+        ball(g, 0.05, glow('#ffe2a8'), -2.15, 1.58, -0.2).castShadow = false;
+        plant(g, 2.1, 0.9, 1.1);
 
-        // 工學椅：五爪腳、網背、腰靠、頭枕、扶手
-        const c = group(d, 0, 0, 0.66, Math.PI);
+        // 桌子（正對鏡頭）
+        const d = group(g, 0, 0, -0.35);
+        d.scale.setScalar(1.25);
+        blk(d, 1.6, 0.04, 0.75, '#f6f3ee', 0, 0.7, 0);
+        for (const s of [-1, 1]) {
+            blk(d, 0.05, 0.7, 0.05, '#c3c8cf', 0.72 * s, 0, 0, ALU);
+            blk(d, 0.06, 0.03, 0.66, '#c3c8cf', 0.72 * s, 0, 0, ALU);
+        }
+        blk(d, 1.4, 0.3, 0.02, '#e4e0d8', 0, 0.38, 0.3);                  // 桌子前擋板
+        // 一體機（左邊，轉向坐著的人）
+        const im = group(d, -0.45, 0.74, -0.05, Math.PI - 0.75);
+        const stand = blk(im, 0.2, 0.34, 0.02, '#c9cdd2', 0, 0, -0.04, ALU);
+        stand.rotation.x = -0.22;
+        blk(im, 0.22, 0.01, 0.17, '#c9cdd2', 0, 0, -0.02, ALU);
+        blk(im, 0.9, 0.56, 0.02, '#c9cdd2', 0, 0.17, 0.02, ALU);
+        blk(im, 0.88, 0.54, 0.002, '#f7f7f8', 0, 0.18, 0.031);
+        blk(im, 0.82, 0.44, 0.002, glow('#2c2f45'), 0, 0.23, 0.033).castShadow = false;
+        // 筆電（右邊，螢幕朝向他）
+        blk(d, 0.32, 0.014, 0.22, '#c9cdd2', 0.45, 0.74, -0.08, ALU);
+        const lid = group(d, 0.45, 0.754, 0.03);
+        lid.rotation.x = 0.3;
+        blk(lid, 0.32, 0.21, 0.01, '#c9cdd2', 0, 0, 0, ALU);
+        // 鍵盤、滑鼠、手機、杯子
+        blk(d, 0.42, 0.012, 0.13, '#eceef1', -0.02, 0.74, -0.18, ALU);
+        const mouse = ball(d, 0.045, '#f7f7f8', 0.25, 0.745, -0.18); mouse.scale.set(0.7, 0.3, 1.1);
+        blk(d, 0.07, 0.008, 0.14, '#1b1b21', 0.68, 0.74, 0.15);
+        cyl(d, 0.045, 0.04, 0.09, purple, -0.68, 0.74, 0.15);
+        steam(d, -0.68, 0.85, 0.15, 4);
+
+        // 工學椅（在桌子後面，人坐著面向我們）：五爪腳、網背、腰靠、頭枕、扶手
+        const c = group(d, 0.1, 0, -0.66);
         for (let k = 0; k < 5; k++) {
-            const a = k / 5 * Math.PI * 2;
+            const a = k / 5 * Math.PI * 2 + 0.3;
             const leg = blk(c, 0.3, 0.035, 0.05, '#2b2b30', Math.cos(a) * 0.15, 0.06, -Math.sin(a) * 0.15, METAL);
             leg.rotation.y = a;
             ball(c, 0.03, '#1b1b21', Math.cos(a) * 0.3, 0.03, -Math.sin(a) * 0.3);
@@ -886,8 +1053,8 @@ function start() {
         blk(c, 0.06, 0.36, 0.04, '#2b2b30', 0, 0.26, -0.25);
         const back = group(c, 0, 0.62, -0.27);
         back.rotation.x = -0.12;
-        const mesh = new T.MeshStandardMaterial({ color: '#2b2b33', roughness: 0.9, transparent: true, opacity: 0.85 });
-        blk(back, 0.46, 0.62, 0.025, mesh, 0, -0.06, 0);
+        const meshM = new T.MeshStandardMaterial({ color: '#2b2b33', roughness: 0.9, transparent: true, opacity: 0.85 });
+        blk(back, 0.46, 0.62, 0.025, meshM, 0, -0.06, 0);
         blk(back, 0.5, 0.04, 0.05, '#2b2b30', 0, 0.54, 0);
         blk(back, 0.36, 0.09, 0.04, purple, 0, 0.12, 0.02);
         blk(back, 0.3, 0.13, 0.05, '#2b2b30', 0, 0.68, 0.01);
@@ -896,21 +1063,18 @@ function start() {
             blk(c, 0.04, 0.2, 0.04, '#2b2b30', 0.26 * s, 0.28, -0.05);
             blk(c, 0.08, 0.03, 0.28, '#2b2b30', 0.26 * s, 0.48, 0.0);
         }
-
         const o = person({ shirt: purple, sit: true, hair: '#1f1a18' });
-        o.root.position.set(0, -0.345, 0.64);
-        o.root.rotation.y = Math.PI;
+        o.root.position.set(0.1, -0.345, -0.64);
         d.add(o.root);
         let lastDraw = 0;
         anim.push(t => {
-            const typing = Math.sin(t * 0.5) > -0.55;   // 打一陣字，停下來想一下
+            const typing = Math.sin(t * 0.5) > -0.55;   // 打一陣字，停下來看一下螢幕
             o.arms[0].sh.rotation.x = o.arms[1].sh.rotation.x = -0.72;
             o.arms[0].el.rotation.x = -0.78 + (typing ? 0.07 * Math.sin(t * 15) : 0);
             o.arms[1].el.rotation.x = -0.78 + (typing ? 0.07 * Math.sin(t * 15 + 2) : 0);
-            o.head.rotation.x = typing ? -0.05 : -0.15;
+            o.head.rotation.x = typing ? 0.22 : 0.05;
             o.head.rotation.y = typing ? 0.05 * Math.sin(t * 2) : 0.45;
-            o.body.rotation.y = typing ? 0 : 0.12;
-            if (t - lastDraw > 0.1) { lastDraw = t; scr.redraw(t); }
+            if (t - lastDraw > 0.1) { lastDraw = t; dash.redraw(t); }
         });
     })();
 
@@ -1038,7 +1202,7 @@ function start() {
         cup.add(sleeve);
         return g;
     }
-    if (exteriorMode) buildExterior();
+    const extG = exteriorMode ? buildExterior() : null;
 
     /* 每格更新 */
     function updateSteam(t) {
@@ -1051,55 +1215,122 @@ function start() {
             });
         }
     }
+    /* 鏡頭（擁有者 2026-12-03 第三版）：一律正對、不左右擺；每區自動算距離，讓所有東西完整入鏡、不被切到。 */
+    const PITCH = exteriorMode ? 0.3 : 0.6;                 // 往下看約 34 度：正對、不歪，又看得到桌面
+    const DIR = new T.Vector3(0, Math.sin(PITCH), Math.cos(PITCH));
+    const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+    const tmpV = new T.Vector3();
+    const camUp = new T.Vector3();
+    const fitGroups = exteriorMode ? [extG] : zonesG;
+    const boxes = fitGroups.map(gr => {
+        // 逐個物品取外框角落（用整區的大外框會把不存在的角落也算進去，畫面就縮太小）
+        const b = new T.Box3().setFromObject(gr);
+        const c = [], mb = new T.Box3();
+        gr.updateMatrixWorld(true);
+        gr.traverse(o => {
+            if (!o.isMesh || !o.visible) return;
+            mb.setFromObject(o);
+            for (const x of [mb.min.x, mb.max.x]) for (const y of [mb.min.y, mb.max.y]) for (const z of [mb.min.z, mb.max.z]) c.push(new T.Vector3(x, y, z));
+        });
+        return { b, c };
+    });
+    let fits = [];
+    let bandT = 0.86, bandB = -0.86;   // 上方標題列和下方資訊卡之間的可用範圍（畫面座標 -1～1）
+    function placeCam(tx, ty, tz, dist) {
+        camera.position.set(tx, ty + DIR.y * dist, tz + DIR.z * dist);
+        camera.lookAt(tx, ty, tz);
+        camera.updateMatrixWorld();
+    }
+    function computeFit({ b, c }) {
+        const tx = (b.min.x + b.max.x) / 2;
+        let ty = (b.min.y + b.max.y) / 2, tz = (b.min.z + b.max.z) / 2, dist = 10;
+        const MX = 0.93, MY = 0.86;      // 左右、上下各留一點邊
+        const span = d => {
+            placeCam(tx, ty, tz, d);
+            let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+            for (const p of c) {
+                tmpV.copy(p).project(camera);
+                x0 = Math.min(x0, tmpV.x); x1 = Math.max(x1, tmpV.x);
+                y0 = Math.min(y0, tmpV.y); y1 = Math.max(y1, tmpV.y);
+            }
+            return { x0, x1, y0, y1 };
+        };
+        for (let it = 0; it < 3; it++) {
+            let lo = 1, hi = 80;
+            for (let k = 0; k < 28; k++) {
+                const mid = (lo + hi) / 2;
+                const s = span(mid);
+                if (Math.max(-s.x0, s.x1) <= MX && s.y1 - s.y0 <= (bandT - bandB) * MY) hi = mid; else lo = mid;
+            }
+            dist = hi;
+            const s = span(dist);
+            const cy = (s.y0 + s.y1) / 2 - (bandT + bandB) / 2;   // 在可用範圍裡上下置中
+            camUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
+            const k2 = cy * dist * tanV;
+            ty += camUp.y * k2;
+            tz += camUp.z * k2;
+        }
+        return { tx, ty, tz, dist, wallZ: b.min.z - 0.03 };
+    }
     function resize() {
         const w = stage.clientWidth, h = stage.clientHeight;
         if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        const sr = stage.getBoundingClientRect();
+        const toN = y => 1 - 2 * (y - sr.top) / h;
+        const top = document.querySelector('header.top'), pn = document.querySelector('section.panel');
+        const vis = el => el && !exteriorMode && el.getBoundingClientRect().height > 0;
+        bandT = vis(top) ? toN(top.getBoundingClientRect().bottom + 8) : 0.98;
+        bandB = vis(pn) ? toN(pn.getBoundingClientRect().top - 8) : -0.98;
+        fits = boxes.map(computeFit);
     }
     new ResizeObserver(resize).observe(stage);
     resize();
 
-    // 背景顏色跟著滑動慢慢換
-    const bgCols = ZONES.map(z => new T.Color(z.bg));
-    const bgNow = new T.Color();
-    let bgHex = '';
+    // 背景：牆和地板的顏色跟著滑動慢慢換；牆腳那條線對齊這區最後面的東西
+    const cols = exteriorMode
+        ? [{ wall: new T.Color('#dfe3e8'), floor: new T.Color('#cfd3d8') }]
+        : ZONES.map(z => ({ wall: new T.Color(z.bg), floor: new T.Color(z.floor) }));
+    const wallNow = new T.Color(), floorNow = new T.Color();
+    let bgKey = '';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const lerp = (a, b, u) => a + (b - a) * u;
 
-    const PITCH = 0.66;                // 往下看的角度（約 38 度）：直的手機上下才不會空一大塊
-    const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     let last = performance.now(), clockT = 0;
-    if (exteriorMode) pos = target = -1;
+    if (exteriorMode) pos = target = 0;
     function frame(now) {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         clockT += dt;
         if (!drag && !reduceMotion) pos += (target - pos) * (1 - Math.exp(-dt * 7));
         if (!drag && reduceMotion) pos = target;
-        // 鏡頭：每區剛好塞進畫面（直的手機以寬度為準，橫的螢幕以高度為準）
-        const ex = exteriorMode;
-        const distW = (ex ? 3.8 : 2.6) / (tanV * camera.aspect);
-        const distH = (ex ? 3.7 : 2.5) / tanV;
-        const dist = Math.max(distW, distH);
-        const cx = pos * STEP;
-        const sway = (ex ? 0.38 : 0) + (reduceMotion ? 0 : 0.05 * Math.sin(clockT * 0.25));
-        const pitch = ex ? 0.2 : PITCH;
-        const tx = cx + (ex ? 0.25 : 0), ty = ex ? 1.85 : 1.12, tz = ex ? 0.2 : -0.4;
-        camera.position.set(tx + Math.sin(sway) * dist * Math.cos(pitch), ty + Math.sin(pitch) * dist, tz + Math.cos(sway) * Math.cos(pitch) * dist);
-        camera.lookAt(tx, ty, tz);
-        sun.position.set(cx + 3, 9, 6);
-        sun.target.position.set(cx, 0, -0.5);
+        const n = fits.length - 1;
+        const p = Math.min(n, Math.max(0, pos));
+        const i0 = Math.floor(p), i1 = Math.min(n, i0 + 1), u = p - i0;
+        const A = fits[i0], B = fits[i1];
+        const tx = lerp(A.tx, B.tx, u) + (pos - p) * STEP;   // 第一、最後一區往外拉時跟著手指
+        const ty = lerp(A.ty, B.ty, u), tz = lerp(A.tz, B.tz, u), dist = lerp(A.dist, B.dist, u);
+        placeCam(tx, ty, tz, dist);
+        sun.position.set(tx + 3, 9, 6);
+        sun.target.position.set(tx, 0, -0.5);
 
-        const p = Math.min(LAST, Math.max(0, pos));
-        const i0 = Math.floor(p), i1 = Math.min(LAST, i0 + 1);
-        if (ex) bgNow.set('#dfe3e8');
-        else bgNow.copy(bgCols[i0]).lerp(bgCols[i1], p - i0);
-        const hex = '#' + bgNow.getHexString();
-        if (hex !== bgHex) {
-            bgHex = hex;
-            document.body.style.backgroundColor = hex;
-            if (themeMeta) themeMeta.content = hex;
+        // 牆腳線的位置（畫面上的高度）
+        tmpV.set(tx, 0, lerp(A.wallZ, B.wallZ, u)).project(camera);
+        const hz = Math.round((1 - tmpV.y) / 2 * stage.clientHeight);
+        const ci0 = cols[Math.min(i0, cols.length - 1)], ci1 = cols[Math.min(i1, cols.length - 1)];
+        wallNow.copy(ci0.wall).lerp(ci1.wall, u);
+        floorNow.copy(ci0.floor).lerp(ci1.floor, u);
+        const wallHex = '#' + wallNow.getHexString(), floorHex = '#' + floorNow.getHexString();
+        const key = wallHex + floorHex + hz;
+        if (key !== bgKey) {
+            bgKey = key;
+            stage.style.setProperty('--hz', hz + 'px');
+            stage.style.setProperty('--wall', wallHex);
+            stage.style.setProperty('--floor', floorHex);
+            document.body.style.backgroundColor = wallHex;
+            if (themeMeta) themeMeta.content = wallHex;
         }
 
         const t = reduceMotion ? clockT * 0.5 : clockT;
@@ -1107,7 +1338,7 @@ function start() {
         updateSteam(t);
         renderer.render(scene, camera);
         const near = Math.round(pos);
-        if (!ex && Math.abs(target - pos) < 0.001 && near !== shown) renderUI(near);
+        if (!exteriorMode && Math.abs(target - pos) < 0.001 && near !== shown) renderUI(near);
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
