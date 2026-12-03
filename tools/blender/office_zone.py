@@ -12,7 +12,7 @@ from shoplib import *
 OUT, RES, SAMPLES = args()
 reset()
 
-DESK = (0, 0, -0.35, 0, 1.25)
+DESK = (0, 0, 0.25, 0, 1.25)
 
 mWhite = M('body_white', '#f4f4f2', 0.35)
 mWhiteSoft = M('soft_white', '#e8e9ea', 0.4)
@@ -81,7 +81,7 @@ for s in (-1, 1):
     c.box(0.08, 0.03, 0.28, 0.26 * s, 0.48, 0.0, mGraphite, bevel=0.012)
 
 # ── 右後：書櫃（白色、藍色書） ──
-BX = 1.95
+BX = 1.4
 ROOT.box(1.0, 1.9, 0.03, BX, 0, -2.12, mWhite, bevel=0.004)
 for s in (-1, 1):
     ROOT.box(0.04, 1.9, 0.38, BX + 0.48 * s, 0, -1.95, mWhite, bevel=0.006)
@@ -93,22 +93,22 @@ for r, y in enumerate((0.12, 0.75, 1.38)):
         h = 0.36 + ((k * 7 + r * 3) % 5) * 0.04
         ROOT.box(0.1, h, 0.24, BX - 0.33 + k * 0.13, y + 0.03, -1.9, BOOKS[(k + r) % len(BOOKS)], bevel=0.006)
 # ── 左後：檔案櫃、落地燈 ──
-ROOT.box(0.5, 0.72, 0.5, -1.75, 0, -1.8, mWhite, bevel=0.012)
+ROOT.box(0.5, 0.72, 0.5, -1.35, 0, -1.8, mWhite, bevel=0.012)
 for y in (0.1, 0.34, 0.58):
-    ROOT.box(0.2, 0.025, 0.02, -1.75, y, -1.54, mAlu, bevel=0.005)
-    ROOT.box(0.48, 0.004, 0.006, -1.75, y - 0.04, -1.548, mWhiteSoft, bevel=0)
-ROOT.cyl(0.11, 0.11, 0.14, -1.85, 0.72, -1.8, mCeramic, seg=24, bevel=0.01)
-ROOT.ball(0.1, -1.85, 0.95, -1.8, M('leaf', '#5d9e5a', 0.6), sy=1.2, seg=16)
-ROOT.cyl(0.16, 0.16, 0.03, -2.15, 0, -0.2, mGraphite, seg=32, bevel=0.008)
-ROOT.cyl(0.015, 0.015, 1.6, -2.15, 0.03, -0.2, mAluDark, seg=12, bevel=0)
-ROOT.cyl(0.08, 0.16, 0.18, -2.15, 1.58, -0.2, mBlue, seg=32, bevel=0.006)
-ROOT.ball(0.05, -2.15, 1.58, -0.2, mBulb, seg=12)
+    ROOT.box(0.2, 0.025, 0.02, -1.35, y, -1.54, mAlu, bevel=0.005)
+    ROOT.box(0.48, 0.004, 0.006, -1.35, y - 0.04, -1.548, mWhiteSoft, bevel=0)
+ROOT.cyl(0.11, 0.11, 0.14, -1.45, 0.72, -1.8, mCeramic, seg=24, bevel=0.01)
+ROOT.ball(0.1, -1.45, 0.95, -1.8, M('leaf', '#5d9e5a', 0.6), sy=1.2, seg=16)
+ROOT.cyl(0.16, 0.16, 0.03, -1.5, 0, -0.2, mGraphite, seg=32, bevel=0.008)
+ROOT.cyl(0.015, 0.015, 1.6, -1.5, 0.03, -0.2, mAluDark, seg=12, bevel=0)
+ROOT.cyl(0.08, 0.16, 0.18, -1.5, 1.58, -0.2, mBlue, seg=32, bevel=0.006)
+ROOT.ball(0.05, -1.5, 1.58, -0.2, mBulb, seg=12)
 
 # ── 後牆：藍色直條牆往上延伸、大螢幕（數據，網頁畫）、三盞藍色吊燈 ──
 for k in range(28):
     ROOT.box(0.07, 12.0, 0.04, -1.46 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
-ROOT.box(2.96, 1.36, 0.05, 0, 2.7, -2.27, mBlackGloss, bevel=0.02)
-ROOT.box(2.4, 0.02, 0.02, 0, 2.66, -2.25, mLed, bevel=0)
+ROOT.box(2.96, 1.36, 0.05, 0, 3.05, -2.27, mBlackGloss, bevel=0.02)
+ROOT.box(2.4, 0.02, 0.02, 0, 3.01, -2.25, mLed, bevel=0)
 for x in (-1.15, 0, 1.15):
     ROOT.cyl(0.004, 0.004, 7.1, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
     ROOT.cyl(0.03, 0.17, 0.22, x, 4.68, -1.75, mBlue, bevel=0.004)

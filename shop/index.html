@@ -790,10 +790,10 @@ function start() {
        會動的留在這裡：烤箱火光和溫度螢幕、兩台攪拌頭、轉台上的蛋糕、甜點師、菜單螢幕、冒煙。 */
     (function () {
         const g = zonesG[1], pink = ZONES[1].color;
-        zoneModel(g, 'dessert', '?v=3');
+        zoneModel(g, 'dessert', '?v=5');
         // 位置要跟 tools/blender/dessert_zone.py 的 OVEN、MIXER、SMALL_MIXER、TABLE_Z 一樣
         // ── 雙層烤箱：火光窗、裡面的甜點、溫度螢幕
-        const ov = group(g, -1.6, 0, -1.85);
+        const ov = group(g, -1.4, 0, -1.85);
         const wins = [0.55, 1.2].map(y => {
             const w = blk(ov, 0.74, 0.34, 0.02, glow('#ff9a3c'), -0.08, y - 0.01, 0.43);
             w.castShadow = false;
@@ -814,7 +814,7 @@ function start() {
         steam(ov, -0.3, 1.95, -0.2, 4, '#ffffff', 0.05, 0.4);
 
         // ── 立式攪拌機的攪拌頭（會轉）
-        const mx = group(g, 0.55, 0, -1.85);
+        const mx = group(g, 0.4, 0, -1.85);
         const beater = group(mx, 0, 1.55, 0.18);
         cyl(beater, 0.02, 0.02, 0.4, '#c3c8cf', 0, -0.4, 0, METAL);
         for (const a of [0, Math.PI / 2]) {
@@ -822,13 +822,13 @@ function start() {
             w.rotation.y = a;
         }
         // ── 小攪拌機的攪拌頭
-        const sm = group(g, 1.35, 0.95, -1.95);
+        const sm = group(g, 1.05, 0.95, -1.95);
         const smBeat = group(sm, 0, 0.44, 0.05);
         cyl(smBeat, 0.01, 0.01, 0.2, '#c3c8cf', 0, -0.2, 0, METAL);
         put(smBeat, new T.Mesh(new T.TorusGeometry(0.04, 0.007, 6, 16), mat('#c3c8cf', METAL)), 0, -0.2, 0).rotation.y = Math.PI / 2;
 
         // ── 牆上大螢幕：甜點菜單（不放招牌、品牌，不標價）；粉紅漸層底，慢慢有光帶掃過
-        const menu = panel(g, 2.88, 1.28, 0.1, 3.38, -2.24, (ctx, w, h, t) => {
+        const menu = panel(g, 2.88, 1.28, 0.1, 3.73, -2.24, (ctx, w, h, t) => {
             const bgG = ctx.createLinearGradient(0, 0, w, h);
             bgG.addColorStop(0, '#7a2450'); bgG.addColorStop(1, '#c2407c');
             ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
@@ -852,7 +852,7 @@ function start() {
 
         // ── 轉台上抹到一半的蛋糕（會轉；底座在模型裡）
         const TOP = 0.91;
-        const tt = group(g, -0.3, TOP, 0.4);
+        const tt = group(g, -0.3, TOP, 1.1);
         const plate = group(tt, 0, 0.08, 0);
         cyl(plate, 0.2, 0.2, 0.02, '#ffffff', 0, 0, 0);
         cyl(plate, 0.15, 0.15, 0.16, '#f0d6a8', 0, 0.02, 0);
@@ -863,7 +863,7 @@ function start() {
         }
 
         const w = person({ shirt: '#ffffff', apron: pink, hat: 'chef', sleeve: '#ffffff' });
-        w.root.position.set(-0.3, 0, -0.35);
+        w.root.position.set(-0.3, 0, 0.35);
         g.add(w.root);
         // 右手拿抹刀
         const spat = group(w.arms[0].el, 0, -0.3, 0.02);
@@ -894,7 +894,7 @@ function start() {
     let highlight;
     (function () {
         const g = zonesG[2], teal = ZONES[2].color;
-        zoneModel(g, 'product', '?v=3');
+        zoneModel(g, 'product', '?v=5');
         // 被介紹的那袋（位置＝product_zone.py 的 HL：第 3 層、第 3 格右邊）：會發光
         const hb = group(g, -1.9 + 2.5 * 0.85 + 0.2, 1.585, -2.1);
         highlight = blk(hb, 0.24, 0.32, 0.12, '#1b1b21', 0, 0, 0, { roughness: 0.6 });
@@ -902,10 +902,10 @@ function start() {
         blk(hb, 0.16, 0.12, 0.006, '#c9a050', 0, 0.08, 0.06, METAL);
         highlight.material = new T.MeshStandardMaterial({ color: '#2a2a2e', roughness: 0.5, emissive: '#ffcf6a', emissiveIntensity: 0 });
         // 結帳台的付款機螢幕
-        const pay = blk(g, 0.2, 0.13, 0.004, glow('#fff1d0'), 1.85, 1.07, 1.106);
+        const pay = blk(g, 0.2, 0.13, 0.004, glow('#fff1d0'), 1.5, 1.07, 1.106);
         pay.rotation.x = -0.45; pay.castShadow = false;
         // 牆上大螢幕：本週精選（不標價）
-        const menu = panel(g, 2.88, 1.28, -0.2, 3.53, -2.24, (ctx, w, h, t) => {
+        const menu = panel(g, 2.88, 1.28, -0.2, 3.73, -2.24, (ctx, w, h, t) => {
             const bgG = ctx.createLinearGradient(0, 0, w, h);
             bgG.addColorStop(0, '#2a2216'); bgG.addColorStop(1, '#5c4520');
             ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
@@ -926,12 +926,11 @@ function start() {
                 ctx.fillText(en, cx, y + 20);
             });
         });
-        plant(g, -2.35, -1.5, 1.1);
         let lastMenu = -1;
         anim.push(t => { const n = Math.floor(t); if (n !== lastMenu) { lastMenu = n; menu.redraw(t); } });
 
         const s = person({ shirt: '#ffffff', apron: teal, sleeve: '#ffffff', hair: '#3b2a22' });
-        s.root.position.set(2.0, 0, -1.05);
+        s.root.position.set(1.75, 0, -1.05);
         g.add(s.root);
         const ease = x => x * x * (3 - 2 * x);
         anim.push(t => {
@@ -954,9 +953,9 @@ function start() {
        後面藍色直條牆＋大螢幕數據。靜態的東西在 models/office.glb（tools/blender/office_zone.py 產生）。 */
     (function () {
         const g = zonesG[3], purple = ZONES[3].color;
-        zoneModel(g, 'office', '?v=1');
+        zoneModel(g, 'office', '?v=4');
         // 牆上大螢幕：配方試算的數據長條（會動）
-        const dash = panel(g, 2.88, 1.28, 0, 3.38, -2.24, (ctx, w, h, t) => {
+        const dash = panel(g, 2.88, 1.28, 0, 3.73, -2.24, (ctx, w, h, t) => {
             const bgG = ctx.createLinearGradient(0, 0, w, h);
             bgG.addColorStop(0, '#0f1a2e'); bgG.addColorStop(1, '#1d3a66');
             ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
@@ -973,9 +972,9 @@ function start() {
                 ctx.fillRect(34 + k * ((w - 68) / 9), h - 22 - bh, (w - 68) / 9 - 14, bh);
             }
         });
-        plant(g, 2.1, 0.9, 1.1);
+        plant(g, 1.6, -0.85, 1.0);
         // 桌子群組（跟 office_zone.py 的 DESK 一樣：放大 1.25 倍）：杯子冒煙、坐著的人
-        const d = group(g, 0, 0, -0.35);
+        const d = group(g, 0, 0, 0.25);
         d.scale.setScalar(1.25);
         steam(d, -0.68, 0.85, 0.15, 4);
         const o = person({ shirt: purple, sit: true, hair: '#1f1a18' });
@@ -1154,9 +1153,11 @@ function start() {
         camera.lookAt(tx, ty, tz);
         camera.updateMatrixWorld();
     }
-    function computeFit({ b, c }) {
-        const tx = (b.min.x + b.max.x) / 2;
-        let ty = (b.min.y + b.max.y) / 2, tz = (b.min.z + b.max.z) / 2, dist = 10;
+    function computeFit({ b, c }, fixedDist) {
+        // 中心用實際取樣的點算（整區外框會被看不到的東西撐大，中心就歪了）
+        const cb = new T.Box3().setFromPoints(c.length ? c : [b.min, b.max]);
+        const tx = (cb.min.x + cb.max.x) / 2;
+        let ty = (cb.min.y + cb.max.y) / 2, tz = (cb.min.z + cb.max.z) / 2, dist = 10;
         const MX = 0.93, MY = exteriorMode ? 0.86 : 0.99;      // 左右留一點邊；店內上下貼滿（擁有者：畫面上方不要空）
         const span = d => {
             placeCam(tx, ty, tz, d);
@@ -1175,7 +1176,8 @@ function start() {
                 const s = span(mid);
                 if (Math.max(-s.x0, s.x1) <= MX && s.y1 - s.y0 <= (bandT - bandB) * MY) hi = mid; else lo = mid;
             }
-            dist = hi;
+            // 擁有者 12-03：四區都照咖啡區的大小（同一個鏡頭距離）；只有東西會被切到時才退回自己算的距離
+            dist = fixedDist ? Math.max(hi, fixedDist) : hi;
             const s = span(dist);
             // 店內：東西貼齊下方介紹卡（前台靠近介紹卡）；封面：上下置中
             const cy = exteriorMode ? (s.y0 + s.y1) / 2 - (bandT + bandB) / 2 : s.y0 - (bandB + 0.02);
@@ -1198,7 +1200,8 @@ function start() {
         const vis = el => el && !exteriorMode && el.getBoundingClientRect().height > 0;
         bandT = vis(top) ? toN(top.getBoundingClientRect().bottom + 8) : 0.98;
         bandB = vis(pn) ? toN(pn.getBoundingClientRect().top - 8) : -0.98;
-        fits = boxes.map(computeFit);
+        const f0 = computeFit(boxes[0]);
+        fits = boxes.map((bx, i) => i === 0 || exteriorMode ? (i === 0 ? f0 : computeFit(bx)) : computeFit(bx, f0.dist));
     }
     new ResizeObserver(resize).observe(stage);
     resize();

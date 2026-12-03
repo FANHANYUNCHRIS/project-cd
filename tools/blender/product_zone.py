@@ -79,7 +79,7 @@ for row, y in enumerate(ROWS):
             cake_box(ROOT, x, y + 0.035, SHELF_Z + 0.02, mLids[(k + row) % 3])
 
 # ── 前面：長的白色展示桌（金色細邊、桌腳內縮）＋商品 ──
-TX, TZ, TW, TD, TH = -0.55, 0.85, 2.3, 0.8, 0.76
+TX, TZ, TW, TD, TH = -0.55, 1.1, 2.3, 0.8, 0.76
 ROOT.box(TW, 0.05, TD, TX, TH - 0.05, TZ, mStone, bevel=0.015)
 ROOT.box(TW, 0.012, 0.012, TX, TH - 0.03, TZ + TD / 2, mGold, bevel=0.002)
 for sx in (-1, 1):
@@ -97,7 +97,7 @@ ROOT.cyl(0.072, 0.072, 0.025, TX + 1.0, TH + 0.16, TZ - 0.15, mGold, seg=28, bev
 ROOT.box(0.14, 0.09, 0.012, TX - 0.2, TH, TZ + 0.25, mGold, bevel=0.004, rx=-0.3)
 
 # ── 右前：結帳台（白色、金色細邊；付款機螢幕在網頁裡亮） ──
-CX, CZ = 1.85, 1.2
+CX, CZ = 1.5, 1.2
 ROOT.box(1.0, 0.92, 0.55, CX, 0, CZ, mWhite, bevel=0.02)
 ROOT.box(0.98, 0.012, 0.012, CX, 0.08, CZ + 0.277, mLed, bevel=0)
 ROOT.box(1.05, 0.04, 0.6, CX, 0.92, CZ, mStone, bevel=0.012)
@@ -113,8 +113,8 @@ ROOT.torus(0.05, 0.005, CX - 0.32, 1.22, CZ + 0.05, mKraft, axis='z')
 # ── 後牆：金色直條牆一路往上（畫面上方不要空）、大螢幕（本週精選，網頁畫）、三盞金色吊燈 ──
 for k in range(28):
     ROOT.box(0.07, 12.0, 0.04, -1.66 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
-ROOT.box(2.96, 1.36, 0.05, -0.2, 2.85, -2.27, mBlackGloss, bevel=0.02)
-ROOT.box(2.4, 0.02, 0.02, -0.2, 2.81, -2.25, mLed, bevel=0)
+ROOT.box(2.96, 1.36, 0.05, -0.2, 3.05, -2.27, mBlackGloss, bevel=0.02)
+ROOT.box(2.4, 0.02, 0.02, -0.2, 3.01, -2.25, mLed, bevel=0)
 for x in (-1.35, -0.2, 0.95):
     ROOT.cyl(0.004, 0.004, 7.1, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
     ROOT.cyl(0.03, 0.17, 0.22, x, 4.68, -1.75, mGold, bevel=0.004)
