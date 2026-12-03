@@ -174,7 +174,7 @@ for k, y in enumerate((1.55, 2.1)):
 ROOT.box(2.96, 1.36, 0.05, -0.1, 3.05, -2.27, mBlackGloss, bevel=0.02)
 ROOT.box(2.4, 0.02, 0.02, -0.1, 3.01, -2.25, M('led_warm3', '#ffe2b8', 0.5, emit='#ffe2b8', emit_strength=4), bevel=0)
 # 煙囪接進牆裡的彎管
-r.cyl(0.075, 0.075, 4.2, -0.32, 3.38, -0.3, mSteel, bevel=0.004)          # 煙囪直直往上通到天花板
+r.cyl(0.075, 0.075, 8.6, -0.32, 3.38, -0.3, mSteel, bevel=0.004)          # 煙囪直直往上通到天花板
 
 # ══ 前台（往前移，靠近下方介紹卡） ═════════════════════════
 cz = COUNTER_Z
@@ -253,9 +253,9 @@ for i in range(4):                                                    # 疊起�
 # 挑高店面（擁有者 12-03：畫面上方不要空）：咖啡色直條木牆往上延伸到畫面頂＋三盞吊燈
 mSlat = M('slat_brown', '#8a5a36', 0.55)
 for k in range(28):
-    ROOT.box(0.07, 7.6, 0.04, -1.55 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
+    ROOT.box(0.07, 12.0, 0.04, -1.55 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
 for x in (-1.0, 0.25, 1.4):
-    ROOT.cyl(0.004, 0.004, 2.7, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
+    ROOT.cyl(0.004, 0.004, 7.1, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
     ROOT.cyl(0.03, 0.17, 0.22, x, 4.68, -1.75, mGold, bevel=0.004)
     ROOT.cyl(0.0, 0.14, 0.01, x, 4.675, -1.75, M('bulb', '#fff3dd', 0.4, emit='#fff3dd', emit_strength=8), bevel=0)
 bake_and_export('CoffeeZone', OUT, RES, SAMPLES)

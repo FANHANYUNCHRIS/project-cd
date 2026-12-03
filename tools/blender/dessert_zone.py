@@ -190,11 +190,11 @@ ROOT.box(0.225, 0.03, 0.225, 1.55, TOP + 0.12, 0.58, mPinkSoft, bevel=0.006)
 
 # ── 後牆：粉紅直條牆一路往上（畫面上方不要空），牆上大螢幕（甜點菜單，網頁畫），三盞粉紅吊燈 ──
 for k in range(28):
-    ROOT.box(0.07, 7.6, 0.04, -1.35 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
+    ROOT.box(0.07, 12.0, 0.04, -1.35 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
 ROOT.box(2.96, 1.36, 0.05, 0.1, 2.7, -2.27, mBlackGloss, bevel=0.02)
 ROOT.box(2.4, 0.02, 0.02, 0.1, 2.66, -2.25, mLedPink, bevel=0)
 for x in (-0.8, 0.45, 1.6):
-    ROOT.cyl(0.004, 0.004, 2.7, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
+    ROOT.cyl(0.004, 0.004, 7.1, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
     ROOT.cyl(0.03, 0.17, 0.22, x, 4.68, -1.75, mPink, bevel=0.004)
     ROOT.cyl(0.0, 0.14, 0.01, x, 4.675, -1.75, mBulb, bevel=0)
 
