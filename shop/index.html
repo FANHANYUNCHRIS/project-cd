@@ -76,12 +76,12 @@ body {
     background: linear-gradient(180deg, color-mix(in srgb, var(--wall) 85%, #fff) 0%, var(--wall) 60%, color-mix(in srgb, var(--wall) 90%, #000) 100%);
 }
 .bd-wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: color-mix(in srgb, var(--wall) 82%, #000); }
-/* 牆面木條紋（擁有者 2026-12-03：上方不留白）：直條木格柵，靠上暗一點、像有燈從下往上打 */
+/* 牆面（擁有者 2026-12-03：白色極簡高科技）：大片白色牆板、細接縫，上方一點燈光 */
 .bd-wall::before {
     content: ''; position: absolute; inset: 0;
     background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 45%),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 2px, rgba(0, 0, 0, 0.06) 2px 4px, rgba(0, 0, 0, 0) 4px 11px, rgba(0, 0, 0, 0.09) 11px 13px, rgba(0, 0, 0, 0) 13px 14px);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 40%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 calc(25% - 1px), rgba(0, 0, 0, 0.05) calc(25% - 1px) 25%);
 }
 .is-exterior .bd-wall::before { display: none; }
 .bd-floor {
@@ -114,34 +114,30 @@ body {
     transition: opacity 0.4s ease;
 }
 .stage-msg.is-done { display: none; }
-/* 換區箭頭（擁有者 2026-12-03）：浮在畫面右下、會發光，讓客人知道可以往右滑 */
-.arrow-btn {
-    position: absolute; z-index: 2; bottom: 14px;
+/* 換區按鈕（擁有者 2026-12-03）：在下方白色卡片的右邊，區色圓鈕、微微浮起、光暈呼吸；最後一區變成「回到第一區」 */
+.panel-row { display: flex; align-items: center; gap: 14px; }
+.panel-row .zone-row { flex: 1 1 auto; min-width: 0; }
+.next-btn {
+    flex: none;
     display: grid; place-items: center;
-    width: 52px; height: 52px; padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 50%;
-    background: rgba(255, 255, 255, 0.88);
-    color: var(--accent);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    width: 48px; height: 48px; padding: 0;
+    border: 0; border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
     cursor: pointer;
-    transition: opacity 0.3s ease, transform 0.15s ease;
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+    animation: btn-float 2.4s ease-in-out infinite, btn-glow 2.4s ease-in-out infinite;
+    transition: background 0.4s ease, transform 0.15s ease;
 }
-.arrow-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.arrow-btn.next {
-    right: 16px;
-    box-shadow: 0 10px 22px rgba(22, 22, 26, 0.16), 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
-    animation: arrow-float 2.4s ease-in-out infinite, arrow-glow 2.4s ease-in-out infinite;
+.next-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s ease; animation: arrow-nudge 2.4s ease-in-out infinite; }
+.next-btn.is-back svg { transform: scaleX(-1); animation: none; }
+.next-btn:active { transform: scale(0.94); }
+@keyframes btn-float { 50% { translate: 0 -3px; } }
+@keyframes btn-glow {
+    0%, 100% { box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent); }
+    50% { box-shadow: 0 10px 18px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 70%, transparent); }
 }
-.arrow-btn.next svg { animation: arrow-nudge 2.4s ease-in-out infinite; }
-.arrow-btn.prev { left: 16px; width: 44px; height: 44px; opacity: 0.8; box-shadow: 0 6px 16px rgba(22, 22, 26, 0.12); }
-.arrow-btn[hidden] { display: none; }
-.arrow-btn:active { transform: scale(0.94); }
-@keyframes arrow-float { 50% { translate: 0 -4px; } }
-@keyframes arrow-glow {
-    0%, 100% { box-shadow: 0 10px 22px rgba(22, 22, 26, 0.16), 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent); }
-    50% { box-shadow: 0 14px 26px rgba(22, 22, 26, 0.14), 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent), 0 0 28px color-mix(in srgb, var(--accent) 70%, transparent); }
-}
-@keyframes arrow-nudge { 50% { transform: translateX(3px); } }
+@keyframes arrow-nudge { 50% { translate: 3px 0; } }
 
 /* 下方：區名、標籤、換區 */
 .panel {
@@ -167,9 +163,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     .panel { width: 480px; margin: 0 auto 24px; }
     .top { padding: 20px 32px 8px; }
 }
-.snap .top, .snap .panel, .snap .arrow-btn, .snap .stage-msg { display: none; }
+.snap .top, .snap .panel, .snap .stage-msg { display: none; }
 @media (prefers-reduced-motion: reduce) {
-    .arrow-btn.next, .arrow-btn.next svg { animation: none; }
+    .next-btn, .next-btn svg { animation: none; }
     .swap { transition: none; }
 }
 </style>
@@ -188,20 +184,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 <main class="stage" id="stage" aria-label="虛擬店立體畫面，左右滑動換區">
     <div class="backdrop" aria-hidden="true"><div class="bd-wall"></div><div class="bd-floor"></div></div>
     <div class="stage-msg" id="msg">載入中…</div>
-    <button class="arrow-btn prev" id="prev" type="button" aria-label="上一區">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <button class="arrow-btn next" id="next" type="button" aria-label="下一區">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
 </main>
 
 <section class="panel" aria-label="目前區域">
-    <div class="swap" id="swap">
-        <div class="zone-row">
+    <div class="panel-row">
+        <div class="swap zone-row" id="swap">
             <h1 class="zone-name"><b id="z-no">01</b><span id="z-name">咖啡區</span></h1>
             <span class="zone-en" id="z-en" lang="en">COFFEE BAR</span>
         </div>
+        <button class="next-btn" id="next" type="button" aria-label="下一區">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
     </div>
     <p class="sr-only" id="live" aria-live="polite"></p>
 </section>
@@ -210,11 +203,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 (function () {
 'use strict';
 
-const ZONES = [
-    { no: '01', name: '咖啡區', en: 'COFFEE BAR', tags: ['烘豆機', '義式咖啡機', '拉花'], color: '#b8893f', ui: '#8a6424', bg: '#dcc6a6', floor: '#cdb595' },
-    { no: '02', name: '甜點區', en: 'DESSERT LAB', tags: ['烤箱', '攪拌機', '各式甜點'], color: '#d6478f', ui: '#b02f6c', bg: '#f5e4ea', floor: '#e6ccd5' },
-    { no: '03', name: '商品區', en: 'SHOP', tags: ['咖啡豆', '蛋糕盒', '店員介紹'], color: '#1f97b3', ui: '#12728a', bg: '#e0eff2', floor: '#c6dce1' },
-    { no: '04', name: '辦公室', en: 'OFFICE', tags: ['工學椅', '電腦', '研發'], color: '#7a4fe0', ui: '#6438cf', bg: '#e9e5f5', floor: '#d3cde6' },
+const ZONES = [   // 擁有者 2026-12-03：四區都是白色極簡高科技室內；重點色＝咖啡色、粉紅、金色、藍色
+    { no: '01', name: '咖啡區', en: 'COFFEE BAR', color: '#7a4a2a', ui: '#6b3f22', bg: '#f6f5f2', floor: '#e3e0db' },
+    { no: '02', name: '甜點區', en: 'DESSERT LAB', color: '#e0609a', ui: '#c2407c', bg: '#f8f5f6', floor: '#e6e1e3' },
+    { no: '03', name: '商品區', en: 'SHOP', color: '#c9a050', ui: '#8a6424', bg: '#f7f6f2', floor: '#e5e2da' },
+    { no: '04', name: '辦公室', en: 'OFFICE', color: '#2f7de1', ui: '#1f63c0', bg: '#f3f5f8', floor: '#dfe3e8' },
 ];
 const LAST = ZONES.length - 1;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,16 +234,13 @@ function renderUI(i) {
     if (first || reduceMotion) fill();
     else { $('swap').classList.add('is-out'); setTimeout(fill, 180); }
     document.documentElement.style.setProperty('--accent', z.ui);
-    const prev = $('prev'), next = $('next');
-    prev.hidden = i === 0;
-    next.hidden = i === LAST;
-    prev.setAttribute('aria-label', i > 0 ? '上一區：' + ZONES[i - 1].name : '上一區');
-    next.setAttribute('aria-label', i < LAST ? '下一區：' + ZONES[i + 1].name : '下一區');
+    const next = $('next');
+    next.classList.toggle('is-back', i === LAST);
+    next.setAttribute('aria-label', i < LAST ? '下一區：' + ZONES[i + 1].name : '回到第一區：' + ZONES[0].name);
     if (!first) $('live').textContent = '第 ' + (i + 1) + ' 區，' + z.name;
     history.replaceState(null, '', '#' + (i + 1));
 }
-$('prev').addEventListener('click', () => goTo(target - 1));
-$('next').addEventListener('click', () => goTo(target + 1));
+$('next').addEventListener('click', () => goTo(target >= LAST ? 0 : target + 1));
 
 // 返回：從首頁點進來就回上一頁（保留首頁位置），直接開網址的就回首頁
 $('back').addEventListener('click', e => {
@@ -282,7 +272,6 @@ const stage = $('stage');
 let drag = null;
 stage.addEventListener('pointerdown', e => {
     if (drag || e.button !== 0) return;       // 只跟第一根手指，第二根手指不理
-    if (e.target.closest('.arrow-btn')) return;   // 按箭頭不算拖曳
     drag = { id: e.pointerId, x: e.clientX, start: pos, t: performance.now(), moved: false };
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 少數瀏覽器抓不到就算了 */ }
 });
@@ -605,7 +594,9 @@ function start() {
                 const map = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv' };
                 for (const k in map) if (pr.attributes[k] !== undefined) geo.setAttribute(map[k], acc(pr.attributes[k]));
                 if (pr.indices !== undefined) geo.setIndex(acc(pr.indices));
-                g.add(new T.Mesh(geo, pr.material !== undefined ? mats[pr.material] : mat('#cccccc')));
+                const me = new T.Mesh(geo, pr.material !== undefined ? mats[pr.material] : mat('#cccccc'));
+                me.userData.glb = true;
+                g.add(me);
             });
             (nd.children || []).forEach(c => g.add(node(c)));
             return g;
@@ -616,7 +607,7 @@ function start() {
     }
     (function () {
         const g = zonesG[0], gold = ZONES[0].color;
-        const MV = '?v=9';
+        const MV = '?v=13';
         Promise.all([
             loadGLB('models/coffee.glb' + MV),
             new Promise((ok, no) => new T.TextureLoader().load('models/coffee-ao.webp' + MV, ok, undefined, no)),
@@ -680,20 +671,26 @@ function start() {
             tray.add(b);
             beans.push({ b, a: k / 26 * Math.PI * 2 + k, rad: 0.1 + (k % 4) * 0.075 });
         }
-        // ── 咖啡菜單（畫在模型的黑板上；牆上只放菜單，不放招牌、品牌，不標價）
-        panel(g, 1.64, 1.0, -0.2, 2.95, -2.235, (ctx, w, h) => {
-            ctx.fillStyle = '#18181c'; ctx.fillRect(0, 0, w, h);
+        // ── 牆上大螢幕：咖啡菜單（不放招牌、品牌，不標價）；咖啡色漸層底，慢慢有光帶掃過
+        const menu = panel(g, 2.88, 1.28, -0.1, 3.73, -2.24, (ctx, w, h, t) => {
+            const bgG = ctx.createLinearGradient(0, 0, w, h);
+            bgG.addColorStop(0, '#3a2418'); bgG.addColorStop(1, '#6b4128');
+            ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
+            const sx = ((t * 0.12) % 1.6 - 0.3) * w;
+            const sh = ctx.createLinearGradient(sx - 80, 0, sx + 80, 0);
+            sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,0.07)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sh; ctx.fillRect(0, 0, w, h);
             ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-            ctx.fillStyle = gold; ctx.font = '700 34px "Noto Sans TC", sans-serif';
-            ctx.fillText('咖啡菜單', w / 2, 52);
-            ctx.fillStyle = 'rgba(184,137,63,0.5)'; ctx.fillRect(w / 2 - 40, 66, 80, 2);
+            ctx.fillStyle = '#f3e6d6'; ctx.font = '700 22px "Noto Sans TC", sans-serif';
+            ctx.fillText('咖啡菜單', w / 2, 34);
+            ctx.fillStyle = 'rgba(243,230,214,0.4)'; ctx.fillRect(w / 2 - 30, 44, 60, 2);
             const items = [['義式濃縮', 'Espresso'], ['美式', 'Americano'], ['拿鐵', 'Latte'], ['卡布奇諾', 'Cappuccino'], ['手沖單品', 'Pour Over'], ['冷萃', 'Cold Brew']];
             items.forEach(([zh, en], k) => {
-                const cx = k % 2 ? w * 0.74 : w * 0.26, y = 118 + Math.floor(k / 2) * 66;
-                ctx.fillStyle = '#f1efe9'; ctx.font = '700 26px "Noto Sans TC", sans-serif';
+                const cx = w * (0.18 + (k % 3) * 0.32), y = 92 + Math.floor(k / 3) * 68;
+                ctx.fillStyle = '#ffffff'; ctx.font = '700 24px "Noto Sans TC", sans-serif';
                 ctx.fillText(zh, cx, y);
-                ctx.fillStyle = 'rgba(241,239,233,0.55)'; ctx.font = '500 17px "League Spartan", sans-serif';
-                ctx.fillText(en, cx, y + 22);
+                ctx.fillStyle = 'rgba(243,230,214,0.6)'; ctx.font = '500 15px "League Spartan", sans-serif';
+                ctx.fillText(en, cx, y + 20);
             });
         });
         // ── 蒸氣：咖啡機蒸氣管（店員那側）、做好的拿鐵
@@ -779,7 +776,7 @@ function start() {
             g1.rotation.z = -0.4 - 0.25 * Math.sin(t * 0.7);
             g2.rotation.z = -0.8 + 0.1 * Math.sin(t * 1.3);
             const n = Math.floor(t * 4);
-            if (n !== lastCurve) { lastCurve = n; curve.redraw(t); }
+            if (n !== lastCurve) { lastCurve = n; curve.redraw(t); menu.redraw(t); }
         });
     })();
 
@@ -1214,7 +1211,7 @@ function start() {
         }
     }
     /* 鏡頭（擁有者 2026-12-03 第三版）：一律正對、不左右擺；每區自動算距離，讓所有東西完整入鏡、不被切到。 */
-    const PITCH = exteriorMode ? 0.1 : 0.78;                 // 往下看約 34 度：正對、不歪，又看得到桌面
+    const PITCH = exteriorMode ? 0.1 : 0.5;   // 往下看約 29 度：牆面佔比變高，畫面上方不會空
     const DIR = new T.Vector3(0, Math.sin(PITCH), Math.cos(PITCH));
     const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const tmpV = new T.Vector3();
@@ -1228,7 +1225,8 @@ function start() {
         gr.traverse(o => {
             if (!o.isMesh || !o.visible) return;
             const pa = o.geometry.attributes.position;
-            if (pa && pa.count > 300) {           // 大模型：直接取模型上的點（每隔幾個取一個）
+            // 模型（.glb）：直接取模型上的點（同一材質的零件會散在各處，用外框角落會把空的地方也算進去）
+            if (pa && (pa.count > 300 || o.userData.glb)) {
                 const step = Math.max(1, Math.floor(pa.count / 600));
                 for (let k = 0; k < pa.count; k += step) c.push(new T.Vector3().fromBufferAttribute(pa, k).applyMatrix4(o.matrixWorld));
                 return;
@@ -1251,7 +1249,7 @@ function start() {
     function computeFit({ b, c }) {
         const tx = (b.min.x + b.max.x) / 2;
         let ty = (b.min.y + b.max.y) / 2, tz = (b.min.z + b.max.z) / 2, dist = 10;
-        const MX = 0.93, MY = 0.86;      // 左右、上下各留一點邊
+        const MX = 0.93, MY = exteriorMode ? 0.86 : 0.99;      // 左右留一點邊；店內上下貼滿（擁有者：畫面上方不要空）
         const span = d => {
             placeCam(tx, ty, tz, d);
             let x0 = 9, x1 = -9, y0 = 9, y1 = -9;

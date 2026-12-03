@@ -14,14 +14,14 @@ OUT, RES, SAMPLES = args()
 reset()
 
 GOLD = '#b8893f'
-mBlack = M('powder_black', '#1f1f24', 0.45, 0.2)
+mBlack = M('body_white', '#f1f0ed', 0.38)            # 白色機身（擁有者 12-03：白色極簡高科技）
 mBlackGloss = M('black_gloss', '#16161a', 0.25, 0.5)
-mGold = M('brushed_gold', GOLD, 0.3, 0.85)
+mGold = M('brushed_bronze', '#7a4a2a', 0.32, 0.75)    # 重點色：咖啡色金屬
 mSteel = M('steel', '#c9cdd3', 0.22, 0.95)
 mSteelDark = M('steel_dark', '#8f959c', 0.3, 0.9)
-mWalnut = M('walnut', '#6f4a30', 0.55)
-mWalnutLight = M('walnut_light', '#8a5d3b', 0.5)
-mOak = M('oak', '#c9a77c', 0.5)
+mWalnut = M('solid_white', '#f4f3f0', 0.3)
+mWalnutLight = M('flute_white', '#ebe9e5', 0.35)
+mOak = M('oak', '#d8c09c', 0.5)
 mStone = M('stone_white', '#f3f0ea', 0.3)
 mCeramic = M('ceramic', '#fbfaf7', 0.15)
 mCeramicBlack = M('ceramic_black', '#222226', 0.2)
@@ -30,7 +30,7 @@ mBean = M('beans', '#5a3520', 0.65)
 mBeanLight = M('beans_light', '#7a4a2a', 0.65)
 mCoffee = M('coffee', '#6b3f22', 0.2)
 mCrema = M('crema', '#f4ead9', 0.4)
-mRubber = M('rubber', '#141416', 0.8)
+mRubber = M('rubber', '#2a2420', 0.8)
 mLed = M('led_white', '#ffffff', 0.5, emit='#ffffff', emit_strength=3)
 mLedGreen = M('led_green', '#7fe0a8', 0.5, emit='#7fe0a8', emit_strength=3)
 mBulb = M('bulb', '#ffe2a8', 0.5, emit='#ffe2a8', emit_strength=6)
@@ -170,12 +170,11 @@ for k, y in enumerate((1.55, 2.1)):
             sh.cyl(0.08, 0.08, 0.26, x, 0.035, 0, mGlass, caps=False, bevel=0)
             sh.cyl(0.074, 0.074, 0.12 + (i % 3) * 0.04, x, 0.037, 0, (mBean, mBeanLight)[i % 2])
             sh.cyl(0.084, 0.084, 0.03, x, 0.295, 0, mWalnutLight, bevel=0.006)
-# 咖啡菜單板（擁有者 12-03：牆上只放菜單，不放招牌、品牌）；字在網頁裡畫，不標價
-ROOT.box(1.7, 1.06, 0.035, -0.2, 2.42, -2.26, mBlackGloss, bevel=0.012)
-ROOT.box(1.76, 0.03, 0.05, -0.2, 2.39, -2.25, mOak, bevel=0.008)
+# 牆上大螢幕：顯示咖啡菜單（擁有者 12-03：牆上只放菜單、不放招牌品牌；螢幕也把上方空間填滿）
+ROOT.box(2.96, 1.36, 0.05, -0.1, 3.05, -2.27, mBlackGloss, bevel=0.02)
+ROOT.box(2.4, 0.02, 0.02, -0.1, 3.01, -2.25, M('led_warm3', '#ffe2b8', 0.5, emit='#ffe2b8', emit_strength=4), bevel=0)
 # 煙囪接進牆裡的彎管
-r.cyl(0.075, 0.075, 0.55, -0.32, 3.38, -0.3, mSteel, bevel=0.004)          # 煙囪直直往上通到天花板
-r.cyl(0.088, 0.088, 0.04, -0.32, 3.55, -0.3, mBlackGloss, bevel=0.006)
+r.cyl(0.075, 0.075, 4.2, -0.32, 3.38, -0.3, mSteel, bevel=0.004)          # 煙囪直直往上通到天花板
 
 # ══ 前台（往前移，靠近下方介紹卡） ═════════════════════════
 cz = COUNTER_Z
@@ -184,6 +183,7 @@ ROOT.box(3.0, 0.92, 0.72, 0, 0.08, cz, mWalnut, bevel=0.01)
 for i in range(42):
     ROOT.cyl(0.028, 0.028, 0.84, -1.464 + i * 0.07143, 0.1, cz + 0.355, mWalnutLight, seg=10, bevel=0, caps=False)
 ROOT.box(3.0, 0.012, 0.012, 0, 0.955, cz + 0.375, mGold, bevel=0.002)
+ROOT.box(2.9, 0.012, 0.01, 0, 0.09, cz + 0.37, M('led_warm2', '#ffe2b8', 0.5, emit='#ffe2b8', emit_strength=5), bevel=0)   # 吧台下緣燈條
 ROOT.box(3.12, 0.06, 0.84, 0, 1.0, cz, mStone, bevel=0.018)
 
 # 義式咖啡機：正面朝店員（我們看到背面）
@@ -250,4 +250,12 @@ for x in (0.45, 0.85):
     ROOT.tube([(x + 0.065, 1.15, z), (x + 0.1, 1.14, z), (x + 0.1, 1.1, z), (x + 0.06, 1.09, z)], 0.009, mCeramic)
 for i in range(4):                                                    # 疊起來的杯子
     ROOT.cyl(0.07, 0.05, 0.09, 1.25, 1.06 + i * 0.05, cz - 0.1, mCeramic, bevel=0.004, caps=i == 3)
+# 挑高店面（擁有者 12-03：畫面上方不要空）：咖啡色直條木牆往上延伸到畫面頂＋三盞吊燈
+mSlat = M('slat_brown', '#8a5a36', 0.55)
+for k in range(28):
+    ROOT.box(0.07, 7.6, 0.04, -1.55 + k * 0.108, 0, -2.33, mSlat, bevel=0.006)
+for x in (-1.0, 0.25, 1.4):
+    ROOT.cyl(0.004, 0.004, 2.7, x, 4.9, -1.75, mRubber, seg=8, bevel=0)
+    ROOT.cyl(0.03, 0.17, 0.22, x, 4.68, -1.75, mGold, bevel=0.004)
+    ROOT.cyl(0.0, 0.14, 0.01, x, 4.675, -1.75, M('bulb', '#fff3dd', 0.4, emit='#fff3dd', emit_strength=8), bevel=0)
 bake_and_export('CoffeeZone', OUT, RES, SAMPLES)
