@@ -64,8 +64,8 @@ class Frame:
     def __init__(self, m=None):
         self.m = m if m is not None else Matrix.Identity(4)
 
-    def at(self, x=0, y=0, z=0, ry=0):
-        return Frame(self.m @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(ry, 4, 'Y'))
+    def at(self, x=0, y=0, z=0, ry=0, s=1.0):
+        return Frame(self.m @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Scale(s, 4))
 
     def pt(self, p):
         return self.m @ Vector(p)

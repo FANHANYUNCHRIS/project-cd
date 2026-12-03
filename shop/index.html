@@ -949,98 +949,35 @@ function start() {
         });
     })();
 
-    /* 04 辦公室（擁有者 2026-12-03 第三版：轉正）：桌子正對鏡頭，人坐在工學椅上面向我們打字；
-       銀色一體機放左邊、轉向他（我們看到的是銀色機背），筆電在右邊；牆上一塊數據螢幕。不放任何品牌標誌。 */
+    /* 04 辦公室（擁有者 2026-12-03：白色極簡高科技、藍色為重點色；Blender 建模；不放任何品牌標誌）
+       桌子正對鏡頭，人坐在工學椅上面向我們打字；銀色一體機在左、轉向他（我們看到機背），筆電在右；
+       後面藍色直條牆＋大螢幕數據。靜態的東西在 models/office.glb（tools/blender/office_zone.py 產生）。 */
     (function () {
         const g = zonesG[3], purple = ZONES[3].color;
-        panel(g, 1.0, 0.32, -1.55, 2.3, -2.1, signDraw('OFFICE', purple));
-        const dash = panel(g, 1.3, 0.72, 0.45, 2.15, -2.08, (ctx, w, h, t) => {
-            ctx.fillStyle = '#17171d'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '500 26px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText('配方試算', 26, 44);
-            ctx.fillStyle = purple; ctx.font = '700 28px "League Spartan", sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText('R&D', w - 26, 44);
-            for (let k = 0; k < 7; k++) {
-                const v = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.9 + k * 0.9)) + 0.04 * k;
-                const bh = (h - 100) * v;
-                ctx.fillStyle = k === 6 ? purple : 'rgba(155,107,242,0.45)';
-                ctx.fillRect(34 + k * 66, h - 26 - bh, 42, bh);
+        zoneModel(g, 'office', '?v=1');
+        // 牆上大螢幕：配方試算的數據長條（會動）
+        const dash = panel(g, 2.88, 1.28, 0, 3.38, -2.24, (ctx, w, h, t) => {
+            const bgG = ctx.createLinearGradient(0, 0, w, h);
+            bgG.addColorStop(0, '#0f1a2e'); bgG.addColorStop(1, '#1d3a66');
+            ctx.fillStyle = bgG; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '700 22px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('配方試算', 26, 38);
+            ctx.fillStyle = '#7fb2ff'; ctx.font = '700 22px "League Spartan", sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText('R&D', w - 26, 38);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            for (let k = 1; k < 4; k++) ctx.fillRect(26, 56 + k * 40, w - 52, 1);
+            for (let k = 0; k < 9; k++) {
+                const v = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.9 + k * 0.9)) + 0.03 * k;
+                const bh = (h - 90) * v;
+                ctx.fillStyle = k === 8 ? '#7fb2ff' : 'rgba(127,178,255,0.45)';
+                ctx.fillRect(34 + k * ((w - 68) / 9), h - 22 - bh, (w - 68) / 9 - 14, bh);
             }
         });
-        blk(g, 1.36, 0.78, 0.03, '#2b2b30', 0.45, 1.76, -2.11);
-        // 書櫃（右後）、檔案櫃（左後）、落地燈、植物
-        blk(g, 1.0, 1.9, 0.03, '#f6f3ee', 1.95, 0, -2.12);                  // 書櫃背板（前面開放，看得到書）
-        for (const s of [-1, 1]) blk(g, 0.04, 1.9, 0.38, '#f6f3ee', 1.95 + 0.48 * s, 0, -1.95);
-        blk(g, 1.0, 0.04, 0.38, '#f6f3ee', 1.95, 1.86, -1.95);
-        const bookCols = ['#1b1b21', '#c9a25e', purple, '#d6478f', '#1f97b3', '#8e959f'];
-        [0.12, 0.75, 1.38].forEach((y, r) => {
-            blk(g, 0.9, 0.03, 0.34, '#e4e0d8', 1.95, y, -1.92);
-            for (let k = 0; k < 6; k++) {
-                const h = 0.36 + ((k * 7 + r * 3) % 5) * 0.04;
-                blk(g, 0.1, h, 0.24, bookCols[(k + r) % bookCols.length], 1.62 + k * 0.13, y + 0.03, -1.9);
-            }
-        });
-        blk(g, 0.5, 0.72, 0.5, '#ffffff', -1.75, 0, -1.8);
-        for (const y of [0.1, 0.34, 0.58]) blk(g, 0.2, 0.025, 0.02, '#c3c8cf', -1.75, y, -1.54, METAL);
-        cyl(g, 0.16, 0.16, 0.03, '#2b2b30', -2.15, 0, -0.2, METAL);
-        cyl(g, 0.015, 0.015, 1.6, '#2b2b30', -2.15, 0.03, -0.2, METAL);
-        cyl(g, 0.08, 0.16, 0.18, '#2b2b30', -2.15, 1.58, -0.2, METAL);
-        ball(g, 0.05, glow('#ffe2a8'), -2.15, 1.58, -0.2).castShadow = false;
         plant(g, 2.1, 0.9, 1.1);
-
-        // 桌子（正對鏡頭）
+        // 桌子群組（跟 office_zone.py 的 DESK 一樣：放大 1.25 倍）：杯子冒煙、坐著的人
         const d = group(g, 0, 0, -0.35);
         d.scale.setScalar(1.25);
-        blk(d, 1.6, 0.04, 0.75, '#f6f3ee', 0, 0.7, 0);
-        for (const s of [-1, 1]) {
-            blk(d, 0.05, 0.7, 0.05, '#c3c8cf', 0.72 * s, 0, 0, ALU);
-            blk(d, 0.06, 0.03, 0.66, '#c3c8cf', 0.72 * s, 0, 0, ALU);
-        }
-        blk(d, 1.4, 0.3, 0.02, '#e4e0d8', 0, 0.38, 0.3);                  // 桌子前擋板
-        // 一體機（左邊，轉向坐著的人）
-        const im = group(d, -0.45, 0.74, -0.05, Math.PI - 0.75);
-        const stand = blk(im, 0.2, 0.34, 0.02, '#c9cdd2', 0, 0, -0.04, ALU);
-        stand.rotation.x = -0.22;
-        blk(im, 0.22, 0.01, 0.17, '#c9cdd2', 0, 0, -0.02, ALU);
-        blk(im, 0.9, 0.56, 0.02, '#c9cdd2', 0, 0.17, 0.02, ALU);
-        blk(im, 0.88, 0.54, 0.002, '#f7f7f8', 0, 0.18, 0.031);
-        blk(im, 0.82, 0.44, 0.002, glow('#2c2f45'), 0, 0.23, 0.033).castShadow = false;
-        // 筆電（右邊，螢幕朝向他）
-        blk(d, 0.32, 0.014, 0.22, '#c9cdd2', 0.45, 0.74, -0.08, ALU);
-        const lid = group(d, 0.45, 0.754, 0.03);
-        lid.rotation.x = 0.3;
-        blk(lid, 0.32, 0.21, 0.01, '#c9cdd2', 0, 0, 0, ALU);
-        // 鍵盤、滑鼠、手機、杯子
-        blk(d, 0.42, 0.012, 0.13, '#eceef1', -0.02, 0.74, -0.18, ALU);
-        const mouse = ball(d, 0.045, '#f7f7f8', 0.25, 0.745, -0.18); mouse.scale.set(0.7, 0.3, 1.1);
-        blk(d, 0.07, 0.008, 0.14, '#1b1b21', 0.68, 0.74, 0.15);
-        cyl(d, 0.045, 0.04, 0.09, purple, -0.68, 0.74, 0.15);
         steam(d, -0.68, 0.85, 0.15, 4);
-
-        // 工學椅（在桌子後面，人坐著面向我們）：五爪腳、網背、腰靠、頭枕、扶手
-        const c = group(d, 0.1, 0, -0.66);
-        for (let k = 0; k < 5; k++) {
-            const a = k / 5 * Math.PI * 2 + 0.3;
-            const leg = blk(c, 0.3, 0.035, 0.05, '#2b2b30', Math.cos(a) * 0.15, 0.06, -Math.sin(a) * 0.15, METAL);
-            leg.rotation.y = a;
-            ball(c, 0.03, '#1b1b21', Math.cos(a) * 0.3, 0.03, -Math.sin(a) * 0.3);
-        }
-        cyl(c, 0.03, 0.03, 0.16, '#9aa0a8', 0, 0.08, 0, METAL);
-        blk(c, 0.46, 0.06, 0.46, '#2b2b30', 0, 0.22, 0);
-        blk(c, 0.42, 0.02, 0.42, purple, 0, 0.28, 0);
-        blk(c, 0.06, 0.36, 0.04, '#2b2b30', 0, 0.26, -0.25);
-        const back = group(c, 0, 0.62, -0.27);
-        back.rotation.x = -0.12;
-        const meshM = new T.MeshStandardMaterial({ color: '#2b2b33', roughness: 0.9, transparent: true, opacity: 0.85 });
-        blk(back, 0.46, 0.62, 0.025, meshM, 0, -0.06, 0);
-        blk(back, 0.5, 0.04, 0.05, '#2b2b30', 0, 0.54, 0);
-        blk(back, 0.36, 0.09, 0.04, purple, 0, 0.12, 0.02);
-        blk(back, 0.3, 0.13, 0.05, '#2b2b30', 0, 0.68, 0.01);
-        blk(back, 0.04, 0.12, 0.03, '#2b2b30', 0, 0.56, 0);
-        for (const s of [-1, 1]) {
-            blk(c, 0.04, 0.2, 0.04, '#2b2b30', 0.26 * s, 0.28, -0.05);
-            blk(c, 0.08, 0.03, 0.28, '#2b2b30', 0.26 * s, 0.48, 0.0);
-        }
         const o = person({ shirt: purple, sit: true, hair: '#1f1a18' });
         o.root.position.set(0.1, -0.345, -0.64);
         d.add(o.root);
