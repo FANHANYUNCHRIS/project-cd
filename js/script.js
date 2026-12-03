@@ -2280,3 +2280,19 @@ function initFlipCard(card) {
 
 // 2026-12-01 擁有者：按鈕按下去要有凹陷感。iPhone Safari 預設不觸發 :active，掛一個空的 touchstart 才會。
 document.addEventListener('touchstart', () => {}, { passive: true });
+
+/* 虛擬店卡（擁有者 2026-12-03）：點進全螢幕立體店 shop/ 之前先記一下，
+   從立體店按返回、瀏覽器又沒有保留原本位置時，回到首頁就直接捲回虛擬店這張卡。 */
+(function initVshopReturn() {
+    const card = document.querySelector('.vshop-card');
+    if (!card) return;
+    card.querySelector('.vshop-enter')?.addEventListener('click', () => {
+        try { sessionStorage.setItem('cd-return', 'vshop'); } catch (e) { /* 無痕模式存不了就算了 */ }
+    });
+    let back = null;
+    try { back = sessionStorage.getItem('cd-return'); sessionStorage.removeItem('cd-return'); } catch (e) { /* 同上 */ }
+    if (back !== 'vshop') return;
+    const go = () => card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (document.readyState === 'complete') setTimeout(go, 300);
+    else addEventListener('load', () => setTimeout(go, 300), { once: true });
+})();

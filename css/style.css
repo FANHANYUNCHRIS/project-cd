@@ -11160,6 +11160,15 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
     :is(button, .btn-modal-cta, .btn-modal-cta-secondary, a.fsocial, .store-row, .site-footer-links a, .contact-line-link, .hero-latest, .nav-links a, .nav-icon-btn, .nav-icon-link):active { scale: none; }
 }
 
+/* ===================== 虛擬店卡（擁有者 2026-12-03）=====================
+   卡片不翻面，整張點下去進全螢幕立體店 shop/。上面的圖是立體店咖啡區的畫面（程式畫的，不是照片／AI 圖）。 */
+.vshop-card .bcard-vshop { cursor: pointer; }
+.vshop-shot { display: block; background: #eceef3; object-position: 50% 45%; }
+.vshop-tags { width: 100%; margin: 0; }
+.vshop-tags li { flex: 1 1 0; justify-content: center; }
+.bcard-vshop-copy > .vshop-enter { position: static; text-decoration: none; }
+.vshop-enter::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+
 /* ===================== 淺色：卡片改成毛玻璃（擁有者 2026-11-30）=====================
    深色模式不變（黑卡白字）。淺色時卡面＝半透明白＋背景模糊，字改深色，金色改深一點，白色標誌變深色。
    手動切成淺色（data-theme="light"）和手機本來就是淺色（沒切成深色）兩種都套用。 */
