@@ -206,6 +206,8 @@ const LAST = ZONES.length - 1;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ?snap：只畫立體店、不顯示介面（拿來截首頁卡片用的圖）
 const snapMode = location.search.includes('snap');
+// ?exterior：畫店的外觀（首頁卡片封面用，配 ?snap 一起）
+const exteriorMode = location.search.includes('exterior');
 if (snapMode) document.body.classList.add('snap');
 
 /* ---------- 介面：區名、標籤、圓點、上下一區 ---------- */
@@ -351,9 +353,9 @@ function start() {
 
     const STEP = 10;   // 每區之間的距離（拉開一點，換區時看不到隔壁區的東西）
     // 地上只接影子，看不到地板本身
-    const ground = new T.Mesh(new T.PlaneGeometry(STEP * 4 + 12, 16), new T.ShadowMaterial({ opacity: 0.13 }));
+    const ground = new T.Mesh(new T.PlaneGeometry(STEP * 6 + 12, 16), new T.ShadowMaterial({ opacity: 0.13 }));
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(STEP * 1.5, 0, 0);
+    ground.position.set(STEP, 0, 0);
     ground.receiveShadow = true;
     scene.add(ground);
 
@@ -912,6 +914,132 @@ function start() {
         });
     })();
 
+    /* 店的外觀（擁有者 2026-12-03）：首頁虛擬店卡片的封面。清水模為主、極簡、有科技感。
+       只在網址有 ?exterior 時才畫（拿來截卡片封面）；放在第一區左邊一格，平常看不到。 */
+    function concrete(w, h) {
+        // 清水模：1.8m×0.9m 模板分割線＋每片 6 個螺孔
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;           // 代表 3.6m × 1.8m（兩片寬、兩片高）
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#b8b6b1';
+        ctx.fillRect(0, 0, 512, 256);
+        for (let k = 0; k < 2600; k++) {          // 細微的色差斑點
+            const v = 170 + Math.random() * 40 | 0;
+            ctx.fillStyle = 'rgba(' + v + ',' + (v - 2) + ',' + (v - 6) + ',0.18)';
+            const r = 1 + Math.random() * 6;
+            ctx.fillRect(Math.random() * 512, Math.random() * 256, r, r);
+        }
+        ctx.strokeStyle = 'rgba(80,78,74,0.35)';
+        ctx.lineWidth = 2;
+        for (const x of [0, 256, 512]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke(); }
+        for (const y of [0, 128, 256]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(60,58,55,0.55)';
+        for (let px = 0; px < 2; px++) for (let py = 0; py < 2; py++) {
+            for (const fx of [0.17, 0.5, 0.83]) for (const fy of [0.25, 0.75]) {
+                ctx.beginPath();
+                ctx.arc(px * 256 + fx * 256, py * 128 + fy * 128, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        const tex = new T.CanvasTexture(c);
+        tex.colorSpace = T.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        tex.repeat.set(w / 3.6, h / 1.8);
+        tex.anisotropy = 4;
+        return new T.MeshStandardMaterial({ map: tex, roughness: 0.92 });
+    }
+    function buildExterior() {
+        const g = group(scene, -STEP, 0, 0);
+        const neon = '#7fe7ff';
+        const cBox = (w, h, d, x, y, z) => blk(g, w, h, d, concrete(w, h), x, y, z);
+        // 地台、台階、石板步道
+        cBox(7.4, 0.16, 5.2, 0, 0, 0.2);
+        blk(g, 1.6, 0.08, 0.5, '#d5d3ce', 0.5, 0, 2.95);
+        for (let k = 0; k < 3; k++) blk(g, 1.0, 0.03, 0.55, '#d5d3ce', 0.5, 0, 3.6 + k * 0.75);
+        const F = 0.16;   // 地台高度，房子從這裡開始蓋
+        // 一樓：左邊清水模實牆、中右整面落地玻璃
+        cBox(1.7, 3.1, 3.4, -2.0, F, -0.3);
+        cBox(0.3, 3.1, 3.4, 2.55, F, -0.3);
+        cBox(5.2, 3.1, 0.3, 0.25, F, -1.85);
+        // 室內：暖光、吧台、吊燈（隔著玻璃看得到）
+        blk(g, 3.4, 0.02, 3.0, '#e9dccb', 0.85, F, -0.3);
+        const warm = blk(g, 3.4, 3.0, 0.02, glow('#f3d3a6'), 0.85, F, -1.68);
+        warm.castShadow = false;
+        blk(g, 2.4, 1.0, 0.6, '#7a5236', 0.9, F, -0.9);
+        blk(g, 2.5, 0.05, 0.66, '#e8e6e1', 0.9, F + 1.0, -0.9);
+        blk(g, 0.5, 0.4, 0.4, '#c3c8cf', 0.3, F + 1.05, -0.95, METAL);
+        for (const x of [0.2, 0.9, 1.6]) {
+            cyl(g, 0.006, 0.006, 0.9, '#1b1b21', x, F + 2.2, -0.6);
+            ball(g, 0.07, glow('#ffd79a'), x, F + 2.15, -0.6).castShadow = false;
+        }
+        for (let k = 0; k < 4; k++) blk(g, 0.5, 0.03, 0.25, '#2b2b30', -0.2 + k * 0.7, F + 1.7, -1.6);
+        const barista = person({ shirt: '#2b2b30', apron: '#8a5a3c', hat: 'cap', capColor: ZONES[0].color });
+        barista.root.position.set(1.2, F, -1.35);
+        barista.arms[0].sh.rotation.x = -0.8; barista.arms[0].el.rotation.x = -0.7;
+        g.add(barista.root);
+        // 落地玻璃＋細黑框（門在中間偏左）
+        const glass = new T.MeshStandardMaterial({ color: '#a9bfcc', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.2, depthWrite: false });
+        blk(g, 3.4, 3.1, 0.03, glass, 0.85, F, 1.3).castShadow = false;
+        for (const x of [-0.85, 0.15, 0.95, 1.75, 2.42]) blk(g, 0.05, 3.1, 0.06, '#16161a', x, F, 1.3);
+        blk(g, 3.4, 0.06, 0.06, '#16161a', 0.85, F + 3.04, 1.3);
+        blk(g, 3.4, 0.05, 0.06, '#16161a', 0.85, F, 1.3);
+        blk(g, 0.03, 1.4, 0.05, '#c3c8cf', 0.85, F + 0.7, 1.36, METAL);   // 長門把
+        // 屋頂板往前懸挑，下緣一條冷光燈
+        cBox(6.0, 0.32, 4.1, 0.05, F + 3.1, -0.05);
+        blk(g, 6.0, 0.025, 0.03, glow(neon), 0.05, F + 3.08, 1.99).castShadow = false;
+        // 二樓：往右挑出的清水模量體，一條長窗＋燈線
+        cBox(3.4, 1.7, 3.0, 1.15, F + 3.42, -0.55);
+        blk(g, 2.6, 0.32, 0.02, glow('#2a3140'), 1.15, F + 4.1, 0.96).castShadow = false;
+        blk(g, 2.6, 0.02, 0.02, glow(neon), 1.15, F + 4.08, 0.97).castShadow = false;
+        // 左牆：直條燈縫、店名（黑色金屬字）、門邊小螢幕
+        blk(g, 0.035, 2.3, 0.02, glow(neon), -1.35, F + 0.4, 1.41).castShadow = false;
+        const logo = document.createElement('canvas');
+        logo.width = 512; logo.height = 160;
+        const lx = logo.getContext('2d');
+        lx.fillStyle = '#16161a';
+        lx.textAlign = 'center';
+        lx.font = '700 84px "League Spartan", sans-serif';
+        lx.fillText('PROJECT.CD', 256, 92);
+        lx.font = '500 26px "League Spartan", sans-serif';
+        lx.fillStyle = '#3a3a40';
+        lx.fillText('COFFEE  ×  DESSERT', 256, 140);
+        const ltex = new T.CanvasTexture(logo);
+        ltex.colorSpace = T.SRGBColorSpace;
+        const sign = new T.Mesh(new T.PlaneGeometry(1.4, 0.44), new T.MeshBasicMaterial({ map: ltex, transparent: true }));
+        sign.position.set(-2.0, F + 2.45, 1.411);
+        g.add(sign);
+        blk(g, 0.36, 0.56, 0.03, '#16161a', -1.75, F + 1.05, 1.41);
+        panel(g, 0.3, 0.5, -1.75, F + 1.33, 1.43, (ctx, w, h) => {
+            ctx.fillStyle = '#0d1016'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = neon; ctx.textAlign = 'center';
+            ctx.font = '700 120px "League Spartan", sans-serif';
+            ctx.fillText('OPEN', w / 2, h * 0.42);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = '500 56px "League Spartan", sans-serif';
+            ctx.fillText('C × D', w / 2, h * 0.7);
+        });
+        // 外面：清水模長椅、極簡植栽、拿咖啡的客人
+        cBox(1.4, 0.42, 0.42, -2.3, F, 2.1);
+        cBox(1.0, 0.5, 1.0, 2.95, F, 2.0);
+        cyl(g, 0.04, 0.05, 1.3, '#6b5a48', 2.95, F + 0.5, 2.0);
+        ball(g, 0.42, '#6e9466', 2.95, F + 2.0, 2.0).scale.y = 1.35;
+        ball(g, 0.3, '#7fa577', 3.1, F + 2.5, 2.1);
+        const guest = person({ shirt: '#e8e6e1', pants: '#2b2b30', hair: '#3b2a22' });
+        guest.root.position.set(-0.6, F, 2.4);
+        guest.root.rotation.y = 0.5;
+        guest.arms[1].sh.rotation.x = -0.9; guest.arms[1].el.rotation.x = -0.9;
+        guest.legs[0].hip.rotation.x = 0.25; guest.legs[1].hip.rotation.x = -0.25;
+        g.add(guest.root);
+        const cup = cyl(g, 0.06, 0.045, 0.14, '#ffffff', 0, 0, 0);
+        g.remove(cup);
+        cup.position.set(0, -0.33, 0.05);
+        guest.arms[1].el.add(cup);
+        const sleeve = new T.Mesh(new T.CylinderGeometry(0.063, 0.056, 0.05, 16), mat(ZONES[0].color));
+        cup.add(sleeve);
+        return g;
+    }
+    if (exteriorMode) buildExterior();
+
     /* 每格更新 */
     function updateSteam(t) {
         for (const s of steams) {
@@ -942,6 +1070,7 @@ function start() {
     const PITCH = 0.66;                // 往下看的角度（約 38 度）：直的手機上下才不會空一大塊
     const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     let last = performance.now(), clockT = 0;
+    if (exteriorMode) pos = target = -1;
     function frame(now) {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
@@ -949,20 +1078,23 @@ function start() {
         if (!drag && !reduceMotion) pos += (target - pos) * (1 - Math.exp(-dt * 7));
         if (!drag && reduceMotion) pos = target;
         // 鏡頭：每區剛好塞進畫面（直的手機以寬度為準，橫的螢幕以高度為準）
-        const distW = 2.6 / (tanV * camera.aspect);
-        const distH = 2.5 / tanV;
+        const ex = exteriorMode;
+        const distW = (ex ? 3.8 : 2.6) / (tanV * camera.aspect);
+        const distH = (ex ? 3.7 : 2.5) / tanV;
         const dist = Math.max(distW, distH);
         const cx = pos * STEP;
-        const sway = reduceMotion ? 0 : 0.05 * Math.sin(clockT * 0.25);
-        const tx = cx, ty = 1.12, tz = -0.4;
-        camera.position.set(tx + Math.sin(sway) * dist * Math.cos(PITCH), ty + Math.sin(PITCH) * dist, tz + Math.cos(sway) * Math.cos(PITCH) * dist);
+        const sway = (ex ? 0.38 : 0) + (reduceMotion ? 0 : 0.05 * Math.sin(clockT * 0.25));
+        const pitch = ex ? 0.2 : PITCH;
+        const tx = cx + (ex ? 0.25 : 0), ty = ex ? 1.85 : 1.12, tz = ex ? 0.2 : -0.4;
+        camera.position.set(tx + Math.sin(sway) * dist * Math.cos(pitch), ty + Math.sin(pitch) * dist, tz + Math.cos(sway) * Math.cos(pitch) * dist);
         camera.lookAt(tx, ty, tz);
         sun.position.set(cx + 3, 9, 6);
         sun.target.position.set(cx, 0, -0.5);
 
         const p = Math.min(LAST, Math.max(0, pos));
         const i0 = Math.floor(p), i1 = Math.min(LAST, i0 + 1);
-        bgNow.copy(bgCols[i0]).lerp(bgCols[i1], p - i0);
+        if (ex) bgNow.set('#dfe3e8');
+        else bgNow.copy(bgCols[i0]).lerp(bgCols[i1], p - i0);
         const hex = '#' + bgNow.getHexString();
         if (hex !== bgHex) {
             bgHex = hex;
@@ -975,7 +1107,7 @@ function start() {
         updateSteam(t);
         renderer.render(scene, camera);
         const near = Math.round(pos);
-        if (Math.abs(target - pos) < 0.001 && near !== shown) renderUI(near);
+        if (!ex && Math.abs(target - pos) < 0.001 && near !== shown) renderUI(near);
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
