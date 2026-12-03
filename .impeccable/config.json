@@ -50,6 +50,15 @@
           "v2/cards.html"
         ],
         "createdAt": "2026-11-30T08:37:43.017Z"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "shop/index.html"
+        ],
+        "createdAt": "2026-12-03T11:38:47.916Z",
+        "reason": "Claude decided 2026-12-03: beige is only the coffee-zone tint in a four-colour per-zone backdrop (coffee/pink/teal/lavender) derived from each zone's accent, not a default page surface"
       }
     ]
   }
