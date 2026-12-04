@@ -3,3 +3,7 @@
 Thumbs.db
 _diag*.html
 __pycache__/
+# Google modern-web-guidance skill (installed locally per machine; 215 files, keep off the public site)
+.agents/
+.claude/skills/
+skills-lock.json
