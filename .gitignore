@@ -10,3 +10,7 @@ skills-lock.json
 # 本機預覽用的別人照片，絕對不能上傳（2026-12-07）
 scratch/person-preview.jpg
 .gemini-review.diff
+
+# 本機草稿與設計檢查紀錄，不上傳
+scratch/
+.impeccable/
