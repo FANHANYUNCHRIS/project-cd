@@ -122,7 +122,13 @@ button { cursor: pointer; touch-action: manipulation; }
     background: #636366; color: var(--ink); font-weight: 700;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
-.ad-seg .ad-seg-count { margin-left: 3px; font: 500 12px var(--font-brand); opacity: 0.7; }
+/* 數量做成小圓牌、白字不透明，深色底上才看得清楚（擁有者 2026-12-07） */
+.ad-seg .ad-seg-count {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 6px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: var(--ink);
+    font: 700 13px/1 var(--font-brand); font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.ad-seg button[aria-selected="true"] .ad-seg-count { background: rgba(0, 0, 0, 0.32); }
 .ad-search {
     display: flex; align-items: center; gap: 8px;
     min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--fill);
