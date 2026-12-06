@@ -120,25 +120,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const problem = priceProblem(o);
         const phone = String(o.phone || '').trim();
         const tel = phone.replace(/[^\d+]/g, '');
-        const items = (o.items || []).map(it =>
-            `<li><span>${esc(it.name)}</span><span>× ${esc(it.qty)}</span></li>`).join('');
+        const items = (o.items || []).map(it => `${esc(it.name)} × ${esc(it.qty)}`).join('、');
         const statusBtns = Object.keys(STATUS).map(k =>
             `<button type="button" data-status="${k}" aria-pressed="${k === status}">${STATUS[k]}</button>`).join('');
         const cls = ['ad-order', late && 'ad-order--late', status === 'completed' && 'ad-order--done', status === 'cancelled' && 'ad-order--cancelled'].filter(Boolean).join(' ');
 
+        // 2026-12-07 簡化：名字＋金額一行、買了什麼一行、電話＋下單時間一行，狀態改成一條分段開關
         return `
         <article class="${cls}" data-id="${esc(o.id)}">
             <div class="ad-order-top">
-                <div class="ad-who">
-                    <p class="ad-name">${esc(o.customerName) || '（沒填姓名）'}</p>
-                    <p class="ad-meta">${esc(createdText)}${o.email ? `・${esc(o.email)}` : ''}</p>
-                </div>
-                ${tel ? `<a class="ad-call" href="tel:${esc(tel)}" aria-label="打電話給 ${esc(o.customerName)}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
-                    ${esc(phone)}</a>` : ''}
+                <p class="ad-name">${esc(o.customerName) || '（沒填姓名）'}</p>
+                <b class="ad-total">NT$ ${money(o.subtotal)}</b>
             </div>
-            <ul class="ad-items">${items}</ul>
-            <div class="ad-total"><span>小計</span><b>NT$ ${money(o.subtotal)}</b></div>
+            <p class="ad-items">${items}</p>
+            <p class="ad-meta">${tel ? `<a class="ad-call" href="tel:${esc(tel)}" aria-label="打電話給 ${esc(o.customerName)}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>${esc(phone)}</a>` : ''}<span>${esc(createdText)}</span></p>
             ${problem ? `<p class="ad-warn">金額要核對：${esc(problem)}</p>` : ''}
             ${o.note ? `<p class="ad-note">${esc(o.note)}</p>` : ''}
             <div class="ad-status" role="group" aria-label="訂單狀態">${statusBtns}</div>
