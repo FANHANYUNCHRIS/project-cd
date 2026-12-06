@@ -666,6 +666,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasItems = cartItems.length > 0;
         cartEmptyEl.hidden = hasItems;
         cartSummaryEl.hidden = !hasItems;
+        const cartFoot = cartSummaryEl.closest('.cart-foot');
+        if (cartFoot) cartFoot.hidden = !hasItems;
         btnGoCheckout.hidden = !hasItems;
         btnGoCheckout.disabled = !hasItems;
 
@@ -676,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="cart-line-thumb" aria-hidden="true"></span>
                 <div class="cart-line-info">
                     <div class="cart-line-name">${item.name}</div>
-                    <div class="cart-line-price">NT$ ${item.price} × ${item.qty}</div>
+                    <div class="cart-line-price">NT$ ${Number(item.price).toLocaleString()}／盒</div>
                 </div>
                 <div class="qty-stepper">
                     <button type="button" class="qty-btn cart-qty-minus" aria-label="減少數量" ${item.qty <= 1 ? 'disabled' : ''}>&minus;</button>
@@ -701,9 +703,12 @@ document.addEventListener('DOMContentLoaded', () => {
             cartItemsList.appendChild(li);
         });
 
-        cartSubtotalEl.textContent = 'NT$ ' + cartTotal();
+        cartSubtotalEl.textContent = 'NT$ ' + cartTotal().toLocaleString();
+        const boxes = cartItems.reduce((n, i) => n + i.qty, 0);
         const cartCountEl = document.getElementById('cart-count');
-        if (cartCountEl) cartCountEl.textContent = '共 ' + cartItems.reduce((n, i) => n + i.qty, 0) + ' 盒';
+        if (cartCountEl) cartCountEl.textContent = '共 ' + boxes + ' 盒';
+        const subLabel = cartSummaryEl.querySelector('span');
+        if (subLabel) subLabel.textContent = `小計・${boxes} 盒`;
         renderCartBadge();
     }
 
@@ -849,7 +854,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkoutModal = document.getElementById('checkout-modal');
     const checkoutModalClose = document.getElementById('checkout-modal-close');
     const checkoutForm = document.getElementById('checkout-form');
-    const checkoutSummary = document.getElementById('checkout-order-summary');
     const checkoutDateInput = document.getElementById('checkout-pickup-date');
     const checkoutDateError = document.getElementById('checkout-date-error');
     const checkoutNameInput = document.getElementById('checkout-name');
@@ -875,7 +879,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function validateCheckoutDetails() {
         if (!isValidPickupDate(checkoutDateInput.value)) {
-            showCheckoutStep(1, false);
+            showCheckoutStep(0, false);
             checkoutDateError.hidden = false;
             checkoutPickupTrigger.focus({ preventScroll: true });
             return false;
@@ -883,7 +887,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const invalidField = [checkoutNameInput, checkoutPhoneInput].find(field => !field.validity.valid);
         if (invalidField) {
-            showCheckoutStep(1, false);
+            showCheckoutStep(0, false);
             invalidField.reportValidity();
             return false;
         }
@@ -892,14 +896,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkoutPrev.addEventListener('click', () => showCheckoutStep(checkoutStep - 1));
     checkoutNext.addEventListener('click', () => {
-        if (checkoutStep === 1) {
+        if (checkoutStep === 0) {
             if (!validateCheckoutDetails()) return;
-            document.getElementById('checkout-review-total').textContent = `NT$ ${cartTotal()}`;
+            document.getElementById('checkout-review-total').textContent = `NT$ ${cartTotal().toLocaleString()}`;
             document.getElementById('checkout-review-items').textContent = cartItems.map(i => `${i.name} × ${i.qty}`).join('、');
             const pickDate = new Date(checkoutDateInput.value + 'T00:00:00');
             document.getElementById('checkout-review-date').textContent = isNaN(pickDate) ? checkoutDateInput.value
                 : `${pickDate.getMonth() + 1}/${pickDate.getDate()}（${'日一二三四五六'[pickDate.getDay()]}）`;
-            document.getElementById('checkout-review-note').textContent = document.getElementById('checkout-note').value.trim() || '—';
+            const noteText = document.getElementById('checkout-note').value.trim();
+            document.getElementById('checkout-review-note').textContent = noteText;
+            document.querySelector('.checkout-review-note-row').hidden = !noteText;
             document.getElementById('checkout-review-name').textContent = checkoutNameInput.value.trim();
             document.getElementById('checkout-review-phone').textContent = checkoutPhoneInput.value.trim();
         }
@@ -911,9 +917,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartItems.length === 0) return;
         closeModal(cartModal);
 
-        checkoutSummary.innerHTML = cartItems.map(it =>
-            `<div class="summary-line"><span>${it.name} × ${it.qty}</span><span>NT$ ${it.price * it.qty}</span></div>`
-        ).join('') + `<div class="summary-line summary-total"><span>小計</span><span>NT$ ${cartTotal()}</span></div>`;
+        checkoutForm.hidden = false;
+        checkoutDone.hidden = true;
+        document.getElementById('checkout-eyebrow-text').textContent = '結帳';
 
         checkoutDateInput.min = toDateKey(getMinPickupDate());
         checkoutDateInput.value = '';
@@ -936,6 +942,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     checkoutModalClose.addEventListener('click', () => closeModal(checkoutModal));
+
+    /* 送出後的「訂單與匯款」（2026-12-07 擁有者）：同一個彈窗換成匯款資料，金額最大、48 小時期限寫成日期時間 */
+    const checkoutDone = document.getElementById('checkout-done');
+    document.getElementById('checkout-done-ok').addEventListener('click', () => closeModal(checkoutModal));
+    function showCheckoutDone(total) {
+        const due = new Date(Date.now() + 48 * 3600 * 1000);
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('checkout-done-total').textContent = `NT$ ${Number(total).toLocaleString()}`;
+        document.getElementById('checkout-done-due').textContent =
+            `${due.getMonth() + 1}/${due.getDate()}（${'日一二三四五六'[due.getDay()]}）${pad(due.getHours())}:${pad(due.getMinutes())} 前`;
+        checkoutForm.hidden = true;
+        checkoutDone.hidden = false;
+        document.getElementById('checkout-eyebrow-text').textContent = '訂單與匯款';
+        document.getElementById('checkout-done-title').focus({ preventScroll: true });
+    }
+    window.cdPreviewCheckoutDone = total => { openModal(checkoutModal); showCheckoutDone(total || 1000); };
 
     /* 複製匯款帳號：跟設計系統文件裡定案的「複製成功文字 #1F5C24」同一套語意色，
        不是隨手挑的綠色。圖示 1.2 秒後自動換回原本的複製圖示 */
@@ -1124,12 +1146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .then(() => {
                 checkoutForm.reset();
-                closeModal(checkoutModal);
-                if (typeof window.showOrderReceipt === 'function') {
-                    window.showOrderReceipt(receiptData);
-                } else {
-                    alert('訂單已送出！請依彈窗內的帳戶資訊完成匯款，我們確認款項後會於出貨前透過 LINE 提供取貨資訊。');
-                }
+                showCheckoutDone(receiptData.subtotal);
             })
             .catch(err => {
                 checkoutError.textContent = '訂單送出失敗，請稍後再試（' + err.code + '）';

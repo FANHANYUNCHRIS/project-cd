@@ -11662,3 +11662,75 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 :root .hero-product:focus-visible { outline-color: var(--brand-pink); }
 html body #products .xpanel .xcard-eyebrow.xcard-eyebrow::before { border-left-color: var(--brand-pink) !important; color: var(--brand-pink) !important; }
 html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-text) !important; border-color: var(--brand-pink) !important; }
+
+/* ===================== 購物車／結帳／訂單與匯款 重做（擁有者 2026-12-07：極簡、科技、清楚）=====================
+   購物車：高度跟著內容走（底部浮起的一張），清單→兩列說明→小計→結帳。
+   結帳：兩步（填資料 → 確認），確認頁像收據，合計最大。
+   送出後：同一張彈窗換成「訂單已送出」：要匯的金額最大、期限寫成日期時間、帳號可複製、三步驟、LINE 傳後五碼。 */
+@media (max-width: 1024px) {
+    html:not(.kb-open) #cart-modal .hsheet { top: auto !important; height: auto !important; max-height: calc(100dvh - 120px); }
+}
+#cart-body { flex-direction: column; gap: var(--sp-4); }
+#cart-modal .cart-items-list { margin: 0; }
+.cart-foot { display: flex; flex-direction: column; gap: var(--sp-4); }
+.cart-foot[hidden] { display: none; }
+.cart-facts-min { margin: 0 !important; padding: var(--sp-3) var(--sp-4) !important; border-radius: 14px; background: var(--apple-card-2); }
+.cart-facts-min > div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 6px 0 !important; border: 0 !important; }
+.cart-facts-min dt { color: var(--apple-sub) !important; font-weight: 500; }
+.cart-facts-min dd { margin: 0; color: var(--apple-text) !important; font-weight: 700; text-align: right; }
+#cart-modal .cart-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#cart-modal .cart-summary span:first-child { font: 600 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+#cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+#cart-modal #btn-go-checkout { margin: 0 !important; }
+
+/* 結帳確認頁 */
+.checkout-receipt { margin: var(--sp-2) 0 0 !important; padding: var(--sp-2) var(--sp-4) !important; border-radius: 16px; background: var(--apple-card-2); }
+.checkout-receipt > div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: 12px 0 !important; border-bottom: 1px solid var(--apple-line) !important; }
+.checkout-receipt > div:last-child { border-bottom: 0 !important; }
+.checkout-receipt > div[hidden] { display: none; }
+.checkout-receipt dt { flex: none; color: var(--apple-sub) !important; font-weight: 500; }
+.checkout-receipt dd { margin: 0; text-align: right; color: var(--apple-text) !important; font-weight: 700; overflow-wrap: anywhere; }
+.checkout-total { display: flex; align-items: baseline; justify-content: space-between; margin: var(--sp-5) 0 0; padding: 0 var(--sp-1); }
+.checkout-total span:first-child { font: 600 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.checkout-total span:last-child { font: 800 32px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.checkout-review .checkout-legal { margin-top: auto !important; padding-top: var(--sp-4); text-align: center; font-size: 13px !important; color: var(--apple-sub) !important; }
+.checkout-review:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
+
+/* 送出後：訂單與匯款 */
+.checkout-done:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-4); }
+.checkout-done-title { margin: var(--sp-2) 0 0; font: 900 30px 'Noto Sans TC', sans-serif; color: var(--apple-text); outline: none; }
+.checkout-done-amount { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: var(--sp-5); border-radius: 18px;
+    background: var(--brand-cyan); color: var(--on-brand); }
+.checkout-done-amount span { font: 700 16px 'Noto Sans TC', sans-serif; }
+.checkout-done-amount b { font: 800 34px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+.checkout-done-due { margin: calc(var(--sp-2) * -1) 0 0; text-align: right; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.checkout-done-due::before { content: '期限 '; font-weight: 500; }
+.checkout-done .checkout-payment-card { margin: 0 !important; padding: var(--sp-2) var(--sp-4) !important; border-radius: 16px; background: var(--apple-card-2) !important; border: 0 !important; }
+.checkout-done .checkout-payment-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 !important; border-bottom: 1px solid var(--apple-line); }
+.checkout-done .checkout-payment-row:last-child { border-bottom: 0; }
+.checkout-done .checkout-payment-label { color: var(--apple-sub) !important; font-weight: 500; }
+.checkout-done .checkout-payment-value { color: var(--apple-text) !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+.checkout-done-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.checkout-done-steps li { counter-increment: step; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+    font: 600 13px/1.35 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.checkout-done-steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--brand-cyan); color: var(--brand-cyan-text, var(--brand-cyan)); font: 800 14px 'League Spartan', sans-serif; }
+.checkout-done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: auto; }
+.checkout-done-line { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 100px;
+    background: var(--apple-card-2); color: var(--apple-text); font: 700 16px 'Noto Sans TC', sans-serif; text-decoration: none; }
+.checkout-done-line i { color: #06C755; font-size: 20px; }
+.checkout-done-ok { margin: 0 !important; min-height: 52px; }
+#checkout-form[hidden] { display: none !important; }
+.checkout-done .checkout-payment-card { flex: none !important; height: auto !important; min-height: 0 !important; display: block !important; }
+.checkout-done .checkout-payment-row { flex: none !important; }
+/* 確認頁：收據卡撐滿，合計放在卡片最下面 */
+.checkout-receipt { flex: 1 !important; display: flex !important; flex-direction: column; height: auto !important; }
+.checkout-receipt > .checkout-total { margin-top: auto !important; padding: var(--sp-4) 0 var(--sp-2) !important; border-top: 1px solid var(--apple-line) !important; border-bottom: 0 !important; align-items: baseline; }
+.checkout-receipt > .checkout-total dt { font: 600 15px 'Noto Sans TC', sans-serif; }
+.checkout-receipt > .checkout-total dd { font: 800 32px 'League Spartan', 'Noto Sans TC', sans-serif !important; font-variant-numeric: tabular-nums; }
+.checkout-review .checkout-legal { margin-top: var(--sp-3) !important; padding-top: 0; }
+/* 匯款畫面：金額卡撐滿剩下的高度，金額置中放大，期限放在卡裡 */
+.checkout-done-amount { flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); text-align: center; min-height: 160px; }
+.checkout-done-amount b { font-size: 44px; line-height: 1; }
+.checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--on-brand); opacity: 0.75; }
+.checkout-done-actions { margin-top: 0; }
