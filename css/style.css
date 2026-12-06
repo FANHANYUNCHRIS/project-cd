@@ -11569,3 +11569,25 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 .xpanel .pcard-ico { stroke: currentColor !important; }
 /* 品牌卡背面：小標後面的「研究方法／名字的意思」跟下面大標題重複，拿掉 */
 .fback .pcard-back-head .xcard-eyebrow-en[data-pane] { display: none !important; }
+
+/* ===================== 電玩點綴：青藍色 HUD（擁有者 2026-12-07：電玩感點綴就好）=====================
+   電玩感只出現在固定幾個地方、全部用品牌青：
+   1. 所有卡片與面板小標前的 ▶ ＝ RPG 選單游標
+   2. 「獲得道具」小視窗：圖示外圈、標籤、兩側短線
+   3. 會員卡「累積」：等級盾牌、LEVEL／EXP 字、經驗值條
+   淺色模式青色字用深青 --brand-cyan-text（對比夠），色塊／線條用亮青。 */
+html body :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet, .xpanel) .xcard-eyebrow::before { border-left-color: var(--brand-cyan) !important; color: var(--brand-cyan) !important; }
+html body :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet, .xpanel) .hs-tri,
+html body .hs-tri { border-left-color: var(--brand-cyan) !important; }
+
+html body .item-get-card .item-get-art { box-shadow: 0 0 0 1.5px var(--brand-cyan) !important; color: var(--brand-cyan) !important; }
+html body .item-get-card .item-get-art i { color: var(--brand-cyan) !important; }
+html body .item-get-card .item-get-label { color: var(--brand-cyan-text) !important; }
+html body .item-get-card .item-get-label::before,
+html body .item-get-card .item-get-label::after { background: var(--brand-cyan) !important; }
+
+html body #account-modal .game-level-icon { color: var(--brand-cyan) !important; stroke: var(--brand-cyan) !important; }
+html body #account-modal .game-exp-head span:first-child,
+html body #account-modal .game-level ~ * .game-label,
+html body #account-modal .game-face-tag { color: var(--brand-cyan-text) !important; }
+html body #account-modal .account-tier-progress-fill { background: var(--brand-cyan) !important; box-shadow: none !important; }
