@@ -11190,7 +11190,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"]) { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
@@ -11214,7 +11214,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
 :root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
 :root[data-theme="light"] #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
-:root[data-theme="light"] #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root[data-theme="light"] #checkout-modal .pickup-day.is-picked { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
 :root[data-theme="light"] #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
 :root[data-theme="light"] .hsheet { background: rgb(250 250 255 / 0.9) !important; }
@@ -11274,7 +11274,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"]) { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
@@ -11298,7 +11298,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
 :root:not([data-theme="dark"]) #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root:not([data-theme="dark"]) #checkout-modal .pickup-day.is-picked { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
 :root:not([data-theme="dark"]) #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
 :root:not([data-theme="dark"]) .hsheet { background: rgb(250 250 255 / 0.9) !important; }
@@ -11431,3 +11431,49 @@ html, body { background: var(--apple-page); }
 .item-get-sparks i { box-shadow: none !important; }
 /* 導覽列選中：不發光，只放大、變白（蘋果分頁列做法） */
 .navbar { --nav-glow: none; }
+
+/* ===================== 品牌雙主色：青 10%＋粉 5%（擁有者 2026-12-06）=====================
+   青＝所有「可以按」的主要按鈕、導覽列選中、焦點框（咖啡線也用青）。
+   粉＝甜點線的標示（產品卡的「甜點」標籤）。不做按鈕。
+   色塊上的字一律炭黑 #1D1D1F（青、粉都太淡，白字看不清）。
+   淺色模式的青字／粉字用深一階：#007A82、#B5476A；深色模式直接用原色。 */
+:root {
+    --brand-cyan: #3CCFD3;
+    --brand-cyan-hover: #34BCC0;
+    --brand-pink: #F5B8C9;
+    --on-brand: #1D1D1F;
+    --brand-cyan-text: #3CCFD3;
+    --brand-pink-text: #F5B8C9;
+}
+:root[data-theme="light"] { --brand-cyan-text: #007A82; --brand-pink-text: #B5476A; }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --brand-cyan-text: #007A82; --brand-pink-text: #B5476A; }
+}
+html body :is(.xbtn-solid, .btn-submit, .btn-modal-cta, .pickup-ok) {
+    background: var(--brand-cyan) !important;
+    color: var(--on-brand) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+html body :is(.xbtn-solid, .btn-submit, .btn-modal-cta, .pickup-ok) * { color: inherit !important; }
+@media (hover: hover) {
+    html body :is(.xbtn-solid, .btn-submit, .btn-modal-cta, .pickup-ok):hover:not(:disabled) { background: var(--brand-cyan-hover) !important; }
+}
+html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) !important; opacity: 0.4; }
+/* 導覽列（一直是深色底）：選中那格用青色 */
+.navbar .nav-links .mobile-tab-selected {
+    color: var(--brand-cyan) !important;
+    background: radial-gradient(circle closest-side, rgb(60 207 211 / 0.22), rgb(60 207 211 / 0) 100%) !important;
+}
+.navbar .nav-links a.active { color: var(--brand-cyan) !important; }
+.navbar .nav-links .cart-badge, .navbar .cart-badge { background: var(--brand-cyan) !important; color: var(--on-brand) !important; }
+.navbar .nav-links :is(a, button):focus-visible { outline-color: var(--brand-cyan) !important; }
+:focus-visible { outline-color: var(--brand-cyan-text); }
+/* 甜點線標籤（粉） */
+.line-tag {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px;
+    font: 700 12px/1 'Noto Sans TC', sans-serif; letter-spacing: 0.08em;
+}
+.line-tag--dessert { background: var(--brand-pink); color: var(--on-brand) !important; }
+.line-tag--coffee { background: var(--brand-cyan); color: var(--on-brand) !important; }
+.rpg-card-head { display: flex; align-items: center; gap: 8px; }
