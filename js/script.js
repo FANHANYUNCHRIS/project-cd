@@ -2348,6 +2348,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         img.className = 'bcard-person-photo';
         img.src = 'scratch/person-preview.jpg';
         img.alt = '';
+        img.onerror = () => img.remove();
         box.appendChild(img);
     });
 })();

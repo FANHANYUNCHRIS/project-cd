@@ -11864,3 +11864,28 @@ html body .bcard-person .bcard-people > .bcard-person-empty::before,
 html body .bcard-person .bcard-people > .bcard-person-empty::after { display: none !important; }
 html body .bcard-person .bcard-stage-top.bcard-people { margin: 0 !important; padding: 0 !important; border-radius: inherit; overflow: hidden; }
 .bcard-person-photo { border-radius: 0 !important; }
+
+/* ===================== Gemini 檢查修正（2026-12-07）===================== */
+/* (2) 舊「累積」面的手機規則不要套到新的「紀錄」頁 */
+html body #account-modal .member-v2 #game-face-1 { justify-content: flex-start !important; gap: var(--sp-2) !important; }
+/* (4) 頁籤 44 高、鍵盤焦點用青色看得到 */
+#account-modal .mv2-tabs .game-card-tab { height: 44px !important; min-height: 44px !important; }
+#account-modal .mv2-tabs .game-card-tab:focus-visible { outline: 2px solid var(--brand-cyan) !important; outline-offset: 2px !important; }
+/* 經驗值條間距只留一個 */
+.mv2-exp.game-exp { gap: 0 !important; }
+#account-modal #game-face-0 .mv2-info > div { min-height: 0 !important; }
+/* (1) 矮螢幕（iPhone SE、網址列展開、筆電）：上半部縮小，登出和紀錄翻頁都放得下 */
+@media (max-height: 820px) {
+    .mv2-hero { padding: var(--sp-4); gap: var(--sp-3); }
+    .mv2-avatar { width: 52px; height: 52px; font-size: 22px; }
+    .mv2-name { font-size: 22px; }
+    .mv2-stats > div { padding: var(--sp-2) var(--sp-3); }
+    .mv2-stats dd { font-size: 20px; }
+    #account-modal .member-v2 { gap: var(--sp-3); }
+    .mv2-info > div { padding: 10px 0 !important; }
+}
+@media (max-height: 700px) {
+    .mv2-stats { display: none; }
+    .mv2-info > div { padding: 8px 0 !important; }
+    #account-modal .mv2-logout { min-height: 44px; }
+}

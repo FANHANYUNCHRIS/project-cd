@@ -121,13 +121,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (gameCardInner) {
         let sx = 0, sy = 0, tracking = false;
-        gameCardInner.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; tracking = true; });
-        gameCardInner.addEventListener('pointerup', e => {
+        gameCardInner.addEventListener('pointerdown', e => {
+            if (e.target.closest('button, a, input')) return; // 2026-12-07 Gemini：在登出鈕上滑動不能變成點到登出
+            sx = e.clientX; sy = e.clientY; tracking = true;
+        });
+        window.addEventListener('pointerup', e => {
             if (!tracking) return;
             tracking = false;
             const dx = e.clientX - sx, dy = e.clientY - sy;
             if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
             showGameFace(gameFace + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+            const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+            window.addEventListener('click', eat, { capture: true, once: true });
+            setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 300);
         });
         gameCardInner.addEventListener('pointercancel', () => { tracking = false; });
     }
@@ -211,7 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = doc.exists ? doc.data() : {};
             accountInfoName.textContent = data.displayName || '—';
             const avatar = document.getElementById('game-avatar');
-            if (avatar) avatar.textContent = (data.displayName || (currentUser && currentUser.email) || '?').trim().charAt(0).toUpperCase();
+            const who = (data.displayName || '').trim() || ((currentUser && currentUser.email) || '').trim() || '?';
+            if (avatar) avatar.textContent = ([...who][0] || '?').toUpperCase();
             accountInfoEmail.textContent = data.email || (currentUser && currentUser.email) || '—';
             accountInfoPhone.textContent = data.phone || '—';
             accountInfoBirthday.textContent = formatBirthdayDisplay(data.birthday);
@@ -738,6 +745,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function unsubscribeCart() {
         if (cartUnsubscribe) { cartUnsubscribe(); cartUnsubscribe = null; }
         cartItems = [];
+        // 登出時清掉會員卡（Gemini 2026-12-07）
+        ['account-info-name', 'account-info-email', 'account-info-phone', 'account-info-birthday', 'account-info-created',
+         'game-hero-class', 'account-info-spend', 'game-order-count', 'account-tier-progress-text'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.textContent = '—';
+        });
+        const avatarEl = document.getElementById('game-avatar'); if (avatarEl) avatarEl.textContent = '?';
+        const fillEl = document.getElementById('account-tier-progress-fill'); if (fillEl) fillEl.style.width = '0%';
         // 登出時清掉結帳欄位，下一個登入的人不會看到上一個人的姓名電話
         const formEl = document.getElementById('checkout-form');
         if (formEl) {

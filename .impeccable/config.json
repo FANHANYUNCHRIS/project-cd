@@ -59,6 +59,15 @@
         ],
         "createdAt": "2026-12-03T11:38:47.916Z",
         "reason": "Claude decided 2026-12-03: beige is only the coffee-zone tint in a four-colour per-zone backdrop (coffee/pink/teal/lavender) derived from each zone's accent, not a default page surface"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "admin.html"
+        ],
+        "createdAt": "2026-12-06T13:34:32.899Z",
+        "reason": "Claude judgment: PROJECT.CD is the brand wordmark set inline beside the h1 in the top bar, not an eyebrow above it"
       }
     ]
   }
