@@ -11652,3 +11652,13 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     color: var(--on-brand) !important; padding: 0 4px !important; min-height: 0 !important;
     font: 800 15px 'Noto Sans TC', sans-serif !important;
 }
+
+
+/* ===================== 正面 3D 隱藏、粉紅回來（擁有者 2026-12-07）=====================
+   青＝咖啡線＋主要按鈕；粉＝甜點線。目前唯一的商品是土鳳梨酥（甜點），所以「商品本身」的標示用粉：
+   封面主打商品那條、產品卡的 ▶ 游標與 No.001。購物、送出等動作按鈕維持青色。 */
+.xpanel .pcard-stage-front { display: none !important; }
+:root .hero-flip .hero-product { background: var(--brand-pink) !important; }
+:root .hero-product:focus-visible { outline-color: var(--brand-pink); }
+html body #products .xpanel .xcard-eyebrow.xcard-eyebrow::before { border-left-color: var(--brand-pink) !important; color: var(--brand-pink) !important; }
+html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-text) !important; border-color: var(--brand-pink) !important; }

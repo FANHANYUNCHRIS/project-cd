@@ -662,7 +662,8 @@ document.addEventListener('DOMContentLoaded', () => {
         /* 2026-12-07 擁有者選「科技感主視覺」：正面原本是「圖片準備中」，改放固定角度的 3D 鳳梨酥。
            卡片接近畫面才載入，避免拖慢首頁；背面那顆仍然可以拖曳旋轉。 */
         const frontStage = front.querySelector('.pcard-stage-front');
-        if (frontStage && 'IntersectionObserver' in window) {
+        const SHOW_FRONT_3D = false; // 2026-12-07 擁有者：正面 3D 先隱藏；要再打開改成 true
+        if (SHOW_FRONT_3D && frontStage && 'IntersectionObserver' in window) {
             const io3d = new IntersectionObserver(entries => {
                 if (!entries.some(e => e.isIntersecting)) return;
                 io3d.disconnect();
