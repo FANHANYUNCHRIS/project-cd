@@ -1,133 +1,215 @@
-/* 訂單管理後台專用樣式（獨立於主網站，只有 admin.html 會載入） */
-
-.admin-body {
-    background-color: rgba(29, 29, 31, 0.03);
-    min-height: 100vh;
-    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+/* =========================================
+   訂單後台（admin.html）— 2026-12-06 重做
+   獨立樣式，不載入首頁的 style.css。手機（390 寬）優先。
+   黑白為主、金色只點在「今天取貨」和金額核對提醒；
+   元件照 iOS：分段控制器、44px 觸控目標、圓角卡片清單。
+   ========================================= */
+:root {
+    --ink: #16161a;
+    --ink-soft: rgba(22, 22, 26, 0.72);
+    --ink-faint: rgba(22, 22, 26, 0.5);
+    --line: rgba(22, 22, 26, 0.1);
+    --bg: #f4f2ee;
+    --card: #ffffff;
+    --fill: rgba(118, 118, 128, 0.12);
+    --gold: #B8955A;
+    --gold-ink: #8A6A35;
+    --gold-tint: rgba(184, 149, 90, 0.12);
+    --red: #c2410c;
+    --red-tint: rgba(194, 65, 12, 0.08);
+    --green: #2f7d4f;
+    --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;
+    --font-brand: 'League Spartan', 'Noto Sans TC', sans-serif;
+    --radius: 16px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.admin-wrap {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 48px 24px;
-}
-
-.admin-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 32px;
-}
-
-.admin-header h1 {
-    font-size: var(--fs-h2);
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    background: var(--bg);
     color: var(--ink);
+    font: 400 16px/1.5 var(--font);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- 頂欄 ---------- */
+.ad-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    background: rgba(244, 242, 238, 0.86);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid var(--line);
+}
+.ad-brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ad-logo { font: 700 12px/1 var(--font-brand); letter-spacing: 0.14em; color: var(--ink-faint); }
+.ad-bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+.ad-ghost {
+    min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+    background: var(--fill); font-size: 15px; font-weight: 500;
+}
+.ad-ghost:active { opacity: 0.6; }
+
+.ad-main {
+    max-width: 640px; margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
 }
 
-.admin-logout-btn {
-    width: auto;
-    padding: 12px 24px;
+/* ---------- 登入 ---------- */
+.ad-card { background: var(--card); border-radius: var(--radius); padding: 24px 20px; }
+.ad-login { display: grid; gap: 16px; padding-top: 8vh; }
+.ad-login-card { display: grid; gap: 16px; }
+.ad-card h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.ad-denied p { margin: 8px 0 0; color: var(--ink-soft); }
+.ad-field { display: grid; gap: 6px; }
+.ad-field span { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.ad-field input {
+    min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px;
+    background: var(--fill); font-size: 16px; /* 16px 以上 iPhone 才不會自動放大畫面 */
+}
+.ad-field input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.ad-error { margin: 0; color: var(--red); font-size: 14px; }
+.ad-primary {
+    min-height: 50px; border: 0; border-radius: 14px;
+    background: var(--ink); color: #fff; font-size: 17px; font-weight: 700;
+    transition: transform 0.15s var(--ease), opacity 0.15s;
+}
+.ad-primary:active { transform: scale(0.97); }
+.ad-primary:disabled { opacity: 0.5; }
+
+/* ---------- 摘要三格 ---------- */
+.ad-stats { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; }
+.ad-stat {
+    display: grid; gap: 2px; padding: 12px;
+    background: var(--card); border-radius: 14px; min-width: 0;
+}
+.ad-stat-label { font-size: 12px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+.ad-stat-num {
+    font: 700 28px/1.1 var(--font-brand); letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ad-stat-num small { font-size: 13px; font-weight: 500; margin-right: 2px; color: var(--ink-soft); }
+.ad-stat--hot { background: var(--ink); color: #fff; }
+.ad-stat--hot .ad-stat-label { color: rgba(255, 255, 255, 0.72); }
+.ad-stat--hot .ad-stat-num { color: var(--gold); }
+
+/* ---------- 篩選與搜尋 ---------- */
+.ad-tools { display: grid; gap: 10px; margin: 16px 0 8px; }
+.ad-seg {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 2px; border-radius: 10px; background: var(--fill);
+}
+.ad-seg button {
+    min-height: 40px; border: 0; border-radius: 8px; background: transparent;
+    font-size: 14px; font-weight: 500; color: var(--ink-soft);
+    transition: background 0.2s var(--ease), color 0.2s;
+}
+.ad-seg button[aria-selected="true"] {
+    background: var(--card); color: var(--ink); font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.ad-seg .ad-seg-count { margin-left: 3px; font: 500 12px var(--font-brand); opacity: 0.7; }
+.ad-search {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--fill);
+}
+.ad-search svg { width: 18px; height: 18px; fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-linecap: round; flex: none; }
+.ad-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; outline: none; }
+
+/* ---------- 依取貨日分組 ---------- */
+.ad-group { margin-top: 20px; }
+.ad-group-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0 4px 8px; font-size: 13px; font-weight: 500; color: var(--ink-soft);
+}
+.ad-group-head strong { font-size: 17px; color: var(--ink); margin-right: 6px; }
+.ad-group--late .ad-group-head strong { color: var(--red); }
+.ad-group--today .ad-group-head strong { color: var(--gold-ink); }
+.ad-group-sum { font: 500 13px var(--font-brand); font-variant-numeric: tabular-nums; }
+.ad-group-list { display: grid; gap: 8px; }
+
+/* ---------- 訂單卡 ---------- */
+.ad-order {
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    display: grid; gap: 12px;
+}
+.ad-order--late { box-shadow: inset 3px 0 0 var(--red); }
+.ad-order--done, .ad-order--cancelled { opacity: 0.62; }
+.ad-order--cancelled .ad-items, .ad-order--cancelled .ad-total { text-decoration: line-through; }
+
+.ad-order-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-who { min-width: 0; }
+.ad-name { margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.ad-meta { margin: 2px 0 0; font-size: 12px; color: var(--ink-faint); }
+.ad-call {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--fill); color: var(--ink); text-decoration: none;
+    font: 500 15px var(--font-brand); font-variant-numeric: tabular-nums;
+}
+.ad-call svg { width: 16px; height: 16px; fill: currentColor; }
+.ad-call:active { opacity: 0.6; }
+
+.ad-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.ad-items li { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.ad-items li span:last-child { font-family: var(--font-brand); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+.ad-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-top: 10px; border-top: 0.5px solid var(--line);
+    font-size: 14px; color: var(--ink-soft);
+}
+.ad-total b { font: 700 20px var(--font-brand); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ad-note {
+    margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--fill);
+    font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ad-note::before { content: '備註　'; font-weight: 700; color: var(--ink-soft); }
+.ad-warn {
+    margin: 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--gold-tint); color: var(--gold-ink); font-size: 14px; font-weight: 500;
 }
 
-.admin-panel {
-    background-color: var(--white);
-    border-radius: 20px;
-    padding: 48px;
-    box-shadow: 0 20px 50px -30px var(--glow);
+/* 狀態切換：三顆按鈕的分段控制器 */
+.ad-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ad-status button {
+    min-height: 44px; border: 0; border-radius: 12px; background: var(--fill);
+    font-size: 15px; font-weight: 500; color: var(--ink-soft);
+    transition: background 0.2s var(--ease), color 0.2s, transform 0.15s var(--ease);
+}
+.ad-status button:active { transform: scale(0.96); }
+.ad-status button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+.ad-status button[data-status="completed"][aria-pressed="true"] { background: var(--green); }
+.ad-status button[data-status="cancelled"][aria-pressed="true"] { background: var(--ink-faint); }
+.ad-status button:disabled { opacity: 0.5; }
+
+.ad-empty { margin: 48px 0; text-align: center; color: var(--ink-faint); }
+
+.ad-toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20;
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
+    background: var(--ink); color: #fff; font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
-.admin-login-form {
-    max-width: 360px;
-    margin: 0 auto;
+.ad-demo-tag {
+    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+    background: var(--gold); color: #fff; font-size: 11px; font-weight: 700; vertical-align: 2px;
 }
 
-.admin-denied-msg {
-    text-align: center;
-    color: #B30000;
-    margin-top: 16px;
-}
-
-.admin-orders-empty {
-    text-align: center;
-    color: var(--ink-soft);
-}
-
-.admin-table-wrap {
-    overflow-x: auto;
-}
-
-.admin-orders-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-small);
-}
-
-.admin-orders-table th,
-.admin-orders-table td {
-    text-align: left;
-    padding: 20px 16px;
-    white-space: nowrap;
-}
-
-.admin-orders-table th {
-    color: var(--ink-soft);
-    font-weight: 700;
-    padding-top: 0;
-    padding-bottom: 24px;
-}
-
-.admin-orders-table td.admin-col-note {
-    white-space: normal;
-    max-width: 200px;
-}
-
-.admin-orders-table td.admin-col-items,
-.admin-orders-table td.admin-col-qty {
-    line-height: 1.6;
-}
-
-.admin-row-completed {
-    opacity: 0.55;
-}
-
-.admin-row-cancelled {
-    opacity: 0.4;
-}
-
-/* 待處理且明後天就要取貨的訂單：淡紅底提醒，取貨日期欄位加粗標紅，
-   沿用設計系統核准的錯誤語意色 #B30000 */
-.admin-row-urgent {
-    background-color: rgba(179, 0, 0, 0.06);
-}
-
-.admin-row-urgent td:nth-child(2) {
-    color: #B30000;
-    font-weight: 700;
-}
-
-/* iOS 填色選單按鈕：關掉瀏覽器原生下拉箭頭，換成自訂 chevron，
-   底色用 ink 6% 的灰階填色（不是新增色相，只是既有 --ink 的低透明度變體），
-   對應 iOS 灰底填色按鈕（Bordered/Tinted Gray Button）樣式 */
-.admin-status-select {
-    -webkit-appearance: none;
-    appearance: none;
-    height: 44px;
-    padding: 0 40px 0 16px;
-    border-radius: 100px;
-    border: none;
-    background-color: rgba(22, 22, 26, 0.06);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316161a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    background-size: 16px;
-    color: var(--ink);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
-}
-
-.admin-status-select:active {
-    transform: scale(0.96);
-    background-color: rgba(22, 22, 26, 0.1);
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
 }

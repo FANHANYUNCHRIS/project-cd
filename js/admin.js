@@ -1,177 +1,323 @@
+/* =========================================
+   訂單後台（admin.html）— 2026-12-06 重做
+   - 手機優先：依取貨日分組的訂單卡，今天／過期沒處理的排最上面
+   - 一鍵撥電話、搜尋、待處理／已完成／已取消篩選、本月營業額
+   - 標「已完成」時幫會員加點數與累計消費（同一筆寫入，不會只成功一半）
+   安全：
+   - 程式裡不再寫店主信箱，只放它的 SHA-256 雜湊，用來決定要不要顯示後台畫面；
+     真正擋人的是 Firebase 的資料庫規則（不是店主就讀不到 orders）。
+   - 客人填的所有文字一律當純文字顯示（esc），不能在後台偷跑程式。
+   - 客人手機送來的金額會和商品定價對一次，對不上就在卡片上提醒。
+   網址加 ?demo=1 會用假訂單示範，不登入、不寫進資料庫。
+   ========================================= */
 document.addEventListener('DOMContentLoaded', () => {
 
-    const OWNER_EMAIL = 'hokutoshinken7ns@gmail.com';
+    const OWNER_HASH = 'bd676092e81b7626884ada9a6f629e24bc3a27d0ddf68b640f09abaa1c7c6b99';
+    // 商品定價（和 js/script.js 的 productsData 對齊；改價格時兩邊都要改）
+    const PRICE_LIST = { '1': { name: '土鳳梨酥', price: 500 } };
+    const STATUS = { new: '待處理', completed: '已完成', cancelled: '已取消' };
+    const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+    const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    const $ = id => document.getElementById(id);
+    const loginSec = $('ad-login'), loginForm = $('ad-login-form'), loginErr = $('ad-login-error');
+    const denied = $('ad-denied'), ordersSec = $('ad-orders'), loading = $('ad-loading');
+    const logoutBtn = $('ad-logout'), list = $('ad-list'), empty = $('ad-empty');
+    const searchInput = $('ad-search'), toastEl = $('ad-toast');
+    const segBtns = [...document.querySelectorAll('.ad-seg button')];
 
-    const loginPanel = document.getElementById('admin-login-panel');
-    const ordersPanel = document.getElementById('admin-orders-panel');
-    const loginForm = document.getElementById('admin-login-form');
-    const loginError = document.getElementById('admin-login-error');
-    const deniedMsg = document.getElementById('admin-denied-msg');
-    const logoutBtn = document.getElementById('admin-logout-btn');
-    const ordersTable = document.getElementById('admin-orders-table');
-    const ordersEmpty = document.getElementById('admin-orders-empty');
-    const ordersTbody = document.getElementById('admin-orders-tbody');
+    let orders = [];
+    let filter = 'new';
+    let query = '';
+    let unsubscribe = null;
 
-    const authErrorMessages = {
-        'auth/invalid-email': '信箱格式不正確',
-        'auth/user-not-found': '查無此帳號',
-        'auth/wrong-password': '密碼錯誤',
-        'auth/invalid-credential': '帳號或密碼錯誤'
-    };
-
-    let ordersUnsubscribe = null;
-
-    const statusLabels = { new: '待處理', completed: '已完成', cancelled: '已取消' };
-
-    loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        loginError.hidden = true;
-        deniedMsg.hidden = true;
-
-        const btn = document.getElementById('btn-admin-login');
-        const textEl = btn.querySelector('.btn-text');
-        const originalText = textEl.textContent;
-        textEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 登入中...';
-        btn.disabled = true;
-
-        const email = document.getElementById('admin-email').value.trim();
-        const password = document.getElementById('admin-password').value;
-
-        auth.signInWithEmailAndPassword(email, password)
-            .then(() => { loginForm.reset(); })
-            .catch(err => {
-                loginError.textContent = authErrorMessages[err.code] || ('登入失敗（' + err.code + '）');
-                loginError.hidden = false;
-            })
-            .finally(() => {
-                textEl.textContent = originalText;
-                btn.disabled = false;
-            });
-    });
-
-    logoutBtn.addEventListener('click', () => auth.signOut());
-
-    function daysUntil(dateStr) {
-        const target = new Date(dateStr + 'T00:00:00');
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return Math.round((target - today) / 86400000);
+    /* ---------- 小工具 ---------- */
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+    const money = n => (Number(n) || 0).toLocaleString('zh-TW');
+    function todayStr(offset = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function dateLabel(str) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(str || '')) return '沒有取貨日';
+        const [y, m, d] = str.split('-').map(Number);
+        return `${m}/${d}（${WEEK[new Date(y, m - 1, d).getDay()]}）`;
+    }
+    async function sha256(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let toastTimer;
+    function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+    }
+    function show(state) {
+        loading.hidden = state !== 'loading';
+        loginSec.hidden = !(state === 'login' || state === 'denied');
+        loginForm.hidden = state !== 'login';
+        denied.hidden = state !== 'denied';
+        ordersSec.hidden = state !== 'orders';
+        logoutBtn.hidden = !(state === 'orders' || state === 'denied') || DEMO;
     }
 
-    function renderOrders(orders) {
-        ordersEmpty.hidden = orders.length > 0;
-        ordersTable.hidden = orders.length === 0;
-        ordersTbody.innerHTML = '';
+    /* 金額核對：小計要等於各品項單價×盒數，已知商品的單價要等於定價 */
+    function priceProblem(order) {
+        const items = order.items || [];
+        let sum = 0;
+        for (const it of items) {
+            const qty = Number(it.qty) || 0;
+            const price = Number(it.price) || 0;
+            if (qty <= 0 || !Number.isInteger(qty)) return '有品項的盒數不正常';
+            const known = PRICE_LIST[it.productId];
+            if (known && price !== known.price) return `${it.name || known.name} 單價是 ${money(price)}，定價是 ${money(known.price)}`;
+            sum += price * qty;
+        }
+        if (sum !== Number(order.subtotal)) return `小計 ${money(order.subtotal)} 和品項加總 ${money(sum)} 對不上`;
+        return '';
+    }
 
-        orders.forEach(order => {
-            const tr = document.createElement('tr');
-            const status = order.status || 'new';
-            if (status === 'new' && daysUntil(order.pickupDate) <= 1) tr.classList.add('admin-row-urgent');
-            if (status === 'completed') tr.classList.add('admin-row-completed');
-            if (status === 'cancelled') tr.classList.add('admin-row-cancelled');
+    /* ---------- 畫面 ---------- */
+    function matches(o) {
+        if (filter !== 'all' && (o.status || 'new') !== filter) return false;
+        if (!query) return true;
+        const hay = [o.customerName, o.phone, o.note, o.email, ...(o.items || []).map(i => i.name)].join(' ').toLowerCase();
+        return hay.includes(query);
+    }
 
-            const itemNames = (order.items || []).map(it => it.name).join('<br>');
-            const itemQtys = (order.items || []).map(it => `× ${it.qty}`).join('<br>');
-            const created = order.createdAt && order.createdAt.toDate
-                ? order.createdAt.toDate().toLocaleString('zh-TW')
-                : '—';
-
-            const statusOptions = Object.keys(statusLabels).map(key =>
-                `<option value="${key}"${key === status ? ' selected' : ''}>${statusLabels[key]}</option>`
-            ).join('');
-
-            tr.innerHTML = `
-                <td><select class="admin-status-select" data-order-id="${order.id}">${statusOptions}</select></td>
-                <td>${order.pickupDate}</td>
-                <td>${order.customerName || ''}</td>
-                <td>${order.phone || ''}</td>
-                <td class="admin-col-items">${itemNames}</td>
-                <td class="admin-col-qty">${itemQtys}</td>
-                <td>NT$ ${order.subtotal || 0}</td>
-                <td class="admin-col-note">${order.note || ''}</td>
-                <td>${created}</td>
-            `;
-            ordersTbody.appendChild(tr);
+    function renderStats() {
+        const today = todayStr();
+        const month = today.slice(0, 7);
+        const live = orders.filter(o => (o.status || 'new') !== 'cancelled');
+        $('ad-stat-today').textContent = live.filter(o => o.pickupDate === today).length;
+        $('ad-stat-new').textContent = orders.filter(o => (o.status || 'new') === 'new').length;
+        $('ad-stat-month-label').textContent = `${Number(month.slice(5))} 月營業額`;
+        $('ad-stat-month').textContent = money(orders
+            .filter(o => o.status === 'completed' && (o.pickupDate || '').startsWith(month))
+            .reduce((s, o) => s + (Number(o.subtotal) || 0), 0));
+        const counts = { new: 0, completed: 0, cancelled: 0, all: orders.length };
+        orders.forEach(o => { counts[o.status || 'new'] = (counts[o.status || 'new'] || 0) + 1; });
+        segBtns.forEach(b => {
+            const f = b.dataset.filter;
+            b.innerHTML = `${STATUS[f] || '全部'}${counts[f] ? `<span class="ad-seg-count">${counts[f]}</span>` : ''}`;
         });
     }
 
-    /* 標記完成時才把消費金額/點數累加到會員資料，且用 pointsAwarded 記錄是否已加過，
-       避免店主之後又切回「待處理」再切回「已完成」時被重複累加 */
-    ordersTbody.addEventListener('change', (e) => {
-        const select = e.target.closest('.admin-status-select');
-        if (!select) return;
-        const orderId = select.dataset.orderId;
-        const newStatus = select.value;
-        const orderRef = db.collection('orders').doc(orderId);
+    function orderCard(o) {
+        const status = o.status || 'new';
+        const late = status === 'new' && o.pickupDate && o.pickupDate < todayStr();
+        const created = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : null;
+        const createdText = created
+            ? `${created.getMonth() + 1}/${created.getDate()} ${String(created.getHours()).padStart(2, '0')}:${String(created.getMinutes()).padStart(2, '0')} 下單`
+            : '';
+        const problem = priceProblem(o);
+        const phone = String(o.phone || '').trim();
+        const tel = phone.replace(/[^\d+]/g, '');
+        const items = (o.items || []).map(it =>
+            `<li><span>${esc(it.name)}</span><span>× ${esc(it.qty)}</span></li>`).join('');
+        const statusBtns = Object.keys(STATUS).map(k =>
+            `<button type="button" data-status="${k}" aria-pressed="${k === status}">${STATUS[k]}</button>`).join('');
+        const cls = ['ad-order', late && 'ad-order--late', status === 'completed' && 'ad-order--done', status === 'cancelled' && 'ad-order--cancelled'].filter(Boolean).join(' ');
 
-        orderRef.get().then(doc => {
-            if (!doc.exists) return;
-            const order = doc.data();
-            const wasAwarded = !!order.pointsAwarded;
-            const willBeCompleted = newStatus === 'completed';
-            const updates = { status: newStatus };
-            const subtotal = order.subtotal || 0;
-            const earnedPoints = Math.floor(subtotal / 10);
+        return `
+        <article class="${cls}" data-id="${esc(o.id)}">
+            <div class="ad-order-top">
+                <div class="ad-who">
+                    <p class="ad-name">${esc(o.customerName) || '（沒填姓名）'}</p>
+                    <p class="ad-meta">${esc(createdText)}${o.email ? `・${esc(o.email)}` : ''}</p>
+                </div>
+                ${tel ? `<a class="ad-call" href="tel:${esc(tel)}" aria-label="打電話給 ${esc(o.customerName)}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+                    ${esc(phone)}</a>` : ''}
+            </div>
+            <ul class="ad-items">${items}</ul>
+            <div class="ad-total"><span>小計</span><b>NT$ ${money(o.subtotal)}</b></div>
+            ${problem ? `<p class="ad-warn">金額要核對：${esc(problem)}</p>` : ''}
+            ${o.note ? `<p class="ad-note">${esc(o.note)}</p>` : ''}
+            <div class="ad-status" role="group" aria-label="訂單狀態">${statusBtns}</div>
+        </article>`;
+    }
 
-            if (!wasAwarded && willBeCompleted && order.uid) {
-                updates.pointsAwarded = true;
-                db.collection('users').doc(order.uid).update({
-                    points: firebase.firestore.FieldValue.increment(earnedPoints),
-                    completedSpend: firebase.firestore.FieldValue.increment(subtotal)
-                }).catch(err => console.error('更新會員點數失敗', err));
-            } else if (wasAwarded && !willBeCompleted && order.uid) {
-                updates.pointsAwarded = false;
-                db.collection('users').doc(order.uid).update({
-                    points: firebase.firestore.FieldValue.increment(-earnedPoints),
-                    completedSpend: firebase.firestore.FieldValue.increment(-subtotal)
-                }).catch(err => console.error('更新會員點數失敗', err));
-            }
-
-            return orderRef.update(updates);
-        }).catch(err => {
-            console.error('更新訂單狀態失敗', err);
+    function render() {
+        renderStats();
+        const today = todayStr(), tomorrow = todayStr(1);
+        const shown = orders.filter(matches);
+        // 待處理：日期由近到遠（過期的最前面）；已完成／已取消／全部：最新的在前
+        const asc = filter === 'new';
+        shown.sort((a, b) => {
+            const da = a.pickupDate || '', db = b.pickupDate || '';
+            return asc ? da.localeCompare(db) : db.localeCompare(da);
         });
+
+        const groups = [];
+        shown.forEach(o => {
+            const late = (o.status || 'new') === 'new' && o.pickupDate && o.pickupDate < today;
+            const key = late ? 'late' : (o.pickupDate || 'none');
+            let g = groups.find(x => x.key === key);
+            if (!g) { g = { key, items: [] }; groups.push(g); }
+            g.items.push(o);
+        });
+        // 「過期沒處理」永遠在最上面
+        groups.sort((a, b) => (b.key === 'late') - (a.key === 'late'));
+
+        list.innerHTML = groups.map(g => {
+            let title, cls = '';
+            if (g.key === 'late') { title = '過了取貨日還沒處理'; cls = 'ad-group--late'; }
+            else if (g.key === today) { title = `今天 ${dateLabel(g.key)}`; cls = 'ad-group--today'; }
+            else if (g.key === tomorrow) title = `明天 ${dateLabel(g.key)}`;
+            else title = dateLabel(g.key);
+            const boxes = g.items.reduce((s, o) => s + (o.items || []).reduce((t, i) => t + (Number(i.qty) || 0), 0), 0);
+            const sum = g.items.reduce((s, o) => s + (Number(o.subtotal) || 0), 0);
+            return `<section class="ad-group ${cls}">
+                <h2 class="ad-group-head"><span><strong>${esc(title)}</strong>${g.items.length} 筆・${boxes} 盒</span><span class="ad-group-sum">NT$ ${money(sum)}</span></h2>
+                <div class="ad-group-list">${g.items.map(orderCard).join('')}</div>
+            </section>`;
+        }).join('');
+
+        empty.hidden = shown.length > 0;
+        if (!shown.length) {
+            empty.textContent = query ? '找不到符合的訂單。'
+                : filter === 'new' ? '目前沒有待處理的訂單。' : '這裡還沒有訂單。';
+        }
+    }
+
+    /* ---------- 篩選、搜尋 ---------- */
+    segBtns.forEach(b => b.addEventListener('click', () => {
+        filter = b.dataset.filter;
+        segBtns.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+        render();
+    }));
+    searchInput.addEventListener('input', () => {
+        query = searchInput.value.trim().toLowerCase();
+        render();
     });
 
-    function subscribeOrders() {
-        ordersUnsubscribe = db.collection('orders').orderBy('pickupDate', 'asc')
-            .onSnapshot(snapshot => {
-                const orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                renderOrders(orders);
-            }, err => {
-                console.error('讀取訂單失敗', err);
-            });
-    }
+    /* ---------- 改狀態 ---------- */
+    list.addEventListener('click', async e => {
+        const btn = e.target.closest('.ad-status button');
+        if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+        const card = btn.closest('.ad-order');
+        const order = orders.find(o => o.id === card.dataset.id);
+        if (!order) return;
+        const next = btn.dataset.status;
+        if (next === 'cancelled' && !confirm(`確定取消 ${order.customerName || '這位客人'} 的訂單？`)) return;
 
-    function unsubscribeOrders() {
-        if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; }
-    }
-
-    auth.onAuthStateChanged(user => {
-        if (user && user.email === OWNER_EMAIL) {
-            loginPanel.hidden = true;
-            ordersPanel.hidden = false;
-            logoutBtn.hidden = false;
-            subscribeOrders();
-        } else if (user) {
-            // 有登入，但不是店主帳號
-            loginPanel.hidden = false;
-            ordersPanel.hidden = true;
-            logoutBtn.hidden = false;
-            deniedMsg.hidden = false;
-            loginForm.hidden = true;
-            unsubscribeOrders();
-        } else {
-            loginPanel.hidden = false;
-            ordersPanel.hidden = true;
-            logoutBtn.hidden = true;
-            deniedMsg.hidden = true;
-            loginForm.hidden = false;
-            unsubscribeOrders();
+        const btns = card.querySelectorAll('.ad-status button');
+        btns.forEach(b => { b.disabled = true; });
+        try {
+            await source.setStatus(order, next);
+            toast(next === 'completed' ? `已完成，會員加 ${Math.floor((Number(order.subtotal) || 0) / 10)} 點`
+                : next === 'cancelled' ? '已取消訂單' : '已改回待處理');
+        } catch (err) {
+            console.error('更新訂單失敗', err);
+            toast('沒有改成功，請再試一次');
+            btns.forEach(b => { b.disabled = false; });
         }
     });
 
+    /* ---------- 資料來源：正式（Firebase）或示範 ---------- */
+    const source = DEMO ? demoSource() : firebaseSource();
+
+    function firebaseSource() {
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        loginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            loginErr.hidden = true;
+            const btn = $('ad-login-btn');
+            btn.disabled = true;
+            btn.textContent = '登入中…';
+            try {
+                await auth.signInWithEmailAndPassword($('ad-email').value.trim(), $('ad-password').value);
+                loginForm.reset();
+            } catch (err) {
+                const msg = {
+                    'auth/invalid-email': '信箱格式不正確',
+                    'auth/invalid-credential': '信箱或密碼錯誤',
+                    'auth/wrong-password': '信箱或密碼錯誤',
+                    'auth/user-not-found': '信箱或密碼錯誤',
+                    'auth/too-many-requests': '試太多次了，請稍後再試'
+                }[err.code];
+                loginErr.textContent = msg || `登入失敗（${err.code}）`;
+                loginErr.hidden = false;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '登入';
+            }
+        });
+        logoutBtn.addEventListener('click', () => auth.signOut());
+
+        auth.onAuthStateChanged(async user => {
+            if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+            if (!user) { show('login'); return; }
+            const isOwner = user.email && (await sha256(user.email.trim().toLowerCase())) === OWNER_HASH;
+            if (!isOwner) { show('denied'); return; }
+            show('loading');
+            unsubscribe = db.collection('orders').onSnapshot(snap => {
+                orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                show('orders');
+                render();
+            }, err => {
+                console.error('讀取訂單失敗', err);
+                show('denied');
+            });
+        });
+
+        return {
+            /* 訂單狀態和會員點數放在同一批寫入：要嘛都成功、要嘛都不變。
+               用 pointsAwarded 記住加過沒，來回切換也不會重複加點。 */
+            async setStatus(order, next) {
+                const ref = db.collection('orders').doc(order.id);
+                await db.runTransaction(async tx => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) throw new Error('訂單不存在');
+                    const o = snap.data();
+                    const subtotal = Number(o.subtotal) || 0;
+                    const pts = Math.floor(subtotal / 10);
+                    const inc = firebase.firestore.FieldValue.increment;
+                    const updates = { status: next };
+                    if (o.uid && !o.pointsAwarded && next === 'completed') {
+                        updates.pointsAwarded = true;
+                        tx.set(db.collection('users').doc(o.uid), { points: inc(pts), completedSpend: inc(subtotal) }, { merge: true });
+                    } else if (o.uid && o.pointsAwarded && next !== 'completed') {
+                        updates.pointsAwarded = false;
+                        tx.set(db.collection('users').doc(o.uid), { points: inc(-pts), completedSpend: inc(-subtotal) }, { merge: true });
+                    }
+                    tx.update(ref, updates);
+                });
+            }
+        };
+    }
+
+    function demoSource() {
+        const ts = (offsetDays, h) => { const d = new Date(); d.setDate(d.getDate() + offsetDays); d.setHours(h, 12, 0, 0); return { toDate: () => d }; };
+        const item = (qty, price = 500) => ({ productId: '1', name: '土鳳梨酥', price, qty });
+        orders = [
+            { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), note: '匯款後五碼 12345', status: 'new', createdAt: ts(-6, 21) },
+            { id: 'd2', customerName: '陳美玲', phone: '0988123456', items: [item(1)], subtotal: 500, pickupDate: todayStr(), note: '', status: 'new', createdAt: ts(-5, 9) },
+            { id: 'd3', customerName: '林志豪', phone: '0920-000-111', items: [item(5)], subtotal: 2500, pickupDate: todayStr(1), note: '公司送禮，想要提袋 5 個', status: 'new', createdAt: ts(-4, 13) },
+            { id: 'd4', customerName: '<img src=x onerror=alert(1)>', phone: '0911222333', items: [item(1, 1)], subtotal: 1, pickupDate: todayStr(3), note: '<script>alert("測試")</script>', status: 'new', createdAt: ts(-2, 22) },
+            { id: 'd5', customerName: '張雅婷', phone: '0933-444-555', items: [item(3)], subtotal: 1500, pickupDate: todayStr(-1), note: '', status: 'new', createdAt: ts(-8, 10) },
+            { id: 'd6', customerName: '黃建國', phone: '0955-666-777', items: [item(2)], subtotal: 1000, pickupDate: todayStr(-3), note: '', status: 'completed', createdAt: ts(-9, 15) },
+            { id: 'd7', customerName: '吳佳穎', phone: '0966-777-888', items: [item(1)], subtotal: 500, pickupDate: todayStr(-2), note: '臨時有事', status: 'cancelled', createdAt: ts(-7, 18) }
+        ];
+        document.querySelector('.ad-bar h1').insertAdjacentHTML('beforeend', '<span class="ad-demo-tag">示範</span>');
+        show('orders');
+        render();
+        return {
+            async setStatus(order, next) {
+                await new Promise(r => setTimeout(r, 250));
+                order.status = next;
+                render();
+            }
+        };
+    }
 });
