@@ -11738,8 +11738,7 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 /* ===================== 統一顏色＋產品／品牌／人物卡無框（擁有者 2026-12-07）=====================
    顏色：85% 蘋果黑白灰，15% 青＋粉。全站掃過一次，跑出規格的只有社群圖示原廠色、必填星號暗紅、幾個連結的瀏覽器預設藍，這裡收掉。
    卡片：產品、品牌介紹、人物介紹（正反面）不要外框、不要內框；層次只靠底色深淺。編號只留右上角那一個。 */
-.fsocial :is(i, .fa-brands), .fsocial :is(i, .fa-brands)::before { background: none !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; }
-.fsocial .fa-brands { background-image: none !important; }
+/* 社群圖示保留各家原廠顏色（2026-12-07 擁有者：顏色怎麼不見？——品牌標誌跟超商標誌一樣不改色） */
 .required-star { color: var(--brand-pink-text) !important; }
 :is(.logo-area, .nav-icon, .section-dot) { color: inherit; outline-color: var(--brand-cyan); }
 
