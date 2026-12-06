@@ -11889,3 +11889,9 @@ html body #account-modal .member-v2 #game-face-1 { justify-content: flex-start !
     .mv2-info > div { padding: 8px 0 !important; }
     #account-modal .mv2-logout { min-height: 44px; }
 }
+
+/* 人物照片上下邊緣淡出，不要銳利切邊（擁有者 2026-12-07） */
+html body .bcard-person .bcard-person-photo {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
+}
