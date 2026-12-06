@@ -80,6 +80,20 @@ document.addEventListener('DOMContentLoaded', () => {
             notice: genericProductNotices
         }
     };
+    // 封面「主打商品」一行（2026-12-07）：品名、價格從產品資料來，點了捲到產品卡
+    document.querySelectorAll('.hero-flip .hero-product').forEach(btn => {
+        const p = productsData['1'];
+        if (!p) return;
+        const price = parseInt(String(p.price).replace(/[^\d]/g, ''), 10) || 0;
+        btn.querySelector('.hero-product-name').textContent = p.name || '土鳳梨酥';
+        btn.querySelector('.hero-product-price').textContent = `$${price.toLocaleString()}／盒`;
+        btn.setAttribute('aria-label', `${p.name || '土鳳梨酥'}，每盒 ${price} 元，去看看`);
+        btn.hidden = false;
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
 
     /* =========================================
        2. 導覽列（Navbar）

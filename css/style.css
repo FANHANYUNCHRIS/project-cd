@@ -11606,3 +11606,24 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 .xpanel .pcard-stage-front .pastry-image-note { display: none; }
 .xpanel:not(.has-model) .pcard-stage-front { visibility: hidden; }
 .xpanel.has-model .xcard-bg-product::before { display: none; }
+
+
+/* ===================== 封面主打商品一行（擁有者 2026-12-07）=====================
+   放在「最新公告」上面：品名＋價格在左、青色「去看看」在右，一行左右都有字。 */
+.hero-flip .pcard-front { grid-template-rows: 1fr auto auto auto 1fr auto auto auto !important; }
+.hero-flip .pcard-front > .hero-product { grid-row: 6; }
+.hero-flip .pcard-front > .hero-latest { grid-row: 7; }
+.hero-flip .pcard-front > .pcard-flip-hint { grid-row: 8; }
+.hero-product {
+    display: flex; align-items: center; gap: var(--sp-3);
+    width: 100%; min-height: 56px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-5);
+    border: 0; border-radius: 100px; background: var(--brand-cyan); color: var(--on-brand);
+    font: 700 16px 'Noto Sans TC', sans-serif; text-align: left; cursor: pointer;
+}
+.hero-product[hidden] { display: none; }
+.hero-product-name { flex: none; font-weight: 900; }
+.hero-product-price { flex: 1; min-width: 0; font: 700 16px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+.hero-product-go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 15px; }
+.hero-product-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-product:active { transform: scale(0.98); }
+.hero-product:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 3px; }
