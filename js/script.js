@@ -1145,9 +1145,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastFocusedBeforeModal = null;
 
     function getFocusableElements(container) {
+        // 2026-12-07 Gemini 檢查：排除隱藏欄位與藏起來的區塊，不然 Tab 會跳出彈窗或卡住
         return Array.from(container.querySelectorAll(
-            'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
-        ));
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(el => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0);
     }
 
     // 彈窗開著時鎖住背景頁面的捲動——手機版彈窗是 fixed 疊層，背景本身仍是可捲動的長頁面，

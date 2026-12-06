@@ -671,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGoCheckout.disabled = true;
         const checkoutFormEl = document.getElementById('checkout-form');
         if (checkoutFormEl) checkoutFormEl.hidden = !hasItems;
+        if (!hasItems) btnCheckoutSubmit.disabled = true;
 
         cartItems.forEach((item, index) => {
             const li = document.createElement('li');
@@ -714,6 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function subscribeCart(uid) {
+        if (cartModal.classList.contains('active')) setTimeout(prefillContact, 0);
         cartUnsubscribe = db.collection('carts').doc(uid).onSnapshot(doc => {
             cartItems = (doc.exists && doc.data().items) || [];
             renderCartModal();
@@ -733,14 +735,30 @@ document.addEventListener('DOMContentLoaded', () => {
     function unsubscribeCart() {
         if (cartUnsubscribe) { cartUnsubscribe(); cartUnsubscribe = null; }
         cartItems = [];
+        // 登出時清掉結帳欄位，下一個登入的人不會看到上一個人的姓名電話
+        const formEl = document.getElementById('checkout-form');
+        if (formEl) {
+            formEl.reset();
+            document.getElementById('checkout-pickup-date').value = '';
+            if (typeof pickupPicker !== 'undefined') pickupPicker.reset();
+        }
         cartResumeError.hidden = true;
         renderCartModal();
     }
 
     navCartBtns.forEach(btn => btn.addEventListener('click', () => {
-        prepareCheckout();
         openModal(cartModal);
     }));
+    // 2026-12-07 Gemini 檢查：不管從哪裡打開／關掉購物車（叉叉、Esc、背景、產品彈窗的「前往購物車」），都在這裡統一準備與重設
+    new MutationObserver(() => {
+        if (cartModal.classList.contains('active')) {
+            if (!cartModal.dataset.prepared) { cartModal.dataset.prepared = '1'; prepareCheckout(); }
+        } else if (cartModal.dataset.prepared) {
+            delete cartModal.dataset.prepared;
+            pickupPicker.close();
+            if (!document.getElementById('checkout-done').hidden) prepareCheckout();
+        }
+    }).observe(cartModal, { attributes: true, attributeFilter: ['class'] });
 
     cartModalClose.addEventListener('click', () => closeModal(cartModal));
 
@@ -897,22 +915,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     checkoutPrev.addEventListener('click', () => showCheckoutStep(checkoutStep - 1));
-    checkoutNext.addEventListener('click', () => {
-        if (checkoutStep === 0) {
-            if (!validateCheckoutDetails()) return;
-            document.getElementById('checkout-review-total').textContent = `NT$ ${cartTotal().toLocaleString()}`;
-            document.getElementById('checkout-review-items').textContent = cartItems.map(i => `${i.name} × ${i.qty}`).join('、');
-            const pickDate = new Date(checkoutDateInput.value + 'T00:00:00');
-            document.getElementById('checkout-review-date').textContent = isNaN(pickDate) ? checkoutDateInput.value
-                : `${pickDate.getMonth() + 1}/${pickDate.getDate()}（${'日一二三四五六'[pickDate.getDay()]}）`;
-            const noteText = document.getElementById('checkout-note').value.trim();
-            document.getElementById('checkout-review-note').textContent = noteText;
-            document.querySelector('.checkout-review-note-row').hidden = !noteText;
-            document.getElementById('checkout-review-name').textContent = checkoutNameInput.value.trim();
-            document.getElementById('checkout-review-phone').textContent = checkoutPhoneInput.value.trim();
-        }
-        showCheckoutStep(checkoutStep + 1);
-    });
+    checkoutNext.addEventListener('click', () => { if (validateCheckoutDetails()) showCheckoutStep(checkoutStep + 1); });
 
 
     /* 2026-12-07 擁有者：購物只要兩個畫面。點購物車就是「購物車＋結帳」一頁，送出後同一頁換成「訂單與匯款」。 */
@@ -920,6 +923,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const doneEl = document.getElementById('checkout-done');
         doneEl.hidden = true;
         document.getElementById('checkout-eyebrow-text').textContent = '購物車';
+        document.getElementById('cart-modal-title').textContent = '購物車';
+        pickupPicker.close();
 
         checkoutDateInput.min = toDateKey(getMinPickupDate());
         // 已經選好、而且還有效的取貨日就留著（關掉再打開購物車不用重選）
@@ -929,9 +934,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         checkoutDateError.hidden = true;
         checkoutError.hidden = true;
-        btnCheckoutSubmit.disabled = !checkoutDateInput.value;
+        btnCheckoutSubmit.disabled = !checkoutDateInput.value || cartItems.length === 0;
+        prefillContact();
+        showCheckoutStep(0, false);
+        renderCartModal();
+    }
 
-        if (currentUser && !checkoutNameInput.value && !checkoutPhoneInput.value) {
+    function prefillContact() {
+        if (currentUser && (!checkoutNameInput.value || !checkoutPhoneInput.value)) {
             db.collection('users').doc(currentUser.uid).get().then(doc => {
                 if (doc.exists) {
                     checkoutNameInput.value = checkoutNameInput.value || doc.data().displayName || '';
@@ -939,16 +949,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
-
-        showCheckoutStep(0, false);
-        renderCartModal();
     }
 
     checkoutModalClose.addEventListener('click', () => closeModal(checkoutModal));
 
     /* 送出後的「訂單與匯款」（2026-12-07 擁有者）：同一個彈窗換成匯款資料，金額最大、48 小時期限寫成日期時間 */
     const checkoutDone = document.getElementById('checkout-done');
-    document.getElementById('checkout-done-ok').addEventListener('click', () => { closeModal(cartModal); prepareCheckout(); });
+    document.getElementById('checkout-done-ok').addEventListener('click', () => closeModal(cartModal));
     function showCheckoutDone(total) {
         const due = new Date(Date.now() + 48 * 3600 * 1000);
         const pad = n => String(n).padStart(2, '0');
@@ -959,6 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cartBody.hidden = true;
         cartLoginGate.hidden = true;
         document.getElementById('checkout-eyebrow-text').textContent = '訂單與匯款';
+        document.getElementById('cart-modal-title').textContent = '訂單與匯款';
         document.getElementById('checkout-done-title').focus({ preventScroll: true });
     }
     window.cdPreviewCheckoutDone = total => { openModal(cartModal); showCheckoutDone(total || 1000); };
@@ -1094,6 +1102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         return {
+            close() { if (!panel.hidden) close(false); },
             reset() {
                 draft = '';
                 display.textContent = '請選擇取貨日';
@@ -1118,6 +1127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         checkoutError.hidden = true;
 
+        if (!currentUser || cartItems.length === 0) return;
         if (checkoutStep !== checkoutSteps.length - 1 || btnCheckoutSubmit.disabled || !validateCheckoutDetails()) return;
 
         setSubmitLoading(btnCheckoutSubmit, true);
@@ -1145,12 +1155,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         db.collection('orders').add(orderData)
             .then(() => {
-                cartItems = [];
-                return saveCart();
-            })
-            .then(() => {
-                checkoutForm.reset();
+                // 訂單一寫進去就先給匯款畫面，清空購物車失敗也不影響客人拿到帳號
                 showCheckoutDone(receiptData.subtotal);
+                checkoutForm.reset();
+                checkoutDateInput.value = '';
+                pickupPicker.reset();
+                cartItems = [];
+                return saveCart().catch(err => console.error('清空購物車失敗', err));
             })
             .catch(err => {
                 checkoutError.textContent = '訂單送出失敗，請稍後再試（' + err.code + '）';
@@ -1158,6 +1169,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .finally(() => {
                 setSubmitLoading(btnCheckoutSubmit, false);
+                btnCheckoutSubmit.disabled = !isValidPickupDate(checkoutDateInput.value) || cartItems.length === 0;
                 checkoutPrev.disabled = checkoutStep === 0;
             });
     });

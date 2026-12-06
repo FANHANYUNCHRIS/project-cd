@@ -11761,7 +11761,7 @@ html:root body .bcard-person .bcard-person-empty { background: var(--apple-card-
    畫面一「購物車」：清單 → 取貨日 → 聯絡 → 備註（撐滿剩下高度）→ 合計＋送出。整頁滿版，不捲動。
    畫面二「訂單與匯款」：送出後同一張彈窗換內容。 */
 @media (max-width: 1024px) {
-    html:not(.kb-open) #cart-modal .hsheet { top: 12px !important; height: auto !important; max-height: none; }
+    html:not(.kb-open) #cart-modal .hsheet { top: max(12px, calc(env(safe-area-inset-top) + var(--sp-2))) !important; height: auto !important; max-height: none; }
 }
 #cart-modal .hsheet { display: flex; flex-direction: column; }
 #cart-body:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-3); }
@@ -11782,3 +11782,14 @@ html:root body .bcard-person .bcard-person-empty { background: var(--apple-card-
 #cart-modal .checkout-done:not([hidden]) { flex: 1; min-height: 0; }
 #cart-modal :is(#checkout-next, #checkout-prev, #checkout-progress) { display: none !important; }
 html:root body #cart-modal .cart-checkout-foot .checkout-legal.checkout-legal { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+
+/* 2026-12-07 Gemini 檢查：手機鍵盤跳出來打字時，購物車只留正在填的那一格，其他先收起來，不會疊在「送出訂單」上 */
+html.kb-open #cart-modal .modal-container.hsheet { overflow: clip; }
+html.kb-open #cart-modal:has(.cart-checkout-fields :is(input, textarea):focus) :is(.cart-items-list, #cart-empty, .cart-checkout-fields > .checkout-subhead, .cart-checkout-fields > .form-group:not(:focus-within), .cart-checkout-fields > .checkout-row:not(:focus-within), .cart-checkout-foot) { display: none !important; }
+html.kb-open #cart-modal:has(.cart-checkout-fields :is(input, textarea):focus) .cart-checkout-fields { justify-content: center; }
+/* 矮螢幕（例如 iPhone SE）：間距收小，備註最少 48 高 */
+@media (max-height: 700px) {
+    #cart-modal .cart-checkout-fields { gap: 4px; }
+    #cart-modal .checkout-note-group { min-height: 48px; }
+    #cart-modal .field-hint { display: none; }
+}
