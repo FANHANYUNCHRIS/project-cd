@@ -11895,3 +11895,27 @@ html body .bcard-person .bcard-person-photo {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
             mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
 }
+
+/* ===================== 粉紅色（甜點色）用在「買」的動作上（擁有者 2026-12-07：粉紅色完全看不到）=====================
+   青色＝瀏覽／導覽；粉紅＝加入購物車這條線：加入購物車按鈕、購物車數字、獲得道具彈窗、產品卡翻面 ▷ */
+html body #product-modal .btn-modal-cta#product-modal-add-cart {
+    background: var(--brand-pink) !important; color: #1D1D1F !important; border: 0 !important;
+    box-shadow: 0 8px 24px -8px rgb(255 126 179 / 0.6) !important;
+}
+html body #product-modal-add-cart:focus-visible { outline: 2px solid var(--brand-pink) !important; outline-offset: 3px !important; }
+html body .navbar .cart-badge, html body .navbar .nav-links .cart-badge, html body .cart-badge {
+    background: var(--brand-pink) !important; color: #1D1D1F !important;
+}
+html body .item-get-art { box-shadow: 0 0 0 2px var(--brand-pink), 0 0 22px rgb(255 126 179 / 0.45) !important; color: var(--brand-pink) !important; }
+html body .item-get-glow { background: radial-gradient(circle, rgb(255 126 179 / 0.4) 0%, rgb(255 126 179 / 0) 70%) !important; }
+html body .item-get-sparks i { background: var(--brand-pink) !important; box-shadow: 0 0 6px rgb(255 126 179 / 0.9) !important; }
+html body .item-get-card .item-get-label { color: var(--brand-pink-text) !important; }
+html body .item-get-card .item-get-label::before, html body .item-get-card .item-get-label::after { background: var(--brand-pink) !important; }
+html body #products .pcard-flip-hint, html body #products .pcard-flip-hint svg { color: var(--brand-pink-text) !important; }
+html body #products .xbtn.xbtn-solid.xcard-buy {
+    background: var(--brand-pink) !important; color: #1D1D1F !important; border-color: transparent !important;
+    box-shadow: 0 8px 24px -10px rgb(255 126 179 / 0.65) !important;
+}
+html body #products .xcard-buy:focus-visible { outline: 2px solid var(--brand-pink) !important; outline-offset: 3px !important; }
+html body .product-carousel .brand-carousel-arrow { color: var(--brand-pink) !important; }
+html body .product-carousel .brand-carousel-arrow::before { border-left-color: var(--brand-pink) !important; border-right-color: var(--brand-pink) !important; }
