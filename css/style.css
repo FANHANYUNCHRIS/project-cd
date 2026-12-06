@@ -11509,3 +11509,11 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
     filter: drop-shadow(0 0 4px rgb(60 207 211 / 0.55)) drop-shadow(0 0 10px rgb(60 207 211 / 0.3)) !important;
 }
 .xcard-hero-logo { filter: none !important; }
+
+
+/* ===================== 極簡：拿掉跟中文重複的英文小標（擁有者 2026-12-07）=====================
+   卡片小標原本「01 公告 ……… NEWS」，英文只是中文翻譯。英文拿掉後把編號移到右邊，
+   一行仍然左右都有字（擁有者規則：不要左重右空）。彈窗右邊本來就有叉叉，英文直接拿掉。 */
+.xcard-eyebrow-en[lang="en"], .hs-en, #checkout-modal .checkout-subhead [lang="en"] { display: none !important; }
+.xcard-eyebrow:has(.xcard-eyebrow-en[lang="en"]) .xcard-eyebrow-no,
+.xcard-eyebrow:not(:has(.xcard-eyebrow-en)) .xcard-eyebrow-no { order: 2; margin-left: auto; margin-right: 0; }

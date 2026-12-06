@@ -487,10 +487,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品<span class="xcard-eyebrow-en" lang="en">PRODUCT</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品</p>
                     <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
                     <dl class="rpg-card-stats xcard-price">
-                        <div><dt>價格</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
+                        <div><dt>小計</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
                         <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 入／盒</dd></div>
                         <div><dt>取貨</dt><dd>5 天後</dd></div>
                     </dl>
@@ -502,8 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span></button>
                     </div>
-                    <p class="pcard-legal">短效期手作食品・不適用七天鑑賞期</p>
-                    <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看介紹<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                    <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
             </div>
             </div>
@@ -537,7 +536,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('warn', '過敏', '蛋・奶・麩質', true)}
                             ${row('cold', '常溫', '陰涼處・不冷藏')}
                             ${row('sun', '回溫', '室溫放一下再吃')}
                             ${row('hand', '手作', '大小烤色各不同')}
@@ -549,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="pcard-pill" role="tab" id="pcard-pill-ing" aria-controls="pcard-sheet-ing" aria-selected="false" tabindex="-1">產品成分</button>
                     <button type="button" class="pcard-pill" role="tab" id="pcard-pill-note" aria-controls="pcard-sheet-note" aria-selected="false" tabindex="-1">注意事項</button>
                 </div>
-                <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
             </div>
             </div>
             </div>

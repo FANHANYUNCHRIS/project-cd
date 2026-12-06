@@ -115,11 +115,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261206-glow1">
+    <link rel="stylesheet" href="css/style.css?v=20261207-min1">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261206-notag1" defer></script>
+    <script src="js/script.js?v=20261207-min1" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -259,10 +259,9 @@
             <img class="xcard-hero-logo" src="images/unicorn-logo-white.png" alt="Project.CD 獨角獸標誌" width="512" height="512" fetchpriority="high">
             <h1 class="xcard-hero-title">Project.CD</h1>
             <p class="xcard-hero-tagline">甜點研究室</p>
-            <p class="xcard-hero-script" lang="en">solo dessert lab</p>
             <!-- 最新公告一行（2026-11-30 擁有者）：自動抓背面最新那則，點了翻到背面打開那則 -->
             <button type="button" class="hero-latest" hidden><span class="hero-latest-label">最新公告</span><time></time><span class="hero-latest-title"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+            <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
         </div>
         <!-- 封面卡背面＝公司公告（2026-11-30 擁有者）：條列式，最新的在最上面，一頁放不下的較舊公告自動排到下一頁（script.js 依卡片高度算一頁幾條，排序看 time 的 datetime，順序寫亂也沒關係）。
              新增一則：在 news-list 加一個 li、下面加一個同樣 data-news 編號的 article。目前八則都是範例。 -->
@@ -340,7 +339,7 @@
                 <p class="news-sample">範例公告，之後換成真的內容</p>
                 <button type="button" class="news-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>回到公告列表</button>
             </article>
-            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+            <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
         </div>
         </div>
         </div>
@@ -383,7 +382,7 @@
                         <h2 class="xcard-title bcard-oneline" data-pane="1" hidden>C 咖啡 × D 甜點</h2>
                         <p class="bcard-desc" data-pane="0">一個人的甜點研究室，先研究、再動手，把每一顆鳳梨酥當成實驗來做。</p>
                         <p class="bcard-desc" data-pane="1" hidden>C 是咖啡、D 是甜點，Project.CD 就是一個人的咖啡甜點計畫。</p>
-                        <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                        <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                     </div>
                 </div>
             </article>
@@ -393,7 +392,7 @@
                             <h3 class="fback-title" data-pane="1" hidden>名字的意思</h3>
                             <ul class="pcard-rows fback-rows" data-pane="0"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/></svg></i><b>讀文獻</b><span>做之前先研究</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg></i><b>算比例</b><span>配方寫成數字</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>記溫度</b><span>每一爐都記錄</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一個人</b><span>研發到出貨</span></li></ul>
                             <ul class="pcard-rows fback-rows" data-pane="1" hidden><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M11 3.5v2"/></svg></i><b>C</b><span>咖啡</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 .5M12 13V9.5"/><path d="M12 9.5c-1 0-1.6-1-1-2l1-2 1 2c.6 1 0 2-1 2z"/></svg></i><b>D</b><span>甜點</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>Project.CD</b><span>甜點研究室</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.5-2.7a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg></i><b>一人工作室</b><span>自己做、自己寄</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
                     </div>
                     </div>
@@ -422,7 +421,7 @@
                                 <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p>
                                 <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">咖啡甜點專家</p></div>
                                 <p class="bcard-member-intro">對品質近乎苛求，新品上市前都要先通過十輪盲測，是店裡最後、也最嚴格的把關者。</p>
-                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                                <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                             </div>
                         </div>
                     </article>
@@ -430,7 +429,7 @@
                             <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p></div>
                             <div class="lr-row"><h3 class="fback-title">武裝神姬</h3><p class="lr-side lr-count">角色檔案</p></div>
                             <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>咖啡甜點專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>戰鬥專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>武士刀×狙擊槍</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>數據與匠心</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
                     </div>
                     </div>
@@ -450,7 +449,7 @@
                                 <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2 / 2</span></p>
                                 <div class="lr-row"><h3 class="bcard-member-name">強襲魔女</h3><p class="bcard-member-job">代理店長×最強雜工</p></div>
                                 <p class="bcard-member-intro">配方溫度控制最嚴謹的把關者；缺人手時補收銀、缺食材時開車去載貨，什麼都攬在身上。</p>
-                                <button type="button" class="pcard-flip-hint pcard-to-back">點卡片看背面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                                <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                             </div>
                         </div>
                     </article>
@@ -458,7 +457,7 @@
                             <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2 / 2</span></p></div>
                             <div class="lr-row"><h3 class="fback-title">強襲魔女</h3><p class="lr-side lr-count">角色檔案</p></div>
                             <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>代理店長×最強雜工</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>移動基地</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>車</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>差一度，就不是了</span></li></ul>
-                            <button type="button" class="pcard-flip-hint pcard-to-front">點卡片回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                            <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
                     </div>
                     </div>
@@ -481,7 +480,7 @@
                     <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>虛擬店<span class="xcard-eyebrow-en" lang="en">VIRTUAL SHOP</span></p>
                     <div class="lr-row"><h2 class="xcard-title">走進我們的店</h2><p class="lr-side lr-count">4 區</p></div>
                     <ul class="xtags vshop-tags"><li>咖啡</li><li>甜點</li><li>商品</li><li>辦公室</li></ul>
-                    <a class="pcard-flip-hint vshop-enter" href="shop/">點卡片走進去<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                    <a class="pcard-flip-hint vshop-enter" href="shop/">走進去<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 </div>
             </article>
                     </div>
@@ -558,7 +557,7 @@
             <div class="contact-glass-intro">
                 <div class="contact-title-row">
                     <h2 class="contact-visual-title sr-only" id="contact-modal-title">與我聯繫</h2>
-                    <p class="contact-visual-sub">沒有 LINE 也沒關係，填好下面的表單，我們會用 Email 回覆你。</p>
+                    <p class="contact-visual-sub">填好表單，我們會在 24 小時內用 Email 回覆你。</p>
                 </div>
 
                 <!-- LINE 區塊拿掉（2026-11-30 擁有者：關於我們卡已經有 LINE），這裡只留給沒有 LINE 的人用 Email 聯絡 -->
@@ -598,7 +597,6 @@
                             <span class="btn-text">發送留言</span>
                             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                         </button>
-                        <p class="form-note">我們通常會在 24 小時內回覆您。</p>
                     </div>
                 </form>
             </div>
@@ -1009,7 +1007,7 @@
                         </section>
                     </div>
                 </div>
-                <p class="game-card-hint">左右滑動卡片，或點上方切換</p>
+                
                 <button type="button" class="account-logout-btn" id="btn-account-logout">
                 <span class="btn-text">登出</span>
             </button>
@@ -1085,7 +1083,7 @@
                     <div id="checkout-order-summary" class="checkout-order-summary"></div>
 
                     <div class="checkout-payment-card">
-                        <p class="checkout-payment-title"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> 付款方式：匯款</p>
+                        <p class="checkout-payment-title"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> 匯款</p>
                         <div class="checkout-payment-row">
                             <span class="checkout-payment-label">銀行</span>
                             <span class="checkout-payment-value">台新銀行 (812)</span>
@@ -1101,7 +1099,7 @@
                             <span class="checkout-payment-label">戶名</span>
                             <span class="checkout-payment-value">范漢雲</span>
                         </div>
-                        <p class="checkout-payment-note">送出訂單後請完成匯款，並於下一步的備註欄填寫匯款帳號後五碼，我們確認款項後將盡速安排出貨。</p>
+                        <p class="checkout-payment-note">匯款後，請在下一步的備註填帳號後五碼，確認入帳就出貨。</p>
                     </div>
                 </section>
                 <section class="checkout-step checkout-details" aria-labelledby="checkout-details-title" hidden>
