@@ -2257,6 +2257,11 @@ function initFlipCard(card) {
             newest.click();
         });
     });
+    // 商城卡「開放前・官網直接訂」：捲到產品卡（2026-12-07）
+    document.querySelectorAll('.shop-direct').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
     // 公告右上角的則數跟著列表數量走
     document.querySelectorAll('.hero-news').forEach(box => {
         const n = box.querySelector('.news-count');

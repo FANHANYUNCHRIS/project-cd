@@ -11191,7 +11191,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"]) { background: #1D1D1F !important; color: #fff !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1D1D1F; }
@@ -11199,9 +11199,9 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: rgb(29 29 31 / 0.55); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: #6E6E73; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(245 245 247 / 0.35), rgb(245 245 247 / 0) 70%), #F2F2F7 !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(29 29 31 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: rgb(29 29 31 / 0.75) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1D1D1F !important; }
@@ -11211,21 +11211,21 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 }
 :root[data-theme="light"] #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1D1D1F !important; }
 :root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #1D1D1F !important; }
-:root[data-theme="light"] #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
+:root[data-theme="light"] #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: #6E6E73 !important; }
 :root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
 :root[data-theme="light"] #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
 :root[data-theme="light"] #checkout-modal .pickup-day.is-picked { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
-:root[data-theme="light"] #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
+:root[data-theme="light"] #checkout-modal .form-group textarea::placeholder { color: #6E6E73; }
 :root[data-theme="light"] .hsheet { background: rgb(250 250 255 / 0.9) !important; }
 :root[data-theme="light"] .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(29 29 31 / 0.7) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(29 29 31 / 0.45) !important; color: rgb(29 29 31 / 0.45) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(29 29 31 / 0.6) !important; border-color: rgb(29 29 31 / 0.14) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: #6E6E73 !important; border-color: rgb(29 29 31 / 0.14) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
@@ -11237,24 +11237,24 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
 :root[data-theme="light"] .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
 :root[data-theme="light"] .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
-:root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(29 29 31 / 0.65) !important; }
+:root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: #6E6E73 !important; }
 :root[data-theme="light"] .item-get-card .item-get-label::before, :root[data-theme="light"] .item-get-card .item-get-label::after { background: rgb(29 29 31 / 0.3) !important; }
 :root[data-theme="light"] .item-get-sparks i { background: #1D1D1F; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.14) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(29 29 31 / 0.7) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(29 29 31 / 0.1) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: #F2F2F7 !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
@@ -11275,7 +11275,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"]) { background: #1D1D1F !important; color: #fff !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1D1D1F; }
@@ -11283,9 +11283,9 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: rgb(29 29 31 / 0.55); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: #6E6E73; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(245 245 247 / 0.35), rgb(245 245 247 / 0) 70%), #F2F2F7 !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(29 29 31 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: rgb(29 29 31 / 0.75) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1D1D1F !important; }
@@ -11295,21 +11295,21 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 }
 :root:not([data-theme="dark"]) #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
 :root:not([data-theme="dark"]) #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
 :root:not([data-theme="dark"]) #checkout-modal .pickup-day.is-picked { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
-:root:not([data-theme="dark"]) #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
+:root:not([data-theme="dark"]) #checkout-modal .form-group textarea::placeholder { color: #6E6E73; }
 :root:not([data-theme="dark"]) .hsheet { background: rgb(250 250 255 / 0.9) !important; }
 :root:not([data-theme="dark"]) .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(29 29 31 / 0.7) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(29 29 31 / 0.45) !important; color: rgb(29 29 31 / 0.45) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(29 29 31 / 0.6) !important; border-color: rgb(29 29 31 / 0.14) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: #6E6E73 !important; border-color: rgb(29 29 31 / 0.14) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
@@ -11321,24 +11321,24 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
 :root:not([data-theme="dark"]) .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(29 29 31 / 0.65) !important; }
+:root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) .item-get-card .item-get-label::before, :root:not([data-theme="dark"]) .item-get-card .item-get-label::after { background: rgb(29 29 31 / 0.3) !important; }
 :root:not([data-theme="dark"]) .item-get-sparks i { background: #1D1D1F; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.14) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(29 29 31 / 0.7) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(29 29 31 / 0.1) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: #F2F2F7 !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
@@ -11354,9 +11354,9 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 }
 
 /* 淺色：結帳第 2 步分組小標（2026-12-01） */
-:root[data-theme="light"] #checkout-modal .checkout-subhead { color: rgb(29 29 31 / 0.6); border-bottom-color: rgb(29 29 31 / 0.14); }
+:root[data-theme="light"] #checkout-modal .checkout-subhead { color: #6E6E73; border-bottom-color: rgb(29 29 31 / 0.14); }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: rgb(29 29 31 / 0.6); border-bottom-color: rgb(29 29 31 / 0.14); }
+    :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: #6E6E73; border-bottom-color: rgb(29 29 31 / 0.14); }
 }
 
 /* 與我聯繫：拿掉性別後，信箱佔整排（2026-12-01） */
@@ -11627,3 +11627,28 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 .hero-product-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hero-product:active { transform: scale(0.98); }
 .hero-product:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 3px; }
+
+
+/* 商城卡出口（2026-12-07）：沿用封面主打商品那條青色膠囊，放在三個平台下面 */
+.xpanel-store .shop-direct { margin: var(--sp-4) 0 0; flex: none; }
+.xpanel-store .shop-direct .hero-product-price { font-family: 'Noto Sans TC', sans-serif; }
+
+/* 舊樣式也用了 .hero-product-price／-go 的名字：青色膠囊裡的價格字強制用深色，「去看看」保留深色小鍵 */
+.hero-product .hero-product-price { color: var(--on-brand) !important; opacity: 0.8; }
+
+/* 導覽列選中那格下面加小字（2026-12-07 評估後擁有者選）：只有選中的才有字，其他保持純圖示 */
+@media (max-width: 1024px) {
+    html .navbar .nav-links a.mobile-tab-selected { display: flex !important; flex-direction: column !important; align-items: center; justify-content: center; gap: 3px; }
+    html .navbar .nav-links a.mobile-tab-selected .mobile-tab-svg { order: 1; scale: 1.05 !important; }
+    html .navbar .nav-links a.mobile-tab-selected .nav-text {
+        display: block !important; order: 2; position: static;
+        font: 700 10px/1 'Noto Sans TC', sans-serif !important; letter-spacing: 0.06em; color: var(--brand-cyan) !important;
+    }
+    html .navbar .nav-links a.mobile-tab-selected .nav-text::before { display: none !important; }
+}
+/* 「去看看／去訂購」不再是深色小鍵：直接是膠囊上的深色字＋箭頭，深淺模式都看得清楚 */
+:root .hero-product .hero-product-go.hero-product-go {
+    background: none !important; box-shadow: none !important; border: 0 !important;
+    color: var(--on-brand) !important; padding: 0 4px !important; min-height: 0 !important;
+    font: 800 15px 'Noto Sans TC', sans-serif !important;
+}
