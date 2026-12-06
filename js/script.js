@@ -2337,3 +2337,17 @@ document.addEventListener('touchstart', () => {}, { passive: true });
     if (document.readyState === 'complete') setTimeout(go, 300);
     else addEventListener('load', () => setTimeout(go, 300), { once: true });
 })();
+
+/* 本機預覽人物照片用（2026-12-07 擁有者：先看比例，之後會換掉）。
+   只在自己電腦（localhost）加 ?personpreview=1 才會出現；照片放在 scratch/person-preview.jpg，不會上傳到網站。 */
+(function personPhotoPreview() {
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (!local || !new URLSearchParams(location.search).has('personpreview')) return;
+    document.querySelectorAll('.bcard-person .bcard-person-empty[data-pane="0"]').forEach(box => {
+        const img = document.createElement('img');
+        img.className = 'bcard-person-photo';
+        img.src = 'scratch/person-preview.jpg';
+        img.alt = '';
+        box.appendChild(img);
+    });
+})();

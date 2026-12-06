@@ -11793,3 +11793,11 @@ html.kb-open #cart-modal:has(.cart-checkout-fields :is(input, textarea):focus) .
     #cart-modal .checkout-note-group { min-height: 48px; }
     #cart-modal .field-hint { display: none; }
 }
+
+/* ===================== 人物卡照片區（擁有者 2026-12-07）=====================
+   照片從小標下面開始（不被「人物介紹」那行壓到），「真實／2D」切換鈕放在照片下面，不壓在人身上。 */
+html body .bcard-person .bcard-stage-top.bcard-people { position: relative !important; }
+html body .bcard-person .bcard-people > .bcard-person-empty { position: absolute !important; inset: 64px 20px 60px !important; margin: 0 !important; overflow: hidden; }
+html body .bcard-person .bcard-people > .bcard-seg { position: absolute !important; top: auto !important; bottom: 10px !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 4; }
+.bcard-person-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: inherit; }
+.bcard-person-empty:has(.bcard-person-photo) { color: transparent !important; }
