@@ -11434,20 +11434,20 @@ html, body { background: var(--apple-page); }
 
 /* ===================== 品牌雙主色：青 10%＋粉 5%（擁有者 2026-12-06）=====================
    青＝所有「可以按」的主要按鈕、導覽列選中、焦點框（咖啡線也用青）。
-   粉＝甜點線的標示（產品卡的「甜點」標籤）。不做按鈕。
+   粉（霓虹粉 #FF7EB3，12-06 擁有者選「賽博雙色」）＝甜點線的標示（產品卡的「甜點」標籤）。不做按鈕。
    色塊上的字一律炭黑 #1D1D1F（青、粉都太淡，白字看不清）。
-   淺色模式的青字／粉字用深一階：#007A82、#B5476A；深色模式直接用原色。 */
+   淺色模式的青字／粉字用深一階：#007A82、#C7246E；深色模式直接用原色。 */
 :root {
     --brand-cyan: #3CCFD3;
     --brand-cyan-hover: #34BCC0;
-    --brand-pink: #F5B8C9;
+    --brand-pink: #FF7EB3;
     --on-brand: #1D1D1F;
     --brand-cyan-text: #3CCFD3;
-    --brand-pink-text: #F5B8C9;
+    --brand-pink-text: #FF7EB3;
 }
-:root[data-theme="light"] { --brand-cyan-text: #007A82; --brand-pink-text: #B5476A; }
+:root[data-theme="light"] { --brand-cyan-text: #007A82; --brand-pink-text: #C7246E; }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --brand-cyan-text: #007A82; --brand-pink-text: #B5476A; }
+    :root:not([data-theme="dark"]) { --brand-cyan-text: #007A82; --brand-pink-text: #C7246E; }
 }
 html body :is(.xbtn-solid, .btn-submit, .btn-modal-cta, .pickup-ok) {
     background: var(--brand-cyan) !important;
