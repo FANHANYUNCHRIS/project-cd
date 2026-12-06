@@ -659,17 +659,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderCartModal() {
         const loggedIn = !!currentUser;
-        cartLoginGate.hidden = loggedIn;
-        cartBody.hidden = !loggedIn;
+        const doneShown = !document.getElementById('checkout-done').hidden;
+        cartLoginGate.hidden = loggedIn || doneShown;
+        cartBody.hidden = !loggedIn || doneShown;
 
         cartItemsList.innerHTML = '';
         const hasItems = cartItems.length > 0;
         cartEmptyEl.hidden = hasItems;
         cartSummaryEl.hidden = !hasItems;
-        const cartFoot = cartSummaryEl.closest('.cart-foot');
-        if (cartFoot) cartFoot.hidden = !hasItems;
-        btnGoCheckout.hidden = !hasItems;
-        btnGoCheckout.disabled = !hasItems;
+        btnGoCheckout.hidden = true;
+        btnGoCheckout.disabled = true;
+        const checkoutFormEl = document.getElementById('checkout-form');
+        if (checkoutFormEl) checkoutFormEl.hidden = !hasItems;
 
         cartItems.forEach((item, index) => {
             const li = document.createElement('li');
@@ -708,7 +709,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cartCountEl = document.getElementById('cart-count');
         if (cartCountEl) cartCountEl.textContent = '共 ' + boxes + ' 盒';
         const subLabel = cartSummaryEl.querySelector('span');
-        if (subLabel) subLabel.textContent = `小計・${boxes} 盒`;
+        if (subLabel) subLabel.textContent = `合計・${boxes} 盒`;
         renderCartBadge();
     }
 
@@ -737,6 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     navCartBtns.forEach(btn => btn.addEventListener('click', () => {
+        prepareCheckout();
         openModal(cartModal);
     }));
 
@@ -913,51 +915,53 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    btnGoCheckout.addEventListener('click', () => {
-        if (cartItems.length === 0) return;
-        closeModal(cartModal);
-
-        checkoutForm.hidden = false;
-        checkoutDone.hidden = true;
-        document.getElementById('checkout-eyebrow-text').textContent = '結帳';
+    /* 2026-12-07 擁有者：購物只要兩個畫面。點購物車就是「購物車＋結帳」一頁，送出後同一頁換成「訂單與匯款」。 */
+    function prepareCheckout() {
+        const doneEl = document.getElementById('checkout-done');
+        doneEl.hidden = true;
+        document.getElementById('checkout-eyebrow-text').textContent = '購物車';
 
         checkoutDateInput.min = toDateKey(getMinPickupDate());
-        checkoutDateInput.value = '';
-        pickupPicker.reset();
+        // 已經選好、而且還有效的取貨日就留著（關掉再打開購物車不用重選）
+        if (!isValidPickupDate(checkoutDateInput.value)) {
+            checkoutDateInput.value = '';
+            pickupPicker.reset();
+        }
         checkoutDateError.hidden = true;
         checkoutError.hidden = true;
-        btnCheckoutSubmit.disabled = true;
+        btnCheckoutSubmit.disabled = !checkoutDateInput.value;
 
-        if (currentUser) {
+        if (currentUser && !checkoutNameInput.value && !checkoutPhoneInput.value) {
             db.collection('users').doc(currentUser.uid).get().then(doc => {
                 if (doc.exists) {
-                    checkoutNameInput.value = doc.data().displayName || '';
-                    checkoutPhoneInput.value = doc.data().phone || '';
+                    checkoutNameInput.value = checkoutNameInput.value || doc.data().displayName || '';
+                    checkoutPhoneInput.value = checkoutPhoneInput.value || doc.data().phone || '';
                 }
             });
         }
 
         showCheckoutStep(0, false);
-        openModal(checkoutModal);
-    });
+        renderCartModal();
+    }
 
     checkoutModalClose.addEventListener('click', () => closeModal(checkoutModal));
 
     /* 送出後的「訂單與匯款」（2026-12-07 擁有者）：同一個彈窗換成匯款資料，金額最大、48 小時期限寫成日期時間 */
     const checkoutDone = document.getElementById('checkout-done');
-    document.getElementById('checkout-done-ok').addEventListener('click', () => closeModal(checkoutModal));
+    document.getElementById('checkout-done-ok').addEventListener('click', () => { closeModal(cartModal); prepareCheckout(); });
     function showCheckoutDone(total) {
         const due = new Date(Date.now() + 48 * 3600 * 1000);
         const pad = n => String(n).padStart(2, '0');
         document.getElementById('checkout-done-total').textContent = `NT$ ${Number(total).toLocaleString()}`;
         document.getElementById('checkout-done-due').textContent =
             `${due.getMonth() + 1}/${due.getDate()}（${'日一二三四五六'[due.getDay()]}）${pad(due.getHours())}:${pad(due.getMinutes())} 前`;
-        checkoutForm.hidden = true;
         checkoutDone.hidden = false;
+        cartBody.hidden = true;
+        cartLoginGate.hidden = true;
         document.getElementById('checkout-eyebrow-text').textContent = '訂單與匯款';
         document.getElementById('checkout-done-title').focus({ preventScroll: true });
     }
-    window.cdPreviewCheckoutDone = total => { openModal(checkoutModal); showCheckoutDone(total || 1000); };
+    window.cdPreviewCheckoutDone = total => { openModal(cartModal); showCheckoutDone(total || 1000); };
 
     /* 複製匯款帳號：跟設計系統文件裡定案的「複製成功文字 #1F5C24」同一套語意色，
        不是隨手挑的綠色。圖示 1.2 秒後自動換回原本的複製圖示 */

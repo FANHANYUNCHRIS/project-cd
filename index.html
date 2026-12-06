@@ -115,7 +115,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261207-flat3">
+    <link rel="stylesheet" href="css/style.css?v=20261207-one4">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
@@ -132,7 +132,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261130-cart-feedback" defer></script>
-    <script src="js/member.js?v=20261207-flat1" defer></script>
+    <script src="js/member.js?v=20261207-one2" defer></script>
     <script src="js/pagination.js?v=20261130-checkout" defer></script>
 </head>
 
@@ -1026,7 +1026,7 @@
         <div class="modal-container cart-modal-box hsheet">
             <button class="modal-close" id="cart-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             <!-- 2026-11-30 擁有者：購物車改成跟會員登入同一種全滿黑卡流光框，叉叉同款 -->
-            <p class="hs-eyebrow cart-eyebrow"><span class="hs-tri" aria-hidden="true"></span>購物車<span class="hs-en" lang="en">SHOPPING BAG</span></p>
+            <p class="hs-eyebrow cart-eyebrow"><span class="hs-tri" aria-hidden="true"></span><span id="checkout-eyebrow-text">購物車</span><span class="hs-en" lang="en">SHOPPING BAG</span></p>
             <h3 id="cart-modal-title" class="sr-only">購物車</h3>
 
             <!-- 未登入時顯示的引導畫面：取代原本「一點購物車就直接跳登入彈窗」的做法，
@@ -1057,32 +1057,11 @@
                     <a href="#products" class="btn-modal-cta-secondary" id="cart-empty-cta">去看看有什麼好吃的</a>
                 </div>
 
-                <div class="cart-foot">
-                    <dl class="cart-facts cart-facts-min">
-                        <div><dt>取貨</dt><dd>7-11／全家・下單 5 天後</dd></div>
-                        <div><dt>付款</dt><dd>匯款・送出後 48 小時內</dd></div>
-                    </dl>
-                    <div class="cart-summary" id="cart-summary">
-                        <span>小計</span>
-                        <span id="cart-subtotal">NT$ 0</span>
-                    </div>
-                    <button type="button" class="btn-modal-cta" id="btn-go-checkout" disabled>結帳</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 結帳彈窗（含取貨日期選擇） -->
-    <div id="checkout-modal" class="modal-overlay hsheet-overlay" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" aria-hidden="true" inert>
-        <div class="modal-container checkout-modal-box hsheet">
-            <button class="modal-close" id="checkout-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <p class="hs-eyebrow" id="checkout-modal-title"><span class="hs-tri" aria-hidden="true"></span><span id="checkout-eyebrow-text">結帳</span><span class="hs-en" lang="en">CHECKOUT</span></p>
-
-            <form id="checkout-form" novalidate>
-                <section class="checkout-step checkout-details" aria-labelledby="checkout-details-title">
+                <!-- 2026-12-07 擁有者：購物流程只要兩個畫面。這一頁就是購物車＋結帳：清單、取貨日、聯絡、合計、送出 -->
+                <form id="checkout-form" class="cart-checkout" novalidate>
+                <section class="checkout-step checkout-details cart-checkout-fields" aria-labelledby="checkout-details-title">
                     <h3 id="checkout-details-title" class="sr-only" tabindex="-1">取貨與聯絡資料</h3>
-                    <!-- 2026-12-01 擁有者：這頁重新排版。分「取貨」「聯絡資料」兩組，姓名電話並排，備註撐滿剩下的高度（不留大片空白）。 -->
-                    <p class="checkout-subhead"><span>取貨日</span></p>
+                    <p class="checkout-subhead"><span>取貨日</span><span class="checkout-subhead-side">7-11／全家</span></p>
                     <div class="form-group">
                         <!-- 2026-11-23 取貨日曆（設計稿 https://claude.ai/artifact/3g7vrhRXLnXjqJ3W6GAULp ）：
                              取代手機／電腦內建的日期選單。不能選的日子（太早、週一公休）直接變淡點不下去。
@@ -1133,31 +1112,26 @@
                         <textarea id="checkout-note" rows="2" placeholder="其他需求（選填）"></textarea>
                     </div>
                 </section>
-                <section class="checkout-step checkout-review" aria-labelledby="checkout-review-title" hidden>
-                    <h3 id="checkout-review-title" class="sr-only" tabindex="-1">確認訂購</h3>
-                    <!-- 2026-12-01 擁有者：第 3 步重新排版。跟第 2 步一樣分組小標＋明細列（像收據），文字精簡。 -->
-                    <!-- 2026-12-07 擁有者：確認頁像一張收據，一個清單、金額最大 -->
-                    <dl class="checkout-review-facts checkout-receipt">
-                        <div><dt>商品</dt><dd id="checkout-review-items"></dd></div>
-                        <div><dt>取貨</dt><dd><span id="checkout-review-date"></span>・7-11／全家</dd></div>
-                        <div><dt>訂購人</dt><dd><span id="checkout-review-name"></span>・<span id="checkout-review-phone"></span></dd></div>
-                        <div class="checkout-review-note-row"><dt>備註</dt><dd id="checkout-review-note"></dd></div>
-                        <div><dt>付款</dt><dd>匯款・送出後 48 小時內</dd></div>
-                        <div class="checkout-total"><dt>合計</dt><dd id="checkout-review-total"></dd></div>
-                    </dl>
-                    <!-- 法規：交易前告知不適用七天鑑賞期（通訊交易解除權合理例外情事適用準則第 2 條）；過敏原、保存期限也在送出前告知 -->
-                    <p class="checkout-legal">含蛋、奶、麩質・常溫 14 天・<strong>不適用七天鑑賞期</strong></p>
-                    <p class="auth-error" id="checkout-error" role="alert" hidden></p>
-                </section>
-                <div class="checkout-actions">
-                    <button type="button" id="checkout-prev" disabled>上一步</button>
-                    <span id="checkout-progress" aria-live="polite">1 / 2</span>
-                    <button type="button" class="btn-submit" id="checkout-next">下一步</button>
-                    <button type="submit" class="btn-submit" id="btn-checkout-submit" hidden disabled>
-                        <span class="btn-text">送出訂單</span>
-                    </button>
-                </div>
-            </form>
+                    <div class="cart-checkout-foot">
+                        <div class="cart-summary" id="cart-summary">
+                            <span>合計</span>
+                            <span id="cart-subtotal">NT$ 0</span>
+                        </div>
+                        <!-- 法規：交易前告知不適用七天鑑賞期；過敏原、保存期限、付款期限也在送出前告知 -->
+                        <p class="checkout-legal">送出後 48 小時內匯款<br>含蛋奶麩質・常溫 14 天・<strong>不適用七天鑑賞期</strong></p>
+                        <p class="auth-error" id="checkout-error" role="alert" hidden></p>
+                        <div class="checkout-actions">
+                            <button type="button" id="checkout-prev" hidden disabled>上一步</button>
+                            <span id="checkout-progress" hidden aria-live="polite">1 / 1</span>
+                            <button type="button" class="btn-submit" id="checkout-next" hidden>下一步</button>
+                            <button type="submit" class="btn-modal-cta" id="btn-checkout-submit" disabled>
+                                <span class="btn-text">送出訂單</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <button type="button" id="btn-go-checkout" hidden disabled>結帳</button>
+            </div>
             <!-- 2026-12-07 擁有者：送出訂單後才給匯款資料（原本在結帳第一步就給，順序反了） -->
             <section class="checkout-done" id="checkout-done" aria-labelledby="checkout-done-title" hidden>
                 <h3 id="checkout-done-title" class="checkout-done-title" tabindex="-1">訂單已送出</h3>
@@ -1189,6 +1163,15 @@
                     <button type="button" class="btn-submit checkout-done-ok" id="checkout-done-ok">完成</button>
                 </div>
             </section>
+        </div>
+    </div>
+
+    <!-- 結帳彈窗（含取貨日期選擇） -->
+    <div id="checkout-modal" class="modal-overlay hsheet-overlay" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" aria-hidden="true" inert>
+        <div class="modal-container checkout-modal-box hsheet">
+            <button class="modal-close" id="checkout-modal-close" aria-label="關閉"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <p class="hs-eyebrow" id="checkout-modal-title"><span class="hs-tri" aria-hidden="true"></span>結帳<span class="hs-en" lang="en">CHECKOUT</span></p>
+
         </div>
     </div>
 
