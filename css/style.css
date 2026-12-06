@@ -11856,3 +11856,11 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
 #account-modal .mv2-tabs.mv2-tabs { grid-template-rows: auto !important; grid-auto-rows: auto !important; align-items: center; }
 html body #account-modal .game-card.member-v2 { display: flex !important; flex-direction: column !important; grid-template-rows: none !important; }
 html:root body #account-modal .mv2-tabs.mv2-tabs { box-shadow: none !important; border: 0 !important; background: var(--apple-card-2) !important; }
+
+/* 人物卡照片滿版（擁有者 2026-12-07：人物不要邊框）：照片貼齊卡片左右和上緣，不留白邊、不另外圓角；
+   「人物介紹」小標浮在照片上，靠原本的漸層讓字看得清楚。 */
+html body .bcard-person .bcard-people > .bcard-person-empty { inset: 0 0 60px !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+html body .bcard-person .bcard-people > .bcard-person-empty::before,
+html body .bcard-person .bcard-people > .bcard-person-empty::after { display: none !important; }
+html body .bcard-person .bcard-stage-top.bcard-people { margin: 0 !important; padding: 0 !important; border-radius: inherit; overflow: hidden; }
+.bcard-person-photo { border-radius: 0 !important; }
