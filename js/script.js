@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="xpanel xpanel-rpg pcard-face pcard-front">
             <div class="xcard-bg xcard-bg-product" aria-hidden="true"></div>
             <div class="rpg-card-head" aria-hidden="true">
-                <span class="line-tag line-tag--dessert">甜點</span><span class="rpg-card-no">No.001</span>
+                <span class="rpg-card-no">No.001</span>
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
