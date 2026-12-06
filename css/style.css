@@ -11734,3 +11734,25 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .checkout-done-amount b { font-size: 44px; line-height: 1; }
 .checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--on-brand); opacity: 0.75; }
 .checkout-done-actions { margin-top: 0; }
+
+/* ===================== 統一顏色＋產品／品牌／人物卡無框（擁有者 2026-12-07）=====================
+   顏色：85% 蘋果黑白灰，15% 青＋粉。全站掃過一次，跑出規格的只有社群圖示原廠色、必填星號暗紅、幾個連結的瀏覽器預設藍，這裡收掉。
+   卡片：產品、品牌介紹、人物介紹（正反面）不要外框、不要內框；層次只靠底色深淺。編號只留右上角那一個。 */
+.fsocial :is(i, .fa-brands), .fsocial :is(i, .fa-brands)::before { background: none !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; }
+.fsocial .fa-brands { background-image: none !important; }
+.required-star { color: var(--brand-pink-text) !important; }
+:is(.logo-area, .nav-icon, .section-dot) { color: inherit; outline-color: var(--brand-cyan); }
+
+:root :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face).xpanel::after { display: none !important; }
+html:root body :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face).xpanel { border: 0 !important; outline: 0 !important; }
+html:root[data-theme="light"] body :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face).xpanel { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08) !important; }
+@media (prefers-color-scheme: light) {
+    html:root:not([data-theme="dark"]) body :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face).xpanel { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08) !important; }
+}
+html:root body :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face) :is(.pcard-pill, .bcard-seg, .pcard-lower, .pcard-qty, .pcard-stage, .rpg-card-stats > div, .bcard-person-empty, .pcard-qty-btn, i, li, .pcard-row, .pcard-back-list > *) {
+    border: 0 !important; box-shadow: none !important; outline: 0;
+}
+html:root body :is(#products .pcard-face, .pcard:has(.bcard-brand, .bcard-person) .pcard-face) .xcard-bg-product::before { border: 0 !important; background: var(--apple-card-2) !important; }
+/* 產品卡圖上的 No.001 拿掉：編號統一只在小標右邊（02、03、04…） */
+#products .rpg-card-no { visibility: hidden !important; }
+html:root body .bcard-person .bcard-person-empty { background: var(--apple-card-2) !important; border-radius: 18px; }
