@@ -11499,3 +11499,13 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 /* 購物說明的叉叉在標題列裡（不是浮在角落），位置和圖示大小對齊其他面板 */
 #policy-modal .hs-x { margin-right: 0 !important; font-size: 18px; }
 #policy-modal .hs-top .hs-eyebrow { padding-right: 4px !important; }
+
+/* ===================== 導覽列只讓圖示發光、首頁 Logo 不發光（擁有者 2026-12-06）=====================
+   原本選中格是在按鈕後面畫一圈圓形光暈，邊緣被按鈕框切掉，看起來銳利不自然。
+   改成拿掉底光，只讓圖示本身柔和發青光（光沿著圖示線條外擴，沒有邊界）。 */
+.navbar .nav-links .mobile-tab-selected { background: none !important; }
+.navbar .nav-links .mobile-tab-selected::before { background: none !important; }
+.navbar .nav-links .mobile-tab-selected :is(svg, i) {
+    filter: drop-shadow(0 0 4px rgb(60 207 211 / 0.55)) drop-shadow(0 0 10px rgb(60 207 211 / 0.3)) !important;
+}
+.xcard-hero-logo { filter: none !important; }
