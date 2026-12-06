@@ -2343,7 +2343,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 (function personPhotoPreview() {
     const local = ['localhost', '127.0.0.1'].includes(location.hostname);
     if (!local || !new URLSearchParams(location.search).has('personpreview')) return;
-    document.querySelectorAll('.bcard-person .bcard-person-empty[data-pane="0"]').forEach(box => {
+    document.querySelectorAll('.bcard-person .bcard-person-empty[data-pane="0"]:not(:has(.bcard-person-photo))').forEach(box => {
         const img = document.createElement('img');
         img.className = 'bcard-person-photo';
         img.src = 'scratch/person-preview.jpg';
