@@ -11490,3 +11490,9 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
     }
     html:not(.kb-open) body:has(#cart-modal.active, #account-modal.active, #auth-modal.active) .navbar { z-index: 2150 !important; }
 }
+
+/* ===================== 面板右上角叉叉不要壓到標題（擁有者 2026-12-06）=====================
+   原本叉叉比標題列低 4px、離右邊英文只有 8px，看起來擠。
+   標題列改成跟叉叉一樣 44px 高、中線對齊；叉叉貼齊內容右緣，跟英文字留 16px。 */
+.hsheet .modal-close { top: 20px !important; right: 20px !important; }
+.hsheet .hs-eyebrow { min-height: 44px !important; padding-right: 60px !important; }
