@@ -5525,9 +5525,9 @@ a.faq-card {
    ========================================= */
 :root {
     --font-brand: 'League Spartan', 'Noto Sans TC', sans-serif;
-    --gold: #B8955A;
-    --gold-ink: #8A6A35;
-    --gold-soft: #D8C091;
+    --gold: #D1D1D6;
+    --gold-ink: #6E6E73;
+    --gold-soft: #F5F5F7;
     --font-serif: 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -5604,11 +5604,11 @@ a.faq-card {
     inset: -28%;
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(216, 192, 145, 0.42), rgba(216, 192, 145, 0) 62%);
+    background: radial-gradient(circle, rgba(245, 245, 247, 0.42), rgba(245, 245, 247, 0) 62%);
     animation: hero-tagline-enter 1.2s ease-out 0.2s both;
 }
 .hero-logo-sheen {
-    background: linear-gradient(115deg, transparent 40%, rgba(216, 192, 145, 0.95) 50%, transparent 60%);
+    background: linear-gradient(115deg, transparent 40%, rgba(245, 245, 247, 0.95) 50%, transparent 60%);
     background-size: 300% 100%;
 }
 /* 聖誕裝飾只在 12 月（html.is-festive）出現 */
@@ -5679,7 +5679,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 
 /* ---------- 產品區 ---------- */
 .pastry-content > .pastry-gallery {
-    background: radial-gradient(ellipse at 50% 42%, #FBF4E6 0%, var(--surface-sunken) 60%);
+    background: radial-gradient(ellipse at 50% 42%, #F5F5F7 0%, var(--surface-sunken) 60%);
 }
 .pastry-content > .pastry-gallery .pastry-stage { position: relative; }
 .pastry-content > .pastry-gallery .pastry-stage::before {
@@ -5692,7 +5692,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     transform: translate(-50%, -50%);
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(216, 192, 145, 0.5), rgba(216, 192, 145, 0) 60%);
+    background: radial-gradient(circle, rgba(245, 245, 247, 0.5), rgba(245, 245, 247, 0) 60%);
 }
 .pastry-content > .pastry-gallery .pastry-stage::after {
     content: '';
@@ -5766,7 +5766,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--gold);
 }
-.pastry-info .pastry-buy:hover { background: #FBF4E6; }
+.pastry-info .pastry-buy:hover { background: #F5F5F7; }
 
 /* ---------- 動態：主標題金光 ---------- */
 /* 一條淺金色光帶用 lighten 疊在標題上：只有黑色字會被「照亮」成金色，白底不受影響 */
@@ -5877,7 +5877,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     border-radius: 14px;
     background: var(--ink);
     color: var(--white);
-    box-shadow: inset 0 0 0 2px var(--white), inset 0 0 0 5px var(--ink), inset 0 0 0 6px rgba(216, 192, 145, 0.55), 0 18px 40px -24px rgba(22, 22, 26, 0.7);
+    box-shadow: inset 0 0 0 2px var(--white), inset 0 0 0 5px var(--ink), inset 0 0 0 6px rgba(245, 245, 247, 0.55), 0 18px 40px -24px rgba(22, 22, 26, 0.7);
 }
 .rpg-window-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .rpg-window-title {
@@ -5932,7 +5932,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .party-member:hover { background: rgba(255, 255, 255, 0.06); }
-.party-member.is-active { background: rgba(216, 192, 145, 0.14); box-shadow: inset 0 0 0 1px rgba(216, 192, 145, 0.45); }
+.party-member.is-active { background: rgba(245, 245, 247, 0.14); box-shadow: inset 0 0 0 1px rgba(245, 245, 247, 0.45); }
 .party-member:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .party-avatar {
     width: 48px;
@@ -5971,7 +5971,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     min-height: 0;
     border-radius: 20px;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 40%, #FBF4E6 0%, var(--surface-sunken) 62%);
+    background: radial-gradient(ellipse at 50% 40%, #F5F5F7 0%, var(--surface-sunken) 62%);
     box-shadow: inset 0 0 0 1px var(--ink-line);
     display: flex;
     align-items: flex-end;
@@ -5986,7 +5986,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(216, 192, 145, 0.5), rgba(216, 192, 145, 0) 62%);
+    background: radial-gradient(circle, rgba(245, 245, 247, 0.5), rgba(245, 245, 247, 0) 62%);
 }
 .party-stage::after {
     content: '';
@@ -6213,8 +6213,8 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .building-directory.rpg-window .building-floor { padding-left: 32px; color: var(--white); }
 .building-directory.rpg-window .building-floor:hover { background: rgba(255, 255, 255, 0.06); }
 .building-directory.rpg-window .building-floor[aria-pressed="true"] {
-    background: rgba(216, 192, 145, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(216, 192, 145, 0.45);
+    background: rgba(245, 245, 247, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(245, 245, 247, 0.45);
     color: var(--white);
 }
 .building-directory.rpg-window .building-floor b { color: var(--gold-soft); }
@@ -6227,7 +6227,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .building-directory.rpg-window .building-floor-detail-label { color: var(--gold-soft); }
 .building-directory.rpg-window .building-floor-detail-zones { color: var(--white); }
 .building-directory.rpg-window .building-floor-enter { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold); }
-.building-directory.rpg-window .building-floor-enter:hover { background: #FBF4E6; }
+.building-directory.rpg-window .building-floor-enter:hover { background: #F5F5F7; }
 
 @media (prefers-reduced-motion: reduce) {
     .hero-start-text { animation: none; }
@@ -6281,7 +6281,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 
 /* ---- 2. 黑色主要按鈕：RPG 雙線框，按下去會「壓下」一格 ---- */
 :is(.btn-modal-cta, .btn-submit, .account-logout-btn, .building-showcase-action, .hero-product-go) {
-    box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(216, 192, 145, 0.6);
+    box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(245, 245, 247, 0.6);
     transition: box-shadow 0.2s ease, translate 0.08s linear, background-color 0.2s ease;
 }
 :is(.btn-modal-cta, .btn-submit, .account-logout-btn, .building-showcase-action, .hero-product-go):hover {
@@ -6299,7 +6299,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     box-shadow:
         inset 0 0 0 2px var(--ink),
         inset 0 0 0 5px var(--white),
-        inset 0 0 0 6px rgba(184, 149, 90, 0.55),
+        inset 0 0 0 6px rgba(209, 209, 214, 0.55),
         0 24px 60px rgba(0, 0, 0, 0.35);
 }
 .modal-title {
@@ -6354,7 +6354,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
         position: absolute;
         width: 16px;
         height: 16px;
-        border: 0 solid rgba(184, 149, 90, 0.7);
+        border: 0 solid rgba(209, 209, 214, 0.7);
     }
     .hud-frame i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
     .hud-frame i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
@@ -6459,7 +6459,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     background:
         linear-gradient(rgba(22, 22, 26, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
         linear-gradient(90deg, rgba(22, 22, 26, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
-        radial-gradient(ellipse at 50% 42%, #FBF4E6 0%, var(--surface-sunken) 62%);
+        radial-gradient(ellipse at 50% 42%, #F5F5F7 0%, var(--surface-sunken) 62%);
     box-shadow: inset 0 0 0 1px var(--ink-line);
 }
 .pastry-hud {
@@ -6527,7 +6527,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     box-shadow:
         inset 0 0 0 2px var(--ink),
         inset 0 0 0 5px var(--white),
-        inset 0 0 0 6px rgba(216, 192, 145, 0.55),
+        inset 0 0 0 6px rgba(245, 245, 247, 0.55),
         0 16px 36px -22px rgba(22, 22, 26, 0.6);
     padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-8);
 }
@@ -6692,7 +6692,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     background:
         linear-gradient(rgba(22, 22, 26, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
         linear-gradient(90deg, rgba(22, 22, 26, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
-        radial-gradient(ellipse at 50% 46%, #FBF4E6 0%, var(--surface-sunken) 62%);
+        radial-gradient(ellipse at 50% 46%, #F5F5F7 0%, var(--surface-sunken) 62%);
     box-shadow: inset 0 0 0 1px var(--ink-line);
 }
 /* 標誌後面一圈淡金色瞄準環 */
@@ -6704,7 +6704,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     height: min(80%, 320px);
     aspect-ratio: 1;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgba(184, 149, 90, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(209, 209, 214, 0.45);
 }
 .brand-emblem img { position: relative; }
 .brand-emblem figcaption {
@@ -6793,7 +6793,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     background: var(--ink);
     box-shadow:
         inset 0 0 0 2px var(--ink),
-        inset 0 0 0 3px rgba(216, 192, 145, 0.6),
+        inset 0 0 0 3px rgba(245, 245, 247, 0.6),
         0 18px 40px -18px rgba(0, 0, 0, 0.6);
 }
 /* 出紙口：機身下緣一道深色縫 */
@@ -6806,7 +6806,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     height: 4px;
     border-radius: 2px;
     background: #000;
-    box-shadow: 0 1px 0 rgba(216, 192, 145, 0.35);
+    box-shadow: 0 1px 0 rgba(245, 245, 247, 0.35);
 }
 .receipt-printer-led {
     width: 6px;
@@ -6961,7 +6961,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     font-weight: 700;
     letter-spacing: 0.08em;
     cursor: pointer;
-    box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(216, 192, 145, 0.6);
+    box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(245, 245, 247, 0.6);
     opacity: 0;
     transition: box-shadow 0.2s ease, translate 0.08s linear;
 }
@@ -7024,11 +7024,11 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
    - 舊的 STAGE 頁碼、HUD 四角框、聖誕帽和森林拿掉。
    ========================================= */
 :root {
-    --x-night: #0b0d12;
-    --x-snow: #f4f1ea;
-    --x-snow-2: rgb(244 241 234 / 0.78);
-    --x-snow-3: rgb(244 241 234 / 0.62);
-    --x-line: rgb(244 241 234 / 0.4);
+    --x-night: #000000;
+    --x-snow: #F5F5F7;
+    --x-snow-2: rgb(245 245 247 / 0.78);
+    --x-snow-3: rgb(245 245 247 / 0.62);
+    --x-line: rgb(245 245 247 / 0.4);
 }
 .section-index, .hud-frame { display: none !important; }
 
@@ -7057,7 +7057,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 /* 開場：雪夜 */
 #home.xcard {
     background:
-        radial-gradient(42% 40% at 50% 45%, rgb(184 149 90 / 0.26) 0%, rgb(184 149 90 / 0.06) 55%, rgb(11 13 18 / 0) 75%),
+        radial-gradient(42% 40% at 50% 45%, rgb(209 209 214 / 0.26) 0%, rgb(209 209 214 / 0.06) 55%, rgb(0 0 0 / 0) 75%),
         linear-gradient(180deg, #0d1018 0%, var(--x-night) 60%, #08090c 100%);
 }
 .xcard-hero-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -7068,7 +7068,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     width: var(--s);
     height: var(--s);
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(216 192 145 / var(--o)) 0%, rgb(216 192 145 / 0) 70%);
+    background: radial-gradient(circle, rgb(245 245 247 / var(--o)) 0%, rgb(245 245 247 / 0) 70%);
     filter: blur(3px);
     animation: xbokeh-breathe 6s ease-in-out infinite alternate;
 }
@@ -7093,7 +7093,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-hero-logo {
     width: clamp(96px, 9vw, 136px);
     height: auto;
-    filter: drop-shadow(0 0 28px rgb(216 192 145 / 0.45));
+    filter: drop-shadow(0 0 28px rgb(245 245 247 / 0.45));
 }
 .xcard-hero-title {
     margin: var(--sp-1) 0 0;
@@ -7137,11 +7137,11 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-bg { position: absolute; inset: 0; z-index: 0; background-repeat: no-repeat; background-color: var(--x-night); }
 .xcard-bg::after { content: ""; position: absolute; inset: 0; }
 .xcard-bg-product { background-image: url(../images/xmas/product.jpg); background-size: cover; background-position: 60% 30%; }
-.xcard-bg-product::after { background: linear-gradient(180deg, rgb(11 13 18 / 0) 55%, rgb(11 13 18 / 0.72) 100%); }
+.xcard-bg-product::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.72) 100%); }
 .xcard-bg-brand { background-image: url(../images/xmas/brand.jpg); background-size: cover; background-position: 50% 20%; }
-.xcard-bg-brand::after { background: linear-gradient(180deg, rgb(11 13 18 / 0) 40%, rgb(11 13 18 / 0.82) 72%, rgb(11 13 18 / 0.94) 100%); }
+.xcard-bg-brand::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.82) 72%, rgb(0 0 0 / 0.94) 100%); }
 .xcard-bg-shop { background-image: url(../images/xmas/shop.jpg); background-size: auto 108%; background-position: 100% 40%; }
-.xcard-bg-shop::after { background: linear-gradient(90deg, var(--x-night) 0%, rgb(11 13 18 / 0.9) 28%, rgb(11 13 18 / 0) 52%); }
+.xcard-bg-shop::after { background: linear-gradient(90deg, var(--x-night) 0%, rgb(0 0 0 / 0.9) 28%, rgb(0 0 0 / 0) 52%); }
 
 .xcard-body {
     position: absolute;
@@ -7199,8 +7199,8 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xbtn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 .xbtn-solid { border: 0; background: var(--x-snow); color: var(--x-night); }
 .xbtn-solid:hover { background: #ffffff; }
-.xbtn-ghost { border: 1px solid var(--x-line); background: rgb(11 13 18 / 0.2); color: var(--x-snow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.xbtn-ghost:hover { border-color: rgb(244 241 234 / 0.75); }
+.xbtn-ghost { border: 1px solid var(--x-line); background: rgb(0 0 0 / 0.2); color: var(--x-snow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.xbtn-ghost:hover { border-color: rgb(245 245 247 / 0.75); }
 
 /* 認識團隊彈窗：沿用 RPG 隊伍選單 */
 .team-modal-box {
@@ -7239,7 +7239,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--sp-2);
         padding-top: var(--sp-4);
-        border-top: 1px solid rgb(244 241 234 / 0.16);
+        border-top: 1px solid rgb(245 245 247 / 0.16);
     }
     .xcard-body-split .xcard-copy { display: contents; }
     .xcard-body-split .xcard-actions { order: 5; margin-top: 0; }
@@ -7247,11 +7247,11 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     .xcard-facts small { font-size: 13px; margin-left: 2px; }
     .xcard-facts span { font-size: 13px; }
     .xcard-bg-product { background-size: auto 72%; background-position: 44% 38%; }
-    .xcard-bg-product::after { background: linear-gradient(180deg, var(--x-night) 6%, rgb(11 13 18 / 0) 22%, rgb(11 13 18 / 0) 40%, rgb(11 13 18 / 0.85) 62%, var(--x-night) 78%); }
+    .xcard-bg-product::after { background: linear-gradient(180deg, var(--x-night) 6%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.85) 62%, var(--x-night) 78%); }
     .xcard-bg-brand { background-size: auto 62%; background-position: 50% 0; }
-    .xcard-bg-brand::after { background: linear-gradient(180deg, rgb(11 13 18 / 0.1) 0%, rgb(11 13 18 / 0) 25%, rgb(11 13 18 / 0.85) 50%, var(--x-night) 62%); }
+    .xcard-bg-brand::after { background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0) 25%, rgb(0 0 0 / 0.85) 50%, var(--x-night) 62%); }
     .xcard-bg-shop { background-size: auto 66%; background-position: 46% 10%; }
-    .xcard-bg-shop::after { background: linear-gradient(180deg, rgb(11 13 18 / 0) 38%, rgb(11 13 18 / 0.88) 54%, var(--x-night) 64%); }
+    .xcard-bg-shop::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 38%, rgb(0 0 0 / 0.88) 54%, var(--x-night) 64%); }
     #team-modal .team-modal-box { width: 100%; height: 88vh; padding: 64px var(--sp-4) var(--sp-6); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7334,7 +7334,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     background: var(--ink);
     color: var(--gold-soft);
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(184, 149, 90, 0.28), 0 6px 14px -4px rgba(22, 22, 26, 0.45);
+    box-shadow: 0 0 0 3px rgba(209, 209, 214, 0.28), 0 6px 14px -4px rgba(22, 22, 26, 0.45);
 }
 .pickup-legend {
     display: flex;
@@ -7382,11 +7382,11 @@ html:not(.is-festive) #home .hero-snow { display: block; }
    - 選中狀態仍完全由 navObserver（桌機）與既有分頁列程式（手機）決定，這段只管樣式。
    ========================================= */
 .navbar {
-    --nav-black: #111216;
+    --nav-black: #1C1C1E;
     --nav-black-edge: 0 0 0 1px rgba(255, 255, 255, 0.1);
     --nav-float: 0 16px 36px -12px rgba(0, 0, 0, 0.6), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
     --nav-idle: rgba(255, 255, 255, 0.62);
-    --nav-glow: drop-shadow(0 0 3px rgba(232, 210, 165, 0.95)) drop-shadow(0 0 10px rgba(216, 192, 145, 0.7));
+    --nav-glow: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(245, 245, 247, 0.7));
 }
 
 /* ---- 桌機 ---- */
@@ -7404,13 +7404,13 @@ html:not(.is-festive) #home .hero-snow { display: block; }
         color: rgba(255, 255, 255, 0.92);
     }
     .navbar .nav-links a.active {
-        background: rgba(216, 192, 145, 0.14);
+        background: rgba(245, 245, 247, 0.14);
         color: var(--gold-soft);
     }
     .navbar .nav-links.has-slider a.active { background: transparent; }
     .navbar .nav-links.has-slider::after {
-        background: rgba(216, 192, 145, 0.14);
-        box-shadow: inset 0 0 0 1px rgba(216, 192, 145, 0.35), 0 0 18px -4px rgba(216, 192, 145, 0.45);
+        background: rgba(245, 245, 247, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(245, 245, 247, 0.35), 0 0 18px -4px rgba(245, 245, 247, 0.45);
     }
     .navbar .nav-links a .nav-text {
         display: inline-block;
@@ -7418,7 +7418,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     }
     .navbar .nav-links a.active .nav-text {
         scale: 1.12;
-        text-shadow: 0 0 10px rgba(216, 192, 145, 0.75), 0 0 22px rgba(184, 149, 90, 0.45);
+        text-shadow: 0 0 10px rgba(245, 245, 247, 0.75), 0 0 22px rgba(209, 209, 214, 0.45);
     }
     .navbar .nav-links a .nav-text::before { border-left-color: var(--gold-soft); }
 
@@ -7455,7 +7455,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     }
     .navbar .nav-links .mobile-tab-selected {
         color: var(--gold-soft);
-        background: radial-gradient(circle closest-side, rgba(216, 192, 145, 0.24), rgba(216, 192, 145, 0) 100%) !important;
+        background: radial-gradient(circle closest-side, rgba(245, 245, 247, 0.24), rgba(245, 245, 247, 0) 100%) !important;
     }
     .navbar .nav-links a.active::after { display: none; }
     .navbar .nav-links .mobile-tab-svg {
@@ -7495,8 +7495,8 @@ body { background-color: var(--x-night); }
 .navbar .nav-icon { filter: invert(1); }
 .section-index-label { color: var(--gold-soft); }
 .section-index-current { color: var(--paper); }
-.section-index-total { color: rgb(244 241 234 / 0.6); }
-.section-index-name { color: rgb(244 241 234 / 0.78); }
+.section-index-total { color: rgb(245 245 247 / 0.6); }
+.section-index-name { color: rgb(245 245 247 / 0.78); }
 .hero-snow.is-global {
     position: fixed;
     inset: 0;
@@ -7505,7 +7505,7 @@ body { background-color: var(--x-night); }
 }
 .hero-snow.is-global .hero-snowflake { background: #ffffff; box-shadow: 0 0 4px rgb(255 255 255 / 0.35); }
 #home.xcard {
-    background: radial-gradient(42% 40% at 50% 45%, rgb(184 149 90 / 0.24) 0%, rgb(184 149 90 / 0.05) 55%, rgb(11 13 18 / 0) 75%);
+    background: radial-gradient(42% 40% at 50% 45%, rgb(209 209 214 / 0.24) 0%, rgb(209 209 214 / 0.05) 55%, rgb(0 0 0 / 0) 75%);
 }
 .shop-footer-screen { background: transparent; }
 
@@ -7675,9 +7675,9 @@ body { background-color: var(--x-night); }
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid rgb(244 241 234 / 0.35);
+    border: 1px solid rgb(245 245 247 / 0.35);
     border-radius: 50%;
-    background: rgb(11 13 18 / 0.62);
+    background: rgb(0 0 0 / 0.62);
     color: var(--paper);
     opacity: 0.65;
     transform: translateY(-50%);
@@ -7780,7 +7780,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: radial-gradient(circle 300px at var(--gx, 50%) var(--gy, 50%), rgb(216 192 145 / 0.24), rgb(216 192 145 / 0) 70%);
+        background: radial-gradient(circle 300px at var(--gx, 50%) var(--gy, 50%), rgb(245 245 247 / 0.24), rgb(245 245 247 / 0) 70%);
         mix-blend-mode: screen;
         opacity: 0;
         transition: opacity 0.4s var(--ease-out);
@@ -7800,7 +7800,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(105deg, rgb(216 192 145 / 0) 35%, rgb(216 192 145 / 0.28) 50%, rgb(216 192 145 / 0) 65%);
+    background: linear-gradient(105deg, rgb(245 245 247 / 0) 35%, rgb(245 245 247 / 0.28) 50%, rgb(245 245 247 / 0) 65%);
     translate: -100% 0;
     opacity: 0;
 }
@@ -7827,7 +7827,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(105deg, rgb(216 192 145 / 0) 35%, rgb(216 192 145 / 0.26) 50%, rgb(216 192 145 / 0) 65%);
+        background: linear-gradient(105deg, rgb(245 245 247 / 0) 35%, rgb(245 245 247 / 0.26) 50%, rgb(245 245 247 / 0) 65%);
         translate: -100% 0;
         opacity: 0;
     }
@@ -7850,15 +7850,15 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-4);
     border-radius: 16px;
     background:
-        radial-gradient(120% 70% at 100% 0%, rgb(184 149 90 / 0.22), rgb(184 149 90 / 0) 60%),
-        linear-gradient(160deg, #1b1d23 0%, #0b0d12 100%);
+        radial-gradient(120% 70% at 100% 0%, rgb(209 209 214 / 0.22), rgb(209 209 214 / 0) 60%),
+        linear-gradient(160deg, #1C1C1E 0%, #000000 100%);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #0b0d12, inset 0 0 0 6px rgb(216 192 145 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
 }
 .game-card-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-bottom: 1px solid rgb(216 192 145 / 0.25);
+    border-bottom: 1px solid rgb(245 245 247 / 0.25);
 }
 .game-card-tab {
     display: flex;
@@ -7891,7 +7891,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.24em;
-    color: rgb(216 192 145 / 0.7);
+    color: rgb(245 245 247 / 0.7);
 }
 
 /* 第一面：角色 */
@@ -7903,8 +7903,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     width: 60px;
     height: 60px;
     border-radius: 12px;
-    background: radial-gradient(circle at 50% 40%, rgb(216 192 145 / 0.3), rgb(11 13 18 / 0) 70%), #0b0d12;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6);
+    background: radial-gradient(circle at 50% 40%, rgb(245 245 247 / 0.3), rgb(0 0 0 / 0) 70%), #000000;
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
 .game-avatar img { width: 40px; height: 40px; }
 .game-hero-text { display: grid; gap: 2px; min-width: 0; }
@@ -7929,7 +7929,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .game-exp-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .game-exp-head > span:first-child { font-family: var(--font-brand); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--gold-soft); }
 .game-card .account-tier-progress-text { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.72); }
-.game-exp-track { height: 10px; border-radius: 100px; background: rgb(255 255 255 / 0.12); overflow: hidden; box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.25); }
+.game-exp-track { height: 10px; border-radius: 100px; background: rgb(255 255 255 / 0.12); overflow: hidden; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.25); }
 .game-card .account-tier-progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--gold), var(--gold-soft)); }
 
 /* 第三面：道具欄 */
@@ -7950,14 +7950,14 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-2) var(--sp-3);
     border-radius: 10px;
     background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.18);
 }
 .game-item-icon {
     width: 40px;
     height: 40px;
     border-radius: 8px;
-    background: url(../images/xmas/product.jpg) 55% 50% / 260% auto no-repeat, #0b0d12;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.5);
+    background: url(../images/xmas/product.jpg) 55% 50% / 260% auto no-repeat, #000000;
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.5);
 }
 .game-item-body { display: grid; gap: 2px; min-width: 0; }
 .game-item-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7988,7 +7988,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-weight: 700;
     color: rgb(255 255 255 / 0.92);
 }
-.game-card-brand span { font-size: 11px; letter-spacing: 0.24em; color: rgb(216 192 145 / 0.7); }
+.game-card-brand span { font-size: 11px; letter-spacing: 0.24em; color: rgb(245 245 247 / 0.7); }
 .game-card .account-logout-btn {
     justify-self: center;
     min-width: 120px;
@@ -7997,7 +7997,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 100px;
     background: transparent;
     color: var(--gold-soft);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
 #account-modal .modal-close { color: rgb(255 255 255 / 0.92); z-index: 2; }
 .modal-container.account-modal-box { padding-top: var(--sp-6); }
@@ -8068,10 +8068,10 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-4) var(--sp-5) var(--sp-5);
     border-radius: 16px;
     background:
-        radial-gradient(120% 60% at 100% 0%, rgb(184 149 90 / 0.22), rgb(184 149 90 / 0) 60%),
-        linear-gradient(160deg, #1b1d23 0%, #0b0d12 100%);
+        radial-gradient(120% 60% at 100% 0%, rgb(209 209 214 / 0.22), rgb(209 209 214 / 0) 60%),
+        linear-gradient(160deg, #1C1C1E 0%, #000000 100%);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #0b0d12, inset 0 0 0 6px rgb(216 192 145 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
 }
 #cart-modal .modal-close { top: var(--sp-4); right: var(--sp-4); color: rgb(255 255 255 / 0.92); }
 #cart-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); }
@@ -8081,7 +8081,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-family: 'Noto Serif TC', serif;
     font-size: 24px;
     color: rgb(255 255 255 / 0.92);
-    border-bottom-color: rgb(216 192 145 / 0.25);
+    border-bottom-color: rgb(245 245 247 / 0.25);
 }
 #cart-modal .modal-title::before { border-left-color: var(--gold-soft); }
 #cart-modal .modal-title::after { background: var(--gold-soft); }
@@ -8099,7 +8099,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     border-radius: 12px;
     background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.18);
 }
 #cart-modal .cart-line-thumb {
     grid-area: thumb;
@@ -8107,8 +8107,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     width: 52px;
     height: 52px;
     border-radius: 10px;
-    background: url(../images/xmas/product.jpg) 55% 50% / 260% auto no-repeat, #0b0d12;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.5);
+    background: url(../images/xmas/product.jpg) 55% 50% / 260% auto no-repeat, #000000;
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.5);
 }
 #cart-modal .cart-line-info { grid-area: info; }
 #cart-modal .cart-line-name { color: rgb(255 255 255 / 0.92); font-size: 16px; }
@@ -8137,15 +8137,15 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     height: 44px;
     background: rgb(255 255 255 / 0.08);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
-#cart-modal .qty-btn:hover { background: rgb(216 192 145 / 0.2); color: #fff; }
+#cart-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); color: #fff; }
 
 /* 小計與結帳 */
 #cart-modal .cart-summary {
     margin: 0;
     padding: var(--sp-4) 0;
-    border-top: 1px solid rgb(216 192 145 / 0.35);
+    border-top: 1px solid rgb(245 245 247 / 0.35);
     color: rgb(255 255 255 / 0.92);
     font-variant-numeric: tabular-nums;
 }
@@ -8156,7 +8156,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     border-radius: 100px;
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
-    color: #0b0d12;
+    color: #000000;
     font-weight: 700;
     box-shadow: none;
 }
@@ -8164,14 +8164,14 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 /* 空的、未登入 */
 #cart-modal .cart-empty .account-empty-icon { color: rgb(255 255 255 / 0.3); }
 #cart-modal .cart-empty .account-empty-text { color: rgb(255 255 255 / 0.65); }
-#cart-modal .btn-modal-cta-secondary { color: var(--gold-soft); border-color: rgb(216 192 145 / 0.6); background: transparent; }
+#cart-modal .btn-modal-cta-secondary { color: var(--gold-soft); border-color: rgb(245 245 247 / 0.6); background: transparent; }
 #cart-modal .cart-login-gate-title { color: rgb(255 255 255 / 0.92); }
 #cart-modal .cart-login-gate-desc { color: rgb(255 255 255 / 0.65); }
 #cart-modal #cart-login-gate-cta {
     min-height: 52px;
     border-radius: 100px;
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
-    color: #0b0d12;
+    color: #000000;
     box-shadow: none;
 }
 
@@ -8225,16 +8225,16 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     background: rgb(255 255 255 / 0.05);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.18);
     color: rgb(255 255 255 / 0.92);
 }
 #checkout-modal .checkout-order-summary::before { content: none; }
 #checkout-modal .checkout-order-summary .summary-line { font-variant-numeric: tabular-nums; }
-#checkout-modal .checkout-order-summary .summary-total { border-top-color: rgb(216 192 145 / 0.35); color: var(--gold-soft); }
+#checkout-modal .checkout-order-summary .summary-total { border-top-color: rgb(245 245 247 / 0.35); color: var(--gold-soft); }
 #checkout-modal .checkout-payment-title { color: var(--gold-soft); }
 #checkout-modal .checkout-payment-label { color: rgb(255 255 255 / 0.6); }
 #checkout-modal .checkout-payment-value { color: rgb(255 255 255 / 0.92); }
-#checkout-modal .checkout-copy-btn { width: 44px; height: 44px; margin: -6px -10px -6px 0; color: rgb(216 192 145 / 0.8); }
+#checkout-modal .checkout-copy-btn { width: 44px; height: 44px; margin: -6px -10px -6px 0; color: rgb(245 245 247 / 0.8); }
 #checkout-modal .checkout-copy-btn:hover { color: var(--gold-soft); }
 #checkout-modal .checkout-payment-note { color: rgb(255 255 255 / 0.62); }
 
@@ -8247,7 +8247,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 #checkout-modal .form-group textarea,
 #checkout-modal .date-picker-trigger {
     background-color: rgb(255 255 255 / 0.06);
-    border: 1px solid rgb(216 192 145 / 0.3);
+    border: 1px solid rgb(245 245 247 / 0.3);
     color: rgb(255 255 255 / 0.92);
 }
 #checkout-modal .form-group input::placeholder,
@@ -8261,45 +8261,45 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 #checkout-modal .date-picker-trigger[aria-expanded="true"] {
     border-color: var(--gold-soft) !important;
     background-color: rgb(255 255 255 / 0.08);
-    box-shadow: 0 0 0 3px rgb(216 192 145 / 0.18);
+    box-shadow: 0 0 0 3px rgb(245 245 247 / 0.18);
 }
 #checkout-modal .form-note { color: rgb(255 255 255 / 0.62); }
 
 /* 取貨日曆：深色面板，可選日＝深色圓鈕金細框，選中＝金底黑字 */
 #checkout-modal #pickup-panel {
-    background: linear-gradient(160deg, #1b1d23 0%, #0b0d12 100%);
+    background: linear-gradient(160deg, #1C1C1E 0%, #000000 100%);
     border: 0;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45), 0 24px 60px -16px rgb(0 0 0 / 0.7);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45), 0 24px 60px -16px rgb(0 0 0 / 0.7);
 }
 #checkout-modal #pickup-panel .date-picker-nav {
     background: rgb(255 255 255 / 0.08);
     border: 0;
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
 #checkout-modal .pickup-month { color: rgb(255 255 255 / 0.92); }
 #checkout-modal .pickup-weekdays span { color: rgb(255 255 255 / 0.6); }
 #checkout-modal .pickup-weekdays .is-off { color: rgb(255 255 255 / 0.3); }
 #checkout-modal .pickup-day {
     background: rgb(255 255 255 / 0.08);
-    border-color: rgb(216 192 145 / 0.35);
+    border-color: rgb(245 245 247 / 0.35);
     color: rgb(255 255 255 / 0.92);
     box-shadow: none;
 }
-#checkout-modal .pickup-day:hover:not(:disabled) { background: rgb(216 192 145 / 0.2); box-shadow: none; }
+#checkout-modal .pickup-day:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); box-shadow: none; }
 #checkout-modal .pickup-day.is-off { background: transparent; border-color: transparent; color: rgb(255 255 255 / 0.25); }
 #checkout-modal .pickup-day.is-picked {
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
     border-color: var(--gold-soft);
-    color: #0b0d12;
-    box-shadow: 0 0 0 3px rgb(216 192 145 / 0.25);
+    color: #000000;
+    box-shadow: 0 0 0 3px rgb(245 245 247 / 0.25);
 }
 #checkout-modal .pickup-legend { color: rgb(255 255 255 / 0.6); }
-#checkout-modal .pickup-dot-open { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6); }
+#checkout-modal .pickup-dot-open { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6); }
 #checkout-modal .pickup-dot-off { background: rgb(255 255 255 / 0.15); box-shadow: none; }
-#checkout-modal .pickup-foot { border-top-color: rgb(216 192 145 / 0.25); }
+#checkout-modal .pickup-foot { border-top-color: rgb(245 245 247 / 0.25); }
 #checkout-modal .pickup-foot p { color: rgb(255 255 255 / 0.92); }
-#checkout-modal .pickup-ok { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: #0b0d12; font-weight: 700; }
+#checkout-modal .pickup-ok { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: #000000; font-weight: 700; }
 
 
 /* =========================================
@@ -8314,12 +8314,12 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     border-radius: 16px;
     background:
-        radial-gradient(120% 60% at 100% 0%, rgb(184 149 90 / 0.22), rgb(184 149 90 / 0) 60%),
-        linear-gradient(160deg, #1b1d23 0%, #0b0d12 100%);
+        radial-gradient(120% 60% at 100% 0%, rgb(209 209 214 / 0.22), rgb(209 209 214 / 0) 60%),
+        linear-gradient(160deg, #1C1C1E 0%, #000000 100%);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #0b0d12, inset 0 0 0 6px rgb(216 192 145 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
 }
 #product-modal .modal-close { top: var(--sp-4); right: var(--sp-4); color: rgb(255 255 255 / 0.92); z-index: 3; }
 #product-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); }
@@ -8331,9 +8331,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     height: min(34dvh, 280px);
     border-radius: 14px;
     background:
-        radial-gradient(60% 55% at 50% 58%, rgb(216 192 145 / 0.28), rgb(216 192 145 / 0) 70%),
-        linear-gradient(180deg, #14161c 0%, #0b0d12 100%);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.22), inset 0 -1px 0 rgb(216 192 145 / 0.5);
+        radial-gradient(60% 55% at 50% 58%, rgb(245 245 247 / 0.28), rgb(245 245 247 / 0) 70%),
+        linear-gradient(180deg, #1C1C1E 0%, #000000 100%);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.22), inset 0 -1px 0 rgb(245 245 247 / 0.5);
 }
 #product-modal .pastry-image-note { color: rgb(255 255 255 / 0.6); }
 #product-modal .pineapple-model-stage canvas:focus-visible { outline-color: var(--gold-soft); }
@@ -8360,7 +8360,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     background: transparent;
     color: var(--gold-soft);
     font-size: 13px;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55);
 }
 
 /* 頁籤：會員卡同款，選中的是金字＋金色三角 */
@@ -8371,7 +8371,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     gap: 0;
     padding: 0;
     border: 0;
-    border-bottom: 1px solid rgb(216 192 145 / 0.25);
+    border-bottom: 1px solid rgb(245 245 247 / 0.25);
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -8411,7 +8411,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     background: rgb(255 255 255 / 0.05);
     color: rgb(255 255 255 / 0.88);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
 #product-modal .ingredient-badge i { color: var(--gold-soft); }
 #product-modal .product-modal-notice-list li { color: rgb(255 255 255 / 0.82); }
@@ -8422,7 +8422,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 #product-modal .product-modal-footer {
     margin-top: auto;
     padding-top: var(--sp-4);
-    border-top: 1px solid rgb(216 192 145 / 0.3);
+    border-top: 1px solid rgb(245 245 247 / 0.3);
     display: grid;
     gap: var(--sp-3);
 }
@@ -8443,9 +8443,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 50%;
     background: rgb(255 255 255 / 0.08);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
-#product-modal .qty-btn:hover { background: rgb(216 192 145 / 0.2); }
+#product-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); }
 #product-modal .price {
     font-family: 'Cormorant Garamond', serif;
     font-size: 34px;
@@ -8460,7 +8460,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     border-radius: 100px;
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
-    color: #0b0d12;
+    color: #000000;
     font-size: 16px;
     font-weight: 700;
     box-shadow: none;
@@ -8478,9 +8478,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
-#product-modal .btn-modal-cta-secondary:hover { background: rgb(216 192 145 / 0.1); }
+#product-modal .btn-modal-cta-secondary:hover { background: rgb(245 245 247 / 0.1); }
 #product-modal .cart-add-note { margin: 0; text-align: center; font-size: 13px; color: rgb(255 255 255 / 0.65); }
 #product-modal .screen-pages { color: rgb(255 255 255 / 0.7); }
 #product-modal .screen-pages button {
@@ -8488,7 +8488,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 100px;
     background: rgb(255 255 255 / 0.08);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
 @media (prefers-reduced-motion: reduce) {
     #product-modal .product-modal-tab.active::before { animation: none; }
@@ -8589,7 +8589,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     background: var(--x-night);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(216 192 145 / 0.35);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(245 245 247 / 0.35);
 }
 .xpanel-rpg::before {
     content: "";
@@ -8597,7 +8597,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(180deg, rgb(11 13 18 / 0.75) 0%, rgb(11 13 18 / 0) 24%, rgb(11 13 18 / 0) 40%, rgb(11 13 18 / 0.86) 62%, var(--x-night) 100%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.75) 0%, rgb(0 0 0 / 0) 24%, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.86) 62%, var(--x-night) 100%);
 }
 .xpanel-rpg::after {
     content: "";
@@ -8606,7 +8606,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     z-index: 3;
     pointer-events: none;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(216 192 145 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(245 245 247 / 0.7);
 }
 .xpanel-rpg .xcard-bg {
     position: absolute;
@@ -8643,8 +8643,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-weight: 700;
     font-variant-numeric: lining-nums;
     color: rgb(255 255 255 / 0.92);
-    background: rgb(11 13 18 / 0.6);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.5);
+    background: rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.5);
 }
 
 .xpanel-rpg .xcard-body { inset: auto; justify-content: flex-end; padding: var(--sp-5); }
@@ -8667,7 +8667,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 10px;
     text-align: center;
     background: rgb(255 255 255 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.25);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.25);
 }
 .rpg-card-stats dt { font-size: 11px; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.5); }
 .rpg-card-stats dd { margin: 2px 0 0; font-size: 15px; line-height: 26px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
@@ -8681,9 +8681,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .rpg-card-stats dd.rpg-card-num small { font-size: 13px; margin-right: 2px; }
 
 .xpanel-rpg .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
-.xpanel-rpg .xbtn-solid:hover { background: linear-gradient(180deg, #e6d3aa, var(--gold-soft)); }
-.xpanel-rpg .xbtn-ghost { background: transparent; color: var(--gold-soft); border: 1px solid rgb(216 192 145 / 0.6); }
-.xpanel-rpg .xbtn-ghost:hover { background: rgb(216 192 145 / 0.1); border-color: var(--gold-soft); }
+.xpanel-rpg .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
+.xpanel-rpg .xbtn-ghost { background: transparent; color: var(--gold-soft); border: 1px solid rgb(245 245 247 / 0.6); }
+.xpanel-rpg .xbtn-ghost:hover { background: rgb(245 245 247 / 0.1); border-color: var(--gold-soft); }
 .xpanel-rpg .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
 /* =========================================
@@ -8696,7 +8696,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     background: var(--x-night);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(216 192 145 / 0.3);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(245 245 247 / 0.3);
 }
 .xpanel-story::after,
 .xpanel-shop::after {
@@ -8706,7 +8706,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     z-index: 5;
     pointer-events: none;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(216 192 145 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(245 245 247 / 0.7);
 }
 :is(.xpanel-story, .xpanel-shop) .xcard-eyebrow { color: rgb(255 255 255 / 0.92); }
 :is(.xpanel-story, .xpanel-shop) .xcard-eyebrow::before { border-left-color: var(--gold-soft); }
@@ -8725,7 +8725,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(11 13 18 / 0.85) 0%, rgb(11 13 18 / 0.4) 18%, rgb(11 13 18 / 0) 34%, rgb(11 13 18 / 0) 70%, var(--x-night) 100%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.4) 18%, rgb(0 0 0 / 0) 34%, rgb(0 0 0 / 0) 70%, var(--x-night) 100%);
 }
 .story-chapter {
     position: absolute;
@@ -8753,7 +8753,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-6) var(--sp-4) var(--sp-5);
     border-radius: 12px;
     background: linear-gradient(180deg, #15171d, var(--x-night));
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 0 0 4px var(--x-night), inset 0 0 0 5px rgb(216 192 145 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 0 0 4px var(--x-night), inset 0 0 0 5px rgb(245 245 247 / 0.55);
 }
 .story-speaker {
     position: absolute;
@@ -8787,7 +8787,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     text-align: center;
     font-size: 12px;
     color: rgb(255 255 255 / 0.68);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
 .story-party b { display: block; font-family: 'Noto Serif TC', serif; font-size: 18px; line-height: 1.3; color: var(--gold-soft); }
 .xpanel-story .story-choices { display: grid; gap: 6px; margin: 0; }
@@ -8807,7 +8807,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     text-decoration: none;
     cursor: pointer;
     background: rgb(255 255 255 / 0.04);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
     -webkit-tap-highlight-color: transparent;
 }
 .story-choice::before {
@@ -8820,8 +8820,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .story-choice span { margin-left: auto; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; font-weight: 400; color: rgb(255 255 255 / 0.45); }
 /* 金色游標：停在第一個選項；滑鼠移到／鍵盤選到哪個，游標就跟過去 */
 .story-choice.is-on,
-.story-choice:is(:hover, :focus-visible) { color: var(--gold-soft); background: rgb(216 192 145 / 0.1); box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6); }
-.story-choices:has(.story-choice:is(:hover, :focus-visible)) .story-choice.is-on:not(:hover, :focus-visible) { color: rgb(255 255 255 / 0.92); background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3); }
+.story-choice:is(:hover, :focus-visible) { color: var(--gold-soft); background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6); }
+.story-choices:has(.story-choice:is(:hover, :focus-visible)) .story-choice.is-on:not(:hover, :focus-visible) { color: rgb(255 255 255 / 0.92); background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3); }
 .story-choice.is-on::before,
 .story-choice:is(:hover, :focus-visible)::before { visibility: visible; animation: rpg-cursor-bob 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 .story-choices:has(.story-choice:is(:hover, :focus-visible)) .story-choice.is-on:not(:hover, :focus-visible)::before { visibility: hidden; }
@@ -8837,7 +8837,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(11 13 18 / 0.6) 0%, rgb(11 13 18 / 0) 30%, rgb(11 13 18 / 0) 65%, var(--x-night) 100%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 65%, var(--x-night) 100%);
 }
 .shop-board {
     position: absolute;
@@ -8850,8 +8850,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     gap: 2px;
     padding: 6px 18px var(--sp-2);
     border-radius: 8px;
-    background: rgb(11 13 18 / 0.75);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.6);
+    background: rgb(0 0 0 / 0.75);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
 .shop-board b { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; line-height: 1; letter-spacing: 0.2em; color: var(--gold-soft); }
 .shop-board span { font-family: 'Noto Serif TC', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; color: rgb(255 255 255 / 0.92); }
@@ -8865,9 +8865,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
     border-radius: 10px;
     background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
-.shop-slot.is-on { background: rgb(216 192 145 / 0.1); box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.65); }
+.shop-slot.is-on { background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.65); }
 .shop-slot h3 { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 15px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
 .shop-slot p { margin: 1px 0 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
 .shop-ico {
@@ -8876,8 +8876,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 8px;
     display: grid;
     place-items: center;
-    background: rgb(11 13 18 / 0.8);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45);
+    background: rgb(0 0 0 / 0.8);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
 }
 .shop-ico-photo { background: url(../images/xmas/product.jpg) 58% 48% / 280% auto, var(--x-night); }
 .shop-ico svg { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -8892,11 +8892,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .shop-slot.is-locked .shop-ico svg { stroke: rgb(255 255 255 / 0.5); }
 .shop-soon { font-size: 12px; color: rgb(255 255 255 / 0.5); white-space: nowrap; }
 .shop-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.shop-rules div { padding: 7px var(--sp-1); border-radius: 8px; text-align: center; box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3); }
+.shop-rules div { padding: 7px var(--sp-1); border-radius: 8px; text-align: center; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3); }
 .shop-rules dt { font-size: 11px; color: rgb(255 255 255 / 0.5); }
 .shop-rules dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
 .xpanel-shop .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
-.xpanel-shop .xbtn-solid:hover { background: linear-gradient(180deg, #e6d3aa, var(--gold-soft)); }
+.xpanel-shop .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
 .xpanel-shop .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
 @media (max-width: 1024px) {
@@ -8948,7 +8948,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     gap: var(--sp-1);
     padding: 2px;
     border-radius: 100px;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
     cursor: default;
 }
 .pcard-qty-btn {
@@ -8967,7 +8967,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     -webkit-tap-highlight-color: transparent;
 }
 .pcard-qty-btn:disabled, #cart-modal .qty-btn:disabled { opacity: 0.4; cursor: default; }
-.pcard-qty-btn:hover:not(:disabled) { background: rgb(216 192 145 / 0.2); }
+.pcard-qty-btn:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); }
 .pcard-qty-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .pcard-qty-value {
     min-width: 2ch;
@@ -9007,10 +9007,10 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-5);
     border: 0;
     background:
-        radial-gradient(120% 50% at 100% 0%, rgb(184 149 90 / 0.2), rgb(184 149 90 / 0) 60%),
-        linear-gradient(170deg, #1b1d23 0%, var(--x-night) 100%);
+        radial-gradient(120% 50% at 100% 0%, rgb(209 209 214 / 0.2), rgb(209 209 214 / 0) 60%),
+        linear-gradient(170deg, #1C1C1E 0%, var(--x-night) 100%);
     color: rgb(255 255 255 / 0.92);
-    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(216 192 145 / 0.35);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(245 245 247 / 0.35);
 }
 .pcard-back::after {
     content: "";
@@ -9019,7 +9019,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     z-index: 5;
     pointer-events: none;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(216 192 145 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(245 245 247 / 0.7);
 }
 .pcard-back-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .pcard-back .xcard-eyebrow { color: rgb(255 255 255 / 0.92); }
@@ -9042,9 +9042,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     display: grid;
     place-items: center;
     background:
-        radial-gradient(60% 60% at 50% 55%, rgb(216 192 145 / 0.28), rgb(216 192 145 / 0) 70%),
-        linear-gradient(180deg, #14161c 0%, var(--x-night) 100%);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.22), inset 0 -1px 0 rgb(216 192 145 / 0.5);
+        radial-gradient(60% 60% at 50% 55%, rgb(245 245 247 / 0.28), rgb(245 245 247 / 0) 70%),
+        linear-gradient(180deg, #1C1C1E 0%, var(--x-night) 100%);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.22), inset 0 -1px 0 rgb(245 245 247 / 0.5);
 }
 /* 手指在 3D 上上下左右都拿來轉鳳梨酥（2026-11-25 擁有者要 360 度）；要捲動頁面請從卡片其他地方滑 */
 .pcard-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
@@ -9068,7 +9068,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     display: grid;
     border-radius: 14px;
     background: rgb(255 255 255 / 0.03);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.18);
 }
 .pcard-sheet { grid-area: 1 / 1; align-self: start; padding: var(--sp-4); visibility: hidden; }
 .pcard-sheet.is-active { visibility: visible; animation: pcard-swap-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
@@ -9084,8 +9084,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: 0 var(--sp-2);
     border: 0;
     border-radius: 100px;
-    background: rgb(11 13 18 / 0.6);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45);
+    background: rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
     color: rgb(255 255 255 / 0.78);
     font: 700 14px 'Noto Sans TC', sans-serif;
     letter-spacing: 0.04em;
@@ -9098,7 +9098,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .pcard-pill[aria-selected="true"] {
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
     box-shadow: none;
-    color: #0b0d12;
+    color: #000000;
 }
 .pcard-pill:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 
@@ -9110,7 +9110,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     align-items: center;
     column-gap: var(--sp-3);
     padding: 10px 0;
-    border-top: 1px solid rgb(216 192 145 / 0.16);
+    border-top: 1px solid rgb(245 245 247 / 0.16);
 }
 .pcard-rows li:first-child { border-top: 0; padding-top: 0; }
 .pcard-rows li:last-child { padding-bottom: 0; }
@@ -9121,11 +9121,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     display: grid;
     place-items: center;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
 }
 .pcard-rows b { font: 700 15px/1.4 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.95); }
 .pcard-rows span { font-size: 13px; line-height: 1.5; color: rgb(255 255 255 / 0.7); }
-.pcard-rows .is-warn i { background: rgb(216 192 145 / 0.16); }
+.pcard-rows .is-warn i { background: rgb(245 245 247 / 0.16); }
 .pcard-rows .is-warn b { color: var(--gold-soft); }
 .pcard-sheet svg.pcard-ico { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -9164,7 +9164,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgb(11 13 18 / 0.45) 0%, rgb(11 13 18 / 0) 60%);
+    background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0) 60%);
     opacity: 0;
 }
 .item-get.is-shown::before { animation: item-get-fade 0.3s ease-out both; }
@@ -9179,13 +9179,13 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-8) var(--sp-6) var(--sp-6);
     border-radius: 24px;
     background:
-        radial-gradient(90% 60% at 50% 0%, rgb(216 192 145 / 0.22), rgb(216 192 145 / 0) 70%),
-        linear-gradient(170deg, #1d1f26 0%, #0b0d12 100%);
+        radial-gradient(90% 60% at 50% 0%, rgb(245 245 247 / 0.22), rgb(245 245 247 / 0) 70%),
+        linear-gradient(170deg, #1C1C1E 0%, #000000 100%);
     color: rgb(255 255 255 / 0.92);
     text-align: center;
     box-shadow:
-        inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #0b0d12, inset 0 0 0 6px rgb(216 192 145 / 0.7),
-        0 24px 60px -16px rgb(0 0 0 / 0.75), 0 0 60px -10px rgb(216 192 145 / 0.45);
+        inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.7),
+        0 24px 60px -16px rgb(0 0 0 / 0.75), 0 0 60px -10px rgb(245 245 247 / 0.45);
     opacity: 0;
 }
 .item-get.is-shown .item-get-card { animation: item-get-pop 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
@@ -9201,7 +9201,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg, #202a47, #0b1020);
+    background: linear-gradient(145deg, #202a47, #000000);
     color: var(--gold-soft);
     font-size: 34px;
 }
@@ -9213,7 +9213,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     height: 140px;
     margin-left: -70px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(243 227 189 / 0.55) 0%, rgb(216 192 145 / 0.18) 40%, rgb(216 192 145 / 0) 70%);
+    background: radial-gradient(circle, rgb(243 227 189 / 0.55) 0%, rgb(245 245 247 / 0.18) 40%, rgb(245 245 247 / 0) 70%);
     opacity: 0;
 }
 .item-get.is-shown .item-get-glow { animation: item-get-glow 1.2s ease-out 0.1s both; }
@@ -9233,7 +9233,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--gold-hi, #f3e3bd);
+    background: var(--gold-hi, #FFFFFF);
     box-shadow: 0 0 6px rgb(243 227 189 / 0.9);
     opacity: 0;
 }
@@ -9260,7 +9260,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     color: var(--gold-soft);
 }
 .item-get-label::before,
-.item-get-label::after { content: ""; width: 18px; height: 1px; background: rgb(216 192 145 / 0.6); }
+.item-get-label::after { content: ""; width: 18px; height: 1px; background: rgb(245 245 247 / 0.6); }
 .item-get-name {
     position: relative;
     z-index: 1;
@@ -9309,8 +9309,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     gap: var(--sp-3);
     border: 0;
     background:
-        radial-gradient(70% 50% at 50% 40%, rgb(216 192 145 / 0.16), rgb(216 192 145 / 0) 70%),
-        linear-gradient(170deg, #1b1d23 0%, var(--x-night) 100%);
+        radial-gradient(70% 50% at 50% 40%, rgb(245 245 247 / 0.16), rgb(245 245 247 / 0) 70%),
+        linear-gradient(170deg, #1C1C1E 0%, var(--x-night) 100%);
     color: rgb(255 255 255 / 0.92);
 }
 .product-pending::after {
@@ -9319,7 +9319,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(216 192 145 / 0.7);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(245 245 247 / 0.7);
 }
 .product-pending .xcard-title { margin: 0; color: var(--gold-soft); }
 .product-carousel .brand-carousel-arrow:not([hidden]) { top: 34%; transform: translateY(-50%); }
@@ -9344,7 +9344,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     height: 0;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
-    filter: drop-shadow(0 0 1px rgb(11 13 18 / 0.9)) drop-shadow(0 0 6px rgb(216 192 145 / 0.8));
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)) drop-shadow(0 0 6px rgb(245 245 247 / 0.8));
     animation: card-arrow-nudge 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 .brand-carousel-arrow[data-step="1"]::before { border-left: 13px solid var(--gold-soft); --nudge: 4px; }
@@ -9397,9 +9397,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow:
         0 2px 6px rgb(0 0 0 / 0.6),
         0 28px 56px -10px rgb(0 0 0 / 0.95),
-        0 0 0 1px rgb(216 192 145 / 0.22),
-        0 0 28px 2px rgb(216 192 145 / 0.28),
-        0 18px 60px 6px rgb(216 192 145 / 0.16);
+        0 0 0 1px rgb(245 245 247 / 0.22),
+        0 0 28px 2px rgb(245 245 247 / 0.28),
+        0 18px 60px 6px rgb(245 245 247 / 0.16);
 }
 .brand-carousel-cards {
     margin: calc(var(--card-float) * -1);
@@ -9420,7 +9420,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .xpanel-rpg .xcard-bg-team {
     background:
         url(../images/staff01-nobg.webp) 50% 12% / auto 62% no-repeat,
-        radial-gradient(46% 34% at 50% 34%, rgb(216 192 145 / 0.32), rgb(216 192 145 / 0) 70%),
+        radial-gradient(46% 34% at 50% 34%, rgb(245 245 247 / 0.32), rgb(245 245 247 / 0) 70%),
         var(--x-night);
 }
 .xpanel-rpg .xcard-bg-building {
@@ -9428,7 +9428,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     justify-content: center;
     padding: 72px var(--sp-6) 0;
     background:
-        radial-gradient(60% 40% at 50% 28%, rgb(216 192 145 / 0.18), rgb(216 192 145 / 0) 70%),
+        radial-gradient(60% 40% at 50% 28%, rgb(245 245 247 / 0.18), rgb(245 245 247 / 0) 70%),
         var(--x-night);
 }
 .bcard-floors {
@@ -9444,11 +9444,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     align-items: baseline;
     gap: var(--sp-4);
     padding: 10px var(--sp-2);
-    border-bottom: 1px solid rgb(216 192 145 / 0.22);
+    border-bottom: 1px solid rgb(245 245 247 / 0.22);
     color: rgb(255 255 255 / 0.78);
     font-size: 15px;
 }
-.bcard-floors li:first-child { border-top: 1px solid rgb(216 192 145 / 0.22); }
+.bcard-floors li:first-child { border-top: 1px solid rgb(245 245 247 / 0.22); }
 .bcard-floors b {
     width: 2.2em;
     flex: none;
@@ -9467,7 +9467,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 
 /* 品牌三張卡的背面（2026-11-25 擁有者：加翻面）。翻面、膠囊、四列內容都沿用產品卡的 .pcard 樣式，這裡只補展示區。 */
 .bcard-stage { overflow: hidden; }
-.bcard-logo { width: auto; height: 62%; max-height: 150px; filter: drop-shadow(0 0 24px rgb(216 192 145 / 0.45)); }
+.bcard-logo { width: auto; height: 62%; max-height: 150px; filter: drop-shadow(0 0 24px rgb(245 245 247 / 0.45)); }
 .bcard-portrait { position: absolute; left: 50%; bottom: 0; translate: -50% 0; height: 100%; width: auto; max-width: none; object-fit: contain; }
 .bcard-portrait.is-photo { height: 100%; width: 100%; object-fit: cover; }
 .bcard-portrait-empty { color: rgb(255 255 255 / 0.6); font-size: 14px; letter-spacing: 0.1em; }
@@ -9485,7 +9485,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: 0 var(--sp-2);
     border-radius: 3px;
     background: rgb(255 255 255 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.25);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.25);
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 .bcard-tower span[data-floor="RF"] { width: 78%; margin-inline: auto; }
@@ -9496,7 +9496,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     font-variant-numeric: lining-nums;
     color: rgb(255 255 255 / 0.55);
 }
-.bcard-tower span.is-lit { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 0 16px rgb(216 192 145 / 0.45); }
+.bcard-tower span.is-lit { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 0 16px rgb(245 245 247 / 0.45); }
 .bcard-tower span.is-lit b { color: var(--x-night); }
 /* 正面多了「點卡片看介紹」，內容整體往上推一點 */
 .bcard .pcard-flip-hint { margin-top: calc(var(--sp-1) * -1); }
@@ -9506,11 +9506,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    - 跟產品卡的差別：不要編號、不要三格數值、不要白金雙框；
      改成照片鋪滿、直寫大標題疊在照片右側、只留一條細金線框。
    ========================================= */
-.bcard-flip .xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.bcard-flip .xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 .bcard .rpg-card-head,
 .bcard .rpg-card-stats { display: none; }
 .bcard.xpanel-rpg::before {
-    background: linear-gradient(180deg, rgb(11 13 18 / 0) 0%, rgb(11 13 18 / 0) 56%, rgb(11 13 18 / 0.8) 74%, var(--x-night) 96%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 56%, rgb(0 0 0 / 0.8) 74%, var(--x-night) 96%);
 }
 .bcard.xpanel-rpg { justify-content: flex-end; }
 .bcard .xcard-body { position: static; }
@@ -9541,7 +9541,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     left: -12px;
     width: 1px;
     height: 64px;
-    background: linear-gradient(180deg, var(--gold-soft), rgb(216 192 145 / 0));
+    background: linear-gradient(180deg, var(--gold-soft), rgb(245 245 247 / 0));
 }
 .bcard .xcard-eyebrow { letter-spacing: 0.24em; }
 .bcard .xcard-text { max-width: 30em; }
@@ -9550,7 +9550,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .xpanel-rpg.bcard .xcard-bg-team {
     background:
         url(../images/staff01-nobg.webp) 22% 10% / auto 64% no-repeat,
-        radial-gradient(44% 32% at 34% 32%, rgb(216 192 145 / 0.3), rgb(216 192 145 / 0) 70%),
+        radial-gradient(44% 32% at 34% 32%, rgb(245 245 247 / 0.3), rgb(245 245 247 / 0) 70%),
         var(--x-night);
 }
 .xpanel-rpg.bcard .xcard-bg-building { justify-content: flex-start; padding: 72px 84px 0 var(--sp-5); }
@@ -9585,7 +9585,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: 3px;
     border-radius: 100px;
     background: rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.3);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
 .bcard-seg button {
     min-width: 88px;
@@ -9607,7 +9607,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 
 /* 品牌卡 */
 .bcard-brand.xpanel-rpg::before {
-    background: radial-gradient(60% 34% at 50% 30%, rgb(216 192 145 / 0.2), rgb(216 192 145 / 0) 70%);
+    background: radial-gradient(60% 34% at 50% 30%, rgb(245 245 247 / 0.2), rgb(245 245 247 / 0) 70%);
 }
 .bcard-logos { position: relative; display: grid; place-items: center; width: 100%; flex: 1 1 auto; min-height: 0; }
 .bcard-logo-img {
@@ -9616,7 +9616,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     width: auto;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 0 22px rgb(216 192 145 / 0.4));
+    filter: drop-shadow(0 0 22px rgb(245 245 247 / 0.4));
     animation: bcard-logo-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .bcard-logo-img[data-pane="1"] { max-width: 50%; }
@@ -9636,7 +9636,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     grid-template-columns: 5.5em 1fr;
     gap: var(--sp-3);
     padding: 10px 0;
-    border-top: 1px solid rgb(216 192 145 / 0.2);
+    border-top: 1px solid rgb(245 245 247 / 0.2);
     font-size: 14px;
     line-height: 1.6;
 }
@@ -9645,12 +9645,12 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 
 /* 人物卡 */
 .bcard-team.xpanel-rpg::before {
-    background: linear-gradient(180deg, rgb(11 13 18 / 0) 50%, rgb(11 13 18 / 0.9) 64%, var(--x-night) 72%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.9) 64%, var(--x-night) 72%);
 }
 .bcard-people {
     justify-content: flex-end;
     padding: 0;
-    background: radial-gradient(48% 40% at 40% 45%, rgb(216 192 145 / 0.26), rgb(216 192 145 / 0) 70%);
+    background: radial-gradient(48% 40% at 40% 45%, rgb(245 245 247 / 0.26), rgb(245 245 247 / 0) 70%);
 }
 .bcard-person-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 30% 100%; }
 .bcard-person-img.is-photo { object-fit: cover; object-position: 50% 25%; }
@@ -9666,7 +9666,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     .bcard-switch .bcard-stage-top { padding: var(--sp-12) var(--sp-8); }
     .bcard-switch .xcard-body { width: min(44%, 480px); justify-content: center; padding: var(--sp-12) var(--sp-12) var(--sp-12) 0; }
     .bcard-logos { max-height: 320px; }
-    .bcard-team.xpanel-rpg::before { background: linear-gradient(90deg, rgb(11 13 18 / 0) 40%, rgb(11 13 18 / 0.9) 56%, var(--x-night) 62%); }
+    .bcard-team.xpanel-rpg::before { background: linear-gradient(90deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.9) 56%, var(--x-night) 62%); }
     .bcard-people { justify-content: center; }
 }
 @media (min-width: 1025px) {
@@ -9689,7 +9689,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
     border-radius: 14px;
     background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.4);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.4);
     color: rgb(255 255 255 / 0.92);
     text-decoration: none;
     transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -9705,14 +9705,14 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .shop-door small { font-size: 12px; color: rgb(255 255 255 / 0.55); }
 .shop-door-ico { position: absolute; top: var(--sp-3); right: var(--sp-3); width: 20px; height: 20px; }
 .shop-door-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shop-door.is-main { background: linear-gradient(160deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -12px rgb(216 192 145 / 0.7); color: var(--x-night); }
+.shop-door.is-main { background: linear-gradient(160deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -12px rgb(245 245 247 / 0.7); color: var(--x-night); }
 .shop-door.is-main .shop-door-tag,
-.shop-door.is-main small { color: rgb(11 13 18 / 0.7); }
+.shop-door.is-main small { color: rgb(0 0 0 / 0.7); }
 a.shop-door[href]:hover { transform: translateY(-2px); }
-a.shop-door[href]:not(.is-main):hover { background: rgb(216 192 145 / 0.12); box-shadow: inset 0 0 0 1px var(--gold-soft); }
+a.shop-door[href]:not(.is-main):hover { background: rgb(245 245 247 / 0.12); box-shadow: inset 0 0 0 1px var(--gold-soft); }
 a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .shop-door.is-locked { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); color: rgb(255 255 255 / 0.6); cursor: default; }
-.shop-door.is-locked .shop-door-tag { color: rgb(216 192 145 / 0.6); }
+.shop-door.is-locked .shop-door-tag { color: rgb(245 245 247 / 0.6); }
 .shop-door.is-locked b { color: rgb(255 255 255 / 0.72); }
 .shop-note { margin: 0; font-size: 12px; line-height: 1.6; color: rgb(255 255 255 / 0.55); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .shop-door { transition: none; } a.shop-door[href]:hover { transform: none; } }
@@ -9767,7 +9767,7 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 }
 /* 品牌故事卡：三條重點改成一段話（2026-11-28 擁有者），卡片不翻面 */
 .bcard-intro { color: rgb(255 255 255 / 0.78); font-size: 16px; line-height: 1.85; }
-.bcard-brand.xpanel-rpg::after, .bcard-person.xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.bcard-brand.xpanel-rpg::after, .bcard-person.xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 
 
 /* ===== 道具屋重新設計（2026-11-28 擁有者：不要背景圖，只放蝦皮、7-ELEVEN、全家三個連結和說明）=====
@@ -9778,9 +9778,9 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     flex-direction: column;
     gap: var(--sp-5);
     padding: var(--sp-6) var(--sp-5) var(--sp-5);
-    background: radial-gradient(80% 40% at 50% 0%, rgb(216 192 145 / 0.12), rgb(216 192 145 / 0) 70%), var(--x-night);
+    background: radial-gradient(80% 40% at 50% 0%, rgb(245 245 247 / 0.12), rgb(245 245 247 / 0) 70%), var(--x-night);
 }
-.xpanel-store::after { box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.xpanel-store::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 .store-head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .store-head .xcard-title,
 .store-head .xcard-text { margin: 0; }
@@ -9805,7 +9805,7 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     padding: var(--sp-4) var(--sp-5);
     border-radius: 18px;
     background: rgb(255 255 255 / 0.04);
-    box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
     color: rgb(255 255 255 / 0.92);
     text-decoration: none;
     transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
@@ -9815,10 +9815,10 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 .store-info b { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; line-height: 1.35; }
 .store-info small { margin-top: 2px; font-size: 14px; line-height: 1.6; color: rgb(255 255 255 / 0.62); }
 .store-state { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
-.store-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.45); }
+.store-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45); }
 .store-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--gold-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 a.store-row[href] .store-state { color: var(--gold-soft); }
-a.store-row[href]:hover { background: rgb(216 192 145 / 0.1); box-shadow: inset 0 0 0 1px var(--gold-soft); }
+a.store-row[href]:hover { background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px var(--gold-soft); }
 a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .store-row.is-locked { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .store-row { transition: none; } }
@@ -9832,7 +9832,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 .store-info small { font-size: 15px; }
 
 /* 產品卡外框也改成細金線（2026-11-28 擁有者：跟品牌、商城卡一致） */
-.product-carousel .xpanel::after { box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.product-carousel .xpanel::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 
 /* 2026-11-28 擁有者 iPhone 實機截圖：
    1. 品牌卡說明文字被限制最寬 30em，右邊空一塊 → 拿掉限制，文字跟卡片內容一樣寬
@@ -9851,7 +9851,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     .pcard-rows li { padding: 6px 0; }
 }
 /* 品牌區人物、建築卡的背面外框也統一成細金線 */
-.bcard-flip .pcard-back::after { box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.bcard-flip .pcard-back::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 /* 人物卡直寫標題：畫面矮時原本被限制高度 58%，四個字被拆成兩行（「紹／人物介」）。
    改成永遠一行；展示區太矮時字跟著縮（以展示區高度計算，最大 34px）。 */
 #brand .bcard-people .bcard-vtitle.xcard-title { max-height: none; white-space: nowrap; }
@@ -9921,7 +9921,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 }
 .bcard-vshop-copy .xcard-eyebrow,
 .bcard-vshop-copy .xcard-title { margin: 0; }
-.bcard-vshop.xpanel-rpg::after { z-index: 2; box-shadow: inset 0 0 0 1px rgb(216 192 145 / 0.55); }
+.bcard-vshop.xpanel-rpg::after { z-index: 2; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 
 /* 人物卡：名稱、職稱、基本介紹（2026-11-28 擁有者） */
 .bcard-member-intro { margin: var(--sp-2) 0 0; font-size: 15px; line-height: 1.75; color: rgb(255 255 255 / 0.78); text-align: justify; }
@@ -9944,7 +9944,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 /* 短標籤元件（2026-11-29 文案改短：一段介紹改成幾顆標籤） */
 .xtags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .xtags li { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: rgb(255 255 255 / 0.9); background: rgb(255 255 255 / 0.06); }
-.xtags li b { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #d4af37); }
+.xtags li b { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #D1D1D6); }
 
 /* ===================== 玻璃極光配色（擁有者 2026-11-30）=====================
    跟著手機切換：深色模式＝13 霓虹玻璃（深藍底＋青／紫／粉光），淺色模式＝14 極光玻璃（白灰底＋粉嫩光）。
@@ -9954,7 +9954,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     --glass-ring: linear-gradient(135deg, #22d3ee, #818cf8 40%, #ec4899 75%, #22d3ee);
     --glass-page: radial-gradient(55% 32% at 8% 12%, rgb(34 211 238 / 0.32), transparent 70%),
                   radial-gradient(60% 38% at 100% 48%, rgb(168 85 247 / 0.36), transparent 70%),
-                  radial-gradient(60% 34% at 20% 96%, rgb(236 72 153 / 0.28), transparent 70%), #0b1020;
+                  radial-gradient(60% 34% at 20% 96%, rgb(236 72 153 / 0.28), transparent 70%), #000000;
 }
 /* 頁面底：光透在後面，卡片是毛玻璃 */
 body { background: var(--glass-page); }
@@ -9990,8 +9990,8 @@ body { background: var(--glass-page); }
         --glass-page: radial-gradient(65% 55% at 88% 20%, #a79cca, transparent),
                   radial-gradient(65% 56% at 12% 86%, #8baec4, transparent),
                   linear-gradient(150deg, #9baec3, #b4a6c8);
-        --glass-ink: #1b1b2a;
-        --glass-sub: rgb(27 27 42 / 0.62);
+        --glass-ink: #1D1D1F;
+        --glass-sub: rgb(29 29 31 / 0.62);
     }
 }
 
@@ -10177,7 +10177,7 @@ body { background: var(--glass-page); }
     backdrop-filter: none;
 }
 .xcard .xpanel.xpanel-rpg::before { background: linear-gradient(180deg, rgb(0 0 0 / 0) 46%, rgb(0 0 0 / 0.92) 62%, #000 70%); }
-.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: radial-gradient(60% 34% at 50% 30%, rgb(216 192 145 / 0.16), rgb(0 0 0 / 0) 70%); }
+.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: radial-gradient(60% 34% at 50% 30%, rgb(245 245 247 / 0.16), rgb(0 0 0 / 0) 70%); }
 .xcard .xpanel.pcard-back { background-image: none; }
 
 /* 封面背面：公告 */
@@ -10342,7 +10342,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgb(216 192 145 / 0.16);
+    background: rgb(245 245 247 / 0.16);
     color: var(--gold-soft);
     font-size: 18px;
 }
@@ -10377,8 +10377,8 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     --glass-page: radial-gradient(65% 55% at 88% 20%, #a79cca, transparent),
                   radial-gradient(65% 56% at 12% 86%, #8baec4, transparent),
                   linear-gradient(150deg, #9baec3, #b4a6c8);
-    --glass-ink: #1b1b2a;
-    --glass-sub: rgb(27 27 42 / 0.62);
+    --glass-ink: #1D1D1F;
+    --glass-sub: rgb(29 29 31 / 0.62);
     --ring-flow: conic-gradient(from var(--ring-angle),
         #67e8f9, #a78bfa 22%, #f472b6 45%, #ffffff 52%, #f472b6 58%, #a78bfa 78%, #67e8f9);
 }
@@ -10576,7 +10576,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #brand-part-people .fback-rows li { align-content: center; padding: 0; }
 #brand-part-people .fback-rows { display: flex; flex-direction: column; }
 #brand-part-people .fback-rows li { flex: 1 1 0; }
-#brand-part-people .fback-rows li:first-child { border-top: 1px solid rgb(216 192 145 / 0.16); }
+#brand-part-people .fback-rows li:first-child { border-top: 1px solid rgb(245 245 247 / 0.16); }
 
 /* 品牌標題一行不分段（擁有者 2026-11-30）：字級跟著卡片寬度縮，保證一行放得下 */
 #brand .bcard-brand .xcard-title.bcard-oneline { white-space: nowrap; font-size: min(30px, calc((100vw - 72px) / 10.5)); line-height: 1.3; }
@@ -10814,7 +10814,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     padding: var(--sp-3) 0; border-radius: 0;
     border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
-#cart-modal .cart-line-thumb { width: 52px; height: 52px; min-height: 0; align-self: center; border-radius: 12px; background: url(../images/xmas/product.jpg) 55% 55% / 220% auto no-repeat, #0b0d12; }
+#cart-modal .cart-line-thumb { width: 52px; height: 52px; min-height: 0; align-self: center; border-radius: 12px; background: url(../images/xmas/product.jpg) 55% 55% / 220% auto no-repeat, #000000; }
 #cart-modal .cart-line-name { font: 700 16px 'Noto Sans TC', sans-serif; overflow-wrap: anywhere; }
 #cart-modal .cart-line-info { min-width: 0; }
 #cart-modal .cart-line-price { margin-top: 2px; }
@@ -11179,83 +11179,83 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
         box-shadow: 0 2px 6px rgb(32 36 67 / 0.08), 0 14px 30px rgb(32 36 67 / 0.14), 0 30px 64px rgb(32 36 67 / 0.12); /* 12-01 擁有者：陰影太銳利、有一條線 → 拿掉內框線，改成三層柔和陰影 */
         -webkit-backdrop-filter: blur(22px) saturate(1.6);
         backdrop-filter: blur(22px) saturate(1.6);
-        color: #1b1b2a; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(27 27 42 / 0.14); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(27 27 42 / 0.72) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #8a6420 !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #8a6420; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #8a6420; color: #8a6420; }
+        color: #1D1D1F; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(29 29 31 / 0.14); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(29 29 31 / 0.72) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #1D1D1F; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #1D1D1F; color: #1D1D1F; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: none !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(27 27 42 / 0.7) !important; background: none; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(27 27 42 / 0.22) !important; color: rgb(27 27 42 / 0.55) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(27 27 42 / 0.4); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1b1b2a !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1b1b2a; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1D1D1F; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet)::before { background: none !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(27 27 42 / 0.22); color: rgb(27 27 42 / 0.55); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(216 192 145 / 0.35), rgb(216 192 145 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(27 27 42 / 0.55) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: rgb(27 27 42 / 0.75) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: rgb(29 29 31 / 0.55); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(245 245 247 / 0.35), rgb(245 245 247 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(29 29 31 / 0.55) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: rgb(29 29 31 / 0.75) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F; }
 :root[data-theme="light"] #checkout-modal :is(.checkout-order-summary, .checkout-payment-card, .checkout-legal, #checkout-prev, #pickup-panel .date-picker-nav) {
-    background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16);
+    background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16);
 }
-:root[data-theme="light"] #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1b1b2a !important; }
-:root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #8a6420 !important; }
-:root[data-theme="light"] #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(27 27 42 / 0.65) !important; }
-:root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(27 27 42 / 0.16); }
-:root[data-theme="light"] #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1b1b2a; border-color: #8a6420; }
-:root[data-theme="light"] #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
+:root[data-theme="light"] #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1D1D1F !important; }
+:root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #1D1D1F !important; }
+:root[data-theme="light"] #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
+:root[data-theme="light"] #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
+:root[data-theme="light"] #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
+:root[data-theme="light"] #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
-:root[data-theme="light"] #checkout-modal .form-group textarea::placeholder { color: rgb(27 27 42 / 0.65); }
+:root[data-theme="light"] #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
 :root[data-theme="light"] .hsheet { background: rgb(250 250 255 / 0.9) !important; }
 :root[data-theme="light"] .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(27 27 42 / 0.6) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #8a6420 !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(27 27 42 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(27 27 42 / 0.6) !important; border-color: rgb(27 27 42 / 0.14) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(27 27 42 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color-scheme: light; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
-:root[data-theme="light"] .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(27 27 42 / 0.35) !important; }
-:root[data-theme="light"] .item-get-card :is(.item-get-name) { color: #1b1b2a !important; }
-:root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
-:root[data-theme="light"] .item-get-card .item-get-label::before, :root[data-theme="light"] .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
-:root[data-theme="light"] .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.14) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(27 27 42 / 0.7) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1b1b2a !important; color: #fff !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #8a6420 !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(27 27 42 / 0.6) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1b1b2a !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(29 29 31 / 0.7) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(29 29 31 / 0.45) !important; color: rgb(29 29 31 / 0.45) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(29 29 31 / 0.6) !important; border-color: rgb(29 29 31 / 0.14) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(29 29 31 / 0.16) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color-scheme: light; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(29 29 31 / 0.4); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
+:root[data-theme="light"] .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
+:root[data-theme="light"] .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
+:root[data-theme="light"] .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(29 29 31 / 0.65) !important; }
+:root[data-theme="light"] .item-get-card .item-get-label::before, :root[data-theme="light"] .item-get-card .item-get-label::after { background: rgb(29 29 31 / 0.3) !important; }
+:root[data-theme="light"] .item-get-sparks i { background: #1D1D1F; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.14) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(29 29 31 / 0.7) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1D1D1F !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(27 27 42 / 0.1) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(27 27 42 / 0.6) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(27 27 42 / 0.6) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(29 29 31 / 0.1) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(29 29 31 / 0.6) !important; }
+:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 @media (prefers-color-scheme: light) {
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) { background: rgb(255 255 255 / 0.78) !important;
@@ -11263,102 +11263,171 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
         box-shadow: 0 2px 6px rgb(32 36 67 / 0.08), 0 14px 30px rgb(32 36 67 / 0.14), 0 30px 64px rgb(32 36 67 / 0.12); /* 12-01 擁有者：陰影太銳利、有一條線 → 拿掉內框線，改成三層柔和陰影 */
         -webkit-backdrop-filter: blur(22px) saturate(1.6);
         backdrop-filter: blur(22px) saturate(1.6);
-        color: #1b1b2a; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(27 27 42 / 0.14); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(27 27 42 / 0.72) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #8a6420 !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #8a6420; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #8a6420; color: #8a6420; }
+        color: #1D1D1F; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { color: inherit; border-color: rgb(29 29 31 / 0.14); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(h1, h2, h3, b, strong, .xcard-title, .bcard-member-name, .fback-title, .hs-title, .fabout-title, .news-title, .news-detail-title) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(p, small, .lr-side, .lr-count, .bcard-desc, .bcard-member-intro, .hs-text p, .news-body, .store-info small, .fsocial-state, .xcard-eyebrow-en, .hs-en, .hs-count, .news-item time, label) { color: rgb(29 29 31 / 0.72) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow, .hs-eyebrow) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.xcard-eyebrow-no, .lr-price, .lr-x, .news-page-no, .hs-num, .store-tag, .news-tag, .xcard-eyebrow-no *) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hs-tri { border-left-color: #1D1D1F; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-eyebrow::before { border-left-color: #1D1D1F; color: #1D1D1F; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-logo-img, .xcard-hero-logo img, .xcard-hero-logo, .auth-modal-logo-icon) { filter: brightness(0) saturate(100%) opacity(0.88) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: none !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(27 27 42 / 0.7) !important; background: none; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(27 27 42 / 0.22) !important; color: rgb(27 27 42 / 0.55) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(27 27 42 / 0.4); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1b1b2a !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1b1b2a; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.store-row, .fsocial, .site-footer-links a, .news-page-btn, .hs-x, .hs-done, .theme-toggle, .hs-seg, .auth-tabs, .bcard-seg, .pcard-rows li i, .modal-close, input[type="email"], input[type="password"], input[type="text"], input[type="tel"], .date-picker-trigger, .news-back) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: none !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button, .auth-tab, .bcard-seg button) { color: rgb(29 29 31 / 0.7) !important; background: none; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.hs-seg button[aria-selected="true"], .auth-tab.active, .bcard-seg button[aria-pressed="true"], .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .img-pending { background: rgb(255 255 255 / 0.35) !important; border-color: rgb(29 29 31 / 0.22) !important; color: rgb(29 29 31 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) input::placeholder { color: rgb(29 29 31 / 0.4); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { color: #1D1D1F !important; text-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px rgb(236 72 153 / 0.55); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-flip-hint svg { stroke: #1D1D1F; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet)::before { background: none !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :where(*) { text-shadow: none; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(27 27 42 / 0.22); color: rgb(27 27 42 / 0.55); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(216 192 145 / 0.35), rgb(216 192 145 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(27 27 42 / 0.55) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: rgb(27 27 42 / 0.75) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-no, .pcard-qty-btn, .pcard-qty, .rpg-card-stats > div) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.rpg-card-stats dt, .rpg-card-stats dd, .pcard-qty-value) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .xcard-bg-product::before { background: rgb(255 255 255 / 0.35); border-color: rgb(29 29 31 / 0.22); color: rgb(29 29 31 / 0.55); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-stage { background: radial-gradient(60% 60% at 50% 55%, rgb(245 245 247 / 0.35), rgb(245 245 247 / 0) 70%), rgb(255 255 255 / 0.4) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-stage-tip, .pcard-stage .pastry-image-note) { color: rgb(29 29 31 / 0.55) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-pill:not([aria-selected="true"]) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: rgb(29 29 31 / 0.75) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-lower { background: rgb(255 255 255 / 0.3) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.fback li span, .pcard-back li span, .auth-modal-logo-text, .auth-checkbox-text, .auth-forgot-link, .date-picker-trigger span, .date-picker-weekdays span, .date-picker-text-btn, .custom-select-option, .auth-checkbox-text .policy-link) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.date-picker-panel, .custom-select-panel) { background: rgb(255 255 255 / 0.92) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.checkout-order-summary, .checkout-payment-card, .checkout-legal, #checkout-prev, #pickup-panel .date-picker-nav) {
-    background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16);
+    background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16);
 }
-:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #8a6420 !important; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(27 27 42 / 0.65) !important; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(27 27 42 / 0.16); }
-:root:not([data-theme="dark"]) #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1b1b2a; border-color: #8a6420; }
-:root:not([data-theme="dark"]) #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1b1b2a !important; color: #fff !important; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-order-summary, .checkout-payment-value, .checkout-review-facts, #checkout-prev, .pickup-month, .pickup-weekdays span, .pickup-legend, #pickup-panel .date-picker-nav, #checkout-progress) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-payment-title, .checkout-legal strong, #checkout-review-total, .checkout-copy-btn:not([style]), .required-star, .date-picker-trigger .fa-calendar) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.checkout-payment-label, .checkout-review-facts dt, .pickup-day.is-off, .pickup-weekdays .is-off) { color: rgb(29 29 31 / 0.65) !important; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.summary-total, .checkout-review-facts > div, .pickup-foot) { border-color: rgb(29 29 31 / 0.16); }
+:root:not([data-theme="dark"]) #checkout-modal .pickup-day:not(.is-off):not(.is-picked) { background: #fff; color: #1D1D1F; border-color: #1D1D1F; }
+:root:not([data-theme="dark"]) #checkout-modal :is(.pickup-day.is-picked, .pickup-ok, .checkout-actions .btn-submit) { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) #checkout-modal :is(.field-error, .auth-error) { color: #b30000 !important; }
-:root:not([data-theme="dark"]) #checkout-modal .form-group textarea::placeholder { color: rgb(27 27 42 / 0.65); }
+:root:not([data-theme="dark"]) #checkout-modal .form-group textarea::placeholder { color: rgb(29 29 31 / 0.65); }
 :root:not([data-theme="dark"]) .hsheet { background: rgb(250 250 255 / 0.9) !important; }
 :root:not([data-theme="dark"]) .hsheet-overlay { background: rgb(240 240 248 / 0.4) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(27 27 42 / 0.7) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(27 27 42 / 0.45) !important; color: rgb(27 27 42 / 0.45) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(27 27 42 / 0.6) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #8a6420 !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(27 27 42 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(27 27 42 / 0.6) !important; border-color: rgb(27 27 42 / 0.14) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(27 27 42 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1b1b2a !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.16) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(27 27 42 / 0.16) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color-scheme: light; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(27 27 42 / 0.4); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(27 27 42 / 0.35) !important; }
-:root:not([data-theme="dark"]) .item-get-card :is(.item-get-name) { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(27 27 42 / 0.65) !important; }
-:root:not([data-theme="dark"]) .item-get-card .item-get-label::before, :root:not([data-theme="dark"]) .item-get-card .item-get-label::after { background: rgb(27 27 42 / 0.3) !important; }
-:root:not([data-theme="dark"]) .item-get-sparks i { background: #1b1b2a; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.14) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(27 27 42 / 0.7) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1b1b2a !important; color: #fff !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #8a6420 !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(27 27 42 / 0.6) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1b1b2a !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.modal-close, .modal-close i, .password-toggle-btn i, .date-picker-trigger i, .date-picker-nav i) { color: rgb(29 29 31 / 0.7) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .news-arrow { stroke: rgb(29 29 31 / 0.45) !important; color: rgb(29 29 31 / 0.45) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-name, .cart-summary, .cart-summary span, .qty-stepper, .qty-stepper span, .cart-login-gate-title, .account-empty-text) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-line-price, .cart-login-gate-desc, .cart-line-remove, .account-empty-icon) { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: rgb(29 29 31 / 0.6) !important; border-color: rgb(29 29 31 / 0.14) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: rgb(255 255 255 / 0.7) !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(29 29 31 / 0.16) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color-scheme: light; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(29 29 31 / 0.4); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
+:root:not([data-theme="dark"]) .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) .item-get-card :is(.item-get-label, .item-get-qty) { color: rgb(29 29 31 / 0.65) !important; }
+:root:not([data-theme="dark"]) .item-get-card .item-get-label::before, :root:not([data-theme="dark"]) .item-get-card .item-get-label::after { background: rgb(29 29 31 / 0.3) !important; }
+:root:not([data-theme="dark"]) .item-get-sparks i { background: #1D1D1F; box-shadow: 0 0 6px rgb(103 232 249 / 0.9); }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-card-tabs, .game-avatar, .account-logout-btn) { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.14) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab { color: rgb(29 29 31 / 0.7) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-card-tab[aria-selected="true"] { background: #1D1D1F !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-hero-class, .game-level-tier) { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dt, .game-face-tag, .game-card-hint, .history-month-btn, .account-tier-progress-text) { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.game-stats dd, .game-hero-name, .account-logout-btn, .history-month-label) { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-avatar img { filter: brightness(0) opacity(0.85); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(27 27 42 / 0.1) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(27 27 42 / 0.12) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(27 27 42 / 0.6) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #8a6420 !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(27 27 42 / 0.6) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(27 27 42 / 0.16) !important; color: #1b1b2a !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(27 27 42 / 0.6) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1b1b2a !important; color: #fff !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-exp-track { background: rgb(29 29 31 / 0.1) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item { background: rgb(255 255 255 / 0.55) !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.12) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: rgb(255 255 255 / 0.55) !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: rgb(29 29 31 / 0.6) !important; }
+:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.bcard-stage-top, .bcard-logos, .xcard-body, .xcard-copy) { background: none !important; }
 }
 
 /* 淺色：與我聯繫表單的輸入框框線加深（擁有者 2026-12-01 改回 Email 表單；原本 0.16 在白卡上看不到框） */
-:root[data-theme="light"] #contact-modal :is(input, select, textarea) { border-color: rgb(27 27 42 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
+:root[data-theme="light"] #contact-modal :is(input, select, textarea) { border-color: rgb(29 29 31 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) #contact-modal :is(input, select, textarea) { border-color: rgb(27 27 42 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
+    :root:not([data-theme="dark"]) #contact-modal :is(input, select, textarea) { border-color: rgb(29 29 31 / 0.34) !important; background: rgb(255 255 255 / 0.9) !important; }
 }
-:root[data-theme="light"] #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
+:root[data-theme="light"] #contact-modal :is(input, textarea)::placeholder { color: rgb(29 29 31 / 0.45) !important; }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) #contact-modal :is(input, textarea)::placeholder { color: rgb(27 27 42 / 0.45) !important; }
+    :root:not([data-theme="dark"]) #contact-modal :is(input, textarea)::placeholder { color: rgb(29 29 31 / 0.45) !important; }
 }
 
 /* 淺色：結帳第 2 步分組小標（2026-12-01） */
-:root[data-theme="light"] #checkout-modal .checkout-subhead { color: rgb(27 27 42 / 0.6); border-bottom-color: rgb(27 27 42 / 0.14); }
+:root[data-theme="light"] #checkout-modal .checkout-subhead { color: rgb(29 29 31 / 0.6); border-bottom-color: rgb(29 29 31 / 0.14); }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: rgb(27 27 42 / 0.6); border-bottom-color: rgb(27 27 42 / 0.14); }
+    :root:not([data-theme="dark"]) #checkout-modal .checkout-subhead { color: rgb(29 29 31 / 0.6); border-bottom-color: rgb(29 29 31 / 0.14); }
 }
 
 /* 與我聯繫：拿掉性別後，信箱佔整排（2026-12-01） */
 #contact-form .form-grid > .contact-email-full { grid-column: 1 / -1; }
 #contact-form .field-optional { font-weight: 400; opacity: 0.6; }
+
+/* ===================== 蘋果黑白灰（擁有者 2026-12-06）=====================
+   先全站只用蘋果官方的黑白灰，霓虹極光、流光外框、金色都拿掉（金色變數上面已改成灰階）。
+   之後再加品牌主色（青＝咖啡線、粉＝甜點線，見 HANDOFF「品牌配色決定」）。
+   深色：頁面 #000、卡片 #1C1C1E、裡面一層 #2C2C2E、字 #F5F5F7、次要字 #98989D、線 #38383A。
+   淺色：頁面 #F5F5F7、卡片 #FFFFFF、字 #1D1D1F、次要字 #6E6E73、線 #D2D2D7。 */
+:root {
+    --apple-page: #000000;
+    --apple-card: #1C1C1E;
+    --apple-card-2: #2C2C2E;
+    --apple-text: #F5F5F7;
+    --apple-sub: #98989D;
+    --apple-line: #38383A;
+    --glass-page: var(--apple-page);
+    --glass-ring: linear-gradient(var(--apple-line), var(--apple-line));
+    --ring-flow: linear-gradient(var(--apple-line), var(--apple-line));
+    --ring-w: 1px;
+}
+:root[data-theme="light"] {
+    --apple-page: #F5F5F7;
+    --apple-card: #FFFFFF;
+    --apple-card-2: #F5F5F7;
+    --apple-text: #1D1D1F;
+    --apple-sub: #6E6E73;
+    --apple-line: #D2D2D7;
+    --glass-page: var(--apple-page);
+    --glass-ring: linear-gradient(var(--apple-line), var(--apple-line));
+    --ring-flow: linear-gradient(var(--apple-line), var(--apple-line));
+}
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --apple-page: #F5F5F7;
+        --apple-card: #FFFFFF;
+        --apple-card-2: #F5F5F7;
+        --apple-text: #1D1D1F;
+        --apple-sub: #6E6E73;
+        --apple-line: #D2D2D7;
+        --glass-page: var(--apple-page);
+        --glass-ring: linear-gradient(var(--apple-line), var(--apple-line));
+        --ring-flow: linear-gradient(var(--apple-line), var(--apple-line));
+    }
+}
+html, body { background: var(--apple-page); }
+/* 卡片：實色，不再透出背景光；外框改成一條靜止的細線 */
+.xcard .xpanel,
+.hero-flip .pcard-face,
+.hsheet {
+    --x-night: var(--apple-card);
+    background-color: var(--apple-card) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+.xcard .xpanel::after,
+.hero-flip .pcard-face::after { animation: none !important; opacity: 1 !important; }
+.xcard .xpanel.xpanel-rpg::before { background: linear-gradient(180deg, transparent 46%, var(--apple-card) 66%) !important; }
+.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: none !important; }
+.xtags li { border-color: var(--apple-line); background: var(--apple-card-2); }
+:is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { text-shadow: none !important; }
+/* 霓虹發光全部拿掉：標籤、翻面提示、獲得道具 */
+.news-tag { background: var(--apple-card-2) !important; box-shadow: inset 0 0 0 1px var(--apple-line) !important; color: var(--apple-text) !important; }
+.pcard-flip-hint, .hs-done { text-shadow: none !important; animation: none !important; }
+.pcard-flip-hint svg { filter: none !important; }
+.item-get-card::after, .hsheet::after { animation: none !important; }
+.item-get-glow { background: radial-gradient(circle, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0) 70%) !important; }
+.item-get-sparks i { box-shadow: none !important; }
+/* 導覽列選中：不發光，只放大、變白（蘋果分頁列做法） */
+.navbar { --nav-glow: none; }

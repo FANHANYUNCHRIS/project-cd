@@ -9,7 +9,7 @@
     --ink-soft: rgba(22, 22, 26, 0.72);
     --ink-faint: rgba(22, 22, 26, 0.62);
     --line: rgba(22, 22, 26, 0.1);
-    --bg: #f2f2f7;
+    --bg: #F5F5F7;
     --card: #ffffff;
     --fill: rgba(118, 118, 128, 0.12);
     --gold: #B8955A;
@@ -49,7 +49,7 @@ button { cursor: pointer; touch-action: manipulation; }
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px;
     padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-    background: rgba(242, 242, 247, 0.86);
+    background: rgba(245, 245, 247, 0.86);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 0.5px solid var(--line);
