@@ -89,10 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
        用 hidden 屬性換面（pagination.js 會重新量，但卡片高度固定，不會多出分頁）。 */
     const gameCardInner = document.getElementById('game-card-inner');
     const gameTabs = [...document.querySelectorAll('.game-card-tab')];
-    const gameFaces = [0, 1, 2].map(i => document.getElementById('game-face-' + i));
+    const gameFaces = gameTabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
     let gameFace = 0;
     function showGameFace(next, dir) {
-        if (!gameCardInner || next === gameFace || next < 0 || next > 2) return;
+        if (!gameCardInner || next === gameFace || next < 0 || next > gameFaces.length - 1) return;
         const sign = dir || (next > gameFace ? 1 : -1);
         gameFaces[gameFace].hidden = true;
         gameFaces[next].hidden = false;
@@ -113,7 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.addEventListener('keydown', e => {
             if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
             e.preventDefault();
-            const next = (gameFace + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
+            const n = gameFaces.length;
+            const next = (gameFace + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
             showGameFace(next, e.key === 'ArrowRight' ? 1 : -1);
             gameTabs[next].focus();
         });
@@ -209,6 +210,8 @@ document.addEventListener('DOMContentLoaded', () => {
         db.collection('users').doc(uid).get().then(doc => {
             const data = doc.exists ? doc.data() : {};
             accountInfoName.textContent = data.displayName || '—';
+            const avatar = document.getElementById('game-avatar');
+            if (avatar) avatar.textContent = (data.displayName || (currentUser && currentUser.email) || '?').trim().charAt(0).toUpperCase();
             accountInfoEmail.textContent = data.email || (currentUser && currentUser.email) || '—';
             accountInfoPhone.textContent = data.phone || '—';
             accountInfoBirthday.textContent = formatBirthdayDisplay(data.birthday);
@@ -252,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
         /* 道具欄：一筆訂單一列（日期、品項、小計），卡片內一頁最多 3 筆，
            超過用下方上下頁切換，卡片本身不捲動 */
         // 手機滿版卡片空間大，一頁放 5 筆；桌機小卡放 3 筆
-        const perPage = window.matchMedia('(max-width: 1024px)').matches ? 5 : 3;
+        const perPage = 3; // 2026-12-07 會員版面上半部放了等級，紀錄一頁 3 筆
         const pages = Math.ceil(monthOrders.length / perPage);
         historyItemPage = Math.min(historyItemPage, pages - 1);
         if (pager) {
@@ -309,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             historyViewDate = new Date();
             historyItemPage = 0;
             const count = document.getElementById('game-order-count');
-            if (count) count.textContent = completedOrders.length + ' 筆';
+            if (count) count.textContent = String(completedOrders.length);
             renderHistoryMonth();
         });
     }
