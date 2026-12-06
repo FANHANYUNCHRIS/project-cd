@@ -482,12 +482,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="pcard-inner">
             <div class="xpanel xpanel-rpg pcard-face pcard-front">
             <div class="xcard-bg xcard-bg-product" aria-hidden="true"></div>
+            <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">02</span>產品</p>
             <div class="rpg-card-head" aria-hidden="true">
                 <span class="rpg-card-no">No.001</span>
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>產品</p>
                     <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
                     <dl class="rpg-card-stats xcard-price">
                         <div><dt>小計</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
