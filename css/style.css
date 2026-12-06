@@ -11477,3 +11477,16 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 .line-tag--dessert { background: var(--brand-pink); color: var(--on-brand) !important; }
 .line-tag--coffee { background: var(--brand-cyan); color: var(--on-brand) !important; }
 .rpg-card-head { display: flex; align-items: center; gap: 8px; }
+
+/* ===================== 購物車／會員卡／登入不要蓋住導覽列（擁有者 2026-12-06）=====================
+   11-24 的設計是面板開著時底部導覽列仍露在上面、點得到（script.js 點任一格會先關掉面板），
+   11-30 改成全滿彈窗後被蓋住。手機版這三個面板底部改成跟首頁卡片一樣讓出導覽列，
+   面板打開時導覽列浮到面板上面。鍵盤打開時維持原本全滿。 */
+@media (max-width: 1024px) {
+    html:not(.kb-open) :is(#cart-modal .modal-container.cart-modal-box.hsheet,
+                           #account-modal .modal-container.account-modal-box.hsheet,
+                           #auth-modal .modal-container.hsheet) {
+        bottom: calc(76px + max(var(--sp-4), env(safe-area-inset-bottom)) + var(--sp-3)) !important;
+    }
+    html:not(.kb-open) body:has(#cart-modal.active, #account-modal.active, #auth-modal.active) .navbar { z-index: 2150 !important; }
+}
