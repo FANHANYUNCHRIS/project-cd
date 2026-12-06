@@ -256,3 +256,9 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-status button { min-height: 40px; border-radius: 8px; background: transparent; font-size: 14px; }
 .ad-status button:active { transform: none; opacity: 0.7; }
 .ad-order--cancelled .ad-total { text-decoration: line-through; }
+
+/* 2026-12-07 極簡：摘要剩兩格、備註不加標題字、分組標題只留日期和盒數 */
+.ad-stats { grid-template-columns: 1fr 1fr; }
+.ad-note::before { content: none; }
+.ad-group-head { align-items: baseline; }
+.ad-group-sum { font: 700 15px var(--font-brand); color: var(--ink-soft); }

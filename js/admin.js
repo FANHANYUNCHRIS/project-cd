@@ -97,8 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const month = today.slice(0, 7);
         const live = orders.filter(o => (o.status || 'new') !== 'cancelled');
         $('ad-stat-today').textContent = live.filter(o => o.pickupDate === today).length;
-        $('ad-stat-new').textContent = orders.filter(o => (o.status || 'new') === 'new').length;
-        $('ad-stat-month-label').textContent = `${Number(month.slice(5))} 月營業額`;
+        $('ad-stat-month-label').textContent = `${Number(month.slice(5))} 月營收`;
         $('ad-stat-month').textContent = money(orders
             .filter(o => o.status === 'completed' && (o.pickupDate || '').startsWith(month))
             .reduce((s, o) => s + (Number(o.subtotal) || 0), 0));
@@ -106,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
         orders.forEach(o => { counts[o.status || 'new'] = (counts[o.status || 'new'] || 0) + 1; });
         segBtns.forEach(b => {
             const f = b.dataset.filter;
-            b.innerHTML = `${STATUS[f] || '全部'}${counts[f] ? `<span class="ad-seg-count">${counts[f]}</span>` : ''}`;
+            b.innerHTML = `${STATUS[f] || '全部'}${f === 'new' && counts[f] ? `<span class="ad-seg-count">${counts[f]}</span>` : ''}`;
         });
     }
 
@@ -115,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const late = status === 'new' && o.pickupDate && o.pickupDate < todayStr();
         const created = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : null;
         const createdText = created
-            ? `${created.getMonth() + 1}/${created.getDate()} ${String(created.getHours()).padStart(2, '0')}:${String(created.getMinutes()).padStart(2, '0')} 下單`
+            ? `${created.getMonth() + 1}/${created.getDate()} 下單`
             : '';
         const problem = priceProblem(o);
         const phone = String(o.phone || '').trim();
@@ -130,12 +129,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="${cls}" data-id="${esc(o.id)}">
             <div class="ad-order-top">
                 <p class="ad-name">${esc(o.customerName) || '（沒填姓名）'}</p>
-                <b class="ad-total">NT$ ${money(o.subtotal)}</b>
+                <b class="ad-total">$${money(o.subtotal)}</b>
             </div>
             <p class="ad-items">${items}</p>
             <p class="ad-meta">${tel ? `<a class="ad-call" href="tel:${esc(tel)}" aria-label="打電話給 ${esc(o.customerName)}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>${esc(phone)}</a>` : ''}<span>${esc(createdText)}</span></p>
-            ${problem ? `<p class="ad-warn">金額要核對：${esc(problem)}</p>` : ''}
+            ${problem ? `<p class="ad-warn">金額不符：${esc(problem)}</p>` : ''}
             ${o.note ? `<p class="ad-note">${esc(o.note)}</p>` : ''}
             <div class="ad-status" role="group" aria-label="訂單狀態">${statusBtns}</div>
         </article>`;
@@ -165,22 +164,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         list.innerHTML = groups.map(g => {
             let title, cls = '';
-            if (g.key === 'late') { title = '過了取貨日還沒處理'; cls = 'ad-group--late'; }
+            if (g.key === 'late') { title = '逾期未處理'; cls = 'ad-group--late'; }
             else if (g.key === today) { title = `今天 ${dateLabel(g.key)}`; cls = 'ad-group--today'; }
             else if (g.key === tomorrow) title = `明天 ${dateLabel(g.key)}`;
             else title = dateLabel(g.key);
             const boxes = g.items.reduce((s, o) => s + (o.items || []).reduce((t, i) => t + (Number(i.qty) || 0), 0), 0);
-            const sum = g.items.reduce((s, o) => s + (Number(o.subtotal) || 0), 0);
             return `<section class="ad-group ${cls}">
-                <h2 class="ad-group-head"><span><strong>${esc(title)}</strong>${g.items.length} 筆・${boxes} 盒</span><span class="ad-group-sum">NT$ ${money(sum)}</span></h2>
+                <h2 class="ad-group-head"><strong>${esc(title)}</strong><span class="ad-group-sum">${boxes} 盒</span></h2>
                 <div class="ad-group-list">${g.items.map(orderCard).join('')}</div>
             </section>`;
         }).join('');
 
         empty.hidden = shown.length > 0;
         if (!shown.length) {
-            empty.textContent = query ? '找不到符合的訂單。'
-                : filter === 'new' ? '目前沒有待處理的訂單。' : '這裡還沒有訂單。';
+            empty.textContent = query ? '找不到訂單'
+                : filter === 'new' ? '沒有待處理的訂單' : '沒有訂單';
         }
     }
 
