@@ -11496,3 +11496,6 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
    標題列改成跟叉叉一樣 44px 高、中線對齊；叉叉貼齊內容右緣，跟英文字留 16px。 */
 .hsheet .modal-close { top: 20px !important; right: 20px !important; }
 .hsheet .hs-eyebrow { min-height: 44px !important; padding-right: 60px !important; }
+/* 購物說明的叉叉在標題列裡（不是浮在角落），位置和圖示大小對齊其他面板 */
+#policy-modal .hs-x { margin-right: 0 !important; font-size: 18px; }
+#policy-modal .hs-top .hs-eyebrow { padding-right: 4px !important; }
