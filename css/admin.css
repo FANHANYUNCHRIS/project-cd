@@ -1,23 +1,24 @@
 /* =========================================
    訂單後台（admin.html）— 2026-12-06 重做
    獨立樣式，不載入首頁的 style.css。手機（390 寬）優先。
-   黑白為主、金色只點在「今天取貨」和金額核對提醒；
+   2026-12-06 擁有者指定：後台一律深色（蘋果深色灰階）；品牌青只點在主要按鈕、「今天取貨」和金額核對提醒；
    元件照 iOS：分段控制器、44px 觸控目標、圓角卡片清單。
    ========================================= */
 :root {
-    --ink: #16161a;
-    --ink-soft: rgba(22, 22, 26, 0.72);
-    --ink-faint: rgba(22, 22, 26, 0.62);
-    --line: rgba(22, 22, 26, 0.1);
-    --bg: #F5F5F7;
-    --card: #ffffff;
-    --fill: rgba(118, 118, 128, 0.12);
-    --gold: #B8955A;
-    --gold-ink: #8A6A35;
-    --gold-tint: rgba(184, 149, 90, 0.12);
-    --red: #c2410c;
-    --red-tint: rgba(194, 65, 12, 0.08);
-    --green: #2f7d4f;
+    color-scheme: dark;
+    --ink: #F5F5F7;
+    --ink-soft: rgba(245, 245, 247, 0.72);
+    --ink-faint: rgba(245, 245, 247, 0.6);
+    --line: rgba(255, 255, 255, 0.12);
+    --bg: #000000;
+    --card: #1C1C1E;
+    --fill: rgba(118, 118, 128, 0.24);
+    --raised: #2C2C2E;
+    --cyan: #3CCFD3;
+    --cyan-tint: rgba(60, 207, 211, 0.14);
+    --on-cyan: #1D1D1F;
+    --red: #FF6961;
+    --green: #30D158;
     --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;
     --font-brand: 'League Spartan', 'Noto Sans TC', sans-serif;
     --radius: 16px;
@@ -49,7 +50,7 @@ button { cursor: pointer; touch-action: manipulation; }
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px;
     padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-    background: rgba(245, 245, 247, 0.86);
+    background: rgba(0, 0, 0, 0.8);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 0.5px solid var(--line);
@@ -84,7 +85,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-error { margin: 0; color: var(--red); font-size: 14px; }
 .ad-primary {
     min-height: 50px; border: 0; border-radius: 14px;
-    background: var(--ink); color: #fff; font-size: 17px; font-weight: 700;
+    background: var(--cyan); color: var(--on-cyan); font-size: 17px; font-weight: 700;
     transition: transform 0.15s var(--ease), opacity 0.15s;
 }
 .ad-primary:active { transform: scale(0.97); }
@@ -102,9 +103,9 @@ button { cursor: pointer; touch-action: manipulation; }
     font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ad-stat-num small { font-size: 13px; font-weight: 500; margin-right: 2px; color: var(--ink-soft); }
-.ad-stat--hot { background: var(--ink); color: #fff; }
-.ad-stat--hot .ad-stat-label { color: rgba(255, 255, 255, 0.72); }
-.ad-stat--hot .ad-stat-num { color: var(--gold); }
+.ad-stat--hot { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(60, 207, 211, 0.35); }
+.ad-stat--hot .ad-stat-label { color: var(--ink-soft); }
+.ad-stat--hot .ad-stat-num { color: var(--cyan); }
 
 /* ---------- 篩選與搜尋 ---------- */
 .ad-tools { display: grid; gap: 10px; margin: 16px 0 8px; }
@@ -118,8 +119,8 @@ button { cursor: pointer; touch-action: manipulation; }
     transition: background 0.2s var(--ease), color 0.2s;
 }
 .ad-seg button[aria-selected="true"] {
-    background: var(--card); color: var(--ink); font-weight: 700;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    background: #636366; color: var(--ink); font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .ad-seg .ad-seg-count { margin-left: 3px; font: 500 12px var(--font-brand); opacity: 0.7; }
 .ad-search {
@@ -137,7 +138,7 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .ad-group-head strong { font-size: 17px; color: var(--ink); margin-right: 6px; }
 .ad-group--late .ad-group-head strong { color: var(--red); }
-.ad-group--today .ad-group-head strong { color: var(--gold-ink); }
+.ad-group--today .ad-group-head strong { color: var(--cyan); }
 .ad-group-sum { font: 500 13px var(--font-brand); font-variant-numeric: tabular-nums; }
 .ad-group-list { display: grid; gap: 8px; }
 
@@ -178,7 +179,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-note::before { content: '備註　'; font-weight: 700; color: var(--ink-soft); }
 .ad-warn {
     margin: 0; padding: 10px 12px; border-radius: 10px;
-    background: var(--gold-tint); color: var(--gold-ink); font-size: 14px; font-weight: 500;
+    background: var(--cyan-tint); color: var(--cyan); font-size: 14px; font-weight: 500;
 }
 
 /* 狀態切換：三顆按鈕的分段控制器 */
@@ -189,9 +190,9 @@ button { cursor: pointer; touch-action: manipulation; }
     transition: background 0.2s var(--ease), color 0.2s, transform 0.15s var(--ease);
 }
 .ad-status button:active { transform: scale(0.96); }
-.ad-status button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
-.ad-status button[data-status="completed"][aria-pressed="true"] { background: var(--green); }
-.ad-status button[data-status="cancelled"][aria-pressed="true"] { background: var(--ink-faint); }
+.ad-status button[aria-pressed="true"] { background: var(--cyan); color: var(--on-cyan); font-weight: 700; }
+.ad-status button[data-status="completed"][aria-pressed="true"] { background: var(--green); color: #000; }
+.ad-status button[data-status="cancelled"][aria-pressed="true"] { background: #636366; color: var(--ink); }
 .ad-status button:disabled { opacity: 0.5; }
 
 .ad-empty { margin: 48px 0; text-align: center; color: var(--ink-faint); }
@@ -200,13 +201,13 @@ button { cursor: pointer; touch-action: manipulation; }
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20;
     transform: translateX(-50%);
     max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
-    background: var(--ink); color: #fff; font-size: 15px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    background: var(--raised); color: var(--ink); font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
 .ad-demo-tag {
     display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
-    background: var(--gold); color: #fff; font-size: 11px; font-weight: 700; vertical-align: 2px;
+    background: var(--cyan); color: var(--on-cyan); font-size: 11px; font-weight: 700; vertical-align: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
