@@ -483,6 +483,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="xpanel xpanel-rpg pcard-face pcard-front">
             <div class="xcard-bg xcard-bg-product" aria-hidden="true"></div>
             <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">02</span>產品</p>
+            <div class="pcard-stage pcard-stage-front pineapple-model-stage" aria-hidden="true">
+                <canvas hidden></canvas>
+                <p class="pastry-image-note" role="status"></p>
+            </div>
             <div class="rpg-card-head" aria-hidden="true">
                 <span class="rpg-card-no">No.001</span>
             </div>
@@ -635,12 +639,27 @@ document.addEventListener('DOMContentLoaded', () => {
             back.inert = !flipped;
             if (flipped && !modelRequested) {
                 modelRequested = true;
-                section.querySelector('.pcard-stage .pastry-image-note').textContent = '正在載入 3D 模型';
-                showPineappleModel(section.querySelector('.pcard-stage'));
+                section.querySelector('.pcard-back .pcard-stage .pastry-image-note').textContent = '正在載入 3D 模型';
+                showPineappleModel(section.querySelector('.pcard-back .pcard-stage'));
             }
             if (moveFocus) (flipped ? back.querySelector('.pcard-to-front') : front.querySelector('.pcard-to-back')).focus({ preventScroll: true });
         }
         pcard._setFlipped = flipped => setFlipped(flipped, false);
+        /* 2026-12-07 擁有者選「科技感主視覺」：正面原本是「圖片準備中」，改放固定角度的 3D 鳳梨酥。
+           卡片接近畫面才載入，避免拖慢首頁；背面那顆仍然可以拖曳旋轉。 */
+        const frontStage = front.querySelector('.pcard-stage-front');
+        if (frontStage && 'IntersectionObserver' in window) {
+            const io3d = new IntersectionObserver(entries => {
+                if (!entries.some(e => e.isIntersecting)) return;
+                io3d.disconnect();
+                showPineappleModel(frontStage).then(setInteractive => {
+                    if (!setInteractive) return;
+                    setInteractive(false);
+                    front.classList.add('has-model');
+                });
+            }, { rootMargin: '200px 0px' });
+            io3d.observe(front);
+        }
         const interactive = 'button, a, input, output, canvas, .pcard-qty';
         front.addEventListener('click', e => {
             if (e.target.closest(interactive) && !e.target.closest('.pcard-to-back')) return;

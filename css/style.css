@@ -11591,3 +11591,18 @@ html body #account-modal .game-exp-head span:first-child,
 html body #account-modal .game-level ~ * .game-label,
 html body #account-modal .game-face-tag { color: var(--brand-cyan-text) !important; }
 html body #account-modal .account-tier-progress-fill { background: var(--brand-cyan) !important; box-shadow: none !important; }
+
+
+/* ===================== 產品卡正面放 3D 鳳梨酥（擁有者 2026-12-07：科技感主視覺）=====================
+   位置跟原本「圖片準備中」框一樣；模型載好就把虛線框藏起來。不接收手指（捲頁、點了翻面都照舊）。 */
+.xpanel .pcard-stage-front {
+    position: absolute !important; inset: var(--sp-5) var(--sp-5) 48% !important; z-index: 1;
+    margin: 0 !important; height: auto !important; min-height: 0 !important;
+    border-radius: 18px; overflow: hidden; pointer-events: none;
+    background: radial-gradient(60% 60% at 50% 55%, var(--apple-card-2), var(--apple-card) 78%) !important;
+    box-shadow: inset 0 0 0 1px var(--apple-line) !important;
+}
+.xpanel .pcard-stage-front canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
+.xpanel .pcard-stage-front .pastry-image-note { display: none; }
+.xpanel:not(.has-model) .pcard-stage-front { visibility: hidden; }
+.xpanel.has-model .xcard-bg-product::before { display: none; }
