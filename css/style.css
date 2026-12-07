@@ -11977,3 +11977,30 @@ html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submi
 html body :is(#btn-checkout-submit, #btn-login-submit, #btn-signup-submit, #btn-contact-submit, #pickup-ok):disabled { box-shadow: none !important; opacity: 0.45; }
 html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submit, #checkout-done-ok, #cart-login-gate-cta, #pickup-ok,
     #btn-login-submit, #btn-signup-submit, #btn-contact-submit, .hero-product.shop-direct):focus-visible { outline: 2px solid var(--brand-pink) !important; outline-offset: 3px !important; }
+
+/* ===================== 每張卡同一套四個固定上色位置（擁有者 2026-12-08：極簡但有點單調）=====================
+   ① 標題列：小三角＋右上編號 青色　② 標題旁小字（BRAND／SHOP／1 / 2…）青色
+   ③ 編號下方一條青→粉紅短線＝品牌簽名，每張卡同一個位置　④ 翻面／走進去 粉紅字（主要按鈕已是實心粉紅） */
+:is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-no { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
+:is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-en { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
+:is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-no {
+    padding-bottom: 5px !important;
+    background-image: linear-gradient(90deg, var(--brand-cyan), var(--brand-pink)) !important;
+    background-size: 100% 2px !important; background-position: 0 100% !important; background-repeat: no-repeat !important;
+}
+:is(#x-none, html) body .xpanel .pcard-flip-hint, :is(#x-none, html) body .xpanel .pcard-flip-hint :is(svg, i, span) { color: var(--brand-pink-text) !important; }
+/* ⑤ 切換鈕選中的那一邊＝目前狀態 → 青色（獨角獸／CD、真實／2D、會員卡資料／紀錄） */
+:is(#x-none, html) body .bcard-seg button[aria-pressed="true"],
+html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
+    background: var(--brand-cyan) !important; color: #1D1D1F !important; box-shadow: none !important;
+}
+:is(#x-none, html) body :is(.hs-seg button[aria-selected="true"], .auth-tab.active) {
+    background: var(--brand-cyan) !important; color: #1D1D1F !important; box-shadow: none !important;
+}
+/* 淺色模式白底：翻面用深粉紅，看得清楚 */
+:is(#x-none, html)[data-theme="light"] body .xpanel .pcard-flip-hint,
+:is(#x-none, html)[data-theme="light"] body .xpanel .pcard-flip-hint :is(svg, i, span) { color: #C7246E !important; }
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) body .xpanel .pcard-flip-hint,
+    :is(#x-none, html):not([data-theme="dark"]) body .xpanel .pcard-flip-hint :is(svg, i, span) { color: #C7246E !important; }
+}
