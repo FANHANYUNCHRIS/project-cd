@@ -11951,3 +11951,29 @@ html body .bcard-person .bcard-people > .bcard-person-empty:has(.bcard-person-ph
         color-mix(in srgb, var(--apple-card) 55%, transparent) 70%,
         color-mix(in srgb, var(--apple-card) 82%, transparent) 100%);
 }
+
+/* ===================== 品牌色固定分工（擁有者 2026-12-07：青色、粉紅不能亂跳）=====================
+   青色＝指引與狀態：選單目前頁、每張卡標題前小三角、會員等級／經驗值、匯款金額區、步驟數字。
+   粉紅＝要按下去的主要按鈕＋購物車數字。
+   箭頭、翻面、必填星號：一律灰白，不用品牌色。 */
+/* 1. 小三角：每張卡都青色（產品卡不再例外） */
+html body #products .xpanel .xcard-eyebrow.xcard-eyebrow::before { border-left-color: var(--brand-cyan) !important; color: var(--brand-cyan) !important; }
+html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--apple-sub) !important; border-color: var(--apple-line) !important; }
+/* 2. 箭頭、翻面、必填星號：灰白 */
+html body .product-carousel .brand-carousel-arrow { color: inherit !important; }
+html body .product-carousel .brand-carousel-arrow::before { border-left-color: currentColor !important; border-right-color: currentColor !important; }
+html body .product-carousel .brand-carousel-arrow { color: rgb(245 245 247 / 0.85) !important; }
+:root[data-theme="light"] body .product-carousel .brand-carousel-arrow { color: rgb(29 29 31 / 0.45) !important; }
+html body #products .pcard-flip-hint, html body #products .pcard-flip-hint svg { color: var(--apple-text) !important; }
+html body .required-star { color: var(--apple-sub) !important; }
+/* 3. 主要按鈕：全部粉紅 */
+html body :is(#product-modal-add-cart, #products .xbtn.xbtn-solid.xcard-buy, #btn-checkout-submit, #checkout-next, #checkout-done-ok,
+    #cart-login-gate-cta, #pickup-ok, #btn-login-submit, #btn-signup-submit, #btn-contact-submit, .hero-product.shop-direct) {
+    background: var(--brand-pink) !important; color: #1D1D1F !important; border-color: transparent !important;
+    box-shadow: 0 8px 24px -10px rgb(255 126 179 / 0.6) !important;
+}
+html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submit, #checkout-next, #checkout-done-ok,
+    #cart-login-gate-cta, #pickup-ok, #btn-login-submit, #btn-signup-submit, #btn-contact-submit, .hero-product.shop-direct) :is(span, i, svg, b) { color: inherit !important; }
+html body :is(#btn-checkout-submit, #btn-login-submit, #btn-signup-submit, #btn-contact-submit, #pickup-ok):disabled { box-shadow: none !important; opacity: 0.45; }
+html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submit, #checkout-done-ok, #cart-login-gate-cta, #pickup-ok,
+    #btn-login-submit, #btn-signup-submit, #btn-contact-submit, .hero-product.shop-direct):focus-visible { outline: 2px solid var(--brand-pink) !important; outline-offset: 3px !important; }
