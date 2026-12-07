@@ -2000,7 +2000,7 @@ function initCardCarousel(carousel, { ignore = 'a, button', capture = true, loop
 
     // 箭頭點了就換卡（2026-11-25 擁有者：點左箭頭要換卡，不是翻面）；左右滑也能換。
     arrows.forEach(arrow => {
-        arrow.hidden = false;
+        arrow.hidden = cards.length < 2;   // 2026-12-08：只剩一張卡（例如人物先只放一位）就不顯示左右箭頭
         arrow.addEventListener('click', event => {
             event.stopPropagation();
             show(Number(arrow.dataset.step));

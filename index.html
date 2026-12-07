@@ -115,11 +115,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261208-brandv2">
+    <link rel="stylesheet" href="css/style.css?v=20261208-trim">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261207-gem2" defer></script>
+    <script src="js/script.js?v=20261208-trim" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -410,7 +410,7 @@
                     <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center">
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front showcase" data-person="0">
-                <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p>
+                <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">04</span>人物介紹</p>
                         <div class="bcard-stage-top bcard-people">
                             <span class="bcard-person-empty img-pending" data-pane="0"><img class="bcard-person-photo" style="object-position: 50% 0%" src="images/team/person01-real.jpg" alt="武裝神姬，正在擠青色與粉紅色的馬卡龍" width="288" height="512" loading="lazy" decoding="async"></span>
                             <span class="bcard-person-empty img-pending" data-pane="1" hidden>2D 圖準備中</span>
@@ -428,13 +428,15 @@
                         </div>
                     </article>
                         <div class="xpanel pcard-face pcard-back fback" inert>
-                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">1 / 2</span></p></div>
+                            <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">04</span>人物介紹</p></div>
                             <div class="lr-row"><h3 class="fback-title">武裝神姬</h3><p class="lr-side lr-count">角色檔案</p></div>
                             <ul class="pcard-rows fback-rows"><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i><b>職位</b><span>咖啡甜點專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></i><b>戰鬥職位</b><span>戰鬥專家</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 18l-2.5 2.5M8 13l3 3"/></svg></i><b>專用武器</b><span>武士刀×狙擊槍</span></li><li><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h4v6H4v-4c0-3 1.5-5 4-6M15 11h4v6h-5v-4c0-3 1.5-5 4-6"/></svg></i><b>座右銘</b><span>數據與匠心</span></li></ul>
                             <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
                     </div>
                     </div>
+                    <!-- 2026-12-08 擁有者同意：第二位人物（強襲魔女）圖還沒好，先藏起來。要放回來：把外面這層 template 拿掉，並把第一位的「1 / 2」加回去。 -->
+                    <template id="person-2-hidden">
                     <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="right" inert>
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front showcase" data-person="1">
@@ -463,13 +465,15 @@
                         </div>
                     </div>
                     </div>
+                    </template>
                 </div>
                 <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一位" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                 <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一位" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                 <span class="sr-only" role="status" aria-atomic="true"></span>
             </div>
         </div>
-        <div class="brand-part" id="brand-part-building" role="region" aria-label="虛擬咖啡甜點店">
+        <!-- 2026-12-08 擁有者同意：虛擬店先收起來（還沒有能逛／能買的內容），等有功能再拿掉 hidden，並把商城編號改回 06、頁尾改回 07。 -->
+        <div class="brand-part" id="brand-part-building" role="region" aria-label="虛擬咖啡甜點店" hidden>
             <div class="brand-carousel brand-part-frame">
                 <div class="brand-carousel-cards">
             <!-- 虛擬店（擁有者 2026-12-03）：卡片不翻面，點一下進全螢幕立體店 shop/（咖啡區→甜點區→商品區→辦公室，左右滑換區）。
@@ -619,7 +623,7 @@
             <div class="pcard-inner">
             <div class="xpanel xpanel-shop xpanel-store pcard-face pcard-front">
                 <div class="store-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">06</span>電商商城<span class="xcard-eyebrow-en" lang="en">SHOP</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">05</span>電商商城<span class="xcard-eyebrow-en" lang="en">SHOP</span></p>
                     <div class="lr-row"><h2 id="shop-title" class="xcard-title">在哪裡買</h2><p class="lr-side lr-count">3 個平台</p></div>
                 </div>
                 <!-- 三家標誌（2026-11-30 擁有者要放）：取自維基共享資源，存在 images/stores/ -->
@@ -654,7 +658,7 @@
                 <!-- 關於我們（2026-11-30 擁有者：重要資訊都放正面、不翻面，免得客訴時客人說沒看到）：
                      上面四個社群（只有 LINE 有網址，其他拿到網址把 span 換成 a），下面購物說明五項（點了開原本的彈窗）。 -->
                 <div class="xpanel fcard-foot pcard-face pcard-front">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">07</span>關於我們<span class="xcard-eyebrow-en" lang="en">ABOUT</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">06</span>關於我們<span class="xcard-eyebrow-en" lang="en">ABOUT</span></p>
                     <div class="lr-row fabout-head"><h2 class="fabout-title">追蹤我們</h2><p class="lr-side">LINE 可以直接聊</p></div>
                     <ul class="fsocial-list fsocial-grid" aria-label="社群連結">
                         <li><a class="fsocial is-line" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-line" aria-hidden="true"></i><span class="fsocial-name">LINE</span><span class="fsocial-state">加好友</span></a></li>

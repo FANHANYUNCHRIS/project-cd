@@ -12078,3 +12078,6 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bv2-steps i { font: 800 20px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
 .bv2-steps b { font: 800 17px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
 .bv2-steps span { font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); text-align: right; }
+
+/* 2026-12-08 擁有者同意：虛擬店先收起來 */
+#brand-part-building[hidden] { display: none !important; }
