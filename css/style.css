@@ -12004,3 +12004,45 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     :is(#x-none, html):not([data-theme="dark"]) body .xpanel .pcard-flip-hint,
     :is(#x-none, html):not([data-theme="dark"]) body .xpanel .pcard-flip-hint :is(svg, i, span) { color: #C7246E !important; }
 }
+
+/* ===================== 封面跟其他卡同一套（擁有者 2026-12-08）=====================
+   標題列：左小三角＋「首頁」、右上青色 01（下有青色短線）；品牌組在剩下空間置中偏上；
+   深淺色切換鈕移到右下（跟翻面同一排）；「最新公告」標籤青色；翻面粉紅。 */
+:is(#x-none, html) body .hero-flip .pcard-front.xcard-hero-copy {
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
+    padding: 84px 20px 16px !important; grid-template-rows: none !important;
+}
+:is(#x-none, html) body .hero-flip .hero-front-eyebrow {
+    position: absolute !important; top: 0; left: 0; right: 0; margin: 0 !important;
+    display: flex !important; align-items: baseline; gap: 8px; padding: 24px 20px 28px !important;
+    font: 800 16px/1.2 'Noto Sans TC', sans-serif !important; letter-spacing: 0.08em; color: var(--apple-text) !important; text-align: left;
+}
+:is(#x-none, html) body .hero-flip .hero-front-eyebrow::before {
+    content: "" !important; display: block !important; width: 0; height: 0; align-self: center;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--brand-cyan) !important; border-right: 0;
+}
+:is(#x-none, html) body .hero-flip .hero-front-eyebrow .xcard-eyebrow-no {
+    order: 2; margin-left: auto !important; font: 800 16px 'League Spartan', 'Noto Sans TC', sans-serif !important; letter-spacing: 0.06em;
+    color: var(--brand-cyan-text) !important; padding-bottom: 5px !important;
+    background-image: linear-gradient(var(--brand-cyan), var(--brand-cyan)) !important; background-size: 100% 2px !important;
+    background-position: 0 100% !important; background-repeat: no-repeat !important;
+}
+:is(#x-none, html) body .hero-flip .hero-brand-group { margin: auto 0 !important; padding-bottom: 6vh; display: flex; flex-direction: column; align-items: center; }
+:is(#x-none, html) body .hero-flip .pcard-front .hero-latest { margin-top: 0 !important; }
+:is(#x-none, html) body .hero-flip .pcard-front .theme-toggle { top: auto !important; bottom: 16px !important; right: 20px !important; left: auto !important; }
+:is(#x-none, html) body .hero-flip .hero-latest .hero-latest-label { background: var(--brand-cyan) !important; color: #1D1D1F !important; }
+:is(#x-none, html) body .hero-flip .pcard-flip-hint, :is(#x-none, html) body .hero-flip .pcard-flip-hint svg { color: var(--brand-pink) !important; }
+:is(#x-none, html)[data-theme="light"] body .hero-flip .pcard-flip-hint, :is(#x-none, html)[data-theme="light"] body .hero-flip .pcard-flip-hint svg { color: #C7246E !important; }
+:is(#x-none, html) body .hero-flip .pcard-front > .pcard-flip-hint { align-self: center !important; justify-self: center !important; }
+
+/* ===================== 淺色版下方選單：白色霧面（擁有者 2026-12-08：原本一大塊黑色太搶）===================== */
+:is(#x-none, html)[data-theme="light"] body .navbar ul.nav-links::before {
+    background: rgb(255 255 255 / 0.78) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow: 0 0 0 1px rgb(29 29 31 / 0.08), 0 10px 30px -12px rgb(29 29 31 / 0.35) !important;
+}
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-links > li > :is(a, button) { color: #6E6E73 !important; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-links > li > :is(a, button) :is(span, svg, i) { color: inherit !important; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-links > li > :is(a.mobile-tab-selected, a.active) { color: #007A82 !important; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-links .cart-badge { color: #1D1D1F !important; }
+:is(#x-none, html) body .hero-flip .pcard-flip-hint svg { stroke: currentColor !important; }
