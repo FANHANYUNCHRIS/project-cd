@@ -11985,7 +11985,7 @@ html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submi
 :is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-en { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
 :is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-no {
     padding-bottom: 5px !important;
-    background-image: linear-gradient(90deg, var(--brand-cyan), var(--brand-pink)) !important;
+    background-image: linear-gradient(var(--brand-cyan), var(--brand-cyan)) !important;
     background-size: 100% 2px !important; background-position: 0 100% !important; background-repeat: no-repeat !important;
 }
 :is(#x-none, html) body .xpanel .pcard-flip-hint, :is(#x-none, html) body .xpanel .pcard-flip-hint :is(svg, i, span) { color: var(--brand-pink-text) !important; }
