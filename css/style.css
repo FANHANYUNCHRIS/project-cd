@@ -12046,3 +12046,6 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html)[data-theme="light"] body .navbar .nav-links > li > :is(a.mobile-tab-selected, a.active) { color: #007A82 !important; }
 :is(#x-none, html)[data-theme="light"] body .navbar .nav-links .cart-badge { color: #1D1D1F !important; }
 :is(#x-none, html) body .hero-flip .pcard-flip-hint svg { stroke: currentColor !important; }
+
+/* 封面主 Logo 改 CD（2026-12-08）：CD 是橫向圓形，比獨角獸視覺重量輕，稍微放大，跟標題留一點距離 */
+:is(#x-none, html) body .hero-flip .hero-logo-cd { width: clamp(104px, 10vw, 148px) !important; margin-bottom: var(--sp-4); }
