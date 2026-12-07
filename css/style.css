@@ -11919,3 +11919,35 @@ html body #products .xbtn.xbtn-solid.xcard-buy {
 html body #products .xcard-buy:focus-visible { outline: 2px solid var(--brand-pink) !important; outline-offset: 3px !important; }
 html body .product-carousel .brand-carousel-arrow { color: var(--brand-pink) !important; }
 html body .product-carousel .brand-carousel-arrow::before { border-left-color: var(--brand-pink) !important; border-right-color: var(--brand-pink) !important; }
+
+/* ===================== 人物卡：照片鋪滿整張卡，越靠近下方文字越模糊（擁有者 2026-12-07）=====================
+   照片框改以整張卡為範圍；下半部疊一層「漸進模糊」＋淡淡的卡片底色，文字直接壓在模糊的照片上。 */
+html body .bcard-person .bcard-stage-top.bcard-people:has(.bcard-person-photo) {
+    position: static !important; overflow: visible !important;
+    flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 10px !important;
+}
+html body .bcard-person .bcard-people:has(.bcard-person-photo) > .bcard-seg {
+    position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important;
+}
+html body .bcard-person .bcard-people > .bcard-person-empty:has(.bcard-person-photo) { inset: 0 !important; z-index: 0; }
+/* 同一張卡的「2D」頁還沒有圖：只佔上半部，不墊到文字後面 */
+html body .bcard-person .bcard-people:has(.bcard-person-photo) > .bcard-person-empty:not(:has(.bcard-person-photo)) { inset: 0 0 38% 0 !important; }
+html body .bcard-person > .xcard-body { position: relative; z-index: 2; }
+html body .bcard-person > .xcard-eyebrow-top { z-index: 3; }
+html body .bcard-person .bcard-person-photo { -webkit-mask-image: none !important; mask-image: none !important; object-position: 50% 0% !important; }
+/* 漸進模糊：上半部清楚，從中間開始越往下越糊 */
+html body .bcard-person .bcard-people > .bcard-person-empty:has(.bcard-person-photo)::before { display: block !important;
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 42%, rgb(0 0 0 / 0.6) 58%, #000 72%);
+            mask-image: linear-gradient(to bottom, transparent 42%, rgb(0 0 0 / 0.6) 58%, #000 72%);
+}
+/* 上緣一點點暗（標題看得清楚）＋下方慢慢融進卡片底色（文字看得清楚） */
+html body .bcard-person .bcard-people > .bcard-person-empty:has(.bcard-person-photo)::after { display: block !important;
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--apple-card) 50%, transparent) 0, rgb(0 0 0 / 0) 14%,
+        rgb(0 0 0 / 0) 48%,
+        color-mix(in srgb, var(--apple-card) 55%, transparent) 70%,
+        color-mix(in srgb, var(--apple-card) 82%, transparent) 100%);
+}
