@@ -12049,3 +12049,32 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 
 /* 封面主 Logo 改 CD（2026-12-08）：CD 是橫向圓形，比獨角獸視覺重量輕，稍微放大，跟標題留一點距離 */
 :is(#x-none, html) body .hero-flip .hero-logo-cd { width: clamp(104px, 10vw, 148px) !important; margin-bottom: var(--sp-4); }
+
+/* ===================== 品牌卡 v2：品牌宣言＋規格數字（擁有者 2026-12-08）=====================
+   上：大字口號，第一行靠左、第二行靠右（不左重右空）；中：三格規格（跟產品卡小計／數量／取貨同一種實心格子）；
+   下：C 咖啡 × D 甜點／一人工作室；最下：翻面。背面：四步研究方法，青色 01–04 步驟編號。 */
+:is(#x-none, html) body .bcard-brand-v2 {
+    display: flex !important; flex-direction: column !important; gap: var(--sp-4);
+    padding: 84px 20px 16px !important;
+}
+.bv2-hero { flex: 1; min-height: 0; display: flex; align-items: center; }
+.bv2-slogan { width: 100%; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2);
+    font: 900 clamp(40px, 11.5vw, 56px)/1.12 'Noto Sans TC', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
+.bv2-slogan span:last-child { align-self: flex-end; }
+.bv2-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; }
+.bv2-stats > div { display: flex; flex-direction: column-reverse; gap: 6px; padding: var(--sp-4) var(--sp-3); border-radius: 16px; background: var(--apple-card-2); }
+.bv2-stats dt { font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bv2-stats dd { margin: 0; font: 800 40px/1 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.bv2-stats dd small { margin-left: 3px; font: 700 13px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bv2-name { margin: 0; align-items: baseline; }
+.bv2-name p { margin: 0; font: 500 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bv2-name b { font: 800 17px 'League Spartan', sans-serif; color: var(--apple-text); }
+:is(#x-none, html) body .bcard-brand-v2 > .pcard-flip-hint { align-self: center; margin: 0 !important; }
+
+/* 背面：四步 */
+.bv2-steps { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; }
+.bv2-steps li { flex: 1; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--sp-3);
+    padding: 0 var(--sp-4); border-radius: 16px; background: var(--apple-card-2); min-height: 56px; }
+.bv2-steps i { font: 800 20px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+.bv2-steps b { font: 800 17px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bv2-steps span { font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); text-align: right; }
