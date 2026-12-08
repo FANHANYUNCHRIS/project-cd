@@ -12086,3 +12086,28 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body #products .rpg-card-stats.xcard-price { grid-template-columns: 1fr 1fr !important; }
 #products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'Noto Sans TC', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
 #products .xcard-buy .xcard-buy-total[hidden] { display: none !important; }
+
+/* 2026-12-08 擁有者：產品卡背面拿掉 3D，三個分頁撐滿整面（成分／營養標示／保存與注意） */
+:is(#x-none, html) body #products .pcard-lower-full { flex: 1 1 0; min-height: 0; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-sheet { padding: var(--sp-5) var(--sp-4); }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { padding-block: 12px; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows li:first-child { padding-top: 0; }
+.pcard-nutrition { width: 100%; border-collapse: collapse; font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption { caption-side: top; text-align: left; padding-bottom: var(--sp-3); font: 800 17px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption span { display: block; margin-top: 4px; font: 500 13px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition :is(th, td) { padding: 7px 0; border-top: 1px solid var(--apple-line); text-align: right; font-variant-numeric: tabular-nums; }
+.pcard-nutrition thead :is(th, td) { border-top: 0; padding-top: 0; font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition tbody th { text-align: left; font-weight: 600; white-space: pre; }
+.pcard-nutrition tbody td { width: 28%; color: var(--apple-sub); }
+.pcard-nutrition-note { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--apple-sub); }
+/* 背面三頁的內容撐滿整格，列與列平均分高度（不留下方空白） */
+:is(#x-none, html) body #products .pcard-lower-full { grid-template-rows: 1fr; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-sheet { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-sheet:not(.is-active) { display: none; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows { flex: 1; grid-auto-rows: 1fr; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows li,
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows li:first-child { padding-block: 0; }
+#products .pcard-nutrition { flex: 1; }
+/* 產品背面分頁的「選中」也照固定分工：青色底＋深字（跟其他切換鈕一樣） */
+:is(#x-none, html) body #products .pcard-pill[aria-selected="true"] { background: var(--brand-cyan) !important; color: #1D1D1F !important; }
+:is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { align-content: center; row-gap: 2px; }

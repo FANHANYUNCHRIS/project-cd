@@ -524,45 +524,42 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             </div>
             <div class="xpanel pcard-face pcard-back" inert>
+                <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示／保存與注意。
+                     成分是草擬，要跟實際配方核對；營養數值、淨重、有效天數等擁有者提供後再填（不能自己編）。 -->
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>土鳳梨酥<span class="xcard-eyebrow-en">介紹</span></p>
+                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>土鳳梨酥<span class="xcard-eyebrow-en">產品資訊</span></p>
                 </div>
-                <div class="pcard-view">
-                    <div class="pcard-stage pineapple-model-stage">
-                        <canvas tabindex="0" aria-label="鳳梨酥 3D 模型，可拖曳或使用方向鍵旋轉" hidden></canvas>
-                        <p class="pastry-image-note" role="status">翻過來就會載入 3D 模型</p>
-                        <span class="pcard-stage-tip" aria-hidden="true">用手指拖曳，轉轉看</span>
-                    </div>
-                </div>
-                <div class="pcard-lower">
-                    <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-intro" aria-labelledby="pcard-pill-intro">
-                        <ul class="pcard-rows">
-                            ${row('土鳳梨餡', '土鳳梨', '酸感派', true)}
-                            ${row('pot', '熬餡', '留果肉纖維')}
-                            ${row('法國奶油', '酥皮', '奶油系')}
-                            ${row('box', '接單才做', '做完就寄')}
-                        </ul>
-                    </section>
-                    <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing" aria-hidden="true">
+                <div class="pcard-lower pcard-lower-full">
+                    <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
                         <ul class="pcard-rows">
                             ${row('土鳳梨餡', '內餡', '台灣土鳳梨')}
                             ${row('法國奶油', '酥皮', '法國奶油、中筋麵粉、雞蛋')}
                             ${row('細砂糖', '調味', '細砂糖、鹽')}
-                            ${row('warn', '過敏原', '蛋、奶、麩質', true)}
+                            ${row('box', '規格', '10 入／盒・淨重待補')}
+                            ${row('warn', '過敏原', '含蛋、奶、麩質', true)}
                         </ul>
+                    </section>
+                    <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-nut" aria-labelledby="pcard-pill-nut" aria-hidden="true">
+                        <table class="pcard-nutrition">
+                            <caption>營養標示<span>每一份量 待補 公克・本包裝含 10 份</span></caption>
+                            <thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead>
+                            <tbody><tr><th scope="row">熱量</th><td>—</td><td>—</td></tr><tr><th scope="row">蛋白質</th><td>—</td><td>—</td></tr><tr><th scope="row">脂肪</th><td>—</td><td>—</td></tr><tr><th scope="row">　飽和脂肪</th><td>—</td><td>—</td></tr><tr><th scope="row">　反式脂肪</th><td>—</td><td>—</td></tr><tr><th scope="row">碳水化合物</th><td>—</td><td>—</td></tr><tr><th scope="row">　糖</th><td>—</td><td>—</td></tr><tr><th scope="row">鈉</th><td>—</td><td>—</td></tr></tbody>
+                        </table>
+                        <p class="pcard-nutrition-note">數值計算中，上架前補上</p>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('cold', '常溫', '陰涼處・不冷藏')}
-                            ${row('sun', '回溫', '室溫放一下再吃')}
-                            ${row('hand', '手作', '大小烤色各不同')}
+                            ${row('cold', '常溫保存', '陰涼處・不冷藏')}
+                            ${row('sun', '回溫再吃', '室溫放一下，酥皮較香')}
+                            ${row('info', '有效期限', '收到後至少 待補 天')}
+                            ${row('hand', '手作', '大小、烤色各不相同')}
                         </ul>
                     </section>
                 </div>
                 <div class="pcard-pills" role="tablist" aria-label="產品資訊">
-                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-intro" aria-controls="pcard-sheet-intro" aria-selected="true">產品介紹</button>
-                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-ing" aria-controls="pcard-sheet-ing" aria-selected="false" tabindex="-1">產品成分</button>
-                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-note" aria-controls="pcard-sheet-note" aria-selected="false" tabindex="-1">注意事項</button>
+                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-ing" aria-controls="pcard-sheet-ing" aria-selected="true">成分</button>
+                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-nut" aria-controls="pcard-sheet-nut" aria-selected="false" tabindex="-1">營養標示</button>
+                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-note" aria-controls="pcard-sheet-note" aria-selected="false" tabindex="-1">保存與注意</button>
                 </div>
                 <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
             </div>
@@ -650,10 +647,11 @@ document.addEventListener('DOMContentLoaded', () => {
             pcard.classList.toggle('is-flipped', flipped);
             front.inert = flipped;
             back.inert = !flipped;
-            if (flipped && !modelRequested) {
+            const backStage = section.querySelector('.pcard-back .pcard-stage'); // 2026-12-08 背面已拿掉 3D，留著判斷以後放回來也能用
+            if (flipped && !modelRequested && backStage) {
                 modelRequested = true;
-                section.querySelector('.pcard-back .pcard-stage .pastry-image-note').textContent = '正在載入 3D 模型';
-                showPineappleModel(section.querySelector('.pcard-back .pcard-stage'));
+                backStage.querySelector('.pastry-image-note').textContent = '正在載入 3D 模型';
+                showPineappleModel(backStage);
             }
             if (moveFocus) (flipped ? back.querySelector('.pcard-to-front') : front.querySelector('.pcard-to-back')).focus({ preventScroll: true });
         }
