@@ -115,11 +115,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261208-ui4">
+    <link rel="stylesheet" href="css/style.css?v=20261208-min1">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261208-ui1" defer></script>
+    <script src="js/script.js?v=20261208-min1" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -379,7 +379,6 @@
                 <div class="bv2-hero">
                     <!-- 2026-12-08 擁有者：品牌卡要更有「算出來」的感覺：方格紙＋青色細線（純裝飾，不是數據）、口號由亂碼算成文字、數字跳動 -->
                     <svg class="bv2-line" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 54 C 12 53, 18 40, 28 42 S 42 52, 52 40 S 66 18, 76 20 S 90 8, 100 5"/></svg>
-                    <span class="bv2-lab" aria-hidden="true">LAB-01 ／ CALC</span>
                     <h2 id="brand-title" class="bv2-slogan" aria-label="極致，是算出來的。"><span aria-hidden="true">極致，</span><span aria-hidden="true">是算出來的。</span></h2>
                 </div>
                 <dl class="bv2-stats">
@@ -392,13 +391,13 @@
             </article>
                         <div class="xpanel pcard-face pcard-back fback bv2-back" inert>
                             <div class="pcard-back-head"><p class="xcard-eyebrow"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en">研究方法</span></p></div>
-                            <div class="lr-row"><h3 class="fback-title">四步，把甜點算出來</h3><p class="lr-side bv2-progress">4 / 4 完成</p></div>
-                            <!-- 2026-12-08 擁有者：背面改成遊戲「任務進度」，點一步展開一句。每一步的說明等擁有者給真實細節再換 -->
-                            <ol class="bv2-quest">
-                                <li class="is-open"><button type="button" aria-expanded="true" aria-controls="bv2-q0"><i>01</i><b>讀文獻</b><em>✓</em></button><p id="bv2-q0">做之前先研究</p></li>
-                                <li class=""><button type="button" aria-expanded="false" aria-controls="bv2-q1"><i>02</i><b>算比例</b><em>✓</em></button><p id="bv2-q1">配方寫成數字</p></li>
-                                <li class=""><button type="button" aria-expanded="false" aria-controls="bv2-q2"><i>03</i><b>記溫度</b><em>✓</em></button><p id="bv2-q2">每一爐都記錄</p></li>
-                                <li class=" is-final"><button type="button" aria-expanded="false" aria-controls="bv2-q3"><i>04</i><b>上市前盲測</b><em>完成</em></button><p id="bv2-q3">通過十輪盲測才上市</p></li>
+                            <h3 class="fback-title">四步，把甜點算出來</h3>
+                            <!-- 2026-12-08 擁有者：拿掉遊戲風格，回到極簡四步清單 -->
+                            <ol class="bv2-steps">
+                                <li><i>01</i><b>讀文獻</b><span>做之前先研究</span></li>
+                                <li><i>02</i><b>算比例</b><span>配方寫成數字</span></li>
+                                <li><i>03</i><b>記溫度</b><span>每一爐都記錄</span></li>
+                                <li><i>04</i><b>盲測</b><span>上市前十輪</span></li>
                             </ol>
                             <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                         </div>
@@ -418,7 +417,6 @@
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front showcase" data-person="0">
                 <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">04</span>人物介紹</p>
                         <div class="bcard-stage-top bcard-people">
-                            <span class="hud-tag person-tag" aria-hidden="true">PLAYER 01 ／ QA</span>
                             <span class="bcard-person-empty img-pending" data-pane="0"><img class="bcard-person-photo" style="object-position: 50% 0%" src="images/team/person01-real.jpg" alt="武裝神姬，正在擠青色與粉紅色的馬卡龍" width="288" height="512" loading="lazy" decoding="async"></span>
                             <span class="bcard-person-empty img-pending" data-pane="1" hidden>2D 圖準備中</span>
                             <div class="bcard-seg" role="group" aria-label="切換照片">
@@ -430,7 +428,6 @@
                             <div class="xcard-copy">
                                 <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">咖啡甜點專家</p></div>
                                 <p class="bcard-member-intro">對品質近乎苛求，新品上市前都要先通過十輪盲測，是店裡最後、也最嚴格的把關者。</p>
-                                <p class="bcard-member-motto"><span>座右銘</span>數據與匠心</p>
                             </div>
                         </div>
                     </article>
@@ -964,7 +961,7 @@
                         </div>
                     </div>
                     <div class="mv2-exp game-exp">
-                        <div class="game-exp-head"><span>EXP</span><span class="account-tier-progress-text" id="account-tier-progress-text">—</span></div>
+                        <div class="game-exp-head"><span>升級進度</span><span class="account-tier-progress-text" id="account-tier-progress-text">—</span></div>
                         <div class="game-exp-track"><div class="account-tier-progress-fill" id="account-tier-progress-fill"></div></div>
                     </div>
                     <dl class="mv2-stats">

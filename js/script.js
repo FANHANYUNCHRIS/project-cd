@@ -498,8 +498,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="xcard-bg xcard-bg-product" aria-hidden="true">
                 <!-- 2026-12-08 擁有者：照片之後再補，先用程式畫的「產品設計圖」（等角立體＋剖面＋標註），不放任何數字 -->
                 <div class="pspec">
-                    <span class="hud-tag pspec-tag">SPEC ／ No.001</span>
-                    <span class="hud-tag pspec-tag2">ISO VIEW</span>
                     <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">
                         <defs><pattern id="pspec-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v6" class="pspec-hatch-line"/></pattern></defs>
                         <path class="pspec-fill" d="M78.3 94.4 L158.4 140.6 L158.4 162.6 L78.3 116.4 Z"/>
@@ -841,15 +839,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="item-get-card">
                         <span class="item-get-glow" aria-hidden="true"></span>
                         <span class="item-get-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>
-                        <span class="item-get-art" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span>
-                        <span class="item-get-label">獲得道具</span>
+                        <span class="item-get-art" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                        <span class="item-get-label">已加入購物車</span>
                         <b class="item-get-name"></b>
                         <span class="item-get-qty"></span>
                     </div>`;
                 document.body.appendChild(box);
             }
             box.querySelector('.item-get-name').textContent = name;
-            box.querySelector('.item-get-qty').textContent = `×${qty} 盒・已放進購物車`;
+            box.querySelector('.item-get-qty').textContent = `×${qty} 盒`;
             box.classList.remove('is-shown', 'is-leaving');
             void box.offsetWidth;
             box.classList.add('is-shown');
@@ -2402,22 +2400,12 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         io.observe(card);
     }
     function run() {
-        const glyphs = '０１２３４５６７８９＋－×÷＝％';
-        const total = finals.reduce((n, t) => n + t.length, 0);
+        // 2026-12-08 擁有者：拿掉遊戲感的亂碼，改成蘋果式：口號由模糊淡入（CSS），數字從 0 跳到定位
         const DUR = 1100, t0 = performance.now();
         card.classList.add('is-calc');
         const ease = p => 1 - Math.pow(1 - p, 3);
         function frame(t) {
             const p = Math.min(1, (t - t0) / DUR);
-            let idx = 0;
-            spans.forEach((s, k) => {
-                let out = '';
-                for (const ch of finals[k]) {
-                    idx++;
-                    out += p >= idx / total ? ch : glyphs[(Math.random() * glyphs.length) | 0];
-                }
-                s.textContent = out;
-            });
             nums.forEach(n => { n.textContent = Math.round(Number(n.dataset.to) * ease(p)); });
             if (p < 1) requestAnimationFrame(frame);
             else card.classList.remove('calc-pending');
