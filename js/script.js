@@ -508,7 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="xcard-copy">
                     <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
                     <dl class="rpg-card-stats xcard-price">
-                        <div><dt>小計</dt><dd class="rpg-card-num"><small>NT$</small><span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></dd></div>
                         <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 入／盒</dd></div>
                         <div><dt>取貨</dt><dd>5 天後</dd></div>
                     </dl>
@@ -518,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <output class="pcard-qty-value" aria-live="polite">1</output>
                             <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一盒">&plus;</button>
                         </div>
-                        <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span></button>
+                        <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
                     </div>
                     <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
@@ -569,10 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             </div>
             </div>
-            <article class="xpanel brand-carousel-card product-pending" data-position="right" inert>
-                <span class="rpg-card-no">No.002</span>
-                <h2 class="xcard-title">準備中</h2>
-            </article>
+            <!-- 2026-12-08 擁有者：No.002「準備中」空卡先收起來，有第二款產品再加回一張 article.brand-carousel-card -->
             </div>
             <button class="brand-carousel-arrow" type="button" data-step="-1" aria-label="上一張產品卡片" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
             <button class="brand-carousel-arrow" type="button" data-step="1" aria-label="下一張產品卡片" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
@@ -601,6 +597,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const buyText = section.querySelector('.xcard-buy-text');
         const buyButton = section.querySelector('.xcard-buy');
+        const buyTotal = section.querySelector('.xcard-buy-total');
+        // 2026-12-08：按鈕上的金額只在平常狀態顯示（「加入中…」「已加入！」時先藏起來）
+        const setBuyLabel = text => { buyText.textContent = text; buyTotal.hidden = text !== '加入購物車'; };
         let buyFeedbackTimer;
         buyButton.addEventListener('click', async () => {
             if (typeof window.addItemToCart !== 'function') return;
@@ -608,17 +607,17 @@ document.addEventListener('DOMContentLoaded', () => {
             buyButton.disabled = true;
             minus.disabled = true;
             plus.disabled = true;
-            buyText.textContent = '加入中…';
+            setBuyLabel('加入中…');
             try {
                 const added = await window.addItemToCart({ productId: '1', name: product.name, price: unitPrice, qty: buyQty });
-                buyText.textContent = added ? '已加入！' : '加入購物車';
+                setBuyLabel(added ? '已加入！' : '加入購物車');
                 if (added) {
                     setBuyQty(1);
-                    buyFeedbackTimer = setTimeout(() => { buyText.textContent = '加入購物車'; }, 1200);
+                    buyFeedbackTimer = setTimeout(() => { setBuyLabel('加入購物車'); }, 1200);
                 }
             } catch (error) {
                 console.error('加入購物車失敗', error);
-                buyText.textContent = '重試加入';
+                setBuyLabel('重試加入');
             } finally {
                 buyButton.disabled = false;
                 minus.disabled = buyQty === 1;

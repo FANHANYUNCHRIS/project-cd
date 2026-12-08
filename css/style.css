@@ -12081,3 +12081,8 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 
 /* 2026-12-08 擁有者同意：虛擬店先收起來 */
 #brand-part-building[hidden] { display: none !important; }
+
+/* 2026-12-08 擁有者：產品卡價格重複 → 拿掉「小計」格，剩數量／取貨兩格；金額放進加入購物車按鈕 */
+:is(#x-none, html) body #products .rpg-card-stats.xcard-price { grid-template-columns: 1fr 1fr !important; }
+#products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'Noto Sans TC', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
+#products .xcard-buy .xcard-buy-total[hidden] { display: none !important; }
