@@ -12159,3 +12159,6 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     .bv2-quest li { transition: none; }
     .bv2-quest li.is-open p { animation: none; }
 }
+
+/* 2026-12-08 健檢：<main> 只是給讀屏軟體的標記，不產生版面盒子 */
+#main-content { display: contents; }

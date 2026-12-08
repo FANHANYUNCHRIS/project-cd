@@ -2257,7 +2257,7 @@ function initFlipCard(card) {
         line.querySelector('time').textContent = newest.querySelector('time').textContent;
         line.querySelector('time').setAttribute('datetime', newest.querySelector('time').getAttribute('datetime'));
         line.querySelector('.hero-latest-title').textContent = newest.querySelector('.news-title').textContent;
-        line.setAttribute('aria-label', '最新公告：' + newest.querySelector('.news-title').textContent);
+        // 2026-12-08 健檢：不另設 aria-label，讓讀屏軟體直接念畫面上的字（最新公告＋日期＋標題）
         line.hidden = false;
         line.addEventListener('click', e => {
             e.stopPropagation();
