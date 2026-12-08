@@ -12162,3 +12162,6 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 
 /* 2026-12-08 健檢：<main> 只是給讀屏軟體的標記，不產生版面盒子 */
 #main-content { display: contents; }
+/* 2026-12-08 審查：按鈕「加入購物車・NT$500」在 390 寬被擠成兩行 → 不換行、左右內距收小 */
+:is(#x-none, html) body #products .xcard-buy { white-space: nowrap; padding-inline: 12px !important; font-size: 15px !important; letter-spacing: 0 !important; min-width: 0; }
+:is(#x-none, html) body #products .xcard-buy .xcard-buy-total { font-size: 14px; }
