@@ -12338,3 +12338,24 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 /* 背面編號：改用一般數字字型，避免 01 看起來像英文字母 O、I */
 .bba-list > div::after { font: 300 40px/1 'Noto Sans TC', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
 @container (min-aspect-ratio: 1/1) { :is(#x-none, html) body .bba-sub { align-self: flex-end; } }
+
+/* ===================== 字級統一（擁有者 2026-12-09：有些背面字太小）=====================
+   標準（照蘋果手機的文字層級）：要讀的內容 ≥ 16px；小標、說明 ≥ 14px；最小的標籤 ≥ 13px；任何字都不小於 12px。
+   最大問題是產品卡背面：真正要看的內容（成分、保存方式）只有 13px，比旁邊的小標 15px 還小，主次顛倒。 */
+/* 產品背面：成分／保存與注意——內容 16px、小標 15px */
+:is(#x-none, html) body #products .pcard-rows li > span { font-size: 16px !important; line-height: 1.45 !important; }
+:is(#x-none, html) body #products .pcard-rows li > b { font-size: 15px !important; }
+/* 產品背面：營養標示表格 */
+:is(#x-none, html) body #products .pcard-nutrition :is(th, td) { font-size: 16px !important; }
+:is(#x-none, html) body #products .pcard-nutrition thead th { font-size: 14px !important; }
+:is(#x-none, html) body #products .pcard-nutrition caption span,
+:is(#x-none, html) body #products .pcard-nutrition-note { font-size: 14px !important; }
+/* 產品正面：「數量」「取貨」小標 11px → 13px */
+:is(#x-none, html) body #products .xcard-price dt { font-size: 13px !important; }
+/* 商城：「即將開放」12px → 13px */
+:is(#x-none, html) body #shop .store-state { font-size: 13px !important; }
+/* 關於我們：社群狀態 12px → 13px、標題旁說明 13px → 14px */
+:is(#x-none, html) body .fsocial-state { font-size: 13px !important; }
+:is(#x-none, html) body .fcard .lr-side { font-size: 14px !important; }
+/* 每張卡的「翻面」13px → 14px */
+:is(#x-none, html) body .pcard-flip-hint { font-size: 14px !important; }
