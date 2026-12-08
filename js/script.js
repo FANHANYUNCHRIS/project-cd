@@ -2384,7 +2384,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
    1／4／10 從 0 跳到定位、青色細線畫出來。只播一次；系統開了「減少動態效果」就直接顯示結果。
    背面「任務進度」：點一步展開那一步的說明（一次只開一步）。 */
 (function initBrandCalc() {
-    const card = document.querySelector('.bcard-brand-v2');
+    const card = document.querySelector('.bcard-brand-apple'); // 2026-12-09 品牌卡改蘋果式：文字逐行模糊淡入
     if (!card) return;
     const spans = [...card.querySelectorAll('.bv2-slogan span')];
     const finals = spans.map(s => s.textContent);

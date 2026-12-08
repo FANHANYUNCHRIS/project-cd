@@ -12260,3 +12260,30 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .bv4-mark { margin: 0; -webkit-mask-image: none; mask-image: none; display: grid; place-items: center; }
 :is(#x-none, html) body .bv4-mark img { position: static; transform: none; height: auto; width: auto; max-width: 72%; max-height: 100%; object-fit: contain; }
 :is(#x-none, html) body .bcard-brand-v4.calc-pending:not(.is-calc) .bv4-mark img { opacity: 0; transform: scale(1.08); }
+
+/* ===================== 品牌卡：蘋果式寫法（擁有者 2026-12-09）===================== */
+:is(#x-none, html) body .bba { display: flex !important; flex-direction: column !important; gap: var(--sp-4) !important; text-align: left;
+    padding: 76px 20px 16px !important; box-sizing: border-box; border: 0 !important; }
+.bba .pcard-flip-hint { margin-top: 0; align-self: center; }
+.bba-title { margin: 0; display: flex; flex-direction: column; font: 900 clamp(40px, 11.5vw, 54px)/1.12 'Noto Sans TC', sans-serif; letter-spacing: 0.01em; color: var(--apple-text); }
+.bba-body { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-2); }
+.bba-body p { margin: 0; font: 700 23px/1.5 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bba-body .bba-strong { margin-top: var(--sp-3); color: var(--apple-text); }
+.bba-name { padding-top: var(--sp-3); border-top: 1px solid var(--apple-line); font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bba-name p { margin: 0; }
+.bba-name b { color: var(--apple-text); font-weight: 900; }
+.bba-h3 { margin: 0; font: 900 34px/1.2 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bba-list { flex: 1 1 0; margin: 0; display: grid; grid-template-rows: repeat(4, 1fr); }
+.bba-list > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; border-top: 1px solid var(--apple-line); }
+.bba-list > div:last-child { border-bottom: 1px solid var(--apple-line); }
+.bba-list dt { font: 900 24px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bba-list dd { margin: 0; font: 500 16px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+/* 進畫面時一行一行模糊淡入（蘋果產品頁那種），不喜歡動畫的人直接顯示 */
+.bba-r { display: block; transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), filter 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
+.bcard-brand-apple.calc-pending:not(.is-calc) .bba-r { opacity: 0; filter: blur(12px); transform: translateY(12px); }
+.bcard-brand-apple.is-calc .bba-title .bba-r:nth-child(2) { transition-delay: 0.12s; }
+.bcard-brand-apple.is-calc .bba-body .bba-r:nth-child(1) { transition-delay: 0.35s; }
+.bcard-brand-apple.is-calc .bba-body .bba-r:nth-child(2) { transition-delay: 0.5s; }
+.bcard-brand-apple.is-calc .bba-body .bba-r:nth-child(3) { transition-delay: 0.7s; }
+:is(#x-none, html) body .bba-body p { font-size: 26px; color: var(--apple-sub) !important; }
+:is(#x-none, html) body .bba-body .bba-strong { color: var(--apple-text) !important; }
