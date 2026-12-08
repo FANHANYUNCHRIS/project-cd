@@ -12206,33 +12206,13 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .person-tag { position: absolute; z-index: 3; top: 56px; right: 20px; padding: 5px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.45); color: rgb(255 255 255 / 0.85);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
-/* 關於我們：購物說明四項改成 2×2 方塊，撐滿剩下高度（跟上面社群四格同一種排法） */
-:is(#x-none, html) body .fcard-foot { display: flex !important; flex-direction: column !important; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav { flex: 1 1 0; min-height: 0; display: flex; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav .site-footer-links {
-    flex: 1; display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--sp-2) !important; margin: 0; padding: 0; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav .site-footer-links li { display: flex; min-height: 0; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav .site-footer-links a {
-    flex: 1; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: space-between !important;
-    gap: var(--sp-3); min-height: 88px !important; padding: var(--sp-4) !important; border-radius: 18px !important;
-    font: 700 16px/1.35 'Noto Sans TC', sans-serif !important; text-align: left; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav .site-footer-links a::after { display: none !important; }
-:is(#x-none, html) body .fcard-foot .fcard-foot-nav .site-footer-links i { flex: none !important; }
 /* 左上被「產品」小標壓住 → SPEC 標籤移到左下，跟右下 ISO VIEW 同一排 */
 .pspec .pspec-tag { top: auto; bottom: 12px; left: 16px; }
-/* 方塊：圖示左上、右上小編號 01–04、字靠左下（像 App 方塊） */
-:is(#x-none, html) body .fcard-foot .site-footer-links { counter-reset: fhelp; }
-:is(#x-none, html) body .fcard-foot .site-footer-links a { position: relative; counter-increment: fhelp; }
-:is(#x-none, html) body .fcard-foot .site-footer-links a span { margin-top: auto; font-size: 17px; }
-:is(#x-none, html) body .fcard-foot .site-footer-links a::before {
-    content: "0" counter(fhelp); position: absolute; top: var(--sp-4); right: var(--sp-4);
-    font: 600 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--apple-sub); }
-:is(#x-none, html) body .fcard-foot .site-footer-links a span { flex: none !important; margin-top: auto !important; }
+
 
 /* ===================== 拿掉遊戲風格（擁有者 2026-12-08：極簡、像蘋果／特斯拉，科技感來自觸感與視覺）===================== */
 .hud-tag, .bv2-lab { display: none !important; }
 .bv2-hero::before, .pspec::before { display: none !important; }
-:is(#x-none, html) body .fcard-foot .site-footer-links a::before { content: none !important; }
 /* 口號：模糊＋往上淡入，第二行晚一點 */
 .bv2-slogan span { transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), filter 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
 .bcard-brand-v2.calc-pending:not(.is-calc) .bv2-slogan span { opacity: 0; filter: blur(14px); transform: translateY(14px); }
@@ -12246,3 +12226,32 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .item-get-art { background: var(--brand-pink) !important; color: #fff !important; box-shadow: none !important; border: 0 !important; }
 :is(#x-none, html) body .item-get-label { color: var(--apple-text) !important; font: 700 17px 'Noto Sans TC', sans-serif !important; letter-spacing: 0 !important; background: none !important; }
 :is(#x-none, html) body :is(.item-get-name, .item-get-qty) { color: var(--apple-sub) !important; }
+
+/* ===================== 品牌卡 v4：特斯拉／蘋果式（擁有者 2026-12-08）===================== */
+:is(#x-none, html) body .bcard-brand-v4 { gap: var(--sp-3) !important; overflow: hidden; }
+.bv4-mark { flex: 1 1 0; min-height: 120px; position: relative; margin: 0 -20px; pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.bv4-mark img { position: absolute; top: 50%; right: -26%; height: 112%; width: auto; max-width: none; transform: translateY(-50%);
+    transition: transform 1.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 1.2s ease; }
+:is(#x-none, html)[data-theme="light"] .bv4-mark img { filter: invert(1); }
+@media (prefers-color-scheme: light) { :is(#x-none, html):not([data-theme="dark"]) .bv4-mark img { filter: invert(1); } }
+.bcard-brand-v4.calc-pending:not(.is-calc) .bv4-mark img { opacity: 0; transform: translateY(-50%) scale(1.12); }
+:is(#x-none, html) body .bcard-brand-v4 .bv2-slogan { font-size: clamp(38px, 11vw, 52px); }
+/* 規格列：特斯拉式——不要格子，數字大、說明小，中間細線分隔 */
+:is(#x-none, html) body .bv4-specs { gap: 0; padding-top: var(--sp-4); border-top: 1px solid var(--apple-line); }
+:is(#x-none, html) body .bv4-specs > div { background: none !important; padding: 0 var(--sp-2) !important; border-radius: 0; align-items: center; text-align: center; }
+:is(#x-none, html) body .bv4-specs > div + div { border-left: 1px solid var(--apple-line); }
+:is(#x-none, html) body .bv4-specs dd { font-size: 36px; }
+/* 背面四步：拿掉格子，改成細線分隔的清單（蘋果設定頁那種） */
+:is(#x-none, html) body .bv2-back .bv2-steps { gap: 0; }
+:is(#x-none, html) body .bv2-back .bv2-steps li { background: none !important; border-radius: 0; padding: 0; border-top: 1px solid var(--apple-line); }
+:is(#x-none, html) body .bv2-back .bv2-steps li:last-child { border-bottom: 1px solid var(--apple-line); }
+:is(#x-none, html) body .bv2-back .bv2-steps i { font-size: 28px; }
+:is(#x-none, html) body .bv2-back .bv2-steps b { font-size: 20px; }
+
+/* 人物卡背面（2D）：跟正面同一套版面，圖還沒到時整塊灰底寫「2D 圖準備中」 */
+:is(#x-none, html) body .person-back .bcard-person-empty { display: grid !important; place-items: center; color: var(--apple-sub); font-size: 14px; letter-spacing: 0.12em; }
+/* 舊規則把品牌卡裡 li 的框線全拿掉 → 分隔線改用背景畫（上一條、最後一列再加下一條） */
+:is(#x-none, html) body .bv2-back .bv2-steps li { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat !important; }
+:is(#x-none, html) body .bv2-back .bv2-steps li:last-child { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat, linear-gradient(var(--apple-line), var(--apple-line)) bottom / 100% 1px no-repeat !important; }
+:is(#x-none, html) body .bv2-back .bv2-steps i { color: var(--brand-cyan-text) !important; }

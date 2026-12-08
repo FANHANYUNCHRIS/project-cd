@@ -115,11 +115,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261208-min1">
+    <link rel="stylesheet" href="css/style.css?v=20261208-r3c">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261208-min1" defer></script>
+    <script src="js/script.js?v=20261208-r3" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&amp;family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -372,21 +372,18 @@
                 <div class="brand-carousel-cards">
                     <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center">
                     <div class="pcard-inner">
-                        <article class="xpanel xpanel-rpg bcard bcard-brand bcard-brand-v2 pcard-face pcard-front showcase">
-                <!-- 2026-12-08 擁有者：品牌卡重做＝品牌宣言＋規格數字（主 Logo 已在封面，這裡不再重複放 Logo）。
-                     三個數字都來自網站既有內容：一個人的甜點研究室、背面四步研究方法、人物卡的十輪盲測。要改數字直接改 dd。 -->
+                        <article class="xpanel xpanel-rpg bcard bcard-brand bcard-brand-v2 bcard-brand-v4 pcard-face pcard-front showcase">
+                <!-- 2026-12-08 擁有者：品牌卡參考特斯拉車款頁／蘋果產品頁重做——
+                     上：超大 CD 標誌出血到卡片右邊（當主視覺）；中：大字口號；下：一行定位＋三個規格（細線分隔、不用格子）。 -->
                 <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">03</span>品牌介紹<span class="xcard-eyebrow-en" lang="en">BRAND</span></p>
-                <div class="bv2-hero">
-                    <!-- 2026-12-08 擁有者：品牌卡要更有「算出來」的感覺：方格紙＋青色細線（純裝飾，不是數據）、口號由亂碼算成文字、數字跳動 -->
-                    <svg class="bv2-line" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 54 C 12 53, 18 40, 28 42 S 42 52, 52 40 S 66 18, 76 20 S 90 8, 100 5"/></svg>
-                    <h2 id="brand-title" class="bv2-slogan" aria-label="極致，是算出來的。"><span aria-hidden="true">極致，</span><span aria-hidden="true">是算出來的。</span></h2>
-                </div>
-                <dl class="bv2-stats">
+                <div class="bv4-mark" aria-hidden="true"><img src="images/cd-logo-white.png" alt="" width="512" height="430" loading="lazy" decoding="async"></div>
+                <h2 id="brand-title" class="bv2-slogan" aria-label="極致，是算出來的。"><span aria-hidden="true">極致，</span><span aria-hidden="true">是算出來的。</span></h2>
+                <div class="lr-row bv2-name"><p><b>C</b> 咖啡 × <b>D</b> 甜點</p><p class="lr-side">一人工作室</p></div>
+                <dl class="bv2-stats bv4-specs">
                     <div><dt>手作</dt><dd><span class="bv2-num" data-to="1">1</span><small>人</small></dd></div>
                     <div><dt>研究步驟</dt><dd><span class="bv2-num" data-to="4">4</span><small>步</small></dd></div>
                     <div><dt>上市前盲測</dt><dd><span class="bv2-num" data-to="10">10</span><small>輪</small></dd></div>
                 </dl>
-                <div class="lr-row bv2-name"><p><b>C</b> 咖啡 × <b>D</b> 甜點</p><p class="lr-side">一人工作室</p></div>
                 <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
             </article>
                         <div class="xpanel pcard-face pcard-back fback bv2-back" inert>
@@ -412,25 +409,34 @@
         <div class="brand-part" id="brand-part-people" role="region" aria-label="人物介紹">
             <div class="brand-carousel brand-part-frame person-carousel" role="group" aria-label="人物卡片">
                 <div class="brand-carousel-cards">
-                    <div class="pcard brand-carousel-card bcard-switch bcard-noflip" data-position="center"><!-- 2026-12-08 擁有者同意：人物卡背面只有一行座右銘，拿掉、不翻面；座右銘移到正面 -->
+                    <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center"><!-- 2026-12-08 擁有者：拿掉中間「真實／2D」切換，改成正面真實照片、翻面看 2D 圖 -->
                     <div class="pcard-inner">
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front showcase" data-person="0">
                 <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">04</span>人物介紹</p>
                         <div class="bcard-stage-top bcard-people">
                             <span class="bcard-person-empty img-pending" data-pane="0"><img class="bcard-person-photo" style="object-position: 50% 0%" src="images/team/person01-real.jpg" alt="武裝神姬，正在擠青色與粉紅色的馬卡龍" width="288" height="512" loading="lazy" decoding="async"></span>
-                            <span class="bcard-person-empty img-pending" data-pane="1" hidden>2D 圖準備中</span>
-                            <div class="bcard-seg" role="group" aria-label="切換照片">
-                                <button type="button" aria-pressed="true">真實</button>
-                                <button type="button" aria-pressed="false">2D</button>
-                            </div>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
                                 <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">咖啡甜點專家</p></div>
                                 <p class="bcard-member-intro">對品質近乎苛求，新品上市前都要先通過十輪盲測，是店裡最後、也最嚴格的把關者。</p>
+                                <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                             </div>
                         </div>
                     </article>
+                        <div class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-back person-back showcase" inert>
+                            <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">04</span>人物介紹<span class="xcard-eyebrow-en">2D</span></p>
+                            <div class="bcard-stage-top bcard-people">
+                                <!-- 2D 圖到了：把這個 span 換成 <img class="bcard-person-photo" src="images/team/person01-2d.webp" alt="武裝神姬 2D 版"> -->
+                                <span class="bcard-person-empty img-pending">2D 圖準備中</span>
+                            </div>
+                            <div class="xcard-body">
+                                <div class="xcard-copy">
+                                    <div class="lr-row"><h3 class="bcard-member-name">武裝神姬</h3><p class="bcard-member-job">2D 版本</p></div>
+                                    <button type="button" class="pcard-flip-hint pcard-to-front">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     </div>
                     <!-- 2026-12-08 擁有者同意：第二位人物（強襲魔女）圖還沒好，先藏起來。要放回來：把外面這層 template 拿掉，並把第一位的「1 / 2」加回去。 -->
