@@ -12255,3 +12255,8 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .bv2-back .bv2-steps li { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat !important; }
 :is(#x-none, html) body .bv2-back .bv2-steps li:last-child { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat, linear-gradient(var(--apple-line), var(--apple-line)) bottom / 100% 1px no-repeat !important; }
 :is(#x-none, html) body .bv2-back .bv2-steps i { color: var(--brand-cyan-text) !important; }
+
+/* 品牌卡標誌（擁有者 2026-12-09：裁切後看起來像怪色塊）→ 改成完整顯示、置中，不出血 */
+:is(#x-none, html) body .bv4-mark { margin: 0; -webkit-mask-image: none; mask-image: none; display: grid; place-items: center; }
+:is(#x-none, html) body .bv4-mark img { position: static; transform: none; height: auto; width: auto; max-width: 72%; max-height: 100%; object-fit: contain; }
+:is(#x-none, html) body .bcard-brand-v4.calc-pending:not(.is-calc) .bv4-mark img { opacity: 0; transform: scale(1.08); }
