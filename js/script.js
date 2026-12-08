@@ -2244,7 +2244,16 @@ function initFlipCard(card) {
         const line = card.querySelector('.hero-latest');
         const items = [...card.querySelectorAll('.hero-news .news-item')];
         if (!line || !items.length) return;
-        const newest = items.sort((x, y) => y.querySelector('time').getAttribute('datetime').localeCompare(x.querySelector('time').getAttribute('datetime')))[0];
+        /* 2026-12-08 擁有者同意：只挑「今天以前」的公告（日期寫在未來的還沒發布）；
+           最新那則超過 30 天，正面這一條自動藏起來，免得讓人覺得很久沒更新（背面清單照常） */
+        const pad = n => String(n).padStart(2, '0');
+        const now = new Date();
+        const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const ago = new Date(now.getTime() - 30 * 864e5);
+        const cutoff = `${ago.getFullYear()}-${pad(ago.getMonth() + 1)}-${pad(ago.getDate())}`;
+        const dateOf = el => el.querySelector('time').getAttribute('datetime');
+        const newest = items.filter(el => dateOf(el) <= today).sort((x, y) => dateOf(y).localeCompare(dateOf(x)))[0];
+        if (!newest || dateOf(newest) < cutoff) return;
         line.querySelector('time').textContent = newest.querySelector('time').textContent;
         line.querySelector('time').setAttribute('datetime', newest.querySelector('time').getAttribute('datetime'));
         line.querySelector('.hero-latest-title').textContent = newest.querySelector('.news-title').textContent;
