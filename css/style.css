@@ -12287,3 +12287,24 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bcard-brand-apple.is-calc .bba-body .bba-r:nth-child(3) { transition-delay: 0.7s; }
 :is(#x-none, html) body .bba-body p { font-size: 26px; color: var(--apple-sub) !important; }
 :is(#x-none, html) body .bba-body .bba-strong { color: var(--apple-text) !important; }
+
+/* 品牌卡排版第二版（擁有者 2026-12-09：排版怪）
+   原因：標題字體被舊規則換成別的字、正面中段一塊字浮在中間、上下兩段空白不一樣、正反面標題字體不同。
+   改法：標題統一明體；「極、致」兩個大字直排撐滿上半（字級跟著卡片高度算，不留空白）；說明字貼著底部一組；背面標題同字體。 */
+.bba-hero { flex: 1 1 0; min-height: 0; container-type: size; }
+:is(#x-none, html) body .bba-title { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 0;
+    font-family: 'Noto Serif TC', serif !important; font-weight: 900; color: var(--apple-text); letter-spacing: 0; }
+.bba-big { font-size: min(168px, 52cqw, calc((100cqh - 60px) / 2.05)); line-height: 1; margin-left: -0.04em; }
+.bba-sub { font-size: min(46px, 14cqw); line-height: 1.2; }
+:is(#x-none, html) body .bba-body { flex: none; gap: 2px; }
+:is(#x-none, html) body .bba-body p { font-size: 19px; line-height: 1.6; font-weight: 500; }
+:is(#x-none, html) body .bba-body .bba-strong { margin-top: var(--sp-2); font-size: 22px; line-height: 1.5; font-weight: 900; }
+:is(#x-none, html) body .bba-h3 { font-family: 'Noto Serif TC', serif !important; font-size: 38px; line-height: 1.2; }
+:is(#x-none, html) body .bba-list dt { font-size: 22px; }
+:is(#x-none, html) body .bba-list dd { font-size: 15px; }
+/* 左邊「極／致」兩個大字、右邊「是算出來的。」直排，左右都有字，不左重右空 */
+:is(#x-none, html) body .bba-title { flex-direction: row; justify-content: space-between; align-items: stretch; }
+.bba-big { font-size: min(176px, 52cqw, calc(100cqh / 2.05)); }
+.bba-sub { writing-mode: vertical-rl; font-size: min(60px, 18cqw, calc(100cqh / 6.3)); line-height: 1; letter-spacing: 0.02em; text-align: end; }
+:is(#x-none, html) body .bba-body p { font-size: 20px; }
+:is(#x-none, html) body .bba-body .bba-strong { font-size: 23px; }
