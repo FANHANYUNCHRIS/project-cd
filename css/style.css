@@ -12359,3 +12359,37 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .fcard .lr-side { font-size: 14px !important; }
 /* 每張卡的「翻面」13px → 14px */
 :is(#x-none, html) body .pcard-flip-hint { font-size: 14px !important; }
+
+/* ===================== 產品卡：蘋果式商品圖（擁有者 2026-12-09 提供商品照、已去背）=====================
+   做法參考蘋果商品頁：商品浮在乾淨的底上，後面一圈很淡的聚光，底下一片柔和的接地陰影；卡片進畫面時商品從下方淡入浮上。 */
+:is(#x-none, html) body #products .xcard-bg-product { background-image: none !important; }
+:is(#x-none, html) body #products .xcard-bg-product::after { content: none !important; animation: none !important; }
+.pshot { position: absolute; inset: 56px var(--sp-5) 47%; margin: 0; display: grid; place-items: center; z-index: 1; pointer-events: none; }
+.pshot img { position: relative; z-index: 2; width: 100%; max-height: 100%; object-fit: contain;
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.35)); }
+.pshot-light { position: absolute; inset: -10% -8%; z-index: 0; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03) 55%, transparent 100%); }
+.pshot-floor { position: absolute; left: 14%; right: 10%; bottom: 6%; height: 14%; z-index: 1; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); filter: blur(6px); }
+:is(#x-none, html)[data-theme="light"] .pshot-light { background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(245 245 247 / 0.5) 60%, transparent 100%); }
+:is(#x-none, html)[data-theme="light"] .pshot img { filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.16)); }
+:is(#x-none, html)[data-theme="light"] .pshot-floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent); }
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) .pshot-light { background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(245 245 247 / 0.5) 60%, transparent 100%); }
+    :is(#x-none, html):not([data-theme="dark"]) .pshot img { filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.16)); }
+    :is(#x-none, html):not([data-theme="dark"]) .pshot-floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #products .pshot img { opacity: 0; transform: translateY(28px) scale(0.96); }
+    #products .pshot-floor { opacity: 0; transform: scaleX(0.7); }
+    #products.is-inview .pshot img { animation: pshot-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+    #products.is-inview .pshot-floor { animation: pshot-floor 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+}
+@keyframes pshot-in { to { opacity: 1; transform: none; } }
+@keyframes pshot-floor { to { opacity: 1; transform: none; } }
+:is(#x-none, html) body .pshot img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+/* 舊的「圖片準備中」灰框拿掉，商品直接浮在卡片底色上 */
+:is(#x-none, html) body #products .xcard-bg-product::before { content: none !important; }
+/* 商品往下坐、放大一點，跟下面的品名之間不留一大段空白 */
+:is(#x-none, html) body .pshot { inset: 64px 12px 39%; }
+:is(#x-none, html) body .pshot img { width: 106%; max-width: none; }

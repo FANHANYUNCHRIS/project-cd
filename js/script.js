@@ -496,25 +496,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="pcard-inner">
             <div class="xpanel xpanel-rpg pcard-face pcard-front">
             <div class="xcard-bg xcard-bg-product" aria-hidden="true">
-                <!-- 2026-12-08 擁有者：照片之後再補，先用程式畫的「產品設計圖」（等角立體＋剖面＋標註），不放任何數字 -->
-                <div class="pspec">
-                    <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">
-                        <defs><pattern id="pspec-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v6" class="pspec-hatch-line"/></pattern></defs>
-                        <path class="pspec-fill" d="M78.3 94.4 L158.4 140.6 L158.4 162.6 L78.3 116.4 Z"/>
-                        <path class="pspec-line" pathLength="1" d="M140 40 L235.3 95 L166 135 L70.7 80 Z"/>
-                        <path class="pspec-line" pathLength="1" d="M70.7 80 L70.7 122 L166 177 L235.3 137 L235.3 95 M166 135 L166 177"/>
-                        <path class="pspec-line pspec-thin" pathLength="1" d="M143.3 51.9 L214.7 93.1 L162.8 123.1 L91.3 81.9 Z"/>
-                        <path class="pspec-line pspec-thin" pathLength="1" d="M78.3 94.4 L158.4 140.6 L158.4 162.6 L78.3 116.4 Z"/>
-                        <path class="pspec-call" pathLength="1" d="M196 88 L236 52 L292 52"/>
-                        <path class="pspec-call" pathLength="1" d="M112 124 L72 170 L8 170"/>
-                        <circle class="pspec-dot" cx="196" cy="88" r="3"/>
-                        <circle class="pspec-dot" cx="112" cy="124" r="3"/>
-                        <text class="pspec-label" x="292" y="44" text-anchor="end">酥皮</text>
-                        <text class="pspec-sub" x="292" y="66" text-anchor="end">法國奶油</text>
-                        <text class="pspec-label" x="8" y="162">內餡</text>
-                        <text class="pspec-sub" x="8" y="184">台灣土鳳梨</text>
-                    </svg>
-                </div>
+                <!-- 2026-12-09 擁有者給了商品照：去背後做成蘋果式商品圖（聚光＋接地陰影＋進場浮上），取代原本程式畫的設計圖 -->
+                <figure class="pshot">
+                    <span class="pshot-light"></span>
+                    <img src="images/products/pineapple-cake.webp" alt="土鳳梨酥，切開可以看到一絲一絲的鳳梨內餡" width="1100" height="770" decoding="async">
+                    <span class="pshot-floor"></span>
+                </figure>
             </div>
             <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">02</span>產品</p>
             <div class="pcard-stage pcard-stage-front pineapple-model-stage" aria-hidden="true">
