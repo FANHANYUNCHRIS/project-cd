@@ -2358,3 +2358,57 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         box.appendChild(img);
     });
 })();
+
+
+/* 2026-12-08 擁有者：品牌卡「算出來」的效果 —— 卡片第一次出現在畫面上時，口號從亂碼一個字一個字算成文字、
+   1／4／10 從 0 跳到定位、青色細線畫出來。只播一次；系統開了「減少動態效果」就直接顯示結果。
+   背面「任務進度」：點一步展開那一步的說明（一次只開一步）。 */
+(function initBrandCalc() {
+    const card = document.querySelector('.bcard-brand-v2');
+    if (!card) return;
+    const spans = [...card.querySelectorAll('.bv2-slogan span')];
+    const finals = spans.map(s => s.textContent);
+    const nums = [...card.querySelectorAll('.bv2-num')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && 'IntersectionObserver' in window) {
+        card.classList.add('calc-pending');
+        const io = new IntersectionObserver(entries => {
+            if (!entries.some(e => e.isIntersecting)) return;
+            io.disconnect();
+            run();
+        }, { threshold: 0.5 });
+        io.observe(card);
+    }
+    function run() {
+        const glyphs = '０１２３４５６７８９＋－×÷＝％';
+        const total = finals.reduce((n, t) => n + t.length, 0);
+        const DUR = 1100, t0 = performance.now();
+        card.classList.add('is-calc');
+        const ease = p => 1 - Math.pow(1 - p, 3);
+        function frame(t) {
+            const p = Math.min(1, (t - t0) / DUR);
+            let idx = 0;
+            spans.forEach((s, k) => {
+                let out = '';
+                for (const ch of finals[k]) {
+                    idx++;
+                    out += p >= idx / total ? ch : glyphs[(Math.random() * glyphs.length) | 0];
+                }
+                s.textContent = out;
+            });
+            nums.forEach(n => { n.textContent = Math.round(Number(n.dataset.to) * ease(p)); });
+            if (p < 1) requestAnimationFrame(frame);
+            else card.classList.remove('calc-pending');
+        }
+        requestAnimationFrame(frame);
+    }
+
+    const quest = document.querySelectorAll('.bv2-quest li');
+    quest.forEach(li => li.querySelector('button').addEventListener('click', () => {
+        quest.forEach(o => {
+            const on = o === li;
+            o.classList.toggle('is-open', on);
+            o.querySelector('button').setAttribute('aria-expanded', String(on));
+        });
+    }));
+})();

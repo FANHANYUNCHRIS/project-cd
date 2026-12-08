@@ -12111,3 +12111,51 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 /* 產品背面分頁的「選中」也照固定分工：青色底＋深字（跟其他切換鈕一樣） */
 :is(#x-none, html) body #products .pcard-pill[aria-selected="true"] { background: var(--brand-cyan) !important; color: #1D1D1F !important; }
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { align-content: center; row-gap: 2px; }
+
+/* ===================== 品牌卡 v3：「算出來」的效果＋背面任務進度（擁有者 2026-12-08）===================== */
+.bv2-hero { position: relative; }
+.bv2-hero::before {
+    content: ""; position: absolute; inset: 0 -20px; pointer-events: none;
+    background-image: linear-gradient(var(--apple-line) 1px, transparent 1px), linear-gradient(90deg, var(--apple-line) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: center;
+    -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+            mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+    opacity: 0.7;
+}
+.bv2-slogan { position: relative; }
+.bv2-line { position: absolute; inset: 12% 0 8%; width: 100%; height: 80%; overflow: visible; pointer-events: none; }
+.bv2-line path { fill: none; stroke: var(--brand-cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.85; }
+.bcard-brand-v2.calc-pending .bv2-line path { stroke-dashoffset: 1; }
+.bcard-brand-v2.is-calc .bv2-line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(0.23, 1, 0.32, 1); }
+.bv2-lab { position: absolute; top: 4px; right: 0; font: 600 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--apple-sub); }
+
+/* 人物卡：不翻面，座右銘在正面 */
+.bcard-member-motto { margin: var(--sp-2) 0 0; display: flex; align-items: baseline; gap: var(--sp-3); font: 700 16px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bcard-member-motto span { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--apple-card-2); font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+:is(#x-none, html) body .bcard-noflip .bcard-member-motto { color: var(--apple-text) !important; }
+:is(#x-none, html) body .bcard-noflip .bcard-member-motto span { color: var(--apple-sub) !important; }
+
+/* 背面：任務進度（左邊一條線串起四個節點，點一步展開一句） */
+.bv2-progress { color: var(--brand-cyan-text) !important; font-weight: 700; }
+.bv2-quest { list-style: none; margin: var(--sp-3) 0 0; padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.bv2-quest::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--brand-cyan); opacity: 0.5; }
+.bv2-quest li { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; transition: flex-grow 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+.bv2-quest li.is-open { flex-grow: 1.7; }
+:is(#x-none, html) body .bv2-quest button {
+    display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: var(--sp-3); width: 100%;
+    padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; text-align: left; cursor: pointer; color: var(--apple-text);
+    min-height: 44px; -webkit-tap-highlight-color: transparent;
+}
+.bv2-quest i { position: relative; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--apple-card-2); font: 800 14px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+.bv2-quest li.is-open i { background: var(--brand-cyan); color: #1D1D1F; }
+.bv2-quest b { font: 800 18px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bv2-quest em { font: 700 14px 'Noto Sans TC', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+.bv2-quest li.is-final em { padding: 3px 10px; border-radius: 100px; background: var(--brand-cyan); color: #1D1D1F; font-size: 12px; }
+.bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'Noto Sans TC', sans-serif; color: var(--apple-sub); display: none; }
+.bv2-quest li.is-open p { display: block; animation: pcard-swap-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+    .bv2-quest li { transition: none; }
+    .bv2-quest li.is-open p { animation: none; }
+}
