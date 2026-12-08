@@ -12308,3 +12308,33 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bba-sub { writing-mode: vertical-rl; font-size: min(60px, 18cqw, calc(100cqh / 6.3)); line-height: 1; letter-spacing: 0.02em; text-align: end; }
 :is(#x-none, html) body .bba-body p { font-size: 20px; }
 :is(#x-none, html) body .bba-body .bba-strong { font-size: 23px; }
+/* 品牌卡間距校正（擁有者 2026-12-09：檢查哪裡太擠、哪裡太空）
+   正面：大字和說明之間只有 16px，太擠 → 段落之間 32px，段落內部 4–12px，分組更清楚。
+   背面：四列每列中間空一大條、而且只有左邊有字 → 字放大，右邊加淡色大編號 01–04，左右平衡、填滿列高。 */
+:is(#x-none, html) body .bba-hero { margin-bottom: var(--sp-4); }
+:is(#x-none, html) body .bba-body { gap: 4px; }
+:is(#x-none, html) body .bba-body .bba-strong { margin-top: var(--sp-3); }
+:is(#x-none, html) body .bba-back { gap: var(--sp-6) !important; }
+:is(#x-none, html) body .bba-back .pcard-flip-hint { margin-top: calc(var(--sp-2) - var(--sp-6)); }
+.bba-list { counter-reset: bba; }
+:is(#x-none, html) body .bba-list > div { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: var(--sp-4); row-gap: 6px; }
+.bba-list dt { grid-column: 1; }
+.bba-list dd { grid-column: 1; }
+.bba-list > div::after { counter-increment: bba; content: counter(bba, decimal-leading-zero); grid-column: 2; grid-row: 1 / span 2; align-self: center;
+    font: 300 44px/1 'Cormorant Garamond', serif; color: var(--apple-sub); opacity: 0.6; }
+:is(#x-none, html) body .bba-list dt { font-size: 26px; line-height: 1.2; }
+:is(#x-none, html) body .bba-list dd { font-size: 16px; line-height: 1.5; }
+/* 不同手機高度：直排字跟著大字等高；大字組在空間裡垂直置中；矮的手機改成「極致」橫排 */
+:is(#x-none, html) body .bba-hero { display: flex; align-items: center; --big: min(176px, 52cqw, calc(100cqh / 2.05)); }
+:is(#x-none, html) body .bba-title { height: auto; width: 100%; align-items: center; }
+:is(#x-none, html) body .bba-big { font-size: var(--big); }
+:is(#x-none, html) body .bba-sub { font-size: min(60px, 18cqw, calc(var(--big) * 2 / 6.3)); }
+@container (min-aspect-ratio: 1/1) {
+    :is(#x-none, html) body .bba-title { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+    .bba-big br { display: none; }
+    :is(#x-none, html) body .bba-big { font-size: min(48cqw, calc((100cqh - 56px) / 1.05)); }
+    :is(#x-none, html) body .bba-sub { writing-mode: horizontal-tb; font-size: min(44px, 13cqw); }
+}
+/* 背面編號：改用一般數字字型，避免 01 看起來像英文字母 O、I */
+.bba-list > div::after { font: 300 40px/1 'Noto Sans TC', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
+@container (min-aspect-ratio: 1/1) { :is(#x-none, html) body .bba-sub { align-self: flex-end; } }
