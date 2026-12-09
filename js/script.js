@@ -503,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="pshot-floor"></span>
                 </figure>
             </div>
-            <p class="xcard-eyebrow xcard-eyebrow-top"><span class="xcard-eyebrow-no">02</span>產品</p>
+            <p class="xcard-eyebrow xcard-eyebrow-top">產品</p>
             <div class="pcard-stage pcard-stage-front pineapple-model-stage" aria-hidden="true">
                 <canvas hidden></canvas>
                 <p class="pastry-image-note" role="status"></p>
@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示／保存與注意。
                      成分是草擬，要跟實際配方核對；營養數值、淨重、有效天數等擁有者提供後再填（不能自己編）。 -->
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow"><span class="xcard-eyebrow-no">02</span>土鳳梨酥<span class="xcard-eyebrow-en">產品資訊</span></p>
+                    <p class="xcard-eyebrow">土鳳梨酥<span class="xcard-eyebrow-en">產品資訊</span></p>
                 </div>
                 <div class="pcard-lower pcard-lower-full">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">

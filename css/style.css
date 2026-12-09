@@ -12393,3 +12393,12 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 /* 商品往下坐、放大一點，跟下面的品名之間不留一大段空白 */
 :is(#x-none, html) body .pshot { inset: 64px 12px 39%; }
 :is(#x-none, html) body .pshot img { width: 106%; max-width: none; }
+
+/* ===================== 去 AI 味（擁有者 2026-12-10，照 unslop 檢查清單）=====================
+   1. 每張卡小標前的 ▶ 三角、右上 01～06 編號是裝飾（客人不會照順序看）→ 拿掉，只留小標文字。
+   2. 品牌卡背面 01～04 大編號也是裝飾（四項沒有先後）→ 拿掉，改成左右都有字的橫列：左邊項目、右邊說明。 */
+:is(#x-none, html) body .xcard-eyebrow::before { content: none !important; display: none !important; }
+.bba-list > div::after { content: none !important; display: none !important; }
+:is(#x-none, html) body .bba-list > div { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center; gap: var(--sp-4); }
+:is(#x-none, html) body .bba-list dd { text-align: right; }
+:is(#x-none, html) body :is(#x-none, .xcard-eyebrow)::before { content: none !important; display: none !important; border: 0 !important; }
