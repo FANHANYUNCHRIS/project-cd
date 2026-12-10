@@ -14,8 +14,8 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 .ad-field input[type="text"] { width: 100%; }
 
 /* ---------- 清單 ---------- */
-.rc-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
-.rc-new { min-height: 44px; padding: 0 20px; font-size: 16px; border-radius: 12px; }
+.rc-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; }
+.rc-new { min-height: 44px; padding: 0 20px; white-space: nowrap; font-size: 16px; border-radius: 12px; }
 .rc-list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: var(--radius); overflow: hidden; }
 .rc-list:empty { display: none; }
 .rc-list li + li { border-top: 0.5px solid var(--line); }
@@ -57,3 +57,6 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 /* ---------- 編輯 ---------- */
 .rc-form { display: grid; gap: 16px; }
 .rc-danger { color: var(--red); }
+/* iPhone Safari 的搜尋框預設有最小寬度，會把「新增」擠出畫面：讓搜尋框可以縮 */
+.rc-tools .ad-search { min-width: 0; }
+.rc-tools .ad-search input { width: 100%; }
