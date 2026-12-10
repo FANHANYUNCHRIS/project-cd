@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function firebaseSource() {
         const auth = firebase.auth();
         const db = firebase.firestore();
+        // 手機上把資料存一份在本機：第二次打開先顯示上次的資料，再背景更新成最新，不用乾等連線
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         const col = db.collection('recipes');
         let unsubscribe = null;
 
@@ -222,7 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!isOwner) { show('denied'); return; }
             show('loading');
             let first = true;
-            unsubscribe = col.onSnapshot(snap => {
+            unsubscribe = col.onSnapshot({ includeMetadataChanges: true }, snap => {
+                if (snap.empty && snap.metadata.fromCache) return; // 本機還沒有資料：等網路那份
                 recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderList();
                 if (first) { first = false; show('list'); }

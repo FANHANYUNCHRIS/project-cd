@@ -20,8 +20,10 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
+    // 打開頁面時一律跟伺服器確認有沒有新版（沒改只回一個很小的「沒變」），避免手機一直拿到舊頁面
+    const live = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req);
     event.respondWith(
-        fetch(req)
+        live
             .then((res) => {
                 if (res.ok && res.type === 'basic') {
                     const copy = res.clone();
