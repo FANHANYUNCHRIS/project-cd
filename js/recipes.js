@@ -3,7 +3,9 @@
    - 只有店主看得到：和訂單後台同一個店主帳號登入。
    - 食譜內容不寫在網站檔案裡（網站原始碼是公開的），只存在 Firebase 資料庫的 recipes；
      真正擋人的是資料庫規則：只有店主帳號能讀寫 recipes。
-   - 材料一行一種、最後寫克數；可以切倍數（½／1／2／3）自動換算。
+   - 材料一行一種、最後寫克數；可以切倍數（½／1／2／3）自動換算。「【內餡】」這種行是分組標題。
+   - 分三類（擁有者 2026-12-10）：甜點・常溫、甜點・冷藏、私人（自己吃）。
+   - 食譜原稿在私人知識庫，整理成 匯出/食譜匯入.json，用清單最下面「從檔案匯入食譜」讀進資料庫（同一個 id 會更新）。
    網址加 ?demo=1 會用假食譜示範，不登入、不寫進資料庫。
    ========================================= */
 document.addEventListener('DOMContentLoaded', () => {
@@ -24,6 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let editing = null;      // 正在編輯的食譜 id（新增時是 null）
     let scale = 1;
     let query = '';
+    let cat = 'all';
+
+    const CATS = { room: '甜點・常溫', chilled: '甜點・冷藏', private: '私人・自己吃' };
+    const CAT_ORDER = ['room', 'chilled', 'private'];
+    const catOf = r => CATS[r.cat] ? r.cat : 'none';
+    const isHead = i => i.g == null && /^【.*】$/.test(i.n);
 
     /* ---------- 小工具 ---------- */
     function esc(s) {
@@ -74,13 +82,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderList() {
         const q = query.trim().toLowerCase();
         const rows = recipes
+            .filter(r => cat === 'all' || catOf(r) === cat)
             .filter(r => !q || r.name.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.n.toLowerCase().includes(q)))
-            .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
-        $('rc-list').innerHTML = rows.map(r => `
-            <li><button type="button" class="rc-item" data-id="${esc(r.id)}">
-                <span class="rc-item-name">${esc(r.name)}</span>
-                <span class="rc-item-meta">${esc(r.yield || `${(r.ingredients || []).length} 種材料`)}</span>
-            </button></li>`).join('');
+            .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name, 'zh-Hant'));
+        const groups = [...CAT_ORDER, 'none']
+            .map(k => ({ k, items: rows.filter(r => catOf(r) === k) }))
+            .filter(g => g.items.length);
+        $('rc-list').innerHTML = groups.map(g => `
+            <section class="rc-group">
+                ${cat === 'all' ? `<h2 class="rc-group-title">${esc(CATS[g.k] || '未分類')}<span>${g.items.length}</span></h2>` : ''}
+                <ul class="rc-list">${g.items.map(r => `
+                    <li><button type="button" class="rc-item" data-id="${esc(r.id)}">
+                        <span class="rc-item-name">${esc(r.name)}</span>
+                        <span class="rc-item-meta">${esc(r.yield ? r.yield.split(/[＝（(]/)[0].trim() : `${(r.ingredients || []).length} 種材料`)}</span>
+                    </button></li>`).join('')}</ul>
+            </section>`).join('');
         const empty = $('rc-empty');
         empty.hidden = rows.length > 0;
         empty.textContent = recipes.length ? '找不到符合的食譜' : '還沒有食譜，按「新增」寫第一份';
@@ -91,6 +107,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('rc-search').addEventListener('input', e => { query = e.target.value; renderList(); });
     $('rc-new').addEventListener('click', () => openEdit(null));
+    $('rc-cats').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        cat = b.dataset.cat;
+        $('rc-cats').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+        renderList();
+    });
 
     /* ---------- 單一食譜 ---------- */
     function openDetail(id) {
@@ -100,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('rc-d-name').textContent = r.name;
         $('rc-d-yield').textContent = r.yield || '';
         $('rc-d-yield').hidden = !r.yield;
+        $('rc-d-cat').textContent = CATS[r.cat] || '未分類';
         renderIngredients(r);
         $('rc-d-steps').innerHTML = (r.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join('');
         $('rc-d-note').textContent = r.note || '';
@@ -109,9 +133,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function renderIngredients(r) {
         const ing = r.ingredients || [];
-        $('rc-d-ing').innerHTML = ing.map(i => `<tr><th>${esc(i.n)}</th><td>${i.g == null ? '' : `${fmtNum(i.g * scale)}<small>g</small>`}</td></tr>`).join('');
+        // 有分組（【內餡】【酥皮】）時，每組最後一列放小計；全部加起來沒有意義，所以不顯示合計
+        const grouped = ing.some(isHead);
+        const sub = g => `<tr class="rc-ing-sub"><th>小計</th><td>${fmtNum(g * scale)}<small>g</small></td></tr>`;
+        let html = '', acc = 0, open = false;
+        ing.forEach(i => {
+            if (isHead(i)) {
+                if (open && acc) html += sub(acc);
+                html += `<tr class="rc-ing-head"><th colspan="2">${esc(i.n.slice(1, -1))}</th></tr>`;
+                acc = 0; open = true;
+                return;
+            }
+            acc += i.g || 0;
+            html += `<tr><th>${esc(i.n)}</th><td>${i.g == null ? '' : `${fmtNum(i.g * scale)}<small>g</small>`}</td></tr>`;
+        });
+        if (grouped && acc) html += sub(acc);
+        $('rc-d-ing').innerHTML = html;
         const total = ing.reduce((s, i) => s + (i.g || 0), 0) * scale;
         $('rc-d-total').innerHTML = `${fmtNum(total)}<small>g</small>`;
+        $('rc-d-total').closest('tfoot').hidden = grouped;
     }
     $('rc-scale').addEventListener('click', e => {
         const b = e.target.closest('button');
@@ -129,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         editing = id;
         const r = recipes.find(x => x.id === id) || {};
         $('rc-f-name').value = r.name || '';
+        setFormCat(r.cat || (cat !== 'all' ? cat : 'room'));
         $('rc-f-yield').value = r.yield || '';
         $('rc-f-ing').value = ingToText(r.ingredients);
         $('rc-f-steps').value = (r.steps || []).join('\n');
@@ -137,6 +178,13 @@ document.addEventListener('DOMContentLoaded', () => {
         $('rc-delete').hidden = !id;
         show('edit');
     }
+    function setFormCat(c) {
+        $('rc-f-cat').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x.dataset.cat === c)));
+    }
+    $('rc-f-cat').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (b) setFormCat(b.dataset.cat);
+    });
     $('rc-cancel').addEventListener('click', () => { editing ? openDetail(editing) : show('list'); });
 
     $('rc-form').addEventListener('submit', async e => {
@@ -146,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!name) { err.textContent = '請填名稱'; err.hidden = false; return; }
         const data = {
             name,
+            cat: $('rc-f-cat').querySelector('[aria-checked="true"]').dataset.cat,
             yield: $('rc-f-yield').value.trim(),
             ingredients: parseIngredients($('rc-f-ing').value),
             steps: lines($('rc-f-steps').value),
@@ -178,6 +227,46 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (ex) {
             console.error('刪除失敗', ex);
             toast('沒有刪成功，請再試一次');
+        }
+    });
+
+    /* ---------- 從檔案匯入 ---------- */
+    $('rc-import').addEventListener('click', () => $('rc-import-file').click());
+    $('rc-import-file').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        let list;
+        try {
+            list = JSON.parse(await file.text());
+            if (!Array.isArray(list)) throw new Error('not array');
+        } catch {
+            toast('這個檔案讀不懂，請選 食譜匯入.json');
+            return;
+        }
+        const clean = list.filter(r => r && typeof r.id === 'string' && /^[a-z0-9-]{2,60}$/.test(r.id) && r.name).map((r, idx) => ({
+            id: r.id,
+            data: {
+                name: String(r.name).slice(0, 60),
+                cat: CATS[r.cat] ? r.cat : 'private',
+                order: idx,
+                yield: String(r.yield || '').slice(0, 120),
+                ingredients: (r.ingredients || []).map(i => ({ n: String(i.n || ''), g: typeof i.g === 'number' ? i.g : null })).filter(i => i.n),
+                steps: (r.steps || []).map(String).filter(Boolean),
+                note: String(r.note || '')
+            }
+        }));
+        if (!clean.length) { toast('檔案裡沒有食譜'); return; }
+        const same = clean.filter(r => recipes.some(x => x.id === r.id)).length;
+        const msg = `匯入 ${clean.length} 份食譜？` + (same ? `\n其中 ${same} 份已經有了，會用檔案的內容蓋過去（你在網頁上改過的也會被蓋掉）。` : '');
+        if (!confirm(msg)) return;
+        try {
+            await source.importMany(clean);
+            toast(`已匯入 ${clean.length} 份`);
+            renderList();
+        } catch (ex) {
+            console.error('匯入失敗', ex);
+            toast('沒有匯入成功，請再試一次');
         }
     });
 
@@ -244,17 +333,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!recipes.find(r => r.id === ref.id)) recipes.push({ id: ref.id, ...data, updatedAt: new Date() });
                 return ref.id;
             },
-            async remove(id) { await col.doc(id).delete(); }
+            async remove(id) { await col.doc(id).delete(); },
+            async importMany(list) {
+                const batch = db.batch();
+                const now = firebase.firestore.FieldValue.serverTimestamp();
+                list.forEach(r => batch.set(col.doc(r.id), { ...r.data, updatedAt: now }));
+                await batch.commit();
+            }
         };
     }
 
     function demoSource() {
         recipes = [
-            { id: 'd1', name: '示範：奶油酥皮', yield: '一爐 24 顆', updatedAt: new Date(),
+            { id: 'd1', cat: 'room', name: '示範：奶油酥皮', yield: '一爐 24 顆', updatedAt: new Date(),
               ingredients: [{ n: '低筋麵粉', g: 120 }, { n: '無鹽奶油', g: 80 }, { n: '糖粉', g: 30 }, { n: '全蛋液', g: 25 }, { n: '奶粉', g: 15 }],
               steps: ['奶油室溫軟化到手指壓得下去', '加糖粉打到變白', '蛋液分兩次加入', '粉類過篩後拌勻，不要過度攪拌', '冷藏 30 分鐘再分割'],
               note: '示範資料，不是正式配方。' },
-            { id: 'd2', name: '示範：手沖咖啡', yield: '一杯', updatedAt: new Date(),
+            { id: 'd2', cat: 'private', name: '示範：手沖咖啡', yield: '一杯', updatedAt: new Date(),
               ingredients: [{ n: '咖啡豆', g: 15 }, { n: '熱水（92 度）', g: 240 }],
               steps: ['悶蒸 30 秒，注水 30g', '分三段注水到 240g', '總時間 2 分 30 秒內'], note: '' }
         ];
@@ -269,7 +364,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderList();
                 return nid;
             },
-            async remove(id) { recipes = recipes.filter(r => r.id !== id); }
+            async remove(id) { recipes = recipes.filter(r => r.id !== id); },
+            async importMany(list) {
+                list.forEach(r => {
+                    const old = recipes.find(x => x.id === r.id);
+                    if (old) Object.assign(old, r.data, { updatedAt: new Date() });
+                    else recipes.push({ id: r.id, ...r.data, updatedAt: new Date() });
+                });
+            }
         };
     }
 });

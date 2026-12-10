@@ -20,14 +20,14 @@
     <link rel="preconnect" href="https://www.gstatic.com">
     <link rel="preconnect" href="https://firestore.googleapis.com">
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
-    <link rel="stylesheet" href="css/admin.css?v=20261210c">
-    <link rel="stylesheet" href="css/recipes.css?v=20261210c">
+    <link rel="stylesheet" href="css/admin.css?v=20261210e">
+    <link rel="stylesheet" href="css/recipes.css?v=20261210e">
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/recipes.js?v=20261210c" defer></script>
+    <script src="js/recipes.js?v=20261210e" defer></script>
 </head>
 <body>
 
@@ -75,8 +75,19 @@
             </label>
             <button type="button" id="rc-new" class="ad-primary rc-new">新增</button>
         </div>
-        <ul id="rc-list" class="rc-list"></ul>
+        <div class="ad-seg rc-cats" id="rc-cats" role="tablist" aria-label="食譜分類">
+            <button type="button" role="tab" data-cat="all" aria-selected="true">全部</button>
+            <button type="button" role="tab" data-cat="room" aria-selected="false">常溫</button>
+            <button type="button" role="tab" data-cat="chilled" aria-selected="false">冷藏</button>
+            <button type="button" role="tab" data-cat="private" aria-selected="false">私人</button>
+        </div>
+        <div id="rc-list"></div>
         <p id="rc-empty" class="ad-empty" hidden></p>
+        <!-- 食譜整理在私人知識庫（匯出/食譜匯入.json），用這顆鈕讀進資料庫；網站檔案裡不放食譜 -->
+        <div class="rc-import">
+            <button type="button" class="ad-ghost" id="rc-import">從檔案匯入食譜</button>
+            <input type="file" id="rc-import-file" accept=".json,application/json" hidden>
+        </div>
     </section>
 
     <!-- 單一食譜 -->
@@ -87,6 +98,7 @@
         </div>
         <article class="rc-doc">
             <h2 id="rc-d-name"></h2>
+            <p id="rc-d-cat" class="rc-cat-tag"></p>
             <p id="rc-d-yield" class="rc-yield"></p>
 
             <div class="rc-scale" role="group" aria-label="份量倍數">
@@ -124,13 +136,21 @@
                 <span>名稱</span>
                 <input type="text" id="rc-f-name" required maxlength="60" placeholder="例如：土鳳梨酥">
             </label>
+            <div class="ad-field">
+                <span id="rc-f-cat-label">分類</span>
+                <div class="ad-seg rc-f-cats" id="rc-f-cat" role="radiogroup" aria-labelledby="rc-f-cat-label">
+                    <button type="button" role="radio" data-cat="room" aria-checked="true">甜點・常溫</button>
+                    <button type="button" role="radio" data-cat="chilled" aria-checked="false">甜點・冷藏</button>
+                    <button type="button" role="radio" data-cat="private" aria-checked="false">私人</button>
+                </div>
+            </div>
             <label class="ad-field">
                 <span>份量</span>
                 <input type="text" id="rc-f-yield" maxlength="60" placeholder="例如：一爐 24 顆">
             </label>
             <label class="ad-field">
-                <span>材料（一行一種，最後寫克數）</span>
-                <textarea id="rc-f-ing" rows="7" placeholder="低筋麵粉 120&#10;無鹽奶油 80&#10;土鳳梨餡 300"></textarea>
+                <span>材料（一行一種，最後寫克數；分組標題用【】）</span>
+                <textarea id="rc-f-ing" rows="7" placeholder="【外皮】&#10;低筋麵粉 120&#10;無鹽奶油 80&#10;【內餡】&#10;土鳳梨餡 300"></textarea>
             </label>
             <label class="ad-field">
                 <span>步驟（一行一步）</span>

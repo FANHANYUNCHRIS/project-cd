@@ -60,3 +60,27 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 /* iPhone Safari 的搜尋框預設有最小寬度，會把「新增」擠出畫面：讓搜尋框可以縮 */
 .rc-tools .ad-search { min-width: 0; }
 .rc-tools .ad-search input { width: 100%; }
+
+/* ---------- 分類與匯入（2026-12-10） ---------- */
+.rc-cats { margin-bottom: 16px; }
+.ad-seg button[aria-checked="true"] {
+    background: #636366; color: var(--ink); font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.rc-f-cats { grid-template-columns: repeat(3, 1fr); }
+.rc-group + .rc-group { margin-top: 24px; }
+.rc-group-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 0 4px 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em;
+}
+.rc-group-title span { font: 700 14px var(--font-brand); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.rc-item-meta { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rc-item-name { flex: none; }
+.rc-cat-tag { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--cyan); letter-spacing: 0.04em; }
+.rc-ing .rc-ing-head th {
+    padding: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em;
+}
+.rc-ing tbody tr:first-child.rc-ing-head th { padding-top: 4px; }
+.rc-import { display: flex; justify-content: center; margin-top: 24px; }
+.rc-ing .rc-ing-sub th, .rc-ing .rc-ing-sub td { color: var(--ink-soft); }
+.rc-ing .rc-ing-sub td { color: var(--cyan); }
