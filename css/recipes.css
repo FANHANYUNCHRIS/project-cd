@@ -35,8 +35,9 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 .rc-yield { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; }
 .rc-doc h3 { margin: 24px 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em; }
 .rc-scale { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
-.rc-scale > span { font-size: 15px; color: var(--ink-soft); }
-.rc-seg { flex: 0 1 220px; }
+.rc-scale > span { flex: none; white-space: nowrap; font-size: 15px; color: var(--ink-soft); }
+.rc-seg { flex: 1 1 auto; max-width: 300px; }
+.rc-seg button { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rc-seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
 
 .rc-ing { width: 100%; border-collapse: collapse; font-size: 17px; }

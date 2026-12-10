@@ -3,7 +3,7 @@
    - 只有店主看得到：和訂單後台同一個店主帳號登入。
    - 食譜內容不寫在網站檔案裡（網站原始碼是公開的），只存在 Firebase 資料庫的 recipes；
      真正擋人的是資料庫規則：只有店主帳號能讀寫 recipes。
-   - 材料一行一種、最後寫克數；可以切倍數（½／1／2／3）自動換算。「【內餡】」這種行是分組標題。
+   - 材料一行一種、最後寫克數；可以切份量（半份／1 份／2 份／3 份，按鈕直接寫成幾條幾顆）自動換算。「【內餡】」這種行是分組標題。
    - 分三類（擁有者 2026-12-10）：甜點・常溫、甜點・冷藏、私人（自己吃）。
    - 食譜原稿在私人知識庫，整理成 匯出/食譜匯入.json，用清單最下面「從檔案匯入食譜」讀進資料庫（同一個 id 會更新）。
    網址加 ?demo=1 會用假食譜示範，不登入、不寫進資料庫。
@@ -124,6 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
         $('rc-d-yield').textContent = r.yield || '';
         $('rc-d-yield').hidden = !r.yield;
         $('rc-d-cat').textContent = CATS[r.cat] || '未分類';
+        scale = 1;
+        renderScale(r);
         renderIngredients(r);
         $('rc-d-steps').innerHTML = (r.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join('');
         $('rc-d-note').textContent = r.note || '';
@@ -152,6 +154,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = ing.reduce((s, i) => s + (i.g || 0), 0) * scale;
         $('rc-d-total').innerHTML = `${fmtNum(total)}<small>g</small>`;
         $('rc-d-total').closest('tfoot').hidden = grouped;
+    }
+    // 份量按鈕直接寫「做多少」：從「一批 4 條」讀出 4 條，按鈕就是 2 條／4 條／8 條／12 條
+    const SCALES = [0.5, 1, 2, 3];
+    function baseAmount(r) {
+        const head = String(r.yield || '').split(/[＝（(、，]/)[0];
+        const m = head.match(/(\d+(?:\.\d+)?)(?:\s*[～~]\s*\d+(?:\.\d+)?)?\s*([^\d\s～~約，、]+)/);
+        return m ? { n: Number(m[1]), unit: m[2] } : null;
+    }
+    function renderScale(r) {
+        const base = baseAmount(r);
+        $('rc-scale-label').textContent = base ? '做多少' : '倍數';
+        $('rc-scale').innerHTML = SCALES.map(x => {
+            const label = base ? `${fmtNum(Math.round(base.n * x * 10) / 10)} ${esc(base.unit)}` : (x === 0.5 ? '½' : String(x));
+            return `<button type="button" data-x="${x}" aria-pressed="${x === scale}">${label}</button>`;
+        }).join('');
     }
     $('rc-scale').addEventListener('click', e => {
         const b = e.target.closest('button');

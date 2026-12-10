@@ -20,14 +20,14 @@
     <link rel="preconnect" href="https://www.gstatic.com">
     <link rel="preconnect" href="https://firestore.googleapis.com">
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
-    <link rel="stylesheet" href="css/admin.css?v=20261210e">
-    <link rel="stylesheet" href="css/recipes.css?v=20261210e">
+    <link rel="stylesheet" href="css/admin.css?v=20261211a">
+    <link rel="stylesheet" href="css/recipes.css?v=20261211a">
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/recipes.js?v=20261210e" defer></script>
+    <script src="js/recipes.js?v=20261211a" defer></script>
 </head>
 <body>
 
@@ -101,14 +101,9 @@
             <p id="rc-d-cat" class="rc-cat-tag"></p>
             <p id="rc-d-yield" class="rc-yield"></p>
 
-            <div class="rc-scale" role="group" aria-label="份量倍數">
-                <span>倍數</span>
-                <div class="ad-seg rc-seg" id="rc-scale">
-                    <button type="button" data-x="0.5" aria-pressed="false">½</button>
-                    <button type="button" data-x="1" aria-pressed="true">1</button>
-                    <button type="button" data-x="2" aria-pressed="false">2</button>
-                    <button type="button" data-x="3" aria-pressed="false">3</button>
-                </div>
+            <div class="rc-scale" role="group" aria-label="要做多少">
+                <span id="rc-scale-label">做多少</span>
+                <div class="ad-seg rc-seg" id="rc-scale"></div>
             </div>
 
             <h3>材料</h3>
