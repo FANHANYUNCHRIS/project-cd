@@ -35,10 +35,22 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; }
 .rc-yield { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; }
 .rc-doc h3 { margin: 24px 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.04em; }
 .rc-scale { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
-.rc-scale > span { flex: none; white-space: nowrap; font-size: 15px; color: var(--ink-soft); }
-.rc-seg { flex: 1 1 auto; max-width: 300px; }
-.rc-seg button { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.rc-seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+.rc-scale > label { flex: none; white-space: nowrap; font-size: 15px; color: var(--ink-soft); }
+/* 直接打數字：− [ 4 ] 條 + ；輸入框 16px 以上，iPhone 點下去才不會自動放大 */
+.rc-stepper { display: flex; align-items: center; gap: 4px; padding: 2px; border-radius: 12px; background: var(--fill); }
+.rc-stepper button {
+    width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent;
+    font-size: 22px; line-height: 1; color: var(--ink);
+}
+.rc-stepper button:active { background: var(--raised); }
+.rc-stepper input {
+    width: 4.5em; height: 44px; border: 0; border-radius: 8px; background: var(--card);
+    font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); text-align: center;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
+}
+.rc-stepper input::-webkit-outer-spin-button, .rc-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rc-stepper input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.rc-stepper span { min-width: 1.5em; font-size: 17px; color: var(--ink-soft); white-space: nowrap; }
 
 .rc-ing { width: 100%; border-collapse: collapse; font-size: 17px; }
 .rc-ing th, .rc-ing td { padding: 10px 0; border-bottom: 0.5px solid var(--line); }

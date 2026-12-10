@@ -3,7 +3,7 @@
    - 只有店主看得到：和訂單後台同一個店主帳號登入。
    - 食譜內容不寫在網站檔案裡（網站原始碼是公開的），只存在 Firebase 資料庫的 recipes；
      真正擋人的是資料庫規則：只有店主帳號能讀寫 recipes。
-   - 材料一行一種、最後寫克數；可以切份量（半份／1 份／2 份／3 份，按鈕直接寫成幾條幾顆）自動換算。「【內餡】」這種行是分組標題。
+   - 材料一行一種、最後寫克數；直接打要做幾條幾顆（或用 −／＋），材料克數自動換算。「【內餡】」這種行是分組標題。
    - 分三類（擁有者 2026-12-10）：甜點・常溫、甜點・冷藏、私人（自己吃）。
    - 食譜原稿在私人知識庫，整理成 匯出/食譜匯入.json，用清單最下面「從檔案匯入食譜」讀進資料庫（同一個 id 會更新）。
    網址加 ?demo=1 會用假食譜示範，不登入、不寫進資料庫。
@@ -155,28 +155,33 @@ document.addEventListener('DOMContentLoaded', () => {
         $('rc-d-total').innerHTML = `${fmtNum(total)}<small>g</small>`;
         $('rc-d-total').closest('tfoot').hidden = grouped;
     }
-    // 份量按鈕直接寫「做多少」：從「一批 4 條」讀出 4 條，按鈕就是 2 條／4 條／8 條／12 條
-    const SCALES = [0.5, 1, 2, 3];
+    // 份量：直接打要做幾條幾顆（「一批 4 條」的 4 條是原本份量），材料克數照比例換算
+    let base = { n: 1, unit: '份' };
     function baseAmount(r) {
         const head = String(r.yield || '').split(/[＝（(、，]/)[0];
         const m = head.match(/(\d+(?:\.\d+)?)(?:\s*[～~]\s*\d+(?:\.\d+)?)?\s*([^\d\s～~約，、]+)/);
-        return m ? { n: Number(m[1]), unit: m[2] } : null;
+        return m && Number(m[1]) > 0 ? { n: Number(m[1]), unit: m[2] } : { n: 1, unit: '份' };
     }
     function renderScale(r) {
-        const base = baseAmount(r);
-        $('rc-scale-label').textContent = '做多少';
-        $('rc-scale').innerHTML = SCALES.map(x => {
-            const label = base ? `${fmtNum(Math.round(base.n * x * 10) / 10)} ${esc(base.unit)}` : (x === 0.5 ? '半份' : `${x} 份`);
-            return `<button type="button" data-x="${x}" aria-pressed="${x === scale}">${label}</button>`;
-        }).join('');
+        base = baseAmount(r);
+        $('rc-scale-n').value = fmtNum(base.n);
+        $('rc-scale-unit').textContent = base.unit;
     }
-    $('rc-scale').addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        scale = Number(b.dataset.x);
-        $('rc-scale').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    function applyAmount(v) {
+        if (!(v > 0)) return;            // 空白或 0 先不動，等打完
+        scale = v / base.n;
         const r = recipes.find(x => x.id === current);
         if (r) renderIngredients(r);
+    }
+    $('rc-scale-n').addEventListener('input', e => applyAmount(parseFloat(e.target.value)));
+    $('rc-scale-n').addEventListener('blur', e => { if (!(parseFloat(e.target.value) > 0)) e.target.value = fmtNum(base.n * scale); });
+    document.querySelector('.rc-stepper').addEventListener('click', e => {
+        const b = e.target.closest('button[data-step]');
+        if (!b) return;
+        const now = parseFloat($('rc-scale-n').value) || base.n * scale;
+        const v = Math.max(1, Math.round(now) + Number(b.dataset.step));
+        $('rc-scale-n').value = v;
+        applyAmount(v);
     });
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { current = null; renderList(); show('list'); }));
     $('rc-edit').addEventListener('click', () => openEdit(current));
