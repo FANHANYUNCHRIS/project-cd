@@ -164,9 +164,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function renderScale(r) {
         const base = baseAmount(r);
-        $('rc-scale-label').textContent = base ? '做多少' : '倍數';
+        $('rc-scale-label').textContent = '做多少';
         $('rc-scale').innerHTML = SCALES.map(x => {
-            const label = base ? `${fmtNum(Math.round(base.n * x * 10) / 10)} ${esc(base.unit)}` : (x === 0.5 ? '½' : String(x));
+            const label = base ? `${fmtNum(Math.round(base.n * x * 10) / 10)} ${esc(base.unit)}` : (x === 0.5 ? '半份' : `${x} 份`);
             return `<button type="button" data-x="${x}" aria-pressed="${x === scale}">${label}</button>`;
         }).join('');
     }
