@@ -536,28 +536,6 @@ body {
 }
 
 /* 單色冬日森林：兩側構景，中央留空，雪花覆在森林上方。 */
-.hero-forest {
-    position: absolute;
-    inset: auto 0 0;
-    width: 100%;
-    height: 66%;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.hero-forest-far { color: #355947; }
-.hero-forest-near { color: #234333; }
-
-@media (max-width: 600px) {
-    .hero-forest {
-        width: 160%;
-        max-width: none;
-        left: -30%;
-        height: 52%;
-        opacity: 0.8;
-    }
-}
 
 /* 首頁聖誕飄雪：獨立裝飾層，不攔截滑鼠或觸控。 */
 .hero-banner {
@@ -628,116 +606,18 @@ body {
     background-repeat: no-repeat;
 }
 
-.hero-santa-hat {
-    position: absolute;
-    width: 28%;
-    height: auto;
-    left: 20%;
-    top: 2%;
-    transform: rotate(8deg);
-    transform-origin: center bottom;
-    pointer-events: none;
-    animation: hero-hat-enter 0.8s ease-out 0.8s both;
-}
-
 @keyframes hero-hat-enter {
     from { opacity: 0; transform: translateY(-16px) rotate(0deg); }
     to { opacity: 1; transform: translateY(0) rotate(8deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .hero-santa-hat { animation: none; }
-}
-
 /* 首頁品牌進場：LOGO 先出現，品牌名稱接續，最後停留在置中構圖。 */
-.hero-copy {
-    position: relative;
-    z-index: 2;
-    padding: var(--sp-16) var(--sp-6);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sp-6);
-}
-
-.hero-logo-stage {
-    position: relative;
-    isolation: isolate;
-    width: min(48vw, 256px, 38svh);
-    aspect-ratio: 1;
-}
-
-.hero-logo-stage::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -35%;
-    pointer-events: none;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 65%);
-    opacity: 0;
-    animation: hero-backlight 2.5s ease-out both;
-}
-
-.hero-logo {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: brightness(0);
-    animation: hero-logo-enter 1.6s ease-out 0.2s both;
-}
 
 /* 以同一張透明 LOGO 遮罩裁出掃光，只照亮獨角獸輪廓。 */
-.hero-logo-sheen {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    -webkit-mask: url('../images/unicorn-logo-white.png') center / contain no-repeat;
-    mask: url('../images/unicorn-logo-white.png') center / contain no-repeat;
-    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.9) 50%, transparent 60%);
-    background-size: 300% 100%;
-    opacity: 0;
-    animation: hero-sheen 1.3s ease-in-out 0.4s both;
-}
-
-.hero-title {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--fs-display);
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--ink);
-    animation: hero-name-enter 1.1s ease-out 1s both;
-}
-
-.hero-tagline {
-    margin: calc(-1 * var(--sp-3)) 0 0;
-    font-size: var(--fs-body);
-    font-weight: 400;
-    line-height: 1.7;
-    color: var(--ink-soft);
-    text-wrap: balance;
-    animation: hero-tagline-enter 0.8s ease-out 1.5s both;
-}
 
 @keyframes hero-tagline-enter {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
-}
-
-.hero-banner > .scroll-down-indicator {
-    min-height: 44px;
-    padding: 0 var(--sp-4);
-    flex-direction: row;
-    justify-content: center;
-    border: 1px solid var(--glass-edge-mid);
-    border-radius: 20px;
-    background: var(--ink);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    letter-spacing: normal;
-    opacity: 1;
-    animation: none;
 }
 
 @keyframes hero-logo-enter {
@@ -766,17 +646,6 @@ body {
     to { opacity: 0.85; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .hero-logo-stage::before,
-    .hero-logo-sheen,
-    .hero-logo,
-    .hero-title,
-    .hero-tagline,
-    .hero-banner > .scroll-down-indicator {
-        animation: none;
-    }
-}
-
 /* 導覽列疊在深色區塊 (首頁影片/頁尾) 上方時，文字與 LOGO 自動轉白（社群 icon 不受影響，維持官方色）*/
 /* nav-links跟圖示按鈕已經改成不透明白色浮島，不再需要跟著深淺背景換色；
    只剩LOGO文字還是直接貼在影片/內容上面，維持原本的深淺切換 */
@@ -788,31 +657,9 @@ body {
     filter: invert(1);
 }
 
-.scroll-down-indicator {
-    position: absolute;
-    z-index: 2;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: var(--paper);
-    text-decoration: none;
-    font-size: var(--fs-caption);
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    letter-spacing: 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    opacity: 0.85;
-    animation: floatDown 2s infinite ease-in-out;
-}
-
 /* 品牌／產品兩個區塊底色是淺灰（body 預設 #EBEBEC），var(--paper) 是給深色
    影片背景用的淺色文字，疊在淺底上幾乎看不見——這裡改用 --ink-soft，跟
    區塊裡其他次要文字同一階 */
-.scroll-down-indicator.on-light {
-    color: var(--ink-soft);
-}
 
 @keyframes floatDown {
     0%, 100% { transform: translate(-50%, 0); }
@@ -840,7 +687,6 @@ body {
     justify-content: center;
     padding-bottom: calc(var(--sp-16) + var(--sp-8));
 }
-
 
 /* =========================================
    8. 聯繫我們彈窗（原本是可捲動到的區塊，現在只有點導覽列聯繫圖示才會彈出）
@@ -931,134 +777,18 @@ body {
    flex 直向排列＋按鈕 margin-top:auto，讓卡片內容自然分成「頂部資訊群組」
    跟「貼齊底部的按鈕」，多出來的空間變成兩者之間有目的的留白，
    不是隨機的一大塊空氣感 */
-.line-service-box {
-    position: relative;
-    overflow: hidden;
-    color: var(--ink);
-    padding: 20px;
-    border-radius: 16px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background-color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-top: 1px solid var(--glass-edge-light);
-    border-left: 1px solid var(--glass-edge-mid);
-    border-right: 1px solid var(--glass-edge-dark);
-    border-bottom: 1px solid var(--glass-edge-dark);
-    box-shadow:
-        0 12px 32px -10px rgba(22, 22, 26, 0.32),
-        inset 0 1px 1px var(--glass-edge-light);
-}
-
-.line-service-box::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle 140px at 0% 0%, var(--glass-edge-mid), transparent);
-    pointer-events: none;
-}
-
-.line-status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
 
 /* 原本用 🟢 表情符號畫線上狀態點——emoji 顏色是系統內建色盤，CSS 完全控制不到，
    跟「每一階色彩都有實測對比數值」的原則衝突，改成用 ::before 畫一個顏色可控的圓點 */
-.line-status-dot {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1);
-    font-size: var(--fs-caption);
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-weight: bold;
-    color: #006600;
-}
-
-.line-status-dot::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #006600;
-}
-
-.line-title {
-    font-size: var(--fs-lead);
-    color: #006600;
-    margin-bottom: var(--sp-2);
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-weight: bold;
-}
-
-.line-desc {
-    font-size: var(--fs-small);
-    color: var(--ink);
-    line-height: 1.5;
-    margin-bottom: var(--sp-4);
-}
 
 /* 說明文字跟按鈕中間原本是一大塊沒作用的空白（按鈕靠 margin-top:auto
    貼底），補上真的用得到的 QR Code，掃了直接加好友，不是純裝飾填空 */
-.line-qr-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sp-2);
-    padding: var(--sp-4) 0;
-}
-
-.line-qr-code {
-    width: 120px;
-    height: 120px;
-    border-radius: 12px;
-    background-color: var(--white);
-    padding: 8px;
-    box-sizing: border-box;
-    border: 1px solid var(--ink-line);
-}
-
-.line-qr-caption {
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--ink-soft);
-}
 
 /* 白字在 #00C300 上實測只有 2.39:1，離網站自訂的 AAA 7:1 門檻很遠，
    連基本 AA（4.5:1）都不到。改成 var(--ink) 深字，同一個綠底上實測約 7.6:1，達到 AAA */
-.btn-line-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: auto;
-    background-color: #00C300;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: var(--fs-small);
-    font-weight: bold;
-    padding: 16px 0;
-    /* 原本 50px（完整藥丸形）配上手機版滿版寬度，變成一條又扁又長的
-       膠囊，看起來像被左右拉開；改成比較內斂的圓角矩形，寬高比不會
-       那麼誇張 */
-    border-radius: 16px;
-    transition: all 0.25s ease;
-}
 
 /* hover 原本是 #00e000，跟底色的官方 LINE 綠 #00C300 是兩個不同色號，
    偏離品牌色；改用 filter 把同一個品牌色調暗，不另外發明新色票 */
-.btn-line-cta:hover {
-    filter: brightness(0.88);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 195, 0, 0.3);
-}
 
 .form-grid {
     display: grid;
@@ -1167,23 +897,6 @@ body {
 .password-toggle-btn:focus-visible {
     color: var(--ink);
     background-color: rgba(29, 29, 31, 0.06);
-}
-
-.select-wrapper {
-    position: relative;
-}
-
-.select-wrapper::after {
-    content: '\f107'; 
-    font-family: 'Font Awesome 6 Free';
-    font-weight: 900;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-soft);
-    pointer-events: none;
-    font-size: var(--fs-small);
 }
 
 .form-group select {
@@ -1537,11 +1250,6 @@ body {
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
 }
 
-.form-note {
-    font-size: var(--fs-caption);
-    color: var(--ink);
-}
-
 .contact-privacy-note {
     font-size: var(--fs-caption);
     line-height: 1.7;
@@ -1570,70 +1278,22 @@ body {
    複合選擇器（不是單一 class）——跟 .contact-modal-box 同一個原因：
    單一 class 特異度打平時，源碼位置比 .modal-container 的白底規則早，
    會被白底贏過去，要多算一個 class 才能贏 */
-.modal-container.faq-modal-box {
-    max-width: 960px;
-    width: 100%;
-    padding: 40px;
-    background-color: var(--surface-sunken);
-}
 
 /* 跟 .modal-title（購物車/結帳/條款須知用的）統一成同一個字級——彈窗本身是
    疊在頁面上的次要情境，不是完整頁面，標題階層照國際慣例（iOS Alert/Action
    Sheet、Material Dialog）通常會比頁面主標題矮一階，全站彈窗標題统一用
    --fs-h3，不要有的彈窗特別大 */
-.faq-title {
-    font-size: var(--fs-h3);
-    font-weight: bold;
-    color: var(--ink);
-    margin-bottom: var(--sp-8);
-}
 
 /* 八大重點卡片網格：4 欄 x 2 排，白卡＋圖示，取代原本的手風琴問答清單 */
-.faq-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--sp-4);
-    text-align: left;
-}
 
 /* 服務條款下面 3 條款項，跟上面常見問題一樣「每條各自一張卡片」，不是
    3 段文字擠在同一張卡片裡——.faq-terms-section 本身只放標題，實際的
    卡片網格是 .policy-modal-body（裡面每個 <p> 各自變成一張卡片） */
-.faq-terms-section {
-    margin-top: var(--sp-6);
-    text-align: left;
-}
 
 /* .policy-modal-body p 這個 class 同時給獨立的服務條款彈窗跟這裡的
    常見問題彈窗共用，獨立彈窗維持原本純文字段落（唯一內容，不需要卡片化）；
    這裡（要跟上面常見問題卡片群一樣）改成跟 .faq-card 同一套軟膠浮凸卡片，
    只在 .faq-terms-section 範圍內覆寫，不影響獨立彈窗 */
-.faq-terms-section .policy-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-}
-
-.faq-terms-section .policy-modal-body p {
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 0;
-    padding: 20px;
-    border-radius: 16px;
-    color: var(--ink-soft);
-    text-align: justify;
-    background-color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-top: 1px solid var(--glass-edge-light);
-    border-left: 1px solid var(--glass-edge-mid);
-    border-right: 1px solid var(--glass-edge-dark);
-    border-bottom: 1px solid var(--glass-edge-dark);
-    box-shadow:
-        0 12px 32px -10px rgba(22, 22, 26, 0.32),
-        inset 0 1px 1px var(--glass-edge-light);
-    transition: transform 0.3s var(--ease-tech, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 0.3s ease;
-}
 
 /* 這裡刻意不加邊角高光 ::before——這張卡片是純文字段落，20px 內距扣掉後
    幾乎整張卡片都是內文，高光（半徑 140px）不管怎麼縮都會蓋到文字，讓
@@ -1644,89 +1304,18 @@ body {
 
 /* 跟上面常見問題卡片同一個「游標碰到都要浮起來」規則，服務條款的
    每條條款卡片也要一致 */
-.faq-terms-section .policy-modal-body p:hover {
-    transform: translateY(-4px);
-    box-shadow:
-        0 18px 40px -12px rgba(22, 22, 26, 0.4),
-        inset 0 1px 1px var(--glass-edge-light);
-}
-
-.faq-terms-title {
-    font-size: var(--fs-h3);
-    font-weight: bold;
-    color: var(--ink);
-    margin-bottom: var(--sp-4);
-}
 
 /* 跟人物卡／商品卡同一套液態玻璃材質——半透明白 + blur(30px) + 邊角高光
    + 不等寬邊框，取代原本的軟膠浮凸雙向陰影，全站卡片材質統一成同一套
    語彙。彈窗本身會捲動，托盤用單一平面色（見上面 .faq-modal-box），
    玻璃感靠卡片自己的高光/邊框撐起來，不依賴 backdrop-filter 模糊出
    明暗反差 */
-.faq-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    color: var(--ink);
-    border-radius: 16px;
-    padding: 20px;
-    min-height: 200px;
-    text-decoration: none;
-    overflow: hidden;
-    background-color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-top: 1px solid var(--glass-edge-light);
-    border-left: 1px solid var(--glass-edge-mid);
-    border-right: 1px solid var(--glass-edge-dark);
-    border-bottom: 1px solid var(--glass-edge-dark);
-    box-shadow:
-        0 12px 32px -10px rgba(22, 22, 26, 0.32),
-        inset 0 1px 1px var(--glass-edge-light);
-    transition: transform 0.3s var(--ease-tech, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 0.3s ease;
-}
 
 /* 刻意不加邊角高光——卡片不大，高光會蓋到 .faq-card-desc 用的 --ink-soft
    淺灰內文，同一個成因見 .faq-terms-section .policy-modal-body p 的說明 */
 
-a.faq-card {
-    cursor: pointer;
-}
-
 /* 使用者指定：游標碰到卡片都要有浮起來的感覺，不分能不能點——全部
    .faq-card 統一套上浮起＋陰影加深 */
-.faq-card:hover {
-    transform: translateY(-4px);
-    box-shadow:
-        0 18px 40px -12px rgba(22, 22, 26, 0.4),
-        inset 0 1px 1px var(--glass-edge-light);
-}
-
-.faq-card-icon {
-    color: var(--ink);
-    font-size: var(--fs-h3);
-    margin-bottom: var(--sp-3);
-}
-
-.faq-card-title {
-    font-size: var(--fs-body);
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 8px;
-}
-
-.faq-card-desc {
-    font-size: var(--fs-small);
-    /* 原本跟標題一樣用 --ink（純黑），只靠字重分層次；設計系統裡次要文字
-       本來就有專用的 --ink-soft token（例如聯繫我們的副標題就是用這個），
-       這裡補上，跟標題的視覺層次才分得更開 */
-    color: var(--ink-soft);
-    line-height: 1.6;
-    /* 中文段落每行右邊界原本參差不齊（換行點完全看內容字數），加上
-       justify 讓非最後一行的字距自動撐開、切齊到同一個右邊界——最後一行
-       本身不受 justify 影響，這是所有排版軟體的通用規則，不是漏改 */
-    text-align: justify;
-}
 
 /* =========================================
    9. 官方線上商城
@@ -1762,26 +1351,6 @@ a.faq-card {
     text-align: center;
     box-sizing: border-box;
     position: relative;
-}
-
-.shopping-section .section-title {
-    margin-bottom: var(--sp-6);
-}
-
-.shop-eyebrow {
-    color: var(--ink);
-    font-size: var(--fs-small);
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: var(--sp-4);
-}
-
-.section-title {
-    font-size: var(--fs-h2);
-    font-weight: bold;
-    color: var(--ink);
-    margin-bottom: var(--sp-16);
 }
 
 /* =========================================
@@ -2047,15 +1616,6 @@ a.faq-card {
     max-width: 600px;
     width: 100%;
     padding: 40px;
-}
-
-.modal-title {
-    font-size: var(--fs-h3);
-    font-weight: bold;
-    color: var(--ink);
-    margin-bottom: var(--sp-5);
-    border-bottom: 2px solid var(--ink);
-    padding-bottom: var(--sp-3);
 }
 
 /* 視覺上隱藏但螢幕閱讀器讀得到，登入表單拿掉了看得見的信箱/密碼文字標籤
@@ -2536,117 +2096,23 @@ a.faq-card {
    跟左欄逐行條列的個人資料在視覺上區分開。三欄共用同一張卡片
    （邊框/圓角在這裡），欄與欄之間改用內部分隔線區隔，看起來是「一張會員
    資料卡」而不是各自獨立的面板拼在一起 */
-.account-columns {
-    display: grid;
-    grid-template-columns: 1.15fr 0.8fr 1.05fr;
-    gap: 24px;
-    margin-bottom: var(--sp-6);
-    text-align: left;
-    padding: 24px;
-    border-radius: 20px;
-    border: 1px solid var(--ink-line);
-}
-
-.account-column {
-    display: flex;
-    flex-direction: column;
-    padding: 0 24px;
-    border-left: 1px solid var(--ink-line);
-}
-
-.account-column:first-child {
-    padding-left: 0;
-    border-left: none;
-}
-
-.account-column-title {
-    font-size: var(--fs-small);
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: var(--ink);
-    margin: 0 0 var(--sp-4);
-    padding-bottom: var(--sp-3);
-    border-bottom: 1px solid var(--ink-line);
-}
 
 /* 仿 iOS 設定頁的清單列：標籤在左、值在右、列與列之間用極淡的分隔線 */
 /* 改成卡片式清單，單欄直向堆疊——原本試過兩欄網格塞信箱/電話/生日/加入日期，
    但信箱這類較長的值會被裁切成「projectcd.bakery...」，改回單欄後每一列有全寬可用，
    除非值本身長度誇張，否則不會再被裁切 */
-.account-info-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: var(--sp-6);
-}
-
-.account-column .account-info-list:last-child {
-    margin-bottom: 0;
-}
 
 /* 中欄「會員權益」圖像化：碩大數字＋簡單標籤，用字級取代圖示/色彩傳達重點。
    數字在左、文字在右的橫向排列在這欄（~0.8fr 寬）會太擠，改成數字在上、標籤在下的直向堆疊 */
 /* flex:1 + align-content:center：中欄只有 2 張卡片，內容量比左欄（5 個欄位）少很多，
    三欄用同一個 grid row 撐開高度後，中欄卡片原本全部貼頂，下面留一大塊空白。
    讓清單吃滿欄位剩餘高度、卡片群組整體置中，跟右欄「購買紀錄」空狀態置中是同一個處理邏輯 */
-.account-hud-list {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 12px;
-}
-
-.account-hud-card {
-    padding: var(--sp-5) var(--sp-4) var(--sp-4);
-    text-align: center;
-}
-
-.account-hud-icon {
-    width: 30px;
-    height: 30px;
-    color: var(--ink-soft);
-    margin-bottom: var(--sp-2);
-}
-
-.account-hud-num {
-    display: block;
-    font-variant-numeric: tabular-nums;
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.15;
-    padding-bottom: var(--sp-2);
-    margin-bottom: 8px;
-    border-bottom: 1px solid var(--ink-line);
-}
-
-.account-hud-label {
-    display: block;
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--ink);
-}
 
 /* 等級卡新增的升級進度條：把靜態徽章變成有目標感的東西——用已經算好的
    completedSpend／下一階門檻算出百分比與還差多少錢（見 member.js 的
    getTierProgress）。純黑白灰，不引入新色相：軌道用 --ink-line、
    填色用 --ink 實色，跟間距章節示範的 space-bar 是同一套語言，
    只是改成 100px 圓角的膠囊形狀，呼應 iOS 開關元件的圓角語彙 */
-.account-tier-progress {
-    width: 100%;
-    margin-top: var(--sp-3);
-}
-
-.account-tier-progress-track {
-    width: 100%;
-    height: 6px;
-    border-radius: 100px;
-    background: var(--ink-line);
-    overflow: hidden;
-}
 
 .account-tier-progress-fill {
     height: 100%;
@@ -2671,18 +2137,6 @@ a.faq-card {
 
 /* 累積金額併進等級卡片下方，用分隔線隔開——比照 .account-info-row 的
    標籤淡、數值深邏輯，但這裡只有一行，不需要 grid 版位 */
-.account-tier-spend {
-    margin: var(--sp-3) 0 0;
-    padding-top: var(--sp-3);
-    border-top: 1px solid var(--ink-line);
-    font-size: var(--fs-caption);
-    color: var(--ink-soft);
-}
-
-.account-tier-spend strong {
-    color: var(--ink);
-    font-weight: 700;
-}
 
 /* 跟人物卡／商品卡同一套液態玻璃材質，取代原本的軟膠浮凸雙向陰影 */
 /* 固定寬度兩欄 grid，不是 flex+space-between——原本靠彈性間距把值推到最右邊，
@@ -2693,41 +2147,6 @@ a.faq-card {
 /* 原本是液態玻璃小卡，跟 .account-hud-card 同一個理由拿掉：整份會員資料
    已經收進一張卡片裡，六列資訊各自再頂一層玻璃背景，卡中卡疊得很厚重。
    改成扁平列表，靠下面的底線分隔行與行，不需要自己的底色/邊框/陰影 */
-.account-info-row {
-    display: grid;
-    grid-template-columns: 58px 1fr;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 4px;
-    font-size: var(--fs-small);
-    min-width: 0;
-    border-bottom: 1px solid var(--ink-line);
-}
-
-.account-info-row:last-child {
-    border-bottom: none;
-}
-
-.account-info-label {
-    color: var(--ink);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-}
-
-.account-info-value {
-    display: block;
-    min-width: 0;
-    color: var(--ink);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-left: 8px;
-    border-left: 1px solid var(--ink-line);
-}
 
 /* 單月查詢：上一月／下一月箭頭夾著月份標籤，不用另外做日期選擇器彈窗——
    查詢範圍只需要「哪一個月」，不需要選特定某一天。按鈕維持 44×44pt 觸控熱區（HIG 最小值），
@@ -2805,74 +2224,6 @@ a.faq-card {
     padding: var(--sp-4);
     border-radius: 12px;
     background-color: rgba(29, 29, 31, 0.04);
-}
-
-.account-history-item-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--ink-line);
-}
-
-.account-history-order-no {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.account-history-datetime {
-    font-size: var(--fs-caption);
-    color: var(--ink-soft);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.account-history-item-list {
-    list-style: none;
-    margin: 0 0 8px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.account-history-item-list li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: var(--fs-small);
-    color: var(--ink);
-}
-
-.account-history-item-list li span:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.account-history-item-list li span:last-child {
-    flex-shrink: 0;
-    color: var(--ink-soft);
-}
-
-.account-history-item-total {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-    border-top: 1px solid var(--ink-line);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
 }
 
 .account-empty-text {
@@ -3108,46 +2459,6 @@ a.faq-card {
 }
 
 /* 跟人物卡／商品卡同一套液態玻璃材質，取代原本的軟膠浮凸雙向陰影 */
-.checkout-order-summary {
-    position: relative;
-    overflow: hidden;
-    border-radius: 14px;
-    padding: var(--sp-4);
-    margin-bottom: var(--sp-5);
-    font-size: var(--fs-small);
-    color: var(--ink);
-    background-color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-top: 1px solid var(--glass-edge-light);
-    border-left: 1px solid var(--glass-edge-mid);
-    border-right: 1px solid var(--glass-edge-dark);
-    border-bottom: 1px solid var(--glass-edge-dark);
-    box-shadow:
-        0 12px 32px -10px rgba(22, 22, 26, 0.32),
-        inset 0 1px 1px var(--glass-edge-light);
-}
-
-.checkout-order-summary::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle 140px at 0% 0%, var(--glass-edge-mid), transparent);
-    pointer-events: none;
-}
-
-.checkout-order-summary .summary-line {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-}
-
-.checkout-order-summary .summary-total {
-    font-weight: bold;
-    border-top: 1px solid var(--ink-line);
-    margin-top: 8px;
-    padding-top: 8px;
-}
 
 /* 匯款資訊卡：跟 .checkout-order-summary 同一套液態玻璃托盤配方，兩張卡
    前後排列、視覺上是同一組「訂單摘要→付款方式」資訊，不是各自獨立的元件 */
@@ -3167,16 +2478,6 @@ a.faq-card {
     box-shadow:
         0 12px 32px -10px rgba(22, 22, 26, 0.32),
         inset 0 1px 1px var(--glass-edge-light);
-}
-
-.checkout-payment-title {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-small);
-    font-weight: bold;
-    color: var(--ink);
-    margin: 0 0 var(--sp-3);
 }
 
 .checkout-payment-row {
@@ -3219,13 +2520,6 @@ a.faq-card {
     cursor: pointer;
     font-size: 14px;
     transition: color 0.2s ease;
-}
-
-.checkout-payment-note {
-    font-size: var(--fs-caption);
-    color: var(--ink-soft);
-    line-height: 1.6;
-    margin: var(--sp-2) 0 0;
 }
 
 .field-hint {
@@ -3831,7 +3125,6 @@ a.faq-card {
        .contact-glass-card 收到 24px/20px）鬆，全部彈窗統一收到同一組值——
        原本只有 faq-modal-box 補了，account/auth/cart/checkout/policy
        這五個手機版一直沒收，這裡一次補齊，全站彈窗風格才真正一致 */
-    .faq-modal-box,
     .account-modal-box,
     .auth-modal-box,
     .cart-modal-box,
@@ -3840,15 +3133,9 @@ a.faq-card {
         padding: var(--sp-6) var(--sp-5);
     }
 
-    .faq-grid {
-        grid-template-columns: 1fr;
-        gap: var(--sp-3);
-    }
+    
 
-    .faq-card {
-        min-height: 0;
-        padding: var(--sp-5) var(--sp-5);
-    }
+    
 
     .contact-glass-card {
         flex-direction: column;
@@ -4001,20 +3288,11 @@ a.faq-card {
     /* 會員資料的三欄（會員資訊／會員權益／購買紀錄）手機版收成單欄，直向堆疊——
        欄與欄之間的分隔線桌機版是左邊框（左右並排），這裡改成上邊框
        （直向堆疊），不然直向排列時側邊那條線看起來會不知所云 */
-    .account-columns {
-        grid-template-columns: 1fr;
-        gap: var(--sp-6);
-    }
+    
 
-    .account-column {
-        padding: 0;
-        border-left: none;
-    }
+    
 
-    .account-column:not(:first-child) {
-        padding-top: var(--sp-6);
-        border-top: 1px solid var(--ink-line);
-    }
+    
 }
 
 /* =========================================
@@ -4027,7 +3305,6 @@ a.faq-card {
 .btn-modal-cta:active,
 .btn-modal-cta-secondary:active,
 .btn-google-signin:active,
-.btn-line-cta:active,
 .qty-btn:active,
 .nav-icon-btn:active,
 .nav-icon-link:active,
@@ -4035,9 +3312,7 @@ a.faq-card {
 .auth-tab:active,
 .auth-forgot-link:active,
 .policy-link:active,
-.section-dot:active,
-.scroll-down-indicator:active,
-.faq-card:active {
+.section-dot:active {
     transform: scale(0.96);
     transition-duration: 0.08s !important;
 }
@@ -4207,12 +3482,11 @@ a.faq-card {
 .modal-container :is(.auth-modal-logo, .modal-title, .faq-title) { margin-bottom: var(--sp-4); }
 .modal-container .form-grid { gap: var(--sp-3); }
 .modal-container .form-group { margin-bottom: var(--sp-3); }
-.modal-container .faq-grid { gap: var(--sp-3); }
 
 @media (max-width: 1024px) {
     .modal-overlay .modal-container { padding: var(--sp-5); }
-    .modal-container .account-columns { gap: var(--sp-4); }
-    .modal-container .account-column:not(:first-child) { padding-top: var(--sp-4); }
+    
+    
 }
 
 /* 導覽列材質（2026-11 使用者要求改為平面）：原本是霧面漸層＋多層浮凸陰影，
@@ -4311,27 +3585,19 @@ a.faq-card {
     min-height: 100svh;
     padding-block: var(--sp-16);
 }
-.hero-banner .hero-copy { padding-block: 0; }
-.hero-banner .hero-logo-stage { width: min(48vw, 256px, 38svh, max(0px, calc(100svh - 288px))); }
+
 @media (max-width: 1024px) {
     /* 預留底部分頁列與提示位置，矮畫面只調整標誌大小，保留文字字級。 */
     .hero-banner.fullscreen-section { padding-bottom: 160px; }
-    .hero-banner .hero-logo-stage { width: min(48vw, 256px, 38svh, max(0px, calc(100svh - 352px))); }
-    .hero-banner > .scroll-down-indicator { bottom: 104px; }
+    
+    
 }
 
 /* 品牌介紹後的虛擬大樓入口，獨立於角色內容分頁。 */
 #brand { flex-direction: column; gap: var(--sp-4); }
 
 /* 單款鳳梨酥：介紹、3D 展示與選購資訊。 */
-.pastry-product {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--sp-8);
-    background: var(--white);
-    color: var(--ink);
-}
+
 .pastry-content > :is(.pastry-intro, .pastry-gallery, .pastry-purchase) {
     padding: var(--sp-5);
     border: 1px solid var(--glass-edge-mid);
@@ -4345,30 +3611,9 @@ a.faq-card {
         0 12px 32px -10px rgba(22, 22, 26, 0.22),
         inset 0 1px 1px var(--glass-edge-light);
 }
-.pastry-kicker { font-size: var(--fs-small); color: var(--ink-soft); margin-bottom: var(--sp-5); }
-.pastry-intro h2 { font-size: var(--fs-h1); line-height: 1.4; }
-.pastry-intro h2 span { display: block; font-size: var(--fs-body); font-weight: 400; margin-top: var(--sp-2); }
-.pastry-description { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.8; margin-top: var(--sp-8); }
+
 .pastry-gallery { display: flex; flex-direction: column; min-width: 0; margin: 0; gap: var(--sp-4); }
-.pastry-view-switch {
-    display: flex;
-    justify-content: center;
-    gap: var(--sp-2);
-}
-.pastry-view-switch button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 var(--sp-4);
-    border: 1px solid var(--glass-edge-light);
-    border-radius: 20px;
-    background: var(--glass-edge-mid);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--fs-small);
-    cursor: pointer;
-}
-.pastry-view-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.pastry-view-switch button:disabled { cursor: default; }
+
 .pineapple-model-stage canvas.is-static { cursor: default; touch-action: auto; }
 
 .pastry-stage { height: min(53svh, 500px); display: grid; place-items: center; }
@@ -4392,18 +3637,16 @@ a.faq-card {
 .pastry-thumbnails button[aria-pressed="true"] { border-color: var(--ink); }
 .pastry-thumbnails svg { display: block; width: 100%; height: var(--sp-10); }
 .pastry-thumbnails span { font-size: var(--fs-caption); }
-.pastry-purchase { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
-.pastry-buy { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); min-height: var(--sp-12); padding: var(--sp-3) var(--sp-5); border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: inherit; cursor: pointer; }
-.pastry-buy:hover { background: var(--ink-hover); }
+
 @media (max-width: 1024px) {
-    .pastry-product { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-    .pastry-intro, .pastry-gallery, .pastry-purchase { width: 100%; max-width: 480px; margin-inline: auto; }
-    .pastry-intro h2 { font-size: var(--fs-h2); }
-    .pastry-kicker { margin-bottom: var(--sp-2); }
-    .pastry-description { margin-top: var(--sp-4); }
+    
+    .pastry-gallery { width: 100%; max-width: 480px; margin-inline: auto; }
+    
+    
+    
     .pastry-stage { height: min(32svh, 280px); }
     .pastry-thumbnails { margin-top: var(--sp-3); }
-    .pastry-purchase { gap: var(--sp-4); }
+    
 }
 
 /* 品牌介紹以故事與團隊兩個頁籤呈現。 */
@@ -4441,20 +3684,7 @@ a.faq-card {
     align-items: center;
     gap: var(--sp-16);
 }
-.brand-eyebrow { font-size: var(--fs-small); color: var(--ink-soft); margin-bottom: var(--sp-4); }
-.brand-story-copy h3 {
-    font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
-    font-size: var(--fs-display);
-    font-weight: 600;
-    line-height: 1.35;
-}
-.brand-story-description {
-    max-width: 29em;
-    margin-top: var(--sp-6);
-    color: var(--ink-soft);
-    font-size: var(--fs-body);
-    line-height: 1.8;
-}
+
 .brand-emblem {
     display: grid;
     place-items: center;
@@ -4468,15 +3698,15 @@ a.faq-card {
 @media (max-width: 1024px) {
     .brand-tabs button { padding-inline: var(--sp-3); }
     .brand-story-panel { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
-    .brand-story-copy h3 { font-size: var(--fs-h2); }
-    .brand-eyebrow { margin-bottom: var(--sp-2); }
-    .brand-story-description { margin-top: var(--sp-4); }
+    
+    
+    
     .brand-emblem { min-height: min(25dvh, 192px); }
     .brand-emblem img { width: min(32%, 100px); }
 }
 
 /* 主題高度固定為實際可視畫面，超量內容由分頁完整呈現。 */
-#brand, #products.pastry-product {
+#brand {
     height: 100dvh;
     min-height: 100dvh;
     padding-block: var(--sp-16);
@@ -4485,16 +3715,16 @@ a.faq-card {
 #brand > [role="tabpanel"] { align-self: center; min-width: 0; }
 
 #brand-team-panel > .screen-pages, .brand-story-panel > .screen-pages, .brand-building-panel > .screen-pages, .pastry-content > .screen-pages { grid-column: 1 / -1; width: 100%; max-width: none; }
-#products.pastry-product { display: flex; align-items: center; }
+
 .pastry-content { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: center; gap: var(--sp-5) var(--sp-8); }
 @media (min-width: 1025px) {
     .pastry-content > :is(.pastry-intro, .pastry-gallery, .pastry-purchase) { align-self: stretch; }
-    .pastry-content > .pastry-intro { align-content: center; }
-    .pastry-content > .pastry-purchase { justify-content: center; }
+    
+    
 }
 #brand .screen-pages, #products .screen-pages { margin-top: var(--sp-3); }
 @media (max-width: 1024px) {
-    #brand, #products.pastry-product { padding-top: var(--sp-6); padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    #brand { padding-top: var(--sp-6); padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 
     .pastry-content { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
     .pastry-content > :is(.pastry-intro, .pastry-gallery, .pastry-purchase) { padding: var(--sp-3); }
@@ -4538,7 +3768,6 @@ a.faq-card {
 /* =========================================
    Micro-interactions：輕量操作回饋
    ========================================= */
-.pastry-buy:active,
 .btn-modal-cta:active,
 .btn-submit:active,
 .nav-icon-link:active,
@@ -4557,28 +3786,7 @@ a.faq-card {
 }
 
 /* 第四個主畫面：只有進入展示時才載入互動大樓。 */
-.building-showcase {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    align-items: center;
-    gap: var(--sp-12);
-    min-height: 100dvh;
-    background: var(--white);
-    color: var(--ink);
-}
-.building-showcase h2 { font-size: var(--fs-display); }
-.building-showcase p { line-height: 1.7; margin-block: var(--sp-4); }
-.building-showcase-kicker { font-size: var(--fs-small); opacity: .8; }
-.building-showcase-action {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-3);
-    min-height: 44px;
-    padding-inline: var(--sp-4);
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-}
+
 .building-showcase-stage {
     position: relative;
     display: grid;
@@ -4603,12 +3811,11 @@ a.faq-card {
     cursor: pointer;
 }
 .building-is-open { grid-template-columns: minmax(0, 1fr); }
-.building-is-open .building-showcase-copy,
 .building-is-open .building-showcase-stage svg { display: none; }
 .building-is-open .building-showcase-stage { height: 72dvh; }
 @media (max-width: 1024px) {
-    .building-showcase { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--sp-5); padding-block: var(--sp-8) 112px; }
-    .building-showcase h2 { font-size: var(--fs-h2); }
+    
+    
     .building-showcase-stage { height: min(36dvh, 280px); }
 }
 
@@ -4618,56 +3825,8 @@ a.faq-card {
    品牌區原本的明體標題、各區不一致的標題字級（40/48/32px）在這裡收斂成同一套：
    小標籤 Caption 12/700 → 主標題 Display 48/900（手機 H2 32）→ 內文 Body 16。
    ========================================= */
-.pastry-kicker,
-.brand-eyebrow,
-.building-showcase-kicker,
-.shopping-section .shop-eyebrow {
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--ink-soft);
-    text-transform: none;
-    opacity: 1;
-    margin-bottom: var(--sp-4);
-}
-
-.pastry-intro h2,
-.brand-story-copy h3,
-.building-showcase h2,
-.shopping-section .section-title {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-size: var(--fs-display);
-    font-weight: 900;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    text-wrap: balance;
-}
-
-.pastry-intro h2 span {
-    margin-top: var(--sp-3);
-    font-size: var(--fs-body);
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--ink-soft);
-}
-
-.pastry-description,
-.brand-story-description,
-.building-showcase-copy > p:not(.building-showcase-kicker) {
-    font-size: var(--fs-body);
-    line-height: 1.8;
-    color: var(--ink-soft);
-}
-.pastry-description { margin-top: var(--sp-6); }
-.building-showcase-copy > p:not(.building-showcase-kicker) { margin-block: var(--sp-6) var(--sp-8); max-width: 29em; }
 
 /* 首頁副標：16px 在滿版主視覺上份量太輕，提到 Lead 18px，字距稍開做出標語感 */
-.hero-tagline {
-    font-size: var(--fs-lead);
-    letter-spacing: 0.24em;
-    margin-top: var(--sp-1);
-}
 
 /* 展示框：品牌標誌框、虛擬大樓框原本是 1px 細線空框，跟產品區的圓角玻璃卡片是兩種語言。
    統一成跟產品卡片同樣 20px 圓角的托盤底色（--surface-sunken），層次靠底色落差而非線框。 */
@@ -4680,16 +3839,6 @@ a.faq-card {
     overflow: hidden;
 }
 .building-showcase-stage svg { color: var(--ink); }
-.building-showcase-action,
-.pastry-buy { border-radius: 12px; }
-.building-showcase-action {
-    min-height: var(--sp-12);
-    padding-inline: var(--sp-6);
-    font-weight: 700;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-}
-.building-showcase-action:hover { background: var(--ink-hover, #000); }
-.building-showcase-action:active { transform: scale(0.96); transition-duration: 0.08s; }
 
 /* 品牌頁籤標頭：小標「關於 Project.CD」跟其他區的小標籤對齊同一個 Caption 規格 */
 .brand-section-header h2 {
@@ -4701,23 +3850,6 @@ a.faq-card {
 
 /* 商城：三張通路卡原本只有 260px 寬、浮在大片空白中間。
    改成三欄等寬網格、卡片加高，「前往選購」常駐顯示（觸控裝置沒有 hover，原本永遠看不到）。 */
-.shopping-section .section-title { margin-bottom: var(--sp-12); }
-
-@media (max-width: 1024px) {
-    .pastry-intro h2,
-    .brand-story-copy h3,
-    .building-showcase h2,
-    .shopping-section .section-title { font-size: var(--fs-h2); }
-    .hero-tagline { font-size: var(--fs-body); letter-spacing: 0.16em; }
-    .pastry-description { margin-top: var(--sp-4); }
-    .building-showcase-copy > p:not(.building-showcase-kicker) { margin-block: var(--sp-4) var(--sp-6); }
-    .shopping-section .section-title { margin-bottom: var(--sp-6); }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .building-showcase-action { transition: none; }
-}
 
 /* =========================================
    2026-11 鳳梨酥單品頁改版（設計稿：鳳梨酥產品區設計稿）
@@ -4743,178 +3875,22 @@ a.faq-card {
     overflow: hidden;
 }
 .pastry-content > .pastry-gallery .pastry-stage { height: min(60svh, 560px); }
-.pastry-gallery .pastry-view-switch {
-    position: absolute;
-    left: 50%;
-    bottom: var(--sp-6);
-    transform: translateX(-50%);
-    gap: var(--sp-1);
-    padding: var(--sp-1);
-    border-radius: 100px;
-    background: var(--white);
-    box-shadow: 0 6px 18px -10px rgba(22, 22, 26, 0.4);
-}
-.pastry-gallery .pastry-view-switch button {
-    padding: 0 var(--sp-5);
-    border: 0;
-    border-radius: 100px;
-    background: transparent;
-    font-weight: 700;
-}
-.pastry-gallery .pastry-view-switch button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
-
-.pastry-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--sp-6);
-    min-width: 0;
-}
-.pastry-info .pastry-kicker { margin-bottom: var(--sp-3); }
-.pastry-info .pastry-description { margin-top: var(--sp-3); max-width: 34em; }
-
-.pastry-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.pastry-stats li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-    padding: var(--sp-4);
-    border-radius: 16px;
-    background: var(--surface-sunken);
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-}
-.pastry-stats strong {
-    padding-bottom: var(--sp-2);
-    border-bottom: 1px solid rgba(22, 22, 26, 0.3);
-    font-size: var(--fs-h4);
-    font-weight: 900;
-    line-height: 1.6;
-}
-.pastry-stats .pastry-stat-num { font-family: var(--font-serif); font-weight: 600; }
-.pastry-stats small { margin-left: var(--sp-1); font-size: var(--fs-body); font-weight: 700; }
-.pastry-stats span { font-size: var(--fs-small); color: var(--ink-soft); }
-
-.pastry-info .pastry-purchase {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp-4);
-    padding: var(--sp-4);
-    border-radius: 16px;
-    background: var(--white);
-    box-shadow: inset 0 0 0 1px var(--ink-line), 0 12px 32px -18px rgba(22, 22, 26, 0.35);
-}
-.pastry-subtotal { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.pastry-subtotal span { font-size: var(--fs-caption); color: var(--ink-soft); }
-.pastry-subtotal strong {
-    font-family: var(--font-serif);
-    font-size: var(--fs-h3);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-.pastry-stepper {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-    padding: var(--sp-1);
-    border-radius: 12px;
-    background: var(--surface-sunken);
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-}
-.pastry-stepper button {
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--fs-h4);
-    font-weight: 700;
-    cursor: pointer;
-}
-.pastry-qty {
-    min-width: var(--sp-12);
-    text-align: center;
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-.pastry-info .pastry-buy {
-    justify-content: center;
-    min-height: var(--sp-12);
-    padding: 0 var(--sp-8);
-    font-weight: 700;
-    white-space: nowrap;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-}
-
-.pastry-tablist {
-    display: flex;
-    gap: var(--sp-1);
-    padding: var(--sp-1);
-    border-radius: 12px;
-    background: rgba(22, 22, 26, 0.06);
-}
-.pastry-tablist button {
-    flex: 1;
-    min-height: 44px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: var(--fs-small);
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.pastry-tablist button[aria-selected="true"] {
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: 0 2px 8px -4px rgba(22, 22, 26, 0.35);
-}
-.pastry-tablist button:focus-visible,
-.pastry-stepper button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.pastry-panels {
-    min-height: calc(var(--fs-small) * 1.8 * 3);
-    margin-top: var(--sp-3);
-    font-size: var(--fs-small);
-    line-height: 1.8;
-    color: var(--ink-soft);
-}
-.pastry-panels strong { color: var(--ink); }
-.pastry-panels a { color: var(--ink); text-underline-offset: 3px; }
-
-.pastry-stepper button:active,
-.pastry-tablist button:active { transform: scale(0.96); transition-duration: 0.08s; }
 
 @media (max-width: 1024px) {
     .pastry-content { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
     .pastry-content > .pastry-gallery { padding: 0; }
     .pastry-content > .pastry-gallery .pastry-stage { height: min(22dvh, 184px); }
-    .pastry-info .pastry-kicker { margin-bottom: var(--sp-2); }
-    .pastry-info .pastry-description { margin-top: var(--sp-2); }
-    .pastry-gallery .pastry-view-switch { bottom: var(--sp-3); }
-    .pastry-info { gap: var(--sp-4); }
-    .pastry-stats { gap: var(--sp-2); }
-    .pastry-stats li { padding: var(--sp-3); gap: var(--sp-1); }
-    .pastry-stats strong { font-size: var(--fs-body); }
-    .pastry-stats small { font-size: var(--fs-caption); }
-    .pastry-stats span { font-size: var(--fs-caption); }
-    .pastry-info .pastry-purchase { flex-wrap: wrap; gap: var(--sp-3); }
-    .pastry-info .pastry-buy { flex: 1 0 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .pastry-info .pastry-buy,
-    .pastry-tablist button { transition: none; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }
 
 /* =========================================
@@ -4944,45 +3920,6 @@ a.faq-card {
 .brand-tabs button:active { transform: scale(0.96); transition-duration: 0.08s; }
 .brand-tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.brand-story-copy h3,
-.brand-panel-head h3 {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-size: var(--fs-display);
-    font-weight: 900;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-}
-.brand-mobile-break { display: none; }
-
-.brand-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-3);
-    margin: var(--sp-8) 0 0;
-    padding: 0;
-    list-style: none;
-}
-.brand-facts li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-    padding: var(--sp-4);
-    border-radius: 16px;
-    background: var(--surface-sunken);
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-}
-.brand-facts strong {
-    padding-bottom: var(--sp-2);
-    border-bottom: 1px solid rgba(22, 22, 26, 0.3);
-    font-family: var(--font-serif);
-    font-size: 32px;
-    font-weight: 600;
-    line-height: 1.2;
-}
-.brand-facts small { margin-left: var(--sp-1); font-size: var(--fs-small); font-weight: 700; }
-.brand-facts span { font-size: var(--fs-small); color: var(--ink-soft); }
-
 .brand-emblem { position: relative; }
 .brand-emblem img { width: min(44%, 224px); }
 .brand-emblem figcaption {
@@ -4998,17 +3935,15 @@ a.faq-card {
 }
 .brand-emblem figcaption span:first-child { font-family: var(--font-serif); font-weight: 600; font-size: 14px; letter-spacing: 0.16em; }
 
-
 @media (max-width: 1024px) {
     .brand-section-header { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
     .brand-tabs button { flex: 1; padding: 0 var(--sp-1); }
-    .brand-story-copy h3,
-    .brand-panel-head h3 { font-size: var(--fs-h2); }
-    .brand-mobile-break { display: inline; }
-    .brand-facts { gap: var(--sp-2); margin-top: var(--sp-4); }
-    .brand-facts li { padding: var(--sp-3); gap: var(--sp-1); }
-    .brand-facts strong { font-size: 22px; padding-bottom: var(--sp-1); }
-    .brand-facts small, .brand-facts span { font-size: var(--fs-caption); }
+    
+    
+    
+    
+    
+    
     .brand-emblem img { width: min(28%, 88px); }
     .brand-emblem figcaption { left: var(--sp-4); right: var(--sp-4); bottom: var(--sp-3); font-size: var(--fs-caption); }
 }
@@ -5023,7 +3958,7 @@ a.faq-card {
    下方卡片顯示該層有什麼，「進入這一層」直接開 3D 大樓的那一層（building/index.html?floor=）。
    樓層與名稱跟 3D 大樓的樓層按鈕一致。手機版拿掉剖面圖，清單排兩欄，進入改開整頁。
    ========================================= */
-.building-showcase-copy > p:not(.building-showcase-kicker) { margin-block: var(--sp-6); }
+
 .building-status {
     display: flex;
     flex-wrap: wrap;
@@ -5045,34 +3980,13 @@ a.faq-card {
     font-weight: 700;
 }
 .building-status li[hidden] { display: none; }
-.building-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ink);
-}
-.building-status.is-closed .building-status-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.building-num { font-family: var(--font-serif); font-weight: 600; font-variant-numeric: lining-nums; }
-.building-showcase-copy > p.building-virtual-note { margin: var(--sp-3) 0 0; font-size: 13px; color: var(--ink-soft); }
 
 .building-showcase-stage {
     display: block;
     height: auto;
     min-height: min(60dvh, 560px);
 }
-.building-explorer {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--sp-12);
-    height: 100%;
-    min-height: inherit;
-    box-sizing: border-box;
-    padding: var(--sp-10) var(--sp-12);
-}
-.building-elevation { display: flex; flex-direction: column; align-items: center; }
-.building-elevation-mast { width: 2px; height: var(--sp-5); background: var(--ink); }
-.building-elevation-ground { width: 100%; height: 2px; margin-block: var(--sp-2); background: var(--ink); }
+
 .building-block {
     display: flex;
     align-items: center;
@@ -5101,21 +4015,10 @@ a.faq-card {
         linear-gradient(currentColor, currentColor) 78px 0 / 18px 14px no-repeat;
     opacity: 0.18;
 }
-.building-block.is-roof { width: 184px; border-radius: 12px 12px 0 0; }
-.building-block.is-ground { width: 244px; }
-.building-block.is-basement { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-line); }
+
 .building-block.is-current { background: var(--ink); color: var(--white); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .building-block:hover:not(.is-current) { background: var(--surface-sunken); }
 
-.building-directory { display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0; }
-.building-directory-title {
-    margin: 0;
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--ink-soft);
-}
-.building-floor-list { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
 .building-floor {
     display: flex;
     align-items: center;
@@ -5138,19 +4041,6 @@ a.faq-card {
 .building-floor[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .building-floor:active { transform: scale(0.98); }
 
-.building-floor-detail {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-4);
-    padding: var(--sp-5) var(--sp-6);
-    border-radius: 16px;
-    background: var(--white);
-    box-shadow: 0 8px 24px -16px rgba(22, 22, 26, 0.3), inset 0 0 0 1px rgba(22, 22, 26, 0.08);
-}
-.building-floor-detail p { margin: 0; line-height: 1.5; }
-.building-floor-detail-label { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.12em; color: var(--ink-soft); }
-.building-floor-detail-zones { margin-top: var(--sp-1) !important; font-size: var(--fs-body); font-weight: 700; }
 .building-floor-enter {
     flex-shrink: 0;
     display: inline-flex;
@@ -5169,26 +4059,24 @@ a.faq-card {
 .building-floor-enter:hover { background: var(--surface-sunken); }
 .building-floor-enter:active { transform: scale(0.96); transition-duration: 0.08s; }
 
-.building-is-open .building-explorer { display: none; }
 .building-is-open .building-showcase-stage { height: 72dvh; }
 
 @media (max-width: 1024px) {
-    .building-showcase { gap: var(--sp-4); }
-    .building-showcase-copy > p:not(.building-showcase-kicker) { margin-block: var(--sp-3) var(--sp-4); }
+    
+    
     .building-status { margin-bottom: var(--sp-4); }
-    .building-showcase-action { width: 100%; justify-content: center; box-sizing: border-box; }
-    .building-showcase-copy > p.building-virtual-note { text-align: center; font-size: var(--fs-caption); }
+    
+    
     .building-showcase-stage { min-height: 0; height: auto; }
-    .building-explorer { display: block; padding: var(--sp-2); }
-    .building-elevation,
-    .building-directory-title { display: none; }
-    .building-directory { gap: var(--sp-2); }
-    .building-floor-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    
+    
+    
+    
     .building-floor { gap: var(--sp-3); padding: 0 var(--sp-3); }
     .building-floor b { width: auto; }
     .building-floor span { font-size: var(--fs-small); line-height: 1.3; }
-    .building-floor-detail { padding: var(--sp-3) var(--sp-4); }
-    .building-floor-detail-zones { font-size: var(--fs-small); }
+    
+    
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5204,167 +4092,6 @@ a.faq-card {
    舊的 .shop-links / .shop-glass-card 規則已不再使用。
    ========================================= */
 #shop.shopping-section { text-align: left; }
-#shop > .shop-eyebrow,
-#shop > .section-title,
-#shop > .store-intro,
-#shop > .store-layout {
-    width: 100%;
-    max-width: var(--page-content-max);
-    margin-inline: auto;
-}
-#shop > .section-title { margin-bottom: var(--sp-4); }
-.store-intro {
-    margin: 0 auto var(--sp-10);
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--ink-soft);
-}
-.store-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: var(--sp-6);
-}
-.store-direct {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--sp-8);
-    padding: var(--sp-12);
-    border-radius: 20px;
-    background: var(--ink);
-    color: var(--white);
-}
-.store-direct-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
-.store-badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 28px;
-    padding-inline: var(--sp-3);
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.14);
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-}
-.store-direct h3 { margin: 0; font-size: 36px; font-weight: 900; line-height: 1.25; color: var(--white); }
-.store-direct-head p { margin: 0; font-size: var(--fs-body); line-height: 1.7; color: rgba(255, 255, 255, 0.82); }
-.store-direct-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-3);
-    margin: 0;
-}
-.store-direct-facts div {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: var(--sp-4);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.08);
-}
-.store-direct-facts dt { font-size: var(--fs-caption); color: rgba(255, 255, 255, 0.75); }
-.store-direct-facts dd { margin: 0; font-size: 15px; font-weight: 700; }
-.store-direct-action {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-2);
-    min-height: 52px;
-    padding-inline: var(--sp-6);
-    border-radius: 12px;
-    background: var(--white);
-    color: var(--ink);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-}
-.store-direct-action:hover { background: var(--surface-sunken); }
-.store-direct-action:active { transform: scale(0.96); transition-duration: 0.08s; }
-
-.store-platforms { display: flex; flex-direction: column; gap: var(--sp-3); }
-.store-platforms-title {
-    margin: 0 0 var(--sp-1);
-    font-size: var(--fs-caption);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--ink-soft);
-}
-.store-mobile-only { display: none; }
-.store-platform-list { flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
-.store-platform {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--sp-5);
-    min-height: 96px;
-    padding: var(--sp-4) var(--sp-6);
-    border-radius: 20px;
-    background: var(--surface-sunken);
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-}
-.store-platform-icon {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: var(--white);
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-    font-size: 22px;
-    color: var(--ink);
-}
-.store-platform-text { flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
-.store-platform-name { font-size: 20px; font-weight: 900; }
-.store-platform-note { font-size: var(--fs-small); color: var(--ink-soft); }
-.store-platform-status {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: var(--sp-4);
-    border-radius: 100px;
-    box-shadow: inset 0 0 0 1px var(--ink-line);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--ink-soft);
-}
-
-@media (max-width: 1024px) {
-    #shop > .section-title { margin-bottom: var(--sp-3); }
-    .store-intro { display: none; }
-    .store-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-    .store-direct { gap: var(--sp-4); padding: var(--sp-6); }
-    .store-direct-head { flex-direction: row-reverse; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-    .store-direct h3 { font-size: 24px; }
-    .store-direct-head p { display: none; }
-    .store-direct-facts { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-    .store-direct-facts div { flex-direction: row; justify-content: space-between; gap: var(--sp-3); padding: 0; background: none; }
-    .store-direct-facts dt { font-size: var(--fs-small); }
-    .store-direct-facts dd { font-size: var(--fs-small); }
-    .store-direct-action { align-self: stretch; justify-content: center; }
-    .store-mobile-only { display: inline; }
-    .store-platform-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
-    .store-platform {
-        flex-direction: column;
-        gap: var(--sp-2);
-        min-height: 0;
-        padding: 0;
-        background: none;
-        box-shadow: none;
-        text-align: center;
-    }
-    .store-platform-icon { width: 72px; height: 72px; border-radius: 20px; background: var(--surface-sunken); font-size: 28px; }
-    .store-platform-text { align-items: center; }
-    .store-platform-name { font-size: 13px; font-weight: 700; }
-    .store-platform-note { display: none; }
-    .store-platform-status { min-height: 0; padding: 0; box-shadow: none; font-size: var(--fs-caption); font-weight: 400; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .store-direct-action { transition: none; }
-}
 
 /* =========================================
    2026-11 頁尾改版（設計稿：頁尾設計稿）
@@ -5388,40 +4115,9 @@ a.faq-card {
     padding: var(--sp-12) var(--page-space-inline) var(--sp-6);
     scroll-snap-align: end;
 }
-.site-footer-inner {
-    max-width: var(--page-content-max);
-    margin-inline: auto;
-}
-.site-footer-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
-    gap: var(--sp-8);
-}
-.site-footer-logo {
-    margin: 0 0 var(--sp-4);
-    font-size: 40px;
-    line-height: 1;
-}
-.site-footer-facts {
-    display: grid;
-    gap: var(--sp-2);
-    margin: 0;
-    font-size: var(--fs-small);
-}
-.site-footer-facts div {
-    display: grid;
-    grid-template-columns: 3em minmax(0, 1fr);
-    gap: var(--sp-2);
-}
-.site-footer-facts dt,
+
 .site-footer-bottom p { color: rgb(255 255 255 / 0.68); }
-.site-footer-facts dd { margin: 0; }
-.site-footer-heading {
-    margin: 0 0 var(--sp-2);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--gold-soft);
-}
+
 .site-footer-links {
     width: min(100%, 16rem);
     margin: 0;
@@ -5491,7 +4187,7 @@ a.faq-card {
         padding: var(--sp-8) max(var(--sp-4), env(safe-area-inset-right))
             calc(128px + env(safe-area-inset-bottom)) max(var(--sp-4), env(safe-area-inset-left));
     }
-    .site-footer-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+    
 }
 
 /* =========================================
@@ -5500,20 +4196,6 @@ a.faq-card {
    - 虛擬大樓的樓層說明原本是「框裡再放一張白卡」，改成用一條分隔線隔開，
      不再多一層卡片。
    ========================================= */
-.scroll-down-indicator.on-light {
-    min-width: 44px;
-    min-height: 44px;
-    justify-content: center;
-}
-.building-floor-detail {
-    padding: var(--sp-5) 0 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 1px 0 var(--ink-line);
-}
-@media (max-width: 1024px) {
-    .building-floor-detail { padding: var(--sp-3) 0 0; }
-}
 
 /* =========================================
    2026-11 視覺方向：明體＋高級金（設計稿：整體視覺方向設計稿）
@@ -5534,13 +4216,6 @@ a.faq-card {
 
 /* 主標題：明體 */
 #brand-title,
-#virtual-building-title,
-#shop > .section-title,
-.pastry-info h2,
-.brand-story-copy h3,
-.brand-panel-head h3,
-.store-direct h3,
-.faq-title,
 .contact-visual-title {
     font-family: var(--font-serif);
     font-weight: 900;
@@ -5551,8 +4226,6 @@ a.faq-card {
 /* Project.CD 品牌字樣 */
 .logo-text,
 .auth-modal-logo-text,
-.site-footer-logo,
-.hero-title,
 .xcard-hero-title {
     font-family: var(--font-brand);
     font-weight: 700;
@@ -5560,61 +4233,16 @@ a.faq-card {
 }
 .logo-text { font-size: 22px; letter-spacing: 0.01em; }
 
-
 /* 小標籤：深金 */
-.pastry-kicker,
-.brand-eyebrow,
-.building-showcase-kicker,
-.shopping-section .shop-eyebrow { color: var(--gold-ink); }
+
 .section-index-sep { background-color: var(--gold); }
-.site-footer-heading { color: var(--gold-soft); }
-.store-badge { background: transparent; box-shadow: inset 0 0 0 1px var(--gold-soft); color: var(--gold-soft); }
 
 /* ---------- 首頁 ---------- */
-.hero-title {
-    font-size: clamp(56px, 6.8vw, 96px);
-    line-height: 1;
-    letter-spacing: 0.01em;
-}
-.hero-tagline {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    margin: 0;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--ink);
-}
-.hero-tagline::before,
-.hero-tagline::after {
-    content: '';
-    width: 40px;
-    height: 1px;
-    background: var(--gold);
-}
-.hero-banner .hero-copy { gap: var(--sp-5); }
-.hero-banner .hero-logo-stage { width: min(48vw, 240px, 32svh, max(0px, calc(100svh - 470px))); }
+
 /* 獨角獸背後常駐的金色光暈；原本的開場背光（::before）保留 */
-.hero-logo-stage::after {
-    content: '';
-    position: absolute;
-    z-index: -2;
-    inset: -28%;
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(circle, rgba(245, 245, 247, 0.42), rgba(245, 245, 247, 0) 62%);
-    animation: hero-tagline-enter 1.2s ease-out 0.2s both;
-}
-.hero-logo-sheen {
-    background: linear-gradient(115deg, transparent 40%, rgba(245, 245, 247, 0.95) 50%, transparent 60%);
-    background-size: 300% 100%;
-}
+
 /* 聖誕裝飾只在 12 月（html.is-festive）出現 */
-html:not(.is-festive) .hero-forest,
-html:not(.is-festive) .hero-snow,
-html:not(.is-festive) .hero-santa-hat { display: none; }
+html:not(.is-festive) .hero-snow { display: none; }
 
 .hero-product {
     display: grid;
@@ -5635,25 +4263,9 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 }
 .hero-product:hover { box-shadow: 0 20px 44px -22px rgba(22, 22, 26, 0.5), inset 0 0 0 1px var(--gold); }
 .hero-product:active { transform: scale(0.98); }
-.hero-product-thumb {
-    width: 72px;
-    height: 56px;
-    border-radius: 12px;
-    background: var(--surface-sunken);
-    display: grid;
-    place-items: center;
-}
+
 /* 縮圖：用漸層畫的一顆鳳梨酥（還沒有產品照片，有照片後換成 <img>） */
-.hero-product-thumb span {
-    width: 52px;
-    height: 34px;
-    border-radius: 7px;
-    background: linear-gradient(170deg, #E9C27A 0%, #D29A47 55%, #B97B32 100%);
-    box-shadow: inset 0 2px 1px rgba(255, 240, 205, 0.7), inset 0 -3px 4px rgba(120, 70, 20, 0.35), 0 6px 10px -6px rgba(90, 50, 10, 0.6);
-}
-.hero-product-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hero-product-text b { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 18px; font-weight: 900; }
-.hero-product-text span { font-size: 13px; color: var(--ink-soft); }
+
 .hero-product-price {
     padding-left: var(--sp-2);
     font-family: var(--font-serif);
@@ -5709,95 +4321,26 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .pastry-content > .pastry-gallery .pastry-stage > * { position: relative; z-index: 1; }
 
 /* 三個重點：不再是三張小卡，改成上下細線分隔的一排 */
-.pastry-stats {
-    gap: 0;
-    box-shadow: inset 0 1px 0 var(--ink-line), inset 0 -1px 0 var(--ink-line);
-}
-.pastry-stats li {
-    padding: var(--sp-4) 0 var(--sp-4) var(--sp-5);
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 1px 0 0 var(--ink-line);
-    gap: var(--sp-1);
-}
-.pastry-stats li:first-child { padding-left: 0; box-shadow: none; }
-.pastry-stats strong {
-    padding-bottom: 0;
-    border-bottom: 0;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
-    font-size: var(--fs-h4);
-    font-weight: 900;
-    line-height: 1.7;
-}
-.pastry-stats .pastry-stat-num {
-    font-family: var(--font-serif);
-    font-size: 34px;
-    font-weight: 600;
-    line-height: 1;
-    font-variant-numeric: lining-nums;
-    padding-top: 4px;
-}
-.pastry-stats .pastry-stat-num small { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: var(--fs-small); }
 
 /* 購買卡：黑底，價格淺金，按鈕白底細金邊 */
-.pastry-info .pastry-purchase {
-    padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-6);
-    border-radius: 20px;
-    background: var(--ink);
-    color: var(--white);
-    box-shadow: 0 16px 36px -22px rgba(22, 22, 26, 0.6);
-}
-.pastry-subtotal span { color: var(--paper-soft); }
-.pastry-subtotal strong {
-    font-family: var(--font-serif);
-    font-size: 34px;
-    font-weight: 600;
-    line-height: 1.1;
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--gold-soft);
-}
-.pastry-info .pastry-stepper { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
-.pastry-info .pastry-stepper button { color: var(--white); }
-.pastry-info .pastry-qty { color: var(--white); }
-.pastry-info .pastry-buy {
-    border: 0;
-    border-radius: 14px;
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--gold);
-}
-.pastry-info .pastry-buy:hover { background: #F5F5F7; }
 
 /* ---------- 動態：主標題金光 ---------- */
 /* 一條淺金色光帶用 lighten 疊在標題上：只有黑色字會被「照亮」成金色，白底不受影響 */
-.title-sheen { position: relative; }
-.title-sheen::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent 35%, var(--gold-soft) 50%, transparent 65%);
-    background-size: 250% 100%;
-    background-position: 100% 0;
-    mix-blend-mode: lighten;
-    opacity: 0;
-}
-.reveal-active.title-sheen::after { animation: title-sheen 1.4s var(--ease-out) 0.25s both; }
+
 @keyframes title-sheen {
     0% { opacity: 1; background-position: 100% 0; }
     100% { opacity: 1; background-position: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .reveal-active.title-sheen::after { animation: none; }
+    
     .hero-product { animation: none; }
 }
 
 @media (max-width: 1024px) {
-    .hero-tagline { font-size: 17px; letter-spacing: 0.1em; gap: var(--sp-3); }
-    .hero-tagline::before,
-    .hero-tagline::after { width: 24px; }
-    .hero-banner .hero-copy { gap: var(--sp-3); padding-inline: var(--sp-4); }
-    .hero-banner .hero-logo-stage { width: min(44vw, 168px, 24svh, max(0px, calc(100svh - 560px))); }
+    
+    
+    
+    
     .hero-product {
         width: 100%;
         max-width: 480px;
@@ -5807,16 +4350,16 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
         margin-top: var(--sp-4);
         padding: var(--sp-3);
     }
-    .hero-product-thumb { width: 60px; height: 52px; }
-    .hero-product-thumb span { width: 44px; height: 29px; border-radius: 6px; }
-    .hero-product-text b { font-size: 16px; }
-    .hero-product-text span { font-size: 12px; }
+    
+    
+    
+    
     .hero-product-price { font-size: 24px; padding-left: 0; }
     .hero-product-go { grid-column: 1 / -1; justify-content: center; min-height: 52px; }
-    .pastry-stats li { padding-left: var(--sp-3); }
-    .pastry-stats .pastry-stat-num { font-size: 26px; }
-    .pastry-stats strong { font-size: var(--fs-body); }
-    .pastry-subtotal strong { font-size: 30px; }
+    
+    
+    
+    
 }
 
 /* =========================================
@@ -5832,9 +4375,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     animation: enter-up 0.7s var(--ease-out) both;
     animation-delay: calc(120ms + var(--enter-i, 0) * 60ms);
 }
-.is-inview .enter.enter-scale { animation-name: enter-scale; animation-duration: 0.9s; }
-.is-inview .enter.enter-rise { animation-name: enter-rise; animation-duration: 0.5s; }
-.is-inview .enter.enter-line { animation-name: enter-line; animation-duration: 0.9s; }
+
 @keyframes enter-up {
     from { opacity: 0; translate: 0 20px; }
     to { opacity: 1; translate: 0 0; }
@@ -5853,12 +4394,9 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     from { opacity: 1; scale: 0 1; }
     to { opacity: 1; scale: 1 1; }
 }
-.enter-line { transform-origin: left center; }
+
 @media (prefers-reduced-motion: reduce) {
-    .is-inview .enter,
-    .is-inview .enter.enter-scale,
-    .is-inview .enter.enter-rise,
-    .is-inview .enter.enter-line {
+    .is-inview .enter {
         animation: enter-fade 0.2s linear both;
         animation-delay: 0s;
     }
@@ -6078,7 +4616,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .rpg-next { animation: rpg-next-blink 1s ease-in-out infinite; }
 
 /* 進場：視窗先展開成一條線，再撐到全高 */
-.is-inview .enter.enter-window { animation-name: enter-window; animation-duration: 0.5s; transform-origin: center; }
+
 @keyframes enter-window {
     0% { opacity: 0; scale: 1 0.04; }
     35% { opacity: 1; scale: 1 0.04; }
@@ -6136,37 +4674,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
    ========================================= */
 
 /* 首頁 PRESS START */
-.hero-start {
-    position: absolute;
-    left: 50%;
-    bottom: var(--sp-10);
-    z-index: 3;
-    translate: -50% 0;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-3);
-    min-height: 44px;
-    padding: 0 var(--sp-4);
-    color: var(--ink);
-    text-decoration: none;
-    font-family: var(--font-serif);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.32em;
-    animation: hero-tagline-enter 0.8s ease-out 2.2s both;
-}
-.hero-start::before,
-.hero-start::after {
-    content: '';
-    width: 0;
-    height: 0;
-    border-block: 6px solid transparent;
-}
-.hero-start::before { border-left: 9px solid var(--gold); }
-.hero-start::after { border-right: 9px solid var(--gold); }
-.hero-start-text { padding-left: 0.32em; animation: press-start-blink 1.2s steps(1) 3s infinite; }
-.hero-start:hover .hero-start-text,
-.hero-start:focus-visible .hero-start-text { animation: none; color: var(--gold-ink); }
+
 @keyframes press-start-blink { 0%, 59% { opacity: 1; } 60%, 100% { opacity: 0.2; } }
 
 /* 左側關卡 HUD：STAGE / 01 / 線 / 05 / 關卡名稱（直書） */
@@ -6191,53 +4699,10 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .section-index.on-dark .section-index-name { color: rgba(255, 255, 255, 0.72); }
 
 /* 虛擬大樓：選擇關卡視窗 */
-.building-directory.rpg-window { position: relative; gap: var(--sp-4); padding: var(--sp-5); }
-.building-directory.rpg-window .building-directory-title {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-inline: var(--sp-2);
-    letter-spacing: 0;
-    color: inherit;
-}
-.building-directory .floor-cursor {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 12px;
-    height: 14px; /* 蓋掉 .building-showcase-stage svg 的插圖尺寸 */
-    z-index: 1;
-    pointer-events: none;
-    transition: transform 0.22s var(--ease-out);
-}
-.building-directory.rpg-window .building-floor { padding-left: 32px; color: var(--white); }
-.building-directory.rpg-window .building-floor:hover { background: rgba(255, 255, 255, 0.06); }
-.building-directory.rpg-window .building-floor[aria-pressed="true"] {
-    background: rgba(245, 245, 247, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(245, 245, 247, 0.45);
-    color: var(--white);
-}
-.building-directory.rpg-window .building-floor b { color: var(--gold-soft); }
-.building-directory.rpg-window .building-floor-detail {
-    padding: var(--sp-4) var(--sp-2) 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-.building-directory.rpg-window .building-floor-detail-label { color: var(--gold-soft); }
-.building-directory.rpg-window .building-floor-detail-zones { color: var(--white); }
-.building-directory.rpg-window .building-floor-enter { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold); }
-.building-directory.rpg-window .building-floor-enter:hover { background: #F5F5F7; }
 
 @media (prefers-reduced-motion: reduce) {
-    .hero-start-text { animation: none; }
+    
     .floor-cursor { transition: none; }
-}
-
-@media (max-width: 1024px) {
-    .hero-start { display: none; }
-    .building-directory.rpg-window { padding: var(--sp-4); }
-    .building-directory.rpg-window .building-floor { padding-left: 28px; }
 }
 
 /* =========================================
@@ -6302,30 +4767,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
         inset 0 0 0 6px rgba(209, 209, 214, 0.55),
         0 24px 60px rgba(0, 0, 0, 0.35);
 }
-.modal-title {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    border-bottom: 1px solid var(--ink-line);
-    box-shadow: 0 1px 0 0 transparent;
-    position: relative;
-}
-.modal-title::before {
-    content: '';
-    flex: none;
-    border-block: 6px solid transparent;
-    border-left: 9px solid var(--gold);
-    animation: rpg-cursor-bob 0.9s ease-in-out infinite;
-}
-.modal-title::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 48px;
-    height: 2px;
-    background: var(--gold);
-}
+
 .modal-close { border-radius: 10px; }
 .modal-close:hover { transform: none; background: rgba(22, 22, 26, 0.06); }
 /* 購物車「請先登入」不要框中框：拿掉裡面那張卡的底與陰影 */
@@ -6361,89 +4803,17 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     .hud-frame i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
     .hud-frame i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
 }
-.stage-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-right: var(--sp-3);
-    padding: 3px 8px 3px 7px;
-    border-radius: 4px;
-    background: var(--ink);
-    color: var(--gold-soft);
-    font-family: var(--font-serif);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.16em;
-    font-variant-numeric: lining-nums;
-    vertical-align: 1px;
-    white-space: nowrap;
-}
-.stage-tag::before {
-    content: '';
-    border-block: 4px solid transparent;
-    border-left: 6px solid var(--gold);
-}
 
 /* ---- 5. 產品數值：能力值格子 ---- */
-.pastry-ability {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-3);
-    padding-block: var(--sp-4);
-    border-block: 1px solid var(--ink-line);
-}
-.pastry-ability-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    margin: 0;
-}
-.pastry-ability-title {
-    font-family: var(--font-serif);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    color: var(--gold-ink);
-}
-.pastry-ability-meta { font-size: var(--fs-small); color: var(--ink-soft); }
-.pastry-ability-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-3) var(--sp-8);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.pastry-ability-list li { display: flex; align-items: center; gap: var(--sp-3); }
-.ab-name { flex: none; width: 2.6em; font-size: var(--fs-small); font-weight: 700; color: var(--ink); }
-.ab-bar { display: flex; gap: 3px; flex: 1; }
-.ab-bar i {
-    flex: 1;
-    max-width: 28px;
-    height: 10px;
-    border-radius: 2px;
-    background: rgba(22, 22, 26, 0.1);
-}
-.ab-bar i.on { background: var(--gold); }
-.ab-val { flex: none; font-variant-numeric: lining-nums; font-family: var(--font-serif); font-size: 18px; font-weight: 600; line-height: 1; }
-.ab-val small { font-size: 12px; color: var(--ink-soft); margin-left: 1px; }
+
 /* 進場：格子一格一格亮起來 */
-.pastry-product.is-inview .ab-bar i.on { animation: ab-fill 0.01s steps(1) calc(0.6s + var(--k) * 90ms) both; }
+
 @keyframes ab-fill { from { background: rgba(22, 22, 26, 0.1); } to { background: var(--gold); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .modal-title::before { animation: none; }
+    
     .modal-overlay.active .modal-container { animation: none; }
-    .pastry-product.is-inview .ab-bar i.on { animation: none; }
-}
-
-@media (max-width: 1024px) {
-    .pastry-ability { padding-block: var(--sp-3); gap: var(--sp-2); }
-    .pastry-ability-list { gap: var(--sp-2) var(--sp-5); }
-    .pastry-ability-meta { font-size: var(--fs-caption); }
-    .stage-tag { font-size: 11px; padding: 2px 7px 2px 6px; margin-right: var(--sp-2); }
+    
 }
 
 /* =========================================
@@ -6462,143 +4832,12 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
         radial-gradient(ellipse at 50% 42%, #F5F5F7 0%, var(--surface-sunken) 62%);
     box-shadow: inset 0 0 0 1px var(--ink-line);
 }
-.pastry-hud {
-    position: absolute;
-    inset: var(--sp-5);
-    z-index: 2;
-    pointer-events: none;
-    font-family: var(--font-serif);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    font-variant-numeric: lining-nums;
-    color: var(--ink);
-}
-.pastry-hud > span { position: absolute; display: inline-flex; align-items: center; gap: var(--sp-2); line-height: 1; }
-.pastry-hud-tl { top: 6px; left: 26px; }
-.pastry-hud-tr { top: 6px; right: 26px; }
-.pastry-hud-bl {
-    bottom: 6px;
-    left: 26px;
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--ink-soft);
-}
-.pastry-hud-tr i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--gold);
-}
-.pastry-hud-mode::after { content: '3D VIEW'; }
-.pastry-gallery:has([data-view="2d"][aria-pressed="true"]) .pastry-hud-mode::after { content: '2D VIEW'; }
-.pastry-gallery:has([data-view="2d"][aria-pressed="true"]) .pastry-hud-bl { visibility: hidden; }
-.pastry-hud b {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    border: 0 solid var(--ink);
-}
-.pastry-hud b:nth-of-type(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
-.pastry-hud b:nth-of-type(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
-.pastry-hud b:nth-of-type(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
-.pastry-hud b:nth-of-type(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
 
 /* 2D／3D 切換：圓膠囊改成方正的遊戲切換鈕 */
-.pastry-gallery .pastry-view-switch {
-    z-index: 3;
-    border-radius: 10px;
-    box-shadow: inset 0 0 0 1px var(--ink), 0 6px 18px -10px rgba(22, 22, 26, 0.4);
-}
-.pastry-gallery .pastry-view-switch button {
-    border-radius: 7px;
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    font-variant-numeric: lining-nums;
-}
 
 /* ---- 購買卡：黑色 RPG 視窗 ---- */
-.pastry-info .pastry-purchase {
-    border-radius: 14px;
-    box-shadow:
-        inset 0 0 0 2px var(--ink),
-        inset 0 0 0 5px var(--white),
-        inset 0 0 0 6px rgba(245, 245, 247, 0.55),
-        0 16px 36px -22px rgba(22, 22, 26, 0.6);
-    padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-8);
-}
-.pastry-info .pastry-buy { gap: var(--sp-2); border-radius: 8px; }
-.pastry-info .pastry-buy::before {
-    content: '';
-    flex: none;
-    border-block: 5px solid transparent;
-    border-left: 7px solid var(--gold);
-}
-.pastry-info .pastry-buy:hover::before,
-.pastry-info .pastry-buy:focus-visible::before { animation: rpg-cursor-bob 0.9s ease-in-out infinite; }
-.pastry-info .pastry-stepper { border-radius: 8px; }
 
 /* ---- 資訊頁籤：遊戲選單 ---- */
-.pastry-tablist {
-    gap: 0;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 -1px 0 var(--ink-line);
-}
-.pastry-tablist button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-2);
-    border-radius: 0;
-    transition: color 0.2s ease;
-}
-.pastry-tablist button::before {
-    content: '';
-    flex: none;
-    border-block: 4px solid transparent;
-    border-left: 6px solid var(--gold);
-    opacity: 0;
-    margin-left: -14px;
-    transition: opacity 0.15s linear;
-}
-.pastry-tablist button::after {
-    content: '';
-    position: absolute;
-    left: 20%;
-    right: 20%;
-    bottom: 0;
-    height: 2px;
-    background: var(--gold);
-    scale: 0 1;
-    transition: scale 0.3s var(--ease-out);
-}
-.pastry-tablist button:hover { color: var(--ink); }
-.pastry-tablist button[aria-selected="true"] { background: none; box-shadow: none; color: var(--ink); }
-.pastry-tablist button[aria-selected="true"]::before { opacity: 1; }
-.pastry-tablist button[aria-selected="true"]::after { scale: 1 1; }
-
-@media (prefers-reduced-motion: reduce) {
-    .pastry-info .pastry-buy:hover::before,
-    .pastry-info .pastry-buy:focus-visible::before { animation: none; }
-    .pastry-tablist button::after { transition: none; }
-}
-
-@media (max-width: 1024px) {
-    .pastry-hud { inset: var(--sp-3); font-size: 11px; }
-    .pastry-hud b { width: 12px; height: 12px; }
-    .pastry-hud-tl, .pastry-hud-tr { top: 3px; }
-    .pastry-hud-tl { left: 18px; }
-    .pastry-hud-tr { right: 18px; }
-    .pastry-hud > .pastry-hud-bl { display: none; }
-    .pastry-info .pastry-purchase { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5); }
-}
 
 /* =========================================
    2026-11-21 品牌區：只留「品牌故事」與「品牌團隊」，極簡電玩科技風（擁有者指定）
@@ -6647,42 +4886,6 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .brand-tabs button:active { transform: none; translate: 0 1px; }
 
 /* PROFILE 檔案列 */
-.brand-facts-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    margin: var(--sp-8) 0 0;
-    padding-bottom: var(--sp-2);
-    border-bottom: 1px solid var(--ink);
-}
-.brand-facts-head span:first-child {
-    font-family: var(--font-serif);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    color: var(--gold-ink);
-}
-.brand-facts-head span:last-child { font-size: var(--fs-small); color: var(--ink-soft); }
-.brand-facts { margin: 0; gap: 0; border-bottom: 1px solid var(--ink-line); }
-.brand-facts li {
-    gap: var(--sp-1);
-    padding: var(--sp-4) var(--sp-5);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-}
-.brand-facts li:first-child { padding-left: 0; }
-.brand-facts li + li { box-shadow: inset 1px 0 0 var(--ink-line); }
-.brand-facts strong {
-    padding: 0;
-    border: 0;
-    font-size: 40px;
-    line-height: 1.1;
-    font-variant-numeric: lining-nums;
-    color: var(--ink);
-}
-.brand-facts small { color: var(--gold-ink); }
 
 /* 標誌檢視視窗（沿用產品區 .pastry-hud 的取景框與標示） */
 .brand-emblem {
@@ -6724,12 +4927,12 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 
 @media (max-width: 1024px) {
     .brand-tabs { gap: var(--sp-2); }
-    .brand-facts-head { margin-top: var(--sp-4); }
-    .brand-facts-head span:first-child { font-size: 12px; }
-    .brand-facts-head span:last-child { font-size: var(--fs-caption); }
-    .brand-facts li { padding: var(--sp-3); box-shadow: none; }
-    .brand-facts li + li { box-shadow: inset 1px 0 0 var(--ink-line); }
-    .brand-facts strong { font-size: 26px; }
+    
+    
+    
+    
+    
+    
     .brand-emblem figcaption { left: calc(var(--sp-3) + 18px); bottom: calc(var(--sp-3) + 3px); font-size: 11px; }
 }
 
@@ -6743,18 +4946,11 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     padding: 0;
     background: none;
 }
-.brand-building-panel .building-showcase-title {
-    font-family: var(--font-serif);
-    font-size: var(--fs-display);
-    font-weight: 900;
-    line-height: 1.25;
-    font-variant-numeric: lining-nums;
-    color: var(--ink);
-}
+
 .brand-building-panel.building-is-open .building-showcase-stage { height: min(72dvh, calc(100dvh - 224px)); }
 @media (max-width: 1024px) {
     #brand > .brand-building-panel { padding: 0; align-content: start; }
-    .brand-building-panel .building-showcase-title { font-size: var(--fs-h2); }
+    
 }
 
 /* =========================================
@@ -7138,10 +5334,6 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-bg::after { content: ""; position: absolute; inset: 0; }
 .xcard-bg-product { background-image: url(../images/xmas/product.jpg); background-size: cover; background-position: 60% 30%; }
 .xcard-bg-product::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.72) 100%); }
-.xcard-bg-brand { background-image: url(../images/xmas/brand.jpg); background-size: cover; background-position: 50% 20%; }
-.xcard-bg-brand::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.82) 72%, rgb(0 0 0 / 0.94) 100%); }
-.xcard-bg-shop { background-image: url(../images/xmas/shop.jpg); background-size: auto 108%; background-position: 100% 40%; }
-.xcard-bg-shop::after { background: linear-gradient(90deg, var(--x-night) 0%, rgb(0 0 0 / 0.9) 28%, rgb(0 0 0 / 0) 52%); }
 
 .xcard-body {
     position: absolute;
@@ -7168,15 +5360,6 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-price { margin: 0; display: flex; align-items: baseline; gap: var(--sp-2); color: var(--gold-soft); }
 .xcard-price span { font-size: 16px; }
 .xcard-price strong { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 56px; line-height: 1; }
-.xcard-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); }
-.xcard-list li { display: flex; align-items: center; gap: var(--sp-3); font-size: 16px; color: var(--x-snow); }
-.xcard-list svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.xcard-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--x-snow-3); }
-.xcard-facts { margin: 0; padding: 0; list-style: none; display: flex; gap: var(--sp-12); }
-.xcard-facts li { display: flex; flex-direction: column; gap: var(--sp-2); }
-.xcard-facts strong { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 56px; line-height: 1; color: var(--gold-soft); }
-.xcard-facts small { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 15px; margin-left: 4px; }
-.xcard-facts span { font-size: 14px; color: var(--x-snow-3); }
 
 .xcard-actions { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
 .xbtn {
@@ -7199,8 +5382,6 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xbtn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 .xbtn-solid { border: 0; background: var(--x-snow); color: var(--x-night); }
 .xbtn-solid:hover { background: #ffffff; }
-.xbtn-ghost { border: 1px solid var(--x-line); background: rgb(0 0 0 / 0.2); color: var(--x-snow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.xbtn-ghost:hover { border-color: rgb(245 245 247 / 0.75); }
 
 /* 認識團隊彈窗：沿用 RPG 隊伍選單 */
 .team-modal-box {
@@ -7231,27 +5412,21 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     .xcard-text { font-size: 15px; line-height: 1.7; }
     .xcard-price strong { font-size: 44px; }
     .xcard-price span { font-size: 14px; }
-    .xcard-list li { font-size: 15px; }
-    .xcard-note { font-size: 13px; text-align: center; }
+    
+    
     .xbtn { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-4); }
-    .xcard-facts {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--sp-2);
-        padding-top: var(--sp-4);
-        border-top: 1px solid rgb(245 245 247 / 0.16);
-    }
-    .xcard-body-split .xcard-copy { display: contents; }
-    .xcard-body-split .xcard-actions { order: 5; margin-top: 0; }
-    .xcard-facts strong { font-size: 32px; }
-    .xcard-facts small { font-size: 13px; margin-left: 2px; }
-    .xcard-facts span { font-size: 13px; }
+    
+    
+    
+    
+    
+    
     .xcard-bg-product { background-size: auto 72%; background-position: 44% 38%; }
     .xcard-bg-product::after { background: linear-gradient(180deg, var(--x-night) 6%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.85) 62%, var(--x-night) 78%); }
-    .xcard-bg-brand { background-size: auto 62%; background-position: 50% 0; }
-    .xcard-bg-brand::after { background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0) 25%, rgb(0 0 0 / 0.85) 50%, var(--x-night) 62%); }
-    .xcard-bg-shop { background-size: auto 66%; background-position: 46% 10%; }
-    .xcard-bg-shop::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 38%, rgb(0 0 0 / 0.88) 54%, var(--x-night) 64%); }
+    
+    
+    
+    
     #team-modal .team-modal-box { width: 100%; height: 88vh; padding: 64px var(--sp-4) var(--sp-6); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7554,8 +5729,6 @@ body { background-color: var(--x-night); }
 }
 .xpanel .xcard-bg::after { content: none; }
 .xpanel .xcard-bg-product { background-position: 50% 45%; }
-.xpanel .xcard-bg-brand { background-position: 50% 30%; }
-.xpanel .xcard-bg-shop { background-size: cover; background-position: 62% 50%; }
 
 /* 文字區 */
 .xpanel .xcard-body {
@@ -7568,42 +5741,19 @@ body { background-color: var(--x-night); }
     padding: var(--sp-12);
 }
 .xpanel .xcard-copy { width: 100%; gap: var(--sp-3); }
-.xpanel .xcard-body-split .xcard-copy,
-.xpanel.xpanel .xcard-body-split .xcard-copy { display: contents; }
-.xpanel .xcard-body-split .xcard-actions { order: 5; }
+
 .xpanel .xcard-title { color: var(--ink); font-size: clamp(26px, 2.4vw, 32px); line-height: 1.3; }
 .xpanel .xcard-text { color: var(--ink-soft); font-size: 15px; line-height: 1.7; }
 .xpanel .xcard-price { color: var(--ink); }
 .xpanel .xcard-price span { color: var(--ink-soft); font-size: 15px; }
 .xpanel .xcard-price strong { font-size: 44px; }
-.xpanel .xcard-list { gap: var(--sp-2); }
-.xpanel .xcard-list li { color: var(--ink); font-size: 15px; }
-.xpanel .xcard-list svg { stroke: var(--gold); }
-.xpanel .xcard-note { color: var(--ink-soft); font-size: 13px; text-align: center; }
-.xpanel .xcard-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-2);
-    padding-top: var(--sp-3);
-    border-top: 1px solid rgb(22 22 26 / 0.1);
-}
-.xpanel .xcard-facts strong { color: var(--ink); font-size: 32px; }
-.xpanel .xcard-facts small { font-size: 13px; margin-left: 2px; }
-.xpanel .xcard-facts span { color: var(--ink-soft); font-size: 13px; }
 
 /* 白卡上的按鈕：實心＝黑底白字，外框＝白底黑框 */
 .xpanel .xcard-actions { margin-top: var(--sp-1); }
 .xpanel .xbtn { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 var(--sp-4); }
 .xpanel .xbtn-solid { background: var(--ink); color: #ffffff; }
 .xpanel .xbtn-solid:hover { background: #000000; }
-.xpanel .xbtn-ghost {
-    background: #ffffff;
-    color: var(--ink);
-    border: 1px solid rgb(22 22 26 / 0.18);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-.xpanel .xbtn-ghost:hover { border-color: rgb(22 22 26 / 0.45); }
+
 .xpanel .xbtn:focus-visible { outline-color: var(--ink); }
 
 #home.xcard {
@@ -7611,7 +5761,6 @@ body { background-color: var(--x-night); }
     min-height: 100vh;
     min-height: 100dvh;
 }
-
 
 @media (max-width: 1024px) {
     #products.xcard, #brand.xcard, #shop.xcard, .xcard.card-stack {
@@ -7661,11 +5810,7 @@ body { background-color: var(--x-night); }
     opacity: 0;
     transform: translateX(85%) translateZ(-100px) rotateY(-24deg);
 }
-.brand-carousel-pending {
-    grid-template: 1fr / 1fr;
-    place-items: center;
-}
-.brand-carousel-pending .xcard-title { color: var(--ink); }
+
 .brand-carousel-arrow:not([hidden]) {
     position: absolute;
     z-index: 3;
@@ -7757,18 +5902,9 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    2. 桌機滑鼠移到產品照上，跟著游標出現淡金光（微互動筆記；手機沒有滑鼠不做）
    3. 「在哪裡買」禮盒照捲進畫面時：照片從稍暗稍大慢慢亮開，再有一道金光掃過（禮盒揭幕）
    ========================================= */
-.xcard-hero-script {
-    margin: calc(var(--sp-3) * -1) 0 0;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(15px, 1.3vw, 19px);
-    letter-spacing: 0.04em;
-    color: var(--gold-soft);
-    opacity: 0.6;
-}
+
 .xcard-hero-copy > :nth-child(4) { animation-delay: 0.15s; }
-.xcard-hero-copy > .xcard-hero-script { animation-name: enter-up-soft; }
+
 @keyframes enter-up-soft {
     from { opacity: 0; translate: 0 20px; }
     to { opacity: 0.6; translate: 0 0; }
@@ -7788,24 +5924,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     .xpanel .xcard-bg-product:hover::after { opacity: 1; }
 }
 
-.xpanel .xcard-bg-shop { overflow: hidden; }
-.xpanel .xcard-bg-shop::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: inherit;
-}
-.xpanel .xcard-bg-shop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, rgb(245 245 247 / 0) 35%, rgb(245 245 247 / 0.28) 50%, rgb(245 245 247 / 0) 65%);
-    translate: -100% 0;
-    opacity: 0;
-}
-#shop.is-inview .xcard-bg-shop::before { animation: gift-unveil 1.6s var(--ease-out) both; }
-#shop.is-inview .xcard-bg-shop::after { animation: gift-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.7s both; }
 @keyframes gift-unveil {
     from { scale: 1.06; filter: brightness(0.55); }
     to { scale: 1; filter: brightness(1); }
@@ -7813,10 +5931,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 @keyframes gift-sweep {
     0% { translate: -100% 0; opacity: 1; }
     100% { translate: 100% 0; opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-    #shop.is-inview .xcard-bg-shop::before,
-    #shop.is-inview .xcard-bg-shop::after { animation: none; }
 }
 
 /* 手機（沒有滑鼠）版的產品照金光：捲進畫面時一道金光掃過，和禮盒卡同一個動作 */
@@ -7878,24 +5992,14 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 .game-card-tab[aria-selected="true"] { color: var(--gold-soft); }
 .game-card-tab:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: -4px; border-radius: 8px; }
-.game-card-cursor { width: 8px; height: 10px; fill: var(--gold-soft); visibility: hidden; }
-.game-card-tab[aria-selected="true"] .game-card-cursor { visibility: visible; animation: rpg-cursor-bob 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 
 .game-card-stage { perspective: 1000px; }
 .game-card-inner { height: 336px; transform-style: preserve-3d; touch-action: pan-y; }
 .game-face { height: 100%; display: flex; flex-direction: column; gap: var(--sp-3); }
 .game-face[hidden] { display: none; }
-.game-face-tag {
-    margin: 0;
-    font-family: var(--font-brand);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.24em;
-    color: rgb(245 245 247 / 0.7);
-}
 
 /* 第一面：角色 */
-.game-hero { display: flex; align-items: center; gap: var(--sp-4); }
+
 .game-avatar {
     flex: none;
     display: grid;
@@ -7907,8 +6011,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
 .game-avatar img { width: 40px; height: 40px; }
-.game-hero-text { display: grid; gap: 2px; min-width: 0; }
-.game-hero-name { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .game-hero-class { font-size: 14px; color: var(--gold-soft); }
 .game-stats { margin: 0; display: grid; }
 .game-stats > div {
@@ -7922,9 +6025,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .game-stats dd { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* 第二面：等級與經驗值 */
-.game-level { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; }
-.game-level-icon { width: 40px; height: 40px; color: var(--gold-soft); }
-.game-level-tier { font-family: 'Noto Serif TC', serif; font-size: 30px; font-weight: 700; color: var(--gold-soft); line-height: 1.2; }
+
 .game-exp { display: grid; gap: var(--sp-2); }
 .game-exp-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .game-exp-head > span:first-child { font-family: var(--font-brand); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--gold-soft); }
@@ -7965,10 +6066,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .game-item-price { font-size: 14px; font-weight: 700; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
 .game-items-pager { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: 13px; color: rgb(255 255 255 / 0.7); }
 .game-items-pager[hidden] { display: none; }
-.game-card-hint { margin: 0; text-align: center; font-size: 12px; color: rgb(255 255 255 / 0.62); }
-@media (prefers-reduced-motion: reduce) {
-    .game-card-tab[aria-selected="true"] .game-card-cursor { animation: none; }
-}
+
 /* 右上角關閉鍵（44px，離邊 20px）不能蓋到頁籤：卡片上方留出關閉鍵的高度 */
 .modal-container.account-modal-box { padding-top: 72px; }
 /* 滑動切換時不要選取到文字（手機長按也不會跳出選取） */
@@ -8044,17 +6142,17 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     #account-modal .game-face { gap: var(--sp-4); }
 
     /* 畫面變大，內容跟著放大、拉開 */
-    #account-modal .game-hero { gap: var(--sp-5); padding: var(--sp-2) 0; }
+    
     #account-modal .game-avatar { width: 84px; height: 84px; border-radius: 16px; }
     #account-modal .game-avatar img { width: 56px; height: 56px; }
-    #account-modal .game-hero-name { font-size: 28px; }
+    
     #account-modal .game-hero-class { font-size: 15px; }
     #account-modal .game-stats > div { min-height: 56px; }
     #account-modal .game-stats dt { font-size: 14px; }
     #account-modal .game-stats dd { font-size: 16px; }
     #account-modal #game-face-1 { justify-content: center; gap: var(--sp-6); }
-    #account-modal .game-level-icon { width: 56px; height: 56px; }
-    #account-modal .game-level-tier { font-size: 38px; }
+    
+    
     #account-modal .game-exp-track { height: 12px; }
 }
 
@@ -8075,16 +6173,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 #cart-modal .modal-close { top: var(--sp-4); right: var(--sp-4); color: rgb(255 255 255 / 0.92); }
 #cart-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); }
-#cart-modal .modal-title {
-    margin: var(--sp-2) 0 0;
-    padding-bottom: var(--sp-3);
-    font-family: 'Noto Serif TC', serif;
-    font-size: 24px;
-    color: rgb(255 255 255 / 0.92);
-    border-bottom-color: rgb(245 245 247 / 0.25);
-}
-#cart-modal .modal-title::before { border-left-color: var(--gold-soft); }
-#cart-modal .modal-title::after { background: var(--gold-soft); }
 
 /* 商品列：像道具欄的一格 */
 #cart-modal .cart-items-list { display: grid; gap: var(--sp-2); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
@@ -8217,7 +6305,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    撐滿，不鎖死高度，分頁才量得到真實高度）。取貨日曆也改成深色。
    ========================================= */
 /* 訂單摘要、匯款資訊：道具欄式的深色小格 */
-:is(#checkout-modal, #cart-modal) .checkout-order-summary,
 :is(#checkout-modal, #cart-modal) .checkout-payment-card {
     margin-bottom: var(--sp-4);
     border: 0;
@@ -8228,15 +6315,11 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.18);
     color: rgb(255 255 255 / 0.92);
 }
-:is(#checkout-modal, #cart-modal) .checkout-order-summary::before { content: none; }
-:is(#checkout-modal, #cart-modal) .checkout-order-summary .summary-line { font-variant-numeric: tabular-nums; }
-:is(#checkout-modal, #cart-modal) .checkout-order-summary .summary-total { border-top-color: rgb(245 245 247 / 0.35); color: var(--gold-soft); }
-:is(#checkout-modal, #cart-modal) .checkout-payment-title { color: var(--gold-soft); }
+
 :is(#checkout-modal, #cart-modal) .checkout-payment-label { color: rgb(255 255 255 / 0.6); }
 :is(#checkout-modal, #cart-modal) .checkout-payment-value { color: rgb(255 255 255 / 0.92); }
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn { width: 44px; height: 44px; margin: -6px -10px -6px 0; color: rgb(245 245 247 / 0.8); }
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn:hover { color: var(--gold-soft); }
-:is(#checkout-modal, #cart-modal) .checkout-payment-note { color: rgb(255 255 255 / 0.62); }
 
 /* 表單 */
 :is(#checkout-modal, #cart-modal) .form-group label { color: rgb(255 255 255 / 0.92); }
@@ -8263,7 +6346,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     background-color: rgb(255 255 255 / 0.08);
     box-shadow: 0 0 0 3px rgb(245 245 247 / 0.18);
 }
-:is(#checkout-modal, #cart-modal) .form-note { color: rgb(255 255 255 / 0.62); }
 
 /* 取貨日曆：深色面板，可選日＝深色圓鈕金細框，選中＝金底黑字 */
 :is(#checkout-modal, #cart-modal) #pickup-panel {
@@ -8300,7 +6382,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 :is(#checkout-modal, #cart-modal) .pickup-foot { border-top-color: rgb(245 245 247 / 0.25); }
 :is(#checkout-modal, #cart-modal) .pickup-foot p { color: rgb(255 255 255 / 0.92); }
 :is(#checkout-modal, #cart-modal) .pickup-ok { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: #000000; font-weight: 700; }
-
 
 /* =========================================
    商品詳情黑金道具卡（2026-11-24 擁有者要求重新設計）
@@ -8559,13 +6640,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-bottom: 5px solid transparent;
     border-left: 8px solid var(--gold);
 }
-.xcard-eyebrow-no {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 700;
-    font-variant-numeric: lining-nums;
-    color: var(--gold-ink, var(--gold));
-}
+
 .xcard-eyebrow-en {
     padding-left: var(--sp-2);
     border-left: 1px solid var(--ink-line);
@@ -8623,18 +6698,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     align-items: flex-start;
     padding: var(--sp-5) var(--sp-5) 0;
 }
-.rpg-card-rank { display: grid; justify-items: start; gap: var(--sp-1); margin: 0; }
-.rpg-card-rank b {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 36px;
-    font-style: italic;
-    font-weight: 700;
-    line-height: 0.9;
-    font-variant-numeric: lining-nums;
-    color: var(--gold-soft);
-    text-shadow: 0 2px 0 rgb(0 0 0 / 0.6);
-}
-.rpg-card-rank span { color: var(--gold-soft); font-size: 13px; letter-spacing: 2px; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+
 .rpg-card-no {
     padding: var(--sp-1) 10px;
     border-radius: 100px;
@@ -8651,7 +6715,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .xpanel-rpg .xcard-copy { width: min(560px, 100%); }
 .xpanel-rpg .xcard-eyebrow { color: rgb(255 255 255 / 0.92); }
 .xpanel-rpg .xcard-eyebrow::before { border-left-color: var(--gold-soft); }
-.xpanel-rpg .xcard-eyebrow-no { color: var(--gold-soft); }
+
 .xpanel-rpg .xcard-eyebrow-en { color: rgb(255 255 255 / 0.6); border-left-color: rgb(255 255 255 / 0.25); }
 .xpanel-rpg .xcard-title { color: rgb(255 255 255 / 0.95); font-size: 30px; font-weight: 900; text-shadow: 0 2px 12px rgb(0 0 0 / 0.7); }
 .xpanel-rpg .xcard-text { color: rgb(255 255 255 / 0.7); }
@@ -8671,19 +6735,10 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 .rpg-card-stats dt { font-size: 11px; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.5); }
 .rpg-card-stats dd { margin: 2px 0 0; font-size: 15px; line-height: 26px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
-.rpg-card-stats dd.rpg-card-num {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
-    line-height: 26px;
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--gold-soft);
-}
-.rpg-card-stats dd.rpg-card-num small { font-size: 13px; margin-right: 2px; }
 
 .xpanel-rpg .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
 .xpanel-rpg .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
-.xpanel-rpg .xbtn-ghost { background: transparent; color: var(--gold-soft); border: 1px solid rgb(245 245 247 / 0.6); }
-.xpanel-rpg .xbtn-ghost:hover { background: rgb(245 245 247 / 0.1); border-color: var(--gold-soft); }
+
 .xpanel-rpg .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
 /* =========================================
@@ -8691,14 +6746,12 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    跟產品卡同一個黑底＋白細框＋金細框。卡片本身不動。
    手機：上面照片（填滿剩下的高度），下面內容；桌機：照片在左、內容在右（沿用 .xpanel 的兩欄）。
    ========================================= */
-.xpanel.xpanel-story,
 .xpanel.xpanel-shop {
     border: 0;
     background: var(--x-night);
     color: rgb(255 255 255 / 0.92);
     box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 40px -12px rgb(245 245 247 / 0.3);
 }
-.xpanel-story::after,
 .xpanel-shop::after {
     content: "";
     position: absolute;
@@ -8710,74 +6763,13 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 :is(.xpanel-story, .xpanel-shop) .xcard-eyebrow { color: rgb(255 255 255 / 0.92); }
 :is(.xpanel-story, .xpanel-shop) .xcard-eyebrow::before { border-left-color: var(--gold-soft); }
-:is(.xpanel-story, .xpanel-shop) .xcard-eyebrow-no { color: var(--gold-soft); }
+
 :is(.xpanel-story, .xpanel-shop) .xcard-eyebrow-en { color: rgb(255 255 255 / 0.6); border-left-color: rgb(255 255 255 / 0.25); }
 :is(.xpanel-story, .xpanel-shop) .xcard-title { color: rgb(255 255 255 / 0.95); font-weight: 900; }
 :is(.xpanel-story, .xpanel-shop) .xcard-text { color: rgb(255 255 255 / 0.7); }
 
 /* ---------- 品牌：劇情對話卡 ---------- */
-.story-scene {
-    position: relative;
-    min-height: 0;
-    background: url(../images/xmas/brand.jpg) 50% 15% / cover no-repeat, var(--x-night);
-}
-.story-scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.4) 18%, rgb(0 0 0 / 0) 34%, rgb(0 0 0 / 0) 70%, var(--x-night) 100%);
-}
-.story-chapter {
-    position: absolute;
-    z-index: 2;
-    top: var(--sp-5);
-    left: var(--sp-5);
-    right: var(--sp-5);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--sp-3);
-}
-.story-chapter-no {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 15px;
-    font-style: italic;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    font-variant-numeric: lining-nums;
-    color: var(--gold-soft);
-}
-.xpanel-story .xcard-body { justify-content: flex-end; gap: var(--sp-4); }
-.story-dialog {
-    position: relative;
-    padding: var(--sp-6) var(--sp-4) var(--sp-5);
-    border-radius: 12px;
-    background: linear-gradient(180deg, #15171d, var(--x-night));
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 0 0 4px var(--x-night), inset 0 0 0 5px rgb(245 245 247 / 0.55);
-}
-.story-speaker {
-    position: absolute;
-    top: -13px;
-    left: 14px;
-    padding: 3px 12px;
-    border-radius: 6px;
-    font-family: 'Noto Serif TC', serif;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--x-night);
-    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
-}
-.xpanel-story .story-dialog .xcard-title { margin: 0 0 var(--sp-2); font-size: 22px; line-height: 1.35; }
-.xpanel-story .story-dialog .xcard-text { margin: 0; font-size: 14px; line-height: 1.8; }
-.story-next {
-    position: absolute;
-    right: 14px;
-    bottom: 6px;
-    font-size: 11px;
-    color: var(--gold-soft);
-    animation: story-next-blink 1.1s steps(2, start) infinite;
-}
+
 @keyframes story-next-blink { to { visibility: hidden; } }
 .story-party { display: flex; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .story-party li {
@@ -8790,124 +6782,23 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
 .story-party b { display: block; font-family: 'Noto Serif TC', serif; font-size: 18px; line-height: 1.3; color: var(--gold-soft); }
-.xpanel-story .story-choices { display: grid; gap: 6px; margin: 0; }
-.story-choice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 var(--sp-4);
-    border: 0;
-    border-radius: 10px;
-    font-family: 'Noto Serif TC', serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: rgb(255 255 255 / 0.92);
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    background: rgb(255 255 255 / 0.04);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
-    -webkit-tap-highlight-color: transparent;
-}
-.story-choice::before {
-    content: "";
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
-    border-left: 8px solid var(--gold-soft);
-    visibility: hidden;
-}
-.story-choice span { margin-left: auto; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 12px; font-weight: 400; color: rgb(255 255 255 / 0.45); }
+
 /* 金色游標：停在第一個選項；滑鼠移到／鍵盤選到哪個，游標就跟過去 */
-.story-choice.is-on,
-.story-choice:is(:hover, :focus-visible) { color: var(--gold-soft); background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6); }
-.story-choices:has(.story-choice:is(:hover, :focus-visible)) .story-choice.is-on:not(:hover, :focus-visible) { color: rgb(255 255 255 / 0.92); background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3); }
-.story-choice.is-on::before,
-.story-choice:is(:hover, :focus-visible)::before { visibility: visible; animation: rpg-cursor-bob 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-.story-choices:has(.story-choice:is(:hover, :focus-visible)) .story-choice.is-on:not(:hover, :focus-visible)::before { visibility: hidden; }
-.story-choice:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 
 /* ---------- 商城：道具商店卡 ---------- */
-.shop-sign {
-    position: relative;
-    min-height: 0;
-    background: url(../images/xmas/shop.jpg) 48% 42% / cover no-repeat, var(--x-night);
-}
-.shop-sign::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 65%, var(--x-night) 100%);
-}
-.shop-board {
-    position: absolute;
-    z-index: 2;
-    top: var(--sp-5);
-    left: 50%;
-    translate: -50% 0;
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 6px 18px var(--sp-2);
-    border-radius: 8px;
-    background: rgb(0 0 0 / 0.75);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
-}
-.shop-board b { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; line-height: 1; letter-spacing: 0.2em; color: var(--gold-soft); }
-.shop-board span { font-family: 'Noto Serif TC', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; color: rgb(255 255 255 / 0.92); }
+
 .xpanel-shop .xcard-body { justify-content: flex-end; }
-.shop-inv { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.shop-slot {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 10px;
-    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
-    border-radius: 10px;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
-}
-.shop-slot.is-on { background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.65); }
-.shop-slot h3 { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 15px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
-.shop-slot p { margin: 1px 0 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
-.shop-ico {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    background: rgb(0 0 0 / 0.8);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
-}
-.shop-ico-photo { background: url(../images/xmas/product.jpg) 58% 48% / 280% auto, var(--x-night); }
-.shop-ico svg { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.shop-price { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; font-variant-numeric: lining-nums; color: var(--gold-soft); white-space: nowrap; }
-.shop-price small { margin-right: 2px; font-size: 12px; }
-.shop-slot.is-locked { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+
 /* 上鎖格子不用整列半透明（字會太淡、看不清），只把字色調暗一階 */
-.shop-slot.is-locked h3 { color: rgb(255 255 255 / 0.72); }
-.shop-slot.is-locked p,
-.shop-slot.is-locked .shop-soon { color: rgb(255 255 255 / 0.6); }
-.shop-slot.is-locked .shop-ico { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
-.shop-slot.is-locked .shop-ico svg { stroke: rgb(255 255 255 / 0.5); }
-.shop-soon { font-size: 12px; color: rgb(255 255 255 / 0.5); white-space: nowrap; }
-.shop-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.shop-rules div { padding: 7px var(--sp-1); border-radius: 8px; text-align: center; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3); }
-.shop-rules dt { font-size: 11px; color: rgb(255 255 255 / 0.5); }
-.shop-rules dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
+
 .xpanel-shop .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
 .xpanel-shop .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
 .xpanel-shop .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
 @media (max-width: 1024px) {
     /* 手機的左右切換箭頭在卡片左上、右上角，章節列放在箭頭下面 */
-    .xpanel-story .story-chapter { top: calc(var(--sp-3) + 44px + var(--sp-2)); left: var(--sp-4); right: var(--sp-4); }
+    
     .xpanel-shop .xcard-copy { gap: var(--sp-3); }
-}
-@media (prefers-reduced-motion: reduce) {
-    .story-next,
-    .story-choice.is-on::before,
-    .story-choice:is(:hover, :focus-visible)::before { animation: none; }
 }
 
 /* =========================================
@@ -9024,18 +6915,12 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .pcard-back-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .pcard-back .xcard-eyebrow { color: rgb(255 255 255 / 0.92); }
 .pcard-back .xcard-eyebrow::before { border-left-color: var(--gold-soft); }
-.pcard-back .xcard-eyebrow-no { color: var(--gold-soft); }
+
 .pcard-back .xcard-eyebrow-en { color: rgb(255 255 255 / 0.6); border-left-color: rgb(255 255 255 / 0.25); }
 
 /* 背面（2026-11-25 第四版，擁有者指定）：上 3D 鳳梨酥、中間內容、下方三個長方形膠囊切換（一開始是產品介紹），點背面任何地方翻回正面。
    3D 展示台吃掉剩下的高度；內容區高度固定為最高那一頁。 */
-.pcard-view {
-    position: relative;
-    flex: 1 1 0;
-    min-height: 150px;
-    border-radius: 14px;
-    overflow: hidden;
-}
+
 .pcard-stage {
     position: absolute;
     inset: 0;
@@ -9050,17 +6935,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .pcard-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .pcard-stage canvas:focus-visible { outline-color: var(--gold-soft); }
 .pcard-stage .pastry-image-note { margin: 0; color: rgb(255 255 255 / 0.6); }
-.pcard-stage-tip {
-    position: absolute;
-    bottom: var(--sp-2);
-    left: 50%;
-    translate: -50% 0;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    color: rgb(255 255 255 / 0.55);
-    pointer-events: none;
-    white-space: nowrap;
-}
 
 /* 內容區（2026-11-25 第四版）：三頁疊在同一格，高度取最高那頁，切換時版面不跳；一開始顯示「產品介紹」 */
 .pcard-lower {
@@ -9128,7 +7002,6 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .pcard-rows .is-warn i { background: rgb(245 245 247 / 0.16); }
 .pcard-rows .is-warn b { color: var(--gold-soft); }
 .pcard-sheet svg.pcard-ico { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
 
 @media (prefers-reduced-motion: reduce) {
     .pcard-inner { transition: none; }
@@ -9302,29 +7175,8 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    產品卡左右滑（2026-11-25 擁有者指定）：沿用品牌卡的 .brand-carousel，
    第二、三張是黑金「準備中」卡（No.002／No.003）。箭頭放在照片中段，不擋右上角 No.001。
    ========================================= */
-.product-pending {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--sp-3);
-    border: 0;
-    background:
-        radial-gradient(70% 50% at 50% 40%, rgb(245 245 247 / 0.16), rgb(245 245 247 / 0) 70%),
-        linear-gradient(170deg, #1C1C1E 0%, var(--x-night) 100%);
-    color: rgb(255 255 255 / 0.92);
-}
-.product-pending::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px var(--x-night), inset 0 0 0 6px rgb(245 245 247 / 0.7);
-}
-.product-pending .xcard-title { margin: 0; color: var(--gold-soft); }
+
 .product-carousel .brand-carousel-arrow:not([hidden]) { top: 34%; transform: translateY(-50%); }
-.product-pending { position: relative; grid-template: 1fr / 1fr; place-items: center; }
-.product-pending .rpg-card-no { position: absolute; top: var(--sp-5); right: var(--sp-5); }
 
 /* =========================================
    換卡箭頭＝遊戲金色三角游標（2026-11-25 擁有者：原本的圓鈕太醜，要淡淡的、像遊戲提示）
@@ -9392,8 +7244,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 .xpanel,
 .xpanel.xpanel-rpg,
-.xpanel.xpanel-shop,
-.xpanel.xpanel-story {
+.xpanel.xpanel-shop {
     box-shadow:
         0 2px 6px rgb(0 0 0 / 0.6),
         0 28px 56px -10px rgb(0 0 0 / 0.95),
@@ -9416,49 +7267,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .bcard .xcard-text { margin: 0; font-size: 15px; line-height: 1.7; }
 .bcard .xcard-actions { margin-top: var(--sp-1); }
 .bcard .xbtn { flex: 1 1 auto; height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.xpanel-rpg .xcard-bg-brand { background-image: url(../images/xmas/brand.jpg); background-size: cover; background-position: 50% 30%; }
-.xpanel-rpg .xcard-bg-team {
-    background:
-        url(../images/staff01-nobg.webp) 50% 12% / auto 62% no-repeat,
-        radial-gradient(46% 34% at 50% 34%, rgb(245 245 247 / 0.32), rgb(245 245 247 / 0) 70%),
-        var(--x-night);
-}
-.xpanel-rpg .xcard-bg-building {
-    display: flex;
-    justify-content: center;
-    padding: 72px var(--sp-6) 0;
-    background:
-        radial-gradient(60% 40% at 50% 28%, rgb(245 245 247 / 0.18), rgb(245 245 247 / 0) 70%),
-        var(--x-night);
-}
-.bcard-floors {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    width: min(100%, 300px);
-    display: flex;
-    flex-direction: column;
-}
-.bcard-floors li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--sp-4);
-    padding: 10px var(--sp-2);
-    border-bottom: 1px solid rgb(245 245 247 / 0.22);
-    color: rgb(255 255 255 / 0.78);
-    font-size: 15px;
-}
-.bcard-floors li:first-child { border-top: 1px solid rgb(245 245 247 / 0.22); }
-.bcard-floors b {
-    width: 2.2em;
-    flex: none;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: lining-nums;
-    color: var(--gold-soft);
-}
+
 /* 品牌卡的換卡三角也放到左右邊緣正中間，跟產品卡一樣（原本在上角會蓋到 No. 編號） */
 #brand .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); width: 44px; height: 88px; }
 #brand .brand-carousel-arrow[data-step="-1"] { left: 0; }
@@ -9466,38 +7275,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .bcard .xcard-title { text-wrap: balance; }
 
 /* 品牌三張卡的背面（2026-11-25 擁有者：加翻面）。翻面、膠囊、四列內容都沿用產品卡的 .pcard 樣式，這裡只補展示區。 */
-.bcard-stage { overflow: hidden; }
-.bcard-logo { width: auto; height: 62%; max-height: 150px; filter: drop-shadow(0 0 24px rgb(245 245 247 / 0.45)); }
-.bcard-portrait { position: absolute; left: 50%; bottom: 0; translate: -50% 0; height: 100%; width: auto; max-width: none; object-fit: contain; }
-.bcard-portrait.is-photo { height: 100%; width: 100%; object-fit: cover; }
-.bcard-portrait-empty { color: rgb(255 255 255 / 0.6); font-size: 14px; letter-spacing: 0.1em; }
-.bcard-tower {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    width: min(60%, 180px);
-    margin-bottom: var(--sp-5);
-}
-.bcard-tower span {
-    display: flex;
-    align-items: center;
-    height: 18px;
-    padding: 0 var(--sp-2);
-    border-radius: 3px;
-    background: rgb(255 255 255 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.25);
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-.bcard-tower span[data-floor="RF"] { width: 78%; margin-inline: auto; }
-.bcard-tower b {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    line-height: 1;
-    font-variant-numeric: lining-nums;
-    color: rgb(255 255 255 / 0.55);
-}
-.bcard-tower span.is-lit { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 0 16px rgb(245 245 247 / 0.45); }
-.bcard-tower span.is-lit b { color: var(--x-night); }
+
 /* 正面多了「點卡片看介紹」，內容整體往上推一點 */
 .bcard .pcard-flip-hint { margin-top: calc(var(--sp-1) * -1); }
 
@@ -9506,7 +7284,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
    - 跟產品卡的差別：不要編號、不要三格數值、不要白金雙框；
      改成照片鋪滿、直寫大標題疊在照片右側、只留一條細金線框。
    ========================================= */
-.bcard-flip .xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
+
 .bcard .rpg-card-head,
 .bcard .rpg-card-stats { display: none; }
 .bcard.xpanel-rpg::before {
@@ -9546,15 +7324,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .bcard .xcard-eyebrow { letter-spacing: 0.24em; }
 .bcard .xcard-text { max-width: 30em; }
 /* 照片讓出右邊給直寫標題 */
-.bcard .xcard-bg-brand { background-position: 30% 30%; }
-.xpanel-rpg.bcard .xcard-bg-team {
-    background:
-        url(../images/staff01-nobg.webp) 22% 10% / auto 64% no-repeat,
-        radial-gradient(44% 32% at 34% 32%, rgb(245 245 247 / 0.3), rgb(245 245 247 / 0) 70%),
-        var(--x-night);
-}
-.xpanel-rpg.bcard .xcard-bg-building { justify-content: flex-start; padding: 72px 84px 0 var(--sp-5); }
-.bcard .bcard-floors li { padding: 14px var(--sp-1); font-size: 14px; white-space: nowrap; gap: var(--sp-3); }
+
 @media (min-width: 1025px) {
     .bcard.xpanel-rpg .xcard-title { top: var(--sp-12); right: var(--sp-12); max-height: 72%; font-size: 48px; }
 }
@@ -9602,46 +7372,10 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 }
 .bcard-seg button[aria-pressed="true"] { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
 .bcard-seg button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
-.bcard-seg-3 { display: grid; width: 100%; }
-.bcard-seg-3 button { min-width: 0; padding: 0 var(--sp-2); }
 
 /* 品牌卡 */
-.bcard-brand.xpanel-rpg::before {
-    background: radial-gradient(60% 34% at 50% 30%, rgb(245 245 247 / 0.2), rgb(245 245 247 / 0) 70%);
-}
-.bcard-logos { position: relative; display: grid; place-items: center; width: 100%; flex: 1 1 auto; min-height: 0; }
-.bcard-logo-img {
-    max-width: 62%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 0 22px rgb(245 245 247 / 0.4));
-    animation: bcard-logo-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.bcard-logo-img[data-pane="1"] { max-width: 50%; }
+
 @keyframes bcard-logo-in { from { opacity: 0; scale: 0.94; } }
-@media (prefers-reduced-motion: reduce) { .bcard-logo-img { animation: none; } }
-.bcard-brand.xpanel-rpg .xcard-title {
-    position: static;
-    writing-mode: horizontal-tb;
-    max-height: none;
-    font-size: 26px;
-    letter-spacing: 0.02em;
-}
-.bcard-brand.xpanel-rpg .xcard-title::before { content: none; }
-.bcard-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.bcard-points li {
-    display: grid;
-    grid-template-columns: 5.5em 1fr;
-    gap: var(--sp-3);
-    padding: 10px 0;
-    border-top: 1px solid rgb(245 245 247 / 0.2);
-    font-size: 14px;
-    line-height: 1.6;
-}
-.bcard-points b { font-family: 'Noto Serif TC', serif; font-weight: 700; color: var(--gold-soft); }
-.bcard-points span { color: rgb(255 255 255 / 0.75); }
 
 /* 人物卡 */
 .bcard-team.xpanel-rpg::before {
@@ -9657,7 +7391,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .bcard-person-empty { margin: auto; color: rgb(255 255 255 / 0.55); font-size: 14px; letter-spacing: 0.1em; }
 .bcard-member-job { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; color: #fff; }
 .bcard-member-job small { display: block; margin-top: 2px; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.55); letter-spacing: 0.04em; }
-.bcard-member-quote { margin: var(--sp-2) 0 0; font-size: 14px; line-height: 1.6; color: var(--gold-soft); }
+
 /* 箭頭一律在卡片正中間的左右（擁有者 2026-11-28） */
 #brand .brand-carousel-arrow:not([hidden]) { top: 50%; }
 /* 電腦版：展示區在左、文字在右 */
@@ -9665,60 +7399,15 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     .bcard.bcard-switch { flex-direction: row; align-items: stretch; }
     .bcard-switch .bcard-stage-top { padding: var(--sp-12) var(--sp-8); }
     .bcard-switch .xcard-body { width: min(44%, 480px); justify-content: center; padding: var(--sp-12) var(--sp-12) var(--sp-12) 0; }
-    .bcard-logos { max-height: 320px; }
+    
     .bcard-team.xpanel-rpg::before { background: linear-gradient(90deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.9) 56%, var(--x-night) 62%); }
     .bcard-people { justify-content: center; }
-}
-@media (min-width: 1025px) {
-    .bcard-logos { flex: none; }
-    .bcard-logo-img { max-height: 300px; max-width: 70%; }
 }
 
 /* =========================================
    道具屋：四個購買入口（2026-11-25 擁有者：卡片上要有蝦皮、7-11、全家的連結）
    2×2 方格，官網那格是金色；還沒開的通路是暗格加鎖頭。
    ========================================= */
-.shop-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.shop-door {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    min-height: 104px;
-    padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-    border-radius: 14px;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.4);
-    color: rgb(255 255 255 / 0.92);
-    text-decoration: none;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-.shop-door-tag {
-    margin-bottom: auto;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--gold-soft);
-}
-.shop-door b { font-family: 'Noto Serif TC', serif; font-size: 18px; font-weight: 700; line-height: 1.3; }
-.shop-door small { font-size: 12px; color: rgb(255 255 255 / 0.55); }
-.shop-door-ico { position: absolute; top: var(--sp-3); right: var(--sp-3); width: 20px; height: 20px; }
-.shop-door-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shop-door.is-main { background: linear-gradient(160deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -12px rgb(245 245 247 / 0.7); color: var(--x-night); }
-.shop-door.is-main .shop-door-tag,
-.shop-door.is-main small { color: rgb(0 0 0 / 0.7); }
-a.shop-door[href]:hover { transform: translateY(-2px); }
-a.shop-door[href]:not(.is-main):hover { background: rgb(245 245 247 / 0.12); box-shadow: inset 0 0 0 1px var(--gold-soft); }
-a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
-.shop-door.is-locked { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); color: rgb(255 255 255 / 0.6); cursor: default; }
-.shop-door.is-locked .shop-door-tag { color: rgb(245 245 247 / 0.6); }
-.shop-door.is-locked b { color: rgb(255 255 255 / 0.72); }
-.shop-note { margin: 0; font-size: 12px; line-height: 1.6; color: rgb(255 255 255 / 0.55); text-align: center; }
-@media (prefers-reduced-motion: reduce) { .shop-door { transition: none; } a.shop-door[href]:hover { transform: none; } }
-@media (min-width: 1025px) {
-    .shop-note { text-align: left; }
-}
 
 /* =========================================
    卡片字級統一（2026-11-25 擁有者：照手機標準處理標題大小）
@@ -9727,7 +7416,7 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
    電腦版大標題 40。
    ========================================= */
 :is(#products, #brand, #shop) .xpanel .xcard-eyebrow { font-size: 17px; }
-:is(#products, #brand, #shop) .xpanel .xcard-eyebrow-no { font-size: 20px; }
+
 :is(#products, #brand, #shop) .xpanel .xcard-eyebrow-en { font-size: 12px; }
 :is(#products, #brand, #shop) .xpanel.xpanel .xcard-title,
 #brand .bcard.xpanel-rpg .xcard-title { font-size: 34px; line-height: 1.2; }
@@ -9736,20 +7425,14 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     #brand .bcard.xpanel-rpg .xcard-title { font-size: 40px; }
 }
 /* 品牌卡標題變兩行後，重點列距收一點，整張卡維持一樣高 */
-@media (max-width: 1024px) { .bcard-points li { padding: 7px 0; } .bcard-switch .bcard-stage-top { padding-top: var(--sp-6); gap: var(--sp-4); } }
-
+@media (max-width: 1024px) {  .bcard-switch .bcard-stage-top { padding-top: var(--sp-6); gap: var(--sp-4); } }
 
 /* ===== 2026-11-28 進化小修（Claude，擁有者同意）=====
    1. 商城卡：還沒開的通路（hidden）不顯示，官網訂購一個按鈕占滿整排
    2. 商城卡底下那行字：每段不拆行，避免「休」單獨掉到下一行
    3. 頁尾：還沒網址的社群圖示、小遊戲（hidden）不顯示 */
-.shop-door[hidden],
 .site-footer-social a[hidden],
 .site-footer-pill[hidden] { display: none !important; }
-.shop-doors:not(:has(.shop-door:not(.is-main):not([hidden]))) { grid-template-columns: 1fr; }
-.shop-doors:not(:has(.shop-door:not(.is-main):not([hidden]))) .shop-door.is-main { grid-column: 1 / -1; }
-.shop-note > span { white-space: nowrap; }
-
 
 /* ===== 品牌區改成一頁往下排（2026-11-28 擁有者：左右滑藏起來的內容很少人看到）=====
    品牌故事 → 人物介紹 → 建築，每段各占一個畫面（卡片大小跟產品卡一樣），
@@ -9766,9 +7449,8 @@ a.shop-door[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
     scroll-margin-top: 0;
 }
 /* 品牌故事卡：三條重點改成一段話（2026-11-28 擁有者），卡片不翻面 */
-.bcard-intro { color: rgb(255 255 255 / 0.78); font-size: 16px; line-height: 1.85; }
-.bcard-brand.xpanel-rpg::after, .bcard-person.xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 
+.bcard-person.xpanel-rpg::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
 
 /* ===== 道具屋重新設計（2026-11-28 擁有者：不要背景圖，只放蝦皮、7-ELEVEN、全家三個連結和說明）=====
    上面標題，下面三列平台；三列平均分掉剩下的高度，卡片永遠填滿不留空。
@@ -9843,47 +7525,28 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 /* 2026-11-28 模擬 iPhone（瀏海 59px、底部 34px、Safari 可視高度約 760）檢查全部卡片：
    產品、人物、建築三張卡的背面內容不能縮（展示區最少 150px），卡片被撐高、跑到底部導覽列下面。
    手機版背面的展示區最少改成 72px（它本來就是吃剩下高度的那一塊），畫面矮時列距再收一點，卡片就能放進一個畫面。 */
-@media (max-width: 1024px) {
-    .pcard-back .pcard-view { min-height: 72px; }
-}
+
 @media (max-width: 1024px) and (max-height: 820px) {
     .xpanel.pcard-back { gap: var(--sp-2); padding-block: var(--sp-4); }
     .pcard-rows li { padding: 6px 0; }
 }
 /* 品牌區人物、建築卡的背面外框也統一成細金線 */
-.bcard-flip .pcard-back::after { box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.55); }
+
 /* 人物卡直寫標題：畫面矮時原本被限制高度 58%，四個字被拆成兩行（「紹／人物介」）。
    改成永遠一行；展示區太矮時字跟著縮（以展示區高度計算，最大 34px）。 */
-#brand .bcard-people .bcard-vtitle.xcard-title { max-height: none; white-space: nowrap; }
+
 @supports (container-type: size) {
     .bcard-people { container-type: size; }
-    #brand .bcard-people .bcard-vtitle.xcard-title { font-size: min(34px, calc((100cqh - 40px) / 4.4)); }
+    
 }
 /* 建築卡（手機）：樓層表原本疊在背景層，畫面矮時會蓋到下面的標題和說明。
    改成樓層表占「說明上方剩下的高度」，五層平均分，永遠剛好填滿、不重疊。 */
-@media (max-width: 1024px) {
-    .bcard-building.xpanel-rpg > .xcard-bg-building {
-        position: relative;
-        inset: auto;
-        flex: 1 1 0;
-        min-height: 0;
-        padding: var(--sp-6) 84px var(--sp-2) var(--sp-5);
-        align-items: stretch;
-    }
-    .bcard-building .bcard-floors { flex: 1; min-height: 0; }
-    .bcard-building .bcard-floors li { flex: 1 1 0; min-height: 0; align-items: center; padding-block: 0; }
-    .bcard-building.xpanel-rpg > .xcard-body { flex: none; }
-}
+
 /* 背面展示區很矮時，展示區裡的小提示字會壓到圖，先藏起來 */
-@media (max-width: 1024px) and (max-height: 820px) {
-    .pcard-back .pcard-stage-tip { display: none; }
-}
 
 /* 2026-11-28 擁有者 iPhone：文字還是沒滿版。新版 iPhone Safari 會照 text-wrap: pretty 故意把每行縮短，右邊留空。
    卡片裡的中文段落一律左右對齊（最後一行靠左），每行都排到右邊。 */
 .xpanel .xcard-text,
-.bcard-intro,
-.bcard-member-quote,
 .store-info small,
 .pcard-rows span {
     text-align: justify;
@@ -9939,7 +7602,6 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 .xcard .xpanel.pcard-back,
 .xcard .xpanel.xpanel-rpg,
 .xcard .xpanel.xpanel-store { box-shadow: none; }
-#brand .bcard-logo-img { filter: none; }
 
 /* 短標籤元件（2026-11-29 文案改短：一段介紹改成幾顆標籤） */
 .xtags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
@@ -10010,23 +7672,19 @@ body { background: var(--glass-page); }
 .fback-rows li:first-child { padding-top: var(--sp-3); }
 .fback-rows b { font-size: 17px; }
 .fback-rows span { font-size: 14px; }
-.fback-btn { align-self: stretch; justify-content: center; flex: 0 0 auto; min-height: 48px; }
 
 /* 開場卡：整個畫面就是一張卡，正面標誌、背面三顆標籤 */
 .hero-flip { position: absolute; inset: 0; z-index: 2; perspective: 1800px; }
 .hero-flip .pcard-inner { position: relative; height: 100%; }
 .hero-flip .pcard-face { position: absolute; inset: 0; }
 .hero-flip .hero-back { transform: rotateY(180deg); }
-.hero-back-title { margin: 0; font: 900 34px/1.3 'Noto Serif TC', serif; color: #fff; }
-.hero-back-tags { justify-content: center; }
-.hero-back-tags li { min-height: 44px; padding: 0 16px; font-size: 16px; }
-.hero-back-tags li b { font-size: 24px; }
+
 .xcard-hero-copy .pcard-flip-hint { margin: 0; }
 
 /* 新卡片沒有 .xpanel-rpg，要自己蓋掉 .xpanel 預設的白底黑字 */
 .xpanel.fcard-foot { background-image: none; color: rgb(255 255 255 / 0.92); }
 /* 擁有者 12-03：關於我們卡外面多一圈白邊（.xpanel 預設 2px 白框），其他卡都沒有，拿掉跟大家一樣 */
-.xpanel.fcard-foot, .xpanel.fcard-foot-back { border: 0; }
+.xpanel.fcard-foot { border: 0; }
 /* 換卡三角一律在卡片正中間左右（跟產品、人物卡一樣） */
 .story-carousel .brand-carousel-arrow:not([hidden]) { top: 50%; transform: translateY(-50%); }
 /* 新加的兩段（常見問題、聯絡）：跟品牌區一樣，每段自己一個畫面 */
@@ -10079,7 +7737,7 @@ body { background: var(--glass-page); }
 .site-footer.card-stack { padding: 0; background: transparent; color: inherit; }
 .xpanel.fcard-foot { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
 .fcard-foot .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
-.fcard-foot .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+
 .fcard-foot-nav { flex: 1 1 auto; display: flex; }
 .fcard-foot-nav .site-footer-links { flex: 1; display: grid; align-content: space-evenly; margin: 0; padding: 0; list-style: none; }
 .fcard-foot-nav .site-footer-links a { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; color: inherit; font-size: 17px; text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
@@ -10098,7 +7756,7 @@ body { background: var(--glass-page); }
 }
 .bcard-person .bcard-stage-top.bcard-people { position: relative; flex: 1 1 auto; min-height: 0; }
 .bcard-people .bcard-person-empty.img-pending { position: absolute; inset: 0; margin: var(--sp-5) var(--sp-5) var(--sp-2); }
-.vshop-pending { flex: 1 1 0; min-height: 0; }
+
 .xpanel.xpanel-rpg.bcard-vshop { background: #000; }
 .xcard-bg-product,
 .xpanel .xcard-bg-product { background-image: none; }
@@ -10114,8 +7772,6 @@ body { background: var(--glass-page); }
     font-size: 14px;
     letter-spacing: 0.12em;
 }
-
-
 
 /* ===================== 卡片撐滿畫面＋粗流光外框（擁有者 2026-11-30）=====================
    距離：手機四周 12px（上面再避開瀏海），下面剛好讓出底部導覽列＋12px；電腦版四周 16px。
@@ -10179,7 +7835,7 @@ body { background: var(--glass-page); }
     backdrop-filter: none;
 }
 .xcard .xpanel.xpanel-rpg::before { background: linear-gradient(180deg, rgb(0 0 0 / 0) 46%, rgb(0 0 0 / 0.92) 62%, #000 70%); }
-.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: radial-gradient(60% 34% at 50% 30%, rgb(245 245 247 / 0.16), rgb(0 0 0 / 0) 70%); }
+
 .xcard .xpanel.pcard-back { background-image: none; }
 
 /* 封面背面：公告 */
@@ -10192,7 +7848,7 @@ body { background: var(--glass-page); }
     text-align: left;
 }
 .hero-news .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
-.hero-news .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
+
 .news-heading { margin: 0; font: 900 28px/1.3 'Noto Serif TC', serif; color: #fff; }
 .news-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .news-list[hidden], .news-heading[hidden] { display: none; }
@@ -10282,7 +7938,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .fsocial.is-yt i { background: #ff0000; }
 .fsocial-name { flex: 1; font: 700 20px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 .fsocial-state { font-size: 14px; color: rgb(255 255 255 / 0.6); }
-.fsocial.is-soon { opacity: 0.55; }
 
 /* 封面翻到公告那面時，往下的箭頭先藏起來，免得蓋到「點卡片回正面」 */
 .xcard-hero-next { transition: opacity 0.3s ease; }
@@ -10308,19 +7963,12 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .lr-count { font-size: 15px; color: rgb(255 255 255 / 0.6); }
 .bcard-person .lr-row > .bcard-member-job { margin: 0; font-size: 17px; text-align: right; }
 /* 品牌：兩行標題一左一右 */
-.xcard-title.lr-stagger { align-self: stretch; display: flex; flex-direction: column; }
-.lr-stagger > span:last-child { align-self: flex-end; }
+
 /* 品牌：C 咖啡 × D 甜點 撐滿一整行 */
-.xcard-title.lr-spread { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; }
-.lr-spread .lr-x { font-size: 0.7em; color: var(--gold-soft); }
 
 /* ===================== 關於我們：背面跟正面同一種排版（擁有者 2026-11-30）=====================
    背面五個連結做成跟正面社群按鈕一樣的大格子，平均撐滿；不放大標題（正面也沒有）。 */
-.xpanel.fcard-foot-back { justify-content: flex-start; gap: var(--sp-4); padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.fcard-foot-back .pcard-back-head { align-self: stretch; }
-.fcard-foot-back .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
-.fcard-foot-back .xcard-eyebrow-no { color: var(--gold-soft); font-size: 20px; }
-.fcard-foot-back .xcard-eyebrow-en { color: rgb(255 255 255 / 0.55); }
+
 .fcard-foot-nav .site-footer-links { display: flex; flex-direction: column; gap: var(--sp-3); }
 .fcard-foot-nav .site-footer-links li { flex: 1 1 0; display: flex; }
 .fcard-foot-nav .site-footer-links a {
@@ -10357,7 +8005,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-right: 2px solid rgb(255 255 255 / 0.45);
     transform: rotate(45deg);
 }
-.fcard-foot-back > .pcard-flip-hint { align-self: center; }
 
 /* 與我聯繫彈窗：LINE 區塊拿掉後，說明放上面、表單放下面（電腦版也一樣，左邊不會空一大塊） */
 .contact-glass-card { flex-direction: column; gap: 0; }
@@ -10412,8 +8059,8 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 
 /* ===================== 品牌一張卡、人物精簡、關於我們全放正面（擁有者 2026-11-30）===================== */
 .bcard-switch [data-pane][hidden] { display: none !important; }
-.bcard-brand .bcard-stage-top { gap: var(--sp-5); }
-.bcard-desc, .bcard-member-intro { align-self: stretch; margin: 0; font-size: 16px; line-height: 1.8; color: rgb(255 255 255 / 0.78); }
+
+.bcard-member-intro { align-self: stretch; margin: 0; font-size: 16px; line-height: 1.8; color: rgb(255 255 255 / 0.78); }
 .bcard-person .xcard-copy { gap: var(--sp-3); }
 
 /* 關於我們：上面社群 2×2，下面購物說明五列，全部撐滿、不翻面 */
@@ -10444,7 +8091,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xpanel,
 .xpanel.xpanel-rpg,
 .xpanel.xpanel-shop,
-.xpanel.xpanel-story,
 .xcard .xpanel,
 .hero-flip .pcard-face,
 .pcard,
@@ -10491,37 +8137,12 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .news-page-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .news-page-no { font: 700 18px 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
 
-
 /* 品牌卡：切換鈕固定在卡片正中心（擁有者 2026-11-30）。上半放標誌、下半放文字，各自在自己那一半置中撐滿。 */
-.xpanel.bcard-brand.pcard-front { position: relative; display: flex; flex-direction: column; }
-.bcard-brand .bcard-seg { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%); }
-.bcard-brand .bcard-stage-top {
-    flex: 0 0 50%;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--sp-6) var(--sp-5) calc(22px + var(--sp-4));
-}
-.bcard-brand .bcard-logos { flex: 1 1 auto; height: 100%; }
-.bcard-brand .xcard-body {
-    flex: 0 0 50%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-top: calc(22px + var(--sp-4));
-}
-.bcard-switch .bcard-brand .bcard-stage-top { position: static; }
-.bcard-brand .bcard-logos { position: relative; }
 
 /* ===================== 統一卡片版型（擁有者 2026-11-30）=====================
    每張會翻面的卡正面都一樣：中間上方放圖片（還沒有就放「圖片準備中」）、中間下方放標題＋精簡介紹，
    卡片最下方是會發光的「點卡片看背面」。 */
-.xpanel.ucard { display: flex; flex-direction: column; padding: 0; background-image: none; color: rgb(255 255 255 / 0.92); }
-.ucard-pic { flex: 1 1 0; min-height: 0; margin: var(--sp-5) var(--sp-5) 0; }
-.ucard-copy { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-4); }
-.ucard-copy .xcard-title { color: #fff; }
+
 .xpanel-store.fback .store-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .xpanel-store.fback .store-list li { flex: 1 1 0; display: flex; }
 .xpanel-store.fback .store-row { flex: 1; }
@@ -10540,7 +8161,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .hero-flip .pcard-front > .xcard-hero-logo { grid-row: 1; align-self: end; }
 .hero-flip .pcard-front > .xcard-hero-title { grid-row: 2; }
 .hero-flip .pcard-front > .xcard-hero-tagline { grid-row: 3; }
-.hero-flip .pcard-front > .xcard-hero-script { grid-row: 4; align-self: start; }
+
 .hero-flip .pcard-front > .pcard-flip-hint { grid-row: 6; align-self: end; }
 #home .xcard-hero-next { display: none; }
 
@@ -10555,18 +8176,8 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 @media (prefers-reduced-motion: reduce) { .pcard-flip-hint { animation: none; } }
 
 /* 品牌卡：文字緊接在切換鈕下面，提示字貼齊卡片最下方（跟其他卡一樣離底 16px） */
-.bcard-brand .xcard-body { justify-content: flex-start; padding-bottom: var(--sp-4); }
-.bcard-brand .xcard-copy { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; }
-.bcard-brand .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
-.ucard-copy > .pcard-flip-hint { margin: 0; }
-.ucard-copy { padding-bottom: var(--sp-4); }
+
 /* 矮螢幕（iPhone SE 這類）：品牌卡下半的字距收一點，才不會超出卡片 */
-@media (max-height: 720px) {
-    .bcard-brand .xcard-body { padding-top: calc(22px + var(--sp-2)); }
-    .bcard-brand .xcard-copy { gap: var(--sp-2); }
-    #brand .bcard-brand .xcard-title { font-size: 26px; }
-    .bcard-brand .bcard-desc { font-size: 15px; line-height: 1.7; }
-}
 
 /* ===================== 人物卡翻面（擁有者 2026-11-30：人物也要正反面）=====================
    正面跟其他卡同一版型（圖、名字｜職稱、一句介紹、發光提示）；背面四列「圖示 項目……內容」左右都有字。 */
@@ -10581,7 +8192,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #brand-part-people .fback-rows li:first-child { border-top: 1px solid rgb(245 245 247 / 0.16); }
 
 /* 品牌標題一行不分段（擁有者 2026-11-30）：字級跟著卡片寬度縮，保證一行放得下 */
-#brand .bcard-brand .xcard-title.bcard-oneline { white-space: nowrap; font-size: min(30px, calc((100vw - 72px) / 10.5)); line-height: 1.3; }
 
 /* ===================== 購物說明全滿彈窗（擁有者 2026-11-30：點進去要全滿，跟卡片同一種樣子）=====================
    黑底白字、3px 流光框、四周留 12px；上面「▶ 購物說明 … 英文 ✕」、標題｜幾項，中間編號條列平均撐滿，最下面「我知道了」。 */
@@ -10668,7 +8278,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .bcard-person .xcard-body { flex: 0 0 50%; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(22px + var(--sp-4)); padding-bottom: var(--sp-4); }
 .bcard-person .xcard-copy { flex: 1 1 auto; display: flex; flex-direction: column; padding-bottom: 0; }
 .bcard-person .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
-
 
 /* ===================== 會員登入全滿（擁有者 2026-11-30：跟購物說明同一種黑卡流光框）=====================
    上面「▶ 會員 … MEMBER ✕」、白色獨角獸標誌撐滿上半、登入／註冊切換（金色）、深色輸入框、金色主按鈕。 */
@@ -10762,21 +8371,13 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     gap: 0;
 }
 .xpanel.showcase > .bcard-stage-top > .img-pending { position: absolute; inset: 0; margin: 0; }
-.xpanel.showcase .bcard-logos { position: relative; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
-.xpanel.showcase .bcard-logo-img { width: auto; height: auto; max-width: 54%; max-height: 62%; object-fit: contain; }
+
 .xpanel.showcase .bcard-stage-top > .bcard-seg { position: absolute; top: auto; bottom: 12px; left: 50%; z-index: 4; transform: translateX(-50%); margin: 0; }
 .xpanel.showcase > .xcard-body { flex: none; display: block; min-height: 0; padding: 0; }
 .xpanel.showcase .xcard-copy,
 .xpanel.showcase > .bcard-vshop-copy { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-4); }
 .xpanel.showcase .xcard-copy > .pcard-flip-hint,
 .xpanel.showcase > .bcard-vshop-copy > .pcard-flip-hint { margin: var(--sp-1) 0 0; align-self: center; }
-
-
-
-
-
-
-
 
 /* ===================== 購物車全滿（擁有者 2026-11-30：跟會員登入同一種黑卡流光框，叉叉同款）=====================
    上面「▶ 購物車 … SHOPPING BAG ✕」，中間未登入貓咪／商品列／空車，小計和結帳鍵固定在底部。 */
@@ -10805,8 +8406,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-login-gate { justify-content: center; }
 /* 購物車條列式（擁有者 2026-11-30：不要滿版大圖，條列你買了什麼）：
    每列＝小圖、名稱和單價、數量加減、刪除；下面「取貨與付款」四列平均撐滿剩下的高度，小計和結帳在底部。 */
-#cart-modal .cart-list-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
-#cart-modal .cart-facts-head { margin-top: var(--sp-5); }
+
 #cart-modal .cart-items-list { flex: none; display: flex; flex-direction: column; gap: 0; margin: 0; }
 #cart-modal .cart-line-item {
     /* 擁有者 2026-12-01：不要左邊的鳳梨酥小圖 → 一列排完：名稱價錢｜數量加減｜刪除 */
@@ -10823,10 +8423,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-line-item .qty-stepper { justify-self: start; align-self: center; gap: var(--sp-2); }
 #cart-modal .cart-line-item .qty-btn { width: 44px; height: 44px; border-radius: 50%; font-size: 16px; }
 #cart-modal .cart-line-remove { align-self: center; width: 44px; height: 44px; }
-#cart-modal .cart-facts { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
-#cart-modal .cart-facts > div { flex: 1 1 0; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); border-bottom: 1px solid rgb(255 255 255 / 0.1); }
-#cart-modal .cart-facts dt { font-size: 14px; color: rgb(255 255 255 / 0.55); }
-#cart-modal .cart-facts dd { margin: 0; font-size: 15px; font-weight: 500; color: #fff; text-align: right; }
+
 #cart-modal #cart-body:has(.cart-empty:not([hidden])) :is(.cart-list-head, .cart-facts) { display: none; }
 /* 擁有者 2026-11-30：拿掉舊的金色細框，改成跟現在卡片一樣的淡白細線（照片不再框兩層） */
 #cart-modal .cart-line-item { background: none; box-shadow: none; }
@@ -10837,7 +8434,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #cart-modal .cart-summary { margin-top: auto; }
 #cart-modal .cart-empty:not([hidden]) ~ .cart-summary { margin-top: 0; }
-
 
 /* ===================== 與我聯繫全滿（擁有者 2026-11-30：跟會員登入、購物車同一種黑卡流光框，叉叉同款）=====================
    上面「▶ 與我聯繫 … CONTACT ✕」、一句說明、表單兩兩並排，留言框撐滿中間剩下的高度，金色送出鍵在底部。 */
@@ -10880,18 +8476,17 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #contact-modal .form-group textarea { flex: 1 1 auto; min-height: 88px; padding: var(--sp-3); resize: none; }
 #contact-modal .form-group :is(input, textarea)::placeholder { color: rgb(255 255 255 / 0.35); }
 #contact-modal .form-group :is(input, select, textarea):focus { outline: 2px solid var(--gold-soft); outline-offset: 1px; border-color: transparent !important; box-shadow: none; }
-#contact-modal .select-wrapper::after { color: rgb(255 255 255 / 0.6); }
+
 #contact-modal .contact-privacy-note { flex: none; margin: 0; color: rgb(255 255 255 / 0.6); font-size: 13px; line-height: 1.6; }
 #contact-modal .contact-privacy-note a { color: rgb(255 255 255 / 0.85); text-decoration: underline; text-underline-offset: 3px; }
 #contact-modal .form-submit-area { flex: none; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 #contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
-#contact-modal .form-note { margin: 0; text-align: center; color: rgb(255 255 255 / 0.55); font-size: 12px; }
+
 @media (max-height: 720px) {
     #contact-modal .contact-glass-card, #contact-modal .contact-form { gap: var(--sp-2); }
     #contact-modal .form-group :is(input, select) { min-height: 44px; }
-    #contact-modal .form-note { display: none; }
+    
 }
-
 
 /* ===================== 鍵盤打開時（擁有者 2026-11-30：鍵盤半透明，後面的金色按鈕會透上來）=====================
    全滿彈窗縮到鍵盤上方（多的內容在彈窗內捲動，只在打字時），標誌先收起來，鍵盤後面改成純色底。 */
@@ -10939,7 +8534,6 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 .item-get-name { color: #fff; }
 .item-get-qty { color: rgb(255 255 255 / 0.6); }
 
-
 /* ===================== 會員卡全滿（擁有者 2026-11-30：跟會員登入、購物車同一種黑卡流光框，叉叉同款）=====================
    上面「▶ 會員卡 … MEMBER CARD ✕」、三格切換（選中金底）、資料列平均撐滿，最下面登出。
    顏色用 .account-modal-box.hsheet 開頭（不用 id），淺色毛玻璃規則才蓋得過。 */
@@ -10975,25 +8569,23 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 #account-modal #game-face-0 .game-stats > div { flex: 1 1 0; min-height: 48px; align-items: center; }
 #account-modal .game-card-tabs { gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; }
 #account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
-#account-modal .game-card-cursor { display: none; }
+
 #account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; }
 
 .account-modal-box.hsheet .game-card { color: #fff; }
 .account-modal-box.hsheet .game-card-tabs { background: rgb(255 255 255 / 0.05); border-bottom-color: rgb(255 255 255 / 0.16); }
 .account-modal-box.hsheet .game-card-tab { background: none; color: rgb(255 255 255 / 0.7); }
 .account-modal-box.hsheet .game-card-tab[aria-selected="true"] { background: var(--gold-soft); color: #111; }
-.account-modal-box.hsheet .game-face-tag { color: rgb(255 255 255 / 0.5); }
+
 .account-modal-box.hsheet .game-avatar { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
 .account-modal-box.hsheet .game-stats > div { border-color: rgb(255 255 255 / 0.12); }
-.account-modal-box.hsheet .game-card-hint { color: rgb(255 255 255 / 0.55); }
+
 .account-modal-box.hsheet .game-item { background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
 .account-modal-box.hsheet .game-item-icon { box-shadow: none; }
 .account-modal-box.hsheet .account-logout-btn { background: rgb(255 255 255 / 0.06); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
 
-
-
 /* ===================== 七天鑑賞期提示＋封面最新公告（擁有者 2026-11-30）===================== */
-.pcard-legal { flex: none; margin: 0; text-align: center; font-size: 12px; letter-spacing: 0.04em; color: rgb(255 255 255 / 0.55); }
+
 .checkout-legal { margin: 0; padding: var(--sp-3); border-radius: 12px; font-size: 13px; line-height: 1.6; color: rgb(255 255 255 / 0.8); background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
 .checkout-legal strong { color: var(--gold-soft); }
 .hero-flip .pcard-front { grid-template-rows: 1fr auto auto auto 1fr auto auto; }
@@ -11012,8 +8604,6 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 .hero-latest svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.6; }
 .hero-latest:active { transform: scale(0.98); }
 .hero-latest:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
-
-
 
 /* 會員卡資訊：名字、等級改成清單列（擁有者 2026-11-30 不放標誌） */
 #account-modal .game-stats .game-hero-class { font-size: inherit; font-weight: 500; }
@@ -11039,9 +8629,9 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
     display: flex; flex-direction: column; justify-content: space-evenly;
     margin: 0; padding: var(--sp-3); overflow: visible; font-size: 15px;
 }
-:is(#checkout-modal, #cart-modal) .checkout-order-summary { flex: 1; }
+
 :is(#checkout-modal, #cart-modal) .checkout-payment-card { flex: 2; }
-:is(#checkout-modal, #cart-modal) .checkout-payment-title { margin: 0; }
+
 :is(#checkout-modal, #cart-modal) .checkout-payment-account { min-width: 0; }
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn { flex: none; }
 :is(#checkout-modal, #cart-modal) .checkout-details { justify-content: flex-start; gap: var(--sp-4); }
@@ -11063,21 +8653,9 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :is(#checkout-modal, #cart-modal) #pickup-panel { padding-inline: var(--sp-2); }
 :is(#checkout-modal, #cart-modal) .pickup-grid, :is(#checkout-modal, #cart-modal) .pickup-weekdays { gap: 0; }
 /* 第 3 步（擁有者 2026-12-01）：三組小標＋明細列，列高平分剩下空間，但不拉得過高 */
-:is(#checkout-modal, #cart-modal) .checkout-review-groups { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-:is(#checkout-modal, #cart-modal) .checkout-review-groups .checkout-subhead { margin-top: var(--sp-2); }
-:is(#checkout-modal, #cart-modal) .checkout-review-groups .checkout-subhead:first-child { margin-top: 0; }
-:is(#checkout-modal, #cart-modal) .checkout-review-facts { flex: 1 1 auto; padding: 0; justify-content: stretch; }
-:is(#checkout-modal, #cart-modal) .checkout-review-facts > div { max-height: 64px; min-height: 40px; }
-:is(#checkout-modal, #cart-modal) .checkout-review-facts > div:last-child { border-bottom: 0; }
-:is(#checkout-modal, #cart-modal) .checkout-review-facts dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 :is(#checkout-modal, #cart-modal) .checkout-legal { font-size: 13px; padding: var(--sp-2) var(--sp-3); margin: 0 !important; }
-.checkout-review-facts > div {
-    display: flex; flex: 1; align-items: center; justify-content: space-between;
-    gap: var(--sp-3); min-height: 40px; border-bottom: 1px solid rgb(255 255 255 / 0.14);
-}
-.checkout-review-facts dt { flex: none; color: rgb(255 255 255 / 0.7); }
-.checkout-review-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-#checkout-review-total { color: var(--gold-soft); font-weight: 700; }
+
 :is(#checkout-modal, #cart-modal) :is(.checkout-legal, .form-note, .auth-error) { margin: 0; }
 :is(#checkout-modal, #cart-modal) .checkout-actions {
     display: grid; flex: none; grid-template-columns: 1fr auto 1fr; align-items: center;
@@ -11121,30 +8699,6 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
     line-height: 1.4;
 }
 #auth-modal:has(#auth-cart-intent:not([hidden])) .auth-modal-logo-icon { display: none; }
-#contact-modal .contact-line {
-    flex: 1;
-    display: grid;
-    align-content: center;
-    justify-items: stretch;
-    gap: var(--sp-3);
-    width: min(100%, 420px);
-    margin-inline: auto;
-}
-.contact-line h2, .contact-line p { margin: 0; }
-#contact-modal .contact-line-link {
-    display: flex;
-    min-height: 48px;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-3);
-    padding-inline: var(--sp-3);
-    border-radius: var(--sp-3);
-    background: #06c755;
-    color: #08160e;
-    font-weight: 700;
-    text-decoration: none;
-}
-.contact-line-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* ===================== 按鈕按下去凹陷（擁有者 2026-12-01）=====================
    所有按鈕、連結列按住時微微縮小＋變暗＋內陰影，像真的按進去；放開彈回。
@@ -11228,14 +8782,13 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: #6E6E73 !important; border-color: rgb(29 29 31 / 0.14) !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(29 29 31 / 0.16) !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color-scheme: light; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(29 29 31 / 0.4); }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1D1D1F !important; }
+
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
 :root[data-theme="light"] .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
 :root[data-theme="light"] .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
@@ -11254,7 +8807,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
-:root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: #6E6E73 !important; }
+
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: #6E6E73 !important; }
 :root[data-theme="light"] :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
@@ -11312,14 +8865,13 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) #cart-subtotal { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-line-item { background: none !important; box-shadow: none !important; border-bottom-color: rgb(29 29 31 / 0.12) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.cart-list-head, .cart-facts dt) { color: #6E6E73 !important; border-color: rgb(29 29 31 / 0.14) !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts dd { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-facts > div { border-bottom-color: rgb(29 29 31 / 0.12) !important; }
+
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .qty-btn { background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .cart-summary { border-top-color: rgb(29 29 31 / 0.16) !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(input, select, textarea) { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(select, textarea) { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color-scheme: light; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) textarea::placeholder { color: rgb(29 29 31 / 0.4); }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .select-wrapper::after { color: #1D1D1F !important; }
+
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .contact-privacy-note a { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) .item-get-card { background: rgb(255 255 255 / 0.72) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 24px 60px -20px rgb(29 29 31 / 0.35) !important; }
 :root:not([data-theme="dark"]) .item-get-card :is(.item-get-name) { color: #1D1D1F !important; }
@@ -11338,7 +8890,7 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-name { color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-meta { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .game-item-price { color: #1D1D1F !important; }
-:root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .pcard-legal { color: #6E6E73 !important; }
+
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest { background: #F2F2F7 !important; border-color: rgb(29 29 31 / 0.16) !important; color: #1D1D1F !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest time { color: #6E6E73 !important; }
 :root:not([data-theme="dark"]) :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) .hero-latest-label { background: #1D1D1F !important; color: #fff !important; }
@@ -11421,7 +8973,7 @@ html, body { background: var(--apple-page); }
 .xcard .xpanel::after,
 .hero-flip .pcard-face::after { animation: none !important; opacity: 1 !important; }
 .xcard .xpanel.xpanel-rpg::before { background: linear-gradient(180deg, transparent 46%, var(--apple-card) 66%) !important; }
-.xcard .xpanel.bcard-brand.xpanel-rpg::before { background: none !important; }
+
 .xtags li { border-color: var(--apple-line); background: var(--apple-card-2); }
 :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet) :is(.pcard-flip-hint, .hs-done) { text-shadow: none !important; }
 /* 霓虹發光全部拿掉：標籤、翻面提示、獲得道具 */
@@ -11472,12 +9024,7 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 .navbar .nav-links :is(a, button):focus-visible { outline-color: var(--brand-cyan) !important; }
 :focus-visible { outline-color: var(--brand-cyan-text); }
 /* 甜點線標籤（粉） */
-.line-tag {
-    display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px;
-    font: 700 12px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.08em;
-}
-.line-tag--dessert { background: var(--brand-pink); color: var(--on-brand) !important; }
-.line-tag--coffee { background: var(--brand-cyan); color: var(--on-brand) !important; }
+
 .rpg-card-head { display: flex; align-items: center; gap: 8px; }
 
 /* ===================== 購物車／會員卡／登入不要蓋住導覽列（擁有者 2026-12-06）=====================
@@ -11512,14 +9059,10 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 }
 .xcard-hero-logo { filter: none !important; }
 
-
 /* ===================== 極簡：拿掉跟中文重複的英文小標（擁有者 2026-12-07）=====================
    卡片小標原本「01 公告 ……… NEWS」，英文只是中文翻譯。英文拿掉後把編號移到右邊，
    一行仍然左右都有字（擁有者規則：不要左重右空）。彈窗右邊本來就有叉叉，英文直接拿掉。 */
 .xcard-eyebrow-en[lang="en"], .hs-en, :is(#checkout-modal, #cart-modal) .checkout-subhead [lang="en"] { display: none !important; }
-.xcard-eyebrow:has(.xcard-eyebrow-en[lang="en"]) .xcard-eyebrow-no,
-.xcard-eyebrow:not(:has(.xcard-eyebrow-en)) .xcard-eyebrow-no { order: 2; margin-left: auto; margin-right: 0; }
-
 
 /* ===================== 淺色模式三層分明（擁有者 2026-12-07：太白、不明顯）=====================
    蘋果淺色的三層：頁面底 #E5E5EA（中灰）→ 卡片 #FFFFFF（實心白＋淡陰影）→ 卡片裡的小方塊 #F2F2F7（淺灰）。
@@ -11535,7 +9078,6 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
     }
 }
 
-
 /* ===================== 卡片小標統一（擁有者 2026-12-07：標題要明顯、位置要一樣）=====================
    每張卡的小標都在卡片左上角同一個位置（上 24、左右 20），粗黑體、字距一致，
    編號一律在最右邊；「1 / 2」「研究方法」這類補充字緊跟在小標後面。
@@ -11547,8 +9089,7 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 }
 .xcard-eyebrow .xcard-eyebrow-en { order: 1; margin-left: 0 !important; padding-left: 0 !important; border: 0 !important;
     font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.04em !important; color: var(--apple-sub) !important; }
-.xcard-eyebrow .xcard-eyebrow-no { order: 2; margin-left: auto !important; margin-right: 0 !important;
-    font: 800 16px/1.3 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em !important; color: var(--apple-sub) !important; }
+
 .xpanel > .xcard-eyebrow-top {
     position: absolute; top: 0; left: 0; right: 0; z-index: 6; margin: 0;
     padding: 24px 20px 28px;
@@ -11564,7 +9105,7 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
     font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-weight: 900 !important; font-size: 30px !important;
     letter-spacing: 0.02em !important;
 }
-.xcard .xpanel .bcard-oneline { font-size: 28px !important; }
+
 /* 小標字色用滿色（淺色模式原本被 72% 透明度的規則壓成灰字） */
 :root :is(.xcard .xpanel, .hero-flip .pcard-face, .xpanel) .xcard-eyebrow.xcard-eyebrow.xcard-eyebrow { color: var(--apple-text) !important; }
 /* 卡片背面的小圖示線條跟著字色走（原本寫死接近白色，淺色模式看不到） */
@@ -11588,12 +9129,8 @@ html body .item-get-card .item-get-label { color: var(--brand-cyan-text) !import
 html body .item-get-card .item-get-label::before,
 html body .item-get-card .item-get-label::after { background: var(--brand-cyan) !important; }
 
-html body #account-modal .game-level-icon { color: var(--brand-cyan) !important; stroke: var(--brand-cyan) !important; }
-html body #account-modal .game-exp-head span:first-child,
-html body #account-modal .game-level ~ * .game-label,
-html body #account-modal .game-face-tag { color: var(--brand-cyan-text) !important; }
+html body #account-modal .game-exp-head span:first-child { color: var(--brand-cyan-text) !important; }
 html body #account-modal .account-tier-progress-fill { background: var(--brand-cyan) !important; box-shadow: none !important; }
-
 
 /* ===================== 產品卡正面放 3D 鳳梨酥（擁有者 2026-12-07：科技感主視覺）=====================
    位置跟原本「圖片準備中」框一樣；模型載好就把虛線框藏起來。不接收手指（捲頁、點了翻面都照舊）。 */
@@ -11608,7 +9145,6 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 .xpanel .pcard-stage-front .pastry-image-note { display: none; }
 .xpanel:not(.has-model) .pcard-stage-front { visibility: hidden; }
 .xpanel.has-model .xcard-bg-product::before { display: none; }
-
 
 /* ===================== 封面主打商品一行（擁有者 2026-12-07）=====================
    放在「最新公告」上面：品名＋價格在左、青色「去看看」在右，一行左右都有字。 */
@@ -11629,7 +9165,6 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 .hero-product-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hero-product:active { transform: scale(0.98); }
 .hero-product:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 3px; }
-
 
 /* 商城卡出口（2026-12-07）：沿用封面主打商品那條青色膠囊，放在三個平台下面 */
 .xpanel-store .shop-direct { margin: var(--sp-4) 0 0; flex: none; }
@@ -11655,7 +9190,6 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     font: 800 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
 }
 
-
 /* ===================== 正面 3D 隱藏、粉紅回來（擁有者 2026-12-07）=====================
    青＝咖啡線＋主要按鈕；粉＝甜點線。目前唯一的商品是土鳳梨酥（甜點），所以「商品本身」的標示用粉：
    封面主打商品那條、產品卡的 ▶ 游標與 No.001。購物、送出等動作按鈕維持青色。 */
@@ -11674,29 +9208,13 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 }
 #cart-body { flex-direction: column; gap: var(--sp-4); }
 #cart-modal .cart-items-list { margin: 0; }
-.cart-foot { display: flex; flex-direction: column; gap: var(--sp-4); }
-.cart-foot[hidden] { display: none; }
-.cart-facts-min { margin: 0 !important; padding: var(--sp-3) var(--sp-4) !important; border-radius: 14px; background: var(--apple-card-2); }
-.cart-facts-min > div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 6px 0 !important; border: 0 !important; }
-.cart-facts-min dt { color: var(--apple-sub) !important; font-weight: 500; }
-.cart-facts-min dd { margin: 0; color: var(--apple-text) !important; font-weight: 700; text-align: right; }
+
 #cart-modal .cart-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 0 !important; padding: 0 !important; border: 0 !important; }
 #cart-modal .cart-summary span:first-child { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 #cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 #cart-modal #btn-go-checkout { margin: 0 !important; }
 
 /* 結帳確認頁 */
-.checkout-receipt { margin: var(--sp-2) 0 0 !important; padding: var(--sp-2) var(--sp-4) !important; border-radius: 16px; background: var(--apple-card-2); }
-.checkout-receipt > div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: 12px 0 !important; border-bottom: 1px solid var(--apple-line) !important; }
-.checkout-receipt > div:last-child { border-bottom: 0 !important; }
-.checkout-receipt > div[hidden] { display: none; }
-.checkout-receipt dt { flex: none; color: var(--apple-sub) !important; font-weight: 500; }
-.checkout-receipt dd { margin: 0; text-align: right; color: var(--apple-text) !important; font-weight: 700; overflow-wrap: anywhere; }
-.checkout-total { display: flex; align-items: baseline; justify-content: space-between; margin: var(--sp-5) 0 0; padding: 0 var(--sp-1); }
-.checkout-total span:first-child { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-.checkout-total span:last-child { font: 800 32px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
-.checkout-review .checkout-legal { margin-top: auto !important; padding-top: var(--sp-4); text-align: center; font-size: 13px !important; color: var(--apple-sub) !important; }
-.checkout-review:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
 
 /* 送出後：訂單與匯款 */
 .checkout-done:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-4); }
@@ -11726,11 +9244,7 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .checkout-done .checkout-payment-card { flex: none !important; height: auto !important; min-height: 0 !important; display: block !important; }
 .checkout-done .checkout-payment-row { flex: none !important; }
 /* 確認頁：收據卡撐滿，合計放在卡片最下面 */
-.checkout-receipt { flex: 1 !important; display: flex !important; flex-direction: column; height: auto !important; }
-.checkout-receipt > .checkout-total { margin-top: auto !important; padding: var(--sp-4) 0 var(--sp-2) !important; border-top: 1px solid var(--apple-line) !important; border-bottom: 0 !important; align-items: baseline; }
-.checkout-receipt > .checkout-total dt { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
-.checkout-receipt > .checkout-total dd { font: 800 32px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-variant-numeric: tabular-nums; }
-.checkout-review .checkout-legal { margin-top: var(--sp-3) !important; padding-top: 0; }
+
 /* 匯款畫面：金額卡撐滿剩下的高度，金額置中放大，期限放在卡裡 */
 .checkout-done-amount { flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); text-align: center; min-height: 160px; }
 .checkout-done-amount b { font-size: 44px; line-height: 1; }
@@ -11802,7 +9316,6 @@ html body .bcard-person .bcard-people > .bcard-person-empty { position: absolute
 html body .bcard-person .bcard-people > .bcard-seg { position: absolute !important; top: auto !important; bottom: 10px !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 4; }
 .bcard-person-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: inherit; }
 .bcard-person-empty:has(.bcard-person-photo) { color: transparent !important; }
-
 
 /* ===================== 會員版面 v2（擁有者 2026-12-07：原本太平庸）=====================
    像遊戲的角色資料頁：上面頭像＋名字＋等級徽章＋經驗值條＋兩個大數字，下面兩個頁籤（資料／紀錄）。
@@ -11983,13 +9496,9 @@ html body :is(#product-modal-add-cart, #products .xcard-buy, #btn-checkout-submi
 /* ===================== 每張卡同一套四個固定上色位置（擁有者 2026-12-08：極簡但有點單調）=====================
    ① 標題列：小三角＋右上編號 青色　② 標題旁小字（BRAND／SHOP／1 / 2…）青色
    ③ 編號下方一條青→粉紅短線＝品牌簽名，每張卡同一個位置　④ 翻面／走進去 粉紅字（主要按鈕已是實心粉紅） */
-:is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-no { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
+
 :is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-en { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
-:is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-no {
-    padding-bottom: 5px !important;
-    background-image: linear-gradient(var(--brand-cyan), var(--brand-cyan)) !important;
-    background-size: 100% 2px !important; background-position: 0 100% !important; background-repeat: no-repeat !important;
-}
+
 :is(#x-none, html) body .xpanel .pcard-flip-hint, :is(#x-none, html) body .xpanel .pcard-flip-hint :is(svg, i, span) { color: var(--brand-pink-text) !important; }
 /* ⑤ 切換鈕選中的那一邊＝目前狀態 → 青色（獨角獸／CD、真實／2D、會員卡資料／紀錄） */
 :is(#x-none, html) body .bcard-seg button[aria-pressed="true"],
@@ -12023,12 +9532,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     content: "" !important; display: block !important; width: 0; height: 0; align-self: center;
     border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--brand-cyan) !important; border-right: 0;
 }
-:is(#x-none, html) body .hero-flip .hero-front-eyebrow .xcard-eyebrow-no {
-    order: 2; margin-left: auto !important; font: 800 16px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em;
-    color: var(--brand-cyan-text) !important; padding-bottom: 5px !important;
-    background-image: linear-gradient(var(--brand-cyan), var(--brand-cyan)) !important; background-size: 100% 2px !important;
-    background-position: 0 100% !important; background-repeat: no-repeat !important;
-}
+
 :is(#x-none, html) body .hero-flip .hero-brand-group { margin: auto 0 !important; padding-bottom: 6vh; display: flex; flex-direction: column; align-items: center; }
 :is(#x-none, html) body .hero-flip .pcard-front .hero-latest { margin-top: 0 !important; }
 :is(#x-none, html) body .hero-flip .pcard-front .theme-toggle { top: auto !important; bottom: 16px !important; right: 20px !important; left: auto !important; }
@@ -12055,31 +9559,12 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 /* ===================== 品牌卡 v2：品牌宣言＋規格數字（擁有者 2026-12-08）=====================
    上：大字口號，第一行靠左、第二行靠右（不左重右空）；中：三格規格（跟產品卡小計／數量／取貨同一種實心格子）；
    下：C 咖啡 × D 甜點／一人工作室；最下：翻面。背面：四步研究方法，青色 01–04 步驟編號。 */
-:is(#x-none, html) body .bcard-brand-v2 {
-    display: flex !important; flex-direction: column !important; gap: var(--sp-4);
-    padding: 84px 20px 16px !important;
-}
-.bv2-hero { flex: 1; min-height: 0; display: flex; align-items: center; }
+
 .bv2-slogan { width: 100%; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2);
     font: 900 clamp(40px, 11.5vw, 56px)/1.12 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
 .bv2-slogan span:last-child { align-self: flex-end; }
-.bv2-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; }
-.bv2-stats > div { display: flex; flex-direction: column-reverse; gap: 6px; padding: var(--sp-4) var(--sp-3); border-radius: 16px; background: var(--apple-card-2); }
-.bv2-stats dt { font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-.bv2-stats dd { margin: 0; font: 800 40px/1 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
-.bv2-stats dd small { margin-left: 3px; font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-.bv2-name { margin: 0; align-items: baseline; }
-.bv2-name p { margin: 0; font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-.bv2-name b { font: 800 17px 'League Spartan', sans-serif; color: var(--apple-text); }
-:is(#x-none, html) body .bcard-brand-v2 > .pcard-flip-hint { align-self: center; margin: 0 !important; }
 
 /* 背面：四步 */
-.bv2-steps { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; }
-.bv2-steps li { flex: 1; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--sp-3);
-    padding: 0 var(--sp-4); border-radius: 16px; background: var(--apple-card-2); min-height: 56px; }
-.bv2-steps i { font: 800 20px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
-.bv2-steps b { font: 800 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.bv2-steps span { font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); text-align: right; }
 
 /* 2026-12-08 擁有者同意：虛擬店先收起來 */
 #brand-part-building[hidden] { display: none !important; }
@@ -12115,31 +9600,13 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { align-content: center; row-gap: 2px; }
 
 /* ===================== 品牌卡 v3：「算出來」的效果＋背面任務進度（擁有者 2026-12-08）===================== */
-.bv2-hero { position: relative; }
-.bv2-hero::before {
-    content: ""; position: absolute; inset: 0 -20px; pointer-events: none;
-    background-image: linear-gradient(var(--apple-line) 1px, transparent 1px), linear-gradient(90deg, var(--apple-line) 1px, transparent 1px);
-    background-size: 24px 24px; background-position: center;
-    -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
-            mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
-    opacity: 0.7;
-}
+
 .bv2-slogan { position: relative; }
-.bv2-line { position: absolute; inset: 12% 0 8%; width: 100%; height: 80%; overflow: visible; pointer-events: none; }
-.bv2-line path { fill: none; stroke: var(--brand-cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round;
-    stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.85; }
-.bcard-brand-v2.calc-pending .bv2-line path { stroke-dashoffset: 1; }
-.bcard-brand-v2.is-calc .bv2-line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(0.23, 1, 0.32, 1); }
-.bv2-lab { position: absolute; top: 4px; right: 0; font: 600 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--apple-sub); }
 
 /* 人物卡：不翻面，座右銘在正面 */
-.bcard-member-motto { margin: var(--sp-2) 0 0; display: flex; align-items: baseline; gap: var(--sp-3); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.bcard-member-motto span { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--apple-card-2); font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-:is(#x-none, html) body .bcard-noflip .bcard-member-motto { color: var(--apple-text) !important; }
-:is(#x-none, html) body .bcard-noflip .bcard-member-motto span { color: var(--apple-sub) !important; }
 
 /* 背面：任務進度（左邊一條線串起四個節點，點一步展開一句） */
-.bv2-progress { color: var(--brand-cyan-text) !important; font-weight: 700; }
+
 .bv2-quest { list-style: none; margin: var(--sp-3) 0 0; padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .bv2-quest::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--brand-cyan); opacity: 0.5; }
 .bv2-quest li { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; transition: flex-grow 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
@@ -12154,7 +9621,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bv2-quest li.is-open i { background: var(--brand-cyan); color: #1D1D1F; }
 .bv2-quest b { font: 800 18px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
 .bv2-quest em { font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
-.bv2-quest li.is-final em { padding: 3px 10px; border-radius: 100px; background: var(--brand-cyan); color: #1D1D1F; font-size: 12px; }
+
 .bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); display: none; }
 .bv2-quest li.is-open p { display: block; animation: pcard-swap-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
 @media (prefers-reduced-motion: reduce) {
@@ -12170,55 +9637,24 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 
 /* ===================== 美感與操作 第一輪（擁有者 2026-12-08：真實資料之後補，先把 UI/UX 做漂亮）===================== */
 /* 共用：科技感小標籤（等寬字、灰色、很小），每張卡最多一兩個 */
-.hud-tag { font: 600 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--apple-sub); white-space: nowrap; }
 
 /* 產品卡：設計圖（取代「圖片準備中」虛線框） */
 :is(#x-none, html) body #products .xcard-bg-product::before { content: "" !important; }
-.pspec { position: absolute; inset: var(--sp-5) var(--sp-5) 48%; border-radius: 18px; overflow: hidden; color: var(--apple-text); z-index: 1; }
-.pspec::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(var(--apple-line) 1px, transparent 1px), linear-gradient(90deg, var(--apple-line) 1px, transparent 1px);
-    background-size: 20px 20px; background-position: center; opacity: 0.6;
-    -webkit-mask-image: radial-gradient(75% 75% at 50% 50%, #000 35%, transparent 100%); mask-image: radial-gradient(75% 75% at 50% 50%, #000 35%, transparent 100%); }
-.pspec svg { position: absolute; inset: 28px 14px 22px; width: calc(100% - 28px); height: calc(100% - 50px); overflow: visible; }
-.pspec-tag { position: absolute; top: 14px; left: 16px; }
-.pspec-tag2 { position: absolute; bottom: 12px; right: 16px; }
-.pspec-line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0.9; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.pspec-thin { stroke-width: 1; opacity: 0.4; }
-.pspec-fill { fill: url(#pspec-hatch); }
-.pspec-hatch-line { stroke: var(--brand-cyan); stroke-width: 1.4; opacity: 0.75; }
-.pspec-call { fill: none; stroke: var(--brand-cyan); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.pspec-dot { fill: var(--brand-cyan); }
-.pspec-label { font: 800 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; fill: var(--apple-text); }
-.pspec-sub { font: 500 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; fill: var(--apple-sub); }
+
 /* 卡片進畫面時：線條依序畫出來、標註再淡入（只在動畫允許時） */
-@media (prefers-reduced-motion: no-preference) {
-    #products .pspec :is(.pspec-line, .pspec-call) { stroke-dashoffset: 1; }
-    #products .pspec :is(.pspec-label, .pspec-sub, .pspec-dot, .pspec-fill) { opacity: 0; }
-    #products.is-inview .pspec .pspec-line { animation: pspec-draw 1.1s cubic-bezier(0.23, 1, 0.32, 1) both; }
-    #products.is-inview .pspec .pspec-line:nth-of-type(3) { animation-delay: 0.15s; }
-    #products.is-inview .pspec .pspec-thin { animation-delay: 0.35s; }
-    #products.is-inview .pspec .pspec-call { animation: pspec-draw 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.7s both; }
-    #products.is-inview .pspec .pspec-fill { animation: pspec-fade 0.5s ease 0.6s both; }
-    #products.is-inview .pspec :is(.pspec-label, .pspec-sub, .pspec-dot) { animation: pspec-fade 0.4s ease 1.1s both; }
-}
+
 @keyframes pspec-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes pspec-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* 人物卡：照片右上角小標籤（照片上用白字＋淡黑底才看得清楚） */
-.person-tag { position: absolute; z-index: 3; top: 56px; right: 20px; padding: 5px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.45); color: rgb(255 255 255 / 0.85);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 /* 左上被「產品」小標壓住 → SPEC 標籤移到左下，跟右下 ISO VIEW 同一排 */
-.pspec .pspec-tag { top: auto; bottom: 12px; left: 16px; }
-
 
 /* ===================== 拿掉遊戲風格（擁有者 2026-12-08：極簡、像蘋果／特斯拉，科技感來自觸感與視覺）===================== */
-.hud-tag, .bv2-lab { display: none !important; }
-.bv2-hero::before, .pspec::before { display: none !important; }
+
 /* 口號：模糊＋往上淡入，第二行晚一點 */
 .bv2-slogan span { transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), filter 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
-.bcard-brand-v2.calc-pending:not(.is-calc) .bv2-slogan span { opacity: 0; filter: blur(14px); transform: translateY(14px); }
-.bcard-brand-v2.is-calc .bv2-slogan span:last-child { transition-delay: 0.18s; }
+
 /* 加入購物車提示：拿掉「獲得道具」的金光星點，改成乾淨的霧面小卡＋粉紅勾勾 */
 .item-get::before, .item-get-glow, .item-get-sparks { display: none !important; }
 :is(#x-none, html) body .item-get-card {
@@ -12230,38 +9666,16 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body :is(.item-get-name, .item-get-qty) { color: var(--apple-sub) !important; }
 
 /* ===================== 品牌卡 v4：特斯拉／蘋果式（擁有者 2026-12-08）===================== */
-:is(#x-none, html) body .bcard-brand-v4 { gap: var(--sp-3) !important; overflow: hidden; }
-.bv4-mark { flex: 1 1 0; min-height: 120px; position: relative; margin: 0 -20px; pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
-.bv4-mark img { position: absolute; top: 50%; right: -26%; height: 112%; width: auto; max-width: none; transform: translateY(-50%);
-    transition: transform 1.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 1.2s ease; }
-:is(#x-none, html)[data-theme="light"] .bv4-mark img { filter: invert(1); }
-@media (prefers-color-scheme: light) { :is(#x-none, html):not([data-theme="dark"]) .bv4-mark img { filter: invert(1); } }
-.bcard-brand-v4.calc-pending:not(.is-calc) .bv4-mark img { opacity: 0; transform: translateY(-50%) scale(1.12); }
-:is(#x-none, html) body .bcard-brand-v4 .bv2-slogan { font-size: clamp(38px, 11vw, 52px); }
+
 /* 規格列：特斯拉式——不要格子，數字大、說明小，中間細線分隔 */
-:is(#x-none, html) body .bv4-specs { gap: 0; padding-top: var(--sp-4); border-top: 1px solid var(--apple-line); }
-:is(#x-none, html) body .bv4-specs > div { background: none !important; padding: 0 var(--sp-2) !important; border-radius: 0; align-items: center; text-align: center; }
-:is(#x-none, html) body .bv4-specs > div + div { border-left: 1px solid var(--apple-line); }
-:is(#x-none, html) body .bv4-specs dd { font-size: 36px; }
+
 /* 背面四步：拿掉格子，改成細線分隔的清單（蘋果設定頁那種） */
-:is(#x-none, html) body .bv2-back .bv2-steps { gap: 0; }
-:is(#x-none, html) body .bv2-back .bv2-steps li { background: none !important; border-radius: 0; padding: 0; border-top: 1px solid var(--apple-line); }
-:is(#x-none, html) body .bv2-back .bv2-steps li:last-child { border-bottom: 1px solid var(--apple-line); }
-:is(#x-none, html) body .bv2-back .bv2-steps i { font-size: 28px; }
-:is(#x-none, html) body .bv2-back .bv2-steps b { font-size: 20px; }
 
 /* 人物卡背面（2D）：跟正面同一套版面，圖還沒到時整塊灰底寫「2D 圖準備中」 */
 :is(#x-none, html) body .person-back .bcard-person-empty { display: grid !important; place-items: center; color: var(--apple-sub); font-size: 14px; letter-spacing: 0.12em; }
 /* 舊規則把品牌卡裡 li 的框線全拿掉 → 分隔線改用背景畫（上一條、最後一列再加下一條） */
-:is(#x-none, html) body .bv2-back .bv2-steps li { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat !important; }
-:is(#x-none, html) body .bv2-back .bv2-steps li:last-child { background: linear-gradient(var(--apple-line), var(--apple-line)) top / 100% 1px no-repeat, linear-gradient(var(--apple-line), var(--apple-line)) bottom / 100% 1px no-repeat !important; }
-:is(#x-none, html) body .bv2-back .bv2-steps i { color: var(--brand-cyan-text) !important; }
 
 /* 品牌卡標誌（擁有者 2026-12-09：裁切後看起來像怪色塊）→ 改成完整顯示、置中，不出血 */
-:is(#x-none, html) body .bv4-mark { margin: 0; -webkit-mask-image: none; mask-image: none; display: grid; place-items: center; }
-:is(#x-none, html) body .bv4-mark img { position: static; transform: none; height: auto; width: auto; max-width: 72%; max-height: 100%; object-fit: contain; }
-:is(#x-none, html) body .bcard-brand-v4.calc-pending:not(.is-calc) .bv4-mark img { opacity: 0; transform: scale(1.08); }
 
 /* ===================== 品牌卡：蘋果式寫法（擁有者 2026-12-09）===================== */
 :is(#x-none, html) body .bba { display: flex !important; flex-direction: column !important; gap: var(--sp-4) !important; text-align: left;
@@ -12358,7 +9772,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body #shop .store-state { font-size: 13px !important; }
 /* 關於我們：社群狀態 12px → 13px、標題旁說明 13px → 14px */
 :is(#x-none, html) body .fsocial-state { font-size: 13px !important; }
-:is(#x-none, html) body .fcard .lr-side { font-size: 14px !important; }
+
 /* 每張卡的「翻面」13px → 14px */
 :is(#x-none, html) body .pcard-flip-hint { font-size: 14px !important; }
 
