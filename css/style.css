@@ -12402,3 +12402,22 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .bba-list > div { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center; gap: var(--sp-4); }
 :is(#x-none, html) body .bba-list dd { text-align: right; }
 :is(#x-none, html) body :is(#x-none, .xcard-eyebrow)::before { content: none !important; display: none !important; border: 0 !important; }
+
+/* ===================== 膠囊按鈕光學留白（擁有者 2026-12-13，參考 Diego Haz 的做法）=====================
+   兩端全圓的按鈕，左右留白設一樣看起來會歪：
+   1. 文字那側：圓角削掉一塊，要多補「半徑 ×（1 − π/4）」≈ 半徑 × 0.21（高 44 → 多 5px）。
+   2. 圖示那側：圖示要跟圓角同心 → 圖示到旁邊的距離＝到上下的距離＝（高 − 圖示高）÷ 2。
+   數字直接算好寫死（不用 pi／lh 新寫法，舊手機也正常）。下面的數字都已扣掉 1px 邊框。 */
+/* 淺色／深色切換（高 44、圖示 18 在左）：圖示側 13、文字側 16＋5 */
+:is(#x-none, html) body .theme-toggle { padding: 0 20px 0 12px; }
+/* 公告翻頁（高 44、箭頭 16）：箭頭側 14、文字側 21 */
+:is(#x-none, html) body .news-page-btn[data-step="-1"] { padding: 0 20px 0 13px; }
+:is(#x-none, html) body .news-page-btn[data-step="1"] { padding: 0 13px 0 20px; }
+/* 封面「最新公告」（高 48）：左邊是小膠囊標籤（高 21）→ 跟外框同心 13.5；右邊箭頭 18 → 15 */
+:is(#x-none, html) body .hero-latest { padding: 0 14px 0 12.5px; }
+/* 封面青色「開放前・官網直接訂」（高 56、無邊框）：左邊文字 16＋6；右邊箭頭 18 → 19（扣掉箭頭外層 4px） */
+:is(#x-none, html) body .hero-product.shop-direct { padding: 0 15px 0 22px; }
+/* 只有字的小膠囊：左右各補半徑 × 0.21 */
+:is(#x-none, html) body .hero-latest-label { padding-inline: 10px; }
+:is(#x-none, html) body .news-tag { padding-inline: 12.5px; }
+:is(#x-none, html) body .date-picker-text-btn { padding-inline: calc(var(--sp-4) + 5px); }
