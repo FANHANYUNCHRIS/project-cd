@@ -178,7 +178,7 @@ body {
     scroll-snap-type: y mandatory; /* 全頁靈敏對齊，原本設在 html 上 */
     background-color: var(--white);
     color: var(--ink);
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
 /* 無障礙跳轉連結：預設藏在畫面外，鍵盤 Tab 到才出現 */
@@ -797,7 +797,7 @@ body {
     color: var(--paper);
     text-decoration: none;
     font-size: var(--fs-caption);
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 2px;
     display: flex;
     flex-direction: column;
@@ -974,7 +974,7 @@ body {
     align-items: center;
     gap: var(--sp-1);
     font-size: var(--fs-caption);
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-weight: bold;
     color: #006600;
 }
@@ -2760,7 +2760,7 @@ a.faq-card {
 }
 
 .history-month-label {
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: var(--fs-small);
     font-weight: 700;
     color: var(--ink);
@@ -2818,7 +2818,7 @@ a.faq-card {
 }
 
 .account-history-order-no {
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: var(--fs-caption);
     font-weight: 700;
     color: var(--ink);
@@ -4635,7 +4635,7 @@ a.faq-card {
 .brand-story-copy h3,
 .building-showcase h2,
 .shopping-section .section-title {
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: var(--fs-display);
     font-weight: 900;
     line-height: 1.25;
@@ -4842,7 +4842,7 @@ a.faq-card {
 .pastry-qty {
     min-width: var(--sp-12);
     text-align: center;
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -4946,7 +4946,7 @@ a.faq-card {
 
 .brand-story-copy h3,
 .brand-panel-head h3 {
-    font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: var(--fs-display);
     font-weight: 900;
     line-height: 1.25;
@@ -5524,7 +5524,7 @@ a.faq-card {
    - 動態曲線全面改成不回彈的 --ease-out；主標題出現時有一道金光掃過。
    ========================================= */
 :root {
-    --font-brand: 'League Spartan', 'Noto Sans TC', sans-serif;
+    --font-brand: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     --gold: #D1D1D6;
     --gold-ink: #6E6E73;
     --gold-soft: #F5F5F7;
@@ -5737,7 +5737,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
     font-variant-numeric: lining-nums;
     padding-top: 4px;
 }
-.pastry-stats .pastry-stat-num small { font-family: 'Noto Sans TC', sans-serif; font-size: var(--fs-small); }
+.pastry-stats .pastry-stat-num small { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: var(--fs-small); }
 
 /* 購買卡：黑底，價格淺金，按鈕白底細金邊 */
 .pastry-info .pastry-purchase {
@@ -6180,7 +6180,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .section-index-current { display: inline-block; font-size: 22px; font-weight: 600; line-height: 1; }
 .section-index-total { font-size: 14px; font-weight: 600; }
 .section-index-name {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.3em;
@@ -6480,7 +6480,7 @@ html:not(.is-festive) .hero-santa-hat { display: none; }
 .pastry-hud-bl {
     bottom: 6px;
     left: 26px;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -7175,7 +7175,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-facts { margin: 0; padding: 0; list-style: none; display: flex; gap: var(--sp-12); }
 .xcard-facts li { display: flex; flex-direction: column; gap: var(--sp-2); }
 .xcard-facts strong { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 56px; line-height: 1; color: var(--gold-soft); }
-.xcard-facts small { font-family: 'Noto Sans TC', sans-serif; font-size: 15px; margin-left: 4px; }
+.xcard-facts small { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 15px; margin-left: 4px; }
 .xcard-facts span { font-size: 14px; color: var(--x-snow-3); }
 
 .xcard-actions { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
@@ -7187,7 +7187,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     height: 52px;
     padding: 0 var(--sp-6);
     border-radius: 26px;
-    font: 500 16px 'Noto Sans TC', sans-serif;
+    font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     text-decoration: none;
     cursor: pointer;
@@ -7364,7 +7364,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     border-radius: 22px;
     background: var(--ink);
     color: #ffffff;
-    font: 500 15px 'Noto Sans TC', sans-serif;
+    font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
     transition: opacity 0.15s ease, transform 0.15s var(--ease-out);
 }
@@ -7731,7 +7731,7 @@ body { background-color: var(--x-night); }
     border-radius: 16px;
     background: var(--gold);
     color: var(--ink);
-    font: 500 13px 'Noto Sans TC', sans-serif;
+    font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     text-decoration: none;
     white-space: nowrap;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -8817,7 +8817,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-left: 8px solid var(--gold-soft);
     visibility: hidden;
 }
-.story-choice span { margin-left: auto; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; font-weight: 400; color: rgb(255 255 255 / 0.45); }
+.story-choice span { margin-left: auto; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 12px; font-weight: 400; color: rgb(255 255 255 / 0.45); }
 /* 金色游標：停在第一個選項；滑鼠移到／鍵盤選到哪個，游標就跟過去 */
 .story-choice.is-on,
 .story-choice:is(:hover, :focus-visible) { color: var(--gold-soft); background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6); }
@@ -8990,7 +8990,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border: 0;
     background: none;
     color: rgb(255 255 255 / 0.62);
-    font: 500 13px 'Noto Sans TC', sans-serif;
+    font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
 }
@@ -9087,7 +9087,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     background: rgb(0 0 0 / 0.6);
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
     color: rgb(255 255 255 / 0.78);
-    font: 700 14px 'Noto Sans TC', sans-serif;
+    font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.04em;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -9595,7 +9595,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     border-radius: 100px;
     background: transparent;
     color: rgb(255 255 255 / 0.7);
-    font: 500 14px 'Noto Sans TC', sans-serif;
+    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
     transition: background-color 0.25s ease, color 0.25s ease;
@@ -9656,7 +9656,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .bcard-person-img.is-photo { object-fit: cover; object-position: 50% 25%; }
 .bcard-person-empty { margin: auto; color: rgb(255 255 255 / 0.55); font-size: 14px; letter-spacing: 0.1em; }
 .bcard-member-job { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; color: #fff; }
-.bcard-member-job small { display: block; margin-top: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.55); letter-spacing: 0.04em; }
+.bcard-member-job small { display: block; margin-top: 2px; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.55); letter-spacing: 0.04em; }
 .bcard-member-quote { margin: var(--sp-2) 0 0; font-size: 14px; line-height: 1.6; color: var(--gold-soft); }
 /* 箭頭一律在卡片正中間的左右（擁有者 2026-11-28） */
 #brand .brand-carousel-arrow:not([hidden]) { top: 50%; }
@@ -10252,7 +10252,7 @@ body { background: var(--glass-page); }
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 16px 'Noto Sans TC', sans-serif;
+    font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
 }
 .news-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -10280,7 +10280,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .fsocial.is-fb i { background: #1877f2; }
 .fsocial.is-ig i { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
 .fsocial.is-yt i { background: #ff0000; }
-.fsocial-name { flex: 1; font: 700 20px/1.2 'Noto Sans TC', sans-serif; }
+.fsocial-name { flex: 1; font: 700 20px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 .fsocial-state { font-size: 14px; color: rgb(255 255 255 / 0.6); }
 .fsocial.is-soon { opacity: 0.55; }
 
@@ -10304,7 +10304,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .lr-side { flex: 0 1 auto; margin: 0; text-align: right; font-family: 'Noto Serif TC', serif; font-weight: 700; color: rgb(255 255 255 / 0.85); }
 .lr-price { font: 700 30px/1 'Cormorant Garamond', serif; color: var(--gold-soft); white-space: nowrap; }
 .lr-price small { font-size: 15px; margin-right: 2px; }
-.lr-price span { font: 500 14px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+.lr-price span { font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
 .lr-count { font-size: 15px; color: rgb(255 255 255 / 0.6); }
 .bcard-person .lr-row > .bcard-member-job { margin: 0; font-size: 17px; text-align: right; }
 /* 品牌：兩行標題一左一右 */
@@ -10334,7 +10334,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 18px;
     background: rgb(255 255 255 / 0.04);
     color: #fff;
-    font: 700 18px/1.2 'Noto Sans TC', sans-serif;
+    font: 700 18px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 .fcard-foot-nav .site-footer-links a:active { transform: scale(0.98); }
 .fcard-foot-nav .site-footer-links a:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
@@ -10398,7 +10398,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 14px 'Noto Sans TC', sans-serif;
+    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
 }
@@ -10420,7 +10420,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xpanel.fcard-foot { gap: var(--sp-3); }
 .fabout-head { align-items: baseline; }
 .fabout-title { margin: 0; font: 900 20px/1.3 'Noto Serif TC', serif; color: #fff; }
-.fabout-head .lr-side { font: 500 13px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.55); }
+.fabout-head .lr-side { font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.55); }
 .fsocial-list.fsocial-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .fsocial-grid li { display: flex; }
 .fsocial-grid .fsocial {
@@ -10483,7 +10483,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 15px 'Noto Sans TC', sans-serif;
+    font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
 }
 .news-page-btn:disabled { opacity: 0.3; cursor: default; }
@@ -10573,7 +10573,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .pcard-back-head > .xcard-eyebrow { flex: 1 1 auto; }
 #brand-part-people .fback-rows li { grid-template-columns: 36px auto 1fr; }
 #brand-part-people .fback-rows li > span { justify-self: end; text-align: right; font: 700 17px/1.4 'Noto Serif TC', serif; color: #fff; }
-#brand-part-people .fback-rows b { font: 500 15px 'Noto Sans TC', sans-serif; color: rgb(255 255 255 / 0.6); }
+#brand-part-people .fback-rows b { font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
 
 #brand-part-people .fback-rows li { align-content: center; padding: 0; }
 #brand-part-people .fback-rows { display: flex; flex-direction: column; }
@@ -10627,7 +10627,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .hs-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .hs-eyebrow { flex: 1; display: flex; align-items: center; gap: var(--sp-2); margin: 0; font: 700 17px 'Noto Serif TC', serif; letter-spacing: 0.12em; color: #fff; }
 .hs-tri { width: 0; height: 0; border-left: 8px solid var(--gold-soft); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.hs-en { margin-left: auto; font: 700 12px 'Noto Sans TC', sans-serif; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.55); }
+.hs-en { margin-left: auto; font: 700 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.55); }
 .hs-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; padding: 0; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.06); color: #fff; cursor: pointer; }
 .hs-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .hs-x:focus-visible, .hs-done:focus-visible, .hs-seg button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
@@ -10636,7 +10636,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .hs-count { margin: 0; flex: none; font: 700 15px 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.6); }
 .hs-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
 .hs-seg[hidden] { display: none; }
-.hs-seg button { min-height: 40px; border: 0; border-radius: 100px; background: none; color: rgb(255 255 255 / 0.7); font: 700 15px 'Noto Sans TC', sans-serif; cursor: pointer; }
+.hs-seg button { min-height: 40px; border: 0; border-radius: 100px; background: none; color: rgb(255 255 255 / 0.7); font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; cursor: pointer; }
 .hs-seg button[aria-selected="true"] { background: var(--gold-soft); color: #111; }
 .hs-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid rgb(255 255 255 / 0.14); }
 .hs-list li { flex: 1 0 auto; display: grid; grid-template-columns: 44px 1fr; align-items: center; column-gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
@@ -10652,7 +10652,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 700 17px 'Noto Sans TC', sans-serif;
+    font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.1em;
     cursor: pointer;
     text-shadow: 0 0 6px rgb(103 232 249 / 0.9), 0 0 14px rgb(129 140 248 / 0.7), 0 0 26px rgb(236 72 153 / 0.5);
@@ -10684,7 +10684,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #auth-modal .auth-modal-logo-icon { width: auto; height: clamp(56px, 14vh, 120px); filter: none; }
 #auth-modal .auth-modal-logo-text { color: #fff; font-size: 26px; }
 #auth-modal .auth-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
-#auth-modal .auth-tab { min-height: 44px; border: 0; border-radius: 100px; background: none; box-shadow: none; color: rgb(255 255 255 / 0.7); font: 700 16px 'Noto Sans TC', sans-serif; }
+#auth-modal .auth-tab { min-height: 44px; border: 0; border-radius: 100px; background: none; box-shadow: none; color: rgb(255 255 255 / 0.7); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 #auth-modal .auth-tab.active { background: var(--gold-soft); color: #111; }
 #auth-modal .auth-form { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
 #auth-modal .auth-form[hidden] { display: none; }
@@ -10705,7 +10705,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #auth-modal .ios-toggle-track { background: rgb(255 255 255 / 0.2); }
 #auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .ios-toggle-track { background: var(--gold-soft); }
 #auth-modal .form-submit-area { margin: 0; }
-#auth-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#auth-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
 #auth-modal .auth-forgot-link { align-self: center; color: rgb(255 255 255 / 0.7); background: none; }
 #auth-modal .auth-error { color: #fda4af; }
 #auth-modal .date-picker-panel, #auth-modal .custom-select-panel { background: #111; color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
@@ -10805,7 +10805,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-login-gate { justify-content: center; }
 /* 購物車條列式（擁有者 2026-11-30：不要滿版大圖，條列你買了什麼）：
    每列＝小圖、名稱和單價、數量加減、刪除；下面「取貨與付款」四列平均撐滿剩下的高度，小計和結帳在底部。 */
-#cart-modal .cart-list-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
+#cart-modal .cart-list-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
 #cart-modal .cart-facts-head { margin-top: var(--sp-5); }
 #cart-modal .cart-items-list { flex: none; display: flex; flex-direction: column; gap: 0; margin: 0; }
 #cart-modal .cart-line-item {
@@ -10817,7 +10817,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
 #cart-modal .cart-line-thumb { width: 52px; height: 52px; min-height: 0; align-self: center; border-radius: 12px; background: url(../images/xmas/product.jpg) 55% 55% / 220% auto no-repeat, #000000; }
-#cart-modal .cart-line-name { font: 700 16px 'Noto Sans TC', sans-serif; overflow-wrap: anywhere; }
+#cart-modal .cart-line-name { font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; overflow-wrap: anywhere; }
 #cart-modal .cart-line-info { min-width: 0; }
 #cart-modal .cart-line-price { margin-top: 2px; }
 #cart-modal .cart-line-item .qty-stepper { justify-self: start; align-self: center; gap: var(--sp-2); }
@@ -10884,7 +10884,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #contact-modal .contact-privacy-note { flex: none; margin: 0; color: rgb(255 255 255 / 0.6); font-size: 13px; line-height: 1.6; }
 #contact-modal .contact-privacy-note a { color: rgb(255 255 255 / 0.85); text-decoration: underline; text-underline-offset: 3px; }
 #contact-modal .form-submit-area { flex: none; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-#contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
 #contact-modal .form-note { margin: 0; text-align: center; color: rgb(255 255 255 / 0.55); font-size: 12px; }
 @media (max-height: 720px) {
     #contact-modal .contact-glass-card, #contact-modal .contact-form { gap: var(--sp-2); }
@@ -10974,9 +10974,9 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 #account-modal #game-face-0 .game-stats { flex: 1 1 auto; display: flex; flex-direction: column; }
 #account-modal #game-face-0 .game-stats > div { flex: 1 1 0; min-height: 48px; align-items: center; }
 #account-modal .game-card-tabs { gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; }
-#account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'Noto Sans TC', sans-serif; }
+#account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 #account-modal .game-card-cursor { display: none; }
-#account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'Noto Sans TC', sans-serif; letter-spacing: 0.1em; }
+#account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; }
 
 .account-modal-box.hsheet .game-card { color: #fff; }
 .account-modal-box.hsheet .game-card-tabs { background: rgb(255 255 255 / 0.05); border-bottom-color: rgb(255 255 255 / 0.16); }
@@ -11003,7 +11003,7 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
     display: flex; align-items: center; gap: var(--sp-2);
     width: 100%; min-height: 48px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-4);
     border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px;
-    background: rgb(255 255 255 / 0.05); color: #fff; font: 500 14px 'Noto Sans TC', sans-serif; text-align: left; cursor: pointer;
+    background: rgb(255 255 255 / 0.05); color: #fff; font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
 }
 .hero-latest[hidden] { display: none; }
 .hero-latest-label { flex: none; padding: 2px 8px; border-radius: 100px; background: var(--gold-soft); color: #111; font-size: 12px; font-weight: 700; }
@@ -11046,7 +11046,7 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn { flex: none; }
 :is(#checkout-modal, #cart-modal) .checkout-details { justify-content: flex-start; gap: var(--sp-4); }
 /* 第 2 步重新排版（擁有者 2026-12-01）：分組小標＋姓名電話並排＋備註撐滿 */
-:is(#checkout-modal, #cart-modal) .checkout-subhead { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--sp-1) * -1); padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
+:is(#checkout-modal, #cart-modal) .checkout-subhead { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--sp-1) * -1); padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
 :is(#checkout-modal, #cart-modal) .checkout-subhead [lang="en"] { font-family: Inter, sans-serif; font-size: 11px; letter-spacing: 0.2em; }
 :is(#checkout-modal, #cart-modal) .checkout-details .form-group label { display: block; margin-bottom: var(--sp-2); }
 :is(#checkout-modal, #cart-modal) .checkout-details .field-hint { margin: var(--sp-2) 0 0; font-size: 13px; }
@@ -11085,7 +11085,7 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 }
 :is(#checkout-modal, #cart-modal) .checkout-actions button {
     min-height: 44px; margin: 0; padding: var(--sp-2); border-radius: 100px;
-    font: 700 16px 'Noto Sans TC', sans-serif;
+    font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 #checkout-prev { border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: #fff; }
 #checkout-prev:disabled { visibility: hidden; }
@@ -11102,13 +11102,13 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 
 /* 官網品牌字、英數與中文標題 */
 :is(.xcard, .hsheet) :is(h1, h2, h3, .xcard-title, .hs-eyebrow, .bcard-member-name, .news-title, .lr-side, .fabout-title) {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 :is(.xcard, .hsheet) :is(.xcard-hero-title, .xcard-eyebrow-no, .lr-price, .news-page-no, .hs-num, .news-item time, .news-meta time, .hero-latest time) {
     font-family: var(--font-brand);
 }
 :is(.xcard, .hsheet) :is(.xcard-eyebrow-en, .hs-en) {
-    font-family: Inter, 'Noto Sans TC', sans-serif;
+    font-family: Inter, 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
 /* 登入接續購物與聯絡入口 */
@@ -11474,7 +11474,7 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 /* 甜點線標籤（粉） */
 .line-tag {
     display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px;
-    font: 700 12px/1 'Noto Sans TC', sans-serif; letter-spacing: 0.08em;
+    font: 700 12px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.08em;
 }
 .line-tag--dessert { background: var(--brand-pink); color: var(--on-brand) !important; }
 .line-tag--coffee { background: var(--brand-cyan); color: var(--on-brand) !important; }
@@ -11542,13 +11542,13 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
    有圖的卡（產品、品牌、人物、虛擬店）小標浮在圖的上緣，底下墊一層卡片底色的漸層讓字看得清楚。 */
 .xcard-eyebrow {
     display: flex !important; align-items: baseline; gap: 8px;
-    font: 800 16px/1.3 'Noto Sans TC', sans-serif !important; letter-spacing: 0.08em !important;
+    font: 800 16px/1.3 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em !important;
     color: var(--apple-text) !important;
 }
 .xcard-eyebrow .xcard-eyebrow-en { order: 1; margin-left: 0 !important; padding-left: 0 !important; border: 0 !important;
-    font: 500 14px 'Noto Sans TC', sans-serif !important; letter-spacing: 0.04em !important; color: var(--apple-sub) !important; }
+    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.04em !important; color: var(--apple-sub) !important; }
 .xcard-eyebrow .xcard-eyebrow-no { order: 2; margin-left: auto !important; margin-right: 0 !important;
-    font: 800 16px/1.3 'League Spartan', 'Noto Sans TC', sans-serif !important; letter-spacing: 0.06em !important; color: var(--apple-sub) !important; }
+    font: 800 16px/1.3 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em !important; color: var(--apple-sub) !important; }
 .xpanel > .xcard-eyebrow-top {
     position: absolute; top: 0; left: 0; right: 0; z-index: 6; margin: 0;
     padding: 24px 20px 28px;
@@ -11561,7 +11561,7 @@ html body :is(.btn-submit, .pickup-ok):disabled { background: var(--brand-cyan) 
 
 /* 主標題：同一個字體、同一個大小 */
 :is(.xcard .xpanel, .hero-flip .pcard-face) :is(.xcard-title, .bcard-member-name, .hero-news .news-title-main) {
-    font-family: 'Noto Sans TC', sans-serif !important; font-weight: 900 !important; font-size: 30px !important;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-weight: 900 !important; font-size: 30px !important;
     letter-spacing: 0.02em !important;
 }
 .xcard .xpanel .bcard-oneline { font-size: 28px !important; }
@@ -11620,11 +11620,11 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     display: flex; align-items: center; gap: var(--sp-3);
     width: 100%; min-height: 56px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-5);
     border: 0; border-radius: 100px; background: var(--brand-cyan); color: var(--on-brand);
-    font: 700 16px 'Noto Sans TC', sans-serif; text-align: left; cursor: pointer;
+    font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
 }
 .hero-product[hidden] { display: none; }
 .hero-product-name { flex: none; font-weight: 900; }
-.hero-product-price { flex: 1; min-width: 0; font: 700 16px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+.hero-product-price { flex: 1; min-width: 0; font: 700 16px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
 .hero-product-go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 15px; }
 .hero-product-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hero-product:active { transform: scale(0.98); }
@@ -11633,7 +11633,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 
 /* 商城卡出口（2026-12-07）：沿用封面主打商品那條青色膠囊，放在三個平台下面 */
 .xpanel-store .shop-direct { margin: var(--sp-4) 0 0; flex: none; }
-.xpanel-store .shop-direct .hero-product-price { font-family: 'Noto Sans TC', sans-serif; }
+.xpanel-store .shop-direct .hero-product-price { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 
 /* 舊樣式也用了 .hero-product-price／-go 的名字：青色膠囊裡的價格字強制用深色，「去看看」保留深色小鍵 */
 .hero-product .hero-product-price { color: var(--on-brand) !important; opacity: 0.8; }
@@ -11644,7 +11644,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     html .navbar .nav-links a.mobile-tab-selected .mobile-tab-svg { order: 1; scale: 1.05 !important; }
     html .navbar .nav-links a.mobile-tab-selected .nav-text {
         display: block !important; order: 2; position: static;
-        font: 700 10px/1 'Noto Sans TC', sans-serif !important; letter-spacing: 0.06em; color: var(--brand-cyan) !important;
+        font: 700 10px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em; color: var(--brand-cyan) !important;
     }
     html .navbar .nav-links a.mobile-tab-selected .nav-text::before { display: none !important; }
 }
@@ -11652,7 +11652,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 :root .hero-product .hero-product-go.hero-product-go {
     background: none !important; box-shadow: none !important; border: 0 !important;
     color: var(--on-brand) !important; padding: 0 4px !important; min-height: 0 !important;
-    font: 800 15px 'Noto Sans TC', sans-serif !important;
+    font: 800 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
 }
 
 
@@ -11681,8 +11681,8 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .cart-facts-min dt { color: var(--apple-sub) !important; font-weight: 500; }
 .cart-facts-min dd { margin: 0; color: var(--apple-text) !important; font-weight: 700; text-align: right; }
 #cart-modal .cart-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 0 !important; padding: 0 !important; border: 0 !important; }
-#cart-modal .cart-summary span:first-child { font: 600 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
-#cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+#cart-modal .cart-summary span:first-child { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+#cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 #cart-modal #btn-go-checkout { margin: 0 !important; }
 
 /* 結帳確認頁 */
@@ -11693,19 +11693,19 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .checkout-receipt dt { flex: none; color: var(--apple-sub) !important; font-weight: 500; }
 .checkout-receipt dd { margin: 0; text-align: right; color: var(--apple-text) !important; font-weight: 700; overflow-wrap: anywhere; }
 .checkout-total { display: flex; align-items: baseline; justify-content: space-between; margin: var(--sp-5) 0 0; padding: 0 var(--sp-1); }
-.checkout-total span:first-child { font: 600 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
-.checkout-total span:last-child { font: 800 32px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.checkout-total span:first-child { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.checkout-total span:last-child { font: 800 32px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 .checkout-review .checkout-legal { margin-top: auto !important; padding-top: var(--sp-4); text-align: center; font-size: 13px !important; color: var(--apple-sub) !important; }
 .checkout-review:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
 
 /* 送出後：訂單與匯款 */
 .checkout-done:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-4); }
-.checkout-done-title { margin: var(--sp-2) 0 0; font: 900 30px 'Noto Sans TC', sans-serif; color: var(--apple-text); outline: none; }
+.checkout-done-title { margin: var(--sp-2) 0 0; font: 900 30px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); outline: none; }
 .checkout-done-amount { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: var(--sp-5); border-radius: 18px;
     background: var(--brand-cyan); color: var(--on-brand); }
-.checkout-done-amount span { font: 700 16px 'Noto Sans TC', sans-serif; }
-.checkout-done-amount b { font: 800 34px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
-.checkout-done-due { margin: calc(var(--sp-2) * -1) 0 0; text-align: right; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.checkout-done-amount span { font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.checkout-done-amount b { font: 800 34px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
+.checkout-done-due { margin: calc(var(--sp-2) * -1) 0 0; text-align: right; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .checkout-done-due::before { content: '期限 '; font-weight: 500; }
 .checkout-done .checkout-payment-card { margin: 0 !important; padding: var(--sp-2) var(--sp-4) !important; border-radius: 16px; background: var(--apple-card-2) !important; border: 0 !important; }
 .checkout-done .checkout-payment-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 !important; border-bottom: 1px solid var(--apple-line); }
@@ -11714,12 +11714,12 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .checkout-done .checkout-payment-value { color: var(--apple-text) !important; font-weight: 700; font-variant-numeric: tabular-nums; }
 .checkout-done-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .checkout-done-steps li { counter-increment: step; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-    font: 600 13px/1.35 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+    font: 600 13px/1.35 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
 .checkout-done-steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
     border: 1.5px solid var(--brand-cyan); color: var(--brand-cyan-text, var(--brand-cyan)); font: 800 14px 'League Spartan', sans-serif; }
 .checkout-done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: auto; }
 .checkout-done-line { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 100px;
-    background: var(--apple-card-2); color: var(--apple-text); font: 700 16px 'Noto Sans TC', sans-serif; text-decoration: none; }
+    background: var(--apple-card-2); color: var(--apple-text); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-decoration: none; }
 .checkout-done-line i { color: #06C755; font-size: 20px; }
 .checkout-done-ok { margin: 0 !important; min-height: 52px; }
 #checkout-form[hidden] { display: none !important; }
@@ -11728,13 +11728,13 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 /* 確認頁：收據卡撐滿，合計放在卡片最下面 */
 .checkout-receipt { flex: 1 !important; display: flex !important; flex-direction: column; height: auto !important; }
 .checkout-receipt > .checkout-total { margin-top: auto !important; padding: var(--sp-4) 0 var(--sp-2) !important; border-top: 1px solid var(--apple-line) !important; border-bottom: 0 !important; align-items: baseline; }
-.checkout-receipt > .checkout-total dt { font: 600 15px 'Noto Sans TC', sans-serif; }
-.checkout-receipt > .checkout-total dd { font: 800 32px 'League Spartan', 'Noto Sans TC', sans-serif !important; font-variant-numeric: tabular-nums; }
+.checkout-receipt > .checkout-total dt { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.checkout-receipt > .checkout-total dd { font: 800 32px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-variant-numeric: tabular-nums; }
 .checkout-review .checkout-legal { margin-top: var(--sp-3) !important; padding-top: 0; }
 /* 匯款畫面：金額卡撐滿剩下的高度，金額置中放大，期限放在卡裡 */
 .checkout-done-amount { flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); text-align: center; min-height: 160px; }
 .checkout-done-amount b { font-size: 44px; line-height: 1; }
-.checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--on-brand); opacity: 0.75; }
+.checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--on-brand); opacity: 0.75; }
 .checkout-done-actions { margin-top: 0; }
 
 /* ===================== 統一顏色＋產品／品牌／人物卡無框（擁有者 2026-12-07）=====================
@@ -11769,7 +11769,7 @@ html:root body .bcard-person .bcard-person-empty { background: var(--apple-card-
 #cart-modal .cart-checkout:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-3); }
 #cart-modal .cart-checkout-fields { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-2); }
 #cart-modal .cart-checkout-fields .form-group { margin: 0; }
-#cart-modal .checkout-subhead { display: flex; justify-content: space-between; margin: var(--sp-2) 0 0 !important; font: 700 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+#cart-modal .checkout-subhead { display: flex; justify-content: space-between; margin: var(--sp-2) 0 0 !important; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 #cart-modal .checkout-subhead-side { font-weight: 500; }
 #cart-modal .field-hint { margin: 6px 0 0; font-size: 13px; color: var(--apple-sub); }
 #cart-modal .checkout-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
@@ -11814,10 +11814,10 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
     background: var(--apple-card); box-shadow: 0 0 0 2px var(--brand-cyan), 0 0 18px rgb(60 207 211 / 0.35);
     font: 900 28px 'Noto Sans TC', 'League Spartan', sans-serif; color: var(--apple-text); }
 .mv2-who { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.mv2-name { margin: 0; font: 900 26px/1.2 'Noto Sans TC', sans-serif; color: var(--apple-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv2-name { margin: 0; font: 900 26px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mv2-tier { margin: 0; }
 .mv2-tier .game-hero-class { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 100px;
-    background: var(--brand-cyan); color: var(--on-brand) !important; font: 800 13px 'Noto Sans TC', sans-serif; letter-spacing: 0.04em; }
+    background: var(--brand-cyan); color: var(--on-brand) !important; font: 800 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.04em; }
 .mv2-exp { margin: 0 !important; }
 .mv2-exp .game-exp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
 .mv2-exp .game-exp-head span:first-child { font: 800 13px 'League Spartan', sans-serif; letter-spacing: 0.12em; color: var(--brand-cyan-text) !important; }
@@ -11826,13 +11826,13 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
 .mv2-exp .account-tier-progress-fill { height: 100%; border-radius: inherit; background: var(--brand-cyan) !important; min-width: 8px; }
 .mv2-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0; }
 .mv2-stats > div { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: 14px; background: var(--apple-card); }
-.mv2-stats dt { font: 600 13px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
-.mv2-stats dd { margin: 0; font: 800 24px 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.mv2-stats dt { font: 600 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.mv2-stats dd { margin: 0; font: 800 24px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 
 /* 頁籤：蘋果分段控制 */
 #account-modal .mv2-tabs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 100px; background: var(--apple-card-2); border: 0 !important; margin: 0 !important; }
 #account-modal .mv2-tabs .game-card-tab { min-height: 40px; border: 0 !important; border-radius: 100px; background: none !important; box-shadow: none !important;
-    font: 700 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub) !important; }
+    font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub) !important; }
 #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] { background: var(--apple-text) !important; color: var(--apple-card) !important; }
 #account-modal .member-v2 .game-card-stage { flex: 1; min-height: 0; display: flex; border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
 #account-modal .member-v2 .game-card-inner { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
@@ -11845,13 +11845,13 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
 .mv2-info dt { color: var(--apple-sub) !important; font-weight: 500; }
 .mv2-info dd { margin: 0; color: var(--apple-text) !important; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 #account-modal .mv2-logout { margin: auto 0 0 !important; min-height: 48px; width: 100%; border-radius: 100px; border: 0 !important;
-    background: var(--apple-card-2) !important; color: var(--apple-sub) !important; box-shadow: none !important; font: 700 15px 'Noto Sans TC', sans-serif; }
+    background: var(--apple-card-2) !important; color: var(--apple-sub) !important; box-shadow: none !important; font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 
 /* 紀錄 */
 #account-modal .member-v2 #game-face-1 .account-history-month-nav { margin: 0 0 var(--sp-2); }
 #account-modal .member-v2 #game-face-1 .account-history-list { flex: 1; min-height: 0; }
 #account-modal .member-v2 .game-item { border: 0 !important; border-radius: 14px; background: var(--apple-card-2) !important; box-shadow: none !important; }
-#account-modal .member-v2 .game-item-price { font-family: 'League Spartan', 'Noto Sans TC', sans-serif; font-weight: 800; color: var(--apple-text) !important; }
+#account-modal .member-v2 .game-item-price { font-family: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; color: var(--apple-text) !important; }
 #account-modal .member-v2 > :is(.mv2-hero, .mv2-tabs, .hs-eyebrow) { flex: none !important; height: auto !important; min-height: 0; }
 #account-modal .mv2-tabs .game-card-tab { height: 40px !important; padding: 0 !important; }
 .mv2-stats dd { white-space: nowrap; font-size: 22px; }
@@ -12017,14 +12017,14 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .hero-flip .hero-front-eyebrow {
     position: absolute !important; top: 0; left: 0; right: 0; margin: 0 !important;
     display: flex !important; align-items: baseline; gap: 8px; padding: 24px 20px 28px !important;
-    font: 800 16px/1.2 'Noto Sans TC', sans-serif !important; letter-spacing: 0.08em; color: var(--apple-text) !important; text-align: left;
+    font: 800 16px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em; color: var(--apple-text) !important; text-align: left;
 }
 :is(#x-none, html) body .hero-flip .hero-front-eyebrow::before {
     content: "" !important; display: block !important; width: 0; height: 0; align-self: center;
     border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--brand-cyan) !important; border-right: 0;
 }
 :is(#x-none, html) body .hero-flip .hero-front-eyebrow .xcard-eyebrow-no {
-    order: 2; margin-left: auto !important; font: 800 16px 'League Spartan', 'Noto Sans TC', sans-serif !important; letter-spacing: 0.06em;
+    order: 2; margin-left: auto !important; font: 800 16px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em;
     color: var(--brand-cyan-text) !important; padding-bottom: 5px !important;
     background-image: linear-gradient(var(--brand-cyan), var(--brand-cyan)) !important; background-size: 100% 2px !important;
     background-position: 0 100% !important; background-repeat: no-repeat !important;
@@ -12061,15 +12061,15 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 }
 .bv2-hero { flex: 1; min-height: 0; display: flex; align-items: center; }
 .bv2-slogan { width: 100%; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2);
-    font: 900 clamp(40px, 11.5vw, 56px)/1.12 'Noto Sans TC', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
+    font: 900 clamp(40px, 11.5vw, 56px)/1.12 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
 .bv2-slogan span:last-child { align-self: flex-end; }
 .bv2-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; }
 .bv2-stats > div { display: flex; flex-direction: column-reverse; gap: 6px; padding: var(--sp-4) var(--sp-3); border-radius: 16px; background: var(--apple-card-2); }
-.bv2-stats dt { font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
-.bv2-stats dd { margin: 0; font: 800 40px/1 'League Spartan', 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
-.bv2-stats dd small { margin-left: 3px; font: 700 13px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bv2-stats dt { font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.bv2-stats dd { margin: 0; font: 800 40px/1 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.bv2-stats dd small { margin-left: 3px; font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bv2-name { margin: 0; align-items: baseline; }
-.bv2-name p { margin: 0; font: 500 15px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bv2-name p { margin: 0; font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bv2-name b { font: 800 17px 'League Spartan', sans-serif; color: var(--apple-text); }
 :is(#x-none, html) body .bcard-brand-v2 > .pcard-flip-hint { align-self: center; margin: 0 !important; }
 
@@ -12078,15 +12078,15 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bv2-steps li { flex: 1; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--sp-3);
     padding: 0 var(--sp-4); border-radius: 16px; background: var(--apple-card-2); min-height: 56px; }
 .bv2-steps i { font: 800 20px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
-.bv2-steps b { font: 800 17px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.bv2-steps span { font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); text-align: right; }
+.bv2-steps b { font: 800 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bv2-steps span { font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); text-align: right; }
 
 /* 2026-12-08 擁有者同意：虛擬店先收起來 */
 #brand-part-building[hidden] { display: none !important; }
 
 /* 2026-12-08 擁有者：產品卡價格重複 → 拿掉「小計」格，剩數量／取貨兩格；金額放進加入購物車按鈕 */
 :is(#x-none, html) body #products .rpg-card-stats.xcard-price { grid-template-columns: 1fr 1fr !important; }
-#products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'Noto Sans TC', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
+#products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
 #products .xcard-buy .xcard-buy-total[hidden] { display: none !important; }
 
 /* 2026-12-08 擁有者：產品卡背面拿掉 3D，三個分頁撐滿整面（成分／營養標示／保存與注意） */
@@ -12094,11 +12094,11 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body #products .pcard-lower-full .pcard-sheet { padding: var(--sp-5) var(--sp-4); }
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { padding-block: 12px; }
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li:first-child { padding-top: 0; }
-.pcard-nutrition { width: 100%; border-collapse: collapse; font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.pcard-nutrition caption { caption-side: top; text-align: left; padding-bottom: var(--sp-3); font: 800 17px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.pcard-nutrition caption span { display: block; margin-top: 4px; font: 500 13px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition { width: 100%; border-collapse: collapse; font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption { caption-side: top; text-align: left; padding-bottom: var(--sp-3); font: 800 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption span { display: block; margin-top: 4px; font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .pcard-nutrition :is(th, td) { padding: 7px 0; border-top: 1px solid var(--apple-line); text-align: right; font-variant-numeric: tabular-nums; }
-.pcard-nutrition thead :is(th, td) { border-top: 0; padding-top: 0; font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition thead :is(th, td) { border-top: 0; padding-top: 0; font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .pcard-nutrition tbody th { text-align: left; font-weight: 600; white-space: pre; }
 .pcard-nutrition tbody td { width: 28%; color: var(--apple-sub); }
 .pcard-nutrition-note { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--apple-sub); }
@@ -12133,8 +12133,8 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bv2-lab { position: absolute; top: 4px; right: 0; font: 600 11px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--apple-sub); }
 
 /* 人物卡：不翻面，座右銘在正面 */
-.bcard-member-motto { margin: var(--sp-2) 0 0; display: flex; align-items: baseline; gap: var(--sp-3); font: 700 16px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.bcard-member-motto span { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--apple-card-2); font: 600 12px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bcard-member-motto { margin: var(--sp-2) 0 0; display: flex; align-items: baseline; gap: var(--sp-3); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bcard-member-motto span { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--apple-card-2); font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 :is(#x-none, html) body .bcard-noflip .bcard-member-motto { color: var(--apple-text) !important; }
 :is(#x-none, html) body .bcard-noflip .bcard-member-motto span { color: var(--apple-sub) !important; }
 
@@ -12152,10 +12152,10 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bv2-quest i { position: relative; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
     background: var(--apple-card-2); font: 800 14px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
 .bv2-quest li.is-open i { background: var(--brand-cyan); color: #1D1D1F; }
-.bv2-quest b { font: 800 18px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.bv2-quest em { font: 700 14px 'Noto Sans TC', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+.bv2-quest b { font: 800 18px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bv2-quest em { font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
 .bv2-quest li.is-final em { padding: 3px 10px; border-radius: 100px; background: var(--brand-cyan); color: #1D1D1F; font-size: 12px; }
-.bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'Noto Sans TC', sans-serif; color: var(--apple-sub); display: none; }
+.bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); display: none; }
 .bv2-quest li.is-open p { display: block; animation: pcard-swap-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
 @media (prefers-reduced-motion: reduce) {
     .bv2-quest li { transition: none; }
@@ -12188,8 +12188,8 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .pspec-hatch-line { stroke: var(--brand-cyan); stroke-width: 1.4; opacity: 0.75; }
 .pspec-call { fill: none; stroke: var(--brand-cyan); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .pspec-dot { fill: var(--brand-cyan); }
-.pspec-label { font: 800 15px 'Noto Sans TC', sans-serif; fill: var(--apple-text); }
-.pspec-sub { font: 500 12px 'Noto Sans TC', sans-serif; fill: var(--apple-sub); }
+.pspec-label { font: 800 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; fill: var(--apple-text); }
+.pspec-sub { font: 500 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; fill: var(--apple-sub); }
 /* 卡片進畫面時：線條依序畫出來、標註再淡入（只在動畫允許時） */
 @media (prefers-reduced-motion: no-preference) {
     #products .pspec :is(.pspec-line, .pspec-call) { stroke-dashoffset: 1; }
@@ -12226,7 +12226,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
     box-shadow: 0 20px 50px rgb(0 0 0 / 0.25) !important; border-radius: 24px !important; color: var(--apple-text) !important; }
 :is(#x-none, html) body .item-get-art { background: var(--brand-pink) !important; color: #fff !important; box-shadow: none !important; border: 0 !important; }
-:is(#x-none, html) body .item-get-label { color: var(--apple-text) !important; font: 700 17px 'Noto Sans TC', sans-serif !important; letter-spacing: 0 !important; background: none !important; }
+:is(#x-none, html) body .item-get-label { color: var(--apple-text) !important; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0 !important; background: none !important; }
 :is(#x-none, html) body :is(.item-get-name, .item-get-qty) { color: var(--apple-sub) !important; }
 
 /* ===================== 品牌卡 v4：特斯拉／蘋果式（擁有者 2026-12-08）===================== */
@@ -12267,19 +12267,19 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .bba { display: flex !important; flex-direction: column !important; gap: var(--sp-4) !important; text-align: left;
     padding: 76px 20px 16px !important; box-sizing: border-box; border: 0 !important; }
 .bba .pcard-flip-hint { margin-top: 0; align-self: center; }
-.bba-title { margin: 0; display: flex; flex-direction: column; font: 900 clamp(40px, 11.5vw, 54px)/1.12 'Noto Sans TC', sans-serif; letter-spacing: 0.01em; color: var(--apple-text); }
+.bba-title { margin: 0; display: flex; flex-direction: column; font: 900 clamp(40px, 11.5vw, 54px)/1.12 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.01em; color: var(--apple-text); }
 .bba-body { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-2); }
-.bba-body p { margin: 0; font: 700 23px/1.5 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bba-body p { margin: 0; font: 700 23px/1.5 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bba-body .bba-strong { margin-top: var(--sp-3); color: var(--apple-text); }
-.bba-name { padding-top: var(--sp-3); border-top: 1px solid var(--apple-line); font: 500 14px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bba-name { padding-top: var(--sp-3); border-top: 1px solid var(--apple-line); font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bba-name p { margin: 0; }
 .bba-name b { color: var(--apple-text); font-weight: 900; }
-.bba-h3 { margin: 0; font: 900 34px/1.2 'Noto Sans TC', sans-serif; color: var(--apple-text); }
+.bba-h3 { margin: 0; font: 900 34px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
 .bba-list { flex: 1 1 0; margin: 0; display: grid; grid-template-rows: repeat(4, 1fr); }
 .bba-list > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; border-top: 1px solid var(--apple-line); }
 .bba-list > div:last-child { border-bottom: 1px solid var(--apple-line); }
-.bba-list dt { font: 900 24px 'Noto Sans TC', sans-serif; color: var(--apple-text); }
-.bba-list dd { margin: 0; font: 500 16px 'Noto Sans TC', sans-serif; color: var(--apple-sub); }
+.bba-list dt { font: 900 24px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bba-list dd { margin: 0; font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 /* 進畫面時一行一行模糊淡入（蘋果產品頁那種），不喜歡動畫的人直接顯示 */
 .bba-r { display: block; transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), filter 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
 .bcard-brand-apple.calc-pending:not(.is-calc) .bba-r { opacity: 0; filter: blur(12px); transform: translateY(12px); }
@@ -12338,7 +12338,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     :is(#x-none, html) body .bba-sub { writing-mode: horizontal-tb; font-size: min(44px, 13cqw); }
 }
 /* 背面編號：改用一般數字字型，避免 01 看起來像英文字母 O、I */
-.bba-list > div::after { font: 300 40px/1 'Noto Sans TC', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
+.bba-list > div::after { font: 300 40px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
 @container (min-aspect-ratio: 1/1) { :is(#x-none, html) body .bba-sub { align-self: flex-end; } }
 
 /* ===================== 字級統一（擁有者 2026-12-09：有些背面字太小）=====================
