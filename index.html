@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <script>try{var t=localStorage.getItem("cd-theme");if(t){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("cd-theme");if(t){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="light"?"#F5F5F7":"#000000";});});}}catch(e){}</script>
     <!-- 改版預覽區（2026-11-29 擁有者）：正式網站在上一層，這裡改好才換上去。照片與 3D 大樓共用上一層的 images/、building/ -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,9 @@
 
     <!-- 2026-11-23「加到主畫面」App 設定 -->
     <link rel="manifest" href="manifest.webmanifest?v=cd4">
-    <meta name="theme-color" content="#ffffff">
+    <!-- 手機瀏覽器頂端那條的顏色跟著深淺色（2026-12-13 健檢：原本固定白色，深色網站上方會多一條白） -->
+    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png?v=cd3">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -116,11 +118,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261213-slim">
+    <link rel="stylesheet" href="css/style.css?v=20261213-hover">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261213-check" defer></script>
+    <script src="js/script.js?v=20261213-hover" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -578,24 +580,24 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="name">姓名 <span class="required-star">*</span></label>
-                            <input type="text" id="name" name="name" placeholder="這裏輸入姓名" required>
+                            <input type="text" id="name" name="name" placeholder="這裏輸入姓名" required autocomplete="name" maxlength="30">
                         </div>
 
                         <div class="form-group">
                             <label for="phone">電話 <span class="field-optional">（選填）</span></label>
-                            <input type="tel" id="phone" name="phone" placeholder="0912345678" inputmode="tel" autocomplete="tel" pattern="[0-9\-\s]{9,}" title="請輸入電話號碼">
+                            <input type="tel" id="phone" name="phone" placeholder="0912345678" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[0-9\-\s]{9,}" title="請輸入電話號碼">
                         </div>
 
                         <!-- 2026-12-01 擁有者：「性別」拿掉（回覆留言用不到，不收多餘資料）；信箱改成整排 -->
                         <div class="form-group contact-email-full">
                             <label for="email">信箱 <span class="required-star">*</span></label>
-                            <input type="email" id="email" name="email" placeholder="example@email.com" required>
+                            <input type="email" id="email" name="email" placeholder="example@email.com" required autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100">
                         </div>
                     </div>
 
                     <div class="form-group form-group-full">
                         <label for="message">留言 <span class="required-star">*</span></label>
-                        <textarea id="message" name="message" rows="3" placeholder="描述您的需求..." required></textarea>
+                        <textarea id="message" name="message" rows="3" placeholder="描述您的需求..." required maxlength="1000"></textarea>
                     </div>
 
                     <p class="contact-privacy-note">
@@ -843,15 +845,15 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="signup-name">姓名</label>
-                        <input type="text" id="signup-name" required autocomplete="name">
+                        <input type="text" id="signup-name" required autocomplete="name" maxlength="30">
                     </div>
                     <div class="form-group">
                         <label for="signup-phone">電話</label>
-                        <input type="tel" id="signup-phone" required autocomplete="tel">
+                        <input type="tel" id="signup-phone" required autocomplete="tel" inputmode="tel" maxlength="20">
                     </div>
                     <div class="form-group">
                         <label for="signup-email">信箱</label>
-                        <input type="email" id="signup-email" required autocomplete="email">
+                        <input type="email" id="signup-email" required autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100">
                     </div>
                     <div class="form-group">
                         <label for="signup-password">密碼（至少 6 碼）</label>
@@ -1096,16 +1098,16 @@
                     <div class="checkout-row">
                         <div class="form-group">
                             <label for="checkout-name">姓名 <span class="required-star">*</span></label>
-                            <input type="text" id="checkout-name" autocomplete="name" required>
+                            <input type="text" id="checkout-name" autocomplete="name" required maxlength="30">
                         </div>
                         <div class="form-group">
                             <label for="checkout-phone">電話 <span class="required-star">*</span></label>
-                            <input type="tel" id="checkout-phone" autocomplete="tel" inputmode="tel" required>
+                            <input type="tel" id="checkout-phone" autocomplete="tel" inputmode="tel" required maxlength="20">
                         </div>
                     </div>
                     <div class="form-group checkout-note-group">
                         <label for="checkout-note" class="sr-only">備註</label>
-                        <textarea id="checkout-note" rows="2" placeholder="其他需求（選填）"></textarea>
+                        <textarea id="checkout-note" rows="2" placeholder="其他需求（選填）" maxlength="500"></textarea>
                     </div>
                 </section>
                     <div class="cart-checkout-foot">

@@ -2300,6 +2300,7 @@ function initFlipCard(card) {
             const next = current() === 'light' ? 'dark' : 'light';
             root.dataset.theme = next;
             root.style.colorScheme = next; // 系統原生元件（捲軸、輸入框、日期）跟著換深淺
+            document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = next === 'light' ? '#F5F5F7' : '#000000'; });
             try { localStorage.setItem('cd-theme', next); } catch (e) {}
             paint();
         });

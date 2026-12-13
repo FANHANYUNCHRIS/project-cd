@@ -137,9 +137,9 @@
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.account-logout-btn:hover {
+@media (hover: hover) { .account-logout-btn:hover {
     background-color: var(--ink-hover);
-}
+} }
 
 /* 先前用 overflow-x:hidden + overscroll-behavior-y:none 修手機版左右
    滑動／往上拖到底露白，結果 overscroll-behavior 在 Safari／WebKit 上
@@ -469,12 +469,14 @@ body {
 }
 
 /* hover時補一顆淡淡的玻璃圓底，呼應選中膠囊同一套材質語言，不是只有放大而已 */
-.nav-icon-link:hover,
-.nav-icon-btn:hover,
 .nav-icon-link:focus-visible,
 .nav-icon-btn:focus-visible {
     transform: scale(1.15);
 }
+@media (hover: hover) { .nav-icon-link:hover,
+.nav-icon-btn:hover {
+    transform: scale(1.15);
+} }
 
 /* 鍵盤 Tab 導覽專用：光靠放大不夠明顯，補一圈跟 .skip-link:focus 同樣做法的外框，
    focus 才看得清楚游標在哪一顆圖示上 */
@@ -893,11 +895,14 @@ body {
     transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.password-toggle-btn:hover,
 .password-toggle-btn:focus-visible {
     color: var(--ink);
     background-color: rgba(29, 29, 31, 0.06);
 }
+@media (hover: hover) { .password-toggle-btn:hover {
+    color: var(--ink);
+    background-color: rgba(29, 29, 31, 0.06);
+} }
 
 .form-group select {
     appearance: none;
@@ -1018,9 +1023,9 @@ body {
     margin-top: 2px;
 }
 
-.custom-select-option:hover {
+@media (hover: hover) { .custom-select-option:hover {
     background-color: rgba(29, 29, 31, 0.06);
-}
+} }
 
 .custom-select-option.selected {
     background-color: var(--ink);
@@ -1085,10 +1090,10 @@ body {
     transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
-.date-picker-nav:hover {
+@media (hover: hover) { .date-picker-nav:hover {
     background-color: rgba(22, 22, 26, 0.04);
     box-shadow: 0 2px 6px rgba(22, 22, 26, 0.12);
-}
+} }
 
 .date-picker-nav:active {
     transform: scale(0.96);
@@ -1140,10 +1145,10 @@ body {
     transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
-.date-picker-day:hover {
+@media (hover: hover) { .date-picker-day:hover {
     background-color: rgba(22, 22, 26, 0.04);
     box-shadow: 0 2px 6px rgba(22, 22, 26, 0.1);
-}
+} }
 
 .date-picker-day:active {
     transform: translateY(0) scale(0.96);
@@ -1206,10 +1211,10 @@ body {
     transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
-.date-picker-text-btn:hover {
+@media (hover: hover) { .date-picker-text-btn:hover {
     background-color: rgba(22, 22, 26, 0.04);
     box-shadow: 0 2px 6px rgba(22, 22, 26, 0.12);
-}
+} }
 
 .date-picker-text-btn:active {
     transform: scale(0.96);
@@ -1244,11 +1249,11 @@ body {
     width: 100%;
 }
 
-.btn-submit:hover {
+@media (hover: hover) { .btn-submit:hover {
     background-color: var(--ink-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
-}
+} }
 
 .contact-privacy-note {
     font-size: var(--fs-caption);
@@ -1263,9 +1268,9 @@ body {
     transition: color 0.2s ease;
 }
 
-.contact-privacy-note .policy-link:hover {
+@media (hover: hover) { .contact-privacy-note .policy-link:hover {
     color: var(--ink);
-}
+} }
 
 /* =========================================
    8b. 常見問題 FAQ
@@ -1408,13 +1413,13 @@ body {
     transition: opacity 0.25s ease;
 }
 
-.section-dot:hover {
+@media (hover: hover) { .section-dot:hover {
     border-color: rgba(29, 29, 31, 0.7);
-}
+} }
 
-.section-dot:hover::after {
+@media (hover: hover) { .section-dot:hover::after {
     opacity: 1;
-}
+} }
 
 .section-dot.active {
     background-color: var(--ink);
@@ -1427,9 +1432,9 @@ body {
     border-color: var(--glass-edge-mid);
 }
 
-.section-dots.on-dark .section-dot:hover {
+@media (hover: hover) { .section-dots.on-dark .section-dot:hover {
     border-color: rgba(255, 255, 255, 0.85);
-}
+} }
 
 .section-dots.on-dark .section-dot.active {
     background-color: var(--white);
@@ -1598,10 +1603,10 @@ body {
     outline: none;
 }
 
-.modal-close:hover {
+@media (hover: hover) { .modal-close:hover {
     color: var(--ink);
     transform: rotate(90deg);
-}
+} }
 
 /* 服務條款/隱私權政策彈窗是從其他彈窗（會員登入、聯繫我們、結帳）裡的連結
    叫出來的，跟它的「上一層」彈窗同時開著——兩個 .modal-overlay 預設共用同一個
@@ -1801,9 +1806,9 @@ body {
     cursor: pointer;
 }
 
-.auth-forgot-link:hover {
+@media (hover: hover) { .auth-forgot-link:hover {
     color: var(--ink);
-}
+} }
 
 /* 自訂圓形勾選框（服務條款同意／行銷通知同意），取代瀏覽器預設方框樣式；
    上下加 padding 撐開實際可點擊高度，不然只有文字行高（約21px），低於WCAG 2.5.8的24px觸控門檻 */
@@ -1961,10 +1966,10 @@ body {
     flex-shrink: 0;
 }
 
-.btn-google-signin:hover {
+@media (hover: hover) { .btn-google-signin:hover {
     background-color: #f8f8f8;
     border-color: var(--ink-line);
-}
+} }
 
 .auth-error {
     color: #B30000;
@@ -2036,10 +2041,10 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.qty-btn:hover {
+@media (hover: hover) { .qty-btn:hover {
     background-color: var(--ink);
     color: var(--white);
-}
+} }
 
 .qty-stepper span {
     min-width: 20px;
@@ -2070,9 +2075,9 @@ body {
     margin-top: 12px;
 }
 
-.btn-modal-cta-secondary:hover {
+@media (hover: hover) { .btn-modal-cta-secondary:hover {
     color: var(--ink);
-}
+} }
 
 /* --- 會員資料彈窗 --- */
 /* 原本是軟膠擬物質感（Neumorphism）：靠雙向陰影做出浮凸層次。後來改成液態玻璃托盤，
@@ -2174,9 +2179,9 @@ body {
     transition: background-color 0.2s ease;
 }
 
-.history-month-btn:hover {
+@media (hover: hover) { .history-month-btn:hover {
     background-color: rgba(29, 29, 31, 0.06);
-}
+} }
 
 .history-month-label {
     font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
@@ -2423,9 +2428,9 @@ body {
     flex-shrink: 0;
 }
 
-.cart-line-remove:hover {
+@media (hover: hover) { .cart-line-remove:hover {
     color: #B30000;
-}
+} }
 
 .cart-summary {
     display: flex;
@@ -2903,10 +2908,10 @@ body {
     font-family: inherit;
 }
 
-.btn-modal-cta:hover {
+@media (hover: hover) { .btn-modal-cta:hover {
     background-color: var(--ink-hover);
     color: var(--white);
-}
+} }
 
 /* =========================================
    13. 響應式設定 (行動版底欄純 5 個 ICON，無文字)
@@ -3321,14 +3326,14 @@ body {
     transform: scale(0.85);
 }
 
-.modal-close:hover:active {
+@media (hover: hover) { .modal-close:hover:active {
     transform: rotate(90deg) scale(0.85);
-}
+} }
 
 /* translateY 系列的按鈕壓下去要保留位移，只加縮放會看起來像沒反應 */
-.btn-submit:hover:active {
+@media (hover: hover) { .btn-submit:hover:active {
     transform: translateY(-1px) scale(0.98);
-}
+} }
 
 /* 手機底部分頁：浮起圓鈕與可移動的透明圓弧凹槽。 */
 @media (max-width: 1024px) {
@@ -3521,7 +3526,7 @@ body {
         color: var(--ink);
         box-shadow: none;
     }
-    .navbar .nav-links a:not(.active):hover { background: var(--surface-sunken); }
+    @media (hover: hover) { .navbar .nav-links a:not(.active):hover { background: var(--surface-sunken); } }
     .navbar .nav-links a.active {
         background: var(--ink);
         color: var(--paper);
@@ -4017,7 +4022,7 @@ body {
 }
 
 .building-block.is-current { background: var(--ink); color: var(--white); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.building-block:hover:not(.is-current) { background: var(--surface-sunken); }
+@media (hover: hover) { .building-block:hover:not(.is-current) { background: var(--surface-sunken); } }
 
 .building-floor {
     display: flex;
@@ -4037,7 +4042,7 @@ body {
 }
 .building-floor b { width: var(--sp-8); font-family: var(--font-serif); font-size: var(--fs-body); font-weight: 600; }
 .building-floor span { font-size: 15px; font-weight: 700; }
-.building-floor:hover { background: rgba(22, 22, 26, 0.06); }
+@media (hover: hover) { .building-floor:hover { background: rgba(22, 22, 26, 0.06); } }
 .building-floor[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .building-floor:active { transform: scale(0.98); }
 
@@ -4056,7 +4061,7 @@ body {
     text-decoration: none;
     transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
 }
-.building-floor-enter:hover { background: var(--surface-sunken); }
+@media (hover: hover) { .building-floor-enter:hover { background: var(--surface-sunken); } }
 .building-floor-enter:active { transform: scale(0.96); transition-duration: 0.08s; }
 
 .building-is-open .building-showcase-stage { height: 72dvh; }
@@ -4167,7 +4172,7 @@ body {
 .site-footer-social .fa-youtube { color: #ff0033; }
 .site-footer-social .fa-facebook-f { color: #0866ff; }
 .site-footer-social .fa-instagram { color: #e4405f; }
-.site-footer a:hover { background: rgb(255 255 255 / 0.08); border-color: var(--gold); }
+@media (hover: hover) { .site-footer a:hover { background: rgb(255 255 255 / 0.08); border-color: var(--gold); } }
 .site-footer a:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 .site-footer-bottom {
     display: flex;
@@ -4261,7 +4266,7 @@ html:not(.is-festive) .hero-snow { display: none; }
     animation: hero-tagline-enter 0.8s ease-out 1.8s both;
     transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease;
 }
-.hero-product:hover { box-shadow: 0 20px 44px -22px rgba(22, 22, 26, 0.5), inset 0 0 0 1px var(--gold); }
+@media (hover: hover) { .hero-product:hover { box-shadow: 0 20px 44px -22px rgba(22, 22, 26, 0.5), inset 0 0 0 1px var(--gold); } }
 .hero-product:active { transform: scale(0.98); }
 
 /* 縮圖：用漸層畫的一顆鳳梨酥（還沒有產品照片，有照片後換成 <img>） */
@@ -4469,7 +4474,7 @@ html:not(.is-festive) .hero-snow { display: none; }
     cursor: pointer;
     transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
-.party-member:hover { background: rgba(255, 255, 255, 0.06); }
+@media (hover: hover) { .party-member:hover { background: rgba(255, 255, 255, 0.06); } }
 .party-member.is-active { background: rgba(245, 245, 247, 0.14); box-shadow: inset 0 0 0 1px rgba(245, 245, 247, 0.45); }
 .party-member:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .party-avatar {
@@ -4727,7 +4732,7 @@ html:not(.is-festive) .hero-snow { display: none; }
         transition: opacity 0.15s linear, scale 0.22s var(--ease-out);
     }
     .navbar .nav-links a.active .nav-text::before { opacity: 1; scale: 1; }
-    .navbar .nav-links a:not(.active):hover .nav-text::before { opacity: 0.6; scale: 1; border-left-color: var(--gold-ink); }
+    @media (hover: hover) { .navbar .nav-links a:not(.active):hover .nav-text::before { opacity: 0.6; scale: 1; border-left-color: var(--gold-ink); } }
 }
 @media (max-width: 1024px) {
     /* 手機分頁列：選中的圖示上方一個往下指的金色小三角 */
@@ -4749,9 +4754,9 @@ html:not(.is-festive) .hero-snow { display: none; }
     box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(245, 245, 247, 0.6);
     transition: box-shadow 0.2s ease, translate 0.08s linear, background-color 0.2s ease;
 }
-:is(.btn-modal-cta, .btn-submit, .account-logout-btn, .building-showcase-action, .hero-product-go):hover {
+@media (hover: hover) { :is(.btn-modal-cta, .btn-submit, .account-logout-btn, .building-showcase-action, .hero-product-go):hover {
     box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--gold-soft);
-}
+} }
 :is(.btn-modal-cta, .btn-submit, .account-logout-btn, .building-showcase-action, .hero-product-go, .pastry-buy, .building-floor-enter):active {
     translate: 0 1px;
 }
@@ -4769,7 +4774,7 @@ html:not(.is-festive) .hero-snow { display: none; }
 }
 
 .modal-close { border-radius: 10px; }
-.modal-close:hover { transform: none; background: rgba(22, 22, 26, 0.06); }
+@media (hover: hover) { .modal-close:hover { transform: none; background: rgba(22, 22, 26, 0.06); } }
 /* 購物車「請先登入」不要框中框：拿掉裡面那張卡的底與陰影 */
 .modal-container .cart-login-gate { background: none; box-shadow: none; border-radius: 0; padding: var(--sp-4) 0 0; }
 @media (min-width: 1025px) {
@@ -4879,7 +4884,7 @@ html:not(.is-festive) .hero-snow { display: none; }
     scale: 0 1;
     transition: scale 0.3s var(--ease-out);
 }
-.brand-tabs button:hover { color: var(--ink); }
+@media (hover: hover) { .brand-tabs button:hover { color: var(--ink); } }
 .brand-tabs button[aria-selected="true"] { background: none; box-shadow: none; color: var(--ink); }
 .brand-tabs button[aria-selected="true"]::before { opacity: 1; }
 .brand-tabs button[aria-selected="true"]::after { scale: 1 1; }
@@ -5163,7 +5168,7 @@ html:not(.is-festive) .hero-snow { display: none; }
 }
 .receipt-overlay.is-open .receipt-done { animation: receipt-done-in 0.3s ease 1.85s both; }
 @keyframes receipt-done-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
-.receipt-done:hover { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--gold-soft); }
+@media (hover: hover) { .receipt-done:hover { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--gold-soft); } }
 .receipt-done:active { translate: 0 1px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5322,7 +5327,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     color: var(--x-snow-3);
     animation: xnext-bob 2.4s ease-in-out infinite;
 }
-.xcard-hero-next:hover { color: var(--x-snow); }
+@media (hover: hover) { .xcard-hero-next:hover { color: var(--x-snow); } }
 /* 開場文字一載入就播，不等捲動偵測 */
 .xcard-hero-copy > * { animation: enter-up 0.5s var(--ease-out) both; }
 .xcard-hero-copy > :nth-child(2) { animation-delay: 0.05s; }
@@ -5381,7 +5386,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xbtn:active { transform: scale(0.97); }
 .xbtn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 .xbtn-solid { border: 0; background: var(--x-snow); color: var(--x-night); }
-.xbtn-solid:hover { background: #ffffff; }
+@media (hover: hover) { .xbtn-solid:hover { background: #ffffff; } }
 
 /* 認識團隊彈窗：沿用 RPG 隊伍選單 */
 .team-modal-box {
@@ -5493,7 +5498,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     touch-action: manipulation;
     transition: transform 0.15s var(--ease-out), box-shadow 0.15s ease, background-color 0.15s ease;
 }
-.pickup-day:hover:not(:disabled) { box-shadow: 0 4px 10px rgba(22, 22, 26, 0.16), inset 0 -2px 0 rgba(22, 22, 26, 0.06); }
+@media (hover: hover) { .pickup-day:hover:not(:disabled) { box-shadow: 0 4px 10px rgba(22, 22, 26, 0.16), inset 0 -2px 0 rgba(22, 22, 26, 0.06); } }
 .pickup-day:active:not(:disabled) { transform: scale(0.94); }
 .pickup-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pickup-day.is-off {
@@ -5574,10 +5579,10 @@ html:not(.is-festive) #home .hero-snow { display: block; }
         color: var(--nav-idle);
         transition: color 0.2s ease, background-color 0.2s ease;
     }
-    .navbar .nav-links a:not(.active):hover {
+    @media (hover: hover) { .navbar .nav-links a:not(.active):hover {
         background: rgba(255, 255, 255, 0.07);
         color: rgba(255, 255, 255, 0.92);
-    }
+    } }
     .navbar .nav-links a.active {
         background: rgba(245, 245, 247, 0.14);
         color: var(--gold-soft);
@@ -5604,8 +5609,8 @@ html:not(.is-festive) #home .hero-snow { display: block; }
         transition: color 0.2s ease, box-shadow 0.25s ease;
     }
     .navbar :is(.nav-icon-btn, .nav-icon-link) .nav-icon-svg { transition: scale 0.3s var(--ease-out), filter 0.25s ease; }
-    .navbar :is(.nav-icon-btn, .nav-icon-link):is(:hover, :focus-visible) { color: var(--gold-soft); }
-    .navbar :is(.nav-icon-btn, .nav-icon-link):is(:hover, :focus-visible) .nav-icon-svg { scale: 1.12; filter: var(--nav-glow); }
+    @media (hover: hover) { .navbar :is(.nav-icon-btn, .nav-icon-link):is(:hover, :focus-visible) { color: var(--gold-soft); } }
+    @media (hover: hover) { .navbar :is(.nav-icon-btn, .nav-icon-link):is(:hover, :focus-visible) .nav-icon-svg { scale: 1.12; filter: var(--nav-glow); } }
     .navbar .nav-utility-divider { background: rgba(255, 255, 255, 0.18); }
     .navbar .cart-badge { background: var(--gold-soft); color: var(--ink); }
 }
@@ -5752,7 +5757,7 @@ body { background-color: var(--x-night); }
 .xpanel .xcard-actions { margin-top: var(--sp-1); }
 .xpanel .xbtn { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 var(--sp-4); }
 .xpanel .xbtn-solid { background: var(--ink); color: #ffffff; }
-.xpanel .xbtn-solid:hover { background: #000000; }
+@media (hover: hover) { .xpanel .xbtn-solid:hover { background: #000000; } }
 
 .xpanel .xbtn:focus-visible { outline-color: var(--ink); }
 
@@ -6036,7 +6041,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 /* 第三面：道具欄 */
 .game-card .account-history-month-nav { margin: 0; }
 .game-card .history-month-btn { color: rgb(255 255 255 / 0.9); }
-.game-card .history-month-btn:hover { background-color: rgb(255 255 255 / 0.08); }
+@media (hover: hover) { .game-card .history-month-btn:hover { background-color: rgb(255 255 255 / 0.08); } }
 .game-card .history-month-btn:disabled { color: rgb(255 255 255 / 0.25); cursor: default; background: none; }
 .game-card .history-month-label { color: rgb(255 255 255 / 0.92); }
 .game-card .account-history-list { flex: 1; max-height: none; overflow: visible; justify-content: flex-start; gap: var(--sp-2); }
@@ -6172,7 +6177,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
 }
 #cart-modal .modal-close { top: var(--sp-4); right: var(--sp-4); color: rgb(255 255 255 / 0.92); }
-#cart-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); }
+@media (hover: hover) { #cart-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); } }
 
 /* 商品列：像道具欄的一格 */
 #cart-modal .cart-items-list { display: grid; gap: var(--sp-2); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
@@ -6210,7 +6215,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     color: rgb(255 255 255 / 0.5);
     font-size: 16px;
 }
-#cart-modal .cart-line-remove:hover { color: var(--gold-soft); }
+@media (hover: hover) { #cart-modal .cart-line-remove:hover { color: var(--gold-soft); } }
 #cart-modal .qty-stepper {
     grid-area: stepper;
     justify-self: start;
@@ -6227,7 +6232,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     color: rgb(255 255 255 / 0.92);
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
-#cart-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); color: #fff; }
+@media (hover: hover) { #cart-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); color: #fff; } }
 
 /* 小計與結帳 */
 #cart-modal .cart-summary {
@@ -6319,7 +6324,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 :is(#checkout-modal, #cart-modal) .checkout-payment-label { color: rgb(255 255 255 / 0.6); }
 :is(#checkout-modal, #cart-modal) .checkout-payment-value { color: rgb(255 255 255 / 0.92); }
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn { width: 44px; height: 44px; margin: -6px -10px -6px 0; color: rgb(245 245 247 / 0.8); }
-:is(#checkout-modal, #cart-modal) .checkout-copy-btn:hover { color: var(--gold-soft); }
+@media (hover: hover) { :is(#checkout-modal, #cart-modal) .checkout-copy-btn:hover { color: var(--gold-soft); } }
 
 /* 表單 */
 :is(#checkout-modal, #cart-modal) .form-group label { color: rgb(255 255 255 / 0.92); }
@@ -6368,7 +6373,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     color: rgb(255 255 255 / 0.92);
     box-shadow: none;
 }
-:is(#checkout-modal, #cart-modal) .pickup-day:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); box-shadow: none; }
+@media (hover: hover) { :is(#checkout-modal, #cart-modal) .pickup-day:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); box-shadow: none; } }
 :is(#checkout-modal, #cart-modal) .pickup-day.is-off { background: transparent; border-color: transparent; color: rgb(255 255 255 / 0.25); }
 :is(#checkout-modal, #cart-modal) .pickup-day.is-picked {
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
@@ -6403,7 +6408,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 5px #000000, inset 0 0 0 6px rgb(245 245 247 / 0.55), 0 18px 40px -24px rgb(22 22 26 / 0.7);
 }
 #product-modal .modal-close { top: var(--sp-4); right: var(--sp-4); color: rgb(255 255 255 / 0.92); z-index: 3; }
-#product-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); }
+@media (hover: hover) { #product-modal .modal-close:hover { background: rgb(255 255 255 / 0.08); } }
 #product-modal .product-modal-content { display: flex; flex-direction: column; gap: var(--sp-3); }
 #product-modal .product-detail-body { padding: 0; display: flex; flex-direction: column; flex: 1; }
 
@@ -6526,7 +6531,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     color: rgb(255 255 255 / 0.92);
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.35);
 }
-#product-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); }
+@media (hover: hover) { #product-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); } }
 #product-modal .price {
     font-family: 'Cormorant Garamond', serif;
     font-size: 34px;
@@ -6561,7 +6566,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     cursor: pointer;
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.6);
 }
-#product-modal .btn-modal-cta-secondary:hover { background: rgb(245 245 247 / 0.1); }
+@media (hover: hover) { #product-modal .btn-modal-cta-secondary:hover { background: rgb(245 245 247 / 0.1); } }
 #product-modal .cart-add-note { margin: 0; text-align: center; font-size: 13px; color: rgb(255 255 255 / 0.65); }
 #product-modal .screen-pages { color: rgb(255 255 255 / 0.7); }
 #product-modal .screen-pages button {
@@ -6613,7 +6618,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 @media (max-width: 1024px) {
     #product-modal .gallery-main { height: min(24dvh, 200px); }
 }
-#product-modal .product-modal-tab:not(.active):hover { color: rgb(255 255 255 / 0.8); background: none; }
+@media (hover: hover) { #product-modal .product-modal-tab:not(.active):hover { color: rgb(255 255 255 / 0.8); background: none; } }
 
 /* =========================================
    首頁卡片的分區標籤（2026-11-24 擁有者覺得卡片標題看不出是哪一區）
@@ -6737,7 +6742,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .rpg-card-stats dd { margin: 2px 0 0; font-size: 15px; line-height: 26px; font-weight: 700; color: rgb(255 255 255 / 0.92); }
 
 .xpanel-rpg .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
-.xpanel-rpg .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
+@media (hover: hover) { .xpanel-rpg .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); } }
 
 .xpanel-rpg .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
@@ -6792,7 +6797,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 /* 上鎖格子不用整列半透明（字會太淡、看不清），只把字色調暗一階 */
 
 .xpanel-shop .xbtn-solid { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--x-night); font-weight: 700; }
-.xpanel-shop .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); }
+@media (hover: hover) { .xpanel-shop .xbtn-solid:hover { background: linear-gradient(180deg, #FFFFFF, var(--gold-soft)); } }
 .xpanel-shop .xbtn:focus-visible { outline-color: var(--gold-soft); }
 
 @media (max-width: 1024px) {
@@ -6858,7 +6863,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     -webkit-tap-highlight-color: transparent;
 }
 .pcard-qty-btn:disabled, #cart-modal .qty-btn:disabled { opacity: 0.4; cursor: default; }
-.pcard-qty-btn:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); }
+@media (hover: hover) { .pcard-qty-btn:hover:not(:disabled) { background: rgb(245 245 247 / 0.2); } }
 .pcard-qty-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .pcard-qty-value {
     min-width: 2ch;
@@ -6886,7 +6891,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     cursor: pointer;
 }
 .pcard-flip-hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.pcard-flip-hint:hover { color: var(--gold-soft); }
+@media (hover: hover) { .pcard-flip-hint:hover { color: var(--gold-soft); } }
 .pcard-flip-hint:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; border-radius: 100px; }
 
 /* 背面 */
@@ -6968,7 +6973,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 .pcard-pill:active { transform: scale(0.97); }
-.pcard-pill:not([aria-selected="true"]):hover { color: var(--gold-soft); }
+@media (hover: hover) { .pcard-pill:not([aria-selected="true"]):hover { color: var(--gold-soft); } }
 .pcard-pill[aria-selected="true"] {
     background: linear-gradient(180deg, var(--gold-soft), var(--gold));
     box-shadow: none;
@@ -7500,7 +7505,7 @@ body:has(.modal-overlay.active) .hero-snowflake { animation-play-state: paused; 
 .store-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45); }
 .store-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--gold-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 a.store-row[href] .store-state { color: var(--gold-soft); }
-a.store-row[href]:hover { background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px var(--gold-soft); }
+@media (hover: hover) { a.store-row[href]:hover { background: rgb(245 245 247 / 0.1); box-shadow: inset 0 0 0 1px var(--gold-soft); } }
 a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .store-row.is-locked { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .store-row { transition: none; } }
@@ -8429,7 +8434,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #cart-modal .cart-line-item { background: none; box-shadow: none; }
 #cart-modal .cart-line-thumb { display: none; }
 #cart-modal .qty-btn { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); }
-#cart-modal .qty-btn:hover { background: rgb(255 255 255 / 0.12); }
+@media (hover: hover) { #cart-modal .qty-btn:hover { background: rgb(255 255 255 / 0.12); } }
 #cart-modal .cart-summary { border-top-color: rgb(255 255 255 / 0.16); }
 #cart-modal .cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #cart-modal .cart-summary { margin-top: auto; }
