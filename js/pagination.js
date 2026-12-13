@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
             if (!target) continue;
             if (record.type === 'attributes' && record.oldValue === target.getAttribute(record.attributeName)) continue;
+            // 2026-12-14 團隊對話框逐字打字時每 35ms 改一次文字，不要每個字都重新分頁
+            // （原本每個字都重量整個面板，開站卡 1.4 秒）；打完字移除 is-typing 時再算一次。
+            if (record.type !== 'attributes' && target.closest('.is-typing')) continue;
             const root = target.closest(rootSelector);
             if (root) pendingRoots.add(root);
             // Opening a dialog changes the overlay itself, outside its content root.
