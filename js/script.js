@@ -1163,6 +1163,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function syncBodyScrollLock() {
         document.body.style.overflow = openModals.size > 0 ? 'hidden' : '';
+        // 2026-12-14 給 CSS 用的開關（取代很耗效能的 body:has(.modal-overlay.active)）
+        const root = document.documentElement;
+        root.classList.toggle('modal-open', openModals.size > 0);
+        root.classList.toggle('modal-raise-nav', [...openModals].some(m => ['cart-modal', 'account-modal', 'auth-modal'].includes(m.id)));
     }
 
     function openModal(modal) {
