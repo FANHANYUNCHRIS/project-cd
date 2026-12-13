@@ -1443,7 +1443,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 那顆「10入/盒」份量徽章同一套視覺語言（淺灰底、20px 圓角），圖示依
     // ingredientIcons 對照表逐一挑對應的圖示，查不到的退回 defaultIngredientIcon
     function setProductModalIngredients(items) {
-        modalIngredients.innerHTML = '';
+        modalIngredients.replaceChildren();
         items.forEach(text => {
             const badge = document.createElement('span');
             badge.className = 'ingredient-badge';
@@ -2299,6 +2299,7 @@ function initFlipCard(card) {
         btn.addEventListener('click', () => {
             const next = current() === 'light' ? 'dark' : 'light';
             root.dataset.theme = next;
+            root.style.colorScheme = next; // 系統原生元件（捲軸、輸入框、日期）跟著換深淺
             try { localStorage.setItem('cd-theme', next); } catch (e) {}
             paint();
         });

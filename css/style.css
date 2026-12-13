@@ -9979,6 +9979,7 @@ body { background: var(--glass-page); }
     background: var(--glass-ring);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
 }
 .xtags li { border-color: rgb(94 234 212 / 0.45); background: rgb(255 255 255 / 0.08); }
@@ -10061,6 +10062,7 @@ body { background: var(--glass-page); }
     background: var(--glass-ring);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
 }
 .hero-flip .xcard-hero-copy { padding: 0 var(--sp-5); }
@@ -12421,3 +12423,14 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .hero-latest-label { padding-inline: 10px; }
 :is(#x-none, html) body .news-tag { padding-inline: 12.5px; }
 :is(#x-none, html) body .date-picker-text-btn { padding-inline: calc(var(--sp-4) + 5px); }
+
+/* ===================== 全站健檢（2026-12-13）=====================
+   註冊表單的勾選圈：淺色模式下外圈是白色（看不到），沒勾的打勾記號卻被別的規則染成深色
+   → 看起來像「已經勾了」。沒勾時記號一律透明，淺色模式外圈改深灰。 */
+html body #auth-modal .auth-checkbox-row input[type="checkbox"]:not(:checked) + .auth-checkbox-mark { color: transparent !important; }
+:root[data-theme="light"] #auth-modal .auth-checkbox-row input[type="checkbox"]:not(:checked) + .auth-checkbox-mark { border-color: rgb(29 29 31 / 0.3) !important; background: #fff !important; }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) #auth-modal .auth-checkbox-row input[type="checkbox"]:not(:checked) + .auth-checkbox-mark { border-color: rgb(29 29 31 / 0.3) !important; background: #fff !important; }
+}
+/* 勾了：實心青色圈＋黑勾（跟主要按鈕同色），深淺色都一樣，一眼分得出勾了沒 */
+html body #auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .auth-checkbox-mark { background: var(--brand-cyan) !important; border-color: var(--brand-cyan) !important; color: #1D1D1F !important; }

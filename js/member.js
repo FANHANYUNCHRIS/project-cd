@@ -673,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cartLoginGate.hidden = loggedIn || doneShown;
         cartBody.hidden = !loggedIn || doneShown;
 
-        cartItemsList.innerHTML = '';
+        cartItemsList.replaceChildren();
         const hasItems = cartItems.length > 0;
         cartEmptyEl.hidden = hasItems;
         cartSummaryEl.hidden = !hasItems;
