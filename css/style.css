@@ -9853,3 +9853,14 @@ html body #auth-modal .auth-checkbox-row input[type="checkbox"]:not(:checked) + 
 }
 /* 勾了：實心青色圈＋黑勾（跟主要按鈕同色），深淺色都一樣，一眼分得出勾了沒 */
 html body #auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .auth-checkbox-mark { background: var(--brand-cyan) !important; border-color: var(--brand-cyan) !important; color: #1D1D1F !important; }
+
+/* ===================== 全站健檢：清電玩風殘留（2026-12-13，擁有者 12-08「不要電玩風」）=====================
+   粉紅按鈕是擁有者 12-07 選的顏色，保留；拿掉的是「霓虹發光」：
+   1. 主要按鈕、購物車數字下面的粉紅光暈　2. 加入購物車小卡的光暈和 8 顆星點（只留圓章＋字）
+   3. 彈窗小標前的 ▶ 三角游標（會員、購物車、結帳、購物說明、與我聯繫、會員卡） */
+html body :is(#product-modal-add-cart, #products .xbtn.xbtn-solid.xcard-buy, #btn-checkout-submit, #checkout-next, #checkout-done-ok,
+    #cart-login-gate-cta, #pickup-ok, #btn-login-submit, #btn-signup-submit, #btn-contact-submit, .hero-product.shop-direct,
+    #product-modal .btn-modal-cta#product-modal-add-cart) { box-shadow: none !important; }
+html body :is(.item-get-glow, .item-get-sparks) { display: none !important; }
+html body .item-get-art { box-shadow: none !important; }
+html body .hs-tri { display: none !important; }
