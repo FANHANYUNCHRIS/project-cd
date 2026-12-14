@@ -83,7 +83,7 @@
             "name": "有門市嗎？還能在哪裡買？",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "我們是一人在家手作，沒有實體門市，只賣一款土鳳梨酥。除了官網，也可以在蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 下單，依各平台規則出貨。"
+                "text": "我們是一人在家手作，沒有實體門市，只賣一款土鳳梨酥。目前只在官網接單；蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 即將開放，開放後依各平台規則出貨。"
             }
         },
         {
@@ -117,11 +117,11 @@
     <!-- CSS 樣式表與字體庫 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261214-sweep1">
+    <link rel="stylesheet" href="css/style.css?v=20261214-sweep2">
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer></script>
     <script src="js/pineapple-model.js?v=20261130-checkout" defer></script>
-    <script src="js/script.js?v=20261214-modal" defer></script>
+    <script src="js/script.js?v=20261214-sweep" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- 2026-12-14 標題明體只下載網站用到的字（約 120 KB，原本整套約 1.1 MB）；字表在 tools/serif-chars.txt，改了標題文字要重跑 tools/serif_font_link.py -->
@@ -136,7 +136,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261130-cart-feedback" defer></script>
-    <script src="js/member.js?v=20261213-check" defer></script>
+    <script src="js/member.js?v=20261214-sweep" defer></script>
     <script src="js/pagination.js?v=20261214-typing" defer></script>
 </head>
 
@@ -580,7 +580,7 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="name">姓名 <span class="required-star">*</span></label>
-                            <input type="text" id="name" name="name" placeholder="這裏輸入姓名" required autocomplete="name" maxlength="30">
+                            <input type="text" id="name" name="name" placeholder="這裡輸入姓名" required autocomplete="name" maxlength="30">
                         </div>
 
                         <div class="form-group">
@@ -597,7 +597,7 @@
 
                     <div class="form-group form-group-full">
                         <label for="message">留言 <span class="required-star">*</span></label>
-                        <textarea id="message" name="message" rows="3" placeholder="描述您的需求..." required maxlength="1000"></textarea>
+                        <textarea id="message" name="message" rows="3" placeholder="寫下你的問題或需求⋯" required maxlength="1000"></textarea>
                     </div>
 
                     <p class="contact-privacy-note">
@@ -606,7 +606,7 @@
 
                     <div class="form-submit-area">
                         <button type="submit" class="btn-submit" id="btn-contact-submit">
-                            <span class="btn-text">發送留言</span>
+                            <span class="btn-text">送出留言</span>
                             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </div>

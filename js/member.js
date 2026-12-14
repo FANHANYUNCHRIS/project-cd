@@ -242,6 +242,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const y = historyViewDate.getFullYear();
         const m = historyViewDate.getMonth();
         historyMonthLabel.textContent = `${y}年${String(m + 1).padStart(2, '0')}月`;
+        // 不能翻到還沒到的月份（2026-12-14 全站巡檢）
+        const now = new Date();
+        historyMonthNext.disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
 
         accountHistoryList.querySelectorAll('.account-history-item').forEach(el => el.remove());
 
@@ -331,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     historyMonthNext.addEventListener('click', () => {
+        if (historyMonthNext.disabled) return;
         historyViewDate = new Date(historyViewDate.getFullYear(), historyViewDate.getMonth() + 1, 1);
         historyItemPage = 0;
         renderHistoryMonth();

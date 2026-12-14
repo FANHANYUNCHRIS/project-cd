@@ -9932,3 +9932,21 @@ html body .hs-tri { display: none !important; }
 :is(#x-none, html)[data-theme="dark"] body #pickup-display { color: rgb(255 255 255 / 0.6); }
 @media (prefers-color-scheme: dark) { :is(#x-none, html):not([data-theme="light"]) body #pickup-display { color: rgb(255 255 255 / 0.6); } }
 :is(#x-none, html) body .hs-seg button { min-height: 44px; }
+
+/* 全站巡檢第二批（2026-12-14，Gemini 複檢後我核對屬實的項目）
+   1. 結帳：兩項商品＋紅字提示時，備註框最小 64 撐爆，壓到合計列 → 最小降到 48
+   2. 淺色：輸入框提示字是白色，淺底上看不到 → 深灰 60%（對比約 4.7）
+   3. 淺色：取貨日沒選時是全黑字，像已填好 → 跟提示字同色
+   4. 「保持登入」開關打開時底軌是近白色，看起來像關著 → 品牌青（iOS 開關打開＝有色）
+   5. 開會員／購物車時，分頁列「首頁」仍亮著（兩個同時亮）；淺色時開著的那顆反而是灰的 → 只亮開著的那顆 */
+:is(#x-none, html) body #cart-modal .checkout-note-group { min-height: 48px; }
+:is(#x-none, html)[data-theme="light"] body :is(input, textarea)::placeholder { color: rgb(29 29 31 / 0.6) !important; }
+:is(#x-none, html)[data-theme="light"] body #pickup-display { color: rgb(29 29 31 / 0.6) !important; }
+@media (prefers-color-scheme: light) {
+  :is(#x-none, html):not([data-theme="dark"]) body :is(input, textarea)::placeholder { color: rgb(29 29 31 / 0.6) !important; }
+  :is(#x-none, html):not([data-theme="dark"]) body #pickup-display { color: rgb(29 29 31 / 0.6) !important; }
+}
+:is(#x-none, html) body #auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .ios-toggle-track { background: #3CCFD3; }
+:is(#x-none, html.modal-raise-nav) body .navbar .nav-links > li > a.active:not(.mobile-tab-selected) { color: rgb(255 255 255 / 0.62) !important; }
+:is(#x-none, html.modal-raise-nav)[data-theme="light"] body .navbar .nav-links > li > a.active:not(.mobile-tab-selected) { color: rgb(110 110 115) !important; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-links .mobile-tab-selected { color: #007A82 !important; }
