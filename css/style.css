@@ -9901,3 +9901,7 @@ html body .hs-tri { display: none !important; }
 @media (prefers-color-scheme: light) {
     :is(#x-none, html):not([data-theme="dark"]) body .fcard-foot .fsocial i { color: #fff !important; }
 }
+/* 2026-12-14 擁有者：購物說明彈窗要「從上到下」排。原本每一項會撐高平分整個高度、內容置中，
+   最後一頁只剩一項時會飄在正中間。改成每項照內容高度、從上面開始往下排，編號跟標題對齊同一條基線。 */
+:is(#x-none, html) body .hs-list li { flex: 0 0 auto; align-items: baseline; padding: var(--sp-4) 0; }
+:is(#x-none, html) body .hs-list .hs-num { align-self: baseline; }
