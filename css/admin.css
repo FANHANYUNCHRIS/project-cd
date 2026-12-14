@@ -262,3 +262,5 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-note::before { content: none; }
 .ad-group-head { align-items: baseline; }
 .ad-group-sum { font: 700 15px var(--font-brand); color: var(--ink-soft); }
+/* 2026-12-14 結帳加門市：訂單卡顯示取貨超商＋門市 */
+.ad-store { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); }

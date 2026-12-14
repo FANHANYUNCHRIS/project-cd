@@ -906,7 +906,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkoutNext = document.getElementById('checkout-next');
     const checkoutProgress = document.getElementById('checkout-progress');
     const checkoutPickupTrigger = document.getElementById('pickup-trigger');
+    const checkoutStoreInput = document.getElementById('checkout-store');
+    const checkoutStoreError = document.getElementById('checkout-store-error');
+    const checkoutChainBtns = Array.from(document.querySelectorAll('.checkout-chain [data-chain]'));
+    const CHAIN_NAME = { '711': '7-11', family: '全家' };
+    let checkoutChain = '';
     let checkoutStep = 0;
+
+    // 取貨超商：兩顆分段鈕，選一個
+    function setCheckoutChain(chain) {
+        checkoutChain = CHAIN_NAME[chain] ? chain : '';
+        checkoutChainBtns.forEach(btn => btn.setAttribute('aria-checked', String(btn.dataset.chain === checkoutChain)));
+        if (checkoutChain && checkoutStoreInput.value.trim()) checkoutStoreError.hidden = true;
+    }
+    checkoutChainBtns.forEach(btn => btn.addEventListener('click', () => setCheckoutChain(btn.dataset.chain)));
+    checkoutStoreInput.addEventListener('input', () => {
+        if (checkoutChain && checkoutStoreInput.value.trim()) checkoutStoreError.hidden = true;
+    });
 
     function showCheckoutStep(index, focus = true) {
         checkoutStep = index;
@@ -923,6 +939,13 @@ document.addEventListener('DOMContentLoaded', () => {
             showCheckoutStep(0, false);
             checkoutDateError.hidden = false;
             checkoutPickupTrigger.focus({ preventScroll: true });
+            return false;
+        }
+
+        if (!checkoutChain || !checkoutStoreInput.value.trim()) {
+            showCheckoutStep(0, false);
+            checkoutStoreError.hidden = false;
+            (checkoutChain ? checkoutStoreInput : checkoutChainBtns[0]).focus({ preventScroll: true });
             return false;
         }
 
@@ -954,6 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pickupPicker.reset();
         }
         checkoutDateError.hidden = true;
+        checkoutStoreError.hidden = true;
         checkoutError.hidden = true;
         btnCheckoutSubmit.disabled = !checkoutDateInput.value || cartItems.length === 0;
         prefillContact();
@@ -962,11 +986,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function prefillContact() {
-        if (currentUser && (!checkoutNameInput.value || !checkoutPhoneInput.value)) {
+        if (currentUser && (!checkoutNameInput.value || !checkoutPhoneInput.value || !checkoutChain)) {
             db.collection('users').doc(currentUser.uid).get().then(doc => {
                 if (doc.exists) {
                     checkoutNameInput.value = checkoutNameInput.value || doc.data().displayName || '';
                     checkoutPhoneInput.value = checkoutPhoneInput.value || doc.data().phone || '';
+                    if (!checkoutChain) setCheckoutChain(doc.data().preferredStore);
                 }
             });
         }
@@ -1162,6 +1187,8 @@ document.addEventListener('DOMContentLoaded', () => {
             items: cartItems,
             subtotal: cartTotal(),
             pickupDate: checkoutDateInput.value,
+            pickupChain: CHAIN_NAME[checkoutChain],
+            pickupStore: checkoutStoreInput.value.trim(),
             note: document.getElementById('checkout-note').value.trim(),
             status: 'new',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1174,11 +1201,19 @@ document.addEventListener('DOMContentLoaded', () => {
             customerName: orderData.customerName
         };
 
+        // 資料庫規則若不認得新欄位（門市），改把門市寫進備註再送一次，訂單一定送得出去
         db.collection('orders').add(orderData)
+            .catch(err => {
+                if (err.code !== 'permission-denied') throw err;
+                const { pickupChain, pickupStore, ...rest } = orderData;
+                rest.note = `【取貨】${pickupChain} ${pickupStore}` + (rest.note ? `\n${rest.note}` : '');
+                return db.collection('orders').add(rest);
+            })
             .then(() => {
                 // 訂單一寫進去就先給匯款畫面，清空購物車失敗也不影響客人拿到帳號
                 showCheckoutDone(receiptData.subtotal);
                 checkoutForm.reset();
+                setCheckoutChain('');
                 checkoutDateInput.value = '';
                 pickupPicker.reset();
                 cartItems = [];

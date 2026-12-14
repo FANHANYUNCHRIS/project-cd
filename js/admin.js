@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function matches(o) {
         if (filter !== 'all' && (o.status || 'new') !== filter) return false;
         if (!query) return true;
-        const hay = [o.customerName, o.phone, o.note, o.email, ...(o.items || []).map(i => i.name)].join(' ').toLowerCase();
+        const hay = [o.customerName, o.phone, o.note, o.pickupStore, o.email, ...(o.items || []).map(i => i.name)].join(' ').toLowerCase();
         return hay.includes(query);
     }
 
@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <b class="ad-total">$${money(o.subtotal)}</b>
             </div>
             <p class="ad-items">${items}</p>
+            ${o.pickupStore ? `<p class="ad-store">取貨：${esc(o.pickupChain || '')} ${esc(o.pickupStore)}</p>` : ''}
             <p class="ad-meta">${tel ? `<a class="ad-call" href="tel:${esc(tel)}" aria-label="打電話給 ${esc(o.customerName)}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>${esc(phone)}</a>` : ''}<span>${esc(createdText)}</span></p>
             ${problem ? `<p class="ad-warn">金額不符：${esc(problem)}</p>` : ''}
@@ -298,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ts = (offsetDays, h) => { const d = new Date(); d.setDate(d.getDate() + offsetDays); d.setHours(h, 12, 0, 0); return { toDate: () => d }; };
         const item = (qty, price = 500) => ({ productId: '1', name: '土鳳梨酥', price, qty });
         orders = [
-            { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), note: '匯款後五碼 12345', status: 'new', createdAt: ts(-6, 21) },
+            { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), pickupChain: '7-11', pickupStore: '民生門市', note: '匯款後五碼 12345', status: 'new', createdAt: ts(-6, 21) },
             { id: 'd2', customerName: '陳美玲', phone: '0988123456', items: [item(1)], subtotal: 500, pickupDate: todayStr(), note: '', status: 'new', createdAt: ts(-5, 9) },
             { id: 'd3', customerName: '林志豪', phone: '0920-000-111', items: [item(5)], subtotal: 2500, pickupDate: todayStr(1), note: '公司送禮，想要提袋 5 個', status: 'new', createdAt: ts(-4, 13) },
             { id: 'd4', customerName: '<img src=x onerror=alert(1)>', phone: '0911222333', items: [item(1, 1)], subtotal: 1, pickupDate: todayStr(3), note: '<script>alert("測試")</script>', status: 'new', createdAt: ts(-2, 22) },

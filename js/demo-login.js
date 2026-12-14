@@ -24,7 +24,7 @@
             'demo-user': {
                 displayName: '示範會員', email: DEMO_USER.email, phone: '0912-345-678',
                 birthday: '12-25', createdAt: ts(new Date(2026, 5, 1)),
-                points: 150, completedSpend: 1500, loginCount: 3
+                points: 150, completedSpend: 1500, loginCount: 3, preferredStore: '711'
             }
         },
         carts: {
