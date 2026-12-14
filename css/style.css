@@ -9884,3 +9884,20 @@ html body .hs-tri { display: none !important; }
 :is(#x-none, html) body .fcard-foot-nav .site-footer-links a { font-size: 16px; }
 :is(#x-none, html) body .fcard-foot a.fsocial { min-height: 72px; padding-inline-end: 10px; }
 :is(#x-none, html) body .fcard-foot .fsocial-list.fsocial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 2026-12-14 購物說明四列加一行說明小字（擁有者同意）：列很高只有一行字，空間改放有用的資訊。
+   標題 16px 粗體、說明 13px 灰，跟上面社群小卡的名稱／小字同一套。說明內容照各彈窗實際寫的。 */
+:is(#x-none, html) body .fcard-foot-nav .flink-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:is(#x-none, html) body .fcard-foot-nav .flink-title { font: inherit; font-weight: 700; }
+:is(#x-none, html) body .fcard-foot-nav .flink-desc { font-size: 13px; font-weight: 400; line-height: 1.4; color: rgb(255 255 255 / 0.6); }
+/* 淺色模式：圖示底框原本是淺白半透明（跟淺灰列同色看不見）、右邊箭頭是白色（幾乎看不見）→ 改成深色半透明 */
+:is(#x-none, html)[data-theme="light"] body .fcard-foot-nav .site-footer-links i { background-color: rgb(29 29 31 / 0.08) !important; }
+:is(#x-none, html)[data-theme="light"] body .fcard-foot-nav .site-footer-links a::after { border-color: rgb(29 29 31 / 0.35) !important; }
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) body .fcard-foot-nav .site-footer-links i { background-color: rgb(29 29 31 / 0.08) !important; }
+    :is(#x-none, html):not([data-theme="dark"]) body .fcard-foot-nav .site-footer-links a::after { border-color: rgb(29 29 31 / 0.35) !important; }
+}
+/* 淺色模式：社群圖示裡的品牌圖形被全站「淺色深字」規則改成黑色，品牌圖形要維持白色 */
+:is(#x-none, html)[data-theme="light"] body .fcard-foot .fsocial i { color: #fff !important; }
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) body .fcard-foot .fsocial i { color: #fff !important; }
+}
