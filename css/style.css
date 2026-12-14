@@ -9918,3 +9918,17 @@ html body .hs-tri { display: none !important; }
 /* 主要文字色變數，深色是白、淺色是深灰，兩種模式都跟著對 */
 :is(#x-none, html) body #account-modal .mv2-logout,
 :is(#x-none, html) body #account-modal .mv2-logout .btn-text { color: var(--apple-text) !important; }
+
+/* 全站巡檢修正（2026-12-14 擁有者「從頭到尾檢查全部網頁」，390 寬實測）
+   1. 淺色模式商城卡的鎖頭圖示是白線白圈疊在淺灰底上，看不到 → 跟著文字顏色走
+   2. 取貨日欄位提示字「請選擇取貨日」深色模式對比 4.2 不到 4.5 → 調亮
+   3. 服務條款／隱私權切換鈕高 40 → 44（按得到的最小尺寸） */
+:is(#x-none, html)[data-theme="light"] body .store-ico { box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.25); }
+:is(#x-none, html)[data-theme="light"] body .store-ico svg { stroke: currentColor; }
+@media (prefers-color-scheme: light) {
+  :is(#x-none, html):not([data-theme="dark"]) body .store-ico { box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.25); }
+  :is(#x-none, html):not([data-theme="dark"]) body .store-ico svg { stroke: currentColor; }
+}
+:is(#x-none, html)[data-theme="dark"] body #pickup-display { color: rgb(255 255 255 / 0.6); }
+@media (prefers-color-scheme: dark) { :is(#x-none, html):not([data-theme="light"]) body #pickup-display { color: rgb(255 255 255 / 0.6); } }
+:is(#x-none, html) body .hs-seg button { min-height: 44px; }
