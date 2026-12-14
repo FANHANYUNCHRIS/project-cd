@@ -1,0 +1,39 @@
+# 2026-12-14 擁有者同意：正式網站改由這個流程發布。
+# 推到 main 後自動：複製網站檔案 → 把 css/style.css 去掉註解與空白（tools/css_minify.py）→ 發布。
+# repo 裡的 style.css 原始檔不動（說明都在），本機預覽照舊看原始檔。
+# 發布的檔案跟以前（GitHub 內建 Jekyll）一樣：. 或 _ 開頭的檔案不發布；.md 筆記也不發布。
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site copy with minified stylesheet
+        run: |
+          mkdir _site
+          rsync -a --exclude='.*' --exclude='_*' --exclude='*.md' ./ _site/
+          python3 tools/css_minify.py _site/css/style.css
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
