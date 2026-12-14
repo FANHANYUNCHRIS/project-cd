@@ -9871,3 +9871,16 @@ html body #product-modal-add-cart:not(#x-none):not(.x-none), html body #products
 html body .item-get-glow, html body .item-get-sparks { display: none !important; }
 html body .item-get-art { box-shadow: none !important; }
 html body .hs-tri { display: none !important; }
+
+/* =========================================
+   頁尾卡字級與間距整理（2026-12-14 擁有者問「字體與排版間距對嗎」）
+   - 社群小卡：名稱和小字原本隔 16px，看起來像兩件事 → 2px，兩行合起來剛好跟圖示一樣高（40px）
+   - 社群小卡圖示左邊 13px、上下 16px 不一致 → 左邊也 16px（扣掉 1px 外框，內距 15px）
+   - 兩組（追蹤我們／購物說明）之間只有 12px，跟組內一樣 → 組與組之間 24px
+   - 購物說明列 17px、社群名稱 16px，同一張卡同一層級 → 都 16px
+   ========================================= */
+:is(#x-none, html) body .fcard-foot a.fsocial { row-gap: 2px; padding-inline-start: 15px; }
+:is(#x-none, html) body .fcard-foot .fsocial-list + .fabout-head { margin-top: var(--sp-3); }
+:is(#x-none, html) body .fcard-foot-nav .site-footer-links a { font-size: 16px; }
+:is(#x-none, html) body .fcard-foot a.fsocial { min-height: 72px; padding-inline-end: 10px; }
+:is(#x-none, html) body .fcard-foot .fsocial-list.fsocial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
