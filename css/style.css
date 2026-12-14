@@ -9905,3 +9905,16 @@ html body .hs-tri { display: none !important; }
    最後一頁只剩一項時會飄在正中間。改成每項照內容高度、從上面開始往下排，編號跟標題對齊同一條基線。 */
 :is(#x-none, html) body .hs-list li { flex: 0 0 auto; align-items: baseline; padding: var(--sp-4) 0; }
 :is(#x-none, html) body .hs-list .hs-num { align-self: baseline; }
+/* =========================================
+   會員卡細修（2026-12-14 擁有者「這邊檢查」，390 寬實測）
+   - 資料四列（信箱／電話／生日／加入）原本內縮 4px，跟上面卡片、分頁、下面登出鈕的左邊對不齊 → 0
+   - 每列標籤 14px、內容 16px 原本是置中對齊，字的底線差 1px → 改成同一條基線
+   - 「銅卡會員」膠囊（高 26、半徑 13）照膠囊規則左右各補 13×0.21≈3px → 15px
+   - 「登出」灰字在灰底上像不能按 → 主要文字色（深色模式白、淺色模式深灰）
+   ========================================= */
+:is(#x-none, html) body #account-modal .mv2-info { padding-inline: 0 !important; }
+:is(#x-none, html) body #account-modal .mv2-info > div { align-items: baseline; }
+:is(#x-none, html) body #account-modal .game-hero-class { padding-inline: 15px; }
+/* 主要文字色變數，深色是白、淺色是深灰，兩種模式都跟著對 */
+:is(#x-none, html) body #account-modal .mv2-logout,
+:is(#x-none, html) body #account-modal .mv2-logout .btn-text { color: var(--apple-text) !important; }
