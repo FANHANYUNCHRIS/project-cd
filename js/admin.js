@@ -15,7 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const OWNER_HASH = 'bd676092e81b7626884ada9a6f629e24bc3a27d0ddf68b640f09abaa1c7c6b99';
     // 商品定價（和 js/script.js 的 productsData 對齊；改價格時兩邊都要改）
     const PRICE_LIST = { '1': { name: '土鳳梨酥', price: 500 } };
-    const STATUS = { new: '待處理', completed: '已完成', cancelled: '已取消' };
+    // 2026-12-15 擁有者：加「已收款」。待收款 → 已收款（對完帳）→ 已完成（出貨）；「待處理」分頁＝還沒完成的（待收款＋已收款）
+    const STATUS = { new: '待收款', paid: '已收款', completed: '已完成', cancelled: '已取消' };
+    const FILTER_LABEL = { new: '待處理', completed: '已完成', cancelled: '已取消', all: '全部' };
+    const isOpen = s => s === 'new' || s === 'paid';
     const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
     const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 
@@ -86,7 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ---------- 畫面 ---------- */
     function matches(o) {
-        if (filter !== 'all' && (o.status || 'new') !== filter) return false;
+        const st = o.status || 'new';
+        if (filter === 'new' ? !isOpen(st) : (filter !== 'all' && st !== filter)) return false;
         if (!query) return true;
         const hay = [o.customerName, o.phone, o.note, o.pickupStore, o.email, ...(o.items || []).map(i => i.name)].join(' ').toLowerCase();
         return hay.includes(query);
@@ -101,17 +105,16 @@ document.addEventListener('DOMContentLoaded', () => {
         $('ad-stat-month').textContent = money(orders
             .filter(o => o.status === 'completed' && (o.pickupDate || '').startsWith(month))
             .reduce((s, o) => s + (Number(o.subtotal) || 0), 0));
-        const counts = { new: 0, completed: 0, cancelled: 0, all: orders.length };
-        orders.forEach(o => { counts[o.status || 'new'] = (counts[o.status || 'new'] || 0) + 1; });
+        const openCount = orders.filter(o => isOpen(o.status || 'new')).length;
         segBtns.forEach(b => {
             const f = b.dataset.filter;
-            b.innerHTML = `${STATUS[f] || '全部'}${f === 'new' && counts[f] ? `<span class="ad-seg-count">${counts[f]}</span>` : ''}`;
+            b.innerHTML = `${FILTER_LABEL[f]}${f === 'new' && openCount ? `<span class="ad-seg-count">${openCount}</span>` : ''}`;
         });
     }
 
     function orderCard(o) {
         const status = o.status || 'new';
-        const late = status === 'new' && o.pickupDate && o.pickupDate < todayStr();
+        const late = isOpen(status) && o.pickupDate && o.pickupDate < todayStr();
         const created = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : null;
         const createdText = created
             ? `${created.getMonth() + 1}/${created.getDate()} 下單`
@@ -154,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const groups = [];
         shown.forEach(o => {
-            const late = (o.status || 'new') === 'new' && o.pickupDate && o.pickupDate < today;
+            const late = isOpen(o.status || 'new') && o.pickupDate && o.pickupDate < today;
             const key = late ? 'late' : (o.pickupDate || 'none');
             let g = groups.find(x => x.key === key);
             if (!g) { g = { key, items: [] }; groups.push(g); }
@@ -209,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await source.setStatus(order, next);
             toast(next === 'completed' ? `已完成，會員加 ${Math.floor((Number(order.subtotal) || 0) / 10)} 點`
-                : next === 'cancelled' ? '已取消訂單' : '已改回待處理');
+                : next === 'cancelled' ? '已取消訂單' : next === 'paid' ? '已收款，可以開始做了' : '已改回待收款');
         } catch (err) {
             console.error('更新訂單失敗', err);
             toast('沒有改成功，請再試一次');
@@ -299,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ts = (offsetDays, h) => { const d = new Date(); d.setDate(d.getDate() + offsetDays); d.setHours(h, 12, 0, 0); return { toDate: () => d }; };
         const item = (qty, price = 500) => ({ productId: '1', name: '土鳳梨酥', price, qty });
         orders = [
-            { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), pickupChain: '7-11', pickupStore: '民生門市', note: '匯款後五碼 12345', status: 'new', createdAt: ts(-6, 21) },
+            { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), pickupChain: '7-11', pickupStore: '民生門市', note: '匯款後五碼 12345', status: 'paid', createdAt: ts(-6, 21) },
             { id: 'd2', customerName: '陳美玲', phone: '0988123456', items: [item(1)], subtotal: 500, pickupDate: todayStr(), note: '', status: 'new', createdAt: ts(-5, 9) },
             { id: 'd3', customerName: '林志豪', phone: '0920-000-111', items: [item(5)], subtotal: 2500, pickupDate: todayStr(1), note: '公司送禮，想要提袋 5 個', status: 'new', createdAt: ts(-4, 13) },
             { id: 'd4', customerName: '<img src=x onerror=alert(1)>', phone: '0911222333', items: [item(1, 1)], subtotal: 1, pickupDate: todayStr(3), note: '<script>alert("測試")</script>', status: 'new', createdAt: ts(-2, 22) },

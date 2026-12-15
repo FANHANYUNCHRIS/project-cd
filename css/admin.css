@@ -185,11 +185,11 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-note::before { content: '備註　'; font-weight: 700; color: var(--ink-soft); }
 .ad-warn {
     margin: 0; padding: 10px 12px; border-radius: 10px;
-    background: var(--cyan-tint); color: var(--cyan); font-size: 14px; font-weight: 500;
+    background: rgb(255 105 97 / 0.14); color: var(--red); font-size: 14px; font-weight: 600; /* 12-15：警告用紅色，青色是「正常、可以按」 */
 }
 
 /* 狀態切換：三顆按鈕的分段控制器 */
-.ad-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ad-status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .ad-status button {
     min-height: 44px; border: 0; border-radius: 12px; background: var(--fill);
     font-size: 15px; font-weight: 500; color: var(--ink-soft);
@@ -198,6 +198,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-status button:active { transform: scale(0.96); }
 .ad-status button[aria-pressed="true"] { background: var(--cyan); color: var(--on-cyan); font-weight: 700; }
 .ad-status button[data-status="completed"][aria-pressed="true"] { background: var(--green); color: #000; }
+.ad-status button[data-status="paid"][aria-pressed="true"] { background: #1E5FD6; color: #fff; }
 .ad-status button[data-status="cancelled"][aria-pressed="true"] { background: #636366; color: var(--ink); }
 .ad-status button:disabled { opacity: 0.5; }
 
@@ -253,7 +254,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-status {
     gap: 0; margin-top: 8px; padding: 2px; border-radius: 10px; background: var(--fill);
 }
-.ad-status button { min-height: 40px; border-radius: 8px; background: transparent; font-size: 14px; }
+.ad-status button { min-height: 44px; border-radius: 8px; background: transparent; font-size: 14px; }
 .ad-status button:active { transform: none; opacity: 0.7; }
 .ad-order--cancelled .ad-total { text-decoration: line-through; }
 
