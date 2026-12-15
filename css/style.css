@@ -9969,3 +9969,39 @@ html body .hs-tri { display: none !important; }
   :is(#x-none, html):not([data-theme="dark"]) body .checkout-chain button[aria-checked="true"] { background: #1D1D1F; color: #fff; }
 }
 :is(#x-none, html) body #cart-modal .form-group:has(> .field-error:not([hidden])) > .field-hint { display: none; }
+
+/* ===================== 淺色：改回真毛玻璃（擁有者 2026-12-15「改回毛玻璃」）=====================
+   12-07 因為「太白、不明顯」改成實心白卡；毛玻璃要有東西在底下才看得出來（unslop 規則），
+   所以這次先在頁面底鋪兩團極淡的品牌青、粉光暈，再讓卡片變成半透明白＋背景模糊。
+   三層照舊分明：頁面底（灰＋光暈）→ 卡片（78% 白玻璃，頂緣一條受光亮線）→ 卡內小方塊 #F2F2F7。
+   body 是捲動層，光暈畫在 body 自己的底上，捲動時不會跟著跑。 */
+:is(#x-none, html)[data-theme="light"] body {
+    background:
+        radial-gradient(70% 45% at 0% 8%, rgb(60 207 211 / 0.30), transparent 70%),
+        radial-gradient(65% 45% at 100% 62%, rgb(245 184 201 / 0.50), transparent 70%),
+        radial-gradient(60% 40% at 20% 100%, rgb(60 207 211 / 0.18), transparent 70%),
+        #E5E5EA;
+}
+:is(#x-none, html)[data-theme="light"] body :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet:not(.x-none)) {
+    background: rgb(255 255 255 / 0.78) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.5), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.07) !important;
+}
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) body {
+        background:
+            radial-gradient(70% 45% at 0% 8%, rgb(60 207 211 / 0.30), transparent 70%),
+            radial-gradient(65% 45% at 100% 62%, rgb(245 184 201 / 0.50), transparent 70%),
+            radial-gradient(60% 40% at 20% 100%, rgb(60 207 211 / 0.18), transparent 70%),
+            #E5E5EA;
+    }
+    :is(#x-none, html):not([data-theme="dark"]) body :is(.xcard .xpanel, .hero-flip .pcard-face, .hsheet:not(.x-none)) {
+        background: rgb(255 255 255 / 0.78) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.5), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.07) !important;
+    }
+}
+/* 毛玻璃上，結帳說明被舊的淺色規則加了一塊半透明白底＋框，看起來像白補丁；
+   原本 9309 行的意思就是「不要底」，舊規則權重太高沒生效 → 這裡真正拿掉 */
+:is(#x-none, html)[data-theme="light"] body #cart-modal .cart-checkout-foot .checkout-legal:not(#x-none) { background: none !important; box-shadow: none !important; }
+@media (prefers-color-scheme: light) { :is(#x-none, html):not([data-theme="dark"]) body #cart-modal .cart-checkout-foot .checkout-legal:not(#x-none) { background: none !important; box-shadow: none !important; } }
