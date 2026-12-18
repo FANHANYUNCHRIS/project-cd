@@ -731,7 +731,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function subscribeCart(uid) {
         if (cartModal.classList.contains('active')) setTimeout(prefillContact, 0);
         cartUnsubscribe = db.collection('carts').doc(uid).onSnapshot(doc => {
-            cartItems = (doc.exists && doc.data().items) || [];
+            // 2026-12-18 擁有者下架鳳梨酥（商品編號 1）：舊購物車裡的鳳梨酥不顯示、也不能結帳
+            cartItems = ((doc.exists && doc.data().items) || []).filter(it => it.productId !== '1');
             renderCartModal();
         }, err => {
             // 原本沒有錯誤處理：onSnapshot 失敗（例如 Firestore 權限規則擋下讀取）

@@ -70,24 +70,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const defaultIngredientIcon = 'fa-seedling';
 
     const productsData = {
-        '1': {
-            name: "土鳳梨酥",
-            price: "NT$ 500",
-            qty: "10入/盒",
-            desc: "土鳳梨餡 × 奶油酥皮。酸感派。",
-            allergens: "蛋、奶、麩質",
-            ingredients: ["土鳳梨餡", "法國奶油", "中筋麵粉", "雞蛋", "細砂糖", "鹽"],
+        // 2026-12-18 擁有者：鳳梨酥下架，先改成磅蛋糕（商品編號 2；1 是鳳梨酥，舊購物車裡的會被濾掉）。
+        // 還沒試做、還沒定價：price 留空＝卡片顯示「試做中」、不能加入購物車。定價後填 "NT$ ○○○"，admin.js 的 PRICE_LIST 也要補。
+        '2': {
+            name: "磅蛋糕",
+            price: "",
+            qty: "10片/盒",
+            desc: "發酵奶油 × 杏仁粉。原味。",
+            allergens: "蛋、奶、麩質、杏仁",
+            ingredients: ["發酵奶油", "全蛋", "低筋麵粉", "杏仁粉", "細砂糖", "蜂蜜", "鹽"],
             notice: genericProductNotices
         }
     };
     // 封面「主打商品」一行（2026-12-07）：品名、價格從產品資料來，點了捲到產品卡
     document.querySelectorAll('.hero-flip .hero-product').forEach(btn => {
-        const p = productsData['1'];
-        if (!p) return;
+        const p = productsData['2'];
+        if (!p || !p.price) return;
         const price = parseInt(String(p.price).replace(/[^\d]/g, ''), 10) || 0;
-        btn.querySelector('.hero-product-name').textContent = p.name || '土鳳梨酥';
+        btn.querySelector('.hero-product-name').textContent = p.name;
         btn.querySelector('.hero-product-price').textContent = `$${price.toLocaleString()}／盒`;
-        btn.setAttribute('aria-label', `${p.name || '土鳳梨酥'}，每盒 ${price} 元，去看看`);
+        btn.setAttribute('aria-label', `${p.name}，每盒 ${price} 元，去看看`);
         btn.hidden = false;
         btn.addEventListener('click', e => {
             e.stopPropagation();
@@ -457,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (function initProductPanels() {
         const placeholder = document.getElementById('products-placeholder');
         if (!placeholder) return;
-        const product = productsData['1'];
+        const product = productsData['2'];
         const section = document.createElement('section');
         section.id = 'products';
         /* 2026-11-23 聖誕改版（設計稿 https://claude.ai/artifact/Mz1NPmJB4Duk2mnuZaVZrZ ）：
@@ -466,6 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
         section.className = 'fullscreen-section xcard xcard-photo dark-section';
         section.setAttribute('aria-labelledby', 'products-title');
         const unitPrice = parseInt(product.price.replace(/[^\d]/g, ''), 10) || 0;
+        const onSale = unitPrice > 0; // 還沒定價＝試做中，不能買
         /* 2026-11-25 擁有者指定：卡片正面負責「買」（名稱、三格資訊、數量＋/−、加入購物車），
            點卡片翻到背面看介紹（上半 3D 鳳梨酥、下半三個分頁）。不再開 #product-modal。 */
         const ingredientIconSvg = {
@@ -496,10 +499,17 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="pcard-inner">
             <div class="xpanel xpanel-rpg pcard-face pcard-front">
             <div class="xcard-bg xcard-bg-product" aria-hidden="true">
-                <!-- 2026-12-09 擁有者給了商品照：去背後做成蘋果式商品圖（聚光＋接地陰影＋進場浮上），取代原本程式畫的設計圖 -->
+                <!-- 2026-12-18 磅蛋糕還沒有商品照：先放程式畫的示意圖，照片到了換回 <img>（保留聚光＋接地陰影） -->
                 <figure class="pshot">
                     <span class="pshot-light"></span>
-                    <img src="images/products/pineapple-cake.webp" alt="土鳳梨酥，切開可以看到一絲一絲的鳳梨內餡" width="1100" height="770" decoding="async">
+                    <svg class="pshot-art" viewBox="0 0 440 300" role="img" aria-label="磅蛋糕示意圖：一條長方形磅蛋糕，中間有一道裂口，前面兩片切片">
+                        <path d="M60 150 Q60 92 220 86 Q380 92 380 150 L380 214 Q380 226 368 226 L72 226 Q60 226 60 214 Z" fill="#D9984A"/>
+                        <path d="M60 150 Q60 92 220 86 Q380 92 380 150 Q300 132 220 132 Q140 132 60 150 Z" fill="#B87430"/>
+                        <path d="M118 116 Q170 104 220 104 Q270 104 322 116" fill="none" stroke="#F3D79A" stroke-width="7" stroke-linecap="round"/>
+                        <rect x="150" y="196" width="104" height="82" rx="10" fill="#F4DC9E" stroke="#C9893C" stroke-width="7"/>
+                        <rect x="246" y="186" width="104" height="92" rx="10" fill="#F6E2AC" stroke="#C9893C" stroke-width="7"/>
+                        <g fill="#E7C47C"><circle cx="180" cy="230" r="3"/><circle cx="214" cy="250" r="2.5"/><circle cx="196" cy="262" r="2"/><circle cx="276" cy="222" r="3"/><circle cx="310" cy="248" r="2.5"/><circle cx="290" cy="262" r="2"/><circle cx="326" cy="216" r="2"/></g>
+                    </svg>
                     <span class="pshot-floor"></span>
                 </figure>
             </div>
@@ -513,18 +523,18 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <div class="lr-row"><h2 class="xcard-title" id="products-title">土鳳梨酥</h2><p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p></div>
+                    <div class="lr-row"><h2 class="xcard-title" id="products-title">${product.name}</h2>${onSale ? `<p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p>` : '<p class="lr-side lr-price lr-price-soon">試做中</p>'}</div>
                     <dl class="rpg-card-stats xcard-price">
-                        <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 入／盒</dd></div>
+                        <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 片／盒</dd></div>
                         <div><dt>取貨</dt><dd>5 天後</dd></div>
                     </dl>
                     <div class="xcard-actions pcard-buy-row">
                         <div class="pcard-qty" role="group" aria-label="購買盒數">
                             <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一盒" disabled>&minus;</button>
                             <output class="pcard-qty-value" aria-live="polite">1</output>
-                            <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一盒">&plus;</button>
+                            <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一盒"${onSale ? '' : ' disabled'}>&plus;</button>
                         </div>
-                        <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
+                        <button type="button" class="xbtn xbtn-solid xcard-buy"${onSale ? '' : ' disabled'}><span class="xcard-buy-text">${onSale ? '加入購物車' : '試做中・即將開賣'}</span><span class="xcard-buy-total"${onSale ? '' : ' hidden'}>・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
                     </div>
                     <button type="button" class="pcard-flip-hint pcard-to-back">翻面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
                 </div>
@@ -534,16 +544,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示／保存與注意。
                      成分是草擬，要跟實際配方核對；營養數值、淨重、有效天數等擁有者提供後再填（不能自己編）。 -->
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow">土鳳梨酥<span class="xcard-eyebrow-en">產品資訊</span></p>
+                    <p class="xcard-eyebrow">${product.name}<span class="xcard-eyebrow-en">產品資訊</span></p>
                 </div>
                 <div class="pcard-lower pcard-lower-full">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
                         <ul class="pcard-rows">
-                            ${row('土鳳梨餡', '內餡', '台灣土鳳梨')}
-                            ${row('法國奶油', '酥皮', '法國奶油、中筋麵粉、雞蛋')}
-                            ${row('細砂糖', '調味', '細砂糖、鹽')}
-                            ${row('box', '規格', '10 入／盒・淨重待補')}
-                            ${row('warn', '過敏原', '含蛋、奶、麩質', true)}
+                            ${row('法國奶油', '主體', '發酵奶油、全蛋')}
+                            ${row('中筋麵粉', '粉類', '低筋麵粉、杏仁粉')}
+                            ${row('細砂糖', '調味', '細砂糖、蜂蜜、鹽')}
+                            ${row('box', '規格', '10 片／盒・淨重待補')}
+                            ${row('warn', '過敏原', '含蛋、奶、麩質、杏仁', true)}
                         </ul>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-nut" aria-labelledby="pcard-pill-nut" aria-hidden="true">
@@ -557,9 +567,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
                             ${row('cold', '常溫保存', '陰涼處・不冷藏')}
-                            ${row('sun', '回溫再吃', '室溫放一下，酥皮較香')}
+                            ${row('box', '一片一包', '切片後獨立密封')}
                             ${row('info', '有效期限', '收到後至少 待補 天')}
-                            ${row('hand', '手作', '大小、烤色各不相同')}
+                            ${row('hand', '手作', '每片大小、烤色略有不同')}
                         </ul>
                     </section>
                 </div>
@@ -593,8 +603,8 @@ document.addEventListener('DOMContentLoaded', () => {
             minus.disabled = buyQty === 1;
             plus.disabled = buyQty === 99;
             totalEl.textContent = (unitPrice * buyQty).toLocaleString();
-            // 數量格子跟著變，但格式不變（擁有者 2026-11-25）：標籤固定「數量」，內容維持「○入／○盒」
-            countEl.textContent = buyQty === 1 ? '10 入／盒' : `${10 * buyQty} 入／${buyQty} 盒`; // 窄空格：兩位數盒數也放得進一行
+            // 數量格子跟著變，但格式不變（擁有者 2026-11-25）：標籤固定「數量」，內容維持「○片／○盒」
+            countEl.textContent = buyQty === 1 ? '10 片／盒' : `${10 * buyQty} 片／${buyQty} 盒`; // 窄空格：兩位數盒數也放得進一行
         }
         section.querySelectorAll('.pcard-qty-btn').forEach(btn => {
             btn.addEventListener('click', () => setBuyQty(buyQty + Number(btn.dataset.step)));
@@ -606,14 +616,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const setBuyLabel = text => { buyText.textContent = text; buyTotal.hidden = text !== '加入購物車'; };
         let buyFeedbackTimer;
         buyButton.addEventListener('click', async () => {
-            if (typeof window.addItemToCart !== 'function') return;
+            if (!onSale || typeof window.addItemToCart !== 'function') return;
             clearTimeout(buyFeedbackTimer);
             buyButton.disabled = true;
             minus.disabled = true;
             plus.disabled = true;
             setBuyLabel('加入中…');
             try {
-                const added = await window.addItemToCart({ productId: '1', name: product.name, price: unitPrice, qty: buyQty });
+                const added = await window.addItemToCart({ productId: '2', name: product.name, price: unitPrice, qty: buyQty });
                 setBuyLabel(added ? '已加入！' : '加入購物車');
                 if (added) {
                     setBuyQty(1);
@@ -932,7 +942,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const d = new Date(); d.setDate(d.getDate() + 6);
             if (d.getDay() === 1) d.setDate(d.getDate() + 1);
             window.addEventListener('load', () => setTimeout(() => window.showOrderReceipt({
-                items: [{ name: '經典鳳梨酥', qty: 2, price: 360 }, { name: '鳳梨酥禮盒', qty: 1, price: 680 }],
+                items: [{ name: '磅蛋糕', qty: 2, price: 360 }, { name: '磅蛋糕禮盒', qty: 1, price: 680 }],
                 subtotal: 1400,
                 pickupDate: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
                 customerName: '預覽顧客'
@@ -1243,7 +1253,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ],
                 [
                     "有門市嗎？還能在哪裡買？",
-                    "我們是一人在家手作，沒有實體門市，只賣一款土鳳梨酥。目前只在官網接單；蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 即將開放，開放後依各平台規則出貨。"
+                    "我們是一人在家手作，沒有實體門市，目前主打磅蛋糕。目前只在官網接單；蝦皮購物、7-ELEVEN 賣貨便、全家好賣+ 即將開放，開放後依各平台規則出貨。"
                 ],
                 [
                     "可以放多久？怎麼保存？",
@@ -1265,7 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "items": [
                 [
                     "不適用七天鑑賞期",
-                    "土鳳梨酥是無防腐劑的短效期食品，依規定不適用七天無條件退貨；口味不合、買錯或改變心意，出貨後無法退換。運送中掉一點餅皮屑屬正常，不算瑕疵。"
+                    "我們的甜點是無防腐劑的短效期食品，依規定不適用七天無條件退貨；口味不合、買錯或改變心意，出貨後無法退換。運送中有一點碎屑或輕微壓痕屬正常，不算瑕疵。"
                 ],
                 [
                     "收到有問題怎麼辦",
@@ -1290,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     "items": [
                         [
                             "賣家資訊",
-                            "Project.CD（一人手作土鳳梨酥），地址：台北市內湖區。聯絡方式：LINE 官方帳號或官網「與我聯繫」。"
+                            "Project.CD（一人在家手作甜點），地址：台北市內湖區。聯絡方式：LINE 官方帳號或官網「與我聯繫」。"
                         ],
                         [
                             "訂單成立與匯款期限",

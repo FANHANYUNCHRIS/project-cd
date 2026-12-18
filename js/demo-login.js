@@ -28,16 +28,16 @@
             }
         },
         carts: {
-            'demo-user': { items: [{ productId: '1', name: '手作土鳳梨酥', price: 500, qty: 2 }] }
+            'demo-user': { items: [{ productId: '2', name: '磅蛋糕', price: 500, qty: 2 }] }
         },
         orders: {
             'demo-order-0001': {
                 uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(6)),
-                items: [{ name: '手作土鳳梨酥', qty: 2, price: 500 }], subtotal: 1000
+                items: [{ name: '磅蛋糕', qty: 2, price: 500 }], subtotal: 1000
             },
             'demo-order-0002': {
                 uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(3)),
-                items: [{ name: '手作土鳳梨酥', qty: 1, price: 500 }], subtotal: 500
+                items: [{ name: '磅蛋糕', qty: 1, price: 500 }], subtotal: 500
             }
         }
     };
