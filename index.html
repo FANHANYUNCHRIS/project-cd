@@ -120,7 +120,7 @@
     <link rel="stylesheet" href="css/style.css?v=20261218-poundcake">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261218-poundcake" defer></script>
+    <script src="js/script.js?v=20261218-people" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- 2026-12-14 標題明體只下載網站用到的字（約 120 KB，原本整套約 1.1 MB）；字表在 tools/serif-chars.txt，改了標題文字要重跑 tools/serif_font_link.py -->
@@ -414,7 +414,8 @@
                         <article class="xpanel xpanel-rpg bcard bcard-team bcard-person pcard-face pcard-front showcase" data-person="0">
                 <p class="xcard-eyebrow xcard-eyebrow-top">人物介紹</p>
                         <div class="bcard-stage-top bcard-people">
-                            <span class="bcard-person-empty img-pending" data-pane="0"><img class="bcard-person-photo" style="object-position: 58% 12%" src="images/team/person02-real.jpg" alt="武裝神姬，戴眼鏡與黑色口罩，雙手交叉站在咖啡吧台前" width="837" height="1000" loading="lazy" decoding="async"></span>
+                            <!-- 2026-12-18 擁有者：人物圖片先刪，照片到了把這個 span 換成 <img class="bcard-person-photo" …> -->
+                            <span class="bcard-person-empty img-pending" data-pane="0">照片準備中</span>
                         </div>
                         <div class="xcard-body">
                             <div class="xcard-copy">
@@ -523,8 +524,8 @@
 
             <figure class="party-stage">
                 <span class="party-stage-label" id="party-stage-label"></span>
-                <img class="party-portrait" id="team-portrait" src="images/staff01-nobg.webp" alt="武裝神姬立繪" width="789" height="960" decoding="async">
-                <span class="party-portrait-empty" id="team-portrait-empty" hidden>照片準備中</span>
+                <img class="party-portrait" id="team-portrait" alt="" width="789" height="960" decoding="async" hidden><!-- 2026-12-18 人物圖片已刪 -->
+                <span class="party-portrait-empty" id="team-portrait-empty">照片準備中</span>
             </figure>
 
             <div class="party-status rpg-window">

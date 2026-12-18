@@ -260,8 +260,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 的 .team-info-quote 維持用完整版 quote，不受影響
                 mobileQuote: '「數據與匠心」',
                 bio: '武裝神姬對品質近乎苛求：食材只要有一絲落差就直接退回，任何新品上市前，都必須先通過十輪盲測才准放行。她相信真正的浪漫不是天馬行空的靈感，而是把每個微小細節都做到位的紀律，是這間店最後、也最嚴格的把關者。',
-                avatar: 'images/staff01.jpg',
-                portrait: 'images/staff01-nobg.webp'
+                // 2026-12-18 擁有者：人物圖片先刪；照片到了放進 images/ 改這兩行
+                avatar: 'images/team-1.jpg',
+                portrait: 'images/team-1.jpg'
             },
             {
                 name: '強襲魔女',
