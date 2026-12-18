@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex,nofollow">
+<title>Project.CD 甜點研究室｜原味磅蛋糕</title>
+<link rel="icon" href="../../images/cd-logo-white.png">
+<link rel="preload" as="image" href="hero.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="page.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol viewBox="0 0 24 24" id="arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="outside"><path d="M5.5 18.5 18 6M6.5 6H18v11.5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="bell"><path d="M9.5 4.5A2.5 2.5 0 0 1 14.5 4.5M5.5 10a6.5 6.5 0 0 1 13 0c0 5.5 2.5 5.5 2.5 7 0 .6-.45 1-1 1H4c-.55 0-1-.4-1-1 0-1.5 2.5-1.5 2.5-7ZM10 21q2 2 4 0"/></symbol>
+  <symbol viewBox="0 0 24 24" id="world"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol viewBox="0 0 24 24" id="close"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="plus"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol viewBox="0 0 24 24" id="minus"><path d="M4 12h16"/></symbol>
+  <symbol viewBox="0 0 24 24" id="menu"><path d="M2 8h20M2 16h20"/></symbol>
+  <symbol viewBox="0 0 24 24" id="chevron"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="expand"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+</svg>
+<header>
+  <a href="#home" class="logo"><img src="../../images/cd-logo-white.png" width="36" height="30" alt="">Project.CD</a>
+  <nav id="nav" aria-label="主選單" data-label="Main menu">
+    <a href="#home" aria-current="location" data-en="Home">首頁</a>
+    <a href="#cake" data-en="Pound cake">產品介紹</a>
+    <a href="#lab" data-en="Our studio">品牌理念</a>
+    <a href="#faq" data-en="FAQ">常見問題</a>
+    <button class="mobile-contact" data-open="connect"><span data-en="Contact">聯絡我們</span><svg><use href="#outside"/></svg></button>
+  </nav>
+  <div class="tools">
+    <button id="language" aria-label="Switch to English" data-label="切換至繁體中文"><svg><use href="#world"/></svg><span data-en="中文">EN</span></button>
+    <button class="pill contact" data-open="connect"><span data-en="Contact">聯絡我們</span><svg><use href="#outside"/></svg></button>
+    <button id="toggle" aria-controls="nav" aria-expanded="false" aria-label="選單" data-label="Menu"><svg><use href="#menu"/></svg></button>
+  </div>
+</header>
+<main>
+  <section id="home" aria-label="甜點與原料" data-label="Dessert and ingredients" aria-roledescription="輪播">
+    <div class="art">
+      <img class="current" src="hero.webp" alt="懸浮的磅蛋糕與兩片金黃切片示意圖" data-alt="Illustration of a pound cake with two golden slices" fetchpriority="high" width="1536" height="1024">
+      <img src="butter.webp" alt="捲起的發酵奶油示意圖" data-alt="Illustration of a curl of cultured butter" fetchpriority="low" width="1536" height="1024" aria-hidden="true">
+      <img src="honey.webp" alt="蜂蜜從金屬蜜勺滴下的示意圖" data-alt="Illustration of honey dripping from a steel dipper" fetchpriority="low" width="1536" height="1024" aria-hidden="true">
+    </div>
+    <div class="intro">
+      <div class="copy" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow"><span id="edition">DESSERT LAB</span></p>
+        <h1><span id="lead">極致，</span><br><span id="line">是算出來的。</span></h1>
+        <p id="summary">原味磅蛋糕，從發酵奶油與杏仁粉開始。</p>
+      </div>
+      <div class="actions">
+        <a class="pill solid" href="#cake"><span data-en="Explore">探索產品</span><svg><use href="#arrow"/></svg></a>
+        <button class="pill" data-open="notify"><svg><use href="#bell"/></svg><span data-en="Notify me">開賣通知</span></button>
+      </div>
+    </div>
+    <div class="tray">
+      <div class="progress" aria-hidden="true"><span id="counter">01</span><div><i></i></div>03</div>
+      <a class="down" href="#cake" aria-label="向下瀏覽產品" data-label="Scroll to product"><span>SCROLL</span><svg><use href="#chevron"/></svg></a>
+      <div class="pager">
+        <button class="circle prev" aria-label="上一張" data-label="Previous slide"><svg><use href="#arrow"/></svg></button>
+        <button class="circle next" aria-label="下一張" data-label="Next slide"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="cake" class="light">
+    <figure>
+      <button class="slice" data-open="detail" aria-label="放大蛋糕切面" data-label="Enlarge the cross section">
+        <img src="slice.webp" width="1024" height="1024" alt="原味磅蛋糕切面示意圖" data-alt="Illustration of an original pound cake slice" loading="lazy">
+        <span class="circle"><svg><use href="#expand"/></svg></span>
+      </button>
+      <figcaption data-en="AI concept image">AI 產品示意圖</figcaption>
+    </figure>
+    <div class="facts">
+      <p class="eyebrow">POUND CAKE</p>
+      <h2 data-en="Original pound cake">原味磅蛋糕</h2>
+      <p class="status" data-en="In development · Not yet available">研發中，尚未開放訂購</p>
+      <div class="choices" role="group" aria-label="產品資訊" data-label="Product information">
+        <button aria-pressed="true" data-en="Flavour">風味</button>
+        <button aria-pressed="false" data-en="Recipe">配方</button>
+        <button aria-pressed="false" data-en="Allergens">過敏原</button>
+      </div>
+      <div class="readout" aria-live="polite">
+        <p data-en="We’re aiming for a thin, toasted crust and a moist centre. Cultured butter comes first, followed by almond and a hint of honey.">想做一片外層微焦、中心濕潤的磅蛋糕。第一口是發酵奶油的香氣，接著是杏仁，最後留一點蜂蜜的甜。</p>
+        <p hidden data-en="Planned ingredients include cultured butter, eggs, cake flour, almond flour, sugar, honey and salt. We’re planning 10 slices per box.">暫定使用發酵奶油、全蛋、低筋麵粉、杏仁粉、細砂糖、蜂蜜與鹽。每盒預計 10 片。</p>
+        <p hidden data-en="The planned recipe contains eggs, milk, wheat (gluten) and almonds. Check the final label before purchase if you have allergies.">暫定配方含蛋、牛奶、小麥（麩質）及杏仁。若有食物過敏，請在開賣後先確認最終包裝標示。</p>
+      </div>
+      <button class="pill solid" data-open="notify"><svg><use href="#bell"/></svg><span data-en="Notify me">開賣通知</span></button>
+    </div>
+  </section>
+  <section id="lab">
+    <img src="studio.webp" class="baker" loading="lazy" alt="工作室過篩麵粉情境示意圖" data-alt="Illustration of flour being sifted in the studio">
+    <div class="method">
+      <p class="eyebrow">PROJECT.CD</p>
+      <h2 data-en="One baker. One lab.">一個人的甜點研究室</h2>
+      <p data-en="C for coffee. D for dessert. In my home kitchen I keep a record of what went into each bake, so I know what to change next time.">C 是咖啡，D 是甜點。我在家裡的工作室，把每一爐的做法寫下來，才知道下一爐，該改哪裡。</p>
+      <div class="choices" role="group" aria-label="研發流程" data-label="Development process">
+        <button aria-pressed="true" data-en="Weigh">秤量</button>
+        <button aria-pressed="false" data-en="Bake">烘烤</button>
+        <button aria-pressed="false" data-en="Taste">盲測</button>
+      </div>
+      <div class="readout" aria-live="polite">
+        <p data-en="How much is a little honey? I weigh it in grams so I can repeat a batch I love.">一點蜂蜜，到底是多少？把「適量」換成克數，下次才能再做出喜歡的味道。</p>
+        <p hidden data-en="I record the oven temperature and baking time, then compare the crust and centre once the cake has cooled.">記下爐溫和時間。等蛋糕放涼，切開看看表皮上色與中心的濕潤度。</p>
+        <p hidden data-en="The plan is ten rounds of blind tasting. Hide the recipes, compare the slices and see which one people reach for again.">目標是十輪盲測。先把配方藏起來，再問試吃的人，哪一片會想再吃一口？</p>
+      </div>
+    </div>
+  </section>
+  <section id="faq" class="light">
+    <div class="help">
+      <div>
+        <p class="eyebrow">FAQ</p>
+        <h2 data-en="Questions">常見問題</h2>
+        <button class="pill solid" data-open="connect"><span data-en="Contact">聯絡我們</span><svg><use href="#outside"/></svg></button>
+      </div>
+      <div class="questions">
+        <details name="faq" open>
+          <summary data-en="Can I place an order?">現在可以訂購嗎？</summary>
+          <p data-en="Not yet. We’re developing the original pound cake. Pricing and the launch date will be announced on our official LINE account.">原味磅蛋糕還在研發，暫不接單。價格與開賣時間確定後，會在官方 LINE 公告。</p>
+        </details>
+        <details name="faq">
+          <summary data-en="Box size and shelf life?">一盒有幾片？能放多久？</summary>
+          <p data-en="We’re planning 10 slices per box. Net weight, shelf life and storage instructions will be confirmed before launch.">目前規劃每盒 10 片。淨重、保存期限與保存方式還在確認，開賣前會一起公布。</p>
+        </details>
+        <details name="faq">
+          <summary data-en="Does it contain nuts?">含有堅果嗎？</summary>
+          <p data-en="Yes. The planned recipe contains almond flour, eggs, milk and wheat (gluten). Always check the final label.">有。暫定配方使用杏仁粉，也含蛋、牛奶與小麥（麩質）。購買前請確認最終包裝標示。</p>
+        </details>
+        <details name="faq">
+          <summary data-en="Is there a store I can visit?">有實體門市嗎？</summary>
+          <p data-en="Project.CD is a one-person home studio without a storefront. Please contact us on LINE for enquiries.">Project.CD 是一人居家工作室，目前沒有實體門市。商品或合作問題都可以透過 LINE 詢問。</p>
+        </details>
+      </div>
+    </div>
+    <footer><span data-en="© Project.CD · AI concept imagery">© Project.CD　影像為 AI 示意</span><a href="#home"><span data-en="Back to top">回到頂端</span><svg><use href="#arrow"/></svg></a></footer>
+  </section>
+</main>
+<dialog id="notify" aria-labelledby="notice-title">
+  <button class="circle close" aria-label="關閉" data-label="Close" autofocus><svg><use href="#close"/></svg></button>
+  <p class="eyebrow">PROJECT.CD</p>
+  <h2 id="notice-title" data-en="Launch updates">開賣通知</h2>
+  <p data-en="The cake is still in development. Add Project.CD on LINE to hear about launch dates and pricing. Opening this window alone does not subscribe you.">磅蛋糕還在研發中。請到 LINE 加入 Project.CD 官方帳號，才能收到開賣日期與價格公告。</p>
+  <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener" class="pill solid"><span data-en="Add on LINE">加入官方 LINE</span><svg><use href="#outside"/></svg></a>
+  <small>LINE ID　@572bkqdy</small>
+</dialog>
+<dialog id="connect" aria-labelledby="contact-title">
+  <button class="circle close" aria-label="關閉" data-label="Close" autofocus><svg><use href="#close"/></svg></button>
+  <p class="eyebrow">PROJECT.CD</p>
+  <h2 id="contact-title" data-en="Contact us">聯絡我們</h2>
+  <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener">LINE　@572bkqdy<svg><use href="#outside"/></svg></a>
+  <a href="https://www.instagram.com/project.cd/" target="_blank" rel="noopener">Instagram<svg><use href="#outside"/></svg></a>
+  <a href="https://www.facebook.com/project.cd.tw" target="_blank" rel="noopener">Facebook<svg><use href="#outside"/></svg></a>
+</dialog>
+<dialog id="detail" aria-label="蛋糕切面示意圖" data-label="Illustration of the cake">
+  <button class="circle close" aria-label="關閉" data-label="Close" autofocus><svg><use href="#close"/></svg></button>
+  <img src="slice.webp" alt="">
+  <div><button class="circle zoom" aria-label="切換縮放" data-label="Toggle zoom" aria-pressed="false"><svg><use href="#plus"/></svg></button></div>
+</dialog>
+</body>
+</html>
