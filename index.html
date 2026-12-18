@@ -117,7 +117,7 @@
     <!-- CSS 樣式表與字體庫 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261218-poundcake">
+    <link rel="stylesheet" href="css/style.css?v=20261218-nopeople">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
     <script src="js/script.js?v=20261218-people" defer></script>
@@ -406,7 +406,8 @@
         <!-- 人物卡中間的「真實／2D」切換（2026-11-30 擁有者）：換上半部的圖，照片到了把 span 換成 img（data-pane 0＝真實、1＝2D）。 -->
         <!-- 人物介紹（2026-11-28 擁有者：目前預計兩位，用左右切換兩張卡；「認識團隊」按鈕拿掉；貓貓先拿掉）。
              要加人：複製一張 article、data-person 往下編，並在 js/script.js initBrandFlipCards 的 people 補背面資料。 -->
-        <div class="brand-part" id="brand-part-people" role="region" aria-label="人物介紹">
+        <!-- 2026-12-18 擁有者：人物介紹先隱藏，要放回來就拿掉 hidden。 -->
+        <div class="brand-part" id="brand-part-people" role="region" aria-label="人物介紹" hidden>
             <div class="brand-carousel brand-part-frame person-carousel" role="group" aria-label="人物卡片">
                 <div class="brand-carousel-cards">
                     <div class="pcard brand-carousel-card bcard-switch" data-flip data-position="center"><!-- 2026-12-08 擁有者：拿掉中間「真實／2D」切換，改成正面真實照片、翻面看 2D 圖 -->
