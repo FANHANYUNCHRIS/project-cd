@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <!-- 2026-12-18 擁有者：「品牌介紹只有文字看起來很廢」→ 選了「實驗筆記風」先看。
-     配方數字是暫用的，不是真的配方；正式上線前要換成真實數字。只是試做頁，不影響官網。 -->
+     擁有者：配方不想公開 → 改成「試吃紀錄」和「配方塗黑」兩版，試吃內容是暫用的，上線前換成真實紀錄。只是試做頁，不影響官網。 -->
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -83,6 +83,20 @@ h1 { margin: 10px 0 12px; font: 900 30px/1.15 var(--serif); letter-spacing: .01e
 
 .replay { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 9; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .12); color: #F5F5F7; font: 500 15px 'Noto Sans TC', sans-serif; cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 
+
+.rows .k .rd { font: 800 17px var(--num), 'Noto Sans TC', sans-serif; }
+.rows .v.hand { font: 400 17px/1.3 var(--hand); color: var(--pen); white-space: normal; }
+.rows .ck.x path { stroke: var(--stamp); }
+.bar { display: inline-block; vertical-align: middle; width: var(--w); height: 18px; background: var(--ink); border-radius: 2px; transform-origin: left; }
+.play .bar { animation: strike .35s var(--ease) both; animation-delay: calc(1200ms + var(--i, 0) * 150ms); }
+.rows li { --i: 0; }
+[data-v="log"] [data-for="secret"], [data-v="secret"] [data-for="log"] { display: none !important; }
+.ctl { position: fixed; left: 12px; right: 12px; bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 9; display: flex; gap: 8px; }
+.seg { flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .12); }
+.seg button { min-height: 44px; border: 0; border-radius: 999px; background: none; color: rgb(245 245 247 / .7); font: 600 15px 'Noto Sans TC', sans-serif; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #3CCFD3; color: #1D1D1F; }
+.replay { position: static; translate: none; width: 50px; padding: 0; font-size: 20px; }
+
 /* ── 動畫：開場依序寫上去 ── */
 .play .a { animation: rise .7s var(--ease) both; animation-delay: calc(var(--d) * 1ms); }
 .play .ten path { stroke-dasharray: 420; animation: draw 1s .5s var(--ease) both; }
@@ -121,23 +135,17 @@ h1 { margin: 10px 0 12px; font: 900 30px/1.15 var(--serif); letter-spacing: .01e
 
     <h1 class="a" style="--d:360">極致，是算出來的。</h1>
 
-    <ul class="rows">
-      <li style="--i:0"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">發酵奶油</span><span class="v">225<i>g</i></span></li>
-      <li style="--i:1"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">杏仁粉</span><span class="v">60<i>g</i></span></li>
-      <li style="--i:2"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">全蛋<small>不寫「適量」，蛋也秤</small></span><span class="v">216<i>g</i></span></li>
-      <li style="--i:3"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">烤溫</span><span class="v">170<i>°C</i></span></li>
-      <li style="--i:4"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">時間<small>第 7 輪改的</small></span><span class="v"><s>50</s>48<i>分</i></span></li>
-      <li style="--i:5"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">出爐中心溫度</span><span class="v">96<i>°C</i></span></li>
-    </ul>
+    <ul class="rows" data-for="log"><li style="--i:0"><svg class="ck x" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg><span class="k"><b class="rd">第 1 輪</b></span><span class="v hand">太乾，切開會掉屑</span></li><li style="--i:1"><svg class="ck x" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg><span class="k"><b class="rd">第 3 輪</b></span><span class="v hand">奶油香不夠</span></li><li style="--i:2"><svg class="ck x" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg><span class="k"><b class="rd">第 5 輪</b></span><span class="v hand">太甜，蓋過杏仁</span></li><li style="--i:3"><svg class="ck x" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg><span class="k"><b class="rd">第 7 輪</b></span><span class="v hand">邊緣烤太深</span></li><li style="--i:4"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3l6.5 12h-13z"/></svg><span class="k"><b class="rd">第 9 輪</b></span><span class="v hand">很接近了，再濕潤一點</span></li><li style="--i:5"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k"><b class="rd">第 10 輪</b></span><span class="v hand">全員說好</span></li></ul>
+    <ul class="rows" data-for="secret"><li style="--i:0"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">發酵奶油</span><span class="v"><mark class="bar" style="--w:46px"></mark><i>g</i></span></li><li style="--i:1"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">杏仁粉</span><span class="v"><mark class="bar" style="--w:38px"></mark><i>g</i></span></li><li style="--i:2"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">全蛋</span><span class="v"><mark class="bar" style="--w:46px"></mark><i>g</i></span></li><li style="--i:3"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">烤溫</span><span class="v"><mark class="bar" style="--w:42px"></mark><i>°C</i></span></li><li style="--i:4"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">時間</span><span class="v"><mark class="bar" style="--w:30px"></mark><i>分</i></span></li><li style="--i:5"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 4"/></svg><span class="k">出爐中心溫度</span><span class="v"><mark class="bar" style="--w:34px"></mark><i>°C</i></span></li></ul>
 
     <div class="foot">
-      <p class="sign a" style="--d:400">每一爐都記下來。<b>C 咖啡 × D 甜點</b>一人工作室</p>
-      <div class="stamp" aria-label="第十輪盲測通過"><small>盲測</small><b>通過</b><small>第 10 輪</small></div>
+      <p class="sign a" style="--d:400"><span data-for="log">沒過，就再烤一次。</span><span data-for="secret">每一克都秤過，只是不說。</span><b>C 咖啡 × D 甜點</b>一人工作室</p>
+      <div class="stamp" data-for="log" aria-label="第十輪盲測通過"><small>盲測</small><b>通過</b><small>第 10 輪</small></div><div class="stamp" data-for="secret" aria-label="配方保密"><small>配方</small><b>保密</b><small>但每克都秤</small></div>
     </div>
   </article>
 </div>
 
-<button class="replay" id="replay" type="button">再看一次</button>
+<div class="ctl"><div class="seg" role="group" aria-label="版本"><button type="button" data-v="log" aria-pressed="true">試吃紀錄</button><button type="button" data-v="secret" aria-pressed="false">配方塗黑</button></div><button class="replay" id="replay" type="button" aria-label="再看一次">↻</button></div>
 <nav class="nav" aria-hidden="true"><span></span><span class="on"></span><span></span><span></span><span></span></nav>
 
 <script>
@@ -145,6 +153,12 @@ h1 { margin: 10px 0 12px; font: 900 30px/1.15 var(--serif); letter-spacing: .01e
   const root = document.documentElement;
   const play = () => { root.classList.remove('play'); void root.offsetWidth; root.classList.add('play'); };
   document.getElementById('replay').addEventListener('click', play);
+  root.dataset.v = 'log';
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    root.dataset.v = b.dataset.v;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    play();
+  }));
   document.fonts.ready.then(play);
 }
 </script>
