@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>產品卡試做｜Project.CD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<!-- 2026-12-18 擁有者：「先做產品卡」「請全部參考，我們要多嘗試」。
+     參考靈感網站做三種產品卡方向，只是比較用的範例頁，不影響官網。資料全用官網現有的真實內容。 -->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+:root { --cyan: #3CCFD3; --pink: #FF7EB3; --serif: 'Noto Serif TC', serif; --num: 'League Spartan', 'Noto Sans TC', sans-serif; }
+[data-theme="dark"] { --page: #000; --card: #1C1C1E; --inner: rgb(255 255 255 / .06); --text: #F5F5F7; --sub: rgb(245 245 247 / .62); --line: rgb(255 255 255 / .12); --cyan-text: #3CCFD3; --pink-text: #FF7EB3; }
+[data-theme="light"] { --page: #E5E5EA; --card: rgb(255 255 255 / .78); --inner: #F2F2F7; --text: #1D1D1F; --sub: rgb(29 29 31 / .62); --line: rgb(29 29 31 / .1); --cyan-text: #007A82; --pink-text: #C7246E; }
+body {
+    min-height: 100svh; font-family: 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--text); background: var(--page);
+    -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column;
+}
+[data-theme="light"] body {
+    background: radial-gradient(60% 40% at 0% 8%, rgb(60 207 211 / .30), transparent 70%), radial-gradient(60% 40% at 100% 62%, rgb(245 184 201 / .5), transparent 70%), #E5E5EA;
+}
+
+/* 上方：選方向＋深淺色 */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: var(--page); }
+.seg { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 999px; background: var(--inner); }
+.seg button { min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: 600 14px/1.2 'Noto Sans TC', sans-serif; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--cyan); color: #1D1D1F; }
+.theme { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--inner); color: var(--text); font-size: 18px; cursor: pointer; }
+.note { margin: 0 16px 10px; font-size: 13px; line-height: 1.5; color: var(--sub); }
+.note b { color: var(--text); font-weight: 600; }
+
+/* 卡片外框：跟官網一樣一張滿版，底下留導覽列的位置 */
+.frame { flex: 1; display: flex; padding: 0 12px calc(92px + env(safe-area-inset-bottom)); }
+.card { flex: 1; position: relative; display: none; flex-direction: column; min-height: 600px; border-radius: 28px; overflow: hidden; background: var(--card); }
+[data-theme="light"] .card { backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(255 255 255 / .5), 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .07); }
+.card.on { display: flex; }
+.fakenav { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); height: 68px; border-radius: 24px; background: var(--card); opacity: .9;
+    display: grid; place-items: center; font-size: 12px; color: var(--sub); }
+
+/* 共用：卡片標題前的青色小三角、數量加減、加入購物車 */
+.tri::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: 6px; vertical-align: 1px; border-left: 7px solid var(--cyan); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.buy { display: flex; gap: 10px; align-items: center; }
+.qty { display: flex; align-items: center; height: 48px; padding: 2px; border-radius: 999px; background: var(--inner); }
+.qty button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
+.qty button:disabled { opacity: .3; }
+.qty output { min-width: 22px; text-align: center; font: 700 17px var(--num); }
+.cta { flex: 1; height: 48px; border: 0; border-radius: 999px; background: var(--pink); color: #1D1D1F; font: 700 15px 'Noto Sans TC', sans-serif; cursor: pointer; white-space: nowrap; }
+.cta span { font-family: var(--num); font-weight: 800; }
+.flip { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--pink-text); font: 600 14px 'Noto Sans TC', sans-serif; cursor: pointer; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== A：日系甜點雜誌風（治一郎、MUUUUU 食品類、S5-Style、81-web） ===== */
+.a { padding: 20px 20px 12px; }
+.a .top { display: flex; justify-content: space-between; align-items: baseline; }
+.a .top .no { font: 600 13px var(--num); color: var(--sub); letter-spacing: .08em; }
+.a .photo { position: relative; flex: 1; min-height: 0; margin: 8px -4px 0; display: flex; align-items: center; justify-content: center; }
+.a .photo::before { content: ""; position: absolute; width: 74%; margin-right: 22px; aspect-ratio: 1; border-radius: 50%; background: var(--inner); }
+.a .photo img { position: relative; width: 86%; height: auto; max-height: 100%; margin-right: 22px; }
+.a .vert { position: absolute; right: 2px; top: 6px; writing-mode: vertical-rl; font: 700 13px var(--serif); letter-spacing: .3em; color: var(--sub); }
+.a h2 { margin: 6px 0 4px; font: 900 34px/1.15 var(--serif); letter-spacing: .02em; }
+.a .desc { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--sub); }
+.a dl { margin: 0 0 14px; border-top: 1px solid var(--line); }
+.a dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.a dt { font-size: 13px; color: var(--sub); }
+.a dd { margin: 0; font-size: 15px; font-weight: 500; }
+.a dd.price { font: 800 22px var(--num); }
+.a dd.price small { font-size: 12px; font-weight: 700; margin-right: 2px; }
+.a dd.price em { font: 500 13px 'Noto Sans TC'; font-style: normal; color: var(--sub); }
+
+/* ===== B：蘋果產品發表風（Apple、Awwwards、Recent、Httpster） ===== */
+.b { padding: 20px 20px 12px; text-align: left; }
+[data-theme="dark"] .b { background: #0A0A0B; }
+.b .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.b h2 { margin: 6px 0 0; font: 900 44px/1.05 var(--serif); letter-spacing: .01em; }
+.b .tag { margin: 6px 0 0; font-size: 15px; color: var(--sub); }
+.b .price { text-align: right; margin-top: 30px; font: 800 30px/1 var(--num); white-space: nowrap; }
+.b .price small { font-size: 13px; margin-right: 2px; }
+.b .price span { display: block; margin-top: 6px; font: 500 13px 'Noto Sans TC'; color: var(--sub); }
+.b .photo { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.b .photo::before { content: ""; position: absolute; inset: 0 -20px; background: radial-gradient(48% 42% at 50% 44%, rgb(255 255 255 / .16), transparent 70%); }
+[data-theme="light"] .b .photo::before { background: radial-gradient(48% 42% at 50% 44%, rgb(255 255 255 / .95), transparent 70%); }
+.b .photo img { position: relative; width: 108%; height: auto; max-height: 100%; animation: float 5s ease-in-out infinite; }
+.b .photo::after { content: ""; position: absolute; bottom: 10%; left: 22%; right: 22%; height: 18px; border-radius: 50%; background: rgb(0 0 0 / .55); filter: blur(12px); animation: shadow 5s ease-in-out infinite; }
+[data-theme="light"] .b .photo::after { background: rgb(0 0 0 / .18); }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes shadow { 50% { transform: scaleX(.86); opacity: .7; } }
+.b .specs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 4px 0 16px; }
+.b .specs div { text-align: center; padding: 0 4px; }
+.b .specs div + div { border-left: 1px solid var(--line); }
+.b .specs b { display: block; font: 800 26px/1 var(--num); }
+.b .specs b small { font: 700 14px 'Noto Sans TC'; margin-left: 2px; }
+.b .specs span { display: block; margin-top: 6px; font-size: 13px; color: var(--sub); }
+
+/* ===== C：App 商品頁＋方塊排版（Mobbin、Refero、Bento Grids、Collect UI） ===== */
+.c { padding: 12px; gap: 8px; }
+.c .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; gap: 8px; }
+.c .tile { border-radius: 20px; background: var(--inner); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.c .hero { grid-column: 1 / -1; position: relative; padding: 16px; overflow: hidden; }
+.c .hero .row { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+.c .hero h2 { margin: 4px 0 0; font: 900 28px/1.15 var(--serif); }
+.c .hero .desc { margin: 4px 0 0; font-size: 14px; color: var(--sub); }
+.c .hero .price { font: 800 26px/1 var(--num); white-space: nowrap; margin-top: 22px; }
+.c .hero .price small { font-size: 12px; margin-right: 2px; }
+.c .hero .price em { font: 500 12px 'Noto Sans TC'; font-style: normal; color: var(--sub); }
+.c .hero .photo { position: absolute; inset: 34% -6% -4% -6%; display: flex; align-items: center; justify-content: center; }
+.c .hero .photo img { width: 100%; height: 100%; }
+.c .tile .k { font-size: 13px; color: var(--sub); }
+.c .tile .v { margin-top: 8px; font: 800 22px/1.1 var(--num); }
+.c .tile .v small { font: 700 13px 'Noto Sans TC'; margin-left: 2px; }
+.c .tile .v.zh { font: 700 17px/1.3 'Noto Sans TC'; }
+.c .tile.warn .v { color: var(--text); }
+.c .tile.warn .k::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; background: var(--line); font: 800 11px var(--num); color: var(--text); }
+.c .foot { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+    <div class="seg" role="group" aria-label="選產品卡方向">
+        <button type="button" data-v="a" aria-pressed="true">A 日系</button>
+        <button type="button" data-v="b" aria-pressed="false">B 發表會</button>
+        <button type="button" data-v="c" aria-pressed="false">C 方塊</button>
+    </div>
+    <button type="button" class="theme" aria-label="切換深淺色">◐</button>
+</div>
+<p class="note" id="note"></p>
+
+<main class="frame">
+    <!-- A 日系甜點雜誌風 -->
+    <article class="card a on" data-v="a" aria-label="A 日系甜點雜誌風">
+        <div class="top"><p class="eyebrow tri">產品</p><span class="no">No.001</span></div>
+        <div class="photo"><img src="../images/products/pineapple-cake.webp" alt="土鳳梨酥，切開可以看到鳳梨內餡" width="1100" height="770"><span class="vert" aria-hidden="true">台灣土鳳梨</span></div>
+        <h2>土鳳梨酥</h2>
+        <p class="desc">土鳳梨餡 × 奶油酥皮。酸感派。</p>
+        <dl>
+            <div><dt>價格</dt><dd class="price"><small>NT$</small>500<em>／盒</em></dd></div>
+            <div><dt>內容</dt><dd>10 入／盒</dd></div>
+            <div><dt>取貨</dt><dd>下單後 5 天</dd></div>
+        </dl>
+        <div class="buy"><div class="qty"><button type="button" data-s="-1" aria-label="少一盒" disabled>−</button><output>1</output><button type="button" data-s="1" aria-label="多一盒">+</button></div><button type="button" class="cta">加入購物車・<span>NT$500</span></button></div>
+        <button type="button" class="flip">看成分與保存</button>
+    </article>
+
+    <!-- B 蘋果產品發表風 -->
+    <article class="card b" data-v="b" aria-label="B 蘋果產品發表風">
+        <div class="head">
+            <div><p class="eyebrow tri">產品</p><h2>土鳳梨酥</h2><p class="tag">酸感派。</p></div>
+            <p class="price"><small>NT$</small>500<span>10 入／盒</span></p>
+        </div>
+        <div class="photo"><img src="../images/products/pineapple-cake.webp" alt="土鳳梨酥，切開可以看到鳳梨內餡" width="1100" height="770"></div>
+        <div class="specs">
+            <div><b>10<small>入</small></b><span>一盒</span></div>
+            <div><b>5<small>天</small></b><span>下單到取貨</span></div>
+            <div><b>常溫</b><span>不用冷藏</span></div>
+        </div>
+        <div class="buy"><div class="qty"><button type="button" data-s="-1" aria-label="少一盒" disabled>−</button><output>1</output><button type="button" data-s="1" aria-label="多一盒">+</button></div><button type="button" class="cta">加入購物車・<span>NT$500</span></button></div>
+        <button type="button" class="flip">看成分與保存</button>
+    </article>
+
+    <!-- C App 商品頁＋方塊排版 -->
+    <article class="card c" data-v="c" aria-label="C App 商品頁方塊風">
+        <div class="grid">
+            <div class="tile hero">
+                <div class="row">
+                    <div><p class="eyebrow tri">產品</p><h2>土鳳梨酥</h2><p class="desc">土鳳梨餡 × 奶油酥皮</p></div>
+                    <p class="price"><small>NT$</small>500<em>／盒</em></p>
+                </div>
+                <div class="photo"><img src="../images/products/pineapple-cake.webp" alt="土鳳梨酥，切開可以看到鳳梨內餡" width="1100" height="770"></div>
+            </div>
+            <div class="tile"><span class="k">一盒</span><span class="v">10<small>入</small></span></div>
+            <div class="tile"><span class="k">下單到取貨</span><span class="v">5<small>天</small></span></div>
+            <div class="tile"><span class="k">保存</span><span class="v zh">常溫<br>不冷藏</span></div>
+            <div class="tile warn"><span class="k">過敏原</span><span class="v zh">蛋、奶<br>麩質</span></div>
+        </div>
+        <div class="foot">
+            <div class="buy"><div class="qty"><button type="button" data-s="-1" aria-label="少一盒" disabled>−</button><output>1</output><button type="button" data-s="1" aria-label="多一盒">+</button></div><button type="button" class="cta">加入購物車・<span>NT$500</span></button></div>
+            <button type="button" class="flip">看成分與保存</button>
+        </div>
+    </article>
+</main>
+<div class="fakenav" aria-hidden="true">（底部導覽列的位置）</div>
+
+<script>
+const notes = {
+    a: '<b>A 日系甜點雜誌風</b>：參考治一郎、MUUUUU 食品類、S5-Style、81-web。照片放在淡色圓底上、旁邊直排小字，下面用細線表格列價格、內容、取貨，像甜點型錄。',
+    b: '<b>B 蘋果產品發表風</b>：參考 Apple、Awwwards、Recent、Httpster。超大品名、商品懸浮在聚光燈下慢慢上下飄，三個大數字一眼看完重點。',
+    c: '<b>C 方塊風</b>：參考 Mobbin、Refero、Bento Grids、Collect UI。大方塊放商品，小方塊各放一個重點，連過敏原都在正面，像手機 App 商品頁。'
+};
+const note = document.getElementById('note');
+function show(v) {
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c.dataset.v === v));
+    note.innerHTML = notes[v];
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+document.querySelector('.theme').addEventListener('click', () => {
+    const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+document.querySelectorAll('.card').forEach(card => {
+    let n = 1; const out = card.querySelector('output'), total = card.querySelector('.cta span');
+    const [minus, plus] = card.querySelectorAll('.qty button');
+    card.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
+        n = Math.max(1, Math.min(99, n + Number(b.dataset.s)));
+        out.textContent = n; minus.disabled = n === 1; plus.disabled = n === 99;
+        total.textContent = 'NT$' + (500 * n).toLocaleString();
+    }));
+});
+show(new URLSearchParams(location.search).get('v') || 'a');
+if (new URLSearchParams(location.search).get('t') === 'light') document.documentElement.dataset.theme = 'light';
+</script>
+</body>
+</html>
