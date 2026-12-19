@@ -10016,3 +10016,282 @@ html body .hs-tri { display: none !important; }
 }
 :is(#x-none, html) body .lr-price.lr-price-soon { font: 600 15px/1.4 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--apple-text); opacity: 0.62; }
 :is(#x-none, html) body #products .xcard-buy:disabled { opacity: 0.45; cursor: default; }
+
+/* 2026-12-19 手機卡片。沿用原本的圓角、留白、底欄高度、翻面和青粉配色。 */
+#home .hero-flip .hero-brand-group {
+    --dial: clamp(120px, min(56vw, 26dvh), 244px);
+    position: relative;
+    padding-bottom: clamp(12px, 4dvh, 44px);
+}
+#home .cd-dial {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: var(--dial);
+    height: var(--dial);
+    margin-bottom: clamp(16px, 3dvh, 32px);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--apple-text) 11%, transparent);
+}
+.cd-dial::before, .cd-dial::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+}
+.cd-dial::before {
+    inset: -40%;
+    background: radial-gradient(ellipse 52% 44% at 35% 35%, rgb(60 207 211 / .15), transparent),
+                radial-gradient(ellipse 48% 42% at 65% 68%, rgb(255 126 179 / .12), transparent);
+}
+.cd-dial::after {
+    inset: 4%;
+    background: repeating-conic-gradient(from -.25deg, var(--apple-text) 0 .5deg, transparent .5deg 6deg);
+    -webkit-mask: radial-gradient(closest-side, transparent 94%, black 95%);
+    mask: radial-gradient(closest-side, transparent 94%, black 95%);
+    opacity: .27;
+}
+html body #home .hero-flip .cd-dial .hero-logo-cd { width: 58% !important; margin: 0; }
+html body #home .hero-brand-group .xcard-hero-title {
+    font-size: clamp(40px, min(14vw,7dvh), 80px) !important;
+    letter-spacing: -.035em !important;
+    margin: 0;
+}
+html body #home .hero-brand-group .xcard-hero-tagline {
+    letter-spacing: .2em !important;
+    padding-left: .2em;
+    margin-top: 8px;
+    font-weight: 700;
+}
+html body #home .hero-flip .pcard-front .theme-toggle {
+    bottom: auto !important;
+    top: 12px !important;
+    right: 16px !important;
+    z-index: 4;
+}
+html body #home .hero-flip .pcard-front.xcard-hero-copy {
+    padding: 72px 20px 12px !important;
+    gap: 12px !important;
+}
+#home .hero-explore, #home .news-product-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+    color: var(--brand-cyan-text) !important;
+    font: 600 14px/1.3 'Noto Sans TC', sans-serif;
+    letter-spacing: .04em;
+    text-decoration: none;
+}
+#home .hero-explore { position: absolute; bottom: 12px; left: 20px; }
+#home .news-product-link { align-self: flex-start; font-size: 16px; }
+#home .hero-explore svg, .launch-link svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+#home .news-back[hidden], #shop .shop-direct[hidden] { display: none !important; }
+#home .news-body { line-height: 1.75; font-size: clamp(15px, 2dvh, 18px); }
+#home .hero-latest time { font: 500 13px/1.2 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+html body :is(#home, #brand-part-story, #products) .pcard .pcard-face .pcard-flip-hint {
+    align-self: flex-end !important;
+    justify-self: end !important;
+    padding-inline: 8px 0;
+    margin-right: 0;
+    min-height: 44px;
+    color: var(--brand-pink-text) !important;
+}
+html body #home .hero-flip .pcard-front > .pcard-flip-hint { margin-block: 0; }
+html body #home .hero-flip .pcard-face .pcard-flip-hint svg { color: inherit !important; }
+html body #home .hero-flip .pcard-front .hero-latest { width: 100%; flex: none; }
+#products .cake-caption {
+    position: absolute;
+    top: 26px;
+    right: 20px;
+    color: var(--apple-sub);
+    font-size: 12px;
+    letter-spacing: .05em;
+    z-index: 2;
+}
+html body #products .pcard-front .lr-price.lr-price-soon {
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 100px;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    background: rgb(60 207 211 / .1) !important;
+    color: var(--brand-cyan-text) !important;
+    opacity: 1;
+}
+#products .lr-price-soon::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 100%;
+    background: currentColor;
+}
+html body #products .pshot {
+    inset: 60px 12px 248px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+html body #products .pshot img {
+    width: min(100%, 520px);
+    height: 100%;
+    object-fit: contain;
+}
+html body #products .pshot-floor { inset: auto 8% max(2%, calc(50% - 140px)) 8%; height: 9%; }
+#products .trial-spec dt { opacity: 1; }
+html body :is(#products,#shop) .pcard-front a.launch-link {
+    display: flex;
+    width: 100%;
+    flex: 0 0 52px;
+    min-height: 52px;
+    padding: 0 16px;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--brand-pink) !important;
+    border-radius: 100px;
+    color: #1d1d1f !important;
+    text-decoration: none;
+    font: 700 16px/1.25 'Noto Sans TC', sans-serif;
+    transition: transform .25s cubic-bezier(.16,1,.3,1);
+}
+#shop .launch-link { margin-top: 16px; }
+#shop .store-row.is-locked .store-logo { opacity: .76; }
+html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--apple-text) 16%, transparent) !important; }
+#products .launch-link:active, #shop .launch-link:active { transform: scale(.98); }
+#home .hero-explore:focus-visible, .launch-link:focus-visible, #home .news-product-link:focus-visible {
+    outline: 2px solid var(--brand-cyan-text);
+    outline-offset: 3px;
+}
+@media (max-width:1024px) {
+    /* 只吸附主頁，沿用原本的原生滑動和品牌、頁尾內層的對齊點。 */
+    body { scroll-snap-type: y mandatory; }
+    #home, #products, #shop.shopping-section { scroll-snap-align: start; }
+    html body #main-navbar .nav-links a.mobile-tab-selected .nav-text { font-size: 12px !important; }
+    html body #main-navbar .nav-links .mobile-tab-selected .mobile-tab-svg { filter: none !important; }
+    html body :is(#home,#brand,#products,#shop,#footer) .pcard .pcard-face {
+        outline: 1px solid color-mix(in srgb, var(--apple-text) 9%, transparent);
+        outline-offset: -1px;
+    }
+    #brand-part-story .bba-title { padding-inline: 4px; }
+    #brand-part-story .bba-sub { letter-spacing: .035em; }
+    #brand-part-story .bba-body .bba-strong { font-size: clamp(18px,5.6vw,23px); }
+    html body #products .pshot { bottom: 232px; }
+    html body #products .pcard-front .xcard-body { padding-inline: 20px; }
+}
+@media (max-height:700px) {
+    #home .hero-flip .hero-brand-group { --dial: min(42vw,22dvh); padding-bottom: 0; }
+    html body #home .hero-flip .pcard-front.xcard-hero-copy { padding-top: 60px !important; gap: 8px !important; }
+    #home .cd-dial { margin-bottom: 12px; }
+    #home .hero-news { gap: 8px; }
+    #home .news-body { font-size: 15px; line-height: 1.55; }
+    #home .news-detail { gap: 8px; }
+    #home .news-detail-title { font-size: 24px; }
+    #brand-part-story .bba-back .bba-list dt { font-size: 20px; }
+    #brand-part-story .bba-back .bba-list dd { font-size: 14px; }
+    #brand-part-story .bba-back .bba-h3 { font-size: 28px; }
+    html body #products .pshot { inset: 52px 12px 252px; }
+    #shop .launch-link { margin-top: 8px; }
+}
+@media (max-width:355px) {
+    #home .hero-latest time { display: none; }
+    #home .hero-latest-title { font-size: 13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    body { scroll-behavior: auto; }
+    html body #products .pcard-front a.launch-link { transition: none; }
+}
+
+/* 手機短螢幕給圖和字各自保留高度，五個主題都能在底欄以上完整顯示。 */
+#home .cd-dial::before {
+    -webkit-mask-image: radial-gradient(closest-side,black 44%,transparent);
+    mask-image: radial-gradient(closest-side,black 44%,transparent);
+}
+#products .cake-caption { z-index: 7; color: var(--apple-text); opacity: .72; }
+#products.is-inview .pshot img, #products.is-inview .pshot-floor,
+#products.is-inview .enter { animation-duration: .65s; animation-delay: 0s; }
+@media (max-width:1024px) {
+    #shop .xpanel-store { gap: 16px; }
+    #shop .launch-link { margin-top: 0; }
+    #shop .store-row { padding: 12px 16px; gap: 12px; }
+    #shop .store-row .store-info { flex: 1; }
+    #shop .store-row .store-info b { font-size: clamp(19px, 6vw, 26px); }
+    #shop .store-row .store-logo { width: clamp(44px,15vw,64px); height: clamp(44px,15vw,64px); }
+    #footer .fcard-foot .fsocial-grid li, #footer .fcard-foot a.fsocial { min-width: 0; }
+    #footer .fcard-foot a.fsocial { column-gap: 8px; }
+    #products .pshot { pointer-events: none; }
+    #home .hero-news .news-body { flex: 0 1 auto; }
+    #home .hero-news .news-detail { justify-content: center; }
+    #home .hero-news .news-detail .news-product-link { margin-top: 12px; }
+    #home .hero-news .news-detail-title { line-height: 1.4; }
+}
+@media (max-width:374px), (max-height:700px) {
+    #shop .store-row { padding: 6px 12px; gap: 8px; }
+    #shop .store-list { gap: 8px; }
+    #shop .store-row .store-logo { width: 44px; height: 44px; border-radius: 12px; }
+    #shop .store-row .store-info b { font-size: 19px; }
+    #shop .store-info small { font-size: 14px; margin-top: 0; line-height: 1.3; }
+    #shop .store-row .store-ico { width: 32px; height: 32px; }
+    #shop .store-info { gap: 0; }
+    #shop .xpanel-store { gap: 12px; padding: 16px; }
+    #shop .store-head { gap: 4px; }
+    #footer .xpanel.fcard-foot { padding: 16px; gap: 8px; }
+    #footer .fcard-foot .fsocial-list + .fabout-head { margin-top: 0; }
+    html body #footer .fcard-foot a.fsocial { min-height: 56px; column-gap: 8px; padding: 4px 8px; }
+    #footer .fcard-foot .fsocial i { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
+    #footer .fcard-foot .fsocial .fsocial-name { font-size: 14px; }
+    html body #footer .fcard-foot-nav .site-footer-links a { padding: 0 8px; gap: 8px; font-size: 15px; }
+    #footer .fcard-foot .site-footer-links i { width: 32px; height: 32px; flex: none; }
+    html body #footer .fcard-foot .flink-desc { font-size: 12px; }
+    #footer .fcard-foot .fabout-title { font-size: 17px; }
+    #footer .fcard-foot .lr-side { font-size: 12px; }
+    html body #brand-part-story .bba { padding: 60px 20px 12px !important; gap: 8px !important; }
+    html body #brand-part-story .bba-hero { margin-bottom: 4px; }
+    html body #brand-part-story .bba-body p { font-size: 16px; }
+    html body #brand-part-story .bba-body .bba-strong { margin-top: 4px; font-size: 18px; }
+    html body #brand-part-story .bba-back .pcard-flip-hint { margin-top: 0; }
+    #brand-part-story .bba-list > div::after { font-size: 32px; }
+}
+@media (min-width:1025px) {
+    html body #shop .xpanel-store:has(.launch-link) {
+        display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto;
+        align-items: end; gap: 24px 48px;
+    }
+    #shop .xpanel-store:has(.launch-link) .store-head { width: 100%; }
+    #shop .xpanel-store:has(.launch-link) .store-list { grid-area: 1 / 2 / 3 / 3; align-self: stretch; }
+    #shop .xpanel-store .launch-link { margin: 0; }
+}
+#products .pcard-lower-full { grid-template-columns: minmax(0, 1fr); }
+#products .pcard-lower-full .pcard-sheet { overflow-y: auto; }
+#products .nutrition-pending { margin: auto 0; text-align: center; }
+#products .nutrition-pending strong { display: block; font-size: 22px; line-height: 1.5; }
+#products .nutrition-pending p { margin-top: 12px; font-size: 16px; line-height: 1.7; color: var(--apple-sub); }
+@media (max-width: 390px) {
+    #products .pcard-pills { grid-template-columns: .8fr 1fr 1.2fr; gap: 6px; }
+    #products .pcard-pill { padding-inline: 4px; letter-spacing: 0; }
+}
+@media (max-height: 700px) and (max-width: 1024px) {
+    html body #products #pcard-sheet-ing, html body #products #pcard-sheet-note { padding: 6px 8px; }
+    html body #products .pcard-back .pcard-rows li { column-gap: 8px; }
+    html body #products .pcard-back #pcard-sheet-ing .pcard-rows li > span,
+    html body #products .pcard-back #pcard-sheet-note .pcard-rows li > span { font-size: 14px !important; }
+}
+@media (max-height: 620px) and (max-width: 1024px) {
+    html body #footer .xpanel.fcard-foot { padding-block: 12px; }
+    html body #footer .fcard-foot .fsocial-list + .fabout-head { margin-top: 0; }
+    html body #footer .fcard-foot a.fsocial { min-height: 52px; }
+    html body #footer .fcard-foot .site-footer-links { gap: 6px; }
+}
