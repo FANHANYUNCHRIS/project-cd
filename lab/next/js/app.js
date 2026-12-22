@@ -50,7 +50,7 @@
 
     /* ── 狀態 ── */
     const scroller = $('#scroller'), stage = $('#stage'), deck = $('#deck'), slots = $$('.slot'), glow = $('#glow');
-    const inners = slots.map(e => $('.inner', e)), dims = slots.map(e => { const i = document.createElement('i'); i.className = 'dim'; e.append(i); return i; }), glints = slots.map(e => $$('.face', e).map(f => { const i = document.createElement('i'); i.className = 'glint'; f.append(i); return i; })), hasBack = slots.map(e => !!$('.back', e)), COUNT = slots.length;
+    const inners = slots.map(e => $('.inner', e)), sides = slots.map(e => [$('.front', e), $('.back', e)]), dims = slots.map(e => { const i = document.createElement('i'); i.className = 'dim'; e.append(i); return i; }), glints = slots.map(e => $$('.face', e).map(f => { const i = document.createElement('i'); i.className = 'glint'; f.append(i); return i; })), hasBack = slots.map(e => !!$('.back', e)), COUNT = slots.length;
     const sp = {
         dial: new Spring(0, .5, .72), grab: new Spring(0, .3), qty: new Spring(1, .36, .8), qtyGrab: new Spring(0, .25), temp: new Spring(25, .45, .85), tempGrab: new Spring(0, .25),
         round: new Spring(1, .4, .85), roundGrab: new Spring(0, .25), pass: new Spring(0, .3), scan: new Spring(0, 1.1), touch: new Spring(0, .28), regrow: new Spring(1, .9),
@@ -68,7 +68,7 @@
 
     /* ── 量位置：每個刻度框在自己那張卡裡的座標 ── */
     function measure() {
-        if (wide !== wideQ.matches || root.classList.contains('wide') !== wideQ.matches) { wide = wideQ.matches; root.classList.toggle('wide', wide); flips.forEach((f, i) => { f.set(0); inners[i].style.transform = ''; faces(i); }); }
+        if (wide !== wideQ.matches || root.classList.contains('wide') !== wideQ.matches) { wide = wideQ.matches; root.classList.toggle('wide', wide); flips.forEach((f, i) => { f.set(0); inners[i].style.transform = ''; faces(i); }); } sides.forEach((_, i) => turned(i, flips[i].x));
         W = stage.clientWidth; H = stage.clientHeight; ticks.size(W, H);
         slots.forEach((slot, i) => {
             boxes[i] = { x: slot.offsetLeft, y: slot.offsetTop, w: slot.offsetWidth, h: slot.offsetHeight };
@@ -111,19 +111,21 @@
     /* ── 每一格畫面 ── */
     function need() { dirty = true; if (!raf) raf = requestAnimationFrame(frame); }
     function frame(t) {
-        raf = 0; const dt = Math.min(.034, (t - (last || t - 16)) / 1000) || .016; last = t; dirty = false; let live = false;
+        raf = 0; const dt = Math.min(.09, (t - (last || t - 16)) / 1000) || .016; last = t; dirty = false; let live = false;
         springs.forEach(s => { if (s.step(dt)) live = true; }); if (gliding) { p = page_.x; settle(); if (page_.x === page_.t && !page_.v) { gliding = false; later(); } }
         if (waveT > 0) { waveT -= dt; const q = 1 - waveT / 1.7; S.wavePos = q * 400 - 20; S.wave = Math.sin(clamp(q, 0, 1) * Math.PI); live = true; } else S.wave = 0;
         S.dial = sp.dial.x; S.grab = sp.grab.x; S.qty = sp.qty.x; S.qtyGrab = sp.qtyGrab.x; S.temp = sp.temp.x; S.tempGrab = sp.tempGrab.x; S.round = sp.round.x; S.roundGrab = sp.roundGrab.x; S.pass = clamp(sp.pass.x, 0, 1); S.scan = clamp(sp.scan.x, 0, 1); S.regrow = sp.regrow.x;
         layout(); paint(); if (sheet) sheetFrame(); if (flyers.length) { flyFrame(t); live = true; }
         if (live || dirty) { if (!raf) raf = requestAnimationFrame(frame); } else last = 0;
     }
+    /* 背對的那一面自己藏起來，不靠 backface-visibility：Safari 在卡片靜止時不理它，背面會左右相反疊在正面上 */
+    function turned(i, a) { const e = sides[i], b = !wide && Math.cos(a * Math.PI / 180) < 0, k = wide ? 2 : b ? 1 : 0; if (e.k === k) return; e.k = k; e[0].style.visibility = k === 1 ? 'hidden' : ''; if (e[1]) e[1].style.visibility = k === 0 ? 'hidden' : ''; }
     function layout() {
         for (let i = 0; i < COUNT; i++) {
             const d = p - i, e = slots[i], on = Math.abs(d) < .999 || e._near, gone = d > .999; if (e._on !== on) { e.style.visibility = on ? 'visible' : 'hidden'; e._on = on; } if (!on) continue; if (e._gone !== gone) { e.style.opacity = gone ? 0 : 1; e._gone = gone; }   // 前後各一張（_near）在停下來時先畫好備著，換頁第一格才不會卡
             const under = d > 0 && i < COUNT - 1; e.style.transform = under ? `translate3d(0,${(-d * H * .035).toFixed(2)}px,0) scale(${(1 - .075 * d).toFixed(4)})` : `translate3d(0,${(-d * H).toFixed(2)}px,0)`;
             const dm = under ? Math.min(1, d * 1.15).toFixed(3) : 0; if (e._dm !== dm) { dims[i].style.opacity = dm; e._dm = dm; }
-            const a = flips[i].x, m = ((a % 180) + 180) % 180, g = Math.sin(m * Math.PI / 180); if (e._a !== a) { inners[i].style.transform = a ? `rotateY(${a.toFixed(2)}deg)` : ''; e._a = a; glints[i].forEach(q => { q.style.opacity = (g * .5).toFixed(3); q.style.transform = `translateX(${(m - 90).toFixed(1)}%)`; }); }
+            const a = flips[i].x, m = ((a % 180) + 180) % 180, g = Math.sin(m * Math.PI / 180); if (e._a !== a) { inners[i].style.transform = a ? `rotateY(${a.toFixed(2)}deg)` : ''; e._a = a; turned(i, a); glints[i].forEach(q => { q.style.opacity = (g * .5).toFixed(3); q.style.transform = `translateX(${(m - 90).toFixed(1)}%)`; }); }
         }
         const no = booted ? clamp(1 - Math.abs(p) * 3.4, 0, 1) : 0; if (no !== layout.no) { dialNames.style.opacity = layout.no = no; }
         if (S.dial !== layout.dial) { layout.dial = S.dial; dialNames.style.transform = `rotate(${S.dial.toFixed(2)}deg)`; names.forEach((n, k) => { const a = Math.abs((((k * 30 + S.dial) % 360) + 540) % 360 - 180); n.style.opacity = a > 74 ? 0 : (1 - smooth((a - 4) / 66) * .9).toFixed(3); n.style.color = a < 15 ? 'var(--cyan-ink)' : ''; }); }
@@ -399,7 +401,7 @@
         const V = [
             () => cart ? `<div class="item"><img src="../../images/products/pound.svg" alt=""><div><h3>磅蛋糕</h3><p>原味・10 片／盒</p><div class="stepper"><button type="button" class="round" data-q="-1" aria-label="少一盒">${ic('minus')}</button><b aria-live="polite">${cart}</b><button type="button" class="round" data-q="1" aria-label="多一盒"${cart > 11 ? ' disabled' : ''}>${ic('plus')}</button></div></div></div><div class="tk cartrule" data-k="boxes" data-own role="slider" tabindex="0" aria-label="滑動改盒數" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${cart}"></div>${bill()}<div class="end"><p class="note">含蛋、奶、麩質、杏仁。保存方式與期限依外盒標示。</p><button type="button" class="btn solo" data-n="1">下一步，選取貨</button></div>`
                 : `<div class="empty"><div class="ring48 tk" data-k="ring">${ic('bag')}</div><h3>購物車是空的</h3><p class="sub">一格刻度就是一片，滑一下選盒數。</p><button type="button" class="btn solo" data-pick style="width:220px">去選盒數</button></div>`,
-            () => `<div><p class="lab">取貨超商</p><div class="seg3 seg2" role="group" aria-label="取貨超商">${chains.map((c, i) => `<button type="button" data-c="${i}" aria-pressed="${i === order.chain}">${c}</button>`).join('')}</div></div><div><label class="lab" for="st">門市名稱<span>試做頁可以不填</span></label><input class="field" id="st" maxlength="40" autocomplete="off" placeholder="例如：內湖門市" value="${order.store.replace(/"/g, '')}"></div><div style="margin-top:auto"><p class="lab">取貨日<span>下單 5 天後・週一公休</span></p><p class="day-v"><b id="day"></b><span id="wday"></span></p><div class="tk dates" data-k="dates" data-own role="slider" tabindex="0" aria-label="取貨日" aria-valuemin="1" aria-valuemax="48"></div></div><div class="end two"><button type="button" class="btn solo gh" data-n="0">上一步</button><button type="button" class="btn solo" data-n="2">下一步，確認</button></div>`,
+            () => `<div><p class="lab">取貨超商</p><div class="seg3 seg2" role="group" aria-label="取貨超商">${chains.map((c, i) => `<button type="button" data-c="${i}" aria-pressed="${i === order.chain}">${c}</button>`).join('')}</div></div><div><label class="lab" for="st">門市名稱<span>試做頁可以不填</span></label><input class="field" id="st" maxlength="40" autocomplete="off" placeholder="例如：內湖門市" value="${order.store.replace(/"/g, '')}"></div><div class="grow"><p class="lab">取貨日<span>下單 5 天後・週一公休</span></p><p class="day-v"><b id="day">${days[order.day].m}/${days[order.day].d}</b><span id="wday">週${wk[days[order.day].w]}</span></p><div class="tk dates" data-k="dates" data-own role="slider" tabindex="0" aria-label="取貨日" aria-valuemin="1" aria-valuemax="48"></div></div><div class="end two"><button type="button" class="btn solo gh" data-n="0">上一步</button><button type="button" class="btn solo" data-n="2">下一步，確認</button></div>`,
             () => `${bill()}<dl class="sums"><div><dt>取貨</dt><dd>${chains[order.chain]}${order.store ? '・' + order.store.replace(/[<>&]/g, '') : ''}</dd></div><div><dt>日期</dt><dd>${dayText(order.day)}</dd></div><div><dt>付款</dt><dd>送出後 48 小時內匯款</dd></div></dl><div class="end"><p class="note">短效期食品，不適用七天鑑賞期。這是試做頁，不會真的送出訂單。</p><div class="slide" data-own><div class="tk" data-k="slide"></div><button type="button" class="knob" aria-label="滑到底送出訂單，也可以按一下">${ic('next')}</button></div><button type="button" class="btn solo gh" data-n="1">上一步</button></div>`,
             () => `<div class="ring48 tk" data-k="ring"><b>48</b><span>小時內匯款</span></div><h3>訂單送出了</h3><p class="sub">${cart} 盒・${dayText(order.day)}・${chains[order.chain]}<br>這是示範，沒有真的送出，也不用匯款。</p><ol class="flow"><li><b>匯款</b>留末五碼</li><li><b>核對</b>用 LINE 通知</li><li><b>製作</b>指定日前做好</li><li><b>取貨</b>到店 7 天內領</li></ol><div class="end" style="width:100%"><button type="button" class="btn solo" data-done>回首頁</button></div>`
         ];
@@ -407,7 +409,7 @@
         function dayView() { const i = clamp(Math.round(s2.day.x), 0, 47); if (i === shown) return; if (shown >= 0) tap(3); shown = i; const off = days[i].w === 1; $('#day', body).textContent = `${days[i].m}/${days[i].d}`; $('#day', body).style.opacity = off ? .35 : 1; $('#wday', body).textContent = off ? '週一公休' : '週' + wk[days[i].w]; const r = $('.dates', body); r.setAttribute('aria-valuenow', i + 1); r.setAttribute('aria-valuetext', dayText(i)); }
         const okDay = (i, dir) => { i = clamp(i, 0, 47); if (days[i].w === 1) i += dir || 1; if (i > 47) i = 46; if (i < 0) i = 1; return i; };
         function show(n, dir) {
-            step = n; const el = document.createElement('div'); el.className = 'pane' + (n === 3 ? ' fin' : ''); el.innerHTML = V[n](); body.append(el); const old = pane; pane = el; prev = cur; cur = box(el); shown = -1;
+            step = n; const el = document.createElement('div'); el.className = 'pane' + ['', '', ' confirm', ' fin'][n]; el.innerHTML = V[n](); body.append(el); const old = pane; pane = el; prev = cur; cur = box(el); shown = -1;
             $('#sheet-t').textContent = ['購物車', '怎麼取貨', '確認一下', '完成'][n]; $('#steps').hidden = n === 3 || !cart; $$('#steps li').forEach((e, i) => { e.classList.toggle('on', i === n); e.classList.toggle('done', i <= n); });
             if (old) { if (dir) { const o = { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }; if (!RM) { old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-28 * dir}%)`, opacity: 0 }], { ...o, duration: 300 }).onfinish = () => old.remove(); el.animate([{ transform: `translateX(${60 * dir}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], o); } else old.remove(); } else old.remove(); }
             if (prev && dir) { s2.morph.x = 0; s2.morph.v = 0; s2.morph.to(1); } tk.size(body.offsetWidth, body.offsetHeight); if (cur.t === 'ring') { s2.lit.x = 0; s2.lit.v = 0; s2.lit.to(n === 3 ? 1 : 0); } if (cur.t === 'slide') s2.slide.set(0); wire(el); need();

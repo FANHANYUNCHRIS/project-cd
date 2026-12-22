@@ -296,10 +296,11 @@ a { color: inherit; text-decoration: none; }
 .field::placeholder { color: var(--sub); }
 .lab { font-weight: 700; font-size: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; } .lab span { font-weight: 500; font-size: 14px; color: var(--sub); }
 .day-v { display: flex; align-items: baseline; justify-content: center; gap: 12px; } .day-v b { font: 700 62px/1 var(--num); letter-spacing: -.05em; padding-top: 10px; } .day-v span { font: 900 24px/1 var(--serif); }
-.cartrule { height: 46px; flex: none; margin: 4px 0; touch-action: pinch-zoom; cursor: ew-resize; } .dates { height: 78px; flex: none; margin: 12px 0 6px; cursor: grab; touch-action: pinch-zoom; } .seg2 { grid-template-columns: 1fr 1fr; }
+.cartrule { flex: 1 1 46px; min-height: 42px; max-height: 190px; margin: 4px 0; touch-action: pinch-zoom; cursor: ew-resize; } .grow { flex: 1 1 auto; display: flex; flex-direction: column; } .dates { flex: 1 1 60px; min-height: 56px; max-height: 170px; margin: 12px 0 6px; cursor: grab; touch-action: pinch-zoom; } .seg2 { grid-template-columns: 1fr 1fr; }
 .slide { position: relative; height: 68px; border-radius: 34px; background: var(--cell); box-shadow: inset 0 0 0 1px var(--hair); touch-action: pinch-zoom; }
 .slide .tk { position: absolute; left: 86px; right: 26px; top: 20px; bottom: 20px; }
 .knob { position: absolute; z-index: 2; left: 6px; top: 6px; width: 72px; height: 56px; border-radius: 28px; background: var(--pink); color: var(--on); display: grid; place-items: center; touch-action: pinch-zoom; box-shadow: 0 6px 16px rgb(255 126 179 / .45); will-change: transform; }
+.confirm .sums { flex: 1 1 auto; grid-auto-rows: 1fr; gap: 0; } .confirm .sums div { align-items: center; border-bottom: 1px solid var(--hair); } .confirm .sums .tot { border-top: 0; padding: 0; margin: 0; }
 .fin { align-items: center; text-align: center; } .ring48 { position: relative; width: min(236px, 34dvh); aspect-ratio: 1; margin: 6px auto 0; display: grid; place-content: center; }
 .ring48 b { font: 700 84px/.9 var(--num); letter-spacing: -.05em; padding-top: 12px; } .ring48 span { font-weight: 600; font-size: 16px; }
 .flow { align-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: auto; } .flow li { position: relative; padding-top: 16px; font-size: 13px; line-height: 1.45; color: var(--sub); } .flow b { display: block; font-size: 16px; color: var(--ink); }
@@ -339,15 +340,15 @@ a { color: inherit; text-decoration: none; }
 @container card (max-height: 520px) and (max-width: 640px) {
   .dialbox { --D: min(74cqw, 39cqh); } .wordmark { margin-bottom: 6px; } .wordmark h1 { font-size: 34px; } .wordmark p { font-size: 15px; margin-top: 1px; } .btn, .newsline { height: 46px; } .top { min-height: 42px; } .foot { min-height: 44px; }
   .cells { display: none; } .log { display: none; } .say { margin: auto 0; font-size: 26px; } .lines > p:not(.strong) { display: none; } .post p + p { display: none; }
-  .post-date time { font-size: 60px; } .st-n small { display: none; } .store img { width: 48px; height: 48px; } .store { grid-template-columns: 48px 1fr auto; } .copy, .thin.end { display: none; } .social { gap: 7px; } .helps { gap: 5px; }
+  .post-date time { font-size: 60px; } .st-n small { display: none; } .store img { width: 48px; height: 48px; } .store { grid-template-columns: 48px 1fr auto; } .copy, .thin.end { display: none; } .social { gap: 7px; margin-bottom: 7px; } .social a { grid-template-columns: 38px 1fr; padding: 2px 10px; } .social i { width: 38px; height: 38px; border-radius: 11px; } .social svg { width: 25px; height: 25px; } .social b { font-size: 16px; } .helps { gap: 5px; } .about-front .top { min-height: 30px; }
   .list div:last-child { display: none; } .taste-h h3 { font-size: 19px; } .taste-v b { font-size: 30px; } .taste-s { font-size: 16px; margin-top: 2px; } .product-back .big { font-size: 24px; }
 }
 
 /* 視窗在矮螢幕：縮圖片和間距，不縮按鈕 */
-@container sheet (max-height: 600px) {
+@container sheet (max-height: 570px) {
   .pane { gap: 8px; } .steps { margin-bottom: 8px; } .item { grid-template-columns: 78px 1fr; padding: 10px 12px; } .item img { width: 78px; height: 78px; padding: 5px; border-radius: 14px; } .item h3 { font-size: 20px; } .stepper { margin-top: 3px; }
   .sums { gap: 0; } .sums div { min-height: 30px; font-size: 15px; } .sums .tot { padding-top: 6px; margin-top: 3px; } .sums .tot dd { font-size: 28px; } .note { font-size: 13px; line-height: 1.5; } .pane .end { gap: 8px; } .pane .btn { height: 48px; }
-  .lab { margin-bottom: 5px; font-size: 15px; } .field { height: 46px; } .day-v b { font-size: 46px; padding-top: 6px; } .day-v span { font-size: 20px; } .dates { height: 60px; margin: 6px 0 0; } .slide { height: 60px; } .knob { height: 48px; } .slide .tk { top: 16px; bottom: 16px; }
+  .lab { margin-bottom: 5px; font-size: 15px; } .field { height: 46px; } .day-v b { font-size: 46px; padding-top: 6px; } .day-v span { font-size: 20px; } .dates { margin: 6px 0 0; } .slide { height: 60px; } .knob { height: 48px; } .slide .tk { top: 16px; bottom: 16px; }
   .ring48 { width: 172px; margin-top: 0; } .ring48 b { font-size: 60px; } .fin h3 { font-size: 23px; } .fin .sub { font-size: 15px; }
   .mcard { max-width: 300px; padding: 15px 18px; } .mcard svg { width: 60px; } .mcard h3 { font-size: 20px; } .rows3 div { min-height: 42px; }
   .qa h3 { font-size: 26px; margin-bottom: 10px; } .qa p { font-size: 16.5px; line-height: 1.7; } .qa .logofig { width: 140px; margin-bottom: 12px; }
