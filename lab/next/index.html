@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>完整新版試做｜Project.CD</title>
+<meta name="theme-color" content="#E9E9EE">
+<link rel="icon" href="../../images/favicon.png">
+<!-- 2026-12-22 擁有者：「幫我把網站這個設計完整的呈現 UI UX 完美的視覺效果與視覺操控體驗」、
+     「針對我們之前的極簡，科技感」、「用我之前設計的版模加強」。
+     → 五張卡、文字、配色、底部導覽沿用官網；封面那圈刻度變成全站的操作方式（js/ticks.js）。
+     試做頁：不連會員與訂單後台，標「示範」的價格、紀錄、訂單都不是真的，上線前要換掉。 -->
+<script>try{var t=localStorage.getItem('cd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches)document.documentElement.classList.add('wide')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/next.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.3 12 4.6l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.6 20.5v-5h4.8v5"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><path d="M6.3 10.4C4.7 9.8 4 8.7 4 7.6 4 5.5 6.2 4.6 12 4.6s8 .9 8 3c0 1.1-.7 2.2-2.3 2.8v7.8a1.5 1.5 0 0 1-1.5 1.5H7.8a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9.6 5.6 4.6h12.8L20 9.6a2.7 2.7 0 0 1-5.35 0 2.7 2.7 0 0 1-5.3 0A2.7 2.7 0 0 1 4 9.6z"/><path d="M5.6 12.6v7h12.8v-7M10 19.6v-4.4h4v4.4"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8.6h12l1 11H5z"/><path d="M9 8.6V7.2a3 3 0 0 1 6 0v1.4"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.6-3.9 3.5-6 7.2-6s6.6 2.1 7.2 6"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M6.5 17.5 17.5 6.5M8.5 6.5h9v9"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 4.3a1.8 1.8 0 0 1 3.4 0M6 10.3a6 6 0 0 1 12 0c0 4.6 1.8 5 1.8 6.7H4.2c0-1.7 1.8-2.1 1.8-6.7zM10 20q2 1.7 4 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="8.5" rx="2"/><path d="M8.7 11V8.3a3.3 3.3 0 0 1 6.6 0V11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M2.8 12h2M19.2 12h2M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.8 14.3A8 8 0 0 1 9.7 4.2a8 8 0 1 0 10.1 10.1z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.6 4.6L19 7.6"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.3c-.8.4-1.1.9-1.1 1.7M12 16.4h.01"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M5 5.5v4.8h4.8"/><path d="M5.5 10.3A7.3 7.3 0 1 1 5 14.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.8 12h5.4M9.8 15.5h5.4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.5 7.5 7.5 6 7.5-6"/></symbol>
+</defs></svg>
+
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<main class="scroller" id="scroller" tabindex="-1">
+<div class="stage" id="stage"><div class="deck" id="deck">
+
+  <!-- 1 首頁 -->
+  <section class="slot" id="home" aria-label="首頁"><div class="card"><div class="inner">
+    <div class="face front home-front">
+      <header class="top"><p class="eyebrow">首頁</p>
+        <button type="button" class="pillbtn" id="theme"><svg class="ic"><use href="#i-moon"/></svg><span>深色</span></button></header>
+      <div class="dialbox" id="dialbox">
+        <div class="dial" id="dial" data-t="dial" role="slider" tabindex="0" aria-label="轉盤，選要去哪一頁" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="產品"></div>
+        <div class="dial-names" id="dial-names" aria-hidden="true"></div>
+        <button type="button" class="logo" id="logo" aria-label="Project.CD 標誌。點一下看 C 和 D 的意思" aria-pressed="false">
+          <svg viewBox="-3.6 -3.7 7.2 7.4" aria-hidden="true">
+            <path class="lg lg-c" pathLength="1" d="M-1-2.59A2.638 2.638 0 0 0-1 2.59V1.56A1.638 1.638 0 0 1-1-1.56Z"/>
+            <path class="lg lg-d" pathLength="1" fill-rule="evenodd" d="M0-2.59A2.638 2.638 0 1 1 0 2.59ZM1-1.56V1.56A1.638 1.638 0 0 0 1-1.56Z"/>
+            <g class="mz"><path d="M-3.138 2.1V3.25M-2.138 1.9V3.25M-1 2.75V3.25M0 2.75V3.25M1 2.75V3.25M2.138 1.9V3.25M3.138 2.1V3.25"/><path class="mz-on" d="M-3.138 3H-2.138M-1 3H0M0 3H1M2.138 3H3.138"/></g>
+          </svg>
+          <span class="mz-t" aria-hidden="true"><i style="--x:-2.638">1</i><i style="--x:-.5">1</i><i style="--x:.5">1</i><i style="--x:2.638">1</i></span>
+          <span class="cd-t" aria-hidden="true"><b>咖啡</b><b>甜點</b></span>
+        </button>
+      </div>
+      <div class="wordmark"><h1>Project.CD</h1><p>甜點研究室</p></div>
+      <button type="button" class="newsline" data-flip><b>最新公告</b><time datetime="2026-12-19">12.19</time><span>原味磅蛋糕試做中</span><svg class="ic"><use href="#i-next"/></svg></button>
+      <footer class="foot"><button type="button" class="link" id="go"><svg class="ic"><use href="#i-down"/></svg><span>看<span class="roll" id="go-name">產品</span></span></button>
+        <button type="button" class="link pk" data-flip><span>翻面看公告</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+    <div class="face back home-back" inert>
+      <header class="top"><p class="eyebrow">公告</p><p class="side">2026 年</p></header>
+      <div class="yearbox"><div class="ruler" data-t="year"></div><ol class="nums" id="months" aria-hidden="true"></ol></div>
+      <article class="post"><p class="post-date"><time datetime="2026-12-19">12.19</time><span class="tag">研發</span></p>
+        <h2>原味磅蛋糕試做中</h2>
+        <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
+        <p>配方還在調整，暫不接單。開賣消息請留意官方 LINE。</p></article>
+      <a class="btn" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-bell"/></svg><span>加入 LINE 等開賣</span><svg class="ic"><use href="#i-out"/></svg></a>
+      <footer class="foot"><button type="button" class="link" data-go="1"><svg class="ic"><use href="#i-down"/></svg><span>看磅蛋糕</span></button>
+        <button type="button" class="link pk" data-flip><span>翻回正面</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+  </div></div></section>
+
+  <!-- 2 產品 -->
+  <section class="slot" id="product" aria-label="產品"><div class="card"><div class="inner">
+    <div class="face front product-front">
+      <header class="top"><p class="eyebrow">產品</p><p class="side">示意圖・按住放大</p></header>
+      <!-- 真實照片到了：src 換成照片、figure 改成 class="shot photo"（會自動滿版）、上一行的「示意圖・按住放大」改成「按住放大」 -->
+      <figure class="shot" id="shot"><img src="../../images/products/pound.svg" alt="磅蛋糕示意圖" draggable="false"><div class="loupe" id="loupe" aria-hidden="true"><i></i></div></figure>
+      <div class="titlerow"><h2>磅蛋糕</h2><p class="chip"><i></i>試做中</p></div>
+      <dl class="cells"><div><dt>口味</dt><dd>原味</dd></div><div><dt>預計規格</dt><dd>10 片／盒</dd></div><div><dt>示範價</dt><dd id="unit">$500</dd></div></dl>
+      <div class="qty">
+        <button type="button" class="round" id="less" aria-label="少一盒"><svg class="ic"><use href="#i-minus"/></svg></button>
+        <p class="qty-v" aria-hidden="true"><b class="roll" id="q-box">1</b><span>盒</span><i></i><b class="roll" id="q-pcs">10</b><span>片</span></p>
+        <button type="button" class="round" id="more" aria-label="多一盒"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <div class="ruler" id="boxes" data-t="boxes" role="slider" tabindex="0" aria-label="選盒數，一格是一片" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1" aria-valuetext="1 盒，10 片"></div>
+        <ol class="nums" id="q-nums" aria-hidden="true"></ol>
+      </div>
+      <button type="button" class="btn" id="add"><svg class="ic"><use href="#i-bag"/></svg><span>放進購物車</span><b class="roll" id="q-sum">$500</b></button>
+      <footer class="foot"><a class="link" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-bell"/></svg><span>開賣通知我</span></a>
+        <button type="button" class="link pk" data-flip><span>成分與詳情</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+    <div class="face back product-back" inert>
+      <header class="top"><p class="eyebrow">磅蛋糕</p><p class="side">暫定配方</p></header>
+      <h2 class="big">裡面有什麼</h2>
+      <dl class="list">
+        <div><dt>主體</dt><dd>發酵奶油、全蛋</dd></div>
+        <div><dt>粉類</dt><dd>低筋麵粉、杏仁粉</dd></div>
+        <div><dt>調味</dt><dd>細砂糖、蜂蜜、鹽</dd></div>
+        <div class="warn"><dt>過敏原</dt><dd>蛋、奶、麩質、杏仁</dd></div>
+        <div><dt>保存</dt><dd>開賣前公布，以外盒為準</dd></div>
+      </dl>
+      <div class="taste">
+        <div class="taste-h"><h3>怎麼吃</h3><p class="taste-v"><b id="t-deg">25</b><span>度</span></p></div>
+        <div class="ruler" id="temp" data-t="temp" role="slider" tabindex="0" aria-label="吃的溫度" aria-valuemin="0" aria-valuemax="180" aria-valuenow="25" aria-valuetext="常溫 25 度"></div>
+        <div class="seg3" id="t-seg" role="group" aria-label="三種吃法"><button type="button" data-t0="4" aria-pressed="false">冰的</button><button type="button" data-t0="25" aria-pressed="true">常溫</button><button type="button" data-t0="160" aria-pressed="false">回烤</button></div>
+        <p class="taste-s" id="t-say" aria-live="polite">最鬆軟，杏仁味最清楚。</p>
+      </div>
+      <footer class="foot"><p class="side">吃法是示範，開賣前確認</p><button type="button" class="link pk" data-flip><span>翻回正面</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+  </div></div></section>
+
+  <!-- 3 品牌 -->
+  <section class="slot" id="brand" aria-label="品牌介紹"><div class="card"><div class="inner">
+    <div class="face front brand-front">
+      <header class="top"><p class="eyebrow">品牌介紹</p><p class="side">一人工作室</p></header>
+      <h2 class="slogan" aria-label="極致，是算出來的。">
+        <span class="sg sg-l" aria-hidden="true"><i>極<br>致</i><b>極<br>致</b></span>
+        <span class="vr" data-t="scan" aria-hidden="true"></span>
+        <span class="sg sg-r" aria-hidden="true"><i>是算出來的。</i><b>是算出來的。</b></span>
+      </h2>
+      <figure class="logofig"><svg viewBox="-3.6 -3.05 7.2 6.9" aria-hidden="true"><path d="M-1-2.59A2.638 2.638 0 0 0-1 2.59V1.56A1.638 1.638 0 0 1-1-1.56Z"/><path fill-rule="evenodd" d="M0-2.59A2.638 2.638 0 1 1 0 2.59ZM1-1.56V1.56A1.638 1.638 0 0 0 1-1.56Z"/><g class="fm"><path d="M-3.138 2.1V3.25M-2.138 1.9V3.25M-1 2.75V3.25M0 2.75V3.25M1 2.75V3.25M2.138 1.9V3.25M3.138 2.1V3.25"/><path class="fm-on" d="M-3.138 3H-2.138M-1 3H0M0 3H1M2.138 3H3.138"/></g><g class="ft"><text x="-2.638" y="3.78">1</text><text x="-.5" y="3.78">1</text><text x=".5" y="3.78">1</text><text x="2.638" y="3.78">1</text></g></svg><figcaption>筆畫的粗細、兩個字母的間隔，<br>都是同一個寬度。</figcaption></figure>
+      <div class="lines"><p>配方寫成數字。</p><p>每一爐都有紀錄。</p><p class="strong">每一款甜點，<br>都以十輪盲測為目標。</p></div>
+      <div class="pair"><p><b>C</b> 咖啡 × <b>D</b> 甜點</p><p>台北市內湖區</p></div>
+      <footer class="foot"><button type="button" class="link" data-help="story"><svg class="ic"><use href="#i-doc"/></svg><span>品牌故事</span></button>
+        <button type="button" class="link pk" data-flip><span>翻面看試吃紀錄</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+    <div class="face back brand-back" inert>
+      <header class="top"><p class="eyebrow">試吃紀錄</p><p class="side">示範內容</p></header>
+      <div class="round-h">
+        <div class="ten"><b>10</b><svg viewBox="0 0 136 116" aria-hidden="true"><path d="M70 6c34-2 62 18 60 50s-32 54-66 54S4 92 6 58 34 4 76 8c10 1 18 4 24 8"/></svg></div>
+        <div class="round-t"><h2>輪盲測，<br>沒過就不賣。</h2><p class="state" id="r-state">第 <b class="roll" id="r-no">1</b> 輪・<span id="r-res">沒過，再烤</span></p></div>
+      </div>
+      <div class="roundbox"><div class="ruler" id="rounds" data-t="rounds" role="slider" tabindex="0" aria-label="第幾輪試吃" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div><ol class="nums" id="r-nums" aria-hidden="true"></ol></div>
+      <p class="say" id="r-say" aria-live="polite">太乾，切開會掉屑</p>
+      <ol class="log" id="log"></ol>
+      <div class="sign"><p>沒過，就再烤一次。<b>C 咖啡 × D 甜點</b></p><div class="stamp" id="stamp" aria-hidden="true"><small>盲測</small><b>通過</b><small>第 10 輪</small></div></div>
+      <footer class="foot"><p class="side">左右滑動刻度看每一輪</p><button type="button" class="link pk" data-flip><span>翻回正面</span><svg class="ic"><use href="#i-flip"/></svg></button></footer>
+    </div>
+  </div></div></section>
+
+  <!-- 4 商城 -->
+  <section class="slot" id="shop" aria-label="商城"><div class="card"><div class="inner">
+    <div class="face front shop-front">
+      <header class="top"><p class="eyebrow">電商商城</p><p class="side">3 個平台</p></header>
+      <h2 class="big">在哪裡買</h2>
+      <!-- 拿到網址：把 button 換成 <a class="store" href="網址" target="_blank" rel="noopener noreferrer">，鎖頭換 #i-out、文字改「前往購買」 -->
+      <ul class="stores" id="stores">
+        <li><button type="button" class="store" data-k="0"><img src="../../images/stores/shopee-icon.svg" alt="" width="60" height="60"><span class="st-n"><small>蝦皮</small><b>蝦皮購物</b><span>帳號直購</span></span><span class="st-s"><span class="lock" data-t="lock"><svg class="ic"><use href="#i-lock"/></svg></span><em>即將開放</em></span></button></li>
+        <li><button type="button" class="store" data-k="1"><img src="../../images/stores/7-eleven.svg" alt="" width="60" height="60"><span class="st-n"><small>7-ELEVEN</small><b>賣貨便</b><span>門市取貨</span></span><span class="st-s"><span class="lock" data-t="lock"><svg class="ic"><use href="#i-lock"/></svg></span><em>即將開放</em></span></button></li>
+        <li><button type="button" class="store" data-k="2"><img src="../../images/stores/familymart-icon.svg" alt="" width="60" height="60"><span class="st-n"><small>全家</small><b>好賣+</b><span>門市取貨</span></span><span class="st-s"><span class="lock" data-t="lock"><svg class="ic"><use href="#i-lock"/></svg></span><em>即將開放</em></span></button></li>
+      </ul>
+      <a class="btn" id="shop-line" href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-bell"/></svg><span>加入 LINE 等開賣</span><svg class="ic"><use href="#i-out"/></svg></a>
+    </div>
+  </div></div></section>
+
+  <!-- 5 關於 -->
+  <section class="slot" id="about" aria-label="關於我們"><div class="card"><div class="inner">
+    <div class="face front about-front">
+      <header class="top"><p class="eyebrow">關於我們</p><p class="side">一人工作室</p></header>
+      <div class="titlerow a1"><h2>追蹤我們</h2><p class="side">LINE 可以直接聊</p></div>
+      <div class="ruler thin a1" data-t="rule" aria-hidden="true"></div>
+      <ul class="social">
+        <li><a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer"><i style="--c:#06C755"><svg viewBox="0 0 24 24"><path d="M12 4.2c-4.8 0-8.6 3.1-8.6 6.9 0 3.4 3.1 6.3 7.2 6.8.9.2.7.6.5 1.9 0 .4-.2 1 .7.6s5.2-3 7-5.2c1.2-1.3 1.8-2.7 1.8-4.1 0-3.8-3.8-6.9-8.6-6.9z"/></svg></i><b>LINE</b><span>加好友</span></a></li>
+        <li><a href="https://www.facebook.com/project.cd.tw" target="_blank" rel="noopener noreferrer"><i style="--c:#0866FF"><svg viewBox="0 0 24 24"><path d="M13.7 20.5v-7.4h2.5l.4-3h-2.9V8.3c0-.9.3-1.5 1.5-1.5h1.5V4.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.3v3h2.5v7.4z"/></svg></i><b>Facebook</b><span>按讚</span></a></li>
+        <li><a href="https://www.instagram.com/project.cd/" target="_blank" rel="noopener noreferrer"><i style="--c:#D6336C"><svg viewBox="0 0 24 24" class="ln"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5h.01"/></svg></i><b>Instagram</b><span>追蹤</span></a></li>
+        <li><a href="https://www.youtube.com/@project-cd-tw" target="_blank" rel="noopener noreferrer"><i style="--c:#E60023"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 6.2h12a3 3 0 0 1 3 3v5.6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9.2a3 3 0 0 1 3-3zm4.2 3.2v5.2l4.6-2.6z"/></svg></i><b>YouTube</b><span>訂閱</span></a></li>
+      </ul>
+      <div class="titlerow a2"><h2>購物說明</h2><p class="side">買之前先看看</p></div>
+      <div class="ruler thin a2" data-t="rule" aria-hidden="true"></div>
+      <ul class="helps">
+        <li><button type="button" data-help="faq"><svg class="ic"><use href="#i-ask"/></svg><span><b>常見問題</b><small>購買、取貨、保存、過敏原</small></span><svg class="ic"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-help="returns"><svg class="ic"><use href="#i-undo"/></svg><span><b>退換貨說明</b><small>瑕疵免費補寄或退款</small></span><svg class="ic"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-help="terms"><svg class="ic"><use href="#i-doc"/></svg><span><b>服務條款與隱私權</b><small>訂單規則與個人資料用途</small></span><svg class="ic"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-help="contact"><svg class="ic"><use href="#i-mail"/></svg><span><b>與我聯繫</b><small>LINE 直接聊，或填表單</small></span><svg class="ic"><use href="#i-next"/></svg></button></li>
+      </ul>
+      <div class="ruler thin end" data-t="rule" aria-hidden="true"></div>
+      <p class="copy"><span>© 2026 Project.CD</span><span>台北市內湖區</span></p>
+    </div>
+  </div></div></section>
+
+  <canvas class="ticks" id="ticks" aria-hidden="true"></canvas>
+</div></div>
+</main>
+
+<nav class="bar" id="bar" aria-label="主要選單">
+  <span class="lens" id="lens" aria-hidden="true"></span>
+  <button type="button" data-tab="0" aria-current="page"><svg class="ic"><use href="#i-home"/></svg><span>首頁</span></button>
+  <button type="button" data-tab="1"><svg class="ic"><use href="#i-cake"/></svg><span>產品</span></button>
+  <button type="button" data-tab="2"><svg class="ic"><use href="#i-shop"/></svg><span>商城</span></button>
+  <button type="button" data-tab="3" id="tab-cart" aria-label="購物車"><svg class="ic"><use href="#i-bag"/></svg><span>購物車</span><em id="badge" hidden>0</em></button>
+  <button type="button" data-tab="4"><svg class="ic"><use href="#i-me"/></svg><span>會員</span></button>
+</nav>
+
+<canvas class="fly" id="fly" aria-hidden="true"></canvas>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden></div>
+<p class="turn"><svg class="ic"><use href="#i-flip"/></svg>把手機轉直再看</p>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script src="js/ticks.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
