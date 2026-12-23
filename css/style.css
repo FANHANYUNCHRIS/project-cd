@@ -10019,7 +10019,7 @@ html body .hs-tri { display: none !important; }
 
 /* 2026-12-19 手機卡片。沿用原本的圓角、留白、底欄高度、翻面和青粉配色。 */
 #home .hero-flip .hero-brand-group {
-    --dial: clamp(120px, min(56vw, 26dvh), 244px);
+    --dial: clamp(104px, min(40vw, 20dvh), 190px);
     position: relative;
     padding-bottom: clamp(12px, 4dvh, 44px);
 }
@@ -10031,10 +10031,8 @@ html body .hs-tri { display: none !important; }
     width: var(--dial);
     height: var(--dial);
     margin-bottom: clamp(16px, 3dvh, 32px);
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--apple-text) 11%, transparent);
 }
-.cd-dial::before, .cd-dial::after {
+.cd-dial::before {
     content: "";
     position: absolute;
     border-radius: 50%;
@@ -10046,14 +10044,7 @@ html body .hs-tri { display: none !important; }
     background: radial-gradient(ellipse 52% 44% at 35% 35%, rgb(60 207 211 / .15), transparent),
                 radial-gradient(ellipse 48% 42% at 65% 68%, rgb(255 126 179 / .12), transparent);
 }
-.cd-dial::after {
-    inset: 4%;
-    background: repeating-conic-gradient(from -.25deg, var(--apple-text) 0 .5deg, transparent .5deg 6deg);
-    -webkit-mask: radial-gradient(closest-side, transparent 94%, black 95%);
-    mask: radial-gradient(closest-side, transparent 94%, black 95%);
-    opacity: .27;
-}
-html body #home .hero-flip .cd-dial .hero-logo-cd { width: 58% !important; margin: 0; }
+html body #home .hero-flip .cd-dial .hero-logo-cd { width: 100% !important; margin: 0; }
 html body #home .hero-brand-group .xcard-hero-title {
     font-size: clamp(40px, min(14vw,7dvh), 80px) !important;
     letter-spacing: -.035em !important;
@@ -10295,3 +10286,18 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
     html body #footer .fcard-foot a.fsocial { min-height: 52px; }
     html body #footer .fcard-foot .site-footer-links { gap: 6px; }
 }
+
+/* 2026-12-23 淺色版左上角標誌：原本白字疊在淺底上看不見，改成深色。圖檔本身是黑的，不反白就好。 */
+:is(#x-none, html)[data-theme="light"] body .navbar .logo-text { color: #1D1D1F; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-icon { filter: none; }
+@media (prefers-color-scheme: light) {
+    :is(#x-none, html):not([data-theme="dark"]) body .navbar .logo-text { color: #1D1D1F; }
+    :is(#x-none, html):not([data-theme="dark"]) body .navbar .nav-icon { filter: none; }
+}
+
+/* 2026-12-23 蘋果瀏覽器不理 backface-visibility，背面會左右相反透到正面。
+   轉到側面那一刻（0.7 秒曲線的 0.09 秒處）直接換面。用 opacity 不用 visibility，鍵盤翻面才移得到焦點。 */
+.pcard > .pcard-inner > .pcard-face { transition: opacity 0s linear 0.09s; }
+.pcard:not(.is-flipped) > .pcard-inner > .pcard-back,
+.pcard.is-flipped > .pcard-inner > .pcard-front { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pcard > .pcard-inner > .pcard-face { transition: none; } }
