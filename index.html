@@ -90,7 +90,7 @@
             "name": "可以放多久？怎麼保存？",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "保存期限與方式請以產品外盒標示為準。"
+                "text": "放室溫陰涼處，避開日曬和高溫；開封後密封好、盡快吃完，天熱請放冰箱冷藏。有效日期印在包裝上，收到時至少還剩幾天寫在產品卡背面。"
             }
         },
         {
@@ -98,7 +98,7 @@
             "name": "有哪些過敏原？",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "磅蛋糕含蛋、奶、麩質、杏仁。若有食物過敏，購買前請核對完整成分。"
+                "text": "磅蛋糕含有蛋、牛奶、含麩質之穀物（小麥）、堅果類（杏仁），不適合對其過敏體質者食用。"
             }
         },
         {
@@ -118,10 +118,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/tc-700-a.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261223-line">
+    <link rel="stylesheet" href="css/style.css?v=20261223-law">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261223-level" defer></script>
+    <script src="js/script.js?v=20261223-law" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/icons.css?v=20261214">
@@ -772,7 +772,7 @@
                         </div>
                         <div class="product-modal-tab-panel" id="product-modal-panel-notice" role="tabpanel" hidden>
                             <ul class="product-modal-notice-list" id="product-modal-notice-list">
-                                <li class="product-modal-allergen-item"><strong>過敏原</strong> <span id="product-modal-allergen-text">本產品含蛋、奶、麩質，不適合對其過敏體質者食用</span></li>
+                                <li class="product-modal-allergen-item"><strong>過敏原</strong> <span id="product-modal-allergen-text">本產品含有蛋、牛奶、含麩質之穀物（小麥）、堅果類（杏仁），不適合對其過敏體質者食用</span></li>
                             </ul>
                         </div>
                     </div>
@@ -1139,7 +1139,7 @@
                         </div>
                         <!-- 法規：交易前告知不適用七天鑑賞期；過敏原、保存期限、付款期限也在送出前告知 -->
                         <p class="checkout-legal checkout-sim">目前是模擬開賣，送出不會成立訂單</p>
-                        <p class="checkout-legal checkout-real">送出後 48 小時內匯款<br>含蛋、奶、麩質、杏仁<br>保存方式與期限依外盒標示・<strong>不適用七天鑑賞期</strong></p>
+                        <p class="checkout-legal checkout-real">送出後 48 小時內匯款<br>含有蛋、牛奶、含麩質之穀物（小麥）、堅果類（杏仁）<br>室溫陰涼處保存，有效日期印在包裝上<br>易腐敗食品，<strong>不適用七天鑑賞期</strong></p>
                         <p class="auth-error" id="checkout-error" role="alert" hidden></p>
                         <div class="checkout-actions">
                             <button type="button" id="checkout-prev" hidden disabled>上一步</button>

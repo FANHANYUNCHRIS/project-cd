@@ -43,8 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 注意事項改成條列式（見 setProductModalNotices），notice 欄位對應改成陣列，
     // 每個元素是一條列點
     const genericProductNotices = [
-        "保存方式與期限請以產品外盒標示為準。",
-        "因應手工製作與食材天然差異，商品外觀、顏色可能略有不同，以實際到貨為準。"
+        "放室溫陰涼處，避開日曬和高溫；開封後密封好、盡快吃完，天熱請放冰箱冷藏。",
+        "有效日期印在包裝上。含蜂蜜，未滿一歲的嬰兒請勿食用。",
+        "收到後請先檢查。包裝破損、變質或寄錯，請拍照並盡快告訴我們。",
+        "手工製作，每條大小、烤色會略有不同。"
     ];
 
     // 成分徽章的圖示對照表：逐一挑跟該食材最接近的 Font Awesome Free 圖示
@@ -80,13 +82,17 @@ document.addEventListener('DOMContentLoaded', () => {
             price: "NT$ 500",
             qty: "一整條",
             desc: "發酵奶油 × 杏仁粉。",
-            allergens: "蛋、奶、麩質、杏仁",
-            ingredients: ["發酵奶油", "全蛋", "細砂糖", "低筋麵粉", "杏仁粉", "蜂蜜", "泡打粉", "鹽"],
+            // 過敏原用字照食藥署「食品過敏原標示規定」的分類名稱
+            allergens: "蛋、牛奶、含麩質之穀物（小麥）、堅果類（杏仁）",
+            ingredients: ["全蛋", "發酵奶油", "細砂糖", "低筋麵粉", "杏仁粉", "蜂蜜", "水", "膨脹劑", "鹽"],
+            // 開賣前一定要換成真的（畫面上有 ＊ 的）：膨脹劑照實際買的泡打粉包裝逐項抄、淨重秤成品、
+            // 製造者補全名＋電話＋完整地址、minDays 照保存測試結果。法規整理在 HANDOFF.md「開賣前要補的資料」
+            label: { additive: '膨脹劑（焦磷酸二氫二鈉、碳酸氫鈉、玉米澱粉）＊', weight: '500 公克＊', origin: '台灣', maker: 'Project.CD，台北市內湖區＊', minDays: '7 天＊' },
             simulated: true, serving: 50, servings: 10,
             flavors: [
-                { id: '2', name: '原味', cartName: '原味磅蛋糕', image: 'images/products/pound.svg', powder: '低筋麵粉、杏仁粉', taste: '細砂糖、蜂蜜、鹽', nutrition: [468, 6.8, 29.0, 15.7, 0, 44.9, 27.3, 173] },
-                { id: '3', name: '巧克力', cartName: '巧克力磅蛋糕', image: 'images/products/pound-choco.svg', powder: '低筋麵粉、杏仁粉、可可粉', taste: '細砂糖、蜂蜜、鹽', nutrition: [471, 7.2, 29.4, 16.0, 0, 44.2, 27.3, 174] },
-                { id: '4', name: '檸檬', cartName: '檸檬磅蛋糕', image: 'images/products/pound-lemon.svg', powder: '低筋麵粉、杏仁粉', taste: '細砂糖、蜂蜜、檸檬、鹽', nutrition: [469, 6.8, 29.0, 15.7, 0, 45.1, 27.3, 173] }
+                { id: '2', name: '原味', cartName: '原味磅蛋糕', image: 'images/products/pound.svg', contents: '全蛋、發酵奶油、細砂糖、低筋麵粉、杏仁粉、蜂蜜、水、鹽', nutrition: [468, 6.8, 29.0, 15.7, 0, 44.9, 27.3, 173] },
+                { id: '3', name: '巧克力', cartName: '巧克力磅蛋糕', image: 'images/products/pound-choco.svg', contents: '全蛋、發酵奶油、細砂糖、低筋麵粉、杏仁粉、蜂蜜、水、可可粉、鹽＊', nutrition: [471, 7.2, 29.4, 16.0, 0, 44.2, 27.3, 174] },
+                { id: '4', name: '檸檬', cartName: '檸檬磅蛋糕', image: 'images/products/pound-lemon.svg', contents: '全蛋、發酵奶油、細砂糖、低筋麵粉、杏仁粉、蜂蜜、水、檸檬汁、檸檬皮、鹽＊', nutrition: [469, 6.8, 29.0, 15.7, 0, 45.1, 27.3, 173] }
             ],
             notice: genericProductNotices
         }
@@ -508,7 +514,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const cell = (i, v) => i === 0 ? `${Math.round(v)} 大卡` : i === 7 ? `${Math.round(v)} 毫克` : `${v.toFixed(1)} 公克`;
             return names.map((n, i) => `<tr><th scope="row">${n}</th><td>${cell(i, f.nutrition[i] * product.serving / 100)}</td><td>${cell(i, f.nutrition[i])}</td></tr>`).join('');
         };
-        const row = (key, title, text, warn) => `<li${warn ? ' class="is-warn"' : ''}><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true">${icon[key] || ingredientIconSvg[key]}</svg></i><b>${title}</b><span>${text}</span></li>`;
+        // 每個詞綁在一起，只在標點後換行（不會把「杏仁」拆成兩行；iPhone 不吃 keep-all）
+        const keep = t => t.replace(/[^、，；]+[、，；]?/g, '<span class="kw">$&</span>');
+        const row = (key, title, text, warn) => `<li${warn ? ' class="is-warn"' : ''}><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true">${icon[key] || ingredientIconSvg[key]}</svg></i><b>${title}</b><span>${keep(text)}</span></li>`;
         section.innerHTML = `
             <div class="brand-carousel product-carousel" role="group" aria-label="產品卡片">
             <div class="brand-carousel-cards">
@@ -556,13 +564,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="pcard-lower pcard-lower-full">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
                         <ul class="pcard-rows">
-                            ${row('法國奶油', '主體', '發酵奶油、全蛋')}
-                            ${row('中筋麵粉', '粉類', product.flavors[0].powder)}
-                            ${row('細砂糖', '調味', product.flavors[0].taste)}
-                            ${row('pot', '膨脹劑', '泡打粉')}
-                            ${row('box', '規格', '一整條，不切片')}
-                            ${row('warn', '過敏原', '含' + product.allergens, true)}
+                            ${row('中筋麵粉', '成分', product.flavors[0].contents)}
+                            ${row('pot', '添加物', product.label.additive)}
+                            ${row('box', '淨重', product.label.weight)}
+                            ${row('info', '原產地', product.label.origin)}
+                            ${row('hand', '製造者', product.label.maker)}
+                            ${row('warn', '過敏原', `本產品含有${product.allergens}，不適合對其過敏體質者食用`, true)}
                         </ul>
+                        ${product.simulated ? '<p class="pcard-nutrition-note">＊模擬資料，開賣前會換成實際內容</p>' : ''}
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-nut" aria-labelledby="pcard-pill-nut" aria-hidden="true">
                         <div class="nut-wrap">
@@ -576,11 +585,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('cold', '保存方式', '依外盒標示')}
-                            ${row('info', '有效期限', '標示於外盒')}
-                            ${row('warn', '食物過敏', '購買前請核對完整成分')}
-                            ${row('hand', '手作', '每條大小、烤色略有不同')}
+                            ${row('sun', '保存方式', '放室溫陰涼處，避開日曬和高溫')}
+                            ${row('cold', '開封後', '密封好、盡快吃完，天熱請冷藏')}
+                            ${row('info', '有效日期', `印在包裝上，收到時至少還有 ${product.label.minDays}`)}
+                            ${row('warn', '食用提醒', '含蜂蜜，未滿一歲的嬰兒請勿食用')}
+                            ${row('hand', '收到先檢查', '破損、變質或寄錯，請拍照盡快告訴我們')}
+                            ${row('book', '退換貨', '易腐敗食品，不適用七天鑑賞期；商品有問題可退換')}
                         </ul>
+                        ${product.simulated ? '<p class="pcard-nutrition-note">＊模擬資料，開賣前會換成實際內容</p>' : ''}
                     </section>
                 </div>
                 <div class="pcard-pills" role="tablist" aria-label="產品資訊">
@@ -616,20 +628,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 plus.disabled = buyQty === 99;
                 totalEl.textContent = (unitPrice * buyQty).toLocaleString();
             }
-            /* 口味：換圖、換背面的口味和調味，加入購物車時各算一項；數量不歸零 */
+            /* 口味：換圖、換背面的口味和成分，加入購物車時各算一項；數量不歸零 */
             let flavor = product.flavors[0];
             const flavorSelect = section.querySelector('.flavor-select');
             const shot = section.querySelector('.pshot img');
             const backFlavor = section.querySelector('.pcard-back-head .xcard-eyebrow-en');
-            const [, powder, taste] = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span');
+            const [contents] = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span');
             const nutritionBody = section.querySelector('.pcard-nutrition tbody');
             product.flavors.forEach(f => { new Image().src = f.image; });
             flavorSelect.addEventListener('change', () => {
                 flavor = product.flavors[flavorSelect.value];
                 shot.src = flavor.image;
                 backFlavor.textContent = flavor.name;
-                powder.textContent = flavor.powder;
-                taste.textContent = flavor.taste;
+                contents.innerHTML = keep(flavor.contents);
                 nutritionBody.innerHTML = nutritionHtml(flavor);
             });
             section.querySelectorAll('.pcard-qty-btn').forEach(btn => {
@@ -1245,11 +1256,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ],
                 [
                     "可以放多久？怎麼保存？",
-                    "保存期限與方式請以產品外盒標示為準。"
+                    "放室溫陰涼處，避開日曬和高溫；開封後密封好、盡快吃完，天熱請放冰箱冷藏。有效日期印在包裝上，收到時至少還剩幾天寫在產品卡背面。"
                 ],
                 [
                     "有哪些過敏原？",
-                    `磅蛋糕含${productsData['2'].allergens}。若有食物過敏，購買前請核對完整成分。`
+                    `磅蛋糕含有${productsData['2'].allergens}，不適合對其過敏體質者食用。`
                 ],
                 [
                     "可以大量訂購嗎？",
@@ -1263,11 +1274,11 @@ document.addEventListener('DOMContentLoaded', () => {
             "items": [
                 [
                     "不適用七天鑑賞期",
-                    "我們的甜點是無防腐劑的短效期食品，依規定不適用七天無條件退貨；口味不合、買錯或改變心意，出貨後無法退換。運送中有一點碎屑或輕微壓痕屬正常，不算瑕疵。"
+                    "我們的甜點容易腐敗、保存期限短，依「通訊交易解除權合理例外情事適用準則」，不適用七天無條件退貨；口味不合、買錯或改變心意，出貨後無法退換。商品有瑕疵、變質或寄錯，不受這條限制。"
                 ],
                 [
                     "收到有問題怎麼辦",
-                    "取貨後請儘快檢查，建議開箱錄影。寄錯數量、包裝破損或變質，請保留商品和外盒，最好在取貨後 48 小時內拍照，用 LINE 官方帳號或「與我聯繫」通知我們。"
+                    "取貨後請儘快檢查，建議開箱錄影。寄錯數量、包裝破損或變質，請保留商品和外盒，盡快拍照，用 LINE 官方帳號或「與我聯繫」通知我們。"
                 ],
                 [
                     "免費補寄或退款",
@@ -1507,7 +1518,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modalQty.textContent = data.qty;
         modalDesc.textContent = data.desc;
         setProductModalIngredients(data.ingredients);
-        modalAllergen.textContent = `本產品含${data.allergens}，不適合對其過敏體質者食用`;
+        modalAllergen.textContent = `本產品含有${data.allergens}，不適合對其過敏體質者食用`;
         setProductModalNotices(data.notice);
 
         setProductModalTab('desc');

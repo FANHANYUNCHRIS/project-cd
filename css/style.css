@@ -10481,7 +10481,7 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none#x-none, html) body #account-modal .mcard { border-color: #1D1D1F !important; }
 
 /* ===================== 會員卡內容（擁有者 2026-12-23）=====================
-   只放 CD 圖形、不放品牌名稱（圖形就是品牌）。高的手機：標誌和等級一排、名字一排；矮的手機：標誌、名字、等級擠成一排。卡片永遠白底，所以顏色寫死，不跟深色版走。 */
+   只放 CD 圖形、不放品牌名稱（圖形就是品牌）。高的手機：標誌和等級一排、名字一排；矮的手機：標誌、名字、等級擠成一排。淺色版白卡，深色版黑卡（見檔尾「會員卡深色版」）。 */
 .mcard { display: grid; grid-template: "logo . level" auto "name name name" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; align-items: center; gap: 18px 12px; }
 .mcard > svg { grid-area: logo; }
 :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { grid-area: name; }
@@ -10589,3 +10589,30 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 /* 瀏覽器自動填入帳號密碼時會硬塗黃色底，蓋回原本的顏色 */
 :is(#x-none#x-none, html) body :is(input, textarea, select):-webkit-autofill { -webkit-text-fill-color: #1D1D1F !important; caret-color: #1D1D1F; -webkit-box-shadow: inset 0 0 0 1000px #F2F2F7 !important; box-shadow: inset 0 0 0 1000px #F2F2F7 !important; transition: background-color 99999s, color 99999s; }
 :is(#x-none#x-none, html)[data-theme="dark"] body :is(input, textarea, select):-webkit-autofill { -webkit-text-fill-color: #F5F5F7 !important; caret-color: #F5F5F7; -webkit-box-shadow: inset 0 0 0 1000px #1C1C1E !important; box-shadow: inset 0 0 0 1000px #1C1C1E !important; }
+
+/* ===================== 會員卡深色版（擁有者 2026-12-23：背景黑卡片就黑，背景白卡片就白）===================== */
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard { background: #000000 !important; border-color: #48484A !important; color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard > svg { fill: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard :is(.mcard-name, .mcard-level, .mcard-stats dd) { color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard :is(.mcard-exp span, .mcard-stats dt) { color: #A1A1A6 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard .mcard-track { background: #3A3A3C !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .mcard .mcard-stats { border-top-color: #3A3A3C !important; }
+
+/* ===================== 產品背面照食品標示規定寫（擁有者 2026-12-23）=====================
+   字比較長：每列高度照內容分，不再硬撐成一樣高；手機收掉「成分」頁的圖示，讓字有位置。 */
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows { grid-auto-rows: auto !important; align-content: stretch !important; min-height: 0; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-rows .kw { display: inline-block; font: inherit !important; color: inherit !important; line-height: inherit !important; } /* 只在標點處換行，不把「杏仁」拆開 */
+@media (max-width: 767px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li { column-gap: 14px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > b { font-size: 16px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > span { font-size: 15px !important; line-height: 1.4 !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back #pcard-sheet-ing .pcard-rows li > i { display: none !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back #pcard-sheet-ing .pcard-rows li { grid-template-columns: auto minmax(0, 1fr) !important; }
+}
+@media (max-width: 767px) and (max-height: 600px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-rows li > i { display: none !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li { grid-template-columns: auto minmax(0, 1fr) !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > b { font-size: 14px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > span { font-size: 13px !important; line-height: 1.35 !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-nutrition-note { font-size: 12px !important; padding: 2px 0 !important; }
+}
