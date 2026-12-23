@@ -10374,4 +10374,4 @@ html body #cart-modal .cart-checkout-foot::before {
 }
 /* 翻到背面時右側章節圓點會壓到靠右的字，先收起來 */
 html body:has(#products .pcard.is-flipped) .section-dots { opacity: 0 !important; pointer-events: none !important; }
-:is(#x-none#x-none#x-none, html) body .pshot-light { display: none !important; }
+:is(#x-none#x-none#x-none, html) body :is(.pshot-light, .xcard-hero-sky, .hero-snow) { display: none !important; }
