@@ -10695,3 +10695,12 @@ html[data-theme="dark"] .medit-msg { color: #FF8A80; }
     #account-edit.medit { gap: 4px; } #account-edit .medit-row { gap: 2px; } #account-edit .medit-switch { min-height: 48px; padding: 4px 0; margin-top: 4px; }
     :is(#x-none#x-none, html) body #account-edit .medit-btn { min-height: 44px; }
 }
+:is(#x-none#x-none#x-none, html) body #account-modal .medit-info { margin: 0; font-size: 14px; line-height: 1.4; color: var(--apple-sub) !important; }
+:is(#x-none#x-none, html) body .medit :is(input, select):disabled { opacity: 1; -webkit-text-fill-color: var(--apple-sub); color: var(--apple-sub) !important; }
+#account-edit:has(#edit-msg:not([hidden])) .medit-info { display: none; }
+@media (max-height: 600px) {
+    :is(#x-none#x-none#x-none, html) body #account-modal .medit-info { font-size: 13px; line-height: 1.3; }
+    :is(#x-none#x-none, html) body #account-edit :is(input[type="text"], input[type="tel"], select) { height: 40px; min-height: 40px; }
+    :is(#x-none#x-none, html) body #account-edit .medit-link { min-height: 36px; }
+    #account-edit .medit-switch { min-height: 44px; margin-top: 2px; }
+}

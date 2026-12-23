@@ -335,7 +335,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderHistoryMonth();
     });
 
-    /* --- 2026-12-24 擁有者：會員自己修改資料、開關優惠通知、申請刪除帳號 ---
+    /* --- 2026-12-24 擁有者：會員申請修改資料、開關優惠通知、申請刪除帳號 ---
+       修改資料也是「申請」：寫 changeRequest（新內容）和 changeRequestedAt，店主在後台按同意才會更新。
+       優惠通知的開關馬上生效：個資法規定客人拒絕行銷就要立刻停止，不能等審核。
        刪除是「申請」：在會員文件寫 deleteRequestedAt，店主在後台看到後再處理（訂單紀錄可能要依法保留）。
        服務條款或隱私權有改內容時，TERMS_VERSION 也要改成新的日期。 */
     const TERMS_VERSION = '2026-12-24';
@@ -379,19 +381,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // 有申請還沒處理時：顯示申請的內容、鎖住欄位，按鈕變成「取消申請」
+    const changePending = () => !!(profileData.changeRequest && profileData.changeRequestedAt);
+    function fillEdit() {
+        const pending = changePending();
+        const shown = pending ? profileData.changeRequest : profileData;
+        const nameEl = document.getElementById('edit-name');
+        const phoneEl = document.getElementById('edit-phone');
+        nameEl.value = shown.displayName || '';
+        phoneEl.value = shown.phone || '';
+        const [m = '', d = ''] = String(shown.birthday || '').split('-');
+        editMonth.value = m;
+        fillDays();
+        editDay.value = d;
+        [nameEl, phoneEl, editMonth, editDay].forEach(el => { el.disabled = pending; });
+        document.getElementById('edit-info').textContent = pending
+            ? `${formatDateSlash(profileData.changeRequestedAt)} 已送出申請，我們確認後會更新。`
+            : profileData.changeResult === 'rejected'
+                ? '上次的申請沒有通過，有問題請用 LINE 或「與我聯繫」找我們。'
+                : '送出後由我們確認，同意後才會更新。';
+        document.querySelector('#edit-save .btn-text').textContent = pending ? '取消申請' : '送出申請';
+    }
+
     document.getElementById('btn-account-edit').addEventListener('click', () => {
         if (!currentUser) return;
         const uid = currentUser.uid;
         db.collection('users').doc(uid).get().then(doc => {
             if (!currentUser || currentUser.uid !== uid) return;
             profileData = doc.exists ? { ...doc.data() } : {};
-            document.getElementById('edit-name').value = profileData.displayName || '';
-            document.getElementById('edit-phone').value = profileData.phone || '';
-            const [m = '', d = ''] = String(profileData.birthday || '').split('-');
-            editMonth.value = m;
-            fillDays();
-            editDay.value = d;
             document.getElementById('edit-marketing').checked = !!profileData.marketingOptIn;
+            fillEdit();
             showAccountView('edit');
         }).catch(() => {
             btnAccountLogout.closest('.mv2-actions').querySelector('#btn-account-edit .btn-text').textContent = '讀取失敗，再試一次';
@@ -404,28 +423,46 @@ document.addEventListener('DOMContentLoaded', () => {
     editForm.addEventListener('submit', e => {
         e.preventDefault();
         if (!currentUser) return;
-        const uid = currentUser.uid;
-        const name = document.getElementById('edit-name').value.trim();
+        const ref = db.collection('users').doc(currentUser.uid);
         const fail = text => { editMsg.textContent = text; editMsg.hidden = false; };
         editMsg.hidden = true;
-        if (!name) return fail('請填姓名');
-        if (!!editMonth.value !== !!editDay.value) return fail('生日請月和日都選，或都不選');
-        const optIn = document.getElementById('edit-marketing').checked;
-        const changes = {
-            displayName: name,
-            phone: document.getElementById('edit-phone').value.trim(),
-            birthday: editMonth.value ? `${editMonth.value}-${editDay.value}` : null
-        };
-        if (optIn !== !!profileData.marketingOptIn) {
-            changes.marketingOptIn = optIn;
-            changes.marketingChangedAt = firebase.firestore.FieldValue.serverTimestamp();
+        let changes = { changeRequest: null, changeRequestedAt: null };
+        if (!changePending()) {
+            const next = {
+                displayName: document.getElementById('edit-name').value.trim(),
+                phone: document.getElementById('edit-phone').value.trim(),
+                birthday: editMonth.value ? `${editMonth.value}-${editDay.value}` : null
+            };
+            if (!next.displayName) return fail('請填姓名');
+            if (!!editMonth.value !== !!editDay.value) return fail('生日請月和日都選，或都不選');
+            if (['displayName', 'phone', 'birthday'].every(k => (next[k] || '') === (profileData[k] || ''))) return fail('資料沒有改變');
+            changes = { changeRequest: next, changeRequestedAt: firebase.firestore.FieldValue.serverTimestamp(), changeResult: null };
         }
         const btn = document.getElementById('edit-save');
         setSubmitLoading(btn, true);
-        db.collection('users').doc(uid).set(changes, { merge: true })
-            .then(() => { renderAccountProfile(uid); showAccountView('card'); })
-            .catch(() => fail('沒有存成功，請檢查網路後再試一次'))
-            .finally(() => setSubmitLoading(btn, false));
+        ref.set(changes, { merge: true })
+            .then(() => ref.get())
+            .then(doc => { profileData = { ...doc.data() }; setSubmitLoading(btn, false); fillEdit(); })
+            .catch(() => { setSubmitLoading(btn, false); fail('沒有送出成功，請檢查網路後再試一次'); });
+    });
+
+    document.getElementById('edit-marketing').addEventListener('change', e => {
+        if (!currentUser) return;
+        const box = e.target;
+        const optIn = box.checked;
+        editMsg.hidden = true;
+        box.disabled = true;
+        db.collection('users').doc(currentUser.uid).set({
+            marketingOptIn: optIn,
+            marketingChangedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true })
+            .then(() => { profileData.marketingOptIn = optIn; })
+            .catch(() => {
+                box.checked = !optIn;
+                editMsg.textContent = '優惠通知沒有改成功，請再試一次';
+                editMsg.hidden = false;
+            })
+            .finally(() => { box.disabled = false; });
     });
 
     document.getElementById('delete-confirm').addEventListener('click', () => {

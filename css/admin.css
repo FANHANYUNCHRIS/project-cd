@@ -272,3 +272,12 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-deletes h2 { margin: 0 0 8px; font-size: 17px; }
 .ad-deletes p { display: grid; gap: 2px; margin: 0; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
 .ad-deletes b { font-size: 16px; }
+.ad-changes { border-color: #3CCFD3; }
+.ad-changes article { padding: 12px 0; border-top: 1px solid var(--line); }
+.ad-changes article p { padding: 0; border: 0; }
+.ad-changes dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 12px; font-size: 15px; }
+.ad-changes dt { opacity: .7; } .ad-changes dd { margin: 0; overflow-wrap: anywhere; } .ad-changes dd s { opacity: .6; }
+.ad-changes-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ad-changes-btns button { min-height: 44px; border: 1px solid var(--line); border-radius: 22px; background: none; color: inherit; font: inherit; font-weight: 700; }
+.ad-changes-btns button[data-ok="1"] { border-color: #3CCFD3; background: #3CCFD3; color: #1D1D1F; }
+.ad-changes-btns button:disabled { opacity: .5; }

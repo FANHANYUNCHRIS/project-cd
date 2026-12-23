@@ -161,6 +161,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('') + '<p class="ad-deletes-how">先確認沒有未完成的訂單，再到 Firebase 後台刪除這個編號的登入帳號、會員資料和購物車。</p>';
     }
 
+    // 2026-12-24 擁有者：客人改姓名、電話、生日要先經過店主。列出「原本 → 新的」，按同意才更新
+    let changeUsers = [];
+    function renderChanges(users) {
+        changeUsers = users;
+        const box = $('ad-changes');
+        const names = { displayName: '姓名', phone: '電話', birthday: '生日' };
+        box.hidden = !users.length;
+        box.innerHTML = !users.length ? '' : `<h2>申請修改資料（${users.length}）</h2>` + users.map(u => {
+            const at = u.changeRequestedAt && u.changeRequestedAt.toDate ? u.changeRequestedAt.toDate() : new Date();
+            const req = u.changeRequest || {};
+            const rows = Object.keys(names).filter(k => (req[k] || '') !== (u[k] || ''))
+                .map(k => `<dt>${names[k]}</dt><dd><s>${esc(u[k]) || '沒填'}</s> → <b>${esc(req[k]) || '清空'}</b></dd>`).join('');
+            return `<article data-uid="${esc(u.id)}"><p><b>${esc(u.displayName) || '（沒填姓名）'}</b><span>${esc(u.email)}</span><span>${at.getMonth() + 1}/${at.getDate()} 申請</span></p><dl>${rows}</dl>
+                <div class="ad-changes-btns"><button type="button" data-ok="0">退回</button><button type="button" data-ok="1">同意修改</button></div></article>`;
+        }).join('');
+    }
+    $('ad-changes').addEventListener('click', async e => {
+        const btn = e.target.closest('button[data-ok]');
+        if (!btn) return;
+        const card = btn.closest('article');
+        const user = changeUsers.find(u => u.id === card.dataset.uid);
+        const ok = btn.dataset.ok === '1';
+        const btns = card.querySelectorAll('button');
+        btns.forEach(b => { b.disabled = true; });
+        try {
+            await source.answerChange(user, ok);
+            renderChanges(changeUsers.filter(u => u !== user));
+            toast(ok ? '已更新會員資料' : '已退回申請');
+        } catch (err) {
+            console.error('處理修改申請失敗', err);
+            toast(err.message === 'changed' ? '客人改過或取消了申請，請重新整理再看' : '沒有存成功，請再試一次');
+            btns.forEach(b => { b.disabled = false; });
+        }
+    });
+
     function render() {
         renderStats();
         const today = todayStr(), tomorrow = todayStr(1);
@@ -275,6 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
         auth.onAuthStateChanged(async user => {
             if (unsubscribe) { unsubscribe(); unsubscribe = null; }
             renderDeletes([]);
+            renderChanges([]);
             if (!user) { show('login'); return; }
             const isOwner = user.email && (await sha256(user.email.trim().toLowerCase())) === OWNER_HASH;
             if (!isOwner) { show('denied'); return; }
@@ -282,6 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
             db.collection('users').where('deleteRequestedAt', '>', new Date(0)).get()
                 .then(snap => renderDeletes(snap.docs.map(d => ({ ...d.data(), id: d.id }))))
                 .catch(err => { console.error('讀取刪除申請失敗', err); toast('刪除帳號申請讀取失敗'); });
+            db.collection('users').where('changeRequestedAt', '>', new Date(0)).get()
+                .then(snap => renderChanges(snap.docs.map(d => ({ ...d.data(), id: d.id }))))
+                .catch(err => { console.error('讀取修改申請失敗', err); toast('修改資料申請讀取失敗'); });
             unsubscribe = db.collection('orders').onSnapshot({ includeMetadataChanges: true }, snap => {
                 if (snap.empty && snap.metadata.fromCache) return; // 本機還沒有資料：等網路那份
                 orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -294,6 +333,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         return {
+            // 先確認申請內容還是畫面上看到的那一份，再更新
+            async answerChange(user, ok) {
+                const ref = db.collection('users').doc(user.id);
+                await db.runTransaction(async tx => {
+                    const snap = await tx.get(ref);
+                    const now = snap.exists ? snap.data().changeRequest : null;
+                    const same = now && ['displayName', 'phone', 'birthday'].every(k => (now[k] || '') === (user.changeRequest[k] || ''));
+                    if (!same) throw new Error('changed');
+                    const done = { changeRequest: null, changeRequestedAt: null, changeResult: ok ? 'approved' : 'rejected', changeHandledAt: firebase.firestore.FieldValue.serverTimestamp() };
+                    if (ok) Object.assign(done, { displayName: now.displayName || '', phone: now.phone || '', birthday: now.birthday || null });
+                    tx.update(ref, done);
+                });
+            },
             /* 訂單狀態和會員點數放在同一批寫入：要嘛都成功、要嘛都不變。
                用 pointsAwarded 記住加過沒，來回切換也不會重複加點。 */
             async setStatus(order, next) {
@@ -335,7 +387,9 @@ document.addEventListener('DOMContentLoaded', () => {
         show('orders');
         render();
         renderDeletes([{ id: 'demo-user', displayName: '<b>示範會員</b>', email: 'demo@project-cd.test', deleteRequestedAt: ts(-2, 10) }]);
+        renderChanges([{ id: 'demo-2', displayName: '王小明', phone: '0912-345-678', birthday: '12-25', email: 'ming@example.com', changeRequestedAt: ts(-1, 9), changeRequest: { displayName: '王大明<img src=x>', phone: '0987-654-321', birthday: '12-25' } }]);
         return {
+            async answerChange() { await new Promise(r => setTimeout(r, 250)); },
             async setStatus(order, next) {
                 await new Promise(r => setTimeout(r, 250));
                 order.status = next;

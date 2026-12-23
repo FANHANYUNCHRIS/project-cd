@@ -118,10 +118,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/tc-700-a.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261224-member">
+    <link rel="stylesheet" href="css/style.css?v=20261224-ask">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261224-member" defer></script>
+    <script src="js/script.js?v=20261224-ask" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/icons.css?v=20261224-care">
@@ -134,7 +134,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261223-line" defer></script>
-    <script src="js/member.js?v=20261224-member" defer></script>
+    <script src="js/member.js?v=20261224-ask" defer></script>
     <script src="js/pagination.js?v=20261214-typing" defer></script>
 </head>
 
@@ -1020,19 +1020,20 @@
                         </section>
                     </div>
                 </div>
-                <!-- 2026-12-24 擁有者：會員可以自己改資料、開關優惠通知、申請刪除帳號（個資法的更正、停止利用、刪除） -->
+                <!-- 2026-12-24 擁有者：會員可以申請修改資料（店主在後台同意才更新）、開關優惠通知、申請刪除帳號（個資法的更正、停止利用、刪除） -->
                 <form class="medit" id="account-edit" hidden>
-                    <h4 class="medit-title">修改資料</h4>
+                    <h4 class="medit-title">申請修改資料</h4>
                     <div class="medit-row"><label for="edit-name">姓名</label><input type="text" id="edit-name" required maxlength="30" autocomplete="name"></div>
                     <div class="medit-row"><label for="edit-phone">電話</label><input type="tel" id="edit-phone" required maxlength="20" inputmode="tel" autocomplete="tel" pattern="[0-9\-\s]{9,}" title="請輸入電話號碼"></div>
                     <div class="medit-row"><span id="edit-birthday-label">生日（選填）</span>
                         <div class="medit-pair" role="group" aria-labelledby="edit-birthday-label"><select id="edit-month" aria-label="月"></select><select id="edit-day" aria-label="日"></select></div>
                     </div>
-                    <label class="medit-switch"><span>優惠通知<small>簡訊或 LINE，隨時可以關</small></span><input type="checkbox" role="switch" id="edit-marketing"><i aria-hidden="true"></i></label>
+                    <label class="medit-switch"><span>優惠通知<small>簡訊或 LINE，開關馬上生效</small></span><input type="checkbox" role="switch" id="edit-marketing"><i aria-hidden="true"></i></label>
+                    <p class="medit-info" id="edit-info" role="status">送出後由我們確認，同意後才會更新。</p>
                     <p class="medit-msg" id="edit-msg" role="alert" hidden></p>
                     <div class="medit-actions">
                         <button type="button" class="medit-btn" id="edit-cancel">返回</button>
-                        <button type="submit" class="medit-btn is-main" id="edit-save"><span class="btn-text">儲存</span></button>
+                        <button type="submit" class="medit-btn is-main" id="edit-save"><span class="btn-text">送出申請</span></button>
                     </div>
                     <button type="button" class="medit-link" id="edit-delete">申請刪除帳號</button>
                 </form>
