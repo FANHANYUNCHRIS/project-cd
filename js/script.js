@@ -1097,9 +1097,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const contactForm = document.getElementById('contact-form');
     const btnSubmit = document.getElementById('btn-contact-submit');
 
+    // 寄信服務還沒開通（index.html 的 action 還是 YOUR_FORM_ID）時，表單送不出去：
+    // 只留「留言」一格，按下去打開 LINE 官方帳號並帶好文字。填上真的表單編號後自動變回原本的表單。
+    const contactViaLine = !!contactForm && contactForm.action.includes('YOUR_FORM_ID');
+    if (contactViaLine) {
+        contactForm.classList.add('is-line');
+        contactForm.querySelector('.form-grid').hidden = true;
+        contactForm.querySelectorAll('.form-grid input').forEach(i => { i.disabled = true; });
+        document.querySelector('.contact-visual-sub').textContent = '寫下問題，按下按鈕會打開 LINE 並帶好文字，再按傳送就可以。';
+        btnSubmit.querySelector('.btn-text').textContent = '用 LINE 傳給我們';
+    }
+
     if (contactForm && btnSubmit) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            if (contactViaLine) {
+                const text = contactForm.querySelector('#message').value.trim();
+                const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                // 帶文字的連結只有手機版 LINE 支援；電腦改開官方帳號頁
+                location.href = phone && text
+                    ? 'https://line.me/R/oaMessage/%40572bkqdy/?' + encodeURIComponent(text)
+                    : 'https://line.me/R/ti/p/@572bkqdy';
+                return;
+            }
 
             const originalHTML = btnSubmit.innerHTML;
 
@@ -1323,7 +1343,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ],
                         [
                             "條款修改與申訴",
-                            "條款修改會公告在官網，公告前已成立的訂單照下單時的條款處理。對訂單或商品有疑問或申訴，請用 LINE 官方帳號或「與我聯繫」找我們。"
+                            "條款修改會公告在官網，公告前已成立的訂單照下單時的條款處理。有疑問或申訴，請用 LINE 官方帳號或「與我聯繫」找我們；談不攏可以撥 1950 消費者服務專線。"
                         ]
                     ]
                 },
@@ -1332,19 +1352,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     "items": [
                         [
                             "為什麼要收資料",
-                            "Project.CD 只為了會員註冊登入、訂單處理、匯款對帳、超商寄送、LINE 出貨通知和客服回覆這些必要用途，蒐集你的資料。"
+                            "用來處理會員登入、訂單、匯款對帳、超商寄送、LINE 出貨通知和客服回覆。註冊時有勾「願意收到優惠」的人，才會另外收到優惠通知（含生日優惠），隨時可以免費取消。"
                         ],
                         [
                             "收哪些資料",
-                            "姓名、手機、Email（帳號與訂單由 Google Firebase 加密保管），選填的生日和偏好超商；下單時的取貨門市、匯款帳號末五碼；你在表單或 LINE 主動提供的內容。"
+                            "姓名、手機、Email（帳號與訂單由 Google Firebase 加密保管），選填的生日月日和偏好超商；取貨門市、匯款帳號末五碼、訂單備註、購買紀錄與累積金額；你主動傳給我們的內容。"
                         ],
                         [
                             "會交給誰、怎麼用",
-                            "只用電子系統和通訊方式，在必要範圍交給：7-11 或全家物流（寄送）、Google Firebase（存放會員與訂單）、LINE（通知與客服）、Formspree（轉寄聯絡表單）。"
+                            "只用電子系統和通訊方式，在必要範圍交給：7-11 或全家物流（寄送）、Google Firebase（存放會員與訂單）、LINE（通知與客服）。"
                         ],
                         [
                             "保存多久、存在哪",
-                            "從你註冊或下單起，保存到你要求刪除，或法律規定的保存期限結束為止。資料存在上述服務的雲端主機，主機可能在台灣以外。"
+                            "從你註冊或下單起，保存到你要求刪除，或法律規定的期限結束為止。資料存在上述服務的雲端主機，主機可能在台灣以外。萬一資料外洩，我們查明後會通知你。"
                         ],
                         [
                             "你的個資權利",
