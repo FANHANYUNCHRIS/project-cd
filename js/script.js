@@ -2402,7 +2402,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
     }));
 })();
 
-/* 會員卡（2026-12-23）：手指按著會跟著轉、反光跟著跑，放開彈回來；打開會員畫面時輕輕晃一下。系統設定「減少動態」時不動。 */
+/* 會員卡（2026-12-23）：手指按著會跟著轉，放開彈回來；打開會員畫面時輕輕晃一下。系統設定「減少動態」時不動。 */
 (function () {
     const card = document.getElementById('member-card'), modal = document.getElementById('account-modal');
     if (!card || !modal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2418,8 +2418,6 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         const a = step(rx, dt), b = step(ry, dt), moving = a || b;
         if (!moving) { rx.x = rx.t; ry.x = ry.t; rx.v = ry.v = 0; }
         card.style.transform = rx.x || ry.x ? `rotateX(${rx.x.toFixed(2)}deg) rotateY(${ry.x.toFixed(2)}deg)` : '';
-        card.style.setProperty('--mx', (50 + ry.x * 2.4).toFixed(1) + '%');
-        card.style.setProperty('--my', (30 - rx.x * 2.4).toFixed(1) + '%');
         raf = moving ? requestAnimationFrame(frame) : 0;
     };
     const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
@@ -2439,4 +2437,25 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         if (now && !open) { held = false; rx.t = ry.t = 0; rx.v = -90; ry.v = 160; run(); }
         open = now;
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+})();
+
+/* 深色／淺色切換（2026-12-23）：預設白色，按了記在這台手機 */
+(function () {
+    const btn = document.getElementById('theme-toggle'), root = document.documentElement;
+    if (!btn) return;
+    const paint = () => {
+        const dark = root.dataset.theme === 'dark', next = dark ? '淺色' : '深色';
+        btn.classList.toggle('to-light', dark);
+        btn.classList.toggle('to-dark', !dark);
+        btn.querySelector('.theme-toggle-label').textContent = next;
+        btn.setAttribute('aria-label', '換成' + next);
+    };
+    btn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = root.style.colorScheme = next;
+        document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#000000' : '#FFFFFF';
+        try { localStorage.setItem('cd-theme2', next); } catch (e) {}
+        paint();
+    });
+    paint();
 })();

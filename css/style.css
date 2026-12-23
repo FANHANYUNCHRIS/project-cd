@@ -1,3 +1,16 @@
+/* 英文和數字全站用 League Spartan（擁有者 2026-12-23）。這套字沒有中文，中文自動用後面排的字。
+   ——、「」、…、· 這些標點留給中文字型。字型檔放自己網站，行高基準已校正（fonts/，OFL 授權） */
+@font-face { font-family: 'League Spartan'; font-weight: 100 900; font-display: swap; src: url("../fonts/league-spartan.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2013, U+2212; }
+/* 中文配對字：LINE Seed 繁體版（擁有者 2026-12-23 要配 League Spartan）。只切出網站用到的字；依授權規定改過的檔案要改名，所以叫 CD Sans TC。
+   a＝卡片上的字，b＝彈窗等其他字，其餘常用字在 fonts/tc-rest.css。改了文案不用重切，沒收到的字會自動從 tc-rest 補 */
+@font-face { font-family: 'CD Sans TC'; font-weight: 400 500; font-display: swap; src: url("../fonts/tc-400-a.woff2") format("woff2"); unicode-range: U+3001-3002, U+300C-300D, U+4E00, U+4E09-4E0B, U+4E0D, U+4E2D, U+4E3B, U+4E4B, U+4E4E, U+4E5F, U+4EBA, U+4EC1, U+4ED6, U+4EE5, U+4EFD, U+4F11, U+4F4E, U+4F60, U+4F7F, U+4F86, U+4F8B, U+4F9D, U+4FDD, U+500B, U+5011, U+503C, U+5047, U+505A, U+5099, U+512A, U+5148, U+514B, U+514D, U+5165, U+5167-5168, U+516C, U+5176, U+51FA, U+5206-5207, U+5217, U+5230, U+5247, U+524D, U+529B, U+52A0, U+52D5, U+5341, U+5361, U+5373, U+539F, U+53BB, U+53CB, U+53D6, U+53E3, U+53EA, U+53EF, U+5403, U+540C-540D, U+542B, U+544A, U+5473, U+548C, U+5496, U+54C1, U+54E1, U+54EA, U+5546, U+554F, U+5561, U+55AE, U+56A5, U+56B4, U+56DE, U+5716, U+5728, U+5831, U+586B, U+5916, U+591A, U+5927, U+5929, U+5976, U+597D, U+5982, U+59CB, U+59D3, U+59EC, U+5B57-5B58, U+5B8C, U+5B9A, U+5BA4, U+5BB9, U+5BC4, U+5BE6, U+5BEB, U+5C07-5C08, U+5C0D, U+5C0F, U+5C11, U+5C31, U+5C6C, U+5DE7, U+5E02, U+5E33, U+5E74, U+5E97, U+5F0F, U+5F8C, U+5F97, U+5F9E, U+5FA9, U+600E, U+6062, U+60C5, U+60E0, U+60F3, U+610F, U+611F, U+6176, U+6210-6211, U+6216, U+6253, U+6263, U+628A, U+6298, U+6309, U+63A5, U+63DB, U+64DA, U+64EC, U+653E, U+654F, U+6574, U+6578, U+6599, U+65B0, U+65B9, U+65BC, U+65E5, U+662F, U+6642, U+6700, U+6703, U+6709, U+671F, U+674F, U+6838, U+683C, U+689D, U+6A19, U+6A21, U+6AAC, U+6AB8, U+6B21, U+6B3E, U+6B63-6B64, U+6B66, U+6BB5, U+6BCF, U+6BEB, U+6C42, U+6C92, U+6CB9, U+6CD5, U+6CE1, U+6D3B, U+6E2C, U+6E96, U+70E4, U+7167, U+7210, U+7247, U+7269, U+73FE, U+7455, U+751C, U+7528, U+7559, U+7565, U+75B5, U+767C, U+7684, U+76D2, U+76F2, U+76F4, U+770B, U+771F, U+7802, U+78C5, U+793A, U+795D-795E, U+79AE, U+7A2E, U+7A31, U+7B2C, U+7B4B, U+7BC4, U+7C89, U+7CD5-7CD6, U+7D00, U+7D30, U+7DE8, U+7E6B, U+7FFB, U+8005, U+804A, U+805E, U+806F, U+8207, U+820A, U+8272, U+82DB, U+865F, U+86CB, U+8702, U+871C, U+8868, U+88DC-88DD, U+88E1, U+8981, U+8986, U+898F, U+89D2, U+8A02, U+8A18, U+8A66, U+8A71, U+8A73, U+8ACB, U+8B1D, U+8B93, U+8B9A, U+8CA8, U+8CB7, U+8CBB, U+8CC7, U+8CE3, U+8CEA, U+8CFC, U+8D70, U+8E64, U+8ECA, U+8F03, U+8F2A, U+8F38, U+8FA6, U+8FD1, U+8FFD, U+9000, U+9014, U+9019-901A, U+9023, U+9031-9032, U+904E, U+9069, U+9078, U+9084, U+90FD, U+914D, U+9175, U+91CF, U+9304, U+9580, U+958B, U+9593, U+95B1, U+95DC, U+9650, U+969B, U+96E2, U+9700, U+9762, U+9810, U+984C, U+9999, U+9E7D, U+9EA9, U+9EB5, U+9EBC, U+9EDE, U+FF08-FF09, U+FF0C, U+FF5C; }
+@font-face { font-family: 'CD Sans TC'; font-weight: 400 500; font-display: swap; src: url("../fonts/tc-400-b.woff2") format("woff2"); unicode-range: U+2014, U+2026, U+2191, U+2193, U+3000, U+3010-3011, U+4E03, U+4E26, U+4E45, U+4E82, U+4E86, U+4E8B-4E8C, U+4E92, U+4E94, U+4E9B, U+4EA4, U+4EC0, U+4ECA-4ECB, U+4ED4, U+4ED8, U+4EE3, U+4EF6, U+4EFB, U+4F0D, U+4F2F, U+4F46, U+4F4D, U+4F55, U+4F5C, U+4F73, U+4F9B, U+4FBF, U+4FE1, U+4FEE, U+5012, U+504F, U+505C, U+5075-5076, U+50B3, U+50CF, U+50F9, U+5118, U+5132, U+5141, U+5143, U+5145, U+5169, U+516D, U+5171, U+518A, U+518D, U+5192, U+51B7, U+51C6, U+5200, U+5225, U+5229-522A, U+5236, U+523B, U+525B, U+5272, U+5291, U+529F, U+52D9, U+52E2, U+52F5, U+52FB, U+5305, U+5316-5317, U+5320, U+532F, U+5340, U+5347, U+537B, U+53CD, U+53E5, U+53F0, U+53F3, U+53F8, U+5404, U+5408-5409, U+5411, U+5433, U+5439, U+54AA, U+552E, U+55CE, U+5668, U+56DB, U+56E0, U+56FA, U+570B, U+570D, U+5718, U+571F, U+5730, U+5740, U+578B, U+57CE, U+57F7, U+57FA, U+5854, U+589E, U+58D3, U+58EB, U+592A, U+5931, U+5973, U+5979, U+5A77, U+5B50, U+5B78, U+5B88-5B89, U+5B98, U+5BA2, U+5BB6, U+5BC6, U+5C0E, U+5C1A, U+5C51, U+5DE5, U+5DEE, U+5DF1-5DF2, U+5E38, U+5E73, U+5E7E, U+5EA6-5EA7, U+5EE2, U+5EF6, U+5EFA, U+5F35, U+5F37, U+5F48, U+5F71, U+5F80, U+5F85, U+5F8B, U+5FAE, U+5FC3, U+5FC5, U+5FD7-5FD9, U+5FEB, U+6027, U+60A8, U+60B6, U+614B, U+6163, U+61C2, U+61C9, U+61F7, U+6230, U+6232, U+6236, U+6240, U+624B, U+624D, U+627E, U+6293, U+62C6, U+62CC-62CD, U+62D6, U+62DB, U+6301, U+6307, U+6389, U+63A7, U+63D0, U+63D2, U+63F4, U+640D, U+64C7, U+64CA-64CB, U+652A, U+652C, U+652F, U+6536, U+6539, U+653F, U+6548, U+6557, U+6587, U+65CB, U+65E9, U+660E, U+6613, U+66AB, U+66F3-66F4, U+6708, U+670D, U+672A-672C, U+6750, U+675F, U+676F, U+6790, U+6797, U+679C, U+67D0, U+67E5, U+6848, U+68A8, U+696D, U+6975, U+69CD, U+6A02, U+6A13, U+6A23, U+6A5F, U+6A94, U+6AA2, U+6B04, U+6B0A, U+6B61-6B62, U+6B65, U+6B78, U+6BD4, U+6C11, U+6C23, U+6C34, U+6C96, U+6C99, U+6CE8, U+6D41, U+6D6A, U+6D88, U+6DB2, U+6DF1, U+6DFA, U+6E05, U+6E1B, U+6E56, U+6EAB, U+6F22, U+6F2B, U+6FC0, U+700F, U+7063, U+707D, U+70BA, U+70CA, U+70CF, U+70D8, U+7119, U+7121, U+7136, U+71B1, U+71DF, U+7235, U+723E, U+7248, U+724C, U+7279, U+72C0, U+72D9, U+738B, U+73B2, U+7406, U+751F, U+7522, U+7531, U+7533, U+756B, U+7570, U+758F, U+7591, U+75D5, U+767B, U+767D, U+7686, U+76AE, U+76EE, U+76F8, U+77E5, U+77ED, U+7814, U+7834, U+788E, U+78B3, U+78BA, U+78BC, U+793E, U+7965, U+79C1, U+79CB, U+79D1-79D2, U+79DF, U+79FB, U+7A0B, U+7A0D, U+7A4D-7A4E, U+7A69, U+7A76, U+7A7A, U+7A81, U+7A97, U+7AA9, U+7ACB, U+7AD9, U+7AE0, U+7AEF, U+7B26, U+7B49, U+7B56, U+7B97, U+7BA1, U+7BB1, U+7BC0, U+7BE9, U+7C21, U+7C7D, U+7CFB, U+7D04-7D05, U+7D1A, U+7D22, U+7D2F, U+7D39, U+7D50, U+7D61, U+7D66, U+7D71-7D72, U+7D93, U+7DB2, U+7DDA, U+7E3D-7E3E, U+7E6A, U+7E7C, U+7E8C, U+7F3A, U+7F77, U+7F8E, U+7FA4, U+7FA9, U+7FD2, U+800C, U+8056, U+8072, U+8077, U+80AA, U+80AF, U+80CC, U+80FD, U+8102, U+8139, U+8150, U+81A8, U+81E8, U+81EA, U+81F3-81F4, U+82E5-82E6, U+8303, U+8336, U+8349, U+83AB, U+842C, U+843D, U+8449, U+8457, U+8490, U+84B8, U+84CB, U+85CF, U+8655, U+865B, U+86DB, U+8766, U+884C, U+8861, U+888B, U+88AB, U+88FD, U+8907, U+8972, U+898B, U+8996, U+89BD, U+89C0, U+89E3, U+8A00, U+8A08, U+8A0A, U+8A2D, U+8A31, U+8A34, U+8A3B, U+8A62, U+8A72, U+8A8C-8A8D, U+8A95, U+8AA4, U+8AAA, U+8AB0, U+8ABF, U+8B39, U+8B58, U+8B5C, U+8B70, U+8B80, U+8B8A, U+8C46, U+8C6A, U+8C93, U+8CA0-8CA1, U+8CAC, U+8CBC, U+8CDE, U+8D77, U+8D85, U+8DA8, U+8DB3, U+8DDF, U+8DE1, U+8DEF, U+8DF3, U+8EAB, U+8EDF, U+8F09, U+8F15, U+8F49, U+8FCE, U+8FF0, U+9001, U+900F, U+903E, U+9047, U+904B, U+9053-9054, U+90A3, U+90E8, U+9165, U+91CD, U+91D1, U+9209, U+9280, U+9285, U+9298, U+92B3, U+932F, U+9375, U+9418, U+9451, U+9577, U+9589, U+9632, U+9664, U+9673, U+968A, U+96A8, U+96B1, U+96C5-96C6, U+96D9, U+96DC, U+96DE, U+96F2, U+96F6, U+96FB, U+9707, U+9748, U+975C, U+97FF, U+9801, U+9805, U+9808, U+9818, U+9846, U+984D, U+984F, U+9858, U+985E, U+9867, U+986F, U+98A8, U+98B1, U+98DF, U+98FD, U+990A, U+9921, U+994B, U+9996, U+99AC, U+9A57, U+9AD4, U+9AD8, U+9B25, U+9B54, U+9BAE, U+9CF3, U+9E79, U+9EC3, U+FF01, U+FF0F, U+FF1A-FF1B, U+FF1D, U+FF1F, U+FF5E; }
+@font-face { font-family: 'CD Sans TC'; font-weight: 600 800; font-display: swap; src: url("../fonts/tc-700-a.woff2") format("woff2"); unicode-range: U+2193, U+3000, U+4E00, U+4E09, U+4E2D, U+4E3B, U+4EBA, U+4ECB, U+4EFD, U+4F5C, U+4FBF, U+4FDD, U+500B, U+5011, U+5047, U+512A, U+514B, U+5165, U+5167-5168, U+516C, U+51FA, U+5206, U+5247, U+5291, U+529B, U+52A0, U+52D5, U+52D9, U+5316, U+5340, U+539F, U+53BB, U+53CD, U+53D6, U+53E3, U+53F0, U+5403, U+5408, U+544A, U+5473, U+548C, U+5496, U+54C1, U+54E1, U+5546, U+554F, U+5561, U+56DE, U+57CE, U+597D, U+5B58, U+5B98, U+5B9A, U+5BA4, U+5BB6, U+5BB9, U+5C08, U+5DE5, U+5DE7, U+5E38, U+5E73-5E74, U+5E97, U+5F0F, U+60E0, U+610F, U+611F, U+6176, U+6210-6211, U+624B, U+63A5, U+63DB, U+64EC, U+6548, U+654F, U+6574, U+65B0, U+65B9, U+65BC, U+65E5, U+660E, U+6642, U+6700, U+6703, U+6709, U+670D, U+671F, U+672C, U+683C, U+689D, U+6A19, U+6AAC, U+6AB8, U+6B0A, U+6B3E, U+6BCF, U+6C34, U+6CE8, U+6D3B, U+6DF1, U+71B1, U+71DF, U+7248, U+724C, U+7269, U+751C, U+7522, U+767D, U+76AE, U+76D2, U+76F4, U+770B, U+7814, U+78B3, U+78C5, U+793A, U+795D, U+79AE, U+79C1, U+79CB, U+7A2E, U+7A76, U+7C89, U+7CD5-7CD6, U+7D39, U+7DB2, U+7E6B, U+8056, U+806F, U+80AA, U+8102, U+8139, U+81A8, U+81F3, U+8207, U+8272, U+865B, U+86CB, U+8766, U+8981, U+898B, U+898F, U+8A02, U+8A66, U+8A95, U+8AAA, U+8ABF, U+8B1D, U+8CA8, U+8CE3, U+8CEA, U+8CFC, U+8DF3, U+8ECA, U+9000, U+9023, U+9031, U+904E, U+91CF, U+9209, U+9593, U+95DC, U+9650, U+96B1, U+96FB, U+9801, U+984C, U+985E, U+98DF, U+98FD, U+990A, U+994B, U+9996, U+9AD4, U+9EDE; }
+@font-face { font-family: 'CD Sans TC'; font-weight: 600 800; font-display: swap; src: url("../fonts/tc-700-b.woff2") format("woff2"); unicode-range: U+2014, U+2026, U+2191, U+3001-3002, U+300C-300D, U+3010-3011, U+4E03, U+4E0A-4E0B, U+4E0D, U+4E26, U+4E45, U+4E4B, U+4E4E, U+4E5F, U+4E82, U+4E86, U+4E8B-4E8C, U+4E92, U+4E94, U+4E9B, U+4EA4, U+4EC0-4EC1, U+4ECA, U+4ED4, U+4ED6, U+4ED8, U+4EE3, U+4EE5, U+4EF6, U+4EFB, U+4F0D, U+4F11, U+4F2F, U+4F46, U+4F4D-4F4E, U+4F55, U+4F60, U+4F73, U+4F7F, U+4F86, U+4F8B, U+4F9B, U+4F9D, U+4FE1, U+4FEE, U+5012, U+503C, U+504F, U+505A, U+505C, U+5075-5076, U+5099, U+50B3, U+50CF, U+50F9, U+5118, U+5132, U+5141, U+5143, U+5145, U+5148, U+514D, U+5169, U+516D, U+5171, U+5176, U+518A, U+518D, U+5192, U+51B7, U+51C6, U+5200, U+5207, U+5217, U+5225, U+5229-522A, U+5230, U+5236, U+523B, U+524D, U+525B, U+5272, U+529F, U+52E2, U+52F5, U+52FB, U+5305, U+5317, U+5320, U+532F, U+5341, U+5347, U+5361, U+5373, U+537B, U+53CB, U+53E5, U+53EA, U+53EF, U+53F3, U+53F8, U+5404, U+5409, U+540C-540D, U+5411, U+542B, U+5433, U+5439, U+54AA, U+54EA, U+552E, U+55AE, U+55CE, U+5668, U+56A5, U+56B4, U+56DB, U+56E0, U+56FA, U+570B, U+570D, U+5716, U+5718, U+571F, U+5728, U+5730, U+5740, U+578B, U+57F7, U+57FA, U+5831, U+5854, U+586B, U+589E, U+58D3, U+58EB, U+5916, U+591A, U+5927, U+5929-592A, U+5931, U+5973, U+5976, U+5979, U+5982, U+59CB, U+59D3, U+59EC, U+5A77, U+5B50, U+5B57, U+5B78, U+5B88-5B89, U+5B8C, U+5BA2, U+5BC4, U+5BC6, U+5BE6, U+5BEB, U+5C07, U+5C0D-5C0F, U+5C11, U+5C1A, U+5C31, U+5C51, U+5C6C, U+5DEE, U+5DF1-5DF2, U+5E02, U+5E33, U+5E7E, U+5EA6-5EA7, U+5EE2, U+5EF6, U+5EFA, U+5F35, U+5F37, U+5F48, U+5F71, U+5F80, U+5F85, U+5F8B-5F8C, U+5F97, U+5F9E, U+5FA9, U+5FAE, U+5FC3, U+5FC5, U+5FD7-5FD9, U+5FEB, U+600E, U+6027, U+6062, U+60A8, U+60B6, U+60C5, U+60F3, U+614B, U+6163, U+61C2, U+61C9, U+61F7, U+6216, U+6230, U+6232, U+6236, U+6240, U+624D, U+6253, U+6263, U+627E, U+628A, U+6293, U+6298, U+62C6, U+62CC-62CD, U+62D6, U+62DB, U+6301, U+6307, U+6309, U+6389, U+63A7, U+63D0, U+63D2, U+63F4, U+640D, U+64C7, U+64CA-64CB, U+64DA, U+652A, U+652C, U+652F, U+6536, U+6539, U+653E-653F, U+6557, U+6578, U+6587, U+6599, U+65CB, U+65E9, U+6613, U+662F, U+66AB, U+66F3-66F4, U+6708, U+672A-672B, U+674F-6750, U+675F, U+676F, U+6790, U+6797, U+679C, U+67D0, U+67E5, U+6838, U+6848, U+68A8, U+696D, U+6975, U+69CD, U+6A02, U+6A13, U+6A21, U+6A23, U+6A5F, U+6A94, U+6AA2, U+6B04, U+6B21, U+6B61-6B66, U+6B78, U+6BB5, U+6BD4, U+6BEB, U+6C11, U+6C23, U+6C42, U+6C92, U+6C96, U+6C99, U+6CB9, U+6CD5, U+6CE1, U+6D41, U+6D6A, U+6D88, U+6DB2, U+6DFA, U+6E05, U+6E1B, U+6E2C, U+6E56, U+6E96, U+6EAB, U+6F22, U+6F2B, U+6FC0, U+700F, U+7063, U+707D, U+70BA, U+70CA, U+70CF, U+70D8, U+70E4, U+7119, U+7121, U+7136, U+7167, U+7210, U+7235, U+723E, U+7247, U+7279, U+72C0, U+72D9, U+738B, U+73B2, U+73FE, U+7406, U+7455, U+751F, U+7528, U+7531, U+7533, U+7559, U+7565, U+756B, U+7570, U+758F, U+7591, U+75B5, U+75D5, U+767B-767C, U+7684, U+7686, U+76EE, U+76F2, U+76F8, U+771F, U+77E5, U+77ED, U+7802, U+7834, U+788E, U+78BA, U+78BC, U+793E, U+795E, U+7965, U+79D1-79D2, U+79DF, U+79FB, U+7A0B, U+7A0D, U+7A31, U+7A4D-7A4E, U+7A69, U+7A7A, U+7A81, U+7A97, U+7AA9, U+7ACB, U+7AD9, U+7AE0, U+7AEF, U+7B26, U+7B2C, U+7B49, U+7B4B, U+7B56, U+7B97, U+7BA1, U+7BB1, U+7BC0, U+7BC4, U+7BE9, U+7C21, U+7C7D, U+7CFB, U+7D00, U+7D04-7D05, U+7D1A, U+7D22, U+7D2F-7D30, U+7D50, U+7D61, U+7D66, U+7D71-7D72, U+7D93, U+7DDA, U+7DE8, U+7E3D-7E3E, U+7E6A, U+7E7C, U+7E8C, U+7F3A, U+7F77, U+7F8E, U+7FA4, U+7FA9, U+7FD2, U+7FFB, U+8005, U+800C, U+804A, U+805E, U+8072, U+8077, U+80AF, U+80CC, U+80FD, U+8150, U+81E8, U+81EA, U+81F4, U+820A, U+82DB, U+82E5-82E6, U+8303, U+8336, U+8349, U+83AB, U+842C, U+843D, U+8449, U+8457, U+8490, U+84B8, U+84CB, U+85CF, U+8655, U+865F, U+86DB, U+8702, U+871C, U+884C, U+8861, U+8868, U+888B, U+88AB, U+88DC-88DD, U+88E1, U+88FD, U+8907, U+8972, U+8986, U+8996, U+89BD, U+89C0, U+89D2, U+89E3, U+8A00, U+8A08, U+8A0A, U+8A18, U+8A2D, U+8A31, U+8A34, U+8A3B, U+8A62, U+8A71-8A73, U+8A8C-8A8D, U+8AA4, U+8AB0, U+8ACB, U+8B39, U+8B58, U+8B5C, U+8B70, U+8B80, U+8B8A, U+8B93, U+8B9A, U+8C46, U+8C6A, U+8C93, U+8CA0-8CA1, U+8CAC, U+8CB7, U+8CBB-8CBC, U+8CC7, U+8CDE, U+8D70, U+8D77, U+8D85, U+8DA8, U+8DB3, U+8DDF, U+8DE1, U+8DEF, U+8E64, U+8EAB, U+8EDF, U+8F03, U+8F09, U+8F15, U+8F2A, U+8F38, U+8F49, U+8FA6, U+8FCE, U+8FD1, U+8FF0, U+8FFD, U+9001, U+900F, U+9014, U+9019-901A, U+9032, U+903E, U+9047, U+904B, U+9053-9054, U+9069, U+9078, U+9084, U+90A3, U+90E8, U+90FD, U+914D, U+9165, U+9175, U+91CD, U+91D1, U+9280, U+9285, U+9298, U+92B3, U+9304, U+932F, U+9375, U+9418, U+9451, U+9577, U+9580, U+9589, U+958B, U+95B1, U+9632, U+9664, U+9673, U+968A, U+969B, U+96A8, U+96C5-96C6, U+96D9, U+96DC, U+96DE, U+96E2, U+96F2, U+96F6, U+9700, U+9707, U+9748, U+975C, U+9762, U+97FF, U+9805, U+9808, U+9810, U+9818, U+9846, U+984D, U+984F, U+9858, U+9867, U+986F, U+98A8, U+98B1, U+9921, U+9999, U+99AC, U+9A57, U+9AD8, U+9B25, U+9B54, U+9BAE, U+9CF3, U+9E79, U+9E7D, U+9EA9, U+9EB5, U+9EBC, U+9EC3, U+FF01, U+FF08-FF09, U+FF0C, U+FF0F, U+FF1A-FF1B, U+FF1D, U+FF1F, U+FF5C, U+FF5E; }
+@font-face { font-family: 'CD Sans TC'; font-weight: 900; font-display: swap; src: url("../fonts/tc-800-a.woff2") format("woff2"); unicode-range: U+3002, U+4E00, U+4E09, U+4E2D, U+4EE5, U+4F86, U+5011, U+5047, U+505A, U+516C, U+51FA, U+524D, U+5341, U+53D6, U+53E3, U+5403, U+544A, U+5473, U+54E1, U+54EA, U+56DE, U+5728, U+59EC, U+5B9A, U+5E74, U+5E97, U+5EA6, U+5FEB, U+611F, U+6211, U+653E, U+6574, U+6578, U+65B0, U+65B9, U+65E5, U+660E, U+662F, U+6642, U+6700, U+6703, U+6975, U+6A02, U+6A19, U+6A23, U+6B3E, U+6B66, U+6BCF, U+6E2C, U+6EAB, U+70BA, U+7269, U+751C, U+7684, U+76D2, U+76EE, U+76F2, U+78C5, U+795E, U+79AE, U+79CB, U+7A2E, U+7B97, U+7CD5, U+8056, U+81F4, U+8207, U+86CB, U+88DD, U+88E1, U+8A66, U+8A95, U+8AAA, U+8ABF, U+8B1D, U+8CA8, U+8CB7, U+8CFC, U+8D70, U+8E64, U+8F2A, U+8FFD, U+9019, U+9023, U+9031-9032, U+90FD, U+914D, U+91CF, U+958B, U+9593, U+9650, U+994B, U+9EDE, U+FF0C; }
+@font-face { font-family: 'CD Sans TC'; font-weight: 900; font-display: swap; src: url("../fonts/tc-800-b.woff2") format("woff2"); unicode-range: U+2014, U+2026, U+2191, U+2193, U+3000-3001, U+300C-300D, U+3010-3011, U+4E03, U+4E0A-4E0B, U+4E0D, U+4E26, U+4E3B, U+4E45, U+4E4B, U+4E4E, U+4E5F, U+4E82, U+4E86, U+4E8B-4E8C, U+4E92, U+4E94, U+4E9B, U+4EA4, U+4EBA, U+4EC0-4EC1, U+4ECA-4ECB, U+4ED4, U+4ED6, U+4ED8, U+4EE3, U+4EF6, U+4EFB, U+4EFD, U+4F0D, U+4F11, U+4F2F, U+4F46, U+4F4D-4F4E, U+4F55, U+4F5C, U+4F60, U+4F73, U+4F7F, U+4F8B, U+4F9B, U+4F9D, U+4FBF, U+4FDD, U+4FE1, U+4FEE, U+500B, U+5012, U+503C, U+504F, U+505C, U+5075-5076, U+5099, U+50B3, U+50CF, U+50F9, U+5118, U+512A, U+5132, U+5141, U+5143, U+5145, U+5148, U+514B, U+514D, U+5165, U+5167-5169, U+516D, U+5171, U+5176, U+518A, U+518D, U+5192, U+51B7, U+51C6, U+5200, U+5206-5207, U+5217, U+5225, U+5229-522A, U+5230, U+5236, U+523B, U+5247, U+525B, U+5272, U+5291, U+529B, U+529F-52A0, U+52D5, U+52D9, U+52E2, U+52F5, U+52FB, U+5305, U+5316-5317, U+5320, U+532F, U+5340, U+5347, U+5361, U+5373, U+537B, U+539F, U+53BB, U+53CB, U+53CD, U+53E5, U+53EA, U+53EF-53F0, U+53F3, U+53F8, U+5404, U+5408-5409, U+540C-540D, U+5411, U+542B, U+5433, U+5439, U+548C, U+5496, U+54AA, U+54C1, U+552E, U+5546, U+554F, U+5561, U+55AE, U+55CE, U+5668, U+56A5, U+56B4, U+56DB, U+56E0, U+56FA, U+570B, U+570D, U+5716, U+5718, U+571F, U+5730, U+5740, U+578B, U+57CE, U+57F7, U+57FA, U+5831, U+5854, U+586B, U+589E, U+58D3, U+58EB, U+5916, U+591A, U+5927, U+5929-592A, U+5931, U+5973, U+5976, U+5979, U+597D, U+5982, U+59CB, U+59D3, U+5A77, U+5B50, U+5B57-5B58, U+5B78, U+5B88-5B89, U+5B8C, U+5B98, U+5BA2, U+5BA4, U+5BB6, U+5BB9, U+5BC4, U+5BC6, U+5BE6, U+5BEB, U+5C07-5C08, U+5C0D-5C0F, U+5C11, U+5C1A, U+5C31, U+5C51, U+5C6C, U+5DE5, U+5DE7, U+5DEE, U+5DF1-5DF2, U+5E02, U+5E33, U+5E38, U+5E73, U+5E7E, U+5EA7, U+5EE2, U+5EF6, U+5EFA, U+5F0F, U+5F35, U+5F37, U+5F48, U+5F71, U+5F80, U+5F85, U+5F8B-5F8C, U+5F97, U+5F9E, U+5FA9, U+5FAE, U+5FC3, U+5FC5, U+5FD7-5FD9, U+600E, U+6027, U+6062, U+60A8, U+60B6, U+60C5, U+60E0, U+60F3, U+610F, U+614B, U+6163, U+6176, U+61C2, U+61C9, U+61F7, U+6210, U+6216, U+6230, U+6232, U+6236, U+6240, U+624B, U+624D, U+6253, U+6263, U+627E, U+628A, U+6293, U+6298, U+62C6, U+62CC-62CD, U+62D6, U+62DB, U+6301, U+6307, U+6309, U+6389, U+63A5, U+63A7, U+63D0, U+63D2, U+63DB, U+63F4, U+640D, U+64C7, U+64CA-64CB, U+64DA, U+64EC, U+652A, U+652C, U+652F, U+6536, U+6539, U+653F, U+6548, U+654F, U+6557, U+6587, U+6599, U+65BC, U+65CB, U+65E9, U+6613, U+66AB, U+66F3-66F4, U+6708-6709, U+670D, U+671F, U+672A-672C, U+674F-6750, U+675F, U+676F, U+6790, U+6797, U+679C, U+67D0, U+67E5, U+6838, U+683C, U+6848, U+689D, U+68A8, U+696D, U+69CD, U+6A13, U+6A21, U+6A5F, U+6A94, U+6AA2, U+6AAC, U+6AB8, U+6B04, U+6B0A, U+6B21, U+6B61-6B65, U+6B78, U+6BB5, U+6BD4, U+6BEB, U+6C11, U+6C23, U+6C34, U+6C42, U+6C92, U+6C96, U+6C99, U+6CB9, U+6CD5, U+6CE1, U+6CE8, U+6D3B, U+6D41, U+6D6A, U+6D88, U+6DB2, U+6DF1, U+6DFA, U+6E05, U+6E1B, U+6E56, U+6E96, U+6F22, U+6F2B, U+6FC0, U+700F, U+7063, U+707D, U+70CA, U+70CF, U+70D8, U+70E4, U+7119, U+7121, U+7136, U+7167, U+71B1, U+71DF, U+7210, U+7235, U+723E, U+7247-7248, U+724C, U+7279, U+72C0, U+72D9, U+738B, U+73B2, U+73FE, U+7406, U+7455, U+751F, U+7522, U+7528, U+7531, U+7533, U+7559, U+7565, U+756B, U+7570, U+758F, U+7591, U+75B5, U+75D5, U+767B-767D, U+7686, U+76AE, U+76F4, U+76F8, U+770B, U+771F, U+77E5, U+77ED, U+7802, U+7814, U+7834, U+788E, U+78B3, U+78BA, U+78BC, U+793A, U+793E, U+795D, U+7965, U+79C1, U+79D1-79D2, U+79DF, U+79FB, U+7A0B, U+7A0D, U+7A31, U+7A4D-7A4E, U+7A69, U+7A76, U+7A7A, U+7A81, U+7A97, U+7AA9, U+7ACB, U+7AD9, U+7AE0, U+7AEF, U+7B26, U+7B2C, U+7B49, U+7B4B, U+7B56, U+7BA1, U+7BB1, U+7BC0, U+7BC4, U+7BE9, U+7C21, U+7C7D, U+7C89, U+7CD6, U+7CFB, U+7D00, U+7D04-7D05, U+7D1A, U+7D22, U+7D2F-7D30, U+7D39, U+7D50, U+7D61, U+7D66, U+7D71-7D72, U+7D93, U+7DB2, U+7DDA, U+7DE8, U+7E3D-7E3E, U+7E6A-7E6B, U+7E7C, U+7E8C, U+7F3A, U+7F77, U+7F8E, U+7FA4, U+7FA9, U+7FD2, U+7FFB, U+8005, U+800C, U+804A, U+805E, U+806F, U+8072, U+8077, U+80AA, U+80AF, U+80CC, U+80FD, U+8102, U+8139, U+8150, U+81A8, U+81E8, U+81EA, U+81F3, U+820A, U+8272, U+82DB, U+82E5-82E6, U+8303, U+8336, U+8349, U+83AB, U+842C, U+843D, U+8449, U+8457, U+8490, U+84B8, U+84CB, U+85CF, U+8655, U+865B, U+865F, U+86DB, U+8702, U+871C, U+8766, U+884C, U+8861, U+8868, U+888B, U+88AB, U+88DC, U+88FD, U+8907, U+8972, U+8981, U+8986, U+898B, U+898F, U+8996, U+89BD, U+89C0, U+89D2, U+89E3, U+8A00, U+8A02, U+8A08, U+8A0A, U+8A18, U+8A2D, U+8A31, U+8A34, U+8A3B, U+8A62, U+8A71-8A73, U+8A8C-8A8D, U+8AA4, U+8AB0, U+8ACB, U+8B39, U+8B58, U+8B5C, U+8B70, U+8B80, U+8B8A, U+8B93, U+8B9A, U+8C46, U+8C6A, U+8C93, U+8CA0-8CA1, U+8CAC, U+8CBB-8CBC, U+8CC7, U+8CDE, U+8CE3, U+8CEA, U+8D77, U+8D85, U+8DA8, U+8DB3, U+8DDF, U+8DE1, U+8DEF, U+8DF3, U+8EAB, U+8ECA, U+8EDF, U+8F03, U+8F09, U+8F15, U+8F38, U+8F49, U+8FA6, U+8FCE, U+8FD1, U+8FF0, U+9000-9001, U+900F, U+9014, U+901A, U+903E, U+9047, U+904B, U+904E, U+9053-9054, U+9069, U+9078, U+9084, U+90A3, U+90E8, U+9165, U+9175, U+91CD, U+91D1, U+9209, U+9280, U+9285, U+9298, U+92B3, U+9304, U+932F, U+9375, U+9418, U+9451, U+9577, U+9580, U+9589, U+95B1, U+95DC, U+9632, U+9664, U+9673, U+968A, U+969B, U+96A8, U+96B1, U+96C5-96C6, U+96D9, U+96DC, U+96DE, U+96E2, U+96F2, U+96F6, U+96FB, U+9700, U+9707, U+9748, U+975C, U+9762, U+97FF, U+9801, U+9805, U+9808, U+9810, U+9818, U+9846, U+984C-984D, U+984F, U+9858, U+985E, U+9867, U+986F, U+98A8, U+98B1, U+98DF, U+98FD, U+990A, U+9921, U+9996, U+9999, U+99AC, U+9A57, U+9AD4, U+9AD8, U+9B25, U+9B54, U+9BAE, U+9CF3, U+9E79, U+9E7D, U+9EA9, U+9EB5, U+9EBC, U+9EC3, U+FF01, U+FF08-FF09, U+FF0F, U+FF1A-FF1B, U+FF1D, U+FF1F, U+FF5C, U+FF5E; }
+:where(button, input, select, textarea) { font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+
 /* =========================================
    0. Material Symbols 圖示宣告 (行動版導覽列專用)
    ========================================= */
@@ -178,7 +191,7 @@ body {
     scroll-snap-type: y mandatory; /* 全頁靈敏對齊，原本設在 html 上 */
     background-color: var(--white);
     color: var(--ink);
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
 /* 無障礙跳轉連結：預設藏在畫面外，鍵盤 Tab 到才出現 */
@@ -2150,7 +2163,7 @@ body {
 } }
 
 .history-month-label {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: var(--fs-small);
     font-weight: 700;
     color: var(--ink);
@@ -4185,11 +4198,11 @@ body {
    - 動態曲線全面改成不回彈的 --ease-out；主標題出現時有一道金光掃過。
    ========================================= */
 :root {
-    --font-brand: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    --font-brand: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     --gold: #D1D1D6;
     --gold-ink: #6E6E73;
     --gold-soft: #F5F5F7;
-    --font-serif: 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+    --font-serif: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -4465,7 +4478,7 @@ html:not(.is-festive) .hero-snow { display: none; }
 }
 .party-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .party-member-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.party-member-text b { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 17px; font-weight: 900; }
+.party-member-text b { font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif; font-size: 17px; font-weight: 900; }
 .party-member-text span { font-size: 12px; color: rgba(255, 255, 255, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .party-keys {
@@ -4533,7 +4546,7 @@ html:not(.is-festive) .hero-snow { display: none; }
 /* 狀態 */
 .party-status { grid-area: status; align-self: start; display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-6) 28px; }
 .party-name { display: flex; flex-direction: column; gap: var(--sp-1); }
-.party-name h3 { margin: 0; font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 34px; font-weight: 900; line-height: 1.2; }
+.party-name h3 { margin: 0; font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif; font-size: 34px; font-weight: 900; line-height: 1.2; }
 .party-name span { font-size: 14px; color: rgba(255, 255, 255, 0.72); }
 .party-stats { margin: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
 .party-stats > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: baseline; padding: var(--sp-3) 0; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14); }
@@ -4564,14 +4577,14 @@ html:not(.is-festive) .hero-snow { display: none; }
     background: var(--white);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif;
     font-size: 15px;
     font-weight: 900;
 }
 .party-dialog-text {
     flex: 1;
     /* 2026-12-14 對話內容是內文，改用黑體；標題字型只留給短標題，才能只下載用到的字 */
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: 20px;
     font-weight: 700;
     line-height: 1.6;
@@ -4668,7 +4681,7 @@ html:not(.is-festive) .hero-snow { display: none; }
 .section-index-current { display: inline-block; font-size: 22px; font-weight: 600; line-height: 1; }
 .section-index-total { font-size: 14px; font-weight: 600; }
 .section-index-name {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.3em;
@@ -5048,7 +5061,7 @@ html:not(.is-festive) .hero-snow { display: none; }
     padding-top: var(--sp-4);
     border-top: 1px dashed var(--ink-line);
     text-align: center;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif;
     font-size: 20px;
     font-weight: 900;
     line-height: 1.3;
@@ -5282,7 +5295,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 }
 .xcard-hero-tagline {
     margin: 0;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-weight: 500;
     font-size: clamp(16px, 1.4vw, 20px);
     letter-spacing: 0.22em;
@@ -5329,7 +5342,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-copy { width: min(600px, 100%); display: flex; flex-direction: column; gap: var(--sp-4); }
 .xcard-title {
     margin: 0;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-weight: 600;
     font-size: clamp(34px, 3.6vw, 52px);
     line-height: 1.25;
@@ -5339,7 +5352,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 .xcard-text { margin: 0; font-size: 17px; line-height: 1.8; color: var(--x-snow-2); }
 .xcard-price { margin: 0; display: flex; align-items: baseline; gap: var(--sp-2); color: var(--gold-soft); }
 .xcard-price span { font-size: 16px; }
-.xcard-price strong { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 56px; line-height: 1; }
+.xcard-price strong { font-variant-numeric: lining-nums; font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; font-weight: 600; font-size: 56px; line-height: 1; }
 
 .xcard-actions { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
 .xbtn {
@@ -5350,7 +5363,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     height: 52px;
     padding: 0 var(--sp-6);
     border-radius: 26px;
-    font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     text-decoration: none;
     cursor: pointer;
@@ -5438,7 +5451,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
 #pickup-panel .date-picker-header { margin-bottom: 0; }
 #pickup-panel .date-picker-nav:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
 .pickup-month {
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-weight: 600;
     font-size: 18px;
     letter-spacing: 0.06em;
@@ -5463,7 +5476,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     background: #ffffff;
     color: var(--ink);
     box-shadow: 0 2px 6px rgba(22, 22, 26, 0.12), inset 0 -2px 0 rgba(22, 22, 26, 0.06);
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif;
     font-variant-numeric: lining-nums;
     font-weight: 600;
     font-size: 19px;
@@ -5519,7 +5532,7 @@ html:not(.is-festive) #home .hero-snow { display: block; }
     border-radius: 22px;
     background: var(--ink);
     color: #ffffff;
-    font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
     transition: opacity 0.15s ease, transform 0.15s var(--ease-out);
 }
@@ -5855,7 +5868,7 @@ body { background-color: var(--x-night); }
     border-radius: 16px;
     background: var(--gold);
     color: var(--ink);
-    font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     text-decoration: none;
     white-space: nowrap;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -5962,7 +5975,7 @@ body { background-color: var(--x-night); }
     padding: 0;
     border: 0;
     background: none;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-size: 16px;
     font-weight: 700;
     color: rgb(255 255 255 / 0.55);
@@ -6408,7 +6421,7 @@ body { background-color: var(--x-night); }
 }
 #product-modal #product-modal-title {
     margin: 0;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-size: 26px;
     font-weight: 700;
     color: rgb(255 255 255 / 0.92);
@@ -6447,7 +6460,7 @@ body { background-color: var(--x-night); }
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-size: 15px;
     font-weight: 700;
     color: rgb(255 255 255 / 0.55);
@@ -6507,7 +6520,7 @@ body { background-color: var(--x-night); }
 }
 @media (hover: hover) { #product-modal .qty-btn:hover { background: rgb(245 245 247 / 0.2); } }
 #product-modal .price {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif;
     font-size: 34px;
     font-weight: 700;
     color: var(--gold-soft);
@@ -6604,7 +6617,7 @@ body { background-color: var(--x-night); }
     align-items: center;
     gap: var(--sp-2);
     margin: 0;
-    font-family: 'Noto Serif TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -6681,7 +6694,7 @@ body { background-color: var(--x-night); }
 .rpg-card-no {
     padding: var(--sp-1) 10px;
     border-radius: 100px;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif;
     font-size: 15px;
     font-weight: 700;
     font-variant-numeric: lining-nums;
@@ -6760,7 +6773,7 @@ body { background-color: var(--x-night); }
     color: rgb(255 255 255 / 0.68);
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.3);
 }
-.story-party b { display: block; font-family: 'Noto Serif TC', serif; font-size: 18px; line-height: 1.3; color: var(--gold-soft); }
+.story-party b { display: block; font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; font-size: 18px; line-height: 1.3; color: var(--gold-soft); }
 
 /* 金色游標：停在第一個選項；滑鼠移到／鍵盤選到哪個，游標就跟過去 */
 
@@ -6842,7 +6855,7 @@ body { background-color: var(--x-night); }
 .pcard-qty-value {
     min-width: 2ch;
     text-align: center;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif;
     font-size: 24px;
     font-weight: 700;
     font-variant-numeric: lining-nums tabular-nums;
@@ -6860,7 +6873,7 @@ body { background-color: var(--x-night); }
     border: 0;
     background: none;
     color: rgb(255 255 255 / 0.62);
-    font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
 }
@@ -6940,7 +6953,7 @@ body { background-color: var(--x-night); }
     background: rgb(0 0 0 / 0.6);
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
     color: rgb(255 255 255 / 0.78);
-    font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 700 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.04em;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -6976,7 +6989,7 @@ body { background-color: var(--x-night); }
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45);
 }
-.pcard-rows b { font: 700 15px/1.4 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.95); }
+.pcard-rows b { font: 700 15px/1.4 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.95); }
 .pcard-rows span { font-size: 13px; line-height: 1.5; color: rgb(255 255 255 / 0.7); }
 .pcard-rows .is-warn i { background: rgb(245 245 247 / 0.16); }
 .pcard-rows .is-warn b { color: var(--gold-soft); }
@@ -7116,7 +7129,7 @@ body { background-color: var(--x-night); }
 .item-get-name {
     position: relative;
     z-index: 1;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif;
     font-size: 24px;
     font-weight: 900;
     line-height: 1.4;
@@ -7281,7 +7294,7 @@ body { background-color: var(--x-night); }
     max-height: 58%;
     margin: 0;
     writing-mode: vertical-rl;
-    font-family: 'Noto Serif TC', 'Songti TC', serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', 'Songti TC', serif;
     font-size: 40px;
     font-weight: 900;
     line-height: 1.15;
@@ -7344,7 +7357,7 @@ body { background-color: var(--x-night); }
     border-radius: 100px;
     background: transparent;
     color: rgb(255 255 255 / 0.7);
-    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
     transition: background-color 0.25s ease, color 0.25s ease;
@@ -7368,8 +7381,8 @@ body { background-color: var(--x-night); }
 .bcard-person-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 30% 100%; }
 .bcard-person-img.is-photo { object-fit: cover; object-position: 50% 25%; }
 .bcard-person-empty { margin: auto; color: rgb(255 255 255 / 0.55); font-size: 14px; letter-spacing: 0.1em; }
-.bcard-member-job { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; color: #fff; }
-.bcard-member-job small { display: block; margin-top: 2px; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.55); letter-spacing: 0.04em; }
+.bcard-member-job { margin: 0; font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; font-size: 20px; font-weight: 700; color: #fff; }
+.bcard-member-job small { display: block; margin-top: 2px; font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.55); letter-spacing: 0.04em; }
 
 /* 箭頭一律在卡片正中間的左右（擁有者 2026-11-28） */
 #brand .brand-carousel-arrow:not([hidden]) { top: 50%; }
@@ -7473,7 +7486,7 @@ body { background-color: var(--x-night); }
 }
 .store-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .store-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold-soft); }
-.store-info b { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.store-info b { font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; line-height: 1.35; }
 .store-info small { margin-top: 2px; font-size: 14px; line-height: 1.6; color: rgb(255 255 255 / 0.62); }
 .store-state { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
 .store-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.45); }
@@ -7533,7 +7546,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 }
 
 /* 人物介紹改成兩張卡左右切換（2026-11-28 擁有者）：名字用大字，拿掉分段鈕和「認識團隊」按鈕 */
-.bcard-member-name { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 30px; font-weight: 900; line-height: 1.25; color: #fff; }
+.bcard-member-name { margin: 0; font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; font-size: 30px; font-weight: 900; line-height: 1.25; color: #fff; }
 .bcard-person .bcard-member-job { font-size: 18px; color: rgb(255 255 255 / 0.9); }
 .pcard-pills[hidden] { display: none !important; }
 
@@ -7585,7 +7598,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 /* 短標籤元件（2026-11-29 文案改短：一段介紹改成幾顆標籤） */
 .xtags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .xtags li { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: rgb(255 255 255 / 0.9); background: rgb(255 255 255 / 0.06); }
-.xtags li b { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #D1D1D6); }
+.xtags li b { font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold, #D1D1D6); }
 
 /* ===================== 玻璃極光配色（擁有者 2026-11-30）=====================
    跟著手機切換：深色模式＝13 霓虹玻璃（深藍底＋青／紫／粉光），淺色模式＝14 極光玻璃（白灰底＋粉嫩光）。
@@ -7645,7 +7658,7 @@ body { background: var(--glass-page); }
 .pcard[data-flip] .pcard-face { min-height: 0; }
 .fback-rows svg.pcard-ico { width: 20px; height: 20px; fill: none; stroke: var(--gold-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .xpanel.fback { justify-content: space-between; }
-.fback-title { margin: 0; font: 900 26px/1.3 'Noto Serif TC', serif; }
+.fback-title { margin: 0; font: 900 26px/1.3 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; }
 .fback-rows { flex: 1 1 auto; align-content: space-evenly; }
 .fback-rows li { padding: var(--sp-3) 0; }
 .fback-rows li:first-child { padding-top: var(--sp-3); }
@@ -7828,7 +7841,7 @@ body { background: var(--glass-page); }
 }
 .hero-news .xcard-eyebrow { margin: 0; color: inherit; font-size: 17px; }
 
-.news-heading { margin: 0; font: 900 28px/1.3 'Noto Serif TC', serif; color: #fff; }
+.news-heading { margin: 0; font: 900 28px/1.3 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
 .news-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .news-list[hidden], .news-heading[hidden] { display: none; }
 .news-list li { flex: 1 1 0; display: flex; }
@@ -7852,9 +7865,9 @@ body { background: var(--glass-page); }
     transition: background-color 0.2s ease, transform 0.16s ease;
 }
 .news-item:focus-visible, .news-back:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
-.news-item time { grid-column: 1; font: 700 22px/1 'Cormorant Garamond', serif; color: var(--gold-soft); }
+.news-item time { grid-column: 1; font: 700 22px/1 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--gold-soft); }
 .news-item .news-tag { grid-column: 2; justify-self: start; }
-.news-item .news-title { grid-column: 1 / 3; font: 700 18px/1.4 'Noto Serif TC', serif; color: #fff; }
+.news-item .news-title { grid-column: 1 / 3; font: 700 18px/1.4 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
 .news-arrow { grid-column: 3; grid-row: 1 / 3; align-self: center; width: 20px; height: 20px; fill: none; stroke: rgb(255 255 255 / 0.5); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .news-tag {
     display: inline-flex;
@@ -7872,8 +7885,8 @@ body { background: var(--glass-page); }
 .news-detail { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-4); }
 .news-detail[hidden] { display: none; }
 .news-meta { display: flex; align-items: center; gap: var(--sp-3); margin: 0; }
-.news-meta time { font: 700 22px/1 'Cormorant Garamond', serif; color: var(--gold-soft); }
-.news-detail-title { margin: 0; font: 900 28px/1.35 'Noto Serif TC', serif; color: #fff; }
+.news-meta time { font: 700 22px/1 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--gold-soft); }
+.news-detail-title { margin: 0; font: 900 28px/1.35 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
 .news-body { flex: 1 1 auto; margin: 0; font-size: 17px; line-height: 1.9; color: rgb(255 255 255 / 0.85); }
 .news-sample { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.45); }
 .news-back {
@@ -7886,7 +7899,7 @@ body { background: var(--glass-page); }
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
 }
 .news-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -7914,7 +7927,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .fsocial.is-fb i { background: #1877f2; }
 .fsocial.is-ig i { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
 .fsocial.is-yt i { background: #ff0000; }
-.fsocial-name { flex: 1; font: 700 20px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.fsocial-name { flex: 1; font: 700 20px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 .fsocial-state { font-size: 14px; color: rgb(255 255 255 / 0.6); }
 
 /* 封面翻到公告那面時，往下的箭頭先藏起來，免得蓋到「點卡片回正面」 */
@@ -7933,10 +7946,10 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .xpanel .xtags li { flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap; }
 .lr-row { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .lr-row > .xcard-title, .lr-row > .bcard-member-name, .lr-row > .news-heading { margin: 0; }
-.lr-side { flex: 0 1 auto; margin: 0; text-align: right; font-family: 'Noto Serif TC', serif; font-weight: 700; color: rgb(255 255 255 / 0.85); }
-.lr-price { font: 700 30px/1 'Cormorant Garamond', serif; color: var(--gold-soft); white-space: nowrap; }
+.lr-side { flex: 0 1 auto; margin: 0; text-align: right; font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; font-weight: 700; color: rgb(255 255 255 / 0.85); }
+.lr-price { font: 700 30px/1 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--gold-soft); white-space: nowrap; }
 .lr-price small { font-size: 15px; margin-right: 2px; }
-.lr-price span { font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
+.lr-price span { font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
 .lr-count { font-size: 15px; color: rgb(255 255 255 / 0.6); }
 .bcard-person .lr-row > .bcard-member-job { margin: 0; font-size: 17px; text-align: right; }
 /* 品牌：兩行標題一左一右 */
@@ -7959,7 +7972,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 18px;
     background: rgb(255 255 255 / 0.04);
     color: #fff;
-    font: 700 18px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 700 18px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 .fcard-foot-nav .site-footer-links a:active { transform: scale(0.98); }
 .fcard-foot-nav .site-footer-links a:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
@@ -8022,7 +8035,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.06em;
     cursor: pointer;
 }
@@ -8043,8 +8056,8 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 /* 關於我們：上面社群 2×2，下面購物說明五列，全部撐滿、不翻面 */
 .xpanel.fcard-foot { gap: var(--sp-3); }
 .fabout-head { align-items: baseline; }
-.fabout-title { margin: 0; font: 900 20px/1.3 'Noto Serif TC', serif; color: #fff; }
-.fabout-head .lr-side { font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.55); }
+.fabout-title { margin: 0; font: 900 20px/1.3 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
+.fabout-head .lr-side { font: 500 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.55); }
 .fsocial-list.fsocial-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .fsocial-grid li { display: flex; }
 .fsocial-grid .fsocial {
@@ -8105,13 +8118,13 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 500 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     cursor: pointer;
 }
 .news-page-btn:disabled { opacity: 0.3; cursor: default; }
 .news-page-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .news-page-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.news-page-no { font: 700 18px 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
+.news-page-no { font: 700 18px 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.08em; }
 
 /* 品牌卡：切換鈕固定在卡片正中心（擁有者 2026-11-30）。上半放標誌、下半放文字，各自在自己那一半置中撐滿。 */
 
@@ -8159,8 +8172,8 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
    正面跟其他卡同一版型（圖、名字｜職稱、一句介紹、發光提示）；背面四列「圖示 項目……內容」左右都有字。 */
 .pcard-back-head > .xcard-eyebrow { flex: 1 1 auto; }
 #brand-part-people .fback-rows li { grid-template-columns: 36px auto 1fr; }
-#brand-part-people .fback-rows li > span { justify-self: end; text-align: right; font: 700 17px/1.4 'Noto Serif TC', serif; color: #fff; }
-#brand-part-people .fback-rows b { font: 500 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
+#brand-part-people .fback-rows li > span { justify-self: end; text-align: right; font: 700 17px/1.4 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
+#brand-part-people .fback-rows b { font: 500 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: rgb(255 255 255 / 0.6); }
 
 #brand-part-people .fback-rows li { align-content: center; padding: 0; }
 #brand-part-people .fback-rows { display: flex; flex-direction: column; }
@@ -8211,23 +8224,23 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     .hsheet-overlay .modal-container.hsheet { inset: var(--sp-6) max(var(--sp-6), calc(50vw - 300px)); }
 }
 .hs-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-.hs-eyebrow { flex: 1; display: flex; align-items: center; gap: var(--sp-2); margin: 0; font: 700 17px 'Noto Serif TC', serif; letter-spacing: 0.12em; color: #fff; }
+.hs-eyebrow { flex: 1; display: flex; align-items: center; gap: var(--sp-2); margin: 0; font: 700 17px 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; letter-spacing: 0.12em; color: #fff; }
 .hs-tri { width: 0; height: 0; border-left: 8px solid var(--gold-soft); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.hs-en { margin-left: auto; font: 700 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.55); }
+.hs-en { margin-left: auto; font: 700 12px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.55); }
 .hs-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; padding: 0; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.06); color: #fff; cursor: pointer; }
 .hs-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .hs-x:focus-visible, .hs-done:focus-visible, .hs-seg button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .hs-titlerow { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
-.hs-title { margin: 0; font: 900 30px/1.25 'Noto Serif TC', serif; color: #fff; }
-.hs-count { margin: 0; flex: none; font: 700 15px 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.6); }
+.hs-title { margin: 0; font: 900 30px/1.25 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
+.hs-count { margin: 0; flex: none; font: 700 15px 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: rgb(255 255 255 / 0.6); }
 .hs-seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
 .hs-seg[hidden] { display: none; }
-.hs-seg button { min-height: 40px; border: 0; border-radius: 100px; background: none; color: rgb(255 255 255 / 0.7); font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; cursor: pointer; }
+.hs-seg button { min-height: 40px; border: 0; border-radius: 100px; background: none; color: rgb(255 255 255 / 0.7); font: 700 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; cursor: pointer; }
 .hs-seg button[aria-selected="true"] { background: var(--gold-soft); color: #111; }
 .hs-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid rgb(255 255 255 / 0.14); }
 .hs-list li { flex: 1 0 auto; display: grid; grid-template-columns: 44px 1fr; align-items: center; column-gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
-.hs-num { align-self: center; font: 700 26px/1 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.04em; }
-.hs-text b { display: block; font: 900 18px/1.4 'Noto Serif TC', serif; color: #fff; }
+.hs-num { align-self: center; font: 700 26px/1 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--gold-soft); letter-spacing: 0.04em; }
+.hs-text b { display: block; font: 900 18px/1.4 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif; color: #fff; }
 .hs-text p { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: rgb(255 255 255 / 0.78); text-align: justify; }
 .hs-note { flex: none; margin: 0; font-size: 12px; line-height: 1.6; color: rgb(255 255 255 / 0.5); }
 .hs-note[hidden] { display: none; }
@@ -8238,7 +8251,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 100px;
     background: rgb(255 255 255 / 0.06);
     color: #fff;
-    font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 700 17px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     letter-spacing: 0.1em;
     cursor: pointer;
     text-shadow: 0 0 6px rgb(103 232 249 / 0.9), 0 0 14px rgb(129 140 248 / 0.7), 0 0 26px rgb(236 72 153 / 0.5);
@@ -8269,7 +8282,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #auth-modal .auth-modal-logo-icon { width: auto; height: clamp(56px, 14vh, 120px); filter: none; }
 #auth-modal .auth-modal-logo-text { color: #fff; font-size: 26px; }
 #auth-modal .auth-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; background: rgb(255 255 255 / 0.05); }
-#auth-modal .auth-tab { min-height: 44px; border: 0; border-radius: 100px; background: none; box-shadow: none; color: rgb(255 255 255 / 0.7); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+#auth-modal .auth-tab { min-height: 44px; border: 0; border-radius: 100px; background: none; box-shadow: none; color: rgb(255 255 255 / 0.7); font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 #auth-modal .auth-tab.active { background: var(--gold-soft); color: #111; }
 #auth-modal .auth-form { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
 #auth-modal .auth-form[hidden] { display: none; }
@@ -8290,7 +8303,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #auth-modal .ios-toggle-track { background: rgb(255 255 255 / 0.2); }
 #auth-modal .auth-checkbox-row input[type="checkbox"]:checked + .ios-toggle-track { background: var(--gold-soft); }
 #auth-modal .form-submit-area { margin: 0; }
-#auth-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#auth-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
 #auth-modal .auth-forgot-link { align-self: center; color: rgb(255 255 255 / 0.7); background: none; }
 #auth-modal .auth-error { color: #fda4af; }
 #auth-modal .date-picker-panel, #auth-modal .custom-select-panel { background: #111; color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
@@ -8393,7 +8406,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
 #cart-modal .cart-line-thumb { width: 52px; height: 52px; min-height: 0; align-self: center; border-radius: 12px; background: url(../images/xmas/product.jpg) 55% 55% / 220% auto no-repeat, #000000; }
-#cart-modal .cart-line-name { font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; overflow-wrap: anywhere; }
+#cart-modal .cart-line-name { font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; overflow-wrap: anywhere; }
 #cart-modal .cart-line-info { min-width: 0; }
 #cart-modal .cart-line-price { margin-top: 2px; }
 #cart-modal .cart-line-item .qty-stepper { justify-self: start; align-self: center; gap: var(--sp-2); }
@@ -8456,7 +8469,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 #contact-modal .contact-privacy-note { flex: none; margin: 0; color: rgb(255 255 255 / 0.6); font-size: 13px; line-height: 1.6; }
 #contact-modal .contact-privacy-note a { color: rgb(255 255 255 / 0.85); text-decoration: underline; text-underline-offset: 3px; }
 #contact-modal .form-submit-area { flex: none; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-#contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
+#contact-modal .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: 100px; background: var(--gold-soft); color: #111; font: 700 17px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; box-shadow: none; }
 
 @media (max-height: 720px) {
     #contact-modal .contact-glass-card, #contact-modal .contact-form { gap: var(--sp-2); }
@@ -8544,9 +8557,9 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 #account-modal #game-face-0 .game-stats { flex: 1 1 auto; display: flex; flex-direction: column; }
 #account-modal #game-face-0 .game-stats > div { flex: 1 1 0; min-height: 48px; align-items: center; }
 #account-modal .game-card-tabs { gap: 4px; padding: 4px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px; }
-#account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+#account-modal .game-card-tab { min-height: 44px; border-radius: 100px; font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 
-#account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; }
+#account-modal .account-logout-btn { justify-self: stretch; width: 100%; min-height: 52px; font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.1em; }
 
 .account-modal-box.hsheet .game-card { color: #fff; }
 .account-modal-box.hsheet .game-card-tabs { background: rgb(255 255 255 / 0.05); border-bottom-color: rgb(255 255 255 / 0.16); }
@@ -8571,11 +8584,11 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
     display: flex; align-items: center; gap: var(--sp-2);
     width: 100%; min-height: 48px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-4);
     border: 1px solid rgb(255 255 255 / 0.16); border-radius: 100px;
-    background: rgb(255 255 255 / 0.05); color: #fff; font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
+    background: rgb(255 255 255 / 0.05); color: #fff; font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
 }
 .hero-latest[hidden] { display: none; }
 .hero-latest-label { flex: none; padding: 2px 8px; border-radius: 100px; background: var(--gold-soft); color: #111; font-size: 12px; font-weight: 700; }
-.hero-latest time { flex: none; font-family: 'Cormorant Garamond', serif; font-size: 16px; color: rgb(255 255 255 / 0.6); }
+.hero-latest time { flex: none; font-family: 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; font-size: 16px; color: rgb(255 255 255 / 0.6); }
 .hero-latest-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hero-latest svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.6; }
 .hero-latest:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
@@ -8611,8 +8624,8 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 :is(#checkout-modal, #cart-modal) .checkout-copy-btn { flex: none; }
 :is(#checkout-modal, #cart-modal) .checkout-details { justify-content: flex-start; gap: var(--sp-4); }
 /* 第 2 步重新排版（擁有者 2026-12-01）：分組小標＋姓名電話並排＋備註撐滿 */
-:is(#checkout-modal, #cart-modal) .checkout-subhead { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--sp-1) * -1); padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
-:is(#checkout-modal, #cart-modal) .checkout-subhead [lang="en"] { font-family: Inter, sans-serif; font-size: 11px; letter-spacing: 0.2em; }
+:is(#checkout-modal, #cart-modal) .checkout-subhead { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 calc(var(--sp-1) * -1); padding-bottom: var(--sp-2); border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 700 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
+:is(#checkout-modal, #cart-modal) .checkout-subhead [lang="en"] { font-family: 'League Spartan', 'CD Sans TC', Inter, sans-serif; font-size: 11px; letter-spacing: 0.2em; }
 :is(#checkout-modal, #cart-modal) .checkout-details .form-group label { display: block; margin-bottom: var(--sp-2); }
 :is(#checkout-modal, #cart-modal) .checkout-details .field-hint { margin: var(--sp-2) 0 0; font-size: 13px; }
 :is(#checkout-modal, #cart-modal) .checkout-details .field-error { margin: var(--sp-1) 0 0; font-size: 13px; }
@@ -8638,7 +8651,7 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 }
 :is(#checkout-modal, #cart-modal) .checkout-actions button {
     min-height: 44px; margin: 0; padding: var(--sp-2); border-radius: 100px;
-    font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 #checkout-prev { border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: #fff; }
 #checkout-prev:disabled { visibility: hidden; }
@@ -8659,13 +8672,13 @@ html.kb-open #checkout-modal:has(.checkout-details :is(input, textarea):focus)
 
 /* 官網品牌字、英數與中文標題 */
 :is(.xcard, .hsheet) h1:not(.x-none), :is(.xcard, .hsheet) h2:not(.x-none), :is(.xcard, .hsheet) h3:not(.x-none), :is(.xcard, .hsheet) .xcard-title, :is(.xcard, .hsheet) .hs-eyebrow, :is(.xcard, .hsheet) .bcard-member-name, :is(.xcard, .hsheet) .news-title, :is(.xcard, .hsheet) .lr-side, :is(.xcard, .hsheet) .fabout-title {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 :is(.xcard, .hsheet) .xcard-hero-title:not(x-none), :is(.xcard, .hsheet) .xcard-eyebrow-no:not(x-none), :is(.xcard, .hsheet) .lr-price:not(x-none), :is(.xcard, .hsheet) .news-page-no:not(x-none), :is(.xcard, .hsheet) .hs-num:not(x-none), :is(.xcard, .hsheet) .news-item time, :is(.xcard, .hsheet) .news-meta time, :is(.xcard, .hsheet) .hero-latest time {
     font-family: var(--font-brand);
 }
 :is(.xcard, .hsheet) .xcard-eyebrow-en, :is(.xcard, .hsheet) .hs-en {
-    font-family: Inter, 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-family: 'League Spartan', 'CD Sans TC', Inter, 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
 /* 登入接續購物與聯絡入口 */
@@ -9063,11 +9076,11 @@ html body .btn-submit:disabled, html body .pickup-ok:disabled { background: var(
    有圖的卡（產品、品牌、人物、虛擬店）小標浮在圖的上緣，底下墊一層卡片底色的漸層讓字看得清楚。 */
 .xcard-eyebrow {
     display: flex !important; align-items: baseline; gap: 8px;
-    font: 800 16px/1.3 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em !important;
+    font: 800 16px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em !important;
     color: var(--apple-text) !important;
 }
 .xcard-eyebrow .xcard-eyebrow-en { order: 1; margin-left: 0 !important; padding-left: 0 !important; border: 0 !important;
-    font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.04em !important; color: var(--apple-sub) !important; }
+    font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.04em !important; color: var(--apple-sub) !important; }
 
 .xpanel > .xcard-eyebrow-top {
     position: absolute; top: 0; left: 0; right: 0; z-index: 6; margin: 0;
@@ -9081,7 +9094,7 @@ html body .btn-submit:disabled, html body .pickup-ok:disabled { background: var(
 
 /* 主標題：同一個字體、同一個大小 */
 :is(.xcard .xpanel, .hero-flip .pcard-face) .xcard-title:not(.x-none), :is(.xcard .xpanel, .hero-flip .pcard-face) .bcard-member-name:not(.x-none), :is(.xcard .xpanel, .hero-flip .pcard-face) .hero-news .news-title-main {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-weight: 900 !important; font-size: 30px !important;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-weight: 900 !important; font-size: 30px !important;
     letter-spacing: 0.02em !important;
 }
 
@@ -9135,11 +9148,11 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     display: flex; align-items: center; gap: var(--sp-3);
     width: 100%; min-height: 56px; margin: 0 0 var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-5);
     border: 0; border-radius: 100px; background: var(--brand-cyan); color: var(--on-brand);
-    font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
+    font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-align: left; cursor: pointer;
 }
 .hero-product[hidden] { display: none; }
 .hero-product-name { flex: none; font-weight: 900; }
-.hero-product-price { flex: 1; min-width: 0; font: 700 16px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
+.hero-product-price { flex: 1; min-width: 0; font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
 .hero-product-go { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 15px; }
 .hero-product-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hero-product:active { transform: scale(0.98); }
@@ -9147,7 +9160,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 
 /* 商城卡出口（2026-12-07）：沿用封面主打商品那條青色膠囊，放在三個平台下面 */
 .xpanel-store .shop-direct { margin: var(--sp-4) 0 0; flex: none; }
-.xpanel-store .shop-direct .hero-product-price { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.xpanel-store .shop-direct .hero-product-price { font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 
 /* 舊樣式也用了 .hero-product-price／-go 的名字：青色膠囊裡的價格字強制用深色，「去看看」保留深色小鍵 */
 .hero-product .hero-product-price { color: var(--on-brand) !important; opacity: 0.8; }
@@ -9158,7 +9171,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
     html .navbar .nav-links a.mobile-tab-selected .mobile-tab-svg { order: 1; scale: 1.05 !important; }
     html .navbar .nav-links a.mobile-tab-selected .nav-text {
         display: block !important; order: 2; position: static;
-        font: 700 10px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em; color: var(--brand-cyan) !important;
+        font: 700 10px/1 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.06em; color: var(--brand-cyan) !important;
     }
     html .navbar .nav-links a.mobile-tab-selected .nav-text::before { display: none !important; }
 }
@@ -9166,7 +9179,7 @@ html body #account-modal .account-tier-progress-fill { background: var(--brand-c
 :root .hero-product .hero-product-go.hero-product-go {
     background: none !important; box-shadow: none !important; border: 0 !important;
     color: var(--on-brand) !important; padding: 0 4px !important; min-height: 0 !important;
-    font: 800 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
+    font: 800 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
 }
 
 /* ===================== 正面 3D 隱藏、粉紅回來（擁有者 2026-12-07）=====================
@@ -9189,20 +9202,20 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 #cart-modal .cart-items-list { margin: 0; }
 
 #cart-modal .cart-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 0 !important; padding: 0 !important; border: 0 !important; }
-#cart-modal .cart-summary span:first-child { font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-#cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+#cart-modal .cart-summary span:first-child { font: 600 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+#cart-modal #cart-subtotal { font: 800 28px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 #cart-modal #btn-go-checkout { margin: 0 !important; }
 
 /* 結帳確認頁 */
 
 /* 送出後：訂單與匯款 */
 .checkout-done:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-4); }
-.checkout-done-title { margin: var(--sp-2) 0 0; font: 900 30px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); outline: none; }
+.checkout-done-title { margin: var(--sp-2) 0 0; font: 900 30px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); outline: none; }
 .checkout-done-amount { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: var(--sp-5); border-radius: 18px;
     background: var(--brand-cyan); color: var(--on-brand); }
-.checkout-done-amount span { font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
-.checkout-done-amount b { font: 800 34px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
-.checkout-done-due { margin: calc(var(--sp-2) * -1) 0 0; text-align: right; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.checkout-done-amount span { font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.checkout-done-amount b { font: 800 34px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; }
+.checkout-done-due { margin: calc(var(--sp-2) * -1) 0 0; text-align: right; font: 700 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .checkout-done-due::before { content: '期限 '; font-weight: 500; }
 .checkout-done .checkout-payment-card { margin: 0 !important; padding: var(--sp-2) var(--sp-4) !important; border-radius: 16px; background: var(--apple-card-2) !important; border: 0 !important; }
 .checkout-done .checkout-payment-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 !important; border-bottom: 1px solid var(--apple-line); }
@@ -9211,12 +9224,12 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 .checkout-done .checkout-payment-value { color: var(--apple-text) !important; font-weight: 700; font-variant-numeric: tabular-nums; }
 .checkout-done-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .checkout-done-steps li { counter-increment: step; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-    font: 600 13px/1.35 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+    font: 600 13px/1.35 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
 .checkout-done-steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-    border: 1.5px solid var(--brand-cyan); color: var(--brand-cyan-text, var(--brand-cyan)); font: 800 14px 'League Spartan', sans-serif; }
+    border: 1.5px solid var(--brand-cyan); color: var(--brand-cyan-text, var(--brand-cyan)); font: 800 14px 'League Spartan', 'CD Sans TC', sans-serif; }
 .checkout-done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: auto; }
 .checkout-done-line { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 100px;
-    background: var(--apple-card-2); color: var(--apple-text); font: 700 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-decoration: none; }
+    background: var(--apple-card-2); color: var(--apple-text); font: 700 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; text-decoration: none; }
 .checkout-done-line i { color: #06C755; font-size: 20px; }
 .checkout-done-ok { margin: 0 !important; min-height: 52px; }
 #checkout-form[hidden] { display: none !important; }
@@ -9227,7 +9240,7 @@ html body #products .xpanel .rpg-card-no.rpg-card-no { color: var(--brand-pink-t
 /* 匯款畫面：金額卡撐滿剩下的高度，金額置中放大，期限放在卡裡 */
 .checkout-done-amount { flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); text-align: center; min-height: 160px; }
 .checkout-done-amount b { font-size: 44px; line-height: 1; }
-.checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--on-brand); opacity: 0.75; }
+.checkout-done-amount .checkout-done-due { margin: 0; text-align: center; font: 700 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--on-brand); opacity: 0.75; }
 .checkout-done-actions { margin-top: 0; }
 
 /* ===================== 統一顏色＋產品／品牌／人物卡無框（擁有者 2026-12-07）=====================
@@ -9262,7 +9275,7 @@ html:root body .bcard-person .bcard-person-empty { background: var(--apple-card-
 #cart-modal .cart-checkout:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-3); }
 #cart-modal .cart-checkout-fields { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--sp-2); }
 #cart-modal .cart-checkout-fields .form-group { margin: 0; }
-#cart-modal .checkout-subhead { display: flex; justify-content: space-between; margin: var(--sp-2) 0 0 !important; font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+#cart-modal .checkout-subhead { display: flex; justify-content: space-between; margin: var(--sp-2) 0 0 !important; font: 700 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 #cart-modal .checkout-subhead-side { font-weight: 500; }
 #cart-modal .field-hint { margin: 6px 0 0; font-size: 13px; color: var(--apple-sub); }
 #cart-modal .checkout-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
@@ -9304,27 +9317,27 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
 .mv2-id { display: flex; align-items: center; gap: var(--sp-4); }
 .mv2-avatar { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
     background: var(--apple-card); box-shadow: 0 0 0 2px var(--brand-cyan), 0 0 18px rgb(60 207 211 / 0.35);
-    font: 900 28px 'Noto Sans TC', 'League Spartan', sans-serif; color: var(--apple-text); }
+    font: 900 28px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', sans-serif; color: var(--apple-text); }
 .mv2-who { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.mv2-name { margin: 0; font: 900 26px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv2-name { margin: 0; font: 900 26px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mv2-tier { margin: 0; }
 .mv2-tier .game-hero-class { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 100px;
-    background: var(--brand-cyan); color: var(--on-brand) !important; font: 800 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.04em; }
+    background: var(--brand-cyan); color: var(--on-brand) !important; font: 800 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.04em; }
 .mv2-exp { margin: 0 !important; }
 .mv2-exp .game-exp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
-.mv2-exp .game-exp-head span:first-child { font: 800 13px 'League Spartan', sans-serif; letter-spacing: 0.12em; color: var(--brand-cyan-text) !important; }
+.mv2-exp .game-exp-head span:first-child { font: 800 13px 'League Spartan', 'CD Sans TC', sans-serif; letter-spacing: 0.12em; color: var(--brand-cyan-text) !important; }
 .mv2-exp .account-tier-progress-text { color: var(--apple-sub) !important; font-weight: 600; }
 .mv2-exp .game-exp-track { height: 8px; border-radius: 100px; background: var(--apple-card); overflow: hidden; border: 0 !important; box-shadow: none !important; }
 .mv2-exp .account-tier-progress-fill { height: 100%; border-radius: inherit; background: var(--brand-cyan) !important; min-width: 8px; }
 .mv2-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0; }
 .mv2-stats > div { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: 14px; background: var(--apple-card); }
-.mv2-stats dt { font: 600 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
-.mv2-stats dd { margin: 0; font: 800 24px 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
+.mv2-stats dt { font: 600 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.mv2-stats dd { margin: 0; font: 800 24px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-variant-numeric: tabular-nums; color: var(--apple-text); }
 
 /* 頁籤：蘋果分段控制 */
 #account-modal .mv2-tabs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 100px; background: var(--apple-card-2); border: 0 !important; margin: 0 !important; }
 #account-modal .mv2-tabs .game-card-tab { min-height: 40px; border: 0 !important; border-radius: 100px; background: none !important; box-shadow: none !important;
-    font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub) !important; }
+    font: 700 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub) !important; }
 #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] { background: var(--apple-text) !important; color: var(--apple-card) !important; }
 #account-modal .member-v2 .game-card-stage { flex: 1; min-height: 0; display: flex; border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
 #account-modal .member-v2 .game-card-inner { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
@@ -9337,13 +9350,13 @@ html body .bcard-person .bcard-people > .bcard-seg { position: absolute !importa
 .mv2-info dt { color: var(--apple-sub) !important; font-weight: 500; }
 .mv2-info dd { margin: 0; color: var(--apple-text) !important; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 #account-modal .mv2-logout { margin: auto 0 0 !important; min-height: 48px; width: 100%; border-radius: 100px; border: 0 !important;
-    background: var(--apple-card-2) !important; color: var(--apple-sub) !important; box-shadow: none !important; font: 700 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+    background: var(--apple-card-2) !important; color: var(--apple-sub) !important; box-shadow: none !important; font: 700 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 
 /* 紀錄 */
 #account-modal .member-v2 #game-face-1 .account-history-month-nav { margin: 0 0 var(--sp-2); }
 #account-modal .member-v2 #game-face-1 .account-history-list { flex: 1; min-height: 0; }
 #account-modal .member-v2 .game-item { border: 0 !important; border-radius: 14px; background: var(--apple-card-2) !important; box-shadow: none !important; }
-#account-modal .member-v2 .game-item-price { font-family: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; color: var(--apple-text) !important; }
+#account-modal .member-v2 .game-item-price { font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; color: var(--apple-text) !important; }
 #account-modal .member-v2 > .mv2-hero, #account-modal .member-v2 > .mv2-tabs, #account-modal .member-v2 > .hs-eyebrow { flex: none !important; height: auto !important; min-height: 0; }
 #account-modal .mv2-tabs .game-card-tab { height: 40px !important; padding: 0 !important; }
 .mv2-stats dd { white-space: nowrap; font-size: 22px; }
@@ -9504,7 +9517,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .hero-flip .hero-front-eyebrow {
     position: absolute !important; top: 0; left: 0; right: 0; margin: 0 !important;
     display: flex !important; align-items: baseline; gap: 8px; padding: 24px 20px 28px !important;
-    font: 800 16px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em; color: var(--apple-text) !important; text-align: left;
+    font: 800 16px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0.08em; color: var(--apple-text) !important; text-align: left;
 }
 :is(#x-none, html) body .hero-flip .hero-front-eyebrow::before {
     content: "" !important; display: block !important; width: 0; height: 0; align-self: center;
@@ -9530,7 +9543,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
    下：C 咖啡 × D 甜點／一人工作室；最下：翻面。背面：四步研究方法，青色 01–04 步驟編號。 */
 
 .bv2-slogan { width: 100%; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2);
-    font: 900 clamp(40px, 11.5vw, 56px)/1.12 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
+    font: 900 clamp(40px, 11.5vw, 56px)/1.12 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.02em; color: var(--apple-text); }
 .bv2-slogan span:last-child { align-self: flex-end; }
 
 /* 背面：四步 */
@@ -9540,7 +9553,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 
 /* 2026-12-08 擁有者：產品卡價格重複 → 拿掉「小計」格，剩數量／取貨兩格；金額放進加入購物車按鈕 */
 :is(#x-none, html) body #products .rpg-card-stats.xcard-price { grid-template-columns: 1fr 1fr !important; }
-#products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
+#products .xcard-buy .xcard-buy-total { font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
 #products .xcard-buy .xcard-buy-total[hidden] { display: none !important; }
 
 /* 2026-12-08 擁有者：產品卡背面拿掉 3D，三個分頁撐滿整面（成分／營養標示／保存與注意） */
@@ -9548,11 +9561,11 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body #products .pcard-lower-full .pcard-sheet { padding: var(--sp-5) var(--sp-4); }
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li { padding-block: 12px; }
 :is(#x-none, html) body #products .pcard-lower-full .pcard-rows li:first-child { padding-top: 0; }
-.pcard-nutrition { width: 100%; border-collapse: collapse; font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.pcard-nutrition caption { caption-side: top; text-align: left; padding-bottom: var(--sp-3); font: 800 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.pcard-nutrition caption span { display: block; margin-top: 4px; font: 500 13px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition { width: 100%; border-collapse: collapse; font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption { caption-side: top; text-align: left; padding-bottom: var(--sp-3); font: 800 17px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.pcard-nutrition caption span { display: block; margin-top: 4px; font: 500 13px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .pcard-nutrition th, .pcard-nutrition td { padding: 7px 0; border-top: 1px solid var(--apple-line); text-align: right; font-variant-numeric: tabular-nums; }
-.pcard-nutrition thead th, .pcard-nutrition thead td { border-top: 0; padding-top: 0; font: 600 12px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.pcard-nutrition thead th, .pcard-nutrition thead td { border-top: 0; padding-top: 0; font: 600 12px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .pcard-nutrition tbody th { text-align: left; font-weight: 600; white-space: pre; }
 .pcard-nutrition tbody td { width: 28%; color: var(--apple-sub); }
 .pcard-nutrition-note { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--apple-sub); }
@@ -9586,12 +9599,12 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     min-height: 44px; -webkit-tap-highlight-color: transparent;
 }
 .bv2-quest i { position: relative; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
-    background: var(--apple-card-2); font: 800 14px 'League Spartan', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+    background: var(--apple-card-2); font: 800 14px 'League Spartan', 'CD Sans TC', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
 .bv2-quest li.is-open i { background: var(--brand-cyan); color: #1D1D1F; }
-.bv2-quest b { font: 800 18px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.bv2-quest em { font: 700 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
+.bv2-quest b { font: 800 18px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bv2-quest em { font: 700 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-style: normal; color: var(--brand-cyan-text); }
 
-.bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); display: none; }
+.bv2-quest p { margin: 6px 0 0 calc(36px + var(--sp-3)); font: 500 15px/1.6 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); display: none; }
 .bv2-quest li.is-open p { display: block; animation: pcard-swap-in 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
 @media (prefers-reduced-motion: reduce) {
     .bv2-quest li { transition: none; }
@@ -9631,7 +9644,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
     box-shadow: 0 20px 50px rgb(0 0 0 / 0.25) !important; border-radius: 24px !important; color: var(--apple-text) !important; }
 :is(#x-none, html) body .item-get-art { background: var(--brand-pink) !important; color: #fff !important; box-shadow: none !important; border: 0 !important; }
-:is(#x-none, html) body .item-get-label { color: var(--apple-text) !important; font: 700 17px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0 !important; background: none !important; }
+:is(#x-none, html) body .item-get-label { color: var(--apple-text) !important; font: 700 17px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; letter-spacing: 0 !important; background: none !important; }
 :is(#x-none, html) body .item-get-name, :is(#x-none, html) body .item-get-qty { color: var(--apple-sub) !important; }
 
 /* ===================== 品牌卡 v4：特斯拉／蘋果式（擁有者 2026-12-08）===================== */
@@ -9650,19 +9663,19 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html) body .bba { display: flex !important; flex-direction: column !important; gap: var(--sp-4) !important; text-align: left;
     padding: 76px 20px 16px !important; box-sizing: border-box; border: 0 !important; }
 .bba .pcard-flip-hint { margin-top: 0; align-self: center; }
-.bba-title { margin: 0; display: flex; flex-direction: column; font: 900 clamp(40px, 11.5vw, 54px)/1.12 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.01em; color: var(--apple-text); }
+.bba-title { margin: 0; display: flex; flex-direction: column; font: 900 clamp(40px, 11.5vw, 54px)/1.12 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; letter-spacing: 0.01em; color: var(--apple-text); }
 .bba-body { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-2); }
-.bba-body p { margin: 0; font: 700 23px/1.5 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.bba-body p { margin: 0; font: 700 23px/1.5 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bba-body .bba-strong { margin-top: var(--sp-3); color: var(--apple-text); }
-.bba-name { padding-top: var(--sp-3); border-top: 1px solid var(--apple-line); font: 500 14px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.bba-name { padding-top: var(--sp-3); border-top: 1px solid var(--apple-line); font: 500 14px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 .bba-name p { margin: 0; }
 .bba-name b { color: var(--apple-text); font-weight: 900; }
-.bba-h3 { margin: 0; font: 900 34px/1.2 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bba-h3 { margin: 0; font: 900 34px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
 .bba-list { flex: 1 1 0; margin: 0; display: grid; grid-template-rows: repeat(4, 1fr); }
 .bba-list > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; border-top: 1px solid var(--apple-line); }
 .bba-list > div:last-child { border-bottom: 1px solid var(--apple-line); }
-.bba-list dt { font: 900 24px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
-.bba-list dd { margin: 0; font: 500 16px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
+.bba-list dt { font: 900 24px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-text); }
+.bba-list dd { margin: 0; font: 500 16px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--apple-sub); }
 /* 進畫面時一行一行模糊淡入（蘋果產品頁那種），不喜歡動畫的人直接顯示 */
 .bba-r { display: block; transition: opacity 0.9s cubic-bezier(0.23, 1, 0.32, 1), filter 0.9s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
 .bcard-brand-apple.calc-pending:not(.is-calc) .bba-r { opacity: 0; filter: blur(12px); transform: translateY(12px); }
@@ -9678,13 +9691,13 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
    改法：標題統一明體；「極、致」兩個大字直排撐滿上半（字級跟著卡片高度算，不留空白）；說明字貼著底部一組；背面標題同字體。 */
 .bba-hero { flex: 1 1 0; min-height: 0; container-type: size; }
 :is(#x-none, html) body .bba-title { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 0;
-    font-family: 'Noto Serif TC', serif !important; font-weight: 900; color: var(--apple-text); letter-spacing: 0; }
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif !important; font-weight: 900; color: var(--apple-text); letter-spacing: 0; }
 .bba-big { font-size: min(168px, 52cqw, calc((100cqh - 60px) / 2.05)); line-height: 1; margin-left: -0.04em; }
 .bba-sub { font-size: min(46px, 14cqw); line-height: 1.2; }
 :is(#x-none, html) body .bba-body { flex: none; gap: 2px; }
 :is(#x-none, html) body .bba-body p { font-size: 19px; line-height: 1.6; font-weight: 500; }
 :is(#x-none, html) body .bba-body .bba-strong { margin-top: var(--sp-2); font-size: 22px; line-height: 1.5; font-weight: 900; }
-:is(#x-none, html) body .bba-h3 { font-family: 'Noto Serif TC', serif !important; font-size: 38px; line-height: 1.2; }
+:is(#x-none, html) body .bba-h3 { font-family: 'League Spartan', 'CD Sans TC', 'Noto Serif TC', serif !important; font-size: 38px; line-height: 1.2; }
 :is(#x-none, html) body .bba-list dt { font-size: 22px; }
 :is(#x-none, html) body .bba-list dd { font-size: 15px; }
 /* 左邊「極／致」兩個大字、右邊「是算出來的。」直排，左右都有字，不左重右空 */
@@ -9706,7 +9719,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 .bba-list dt { grid-column: 1; }
 .bba-list dd { grid-column: 1; }
 .bba-list > div::after { counter-increment: bba; content: counter(bba, decimal-leading-zero); grid-column: 2; grid-row: 1 / span 2; align-self: center;
-    font: 300 44px/1 'Cormorant Garamond', serif; color: var(--apple-sub); opacity: 0.6; }
+    font: 300 44px/1 'League Spartan', 'CD Sans TC', 'Cormorant Garamond', serif; color: var(--apple-sub); opacity: 0.6; }
 :is(#x-none, html) body .bba-list dt { font-size: 26px; line-height: 1.2; }
 :is(#x-none, html) body .bba-list dd { font-size: 16px; line-height: 1.5; }
 /* 不同手機高度：直排字跟著大字等高；大字組在空間裡垂直置中；矮的手機改成「極致」橫排 */
@@ -9721,7 +9734,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     :is(#x-none, html) body .bba-sub { writing-mode: horizontal-tb; font-size: min(44px, 13cqw); }
 }
 /* 背面編號：改用一般數字字型，避免 01 看起來像英文字母 O、I */
-.bba-list > div::after { font: 300 40px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
+.bba-list > div::after { font: 300 40px/1 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; opacity: 0.45 !important; }
 @container (min-aspect-ratio: 1/1) { :is(#x-none, html) body .bba-sub { align-self: flex-end; } }
 
 /* ===================== 字級統一（擁有者 2026-12-09：有些背面字太小）=====================
@@ -9910,7 +9923,7 @@ html body .hs-tri { display: none !important; }
 :is(#x-none, html) body .checkout-store-row { display: flex; gap: var(--sp-2); align-items: stretch; }
 :is(#x-none, html) body .checkout-store-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; }
 :is(#x-none, html) body .checkout-chain { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 12px; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
-:is(#x-none, html) body .checkout-chain button { min-width: 64px; min-height: 40px; padding: 0 var(--sp-3); border: 0; border-radius: 10px; background: none; color: rgb(255 255 255 / 0.7); font: 600 15px 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; cursor: pointer; }
+:is(#x-none, html) body .checkout-chain button { min-width: 64px; min-height: 40px; padding: 0 var(--sp-3); border: 0; border-radius: 10px; background: none; color: rgb(255 255 255 / 0.7); font: 600 15px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; cursor: pointer; }
 :is(#x-none, html) body .checkout-chain button[aria-checked="true"] { background: #F5F5F7; color: #1D1D1F; }
 :is(#x-none, html) body .checkout-chain button:focus-visible { outline: 2px solid #3CCFD3; outline-offset: 1px; }
 :is(#x-none, html)[data-theme="light"] body .checkout-chain { background: #F2F2F7; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16); }
@@ -9967,7 +9980,7 @@ html body .hs-tri { display: none !important; }
     #products .pshot .pshot-art { opacity: 0; transform: translateY(28px) scale(0.96); }
     #products.is-inview .pshot .pshot-art { animation: pshot-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
 }
-:is(#x-none, html) body .lr-price.lr-price-soon { font: 600 15px/1.4 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--apple-text); opacity: 0.62; }
+:is(#x-none, html) body .lr-price.lr-price-soon { font: 600 15px/1.4 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--apple-text); opacity: 0.62; }
 :is(#x-none, html) body #products .xcard-buy:disabled { opacity: 0.45; cursor: default; }
 
 /* 2026-12-19 手機卡片。沿用原本的圓角、留白、底欄高度、翻面和青粉配色。 */
@@ -10014,7 +10027,7 @@ html body #home .hero-flip .pcard-front.xcard-hero-copy {
     min-height: 44px;
     gap: 8px;
     color: var(--brand-cyan-text) !important;
-    font: 600 14px/1.3 'Noto Sans TC', sans-serif;
+    font: 600 14px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', sans-serif;
     letter-spacing: .04em;
     text-decoration: none;
 }
@@ -10031,7 +10044,7 @@ html body #home .hero-flip .pcard-front.xcard-hero-copy {
 }
 #home .news-back[hidden], #shop .shop-direct[hidden] { display: none !important; }
 #home .news-body { line-height: 1.75; font-size: clamp(15px, 2dvh, 18px); }
-#home .hero-latest time { font: 500 13px/1.2 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+#home .hero-latest time { font: 500 13px/1.2 'League Spartan', 'CD Sans TC', 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
 html body :is(#home, #brand-part-story, #products) .pcard .pcard-face .pcard-flip-hint {
     align-self: flex-end !important;
     justify-self: end !important;
@@ -10098,7 +10111,7 @@ html body :is(#products,#shop) .pcard-front a.launch-link {
     border-radius: 100px;
     color: #1d1d1f !important;
     text-decoration: none;
-    font: 700 16px/1.25 'Noto Sans TC', sans-serif;
+    font: 700 16px/1.25 'League Spartan', 'CD Sans TC', 'Noto Sans TC', sans-serif;
     transition: transform .25s cubic-bezier(.16,1,.3,1);
 }
 #shop .launch-link { margin-top: 16px; }
@@ -10244,7 +10257,7 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
 /* 口味：一個按鈕，點了用手機／電腦內建的選單選 */
 #products .flavor { position: relative; display: inline-flex; align-items: center; flex: none; }
 html body #products .flavor-select { -webkit-appearance: none; appearance: none; width: 124px; height: 44px; margin: 0; padding: 0 40px 0 20px; border: 0 !important; border-radius: 100px;
-    background: var(--brand-cyan) !important; color: #1D1D1F !important; cursor: pointer; font: 700 16px/44px 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; transition: transform .16s ease-out; }
+    background: var(--brand-cyan) !important; color: #1D1D1F !important; cursor: pointer; font: 700 16px/44px 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; transition: transform .16s ease-out; }
 #products .flavor-select option { background: #fff; color: #1D1D1F; }
 #products .flavor svg { position: absolute; right: 13px; width: 18px; height: 18px; fill: none; stroke: #1D1D1F; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #products .flavor-select:active, #products .pcard-qty-btn:active:not(:disabled) { transform: scale(.97); }
@@ -10365,7 +10378,7 @@ html body #cart-modal .cart-checkout-foot::before {
 :is(#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-rows li:last-child { border-bottom: 1px solid var(--apple-line) !important; }
 :is(#x-none#x-none, html) body #products .pcard-back .pcard-rows li > i { grid-row: auto; width: clamp(36px, 3vw, 48px); height: clamp(36px, 3vw, 48px); }
 :is(#x-none#x-none, html) body #products .pcard-back .pcard-rows li > b {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
+    font-family: 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
     font-size: clamp(17px, 1.5vw, 24px) !important; font-weight: 800 !important; white-space: nowrap;
 }
 :is(#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > span {
@@ -10396,9 +10409,9 @@ html body #cart-modal .cart-empty:not([hidden]) { gap: 28px; padding: 0 0 5vh; }
 .bag-art img { position: absolute; left: 29%; top: 46%; width: 42%; height: auto; filter: brightness(0); opacity: .88; }
 .bag-art b {
     position: absolute; right: -2%; top: 19%; display: grid; place-items: center; width: 24%; aspect-ratio: 1; border-radius: 50%;
-    background: #FF7EB3; color: #1D1D1F; box-shadow: 0 0 0 5px #fff; font: 800 clamp(22px, 7vw, 32px)/1 'League Spartan', 'Noto Sans TC', sans-serif;
+    background: #FF7EB3; color: #1D1D1F; box-shadow: 0 0 0 5px #fff; font: 800 clamp(22px, 7vw, 32px)/1 'League Spartan', 'CD Sans TC', 'Noto Sans TC', sans-serif;
 }
-html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; color: var(--apple-text) !important; }
+html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important; color: var(--apple-text) !important; }
 @media (max-width: 1024px) and (max-height: 700px) {
     html body #products .pcard-back .pcard-nutrition :is(tbody th, tbody td) { font-size: 15px !important; }
 }
@@ -10412,7 +10425,7 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Noto
     :is(#x-none#x-none, html) body #main-navbar .nav-links > li > :is(a, button) .mobile-tab-svg { order: 1; scale: 1 !important; transform: none !important; }
     :is(#x-none#x-none, html) body #main-navbar .nav-links > li > :is(a, button) .nav-text {
         display: block !important; order: 2; position: static; opacity: 1; margin: 0; padding: 0; white-space: nowrap; text-shadow: none;
-        font: 700 12px/1 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
+        font: 700 12px/1 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif !important;
         letter-spacing: 0.02em; color: rgb(255 255 255 / 0.72) !important;
     }
     :is(#x-none#x-none, html) body #main-navbar .nav-links > li > .mobile-tab-selected .nav-text { color: var(--brand-cyan) !important; }
@@ -10424,19 +10437,17 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Noto
 .mcard-wrap { perspective: 900px; }
 .mcard {
     position: relative; box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586; padding: 20px 22px; border-radius: 26px;
-    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #F5F5F7;
-    background: radial-gradient(90% 120% at 12% 0%, #1E5A5D, transparent 60%), radial-gradient(90% 120% at 100% 100%, #6B2B48, transparent 62%), #17171A;
-    box-shadow: 0 14px 28px -12px rgb(0 0 0 / .45);
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #1D1D1F;
+    background: #FFFFFF; border: 2px solid #C4C4CB; /* 擁有者 2026-12-23：蘋果白，跟其他卡片同一種邊 */
     touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.mcard::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 80% at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / .22), transparent 70%); }
 .mcard-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .mcard-top { align-items: flex-start; }
-.mcard svg { flex: none; width: 78px; fill: #F5F5F7; }
+.mcard svg { flex: none; width: 78px; fill: #1D1D1F; }
 .mcard p { margin: 0; }
-:is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier, :is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier span { color: #F5F5F7 !important; font: 700 16px/1.3 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
-:is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #F5F5F7 !important; font: 800 25px/1.25 -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
-:is(#x-none#x-none, html) body #account-modal .mcard b { flex: none; color: #F5F5F7 !important; font: 700 23px/1.25 'League Spartan', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier, :is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier span { color: #1D1D1F !important; font: 700 16px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1D1D1F !important; font: 800 25px/1.25 'League Spartan', 'CD Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard b { flex: none; color: #1D1D1F !important; font: 700 23px/1.25 'League Spartan', 'CD Sans TC', sans-serif; }
 :is(#x-none#x-none, html) body #account-modal .mv2-stats > div { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--apple-card-2) !important; }
 :is(#x-none#x-none, html) body #account-modal .mv2-stats dd { font-size: 17px; }
 :is(#x-none#x-none, html) body #account-modal .mv2-info > div { align-items: center; padding: 0 !important; }
@@ -10447,4 +10458,25 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Noto
     .mcard { aspect-ratio: 2.35; padding: 14px 20px; border-radius: 22px; }
     .mcard svg { width: 58px; }
     :is(#x-none#x-none, html) body #account-modal .mv2-hero { gap: 12px; }
+}
+
+/* ===================== 深色版（擁有者 2026-12-23：要能切換）=====================
+   預設白色，按首頁右上角的按鈕才換；選擇記在這台手機。深色＝蘋果黑：背景和卡片都是純黑，卡片一圈灰邊；會員卡兩種都維持白色。 */
+.theme-toggle { font-weight: 700; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] { background-color: #000 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body { background-color: #000 !important; background-image: none !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .pcard-face:not(#x-none) { box-shadow: inset 0 0 0 2px #48484A !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .hsheet { background-color: #000 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #cart-modal .cart-checkout-foot { background: #000; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #cart-modal .cart-checkout-foot::before { background: linear-gradient(to top, #000, rgb(0 0 0 / 0)); }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #checkout-done .checkout-done-amount span { color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #products .pcard-front:not(#x-none)::before { background: none !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .bag-art b { box-shadow: 0 0 0 5px #000; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .navbar ul.nav-links::before { box-shadow: 0 0 0 1px #3A3A3C !important; }
+/* 最窄的手機（320 寬）：購買那排縮一點，整張卡才不會被撐出畫面 */
+@media (max-width: 345px) {
+    :is(#x-none#x-none, html) body #products .pcard-front .xcard-body { padding-inline: 12px !important; }
+    :is(#x-none#x-none, html) body #products .pcard-buy-row { gap: 6px !important; }
+    :is(#x-none#x-none, html) body #products .pcard-buy-row .pcard-qty { width: 116px; min-width: 0; padding: 0 !important; gap: 0 !important; }
+    :is(#x-none#x-none, html) body #products .pcard-buy-row .xcard-buy { min-width: 0; padding-inline: 4px !important; font-size: 13px !important; letter-spacing: 0 !important; }
 }
