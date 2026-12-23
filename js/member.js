@@ -263,11 +263,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         accountHistoryEmpty.hidden = true;
 
-        /* 道具欄：一筆訂單一列（日期、品項、小計），卡片內一頁最多 3 筆，
-           超過用下方上下頁切換，卡片本身不捲動 */
-        // 手機滿版卡片空間大，一頁放 5 筆；桌機小卡放 3 筆
-        const perPage = 3; // 2026-12-07 會員版面上半部放了等級，紀錄一頁 3 筆
-        const pages = Math.ceil(monthOrders.length / perPage);
+        // 2026-12-23 擁有者：一筆一行，順序＝購買日期、產品名稱、數量、金額；一張訂單買好幾種就拆成好幾行
+        const lines = monthOrders.flatMap(o => {
+            const d = o.createdAt.toDate();
+            const list = o.items || [];
+            return list.map(it => ({
+                date: `${d.getMonth() + 1}月${d.getDate()}日`,
+                name: it.name,
+                qty: Number(it.qty || 0),
+                price: list.length === 1 ? Number(o.subtotal || 0) : Number(it.price || 0) * Number(it.qty || 0)
+            }));
+        });
+        const perPage = window.matchMedia('(min-height: 761px)').matches ? 6 : 5;
+        const pages = Math.max(1, Math.ceil(lines.length / perPage));
         historyItemPage = Math.min(historyItemPage, pages - 1);
         if (pager) {
             pager.hidden = pages <= 1;
@@ -276,29 +284,15 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('game-items-next').disabled = historyItemPage >= pages - 1;
         }
 
-        monthOrders.slice(historyItemPage * perPage, historyItemPage * perPage + perPage).forEach(order => {
-            const d = order.createdAt.toDate();
-            // 2026-12-23 擁有者：不要圖片，只要產品名稱、數量、金額、購買日期（幾月幾日）
-            const list = order.items || [];
-            const cell = (cls, text) => {
-                const el = document.createElement('span');
-                el.className = cls;
-                el.textContent = text;
-                return el;
-            };
-            // 一筆買好幾種口味時只寫口味和各自數量，才放得進一行
-            const name = list.length > 1
-                ? list.map(it => `${it.name.replace(/磅蛋糕$/, '')} ×${it.qty}`).join('、')
-                : (list[0] ? list[0].name : '—');
-            const qty = list.reduce((n, it) => n + Number(it.qty || 0), 0);
+        lines.slice(historyItemPage * perPage, historyItemPage * perPage + perPage).forEach(line => {
             const div = document.createElement('div');
             div.className = 'account-history-item game-item';
-            div.append(
-                cell('game-item-name', name),
-                cell('game-item-price', `NT$${Number(order.subtotal || 0).toLocaleString()}`),
-                cell('game-item-meta', `${d.getMonth() + 1}月${d.getDate()}日`),
-                cell('game-item-meta game-item-qty', `${qty} 條`)
-            );
+            [['date', line.date], ['name', line.name], ['qty', `${line.qty} 條`], ['price', `NT$${line.price.toLocaleString()}`]].forEach(([k, text]) => {
+                const el = document.createElement('span');
+                el.className = 'game-item-' + k;
+                el.textContent = text;
+                div.append(el);
+            });
             accountHistoryList.insertBefore(div, accountHistoryEmpty);
         });
     }
