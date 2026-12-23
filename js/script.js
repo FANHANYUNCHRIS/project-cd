@@ -2334,31 +2334,6 @@ function initFlipCard(card) {
         const n = box.querySelector('.news-count');
         if (n) n.textContent = box.querySelectorAll('.news-item').length;
     });
-    // 深色／淺色切換：預設跟手機，按了記在這台手機
-    (function initThemeToggle() {
-        const btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        const root = document.documentElement;
-        const media = window.matchMedia('(prefers-color-scheme: light)');
-        const current = () => root.dataset.theme || (media.matches ? 'light' : 'dark');
-        const paint = () => {
-            const next = current() === 'light' ? 'dark' : 'light';
-            btn.classList.toggle('to-light', next === 'light');
-            btn.classList.toggle('to-dark', next === 'dark');
-            btn.querySelector('.theme-toggle-label').textContent = next === 'light' ? '淺色' : '深色';
-            btn.setAttribute('aria-label', '切換成' + (next === 'light' ? '淺色' : '深色') + '風格');
-        };
-        btn.addEventListener('click', () => {
-            const next = current() === 'light' ? 'dark' : 'light';
-            root.dataset.theme = next;
-            root.style.colorScheme = next; // 系統原生元件（捲軸、輸入框、日期）跟著換深淺
-            document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = next === 'light' ? '#F5F5F7' : '#000000'; });
-            try { localStorage.setItem('cd-theme', next); } catch (e) {}
-            paint();
-        });
-        media.addEventListener?.('change', paint);
-        paint();
-    })();
     // 頁尾卡背面「與我聯繫」：打開原本的聯絡表單彈窗
     document.querySelectorAll('.js-open-contact').forEach(btn => btn.addEventListener('click', e => {
         e.preventDefault();
