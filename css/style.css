@@ -10285,3 +10285,27 @@ html body #cart-modal .cart-modal-box { overflow: clip; }
 html body #cart-modal #cart-body:not([hidden]) { scroll-padding-bottom: 150px; }
 /* 少了一排口味按鈕，空出來的高度給蛋糕圖 */
 @media (max-width: 1024px) { html body #products .pshot { bottom: 180px; } }
+
+/* ===================== 卡片融進背景（擁有者 2026-12-23）=====================
+   卡片不再有自己的底色、外框、影子、毛玻璃，內容直接放在背景上；背景改成跟原本卡片一樣的白。 */
+:is(#x-none#x-none#x-none, html) { background-color: #FAFAFC !important; }
+:is(#x-none#x-none#x-none, html) body {
+    background-color: #FAFAFC !important;
+    background-image:
+        radial-gradient(75% 45% at 0% 6%, rgb(60 207 211 / .13), transparent 72%),
+        radial-gradient(70% 45% at 100% 62%, rgb(245 184 201 / .2), transparent 72%),
+        radial-gradient(60% 40% at 20% 100%, rgb(60 207 211 / .08), transparent 72%) !important;
+}
+:is(#x-none#x-none#x-none, html) body .pcard-face {
+    background: none !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+:is(#x-none#x-none#x-none, html) body .pcard-face:not(#x-none)::after { content: none !important; display: none !important; }
+:is(#x-none#x-none#x-none, html) body .xcard-eyebrow { background: none !important; }
+:is(#x-none#x-none#x-none, html) body .pcard-face:not(:focus-visible) { outline: 0 !important; }
+/* 彈出視窗不透明，後面的蛋糕和字才不會透上來 */
+:is(#x-none#x-none#x-none, html) body .hsheet { background-color: #FFFFFF !important; }
+:is(#x-none#x-none#x-none, html) body .pcard-lower-full { background: none !important; }
