@@ -118,10 +118,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/tc-700-a.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261224-ask">
+    <link rel="stylesheet" href="css/style.css?v=20261224-ing">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261224-ask" defer></script>
+    <script src="js/script.js?v=20261224-ing" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/icons.css?v=20261224-care">
@@ -134,7 +134,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261223-line" defer></script>
-    <script src="js/member.js?v=20261224-ask" defer></script>
+    <script src="js/member.js?v=20261224-ing" defer></script>
     <script src="js/pagination.js?v=20261214-typing" defer></script>
 </head>
 
@@ -1099,15 +1099,13 @@
                 <form id="checkout-form" class="cart-checkout" novalidate>
                 <section class="checkout-step checkout-details cart-checkout-fields" aria-labelledby="checkout-details-title">
                     <h3 id="checkout-details-title" class="sr-only" tabindex="-1">取貨與聯絡資料</h3>
-                    <p class="checkout-subhead"><span>取貨</span><span class="checkout-subhead-side">超商取貨</span></p>
-                    <div class="form-group">
-                        <!-- 2026-11-23 取貨日曆（設計稿 https://claude.ai/artifact/3g7vrhRXLnXjqJ3W6GAULp ）：
-                             取代手機／電腦內建的日期選單。不能選的日子（太早、週一公休）直接變淡點不下去。
-                             選好的日期寫進下面隱藏的 #checkout-pickup-date，js/member.js 原本的檢查照常運作。 -->
-                        <label for="pickup-trigger" class="sr-only">取貨日期（必填）</label>
+                    <!-- 2026-12-24 擁有者：填寫資料要簡單，只留重點。一格一列，左邊項目、右邊填寫；
+                         「5 天後、週一公休」改在月曆裡看（不能選的日子是淡的） -->
+                    <div class="cf-row cf-date">
+                        <label for="pickup-trigger">取貨日</label>
                         <div class="date-picker-wrap pickup-picker">
                             <button type="button" class="date-picker-trigger" id="pickup-trigger" aria-haspopup="dialog" aria-expanded="false">
-                                <span id="pickup-display">請選擇取貨日</span>
+                                <span id="pickup-display">請選擇</span>
                                 <i class="fa-regular fa-calendar" aria-hidden="true"></i>
                             </button>
                             <input type="hidden" id="checkout-pickup-date">
@@ -1131,35 +1129,31 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="field-hint">下單 5 天後・週一公休</p>
                         <p class="field-error" id="checkout-date-error" role="alert" hidden>這天不能取貨，請換一天</p>
                     </div>
-                    <!-- 2026-12-14 擁有者「加門市欄位」：選超商＋填門市，預設帶入註冊時選的超商 -->
-                    <div class="form-group checkout-store-group">
-                        <div class="checkout-store-row">
-                            <div class="checkout-chain" role="radiogroup" aria-label="取貨超商（必填）">
-                                <button type="button" role="radio" aria-checked="false" data-chain="711">7-11</button>
-                                <button type="button" role="radio" aria-checked="false" data-chain="family">全家</button>
-                            </div>
-                            <label for="checkout-store" class="sr-only">取貨門市（必填）</label>
-                            <input type="text" id="checkout-store" placeholder="門市名稱" required maxlength="40" autocomplete="off">
+                    <div class="cf-row">
+                        <span id="cf-chain">超商</span>
+                        <div class="checkout-chain" role="radiogroup" aria-labelledby="cf-chain">
+                            <button type="button" role="radio" aria-checked="false" data-chain="711">7-11</button>
+                            <button type="button" role="radio" aria-checked="false" data-chain="family">全家</button>
                         </div>
+                    </div>
+                    <div class="cf-row">
+                        <label for="checkout-store">門市</label>
+                        <input type="text" id="checkout-store" placeholder="輸入門市名稱" required maxlength="40" autocomplete="off">
                         <p class="field-error" id="checkout-store-error" role="alert" hidden>請選超商並填門市</p>
                     </div>
-                    <p class="checkout-subhead"><span>聯絡</span></p>
-                    <div class="checkout-row">
-                        <div class="form-group">
-                            <label for="checkout-name">姓名 <span class="required-star">*</span></label>
-                            <input type="text" id="checkout-name" autocomplete="name" required maxlength="30">
-                        </div>
-                        <div class="form-group">
-                            <label for="checkout-phone">電話 <span class="required-star">*</span></label>
-                            <input type="tel" id="checkout-phone" autocomplete="tel" inputmode="tel" required maxlength="20">
-                        </div>
+                    <div class="cf-row">
+                        <label for="checkout-name">姓名</label>
+                        <input type="text" id="checkout-name" placeholder="取件人姓名" autocomplete="name" required maxlength="30">
                     </div>
-                    <div class="form-group checkout-note-group">
-                        <label for="checkout-note" class="sr-only">備註</label>
-                        <textarea id="checkout-note" rows="2" placeholder="其他需求（選填）" maxlength="500"></textarea>
+                    <div class="cf-row">
+                        <label for="checkout-phone">電話</label>
+                        <input type="tel" id="checkout-phone" placeholder="手機號碼" autocomplete="tel" inputmode="tel" required maxlength="20">
+                    </div>
+                    <div class="cf-row">
+                        <label for="checkout-note">備註</label>
+                        <input type="text" id="checkout-note" placeholder="選填" maxlength="500" autocomplete="off" enterkeyhint="done">
                     </div>
                 </section>
                     <div class="cart-checkout-foot">

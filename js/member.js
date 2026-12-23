@@ -976,7 +976,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentUser?.uid !== uid) return false;
         animateCartBadge = true;
         renderCartBadge();
-        if (typeof window.showItemGet === 'function') window.showItemGet(item.name, item.qty);
+        if (typeof window.showBuyDone === 'function') window.showBuyDone(item.name, item.qty);
         return true;
     }
 
@@ -1317,7 +1317,7 @@ document.addEventListener('DOMContentLoaded', () => {
             close() { if (!panel.hidden) close(false); },
             reset() {
                 draft = '';
-                display.textContent = '請選擇取貨日';
+                display.textContent = '請選擇';
                 trigger.classList.remove('has-value');
                 close(false);
             }

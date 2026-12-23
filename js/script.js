@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         // 每個詞綁在一起，只在標點後換行（不會把「杏仁」拆成兩行；iPhone 不吃 keep-all）
         const keep = t => t.replace(/[^、，；]+[、，；]?/g, '<span class="kw">$&</span>');
-        const row = (key, title, text, warn) => `<li${warn ? ' class="is-warn"' : ''}><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true">${icon[key] || ingredientIconSvg[key]}</svg></i><b>${title}</b><span>${keep(text)}</span></li>`;
+        const row = (key, title, text, cls) => `<li${cls ? ` class="${cls}"` : ''}><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true">${icon[key] || ingredientIconSvg[key]}</svg></i><b>${title}</b><span>${keep(text)}</span></li>`;
         section.innerHTML = `
             <div class="brand-carousel product-carousel" role="group" aria-label="產品卡片">
             <div class="brand-carousel-cards">
@@ -548,7 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <output class="pcard-qty-value" aria-live="polite">1</output>
                             <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一條">&plus;</button>
                         </div>
-                        <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
+                        <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span><svg class="buy-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="buy-ring" cx="24" cy="24" r="16"/><path class="buy-check" d="M15 24.5l6.5 6.5L33.5 18"/></svg></button><span class="sr-only buy-say" role="status"></span>
                     </div>
                     <div class="buy-foot">
                     <button type="button" class="pcard-flip-hint pcard-to-back">成分與詳情<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>
@@ -564,14 +564,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="pcard-lower pcard-lower-full">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
-                        <ul class="pcard-rows">
-                            ${row('中筋麵粉', '成分', product.flavors[0].contents)}
-                            ${row('pot', '添加物', product.label.additive)}
-                            ${row('box', '淨重', product.label.weight)}
-                            ${row('info', '原產地', product.label.origin)}
+                        <ul class="pcard-rows ing-grid">
+                            ${row('中筋麵粉', '成分', product.flavors[0].contents, 'is-wide')}
+                            ${row('pot', '添加物', product.label.additive, 'is-wide')}
+                            ${row('box', '淨重', product.label.weight, 'is-line')}
+                            ${row('info', '原產地', product.label.origin, 'is-line')}
                             ${row('hand', '製造者', product.label.maker)}
-                            ${row('sun', '保存', `放室溫陰涼處，收到時至少還有 ${product.label.minDays}`)}
-                            ${row('warn', '過敏原', `本產品含有${product.allergens}，不適合對其過敏體質者食用；含蜂蜜，未滿一歲嬰兒請勿食用`, true)}
+                            ${row('sun', '保存', `放室溫陰涼處，收到至少剩 ${product.label.minDays}`)}
+                            ${row('warn', '過敏原', `本產品含有${product.allergens}，不適合對其過敏體質者食用；含蜂蜜，未滿一歲嬰兒請勿食用`, 'is-wide is-warn')}
                         </ul>
                         ${product.simulated ? '<p class="pcard-nutrition-note">＊模擬資料，開賣前會換成實際內容</p>' : ''}
                     </section>
@@ -639,25 +639,37 @@ document.addEventListener('DOMContentLoaded', () => {
             const buyText = section.querySelector('.xcard-buy-text');
             const buyButton = section.querySelector('.xcard-buy');
             const buyTotal = section.querySelector('.xcard-buy-total');
-            // 2026-12-08：按鈕上的金額只在平常狀態顯示（「加入中…」「已加入！」時先藏起來）
+            const buySay = section.querySelector('.buy-say');
             const setBuyLabel = text => { buyText.textContent = text; buyTotal.hidden = text !== '加入購物車'; };
             let buyFeedbackTimer;
+            /* 2026-12-24 擁有者：加入購物車不跳出卡片，按鈕自己縮成圓形、畫出一個勾，再變回來（像蘋果付款成功）。
+               state：'' 平常、'is-busy' 圓圈轉、'is-done' 打勾。登入後自動加入的那件也走這裡（member.js 呼叫 showBuyDone）。 */
+            const setBuyState = state => {
+                buyButton.classList.remove('is-busy', 'is-done');
+                if (state) buyButton.classList.add(state);
+            };
+            window.showBuyDone = (name, qty) => {
+                clearTimeout(buyFeedbackTimer);
+                setBuyLabel('加入購物車');
+                setBuyState('is-done');
+                buySay.textContent = `已加入購物車：${name} ${qty} 條`;
+                buyFeedbackTimer = setTimeout(() => { setBuyState(''); buySay.textContent = ''; }, 1700);
+            };
             buyButton.addEventListener('click', async () => {
                 if (!onSale || typeof window.addItemToCart !== 'function') return;
                 clearTimeout(buyFeedbackTimer);
                 buyButton.disabled = true;
                 minus.disabled = true;
                 plus.disabled = true;
-                setBuyLabel('加入中…');
+                setBuyLabel('加入購物車');
+                setBuyState('is-busy');
                 try {
                     const added = await window.addItemToCart({ productId: flavor.id, name: flavor.cartName, price: unitPrice, qty: buyQty });
-                    setBuyLabel(added ? '已加入！' : '加入購物車');
-                    if (added) {
-                        setBuyQty(1);
-                        buyFeedbackTimer = setTimeout(() => { setBuyLabel('加入購物車'); }, 1200);
-                    }
+                    if (added) setBuyQty(1);
+                    else setBuyState('');
                 } catch (error) {
                     console.error('加入購物車失敗', error);
+                    setBuyState('');
                     setBuyLabel('重試加入');
                 } finally {
                     buyButton.disabled = false;
@@ -717,7 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { rootMargin: '200px 0px' });
             io3d.observe(front);
         }
-        const interactive = 'button, a, input, select, output, canvas, .pcard-qty, .flavor';
+        const interactive = 'button, a, input, select, output, canvas, .pcard-qty, .flavor, .pcard-buy-row';
         front.addEventListener('click', e => {
             if (e.target.closest(interactive) && !e.target.closest('.pcard-to-back')) return;
             setFlipped(true, e.detail === 0);
@@ -809,41 +821,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
-
-    /* 電玩感「獲得道具」：加入購物車成功時，畫面正中間跳出道具卡（js/member.js 呼叫）。
-       2026-11-25 擁有者覺得原本上方那條太硬，改成置中的黑金小卡：商品照圓章＋金色光暈＋一圈金色星點，
-       彈出來停約 1.8 秒自己收掉，不擋操作（pointer-events: none）。 */
-    (function initItemGet() {
-        let box = null;
-        let hideTimer = null;
-        window.showItemGet = (name, qty) => {
-            if (!box) {
-                box = document.createElement('div');
-                box.className = 'item-get';
-                box.setAttribute('role', 'status');
-                box.innerHTML = `
-                    <div class="item-get-card">
-                        <span class="item-get-glow" aria-hidden="true"></span>
-                        <span class="item-get-sparks" aria-hidden="true">${'<i></i>'.repeat(8)}</span>
-                        <span class="item-get-art" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-                        <span class="item-get-label">已加入購物車</span>
-                        <b class="item-get-name"></b>
-                        <span class="item-get-qty"></span>
-                    </div>`;
-                document.body.appendChild(box);
-            }
-            box.querySelector('.item-get-name').textContent = name;
-            box.querySelector('.item-get-qty').textContent = `×${qty} 條`;
-            box.classList.remove('is-shown', 'is-leaving');
-            void box.offsetWidth;
-            box.classList.add('is-shown');
-            clearTimeout(hideTimer);
-            hideTimer = setTimeout(() => {
-                box.classList.add('is-leaving');
-                hideTimer = setTimeout(() => box.classList.remove('is-shown', 'is-leaving'), 300);
-            }, 1800);
-        };
-    })();
 
     /* 送出訂單後：收據從黑色出單機「印」出來（js/member.js 呼叫，取代原本的 alert）。
        匯款資訊直接讀結帳彈窗裡的同一份文字，不另外寫死。網址加 ?receipt=1 可預覽。 */

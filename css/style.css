@@ -10704,3 +10704,109 @@ html[data-theme="dark"] .medit-msg { color: #FF8A80; }
     :is(#x-none#x-none, html) body #account-edit .medit-link { min-height: 36px; }
     #account-edit .medit-switch { min-height: 44px; margin-top: 2px; }
 }
+
+/* ===================== 加入購物車：按鈕縮成圓形再打勾（擁有者 2026-12-24）=====================
+   用 clip-path 裁成圓形，不改按鈕寬度，旁邊的數量不會跟著跳。 */
+:is(#x-none#x-none, html) body #products .xcard-buy { position: relative; clip-path: inset(0 0 round 24px); transition: clip-path .38s cubic-bezier(.32, .72, 0, 1); }
+:is(#x-none#x-none, html) body #products .xcard-buy:is(.is-busy, .is-done) { clip-path: inset(0 calc(50% - 24px) round 24px); opacity: 1 !important; }
+#products .xcard-buy > span { transition: opacity .15s; }
+#products .xcard-buy:is(.is-busy, .is-done) > span { opacity: 0; }
+#products .buy-mark { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; fill: none; stroke: #1D1D1F; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#products .buy-ring { opacity: 0; stroke-width: 3; stroke-dasharray: 70 31; transform-origin: 24px 24px; }
+#products .is-busy .buy-ring { opacity: 1; animation: buy-spin .8s linear .15s infinite; }
+#products .buy-check { stroke-width: 4; stroke-dasharray: 30; stroke-dashoffset: 30; opacity: 0; }
+#products .is-done .buy-check { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .32s cubic-bezier(.65, 0, .35, 1) .26s; }
+@keyframes buy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    :is(#x-none#x-none, html) body #products .xcard-buy, #products .xcard-buy > span, #products .is-done .buy-check { transition: none; }
+    #products .is-busy .buy-ring { animation: none; }
+}
+
+/* ===================== 購物車填寫資料：一格一列（擁有者 2026-12-24）===================== */
+:is(#x-none#x-none, html) body #cart-modal .cart-checkout-fields { gap: 0 !important; justify-content: flex-start; }
+#cart-modal .cf-row { flex: none; position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: 12px; min-height: 52px; border-bottom: 1px solid var(--apple-line); }
+#cart-modal .cf-row > :is(label, span) { margin: 0; font-size: 16px; font-weight: 700; color: var(--apple-text); }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row > input {
+    width: 100%; height: 48px; min-height: 44px; margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+    color: var(--apple-text) !important; font-size: 16px; font-weight: 500; text-align: right; outline: 0;
+}
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row > input::placeholder { color: var(--apple-sub) !important; opacity: 1; }
+#cart-modal .cf-row:focus-within { border-bottom-color: #3CCFD3; box-shadow: 0 1px 0 #3CCFD3; }
+#cart-modal .cf-row .pickup-picker { position: static; }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row #pickup-trigger {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; height: 48px; min-height: 44px; padding: 0; border: 0 !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important; font-size: 16px; font-weight: 500;
+}
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row #pickup-display { color: var(--apple-sub) !important; }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row .has-value #pickup-display { color: var(--apple-text) !important; }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row #pickup-trigger i { color: var(--apple-text) !important; }
+#cart-modal .cf-row .checkout-chain { justify-self: end; }
+:is(#x-none#x-none, html) body #cart-modal .cf-row .checkout-chain button { min-width: 76px; }
+#cart-modal .cf-row .field-error { grid-column: 1 / -1; margin: 0 0 8px; text-align: right; }
+@media (max-height: 700px) { #cart-modal .cf-row { min-height: 46px; } :is(#x-none#x-none#x-none, html) body #cart-modal .cf-row > input, :is(#x-none#x-none#x-none, html) body #cart-modal .cf-row #pickup-trigger { height: 44px; } :is(#x-none#x-none, html) body #cart-modal .cf-row .checkout-chain button { min-height: 36px; } }
+/* 鍵盤打開時只留正在填的那一列 */
+html.kb-open #cart-modal:has(.cf-row input:focus) .cf-row:not(:focus-within) { display: none; }
+
+/* ===================== 購買紀錄：同一種白、同樣粗細（擁有者 2026-12-24）===================== */
+:is(#x-none#x-none#x-none, html) body #account-modal #game-face-1 :is(.game-item > span, .history-month-label) { color: var(--apple-text) !important; font-weight: 700 !important; opacity: 1; }
+:is(#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal #game-face-1 :is(.game-item > span, .history-month-label, .history-month-btn i) { color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .game-eyebrow { color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cf-row > :is(label, span) { color: var(--apple-text) !important; font-size: 16px !important; font-weight: 700 !important; }
+:is(#x-none#x-none#x-none, html) body #cart-modal .cart-summary > span:first-child { color: var(--apple-text) !important; }
+
+/* 數量加減：減號、數字、加號同樣亮度；數量 1 時減號只是按不下去，不變淡（擁有者 2026-12-24） */
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-qty .pcard-qty-btn, :is(#x-none#x-none#x-none#x-none, html) body #cart-modal .cart-line-item .qty-btn {
+    opacity: 1 !important; filter: none !important; background: #F2F2F7 !important; color: #1D1D1F !important; -webkit-text-fill-color: #1D1D1F; box-shadow: inset 0 0 0 1px rgb(29 29 31 / 0.16) !important;
+}
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #products .pcard-qty .pcard-qty-btn, :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #cart-modal .cart-line-item .qty-btn {
+    background: #2C2C2E !important; color: #F5F5F7 !important; -webkit-text-fill-color: #F5F5F7; box-shadow: none !important;
+}
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-qty-value, :is(#x-none#x-none#x-none#x-none, html) body #cart-modal .cart-line-item .qty-btn + :not(.qty-btn) { color: var(--apple-text) !important; opacity: 1 !important; }
+
+/* 產品背面「成分」：靠左的區塊排版——成分、添加物整排，四項基本資料兩兩一組，過敏原框起來（擁有者 2026-12-24）*/
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .ing-grid {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: auto; align-content: stretch;
+    gap: 8px !important; border: 0 !important;
+}
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li {
+    display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px !important;
+    min-width: 0; margin: 0 !important; padding: 7px 12px !important;
+    border: 0 !important; border-radius: 16px; background: var(--apple-card-2) !important;
+}
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-wide { grid-column: 1 / -1; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-warn { background: transparent !important; border: 1.5px solid var(--apple-text) !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-line { flex-direction: row; align-items: center; justify-content: space-between; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid .kw { white-space: nowrap; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .pcard-nutrition-note { border: 0 !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid { flex: 1 0 auto !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li > i { display: none !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li > b { font-size: clamp(13px, 1vw, 16px) !important; font-weight: 700 !important; line-height: 1.35 !important; color: var(--apple-sub) !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-warn > b { color: var(--apple-text) !important; }
+:is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li > span { font-size: clamp(15px, 1.3vw, 20px) !important; line-height: 1.45 !important; text-align: left !important; text-wrap: pretty; color: var(--apple-text) !important; }
+@media (max-width: 767px) and (max-height: 760px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid { gap: 6px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li { padding: 4px 12px !important; gap: 0 !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-warn > span { font-size: 14px !important; line-height: 1.4 !important; }
+}
+@media (max-width: 767px) and (max-height: 650px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .ing-grid { gap: 6px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li { padding: 4px 10px !important; gap: 0 !important; border-radius: 12px; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li > b { font-size: 12px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li > span, :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-warn > span { font-size: 13px !important; line-height: 1.35 !important; }
+}
+@media (max-width: 767px) and (max-height: 600px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid { gap: 4px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li { padding: 3px 8px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-wide { display: block !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-wide > b { display: inline; margin-right: 6px; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-warn .kw { display: inline !important; white-space: normal; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-wide { font-size: 13px !important; line-height: 17px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet#pcard-sheet-ing .ing-grid li.is-wide > :is(b, span) { line-height: 17px !important; }
+}
+
+/* 窄手機買到 NT$1,500 以上時，按鈕字變長不能把卡片撐出畫面（2026-12-24）*/
+@media (max-width: 379px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-buy-row { gap: 8px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-buy-row .pcard-qty { flex: 0 0 auto; width: 112px; min-width: 0; padding: 0 !important; gap: 0 !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-buy-row .xcard-buy { min-width: 0; padding-inline: 6px !important; font-size: 13px !important; letter-spacing: 0 !important; }
+}
