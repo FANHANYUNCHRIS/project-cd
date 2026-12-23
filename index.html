@@ -115,10 +115,10 @@
     <!-- CSS 樣式表與字體庫 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261223-edge">
+    <link rel="stylesheet" href="css/style.css?v=20261223-label">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261223-edge" defer></script>
+    <script src="js/script.js?v=20261223-label" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=League+Spartan:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- 2026-12-14 標題明體只下載網站用到的字（約 120 KB，原本整套約 1.1 MB）；字表在 tools/serif-chars.txt，改了標題文字要重跑 tools/serif_font_link.py -->
@@ -193,6 +193,7 @@
                      開合彈窗的事件綁定（見 member.js） -->
                 <li class="nav-cart-tab-wrap">
                     <button type="button" class="nav-more-btn nav-cart-btn" id="nav-btn-cart-mobile" aria-label="購物車">
+                        <span class="nav-text">購物車</span>
                         <span class="nav-icon-mobile material-symbols-outlined" aria-hidden="true">shopping_bag</span>
                         <span class="cart-badge" id="cart-badge-mobile" hidden>0</span>
                     </button>
@@ -204,6 +205,7 @@
                      開合彈窗跟登入狀態切換邏輯（見 member.js） -->
                 <li class="nav-account-tab-wrap">
                     <button type="button" class="nav-more-btn nav-account-btn" id="nav-btn-account-mobile" aria-label="會員登入">
+                        <span class="nav-text">會員</span>
                         <span class="material-symbols-outlined nav-icon-mobile" id="nav-account-icon-person-mobile" aria-hidden="true">person</span>
                         <span class="material-symbols-outlined nav-icon-mobile" id="nav-account-icon-crown-mobile" hidden aria-hidden="true">workspace_premium</span>
                     </button>
