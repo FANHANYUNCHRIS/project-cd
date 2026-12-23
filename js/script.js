@@ -556,7 +556,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             </div>
             <div class="xpanel pcard-face pcard-back" inert>
-                <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示／保存與注意。
+                <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示。
+                     2026-12-24 擁有者：「保存與注意」搬到購物說明最後一項（helpData.care）；有效天數、嬰兒提醒留在成分頁，買之前要看得到。
                      成分是草擬，要跟實際配方核對；營養數值、淨重、有效天數等擁有者提供後再填（不能自己編）。 -->
                 <div class="pcard-back-head">
                     <p class="xcard-eyebrow">${product.name}<span class="xcard-eyebrow-en">${product.flavors[0].name}</span></p>
@@ -569,7 +570,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             ${row('box', '淨重', product.label.weight)}
                             ${row('info', '原產地', product.label.origin)}
                             ${row('hand', '製造者', product.label.maker)}
-                            ${row('warn', '過敏原', `本產品含有${product.allergens}，不適合對其過敏體質者食用`, true)}
+                            ${row('sun', '保存', `放室溫陰涼處，收到時至少還有 ${product.label.minDays}`)}
+                            ${row('warn', '過敏原', `本產品含有${product.allergens}，不適合對其過敏體質者食用；含蜂蜜，未滿一歲嬰兒請勿食用`, true)}
                         </ul>
                         ${product.simulated ? '<p class="pcard-nutrition-note">＊模擬資料，開賣前會換成實際內容</p>' : ''}
                     </section>
@@ -583,22 +585,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         ${product.simulated ? '<p class="pcard-nutrition-note">模擬數值，開賣前會換成實際數據</p>' : ''}
                     </section>
-                    <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
-                        <ul class="pcard-rows">
-                            ${row('sun', '保存方式', '放室溫陰涼處，避開日曬和高溫')}
-                            ${row('cold', '開封後', '密封好、盡快吃完，天熱請冷藏')}
-                            ${row('info', '有效日期', `印在包裝上，收到時至少還有 ${product.label.minDays}`)}
-                            ${row('warn', '食用提醒', '含蜂蜜，未滿一歲的嬰兒請勿食用')}
-                            ${row('hand', '收到先檢查', '破損、變質或寄錯，請拍照盡快告訴我們')}
-                            ${row('book', '退換貨', '易腐敗食品，不適用七天鑑賞期；商品有問題可退換')}
-                        </ul>
-                        ${product.simulated ? '<p class="pcard-nutrition-note">＊模擬資料，開賣前會換成實際內容</p>' : ''}
-                    </section>
                 </div>
                 <div class="pcard-pills" role="tablist" aria-label="產品資訊">
                     <button type="button" class="pcard-pill" role="tab" id="pcard-pill-ing" aria-controls="pcard-sheet-ing" aria-selected="true">成分</button>
                     <button type="button" class="pcard-pill" role="tab" id="pcard-pill-nut" aria-controls="pcard-sheet-nut" aria-selected="false" tabindex="-1">營養標示</button>
-                    <button type="button" class="pcard-pill" role="tab" id="pcard-pill-note" aria-controls="pcard-sheet-note" aria-selected="false" tabindex="-1">保存與注意</button>
                 </div>
                 <button type="button" class="pcard-flip-hint pcard-to-front">翻回正面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
             </div>
@@ -1382,6 +1372,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             ]
         }
+    };
+    // 2026-12-24 擁有者：從產品卡背面搬過來，放在購物說明最後一項
+    helpData.care = {
+        "title": "保存與注意事項",
+        "en": "CARE",
+        "note": productsData['2'].simulated ? "＊模擬資料，開賣前會換成實際內容" : "",
+        "items": [
+            ["怎麼保存？", "放在室溫陰涼處，避開日曬和高溫；開封後密封好、盡快吃完，天熱請冷藏。"],
+            ["可以放多久？", `有效日期印在包裝上，收到時至少還有 ${productsData['2'].label.minDays}。`],
+            ["誰不能吃？", `含蜂蜜，未滿一歲的嬰兒請勿食用。含有${productsData['2'].allergens}，不適合對其過敏體質者食用。`],
+            ["收到先檢查", "破損、變質或寄錯，請保留商品並拍照，盡快告訴我們，可以退換；其他情況不適用七天鑑賞期。"]
+        ]
     };
     helpData.privacy = helpData.terms;
     const hsEn = document.getElementById('hs-en');

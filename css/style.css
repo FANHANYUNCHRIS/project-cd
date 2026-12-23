@@ -10629,3 +10629,17 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 
 /* 購物車合計下面的小字「含運費」（2026-12-24） */
 :is(#x-none#x-none, html) body #cart-modal .cart-summary .cart-ship { display: block; margin-top: 2px; font-size: 13px !important; font-weight: 500 !important; line-height: 1.3; color: var(--apple-sub) !important; }
+
+/* 產品背面剩「成分／營養標示」兩個分頁，平分寬度（2026-12-24 保存與注意搬到購物說明） */
+:is(#x-none#x-none, html) body #products .pcard-back .pcard-pills { grid-template-columns: 1fr 1fr !important; }
+
+/* 購物說明多了第五項：矮的手機把社群按鈕縮矮一點；最小的手機再收掉小字說明，最後一項才不會被導覽列蓋住（2026-12-24） */
+@media (max-height: 660px) and (max-width: 600px) {
+    :is(#x-none#x-none, html) body #footer .fcard-foot a.fsocial { min-height: 46px !important; }
+}
+@media (max-height: 600px) and (max-width: 600px) {
+    :is(#x-none#x-none, html) body #footer .fcard-foot .xcard-eyebrow { display: none !important; }
+    :is(#x-none#x-none, html) body #footer .fcard-foot a.fsocial { min-height: 44px !important; }
+    :is(#x-none#x-none, html) body #footer .fcard-foot .flink-desc { display: none !important; }
+    :is(#x-none#x-none, html) body #footer .fcard-foot-nav .site-footer-links a { min-height: 44px !important; }
+}
