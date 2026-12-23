@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function openAuthModal(tab, cartItem = null) {
         pendingCartItem = cartItem;
         authCartIntent.hidden = !cartItem;
-        authCartIntent.textContent = cartItem ? `登入後會加入 ${cartItem.name} × ${cartItem.qty} 盒` : '';
+        authCartIntent.textContent = cartItem ? `登入後會加入 ${cartItem.name} × ${cartItem.qty} 條` : '';
         switchAuthTab(tab || 'login');
         openModal(authModal);
     }
@@ -638,6 +638,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartLoginGate = document.getElementById('cart-login-gate');
     const cartLoginGateCta = document.getElementById('cart-login-gate-cta');
 
+    // 2026-12-23 擁有者：先模擬已經開賣。true＝購物車、結帳都能操作，但送出不會成立訂單，也不顯示匯款帳號。
+    // 真的開賣時改成 false，同時確認價格、成分、保存期限都是真的。
+    const SIMULATED_SALE = true;
+    document.documentElement.classList.toggle('sale-sim', SIMULATED_SALE);
+
     let cartItems = [];
     let cartUnsubscribe = null;
 
@@ -694,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="cart-line-thumb" aria-hidden="true"></span>
                 <div class="cart-line-info">
                     <div class="cart-line-name">${item.name}</div>
-                    <div class="cart-line-price">NT$ ${Number(item.price).toLocaleString()}／盒</div>
+                    <div class="cart-line-price">NT$ ${Number(item.price).toLocaleString()}／條</div>
                 </div>
                 <div class="qty-stepper">
                     <button type="button" class="qty-btn cart-qty-minus" aria-label="減少數量" ${item.qty <= 1 ? 'disabled' : ''}>&minus;</button>
@@ -722,9 +727,9 @@ document.addEventListener('DOMContentLoaded', () => {
         cartSubtotalEl.textContent = 'NT$ ' + cartTotal().toLocaleString();
         const boxes = cartItems.reduce((n, i) => n + i.qty, 0);
         const cartCountEl = document.getElementById('cart-count');
-        if (cartCountEl) cartCountEl.textContent = '共 ' + boxes + ' 盒';
+        if (cartCountEl) cartCountEl.textContent = '共 ' + boxes + ' 條';
         const subLabel = cartSummaryEl.querySelector('span');
-        if (subLabel) subLabel.textContent = `合計・${boxes} 盒`;
+        if (subLabel) subLabel.textContent = `合計・${boxes} 條`;
         renderCartBadge();
     }
 
@@ -1010,10 +1015,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('checkout-done-due').textContent =
             `${due.getMonth() + 1}/${due.getDate()}（${'日一二三四五六'[due.getDay()]}）${pad(due.getHours())}:${pad(due.getMinutes())} 前`;
         checkoutDone.hidden = false;
+        if (SIMULATED_SALE) {
+            document.getElementById('checkout-done-title').textContent = '模擬訂單完成';
+            document.querySelector('.checkout-done-amount > span').textContent = '合計';
+            document.getElementById('checkout-done-due').textContent = '這是模擬，沒有成立訂單，請不要匯款';
+        }
         cartBody.hidden = true;
         cartLoginGate.hidden = true;
-        document.getElementById('checkout-eyebrow-text').textContent = '訂單與匯款';
-        document.getElementById('cart-modal-title').textContent = '訂單與匯款';
+        document.getElementById('checkout-eyebrow-text').textContent = SIMULATED_SALE ? '模擬訂單' : '訂單與匯款';
+        document.getElementById('cart-modal-title').textContent = SIMULATED_SALE ? '模擬訂單' : '訂單與匯款';
         document.getElementById('checkout-done-title').focus({ preventScroll: true });
     }
     window.cdPreviewCheckoutDone = total => { openModal(cartModal); showCheckoutDone(total || 1000); };
@@ -1170,6 +1180,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 訂單一寫進去就先給匯款畫面，清空購物車失敗也不影響客人拿到帳號
+    function finishOrder(total) {
+        showCheckoutDone(total);
+        checkoutForm.reset();
+        setCheckoutChain('');
+        checkoutDateInput.value = '';
+        pickupPicker.reset();
+        cartItems = [];
+        return saveCart().catch(err => console.error('清空購物車失敗', err));
+    }
+
     checkoutForm.addEventListener('submit', (e) => {
         e.preventDefault();
         checkoutError.hidden = true;
@@ -1179,6 +1200,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setSubmitLoading(btnCheckoutSubmit, true);
         checkoutPrev.disabled = true;
+
+        // 模擬開賣：只走流程，不寫入訂單、不顯示匯款帳號（見檔案上方 SIMULATED_SALE）
+        if (SIMULATED_SALE) {
+            finishOrder(cartTotal());
+            setSubmitLoading(btnCheckoutSubmit, false);
+            btnCheckoutSubmit.disabled = true;
+            checkoutPrev.disabled = checkoutStep === 0;
+            return;
+        }
 
         const orderData = {
             uid: currentUser.uid,
@@ -1210,16 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rest.note = `【取貨】${pickupChain} ${pickupStore}` + (rest.note ? `\n${rest.note}` : '');
                 return db.collection('orders').add(rest);
             })
-            .then(() => {
-                // 訂單一寫進去就先給匯款畫面，清空購物車失敗也不影響客人拿到帳號
-                showCheckoutDone(receiptData.subtotal);
-                checkoutForm.reset();
-                setCheckoutChain('');
-                checkoutDateInput.value = '';
-                pickupPicker.reset();
-                cartItems = [];
-                return saveCart().catch(err => console.error('清空購物車失敗', err));
-            })
+            .then(() => finishOrder(receiptData.subtotal))
             .catch(err => {
                 checkoutError.textContent = '訂單送出失敗，請稍後再試（' + err.code + '）';
                 checkoutError.hidden = false;

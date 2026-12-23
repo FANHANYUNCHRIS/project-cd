@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340">
+  <title>檸檬磅蛋糕，一整條的示意圖</title>
+  <defs><linearGradient id="side" x2="0.17" y2="1"><stop offset="0" stop-color="#f4c04f"/><stop offset="0.4" stop-color="#dd9c33"/><stop offset="0.92" stop-color="#bd7a22"/><stop offset="1" stop-color="#935616"/></linearGradient><linearGradient id="top" x2="0.25" y2="1"><stop offset="0" stop-color="#fff0a2"/><stop offset="0.43" stop-color="#f8cf58"/><stop offset="1" stop-color="#dc9c30"/></linearGradient><linearGradient id="end" x2="0.35" y2="1"><stop offset="0" stop-color="#f3c55c"/><stop offset="0.45" stop-color="#e0a53c"/><stop offset="1" stop-color="#ab6c1e"/></linearGradient></defs>
+  <g transform="translate(24 236) scale(1.19) skewY(12)">
+    <path fill="url(#side)" d="M0-94Q0-124 41-147l93-59Q179-230 238-215Q312-202 312-165v95q0 8-10 14L174 10Z"/>
+    <path fill="url(#top)" d="M0-94Q0-124 41-147l93-59Q179-230 238-215Q312-202 312-165L178-95Z"/>
+    <path fill="#cf8e28" d="M80-133Q100-152 115-154Q124-170 144-172Q156-183 172-187Q185-203 223-207Q218-193 198-185Q191-173 169-170Q147-153 121-149L90-132"/>
+    <path fill="#fff3a6" d="M85-137Q101-153 116-155Q129-166 144-169Q164-186 174-186Q197-201 219-204Q207-191 187-185Q171-170 151-167Q137-154 116-152L94-136Z"/>
+    <path d="M52-145L159-207M190-125L293-182" stroke="#fff8cf" stroke-linecap="round" stroke-width="4" opacity=".5"/>
+    <path fill="url(#end)" d="M0 0V-91C0-121 26-144 63-145Q80-146 88-140Q100-148 119-144C151-139 178-120 178-93V0Q178 9 169 9H9Q0 9 0 0Z"/>
+    <path d="M7-90Q10-127 62-137" fill="none" stroke="#fff8cf" opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M178-93V0" stroke="#fff8cf" opacity=".28" stroke-width="2"/>
+  </g>
+</svg>

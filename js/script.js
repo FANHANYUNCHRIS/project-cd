@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 注意事項改成條列式（見 setProductModalNotices），notice 欄位對應改成陣列，
     // 每個元素是一條列點
     const genericProductNotices = [
-        "保存方式與期限會在開賣前公布，請以產品外盒標示為準。",
+        "保存方式與期限請以產品外盒標示為準。",
         "因應手工製作與食材天然差異，商品外觀、顏色可能略有不同，以實際到貨為準。"
     ];
 
@@ -70,19 +70,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const defaultIngredientIcon = 'fa-seedling';
 
     const productsData = {
-        // 2026-12-18 擁有者：鳳梨酥下架，先改成磅蛋糕（商品編號 2；1 是鳳梨酥，舊購物車裡的會被濾掉）。
-        // 還沒試做、還沒定價：price 留空＝卡片顯示「試做中」、不能加入購物車。定價後填 "NT$ ○○○"，admin.js 的 PRICE_LIST 也要補。
+        // 2026-12-23 擁有者：一整條不切片，一條 500，三種口味。商品編號 2 原味、3 巧克力、4 檸檬
+        // （1 是下架的鳳梨酥，舊購物車裡的會被濾掉）。改價格時 js/admin.js 的 PRICE_LIST 也要改。
+        // 口味各自的成分還沒跟實際配方核對。
         '2': {
             name: "磅蛋糕",
-            price: "",
-            qty: "10片/盒",
-            desc: "發酵奶油 × 杏仁粉。原味。",
+            price: "NT$ 500",
+            qty: "一整條",
+            desc: "發酵奶油 × 杏仁粉。",
             allergens: "蛋、奶、麩質、杏仁",
             ingredients: ["發酵奶油", "全蛋", "低筋麵粉", "杏仁粉", "細砂糖", "蜂蜜", "鹽"],
+            flavors: [
+                { id: '2', name: '原味', cartName: '原味磅蛋糕', image: 'images/products/pound.svg', taste: '細砂糖、蜂蜜、鹽' },
+                { id: '3', name: '巧克力', cartName: '巧克力磅蛋糕', image: 'images/products/pound-choco.svg', taste: '巧克力、細砂糖、蜂蜜、鹽' },
+                { id: '4', name: '檸檬', cartName: '檸檬磅蛋糕', image: 'images/products/pound-lemon.svg', taste: '檸檬、細砂糖、蜂蜜、鹽' }
+            ],
             notice: genericProductNotices
         }
     };
-    // 與商品卡共用同一狀態，避免商城與 FAQ 在試做期間仍宣稱接單。
     const unitPrice = parseInt(productsData['2'].price.replace(/[^\d]/g, ''), 10) || 0;
     const onSale = unitPrice > 0;
     // 封面「主打商品」一行（2026-12-07）：品名、價格從產品資料來，點了捲到產品卡
@@ -91,8 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!p || !p.price) return;
         const price = parseInt(String(p.price).replace(/[^\d]/g, ''), 10) || 0;
         btn.querySelector('.hero-product-name').textContent = p.name;
-        btn.querySelector('.hero-product-price').textContent = `$${price.toLocaleString()}／盒`;
-        btn.setAttribute('aria-label', `${p.name}，每盒 ${price} 元，去看看`);
+        btn.querySelector('.hero-product-price').textContent = `$${price.toLocaleString()}／條`;
+        btn.setAttribute('aria-label', `${p.name}，每條 ${price} 元，去看看`);
         btn.hidden = false;
         btn.addEventListener('click', e => {
             e.stopPropagation();
@@ -473,17 +478,6 @@ document.addEventListener('DOMContentLoaded', () => {
         section.setAttribute('aria-labelledby', 'products-title');
         const storeOrder = document.querySelector('#shop .shop-direct');
         if (storeOrder) storeOrder.hidden = !onSale;
-        // 使用原站官方 LINE，連結只開啟加好友頁，不代替使用者訂閱。
-        function launchLink() {
-            const link = document.createElement('a');
-            link.className = 'launch-link';
-            link.href = document.querySelector('a.fsocial.is-line').href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0M5.5 10a6.5 6.5 0 1 1 13 0c0 5 2 5 2 7H3.5c0-2 2-2 2-7ZM10 20q2 2 4 0"/></svg>加入 LINE 等開賣<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>';
-            return link;
-        }
-        if (!onSale && storeOrder) storeOrder.after(launchLink());
         /* 2026-11-25 擁有者指定：卡片正面負責「買」（名稱、三格資訊、數量＋/−、加入購物車），
            點卡片翻到背面看介紹（上半 3D 鳳梨酥、下半三個分頁）。不再開 #product-modal。 */
         const ingredientIconSvg = {
@@ -531,27 +525,20 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <div class="lr-row"><h2 class="xcard-title" id="products-title">${product.name}</h2>${onSale ? `<p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／盒</span></p>` : '<p class="lr-side lr-price lr-price-soon">試做中</p>'}</div>
-                    ${onSale ? `
-                    <dl class="rpg-card-stats xcard-price">
-                        <div><dt>數量</dt><dd class="pcard-count" aria-live="polite">10 片／盒</dd></div>
-                        <div><dt>取貨</dt><dd>5 天後</dd></div>
-                    </dl>
+                    <div class="lr-row"><h2 class="xcard-title" id="products-title">${product.name}</h2>${onSale ? `<p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／條</span></p>` : ''}</div>
+                    <div class="flavor" role="radiogroup" aria-label="口味">
+                        ${product.flavors.map((f, i) => `<button type="button" class="flavor-btn" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-flavor="${i}">${f.name}</button>`).join('')}
+                    </div>
                     <div class="xcard-actions pcard-buy-row">
-                        <div class="pcard-qty" role="group" aria-label="購買盒數">
-                            <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一盒" disabled>&minus;</button>
+                        <div class="pcard-qty" role="group" aria-label="購買數量">
+                            <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一條" disabled>&minus;</button>
                             <output class="pcard-qty-value" aria-live="polite">1</output>
-                            <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一盒">&plus;</button>
+                            <button type="button" class="pcard-qty-btn" data-step="1" aria-label="多一條">&plus;</button>
                         </div>
                         <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
                     </div>
-                    ` : `
-                    <dl class="rpg-card-stats xcard-price trial-spec">
-                        <div><dt>口味</dt><dd>原味</dd></div>
-                        <div><dt>預計規格</dt><dd>10 片／盒</dd></div>
-                    </dl>
-                    `}
-                    <button type="button" class="pcard-flip-hint pcard-to-back">成分與詳情<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+                    <div class="buy-foot"><p class="buy-note">一整條・5 天後取貨</p>
+                    <button type="button" class="pcard-flip-hint pcard-to-back">成分與詳情<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>
                 </div>
             </div>
             </div>
@@ -559,30 +546,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- 2026-12-08 擁有者：背面拿掉 3D 鳳梨酥，整面放「買之前要知道的事」：成分／營養標示／保存與注意。
                      成分是草擬，要跟實際配方核對；營養數值、淨重、有效天數等擁有者提供後再填（不能自己編）。 -->
                 <div class="pcard-back-head">
-                    <p class="xcard-eyebrow">${product.name}<span class="xcard-eyebrow-en">${onSale ? "產品資訊" : "暫定配方"}</span></p>
+                    <p class="xcard-eyebrow">${product.name}<span class="xcard-eyebrow-en">${product.flavors[0].name}</span></p>
                 </div>
                 <div class="pcard-lower pcard-lower-full">
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
                         <ul class="pcard-rows">
                             ${row('法國奶油', '主體', '發酵奶油、全蛋')}
                             ${row('中筋麵粉', '粉類', '低筋麵粉、杏仁粉')}
-                            ${row('細砂糖', '調味', '細砂糖、蜂蜜、鹽')}
-                            ${row('box', '規格', '每盒預計 10 片')}
+                            ${row('細砂糖', '調味', product.flavors[0].taste)}
+                            ${row('box', '規格', '一整條，不切片')}
                             ${row('warn', '過敏原', '含' + product.allergens, true)}
                         </ul>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-nut" aria-labelledby="pcard-pill-nut" aria-hidden="true">
                         <div class="nutrition-pending">
                             <strong>配方定案後公布</strong>
-                            <p>原味磅蛋糕還在試做。<br>每份重量、熱量與營養成分<br>會在這裡更新。</p>
+                            <p>每份重量、熱量與營養成分<br>會在這裡更新。</p>
                         </div>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
-                            ${row('cold', '保存方式', '開賣前公布')}
-                            ${row('info', '有效期限', '確認後標示於外盒')}
+                            ${row('cold', '保存方式', '依外盒標示')}
+                            ${row('info', '有效期限', '標示於外盒')}
                             ${row('warn', '食物過敏', '購買前請核對完整成分')}
-                            ${row('hand', '手作', '每片大小、烤色略有不同')}
+                            ${row('hand', '手作', '每條大小、烤色略有不同')}
                         </ul>
                     </section>
                 </div>
@@ -602,30 +589,48 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="sr-only" role="status" aria-atomic="true"></span>
             </div>`;
 
-        if (!onSale) {
-            section.querySelector('.trial-spec').after(launchLink());
-        } else {
-            bindPurchase();
-        }
+        bindPurchase();
 
         function bindPurchase() {
             /* 正面：數量＋/− 和加入購物車 */
             let buyQty = 1;
             const qtyValue = section.querySelector('.pcard-qty-value');
             const totalEl = section.querySelector('.pcard-total');
-            const countEl = section.querySelector('.pcard-count');
             const minus = section.querySelector('.pcard-qty-btn[data-step="-1"]');
             const plus = section.querySelector('.pcard-qty-btn[data-step="1"]');
-            // 價格格子顯示「單價 × 盒數」的總價，數量一變就跟著變（2026-11-25 擁有者要求）
+            // 價格格子顯示「單價 × 數量」的總價，數量一變就跟著變（2026-11-25 擁有者要求）
             function setBuyQty(n) {
                 buyQty = Math.max(1, Math.min(99, n));
                 qtyValue.textContent = buyQty;
                 minus.disabled = buyQty === 1;
                 plus.disabled = buyQty === 99;
                 totalEl.textContent = (unitPrice * buyQty).toLocaleString();
-                // 數量格子跟著變，但格式不變（擁有者 2026-11-25）：標籤固定「數量」，內容維持「○片／○盒」
-                countEl.textContent = buyQty === 1 ? '10 片／盒' : `${10 * buyQty} 片／${buyQty} 盒`; // 窄空格：兩位數盒數也放得進一行
             }
+            /* 口味：換圖、換背面的口味和調味，加入購物車時各算一項；數量不歸零 */
+            let flavor = product.flavors[0];
+            const flavorBtns = [...section.querySelectorAll('.flavor-btn')];
+            const shot = section.querySelector('.pshot img');
+            const backFlavor = section.querySelector('.pcard-back-head .xcard-eyebrow-en');
+            const taste = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span')[2];
+            product.flavors.forEach(f => { new Image().src = f.image; });
+            function setFlavor(i, focus) {
+                flavor = product.flavors[i];
+                flavorBtns.forEach((b, k) => { b.setAttribute('aria-checked', k === i); b.tabIndex = k === i ? 0 : -1; });
+                shot.src = flavor.image;
+                backFlavor.textContent = flavor.name;
+                taste.textContent = flavor.taste;
+                if (focus) flavorBtns[i].focus({ preventScroll: true });
+            }
+            flavorBtns.forEach((b, i) => {
+                b.addEventListener('click', () => setFlavor(i));
+                b.addEventListener('keydown', e => {
+                    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+                    if (!d) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setFlavor((i + d + flavorBtns.length) % flavorBtns.length, true);
+                });
+            });
             section.querySelectorAll('.pcard-qty-btn').forEach(btn => {
                 btn.addEventListener('click', () => setBuyQty(buyQty + Number(btn.dataset.step)));
             });
@@ -643,7 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 plus.disabled = true;
                 setBuyLabel('加入中…');
                 try {
-                    const added = await window.addItemToCart({ productId: '2', name: product.name, price: unitPrice, qty: buyQty });
+                    const added = await window.addItemToCart({ productId: flavor.id, name: flavor.cartName, price: unitPrice, qty: buyQty });
                     setBuyLabel(added ? '已加入！' : '加入購物車');
                     if (added) {
                         setBuyQty(1);
@@ -865,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(box);
             }
             box.querySelector('.item-get-name').textContent = name;
-            box.querySelector('.item-get-qty').textContent = `×${qty} 盒`;
+            box.querySelector('.item-get-qty').textContent = `×${qty} 條`;
             box.classList.remove('is-shown', 'is-leaving');
             void box.offsetWidth;
             box.classList.add('is-shown');
@@ -1270,7 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "items": [
                 [
                     "官網怎麼買、怎麼取貨？",
-                    !onSale ? "原味磅蛋糕還在試做，暫不接單。可從產品卡加入官方 LINE，留意開賣通知。" : "用 Email 加入會員、選好盒數和取貨日，送出後 48 小時內匯款並留帳號末五碼；對帳後寄到你選的 7-11 或全家，出貨前用 LINE 通知。最早下單 5 天後取貨，週一不取貨。"
+                    "用 Email 加入會員、選好口味、數量和取貨日，送出後 48 小時內匯款並留帳號末五碼；對帳後寄到你選的 7-11 或全家，出貨前用 LINE 通知。最早下單 5 天後取貨，週一不取貨。"
                 ],
                 [
                     "有門市嗎？還能在哪裡買？",
@@ -1278,15 +1283,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 ],
                 [
                     "可以放多久？怎麼保存？",
-                    "保存期限與方式會在開賣前公布，請以產品外盒標示為準。"
+                    "保存期限與方式請以產品外盒標示為準。"
                 ],
                 [
                     "有哪些過敏原？",
-                    `磅蛋糕的暫定配方含${productsData['2'].allergens}。若有食物過敏，購買前請核對完整成分。`
+                    `磅蛋糕含${productsData['2'].allergens}。若有食物過敏，購買前請核對完整成分。`
                 ],
                 [
                     "可以大量訂購嗎？",
-                    !onSale ? "目前暫不接單。如有節慶禮盒或公司訂購需求，歡迎透過官方 LINE 詢問。" : "歡迎節慶禮盒或公司訂購。請用 LINE 官方帳號或「與我聯繫」告訴我們盒數和日期，我們會回覆報價。"
+                    "歡迎節慶禮盒或公司訂購。請用 LINE 官方帳號或「與我聯繫」告訴我們數量和日期，我們會回覆報價。"
                 ]
             ]
         },
@@ -2235,22 +2240,14 @@ function initFlipCard(card) {
         const pageNo = box.querySelector('.news-page-no');
         const [prevBtn, nextBtn] = box.querySelectorAll('.news-page-btn');
         const ROW_MIN = 72, GAP = 0;
-        // 只展示真實公告。保留舊的範例供日後編輯，避免範例優惠混入公開清單。
-        for (const sample of box.querySelectorAll('.news-detail:has(.news-sample)')) {
-            box.querySelector('.news-item[data-news="' + sample.dataset.news + '"]')?.closest('li').remove();
-        }
+        // 2026-12-23 擁有者：背面維持一條一條列出來，點一條看整張。寫著未來日期的先不列。
+        const newsToday = new Date().toLocaleDateString('sv-SE');
+        list.querySelectorAll('.news-item').forEach(b => {
+            if (b.querySelector('time').getAttribute('datetime') > newsToday) b.closest('li').remove();
+        });
         const rows = [...list.children].sort((x, y) =>
             (y.querySelector('time').getAttribute('datetime')).localeCompare(x.querySelector('time').getAttribute('datetime')));
         rows.forEach(li => list.appendChild(li));
-        // 只有一則時直接閱讀，不需要先看清單或翻頁。
-        if (rows.length === 1) {
-            const id = rows[0].querySelector('.news-item').dataset.news;
-            const article = box.querySelector('.news-detail[data-news="' + id + '"]');
-            list.hidden = head.hidden = pager.hidden = true;
-            article.hidden = false;
-            article.querySelector('.news-back').hidden = true;
-            return;
-        }
         let perPage = rows.length, page = 0;
         const render = () => {
             const pages = Math.max(1, Math.ceil(rows.length / perPage));
@@ -2297,7 +2294,8 @@ function initFlipCard(card) {
     // 封面正面「最新公告」一行：抓日期最新的那則，點了翻到背面直接打開
     document.querySelectorAll('.hero-flip').forEach(card => {
         const line = card.querySelector('.hero-latest');
-        const items = [...card.querySelectorAll('.hero-news .news-item')];
+        // 封面只放真的公告，範例（有 .news-sample）只留在背面清單
+        const items = [...card.querySelectorAll('.hero-news .news-item')].filter(b => !card.querySelector(`.news-detail[data-news="${b.dataset.news}"] .news-sample`));
         if (!line || !items.length) return;
         /* 2026-12-08 擁有者同意：只挑「今天以前」的公告（日期寫在未來的還沒發布）；
            最新那則超過 30 天，正面這一條自動藏起來，免得讓人覺得很久沒更新（背面清單照常） */
@@ -2318,7 +2316,6 @@ function initFlipCard(card) {
             e.stopPropagation();
             card._setFlipped?.(true);
             newest.click();
-            if (items.length === 1) card.querySelector('.pcard-to-front')?.focus({ preventScroll: true });
         });
     });
     document.querySelectorAll('.hero-explore, .news-product-link').forEach(link => {

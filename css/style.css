@@ -10301,3 +10301,47 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
 .pcard:not(.is-flipped) > .pcard-inner > .pcard-back,
 .pcard.is-flipped > .pcard-inner > .pcard-front { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pcard > .pcard-inner > .pcard-face { transition: none; } }
+
+/* ===================== 2026-12-23 模擬開賣：口味、數量、公告條列 ===================== */
+#products .flavor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-self: stretch; padding: 4px; border-radius: 100px;
+    background: color-mix(in srgb, var(--apple-text) 7%, transparent); }
+html body #products .flavor-btn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 100px; background: none; cursor: pointer;
+    font: 600 15px/1.2 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--apple-text) !important;
+    -webkit-tap-highlight-color: transparent; transition: background-color .2s ease-out, transform .16s ease-out; }
+html body #products .flavor-btn[aria-checked="true"] { background: var(--brand-cyan) !important; color: #1D1D1F !important; }
+#products .flavor-btn:active, #products .pcard-qty-btn:active:not(:disabled) { transform: scale(.96); }
+#products .flavor-btn:focus-visible { outline: 2px solid var(--brand-cyan-text); outline-offset: 2px; }
+#products .buy-foot { display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: 12px; }
+html body #products .buy-note { margin: 0; font-size: 14px; color: var(--apple-sub) !important; }
+/* 模擬開賣時藏匯款資料；js/member.js 的 SIMULATED_SALE 改成 false 就恢復 */
+html:not(.sale-sim) .checkout-sim, html.sale-sim .checkout-real,
+html.sale-sim #checkout-done :is(.checkout-payment-card, .checkout-done-steps, .checkout-done-line) { display: none !important; }
+/* 公告：點開一則時整張都是這一則，標題在上、回列表在下 */
+html body #home .hero-news .news-detail { justify-content: flex-start; }
+html body #home .hero-news .news-detail .news-body { flex: 1 1 auto; font-size: 18px; line-height: 1.85; }
+/* 購物車放得下三種口味：放不下時中間可以捲，合計和送出固定在底下 */
+html body #cart-modal #cart-body:not([hidden]) { overflow-y: auto; overscroll-behavior: contain; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; }
+html body #cart-modal .cart-checkout:not([hidden]), html body #cart-modal .cart-checkout-fields { flex: 1 0 auto; min-height: auto; }
+html body #cart-modal .cart-checkout-foot { position: sticky; bottom: 0; z-index: 3; margin-inline: -4px; padding: 12px 4px 0; background: var(--apple-card); }
+html body #cart-modal .cart-checkout-fields:has(.date-picker-panel:not([hidden])) { position: relative; z-index: 4; }
+/* 模擬訂單完成畫面 */
+html.sale-sim .checkout-done-due::before { content: none; }
+html.sale-sim .checkout-done-actions { grid-template-columns: 1fr; }
+html.sale-sim body #checkout-done .checkout-done-amount span { color: #1D1D1F !important; opacity: 1; }
+@media (min-width: 1025px) {
+    /* 電腦版：名稱價格、口味、數量購買排成一整列，不擠在左邊 */
+    html body #products .pcard-front .xcard-copy { width: 100%; display: grid; grid-template-columns: 1fr 1.2fr 1.4fr; align-items: center; gap: 12px clamp(24px, 3vw, 64px); }
+    html body #products .pcard-front .xcard-copy > .lr-row { margin: 0; }
+    html body #products .pcard-front .buy-foot { grid-column: 1 / -1; }
+    html body #shop .xpanel-store:has(.shop-direct:not([hidden])) { display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto; align-items: end; gap: 24px 48px; }
+    #shop .xpanel-store:has(.shop-direct:not([hidden])) .store-head { width: 100%; }
+    #shop .xpanel-store:has(.shop-direct:not([hidden])) .store-list { grid-area: 1 / 2 / 3 / 3; align-self: stretch; }
+    html body #shop .xpanel-store .shop-direct { margin: 0; }
+}
+/* 只讓購物車中間捲，整個視窗不跟著被推上去 */
+html body #cart-modal .cart-modal-box { overflow: clip; }
+@media (min-width: 600px) and (max-width: 1024px) {
+    html body #products .pcard-front .xcard-copy { width: 100%; }
+    html body #shop .xpanel-store .shop-direct { width: 100%; max-width: none; }
+}
+html body #cart-modal #cart-body:not([hidden]) { scroll-padding-bottom: 150px; }

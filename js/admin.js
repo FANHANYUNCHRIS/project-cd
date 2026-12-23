@@ -14,8 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const OWNER_HASH = 'bd676092e81b7626884ada9a6f629e24bc3a27d0ddf68b640f09abaa1c7c6b99';
     // 商品定價（和 js/script.js 的 productsData 對齊；改價格時兩邊都要改）
-    // 2026-12-18 鳳梨酥下架、改賣磅蛋糕（還沒定價；定價後填進 '2'）
-    const PRICE_LIST = { '1': { name: '土鳳梨酥', price: 500 } };
+    const PRICE_LIST = {
+        '1': { name: '土鳳梨酥', price: 500 },
+        '2': { name: '原味磅蛋糕', price: 500 },
+        '3': { name: '巧克力磅蛋糕', price: 500 },
+        '4': { name: '檸檬磅蛋糕', price: 500 }
+    };
     // 2026-12-15 擁有者：加「已收款」。待收款 → 已收款（對完帳）→ 已完成（出貨）；「待處理」分頁＝還沒完成的（待收款＋已收款）
     const STATUS = { new: '待收款', paid: '已收款', completed: '已完成', cancelled: '已取消' };
     const FILTER_LABEL = { new: '待處理', completed: '已完成', cancelled: '已取消', all: '全部' };
@@ -72,14 +76,14 @@ document.addEventListener('DOMContentLoaded', () => {
         logoutBtn.hidden = !(state === 'orders' || state === 'denied') || DEMO;
     }
 
-    /* 金額核對：小計要等於各品項單價×盒數，已知商品的單價要等於定價 */
+    /* 金額核對：小計要等於各品項單價×數量，已知商品的單價要等於定價 */
     function priceProblem(order) {
         const items = order.items || [];
         let sum = 0;
         for (const it of items) {
             const qty = Number(it.qty) || 0;
             const price = Number(it.price) || 0;
-            if (qty <= 0 || !Number.isInteger(qty)) return '有品項的盒數不正常';
+            if (qty <= 0 || !Number.isInteger(qty)) return '有品項的數量不正常';
             const known = PRICE_LIST[it.productId];
             if (known && price !== known.price) return `${it.name || known.name} 單價是 ${money(price)}，定價是 ${money(known.price)}`;
             sum += price * qty;
@@ -175,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else title = dateLabel(g.key);
             const boxes = g.items.reduce((s, o) => s + (o.items || []).reduce((t, i) => t + (Number(i.qty) || 0), 0), 0);
             return `<section class="ad-group ${cls}">
-                <h2 class="ad-group-head"><strong>${esc(title)}</strong><span class="ad-group-sum">${boxes} 盒</span></h2>
+                <h2 class="ad-group-head"><strong>${esc(title)}</strong><span class="ad-group-sum">${boxes} 條</span></h2>
                 <div class="ad-group-list">${g.items.map(orderCard).join('')}</div>
             </section>`;
         }).join('');
@@ -301,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function demoSource() {
         const ts = (offsetDays, h) => { const d = new Date(); d.setDate(d.getDate() + offsetDays); d.setHours(h, 12, 0, 0); return { toDate: () => d }; };
-        const item = (qty, price = 500) => ({ productId: '2', name: '磅蛋糕', price, qty });
+        const item = (qty, price = 500) => ({ productId: '2', name: '原味磅蛋糕', price, qty });
         orders = [
             { id: 'd1', customerName: '王小明', phone: '0912-345-678', email: 'ming@example.com', items: [item(2)], subtotal: 1000, pickupDate: todayStr(), pickupChain: '7-11', pickupStore: '民生門市', note: '匯款後五碼 12345', status: 'paid', createdAt: ts(-6, 21) },
             { id: 'd2', customerName: '陳美玲', phone: '0988123456', items: [item(1)], subtotal: 500, pickupDate: todayStr(), note: '', status: 'new', createdAt: ts(-5, 9) },
