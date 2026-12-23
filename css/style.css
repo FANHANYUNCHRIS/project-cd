@@ -10616,3 +10616,10 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
     :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-rows li > span { font-size: 13px !important; line-height: 1.35 !important; }
     :is(#x-none#x-none#x-none#x-none, html) body #products .pcard-back .pcard-lower-full .pcard-sheet .pcard-nutrition-note { font-size: 12px !important; padding: 2px 0 !important; }
 }
+
+/* 最小的手機：購物說明的標題縮成一行、內文收緊，一條條款才放得進一頁，不會被切掉（2026-12-24） */
+@media (max-width: 340px), (max-height: 600px) and (max-width: 767px) {
+    :is(#x-none#x-none#x-none#x-none, html) body #policy-modal h2 { font-size: 23px !important; white-space: nowrap; }
+    :is(#x-none#x-none#x-none#x-none, html) body #policy-modal #policy-modal-body li { padding-block: 8px !important; }
+    :is(#x-none#x-none#x-none#x-none, html) body #policy-modal #policy-modal-body .hs-text p { font-size: 13px !important; line-height: 1.5 !important; }
+}
