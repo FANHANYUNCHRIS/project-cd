@@ -35,5 +35,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 2026-12-23：GitHub 有時上傳完要幾秒才查得到檔案，馬上發布會失敗，先等一下
+      - run: sleep 10
       - id: deployment
         uses: actions/deploy-pages@v4
