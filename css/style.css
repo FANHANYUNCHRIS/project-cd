@@ -10390,7 +10390,7 @@ html body:has(#products .pcard.is-flipped) .section-dots { opacity: 0 !important
 :is(#x-none#x-none#x-none, html) body :is(.pshot-light, .xcard-hero-sky, .hero-snow) { display: none !important; }
 
 /* ===================== 卡片邊加明顯＋營養標示＋空購物車（擁有者 2026-12-23）===================== */
-:is(#x-none#x-none#x-none, html) body .pcard-face:not(#x-none) { box-shadow: inset 0 0 0 2px #C4C4CB, 0 2px 8px rgb(29 29 31 / .1) !important; }
+:is(#x-none#x-none#x-none, html) body .pcard-face:not(#x-none) { box-shadow: inset 0 0 0 2px #1D1D1F !important; }
 
 :is(#x-none#x-none, html) body #products .pcard-back .pcard-sheet:has(.pcard-nutrition) { padding: 0 !important; }
 #products .nut-wrap { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
@@ -10438,7 +10438,7 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 .mcard {
     position: relative; box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586; padding: 20px 22px; border-radius: 26px;
     display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #1D1D1F;
-    background: #FFFFFF; border: 2px solid #C4C4CB; /* 擁有者 2026-12-23：蘋果白，跟其他卡片同一種邊 */
+    background: #FFFFFF; border: 2px solid #1D1D1F; /* 擁有者 2026-12-23：蘋果白底、蘋果黑邊，跟其他卡片同一種 */
     touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .mcard-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -10481,3 +10481,9 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
     :is(#x-none#x-none, html) body #products .pcard-buy-row .pcard-qty { width: 116px; min-width: 0; padding: 0 !important; gap: 0 !important; }
     :is(#x-none#x-none, html) body #products .pcard-buy-row .xcard-buy { min-width: 0; padding-inline: 4px !important; font-size: 13px !important; letter-spacing: 0 !important; }
 }
+
+/* 白色版的彈出卡片（購物說明、與我聯繫等）也用蘋果黑邊；購物車、會員、登入在手機是滿版，沒有邊 */
+:is(#x-none#x-none#x-none, html)[data-theme="light"] body .modal-container.hsheet { box-shadow: inset 0 0 0 2px #1D1D1F !important; border-color: transparent !important; outline: 0 !important; }
+:is(#x-none#x-none#x-none, html)[data-theme="dark"] body .modal-container.hsheet { box-shadow: inset 0 0 0 2px #48484A !important; border-color: transparent !important; outline: 0 !important; }
+:is(#x-none#x-none#x-none, html) body .modal-container.hsheet::after { content: none !important; display: none !important; }
+:is(#x-none#x-none#x-none, html) body #account-modal .mcard { border-color: #1D1D1F !important; }
