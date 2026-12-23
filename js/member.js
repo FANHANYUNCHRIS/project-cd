@@ -335,8 +335,121 @@ document.addEventListener('DOMContentLoaded', () => {
         renderHistoryMonth();
     });
 
+    /* --- 2026-12-24 擁有者：會員自己修改資料、開關優惠通知、申請刪除帳號 ---
+       刪除是「申請」：在會員文件寫 deleteRequestedAt，店主在後台看到後再處理（訂單紀錄可能要依法保留）。
+       服務條款或隱私權有改內容時，TERMS_VERSION 也要改成新的日期。 */
+    const TERMS_VERSION = '2026-12-24';
+    const gameCard = document.getElementById('game-card');
+    const editForm = document.getElementById('account-edit');
+    const deleteBox = document.getElementById('account-delete');
+    const editMsg = document.getElementById('edit-msg');
+    const deleteMsg = document.getElementById('delete-msg');
+    const editMonth = document.getElementById('edit-month');
+    const editDay = document.getElementById('edit-day');
+    let profileData = {};
+
+    const fillDays = () => {
+        const keep = editDay.value;
+        const total = editMonth.value ? new Date(2024, Number(editMonth.value), 0).getDate() : 31;
+        editDay.innerHTML = '<option value="">日</option>' + Array.from({ length: total }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1} 日</option>`).join('');
+        editDay.value = keep;
+        if (editDay.selectedIndex < 0) editDay.value = '';
+    };
+    editMonth.innerHTML = '<option value="">月</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1} 月</option>`).join('');
+    fillDays();
+    editMonth.addEventListener('change', fillDays);
+
+    // view：'card' 會員卡、'edit' 修改資料、'delete' 申請刪除
+    function showAccountView(view) {
+        gameCard.classList.toggle('is-editing', view !== 'card');
+        editForm.hidden = view !== 'edit';
+        deleteBox.hidden = view !== 'delete';
+        editMsg.hidden = deleteMsg.hidden = true;
+        document.getElementById('edit-delete').textContent = profileData.deleteRequestedAt ? '已申請刪除帳號' : '申請刪除帳號';
+        if (view === 'delete') {
+            const asked = !!profileData.deleteRequestedAt;
+            document.getElementById('account-delete-text').innerHTML = (asked
+                ? [`${formatDateSlash(profileData.deleteRequestedAt)} 已收到申請，我們會在 30 天內處理。`, '改變心意的話，可以在處理前取消申請。']
+                : ['我們確認後，會在 30 天內刪除你的帳號和會員資料。', '等級、累積金額會一起消失，不能復原。', '還沒完成的訂單會先處理完；依法要保留的訂單紀錄，會保留到期限結束。']
+            ).map(t => `<li>${t}</li>`).join('');
+            document.querySelector('#delete-confirm .btn-text').textContent = asked ? '取消申請' : '確定申請';
+            const confirmBtn = document.getElementById('delete-confirm');
+            confirmBtn.classList.toggle('is-danger', !asked);
+            confirmBtn.classList.toggle('is-main', asked);
+        }
+    }
+
+    document.getElementById('btn-account-edit').addEventListener('click', () => {
+        if (!currentUser) return;
+        const uid = currentUser.uid;
+        db.collection('users').doc(uid).get().then(doc => {
+            if (!currentUser || currentUser.uid !== uid) return;
+            profileData = doc.exists ? { ...doc.data() } : {};
+            document.getElementById('edit-name').value = profileData.displayName || '';
+            document.getElementById('edit-phone').value = profileData.phone || '';
+            const [m = '', d = ''] = String(profileData.birthday || '').split('-');
+            editMonth.value = m;
+            fillDays();
+            editDay.value = d;
+            document.getElementById('edit-marketing').checked = !!profileData.marketingOptIn;
+            showAccountView('edit');
+        }).catch(() => {
+            btnAccountLogout.closest('.mv2-actions').querySelector('#btn-account-edit .btn-text').textContent = '讀取失敗，再試一次';
+        });
+    });
+    document.getElementById('edit-cancel').addEventListener('click', () => showAccountView('card'));
+    document.getElementById('edit-delete').addEventListener('click', () => showAccountView('delete'));
+    document.getElementById('delete-back').addEventListener('click', () => showAccountView('edit'));
+
+    editForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const uid = currentUser.uid;
+        const name = document.getElementById('edit-name').value.trim();
+        const fail = text => { editMsg.textContent = text; editMsg.hidden = false; };
+        editMsg.hidden = true;
+        if (!name) return fail('請填姓名');
+        if (!!editMonth.value !== !!editDay.value) return fail('生日請月和日都選，或都不選');
+        const optIn = document.getElementById('edit-marketing').checked;
+        const changes = {
+            displayName: name,
+            phone: document.getElementById('edit-phone').value.trim(),
+            birthday: editMonth.value ? `${editMonth.value}-${editDay.value}` : null
+        };
+        if (optIn !== !!profileData.marketingOptIn) {
+            changes.marketingOptIn = optIn;
+            changes.marketingChangedAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+        const btn = document.getElementById('edit-save');
+        setSubmitLoading(btn, true);
+        db.collection('users').doc(uid).set(changes, { merge: true })
+            .then(() => { renderAccountProfile(uid); showAccountView('card'); })
+            .catch(() => fail('沒有存成功，請檢查網路後再試一次'))
+            .finally(() => setSubmitLoading(btn, false));
+    });
+
+    document.getElementById('delete-confirm').addEventListener('click', () => {
+        if (!currentUser) return;
+        const uid = currentUser.uid;
+        const ref = db.collection('users').doc(uid);
+        const btn = document.getElementById('delete-confirm');
+        const asked = !!profileData.deleteRequestedAt;
+        deleteMsg.hidden = true;
+        setSubmitLoading(btn, true);
+        ref.set({ deleteRequestedAt: asked ? null : firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+            .then(() => ref.get())
+            .then(doc => { profileData = { ...doc.data() }; setSubmitLoading(btn, false); showAccountView('delete'); })
+            .catch(() => {
+                setSubmitLoading(btn, false);
+                deleteMsg.textContent = '沒有送出成功，請檢查網路後再試一次';
+                deleteMsg.hidden = false;
+            });
+    });
+
     function openAccountModal() {
         if (!currentUser) return;
+        document.querySelector('#btn-account-edit .btn-text').textContent = '修改資料';
+        showAccountView('card');
         if (window.resetGameCard) window.resetGameCard();
         renderAccountProfile(currentUser.uid);
         loadAccountHistory(currentUser.uid);
@@ -458,6 +571,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     birthday: birthday || null,
                     preferredStore: preferredStore || null,
                     marketingOptIn: marketingOptIn,
+                    // 同意紀錄：以後有爭議時查得到誰在什麼時候同意哪一版（含「未滿 18 歲已取得家長同意」）
+                    termsVersion: TERMS_VERSION,
+                    termsAcceptedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     loginCount: 1,
                     points: 0,
                     completedSpend: 0,
@@ -755,6 +871,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartUnsubscribe) { cartUnsubscribe(); cartUnsubscribe = null; }
         cartItems = [];
         // 登出時清掉會員卡（Gemini 2026-12-07）
+        profileData = {};
+        editForm.reset();
+        showAccountView('card');
         ['account-info-name', 'account-info-email', 'account-info-phone', 'account-info-birthday', 'account-info-created',
          'game-hero-class', 'account-info-spend', 'game-order-count', 'account-tier-progress-text'].forEach(id => {
             const el = document.getElementById(id); if (el) el.textContent = '—';

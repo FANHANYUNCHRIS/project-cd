@@ -22,13 +22,13 @@
     <link rel="preconnect" href="https://www.gstatic.com">
     <link rel="preconnect" href="https://firestore.googleapis.com">
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
-    <link rel="stylesheet" href="css/admin.css?v=20261215-paid">
+    <link rel="stylesheet" href="css/admin.css?v=20261224-member">
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous" defer></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
-    <script src="js/admin.js?v=20261218-poundcake" defer></script>
+    <script src="js/admin.js?v=20261224-member" defer></script>
 </head>
 <body>
 
@@ -78,6 +78,9 @@
                 <span class="ad-stat-num"><small>$</small><span id="ad-stat-month">0</span></span>
             </div>
         </div>
+
+        <!-- 會員申請刪除帳號：有人申請才出現 -->
+        <div id="ad-deletes" class="ad-deletes" hidden></div>
 
         <div class="ad-tools">
             <div class="ad-seg" role="tablist" aria-label="篩選訂單">

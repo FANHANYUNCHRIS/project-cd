@@ -10644,3 +10644,54 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
     :is(#x-none#x-none, html) body #auth-modal #signup-form .auth-checkbox-row { min-height: 32px !important; padding-block: 0 !important; margin: 0 !important; }
     :is(#x-none#x-none, html) body #auth-modal #signup-form .form-submit-area { margin: 0 !important; }
 }
+
+/* ===================== 會員：修改資料、優惠通知、申請刪除（擁有者 2026-12-24）===================== */
+:is(#x-none#x-none, html) body #account-modal .mv2-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: auto 0 0; }
+:is(#x-none#x-none, html) body #account-modal .mv2-actions .mv2-logout { margin: 0 !important; }
+:is(#x-none#x-none, html) body #account-modal .is-editing > :is(.mv2-hero, .mv2-tabs, .game-card-stage) { display: none !important; }
+.medit[hidden] { display: none !important; }
+.medit { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; color: var(--apple-text); }
+.medit-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.3; color: inherit; }
+.medit-row { display: flex; flex-direction: column; gap: 6px; }
+.medit-row > :is(label, span) { font-size: 14px; color: var(--apple-sub); }
+:is(#x-none#x-none, html) body .medit :is(input[type="text"], input[type="tel"], select) {
+    width: 100%; height: 48px; min-height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--apple-line) !important; border-radius: 16px;
+    background-color: var(--apple-card-2) !important; color: var(--apple-text) !important; font: 500 16px/1.2 inherit; font-family: inherit; -webkit-appearance: none; appearance: none;
+}
+:is(#x-none#x-none, html) body .medit select { padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 18px !important; }
+.medit-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.medit-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; border-block: 1px solid var(--apple-line); font-size: 16px; font-weight: 700; cursor: pointer; }
+.medit-switch small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--apple-sub); }
+.medit-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.medit-switch i { flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: #8E8E93; transition: background-color .2s; }
+.medit-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.medit-switch input:checked + i { background: #3CCFD3; }
+.medit-switch input:checked + i::after { transform: translateX(20px); }
+.medit-switch input:focus-visible + i { outline: 2px solid var(--apple-text); outline-offset: 2px; }
+.medit-msg { margin: 0; font-size: 14px; font-weight: 700; color: #B30000; }
+html[data-theme="dark"] .medit-msg { color: #FF8A80; }
+.medit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+:is(#x-none#x-none, html) body .medit .medit-btn { min-height: 48px; border: 0 !important; border-radius: 24px; background: var(--apple-card-2) !important; color: var(--apple-text) !important; font: inherit; font-size: 16px; font-weight: 800; }
+:is(#x-none#x-none, html) body .medit .medit-btn .btn-text { color: inherit !important; }
+:is(#x-none#x-none, html) body .medit .medit-btn.is-main { background: #FF7EB3 !important; color: #1D1D1F !important; }
+:is(#x-none#x-none, html) body .medit .medit-btn.is-danger { background: #B30000 !important; color: #FFFFFF !important; }
+:is(#x-none#x-none, html) body .medit .medit-link { align-self: center; min-height: 44px; padding: 0 12px; border: 0 !important; background: none !important; color: var(--apple-sub) !important; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.medit-list { margin: 0; padding: 0; list-style: none; }
+.medit-list li { padding: 16px 0; border-bottom: 1px solid var(--apple-line); font-size: 16px; line-height: 1.6; }
+.medit-list li:first-child { border-top: 1px solid var(--apple-line); }
+@media (max-height: 700px) { .medit { gap: 8px; } .medit-title { font-size: 20px; } .medit-row { gap: 4px; } :is(#x-none#x-none, html) body .medit :is(input[type="text"], input[type="tel"], select) { height: 44px; min-height: 44px; } }
+/* 註冊同意：未滿 18 歲那句接在同意下面一行小字 */
+#auth-modal .auth-age { display: block; font-size: 12px; line-height: 1.3; color: var(--apple-sub); }
+:is(#x-none#x-none#x-none, html) body #account-modal .medit-row > :is(label, span), :is(#x-none#x-none#x-none, html) body #account-modal .medit-switch small { color: var(--apple-sub) !important; }
+:is(#x-none#x-none#x-none, html) body #account-modal .medit-switch > span { color: var(--apple-text) !important; }
+:is(#x-none#x-none#x-none, html) body #account-modal .medit-msg { color: #B30000 !important; }
+:is(#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .medit-msg { color: #FF8A80 !important; }
+:is(#x-none#x-none, html) body #account-modal .mv2-actions .mv2-logout { padding-inline: 8px !important; white-space: nowrap; }
+@media (max-width: 1024px) and (min-height: 761px) {
+    #account-edit.medit { gap: 24px; } #account-edit .medit-row { gap: 8px; } #account-edit .medit-switch { min-height: 72px; }
+    :is(#x-none#x-none, html) body #account-edit :is(input[type="text"], input[type="tel"], select) { height: 52px; min-height: 52px; }
+}
+@media (max-height: 600px) {
+    #account-edit.medit { gap: 4px; } #account-edit .medit-row { gap: 2px; } #account-edit .medit-switch { min-height: 48px; padding: 4px 0; margin-top: 4px; }
+    :is(#x-none#x-none, html) body #account-edit .medit-btn { min-height: 44px; }
+}

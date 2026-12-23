@@ -149,6 +149,18 @@ document.addEventListener('DOMContentLoaded', () => {
         </article>`;
     }
 
+    // 2026-12-24：會員申請刪除帳號。帳號只能到 Firebase 後台刪，這裡負責提醒，並列出 30 天期限和要刪的編號
+    function renderDeletes(users) {
+        const box = $('ad-deletes');
+        const day = d => `${d.getMonth() + 1}/${d.getDate()}`;
+        box.hidden = !users.length;
+        box.innerHTML = !users.length ? '' : `<h2>申請刪除帳號（${users.length}）</h2>` + users.map(u => {
+            const at = u.deleteRequestedAt && u.deleteRequestedAt.toDate ? u.deleteRequestedAt.toDate() : new Date();
+            const due = new Date(at); due.setDate(due.getDate() + 30);
+            return `<p><b>${esc(u.displayName) || '（沒填姓名）'}</b><span>${esc(u.email)}</span><span>${day(at)} 申請，${day(due)} 前要處理</span><small>編號 ${esc(u.id)}</small></p>`;
+        }).join('') + '<p class="ad-deletes-how">先確認沒有未完成的訂單，再到 Firebase 後台刪除這個編號的登入帳號、會員資料和購物車。</p>';
+    }
+
     function render() {
         renderStats();
         const today = todayStr(), tomorrow = todayStr(1);
@@ -262,10 +274,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         auth.onAuthStateChanged(async user => {
             if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+            renderDeletes([]);
             if (!user) { show('login'); return; }
             const isOwner = user.email && (await sha256(user.email.trim().toLowerCase())) === OWNER_HASH;
             if (!isOwner) { show('denied'); return; }
             show('loading');
+            db.collection('users').where('deleteRequestedAt', '>', new Date(0)).get()
+                .then(snap => renderDeletes(snap.docs.map(d => ({ ...d.data(), id: d.id }))))
+                .catch(err => { console.error('讀取刪除申請失敗', err); toast('刪除帳號申請讀取失敗'); });
             unsubscribe = db.collection('orders').onSnapshot({ includeMetadataChanges: true }, snap => {
                 if (snap.empty && snap.metadata.fromCache) return; // 本機還沒有資料：等網路那份
                 orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -318,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.ad-bar h1').insertAdjacentHTML('beforeend', '<span class="ad-demo-tag">示範</span>');
         show('orders');
         render();
+        renderDeletes([{ id: 'demo-user', displayName: '<b>示範會員</b>', email: 'demo@project-cd.test', deleteRequestedAt: ts(-2, 10) }]);
         return {
             async setStatus(order, next) {
                 await new Promise(r => setTimeout(r, 250));

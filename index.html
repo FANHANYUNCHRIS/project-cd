@@ -118,10 +118,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/tc-700-a.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261224-form">
+    <link rel="stylesheet" href="css/style.css?v=20261224-member">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261224-form" defer></script>
+    <script src="js/script.js?v=20261224-member" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/icons.css?v=20261224-care">
@@ -134,7 +134,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261223-line" defer></script>
-    <script src="js/member.js?v=20261224-ship" defer></script>
+    <script src="js/member.js?v=20261224-member" defer></script>
     <script src="js/pagination.js?v=20261214-typing" defer></script>
 </head>
 
@@ -913,12 +913,12 @@
                 <label class="auth-checkbox-row">
                     <input type="checkbox" id="signup-terms" required>
                     <span class="auth-checkbox-mark"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                    <span class="auth-checkbox-text">我同意 <a href="#" class="policy-link" data-policy="terms">服務條款</a> 與 <a href="#" class="policy-link" data-policy="privacy">隱私權政策</a><span class="required-star">*</span></span>
+                    <span class="auth-checkbox-text">我同意 <a href="#" class="policy-link" data-policy="terms">服務條款</a> 與 <a href="#" class="policy-link" data-policy="privacy">隱私權政策</a><span class="required-star">*</span><small class="auth-age">未滿 18 歲，已取得家長同意</small></span>
                 </label>
                 <label class="auth-checkbox-row">
                     <input type="checkbox" id="signup-marketing">
                     <span class="auth-checkbox-mark"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                    <span class="auth-checkbox-text">我願意收到優惠活動簡訊／LINE 通知（選填）</span>
+                    <span class="auth-checkbox-text">願意收到優惠簡訊／LINE（選填）</span>
                 </label>
 
                 <p class="auth-error" id="signup-error" hidden></p>
@@ -991,7 +991,10 @@
                                 <div><dt>生日</dt><dd id="account-info-birthday">—</dd></div>
                                 <div><dt>加入</dt><dd id="account-info-created">—</dd></div>
                             </dl>
-                            <button type="button" class="account-logout-btn mv2-logout" id="btn-account-logout"><span class="btn-text">登出</span></button>
+                            <div class="mv2-actions">
+                                <button type="button" class="account-logout-btn mv2-logout" id="btn-account-edit"><span class="btn-text">修改資料</span></button>
+                                <button type="button" class="account-logout-btn mv2-logout" id="btn-account-logout"><span class="btn-text">登出</span></button>
+                            </div>
                         </section>
                         <section class="game-face" id="game-face-1" role="tabpanel" aria-labelledby="game-tab-1" hidden>
                         <div class="account-history-month-nav">
@@ -1017,6 +1020,31 @@
                         </section>
                     </div>
                 </div>
+                <!-- 2026-12-24 擁有者：會員可以自己改資料、開關優惠通知、申請刪除帳號（個資法的更正、停止利用、刪除） -->
+                <form class="medit" id="account-edit" hidden>
+                    <h4 class="medit-title">修改資料</h4>
+                    <div class="medit-row"><label for="edit-name">姓名</label><input type="text" id="edit-name" required maxlength="30" autocomplete="name"></div>
+                    <div class="medit-row"><label for="edit-phone">電話</label><input type="tel" id="edit-phone" required maxlength="20" inputmode="tel" autocomplete="tel" pattern="[0-9\-\s]{9,}" title="請輸入電話號碼"></div>
+                    <div class="medit-row"><span id="edit-birthday-label">生日（選填）</span>
+                        <div class="medit-pair" role="group" aria-labelledby="edit-birthday-label"><select id="edit-month" aria-label="月"></select><select id="edit-day" aria-label="日"></select></div>
+                    </div>
+                    <label class="medit-switch"><span>優惠通知<small>簡訊或 LINE，隨時可以關</small></span><input type="checkbox" role="switch" id="edit-marketing"><i aria-hidden="true"></i></label>
+                    <p class="medit-msg" id="edit-msg" role="alert" hidden></p>
+                    <div class="medit-actions">
+                        <button type="button" class="medit-btn" id="edit-cancel">返回</button>
+                        <button type="submit" class="medit-btn is-main" id="edit-save"><span class="btn-text">儲存</span></button>
+                    </div>
+                    <button type="button" class="medit-link" id="edit-delete">申請刪除帳號</button>
+                </form>
+                <section class="medit" id="account-delete" aria-labelledby="account-delete-title" hidden>
+                    <h4 class="medit-title" id="account-delete-title">申請刪除帳號</h4>
+                    <ul class="medit-list" id="account-delete-text"></ul>
+                    <p class="medit-msg" id="delete-msg" role="alert" hidden></p>
+                    <div class="medit-actions">
+                        <button type="button" class="medit-btn" id="delete-back">返回</button>
+                        <button type="button" class="medit-btn is-danger" id="delete-confirm"><span class="btn-text">確定申請</span></button>
+                    </div>
+                </section>
             </div>
         </div>
     </div>

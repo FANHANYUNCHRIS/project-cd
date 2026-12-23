@@ -265,3 +265,10 @@ button { cursor: pointer; touch-action: manipulation; }
 .ad-group-sum { font: 700 15px var(--font-brand); color: var(--ink-soft); }
 /* 2026-12-14 結帳加門市：訂單卡顯示取貨超商＋門市 */
 .ad-store { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+
+/* 會員申請刪除帳號（2026-12-24） */
+.ad-deletes[hidden] { display: none; }
+.ad-deletes { margin: 12px 0; padding: 16px; border: 1px solid #B30000; border-radius: 16px; background: var(--card); }
+.ad-deletes h2 { margin: 0 0 8px; font-size: 17px; }
+.ad-deletes p { display: grid; gap: 2px; margin: 0; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+.ad-deletes b { font-size: 16px; }
