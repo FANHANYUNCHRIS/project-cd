@@ -7851,7 +7851,6 @@ body { background: var(--glass-page); }
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.16s ease;
 }
-.news-item:active { transform: scale(0.98); background: rgb(255 255 255 / 0.08); }
 .news-item:focus-visible, .news-back:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 .news-item time { grid-column: 1; font: 700 22px/1 'Cormorant Garamond', serif; color: var(--gold-soft); }
 .news-item .news-tag { grid-column: 2; justify-self: start; }
@@ -8090,7 +8089,6 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
     border-radius: 0;
     background: none;
 }
-.news-item:active { background: rgb(255 255 255 / 0.05); }
 .news-item time { grid-column: 1; grid-row: 1; font-size: 20px; }
 .news-item .news-tag { grid-column: 2; grid-row: 1; justify-self: end; }
 .news-item .news-title { grid-column: 1; grid-row: 2; font-size: 17px; }
@@ -8580,7 +8578,6 @@ html.kb-open[data-theme="light"] .hsheet-overlay.modal-overlay { background: #ee
 .hero-latest time { flex: none; font-family: 'Cormorant Garamond', serif; font-size: 16px; color: rgb(255 255 255 / 0.6); }
 .hero-latest-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hero-latest svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.6; }
-.hero-latest:active { transform: scale(0.98); }
 .hero-latest:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 
 /* 會員卡資訊：名字、等級改成清單列（擁有者 2026-11-30 不放標誌） */
@@ -8690,7 +8687,8 @@ button:not(.x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.
     transition-duration: 0.18s;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-button:not(.x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .btn-modal-cta:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .btn-modal-cta-secondary:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, a.fsocial:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .store-row:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .site-footer-links a:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .contact-line-link:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .hero-latest:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-links a:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-icon-btn:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-icon-link:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active {
+/* 公告不要按下去的感覺（擁有者 2026-12-23） */
+button:not(.x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):not(.news-item):not(.hero-latest):active, .btn-modal-cta:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .btn-modal-cta-secondary:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, a.fsocial:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .store-row:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .site-footer-links a:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .contact-line-link:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-links a:not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-icon-btn:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active, .nav-icon-link:not(x-none):not(:disabled):not([aria-disabled="true"]):not(.pcard):not(.xcard):active {
     scale: 0.96;
     filter: brightness(0.9);
     box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
@@ -9987,18 +9985,7 @@ html body .hs-tri { display: none !important; }
     height: var(--dial);
     margin-bottom: clamp(16px, 3dvh, 32px);
 }
-.cd-dial::before {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: -1;
-}
-.cd-dial::before {
-    inset: -40%;
-    background: radial-gradient(ellipse 52% 44% at 35% 35%, rgb(60 207 211 / .15), transparent),
-                radial-gradient(ellipse 48% 42% at 65% 68%, rgb(255 126 179 / .12), transparent);
-}
+/* 首頁標誌後面不放光暈或影子（擁有者 2026-12-23） */
 html body #home .hero-flip .cd-dial .hero-logo-cd { width: 100% !important; margin: 0; }
 html body #home .hero-brand-group .xcard-hero-title {
     font-size: clamp(40px, min(14vw,7dvh), 80px) !important;
@@ -10162,10 +10149,6 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
 }
 
 /* 手機短螢幕給圖和字各自保留高度，五個主題都能在底欄以上完整顯示。 */
-#home .cd-dial::before {
-    -webkit-mask-image: radial-gradient(closest-side,black 44%,transparent);
-    mask-image: radial-gradient(closest-side,black 44%,transparent);
-}
 #products .cake-caption { z-index: 7; color: var(--apple-text); opacity: .72; }
 #products.is-inview .pshot img, #products.is-inview .pshot-floor,
 #products.is-inview .enter { animation-duration: .65s; animation-delay: 0s; }
@@ -10258,14 +10241,14 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
 @media (prefers-reduced-motion: reduce) { .pcard > .pcard-inner > .pcard-face { transition: none; } }
 
 /* ===================== 2026-12-23 模擬開賣：口味、數量、公告條列 ===================== */
-#products .flavor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-self: stretch; padding: 4px; border-radius: 100px;
-    background: color-mix(in srgb, var(--apple-text) 7%, transparent); }
-html body #products .flavor-btn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 100px; background: none; cursor: pointer;
-    font: 600 15px/1.2 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; color: var(--apple-text) !important;
-    -webkit-tap-highlight-color: transparent; transition: background-color .2s ease-out, transform .16s ease-out; }
-html body #products .flavor-btn[aria-checked="true"] { background: var(--brand-cyan) !important; color: #1D1D1F !important; }
-#products .flavor-btn:active, #products .pcard-qty-btn:active:not(:disabled) { transform: scale(.96); }
-#products .flavor-btn:focus-visible { outline: 2px solid var(--brand-cyan-text); outline-offset: 2px; }
+/* 口味：一個按鈕，點了用手機／電腦內建的選單選 */
+#products .flavor { position: relative; display: inline-flex; align-items: center; flex: none; }
+html body #products .flavor-select { -webkit-appearance: none; appearance: none; width: 124px; height: 44px; margin: 0; padding: 0 40px 0 20px; border: 0 !important; border-radius: 100px;
+    background: var(--brand-cyan) !important; color: #1D1D1F !important; cursor: pointer; font: 700 16px/44px 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; transition: transform .16s ease-out; }
+#products .flavor-select option { background: #fff; color: #1D1D1F; }
+#products .flavor svg { position: absolute; right: 13px; width: 18px; height: 18px; fill: none; stroke: #1D1D1F; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#products .flavor-select:active, #products .pcard-qty-btn:active:not(:disabled) { transform: scale(.97); }
+#products .flavor-select:focus-visible { outline: 2px solid var(--brand-cyan-text); outline-offset: 2px; }
 #products .buy-foot { display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: 12px; }
 html body #products .buy-note { margin: 0; font-size: 14px; color: var(--apple-sub) !important; }
 /* 模擬開賣時藏匯款資料；js/member.js 的 SIMULATED_SALE 改成 false 就恢復 */
@@ -10285,7 +10268,7 @@ html.sale-sim .checkout-done-actions { grid-template-columns: 1fr; }
 html.sale-sim body #checkout-done .checkout-done-amount span { color: #1D1D1F !important; opacity: 1; }
 @media (min-width: 1025px) {
     /* 電腦版：名稱價格、口味、數量購買排成一整列，不擠在左邊 */
-    html body #products .pcard-front .xcard-copy { width: 100%; display: grid; grid-template-columns: 1fr 1.2fr 1.4fr; align-items: center; gap: 12px clamp(24px, 3vw, 64px); }
+    html body #products .pcard-front .xcard-copy { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 12px clamp(24px, 3vw, 64px); }
     html body #products .pcard-front .xcard-copy > .lr-row { margin: 0; }
     html body #products .pcard-front .buy-foot { grid-column: 1 / -1; }
     html body #shop .xpanel-store:has(.shop-direct:not([hidden])) { display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto; align-items: end; gap: 24px 48px; }
@@ -10300,3 +10283,5 @@ html body #cart-modal .cart-modal-box { overflow: clip; }
     html body #shop .xpanel-store .shop-direct { width: 100%; max-width: none; }
 }
 html body #cart-modal #cart-body:not([hidden]) { scroll-padding-bottom: 150px; }
+/* 少了一排口味按鈕，空出來的高度給蛋糕圖 */
+@media (max-width: 1024px) { html body #products .pshot { bottom: 180px; } }

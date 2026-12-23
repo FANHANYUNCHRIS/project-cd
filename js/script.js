@@ -525,10 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="xcard-body">
                 <div class="xcard-copy">
-                    <div class="lr-row"><h2 class="xcard-title" id="products-title">${product.name}</h2>${onSale ? `<p class="lr-side lr-price"><small>NT$</small>${unitPrice.toLocaleString()}<span>／條</span></p>` : ''}</div>
-                    <div class="flavor" role="radiogroup" aria-label="口味">
-                        ${product.flavors.map((f, i) => `<button type="button" class="flavor-btn" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-flavor="${i}">${f.name}</button>`).join('')}
-                    </div>
+                    <div class="lr-row"><h2 class="xcard-title" id="products-title">${product.name}</h2><label class="flavor"><span class="sr-only">口味</span><select class="flavor-select">${product.flavors.map((f, i) => `<option value="${i}">${f.name}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label></div>
                     <div class="xcard-actions pcard-buy-row">
                         <div class="pcard-qty" role="group" aria-label="購買數量">
                             <button type="button" class="pcard-qty-btn" data-step="-1" aria-label="少一條" disabled>&minus;</button>
@@ -608,28 +605,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             /* 口味：換圖、換背面的口味和調味，加入購物車時各算一項；數量不歸零 */
             let flavor = product.flavors[0];
-            const flavorBtns = [...section.querySelectorAll('.flavor-btn')];
+            const flavorSelect = section.querySelector('.flavor-select');
             const shot = section.querySelector('.pshot img');
             const backFlavor = section.querySelector('.pcard-back-head .xcard-eyebrow-en');
             const taste = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span')[2];
             product.flavors.forEach(f => { new Image().src = f.image; });
-            function setFlavor(i, focus) {
-                flavor = product.flavors[i];
-                flavorBtns.forEach((b, k) => { b.setAttribute('aria-checked', k === i); b.tabIndex = k === i ? 0 : -1; });
+            flavorSelect.addEventListener('change', () => {
+                flavor = product.flavors[flavorSelect.value];
                 shot.src = flavor.image;
                 backFlavor.textContent = flavor.name;
                 taste.textContent = flavor.taste;
-                if (focus) flavorBtns[i].focus({ preventScroll: true });
-            }
-            flavorBtns.forEach((b, i) => {
-                b.addEventListener('click', () => setFlavor(i));
-                b.addEventListener('keydown', e => {
-                    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-                    if (!d) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setFlavor((i + d + flavorBtns.length) % flavorBtns.length, true);
-                });
             });
             section.querySelectorAll('.pcard-qty-btn').forEach(btn => {
                 btn.addEventListener('click', () => setBuyQty(buyQty + Number(btn.dataset.step)));
@@ -715,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { rootMargin: '200px 0px' });
             io3d.observe(front);
         }
-        const interactive = 'button, a, input, output, canvas, .pcard-qty';
+        const interactive = 'button, a, input, select, output, canvas, .pcard-qty, .flavor';
         front.addEventListener('click', e => {
             if (e.target.closest(interactive) && !e.target.closest('.pcard-to-back')) return;
             setFlipped(true, e.detail === 0);
