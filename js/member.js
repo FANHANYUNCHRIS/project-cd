@@ -641,6 +641,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let cartItems = [];
     let cartUnsubscribe = null;
 
+    // 運費（擁有者 2026-12-24：照 7-11、全家的標準）：台灣本島常溫超商取貨原價 60 元，每筆訂單收一次。
+    // 要改金額，script.js 的常見問題、服務條款和 index.html 的常見問題資料也要一起改
+    const SHIPPING_FEE = 60;
+
     function cartTotal() {
         return cartItems.reduce((sum, it) => sum + it.price * it.qty, 0);
     }
@@ -719,12 +723,12 @@ document.addEventListener('DOMContentLoaded', () => {
             cartItemsList.appendChild(li);
         });
 
-        cartSubtotalEl.textContent = 'NT$ ' + cartTotal().toLocaleString();
+        cartSubtotalEl.textContent = 'NT$ ' + (cartTotal() + SHIPPING_FEE).toLocaleString();
         const boxes = cartItems.reduce((n, i) => n + i.qty, 0);
         const cartCountEl = document.getElementById('cart-count');
         if (cartCountEl) cartCountEl.textContent = '共 ' + boxes + ' 條';
         const subLabel = cartSummaryEl.querySelector('span');
-        if (subLabel) subLabel.textContent = `合計・${boxes} 條`;
+        if (subLabel) subLabel.innerHTML = `合計・${boxes} 條<small class="cart-ship">含運費 NT$ ${SHIPPING_FEE}</small>`;
         renderCartBadge();
     }
 
@@ -1012,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
         checkoutDone.hidden = false;
         if (SIMULATED_SALE) {
             document.getElementById('checkout-done-title').textContent = '模擬訂單完成';
-            document.querySelector('.checkout-done-amount > span').textContent = '合計';
+            document.querySelector('.checkout-done-amount > span').textContent = `合計（含運費 ${SHIPPING_FEE}）`;
             document.getElementById('checkout-done-due').textContent = '這是模擬，沒有成立訂單，請不要匯款';
         }
         cartBody.hidden = true;
@@ -1198,7 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 模擬開賣：只走流程，不寫入訂單、不顯示匯款帳號（見檔案上方 SIMULATED_SALE）
         if (SIMULATED_SALE) {
-            finishOrder(cartTotal());
+            finishOrder(cartTotal() + SHIPPING_FEE);
             setSubmitLoading(btnCheckoutSubmit, false);
             btnCheckoutSubmit.disabled = true;
             checkoutPrev.disabled = checkoutStep === 0;
@@ -1215,7 +1219,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pickupDate: checkoutDateInput.value,
             pickupChain: CHAIN_NAME[checkoutChain],
             pickupStore: checkoutStoreInput.value.trim(),
-            note: document.getElementById('checkout-note').value.trim(),
+            // 資料庫規則的欄位是固定的，運費寫進備註，後台才看得到應收金額；subtotal 只算商品（會員累積金額不含運費）
+            note: [`【運費】${SHIPPING_FEE} 元，應匯 ${cartTotal() + SHIPPING_FEE} 元`, document.getElementById('checkout-note').value.trim()].filter(Boolean).join('\n'),
             status: 'new',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         };
@@ -1235,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rest.note = `【取貨】${pickupChain} ${pickupStore}` + (rest.note ? `\n${rest.note}` : '');
                 return db.collection('orders').add(rest);
             })
-            .then(() => finishOrder(receiptData.subtotal))
+            .then(() => finishOrder(receiptData.subtotal + SHIPPING_FEE))
             .catch(err => {
                 checkoutError.textContent = '訂單送出失敗，請稍後再試（' + err.code + '）';
                 checkoutError.hidden = false;
