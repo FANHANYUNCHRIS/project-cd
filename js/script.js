@@ -1889,18 +1889,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     });
     /* 2026-11-24 面板開著時導覽列仍露在上面、點得到：點任何一格先關掉目前的購物車／會員／登入面板，
-       避免兩個面板疊在一起；再點一次同一格（例如購物車開著又點購物車）就只是關掉。 */
+       避免兩個面板疊在一起。2026-12-23 擁有者：再點同一格不關（會以為畫面不見了），要關按叉叉或點別頁。 */
     bar.addEventListener('click', event => {
         const tab = tabs.find(item => item.contains(event.target));
         if (!tab) return;
         const open = [...document.querySelectorAll('#cart-modal.active, #account-modal.active, #auth-modal.active')];
         if (!open.length) return;
         const sameTab = open.some(modal => (modal.id === 'cart-modal' ? tabs[3] : tabs[4]) === tab);
-        open.forEach(modal => window.closeModal(modal));
         if (sameTab) {
             event.preventDefault();
             event.stopImmediatePropagation();
+            return;
         }
+        open.forEach(modal => window.closeModal(modal));
     }, true);
     select(activeSection(), false);
     new ResizeObserver(() => {
