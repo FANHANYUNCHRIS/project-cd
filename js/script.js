@@ -1087,27 +1087,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const contactForm = document.getElementById('contact-form');
     const btnSubmit = document.getElementById('btn-contact-submit');
 
-    // 寄信服務還沒開通（index.html 的 action 還是 YOUR_FORM_ID）時，表單送不出去：
-    // 只留「留言」一格，按下去打開 LINE 官方帳號並帶好文字。填上真的表單編號後自動變回原本的表單。
-    const contactViaLine = !!contactForm && contactForm.action.includes('YOUR_FORM_ID');
-    if (contactViaLine) {
-        contactForm.classList.add('is-line');
-        contactForm.querySelector('.form-grid').hidden = true;
-        contactForm.querySelectorAll('.form-grid input').forEach(i => { i.disabled = true; });
-        document.querySelector('.contact-visual-sub').textContent = '寫下問題，按下按鈕會打開 LINE 並帶好文字，再按傳送就可以。';
-        btnSubmit.querySelector('.btn-text').textContent = '用 LINE 傳給我們';
-    }
+    // 2026-12-24 擁有者：維持原本的 Email 表單，不要改成 LINE。
+    // 寄信服務還沒開通（index.html 的 action 還是 YOUR_FORM_ID）時送不出去，要照實告訴客人，不能假裝送出；
+    // 填上真的表單編號後就會直接寄到擁有者信箱，這段提示不會再出現。
+    const contactNotReady = !!contactForm && contactForm.action.includes('YOUR_FORM_ID');
 
     if (contactForm && btnSubmit) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (contactViaLine) {
-                const text = contactForm.querySelector('#message').value.trim();
-                const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-                // 帶文字的連結只有手機版 LINE 支援；電腦改開官方帳號頁
-                location.href = phone && text
-                    ? 'https://line.me/R/oaMessage/%40572bkqdy/?' + encodeURIComponent(text)
-                    : 'https://line.me/R/ti/p/@572bkqdy';
+            if (contactNotReady) {
+                const note = contactForm.querySelector('.contact-privacy-note');
+                note.setAttribute('role', 'alert');
+                note.innerHTML = '<b>這則留言還沒送出：</b>寄信功能正在開通。急的話請先用 <a href="https://line.me/R/ti/p/@572bkqdy" target="_blank" rel="noopener noreferrer">LINE 官方帳號</a>找我們。';
                 return;
             }
 
