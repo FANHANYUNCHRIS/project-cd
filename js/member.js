@@ -278,29 +278,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monthOrders.slice(historyItemPage * perPage, historyItemPage * perPage + perPage).forEach(order => {
             const d = order.createdAt.toDate();
-            const date = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+            // 2026-12-23 擁有者：不要圖片，只要產品名稱、數量、金額、購買日期（幾月幾日）
             const list = order.items || [];
-            // 一筆買好幾種口味時只寫口味，才放得進一行
-            const items = (list.length > 1 ? list.map(it => `${it.name.replace(/磅蛋糕$/, '')}×${it.qty}`) : list.map(it => `${it.name} ×${it.qty}`)).join('、') || '—';
-
+            const cell = (cls, text) => {
+                const el = document.createElement('span');
+                el.className = cls;
+                el.textContent = text;
+                return el;
+            };
+            // 一筆買好幾種口味時只寫口味和各自數量，才放得進一行
+            const name = list.length > 1
+                ? list.map(it => `${it.name.replace(/磅蛋糕$/, '')} ×${it.qty}`).join('、')
+                : (list[0] ? list[0].name : '—');
+            const qty = list.reduce((n, it) => n + Number(it.qty || 0), 0);
             const div = document.createElement('div');
             div.className = 'account-history-item game-item';
-            const icon = document.createElement('span');
-            icon.className = 'game-item-icon' + (/^巧克力/.test(items) ? ' is-choco' : /^檸檬/.test(items) ? ' is-lemon' : '');
-            icon.setAttribute('aria-hidden', 'true');
-            const body = document.createElement('span');
-            body.className = 'game-item-body';
-            const name = document.createElement('span');
-            name.className = 'game-item-name';
-            name.textContent = items;
-            const meta = document.createElement('span');
-            meta.className = 'game-item-meta';
-            meta.textContent = `${date}・#${order.id.slice(0, 6).toUpperCase()}`;
-            body.append(name, meta);
-            const price = document.createElement('span');
-            price.className = 'game-item-price';
-            price.textContent = `NT$${Number(order.subtotal || 0).toLocaleString()}`;
-            div.append(icon, body, price);
+            div.append(
+                cell('game-item-name', name),
+                cell('game-item-price', `NT$${Number(order.subtotal || 0).toLocaleString()}`),
+                cell('game-item-meta', `${d.getMonth() + 1}月${d.getDate()}日`),
+                cell('game-item-meta game-item-qty', `${qty} 條`)
+            );
             accountHistoryList.insertBefore(div, accountHistoryEmpty);
         });
     }

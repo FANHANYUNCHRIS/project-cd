@@ -10441,13 +10441,11 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
     background: #FFFFFF; border: 2px solid #1D1D1F; /* 擁有者 2026-12-23：蘋果白底、蘋果黑邊，跟其他卡片同一種 */
     touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.mcard svg { flex: none; width: 78px; fill: #1D1D1F; }
+.mcard svg { flex: none; width: 60px; fill: #1D1D1F; }
 .mcard p { margin: 0; }
 :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1D1D1F !important; font: 800 25px/1.25 'League Spartan', 'CD Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
 :is(#x-none#x-none, html) body #account-modal .mcard b { flex: none; color: #1D1D1F !important; font: 700 23px/1.25 'League Spartan', 'CD Sans TC', sans-serif; }
 :is(#x-none#x-none, html) body #account-modal .mv2-info > div { align-items: center; padding: 0 !important; }
-/* 購買紀錄的小圖換成磅蛋糕 */
-:is(#x-none#x-none, html) body #account-modal .game-item-icon { background: #F2F2F7 url("../images/products/pound.svg") center / 86% no-repeat !important; }
 @media (max-height: 760px) {
     .mcard { padding: 14px 20px; border-radius: 22px; }
     .mcard svg { width: 58px; }
@@ -10483,10 +10481,9 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none#x-none, html) body #account-modal .mcard { border-color: #1D1D1F !important; }
 
 /* ===================== 會員卡內容（擁有者 2026-12-23）=====================
-   高的手機：標誌一排、名字和等級一排；矮的手機：標誌、名字、等級擠成一排。卡片永遠白底，所以顏色寫死，不跟深色版走。 */
-.mcard { display: grid; grid-template: "logo brand brand" auto "name name level" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; align-items: center; gap: 18px 12px; }
+   只放 CD 圖形、不放品牌名稱（圖形就是品牌）。高的手機：標誌和等級一排、名字一排；矮的手機：標誌、名字、等級擠成一排。卡片永遠白底，所以顏色寫死，不跟深色版走。 */
+.mcard { display: grid; grid-template: "logo . level" auto "name name name" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; align-items: center; gap: 18px 12px; }
 .mcard > svg { grid-area: logo; }
-:is(#x-none#x-none, html) body #account-modal .mcard .mcard-brand { grid-area: brand; justify-self: end; font-size: 20px; }
 :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { grid-area: name; }
 :is(#x-none#x-none, html) body #account-modal .mcard .mcard-level { grid-area: level; white-space: nowrap; color: #1D1D1F !important; font: 800 22px/1.25 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 .mcard-exp { grid-area: exp; }
@@ -10501,7 +10498,6 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 @media (max-height: 760px) {
     .mcard { grid-template: "logo name level" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; gap: 12px; }
     .mcard svg { width: 48px; }
-    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-brand { display: none; }
     :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { font-size: 22px; }
     :is(#x-none#x-none, html) body #account-modal .mcard .mcard-level { font-size: 20px; }
     .mcard-stats { padding-top: 10px; }
@@ -10535,8 +10531,19 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none, html) body #account-modal #game-face-1 .account-history-list { grid-area: list; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 84px)); gap: 8px; min-height: 0; }
 :is(#x-none#x-none, html) body #account-modal #game-face-1 .account-history-list:has(.account-history-empty:not([hidden])) { grid-template-rows: 1fr; }
 :is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item { min-height: 0; padding-block: 0; }
-:is(#x-none#x-none, html) body #account-modal .game-item-icon.is-choco { background-image: url("../images/products/pound-choco.svg") !important; }
-:is(#x-none#x-none, html) body #account-modal .game-item-icon.is-lemon { background-image: url("../images/products/pound-lemon.svg") !important; }
+/* 一筆兩行：產品＋金額、日期＋數量 */
+:is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item { grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 4px 12px; padding-inline: 16px; }
+:is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item-name { font-size: 16px; font-weight: 700; line-height: 1.25; }
+:is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item-price { font-size: 16px; line-height: 1.25; text-align: right; }
+:is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item-meta { font-size: 13px; line-height: 1.25; }
+:is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item-qty { text-align: right; }
+@media (max-height: 760px) {
+    :is(#x-none#x-none, html) body #account-modal #game-face-1 { gap: 4px !important; }
+    :is(#x-none#x-none, html) body #account-modal #game-face-1 .account-history-list { gap: 6px; }
+    :is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item { row-gap: 0; }
+    :is(#x-none#x-none, html) body #account-modal #game-face-1 :is(.game-item-name, .game-item-price) { font-size: 15px; line-height: 1.2; }
+    :is(#x-none#x-none, html) body #account-modal #game-face-1 .game-item-meta { font-size: 12px; line-height: 1.2; }
+}
 /* 註冊：拿掉標誌，欄位平均撐滿整個畫面（鍵盤打開時不撐） */
 :is(#x-none#x-none, html) body #auth-modal .hsheet:has(#signup-form:not([hidden])) .auth-modal-logo { display: none !important; }
 :is(#x-none#x-none, html):not(.kb-open) body #auth-modal #signup-form:not([hidden]) { flex: 1 0 auto; }
@@ -10579,8 +10586,6 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
     :is(#x-none#x-none, html) body #account-modal #game-face-1 .history-month-btn { width: 36px; min-width: 36px; }
     :is(#x-none#x-none, html) body #account-modal #game-face-1 .account-history-month-nav { gap: 0; }
 }
-@media (max-height: 760px) { :is(#x-none#x-none, html) body #account-modal .game-item-icon { width: 32px; height: 32px; } }
-:is(#x-none#x-none#x-none, html)[data-theme="dark"] body #account-modal .game-item-icon { background-color: #3A3A3C !important; }
 /* 瀏覽器自動填入帳號密碼時會硬塗黃色底，蓋回原本的顏色 */
 :is(#x-none#x-none, html) body :is(input, textarea, select):-webkit-autofill { -webkit-text-fill-color: #1D1D1F !important; caret-color: #1D1D1F; -webkit-box-shadow: inset 0 0 0 1000px #F2F2F7 !important; box-shadow: inset 0 0 0 1000px #F2F2F7 !important; transition: background-color 99999s, color 99999s; }
 :is(#x-none#x-none, html)[data-theme="dark"] body :is(input, textarea, select):-webkit-autofill { -webkit-text-fill-color: #F5F5F7 !important; caret-color: #F5F5F7; -webkit-box-shadow: inset 0 0 0 1000px #1C1C1E !important; box-shadow: inset 0 0 0 1000px #1C1C1E !important; }
