@@ -778,45 +778,6 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
 
     /* =========================================
-       9. 螢幕四周 4 邊滾動進度條 (頂/右/底/左)
-       ========================================= */
-    const pTop = document.getElementById('scroll-progress-top');
-    const pRight = document.getElementById('scroll-progress-right');
-    const pBottom = document.getElementById('scroll-progress-bottom');
-    const pLeft = document.getElementById('scroll-progress-left');
-
-    // 真正在捲動的元素從 html 換成 body 了（見 style.css 開頭的說明，修
-    // Safari 往上拖到底露白的問題），監聽對象跟著從 window 改成 body——
-    // 'scroll' 事件不會從內層元素冒泡到 window，監聽 window 會完全收不到。
-    //
-    // 原本每次 scroll 事件都直接同步寫 4 個元素的 style.width/height，
-    // scroll 事件一次手勢可以觸發幾十次、又跟 body 自己的
-    // scroll-snap/-webkit-overflow-scrolling 平滑捲動搶主執行緒，造成
-    // 捲動時明顯卡頓——改成用 requestAnimationFrame 節流，一個畫面週期
-    // 最多算一次、所有變動一次寫完，不管 scroll 事件實際觸發幾次；
-    // { passive: true } 讓瀏覽器不用等這段 JS 執行完就能先開始捲動
-    let scrollProgressTicking = false;
-    document.body.addEventListener('scroll', () => {
-        if (scrollProgressTicking) return;
-        scrollProgressTicking = true;
-
-        requestAnimationFrame(() => {
-            const winScroll = document.body.scrollTop;
-            const height = document.body.scrollHeight - document.body.clientHeight;
-            // CSS 現在用 transform: scale() 畫進度條（不再是 width/height），
-            // scale 吃 0-1 的倍率，不是百分比，所以這裡除以 100 換算
-            const scrolled = winScroll / height;
-
-            if (pTop) pTop.style.transform = `scaleX(${scrolled})`;
-            if (pRight) pRight.style.transform = `scaleY(${scrolled})`;
-            if (pBottom) pBottom.style.transform = `scaleX(${scrolled})`;
-            if (pLeft) pLeft.style.transform = `scaleY(${scrolled})`;
-
-            scrollProgressTicking = false;
-        });
-    }, { passive: true });
-
-    /* =========================================
        10. 果凍彈跳式頁面浮現 (徹底解決閃爍問題)
        ========================================= */
     const revealElements = document.querySelectorAll('.reveal-element, .reveal-fade, .reveal-slide-left, .reveal-slide-right, .reveal-zoom, .reveal-sheen');
