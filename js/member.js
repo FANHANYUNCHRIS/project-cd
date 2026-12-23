@@ -279,12 +279,14 @@ document.addEventListener('DOMContentLoaded', () => {
         monthOrders.slice(historyItemPage * perPage, historyItemPage * perPage + perPage).forEach(order => {
             const d = order.createdAt.toDate();
             const date = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-            const items = (order.items || []).map(it => `${it.name} ×${it.qty}`).join('、') || '—';
+            const list = order.items || [];
+            // 一筆買好幾種口味時只寫口味，才放得進一行
+            const items = (list.length > 1 ? list.map(it => `${it.name.replace(/磅蛋糕$/, '')}×${it.qty}`) : list.map(it => `${it.name} ×${it.qty}`)).join('、') || '—';
 
             const div = document.createElement('div');
             div.className = 'account-history-item game-item';
             const icon = document.createElement('span');
-            icon.className = 'game-item-icon';
+            icon.className = 'game-item-icon' + (/^巧克力/.test(items) ? ' is-choco' : /^檸檬/.test(items) ? ' is-lemon' : '');
             icon.setAttribute('aria-hidden', 'true');
             const body = document.createElement('span');
             body.className = 'game-item-body';

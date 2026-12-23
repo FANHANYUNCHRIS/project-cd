@@ -24,21 +24,27 @@
             'demo-user': {
                 displayName: '示範會員', email: DEMO_USER.email, phone: '0912-345-678',
                 birthday: '12-25', createdAt: ts(new Date(2026, 5, 1)),
-                points: 150, completedSpend: 1500, loginCount: 3, preferredStore: '711'
+                points: 900, completedSpend: 9000, loginCount: 3, preferredStore: '711'
             }
         },
         carts: {
             'demo-user': { items: [{ productId: '2', name: '原味磅蛋糕', price: 500, qty: 2 }] }
         },
+        // 2026-12-23 擁有者要看排版：模擬 11 筆、三種口味、跨幾個月；累積金額要跟 completedSpend 一致
+        // 2026-12-23 擁有者要看排版：模擬 11 筆、三種口味、跨幾個月；累積金額要跟 completedSpend 一致
+        // 2026-12-23 擁有者要看排版：模擬 11 筆、三種口味、跨幾個月；累積金額要跟 completedSpend 一致
         orders: {
-            'demo-order-0001': {
-                uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(6)),
-                items: [{ name: '原味磅蛋糕', qty: 2, price: 500 }], subtotal: 1000
-            },
-            'demo-order-0002': {
-                uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(3)),
-                items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }], subtotal: 500
-            }
+            '302110demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(1)), items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }], subtotal: 500 },
+            '381300demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(4)), items: [{ name: '原味磅蛋糕', qty: 2, price: 500 }, { name: '巧克力磅蛋糕', qty: 1, price: 500 }], subtotal: 1500 },
+            '460490demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(8)), items: [{ name: '檸檬磅蛋糕', qty: 1, price: 500 }], subtotal: 500 },
+            '539680demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(11)), items: [{ name: '巧克力磅蛋糕', qty: 2, price: 500 }], subtotal: 1000 },
+            '618870demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(15)), items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }, { name: '巧克力磅蛋糕', qty: 1, price: 500 }, { name: '檸檬磅蛋糕', qty: 1, price: 500 }], subtotal: 1500 },
+            '698060demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(19)), items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }], subtotal: 500 },
+            '777250demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(28)), items: [{ name: '檸檬磅蛋糕', qty: 2, price: 500 }], subtotal: 1000 },
+            '856440demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(35)), items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }, { name: '檸檬磅蛋糕', qty: 1, price: 500 }], subtotal: 1000 },
+            '935630demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(43)), items: [{ name: '巧克力磅蛋糕', qty: 1, price: 500 }], subtotal: 500 },
+            '1014820demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(60)), items: [{ name: '原味磅蛋糕', qty: 1, price: 500 }], subtotal: 500 },
+            '1094010demo': { uid: 'demo-user', status: 'completed', createdAt: ts(daysAgo(72)), items: [{ name: '巧克力磅蛋糕', qty: 1, price: 500 }], subtotal: 500 }
         }
     };
     var listeners = []; // { col, id, cb }
