@@ -72,18 +72,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const productsData = {
         // 2026-12-23 擁有者：一整條不切片，一條 500，三種口味。商品編號 2 原味、3 巧克力、4 檸檬
         // （1 是下架的鳳梨酥，舊購物車裡的會被濾掉）。改價格時 js/admin.js 的 PRICE_LIST 也要改。
-        // 口味各自的成分還沒跟實際配方核對。
+        // 成分（2026-12-23）：原味照知識庫「原味磅蛋糕食譜」，只列名稱不寫用量；巧克力、檸檬還沒有食譜，是模擬的。
+        // nutrition 是每 100 公克的模擬值（照食譜用量＋一般食材數據估算，不是檢驗結果）：
+        // 熱量、蛋白質、脂肪、飽和脂肪、反式脂肪、碳水化合物、糖、鈉。真的開賣前要換成實際數據，並把 simulated 拿掉。
         '2': {
             name: "磅蛋糕",
             price: "NT$ 500",
             qty: "一整條",
             desc: "發酵奶油 × 杏仁粉。",
             allergens: "蛋、奶、麩質、杏仁",
-            ingredients: ["發酵奶油", "全蛋", "低筋麵粉", "杏仁粉", "細砂糖", "蜂蜜", "鹽"],
+            ingredients: ["發酵奶油", "全蛋", "細砂糖", "低筋麵粉", "杏仁粉", "蜂蜜", "泡打粉", "鹽"],
+            simulated: true, serving: 50, servings: 10,
             flavors: [
-                { id: '2', name: '原味', cartName: '原味磅蛋糕', image: 'images/products/pound.svg', taste: '細砂糖、蜂蜜、鹽' },
-                { id: '3', name: '巧克力', cartName: '巧克力磅蛋糕', image: 'images/products/pound-choco.svg', taste: '巧克力、細砂糖、蜂蜜、鹽' },
-                { id: '4', name: '檸檬', cartName: '檸檬磅蛋糕', image: 'images/products/pound-lemon.svg', taste: '檸檬、細砂糖、蜂蜜、鹽' }
+                { id: '2', name: '原味', cartName: '原味磅蛋糕', image: 'images/products/pound.svg', powder: '低筋麵粉、杏仁粉', taste: '細砂糖、蜂蜜、鹽', nutrition: [468, 6.8, 29.0, 15.7, 0, 44.9, 27.3, 173] },
+                { id: '3', name: '巧克力', cartName: '巧克力磅蛋糕', image: 'images/products/pound-choco.svg', powder: '低筋麵粉、杏仁粉、可可粉', taste: '細砂糖、蜂蜜、鹽', nutrition: [471, 7.2, 29.4, 16.0, 0, 44.2, 27.3, 174] },
+                { id: '4', name: '檸檬', cartName: '檸檬磅蛋糕', image: 'images/products/pound-lemon.svg', powder: '低筋麵粉、杏仁粉', taste: '細砂糖、蜂蜜、檸檬、鹽', nutrition: [469, 6.8, 29.0, 15.7, 0, 45.1, 27.3, 173] }
             ],
             notice: genericProductNotices
         }
@@ -500,6 +503,11 @@ document.addEventListener('DOMContentLoaded', () => {
             book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/>',
             info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>'
         };
+        const nutritionHtml = f => {
+            const names = ['熱量', '蛋白質', '脂肪', '　飽和脂肪', '　反式脂肪', '碳水化合物', '　糖', '鈉'];
+            const cell = (i, v) => i === 0 ? `${Math.round(v)} 大卡` : i === 7 ? `${Math.round(v)} 毫克` : `${v.toFixed(1)} 公克`;
+            return names.map((n, i) => `<tr><th scope="row">${n}</th><td>${cell(i, f.nutrition[i] * product.serving / 100)}</td><td>${cell(i, f.nutrition[i])}</td></tr>`).join('');
+        };
         const row = (key, title, text, warn) => `<li${warn ? ' class="is-warn"' : ''}><i><svg class="pcard-ico" viewBox="0 0 24 24" aria-hidden="true">${icon[key] || ingredientIconSvg[key]}</svg></i><b>${title}</b><span>${text}</span></li>`;
         section.innerHTML = `
             <div class="brand-carousel product-carousel" role="group" aria-label="產品卡片">
@@ -549,17 +557,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     <section class="pcard-sheet is-active" role="tabpanel" id="pcard-sheet-ing" aria-labelledby="pcard-pill-ing">
                         <ul class="pcard-rows">
                             ${row('法國奶油', '主體', '發酵奶油、全蛋')}
-                            ${row('中筋麵粉', '粉類', '低筋麵粉、杏仁粉')}
+                            ${row('中筋麵粉', '粉類', product.flavors[0].powder)}
                             ${row('細砂糖', '調味', product.flavors[0].taste)}
+                            ${row('pot', '膨脹劑', '泡打粉')}
                             ${row('box', '規格', '一整條，不切片')}
                             ${row('warn', '過敏原', '含' + product.allergens, true)}
                         </ul>
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-nut" aria-labelledby="pcard-pill-nut" aria-hidden="true">
-                        <div class="nutrition-pending">
-                            <strong>配方定案後公布</strong>
-                            <p>每份重量、熱量與營養成分<br>會在這裡更新。</p>
+                        <div class="nut-wrap">
+                            <p class="nut-head"><b>每一份量 ${product.serving} 公克</b><span>一整條 ${product.servings} 份</span></p>
+                            <table class="pcard-nutrition" aria-label="營養標示">
+                                <thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead>
+                                <tbody>${nutritionHtml(product.flavors[0])}</tbody>
+                            </table>
                         </div>
+                        ${product.simulated ? '<p class="pcard-nutrition-note">模擬數值，開賣前會換成實際數據</p>' : ''}
                     </section>
                     <section class="pcard-sheet" role="tabpanel" id="pcard-sheet-note" aria-labelledby="pcard-pill-note" aria-hidden="true">
                         <ul class="pcard-rows">
@@ -608,13 +621,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const flavorSelect = section.querySelector('.flavor-select');
             const shot = section.querySelector('.pshot img');
             const backFlavor = section.querySelector('.pcard-back-head .xcard-eyebrow-en');
-            const taste = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span')[2];
+            const [, powder, taste] = section.querySelectorAll('#pcard-sheet-ing .pcard-rows li > span');
+            const nutritionBody = section.querySelector('.pcard-nutrition tbody');
             product.flavors.forEach(f => { new Image().src = f.image; });
             flavorSelect.addEventListener('change', () => {
                 flavor = product.flavors[flavorSelect.value];
                 shot.src = flavor.image;
                 backFlavor.textContent = flavor.name;
+                powder.textContent = flavor.powder;
                 taste.textContent = flavor.taste;
+                nutritionBody.innerHTML = nutritionHtml(flavor);
             });
             section.querySelectorAll('.pcard-qty-btn').forEach(btn => {
                 btn.addEventListener('click', () => setBuyQty(buyQty + Number(btn.dataset.step)));
