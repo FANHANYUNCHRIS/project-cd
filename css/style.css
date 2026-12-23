@@ -10469,7 +10469,8 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .hsheet { background-color: #000 !important; }
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #cart-modal .cart-checkout-foot { background: #000; }
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #cart-modal .cart-checkout-foot::before { background: linear-gradient(to top, #000, rgb(0 0 0 / 0)); }
-:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #checkout-done .checkout-done-amount span { color: #F5F5F7 !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #checkout-done .checkout-done-amount span { color: #1D1D1F !important; }
+:is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #products .pcard-back .pcard-rows li > i { background: #2C2C2E !important; }
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body #products .pcard-front:not(#x-none)::before { background: none !important; }
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .bag-art b { box-shadow: 0 0 0 5px #000; }
 :is(#x-none#x-none#x-none#x-none, html)[data-theme="dark"] body .navbar ul.nav-links::before { box-shadow: 0 0 0 1px #3A3A3C !important; }
