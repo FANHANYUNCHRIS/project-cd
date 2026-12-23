@@ -10249,7 +10249,7 @@ html body #products .flavor-select { -webkit-appearance: none; appearance: none;
 #products .flavor svg { position: absolute; right: 13px; width: 18px; height: 18px; fill: none; stroke: #1D1D1F; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #products .flavor-select:active, #products .pcard-qty-btn:active:not(:disabled) { transform: scale(.97); }
 #products .flavor-select:focus-visible { outline: 2px solid var(--brand-cyan-text); outline-offset: 2px; }
-#products .buy-foot { display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: 12px; }
+#products .buy-foot { display: flex; align-items: center; justify-content: flex-end; align-self: stretch; gap: 12px; }
 html body #products .buy-note { margin: 0; font-size: 14px; color: var(--apple-sub) !important; }
 /* 模擬開賣時藏匯款資料；js/member.js 的 SIMULATED_SALE 改成 false 就恢復 */
 html:not(.sale-sim) .checkout-sim, html.sale-sim .checkout-real,

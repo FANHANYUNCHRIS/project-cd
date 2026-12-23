@@ -542,7 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <button type="button" class="xbtn xbtn-solid xcard-buy"><span class="xcard-buy-text">加入購物車</span><span class="xcard-buy-total">・NT$<span class="pcard-total" aria-live="polite">${unitPrice.toLocaleString()}</span></span></button>
                     </div>
-                    <div class="buy-foot"><p class="buy-note">一整條・5 天後取貨</p>
+                    <div class="buy-foot">
                     <button type="button" class="pcard-flip-hint pcard-to-back">成分與詳情<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>
                 </div>
             </div>
