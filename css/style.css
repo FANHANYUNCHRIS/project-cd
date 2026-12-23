@@ -10418,3 +10418,33 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Noto
     :is(#x-none#x-none, html) body #main-navbar .nav-links > li > .mobile-tab-selected .nav-text { color: var(--brand-cyan) !important; }
     :is(#x-none#x-none, html) body #main-navbar .nav-links > li > :is(a, button) .nav-text::before { display: none !important; }
 }
+
+/* ===================== 新版會員卡（擁有者 2026-12-23：從 lab/next 搬過來）===================== */
+:is(#x-none#x-none, html) body #account-modal .mv2-hero { padding: 0 !important; background: none !important; border-radius: 0; gap: 16px; overflow: visible; }
+.mcard-wrap { perspective: 900px; }
+.mcard {
+    position: relative; box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586; padding: 20px 22px; border-radius: 26px;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #F5F5F7;
+    background: radial-gradient(90% 120% at 12% 0%, #1E5A5D, transparent 60%), radial-gradient(90% 120% at 100% 100%, #6B2B48, transparent 62%), #17171A;
+    box-shadow: 0 14px 28px -12px rgb(0 0 0 / .45);
+    touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.mcard::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 80% at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / .22), transparent 70%); }
+.mcard-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.mcard-top { align-items: flex-start; }
+.mcard svg { flex: none; width: 78px; fill: #F5F5F7; }
+.mcard p { margin: 0; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier, :is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier span { color: #F5F5F7 !important; font: 700 16px/1.3 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #F5F5F7 !important; font: 800 25px/1.25 -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard b { flex: none; color: #F5F5F7 !important; font: 700 23px/1.25 'League Spartan', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mv2-stats > div { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--apple-card-2) !important; }
+:is(#x-none#x-none, html) body #account-modal .mv2-stats dd { font-size: 17px; }
+:is(#x-none#x-none, html) body #account-modal .mv2-info > div { align-items: center; padding: 0 !important; }
+/* 購買紀錄的小圖換成磅蛋糕 */
+:is(#x-none#x-none, html) body #account-modal .game-item-icon { background: #F2F2F7 url("../images/products/pound.svg") center / 86% no-repeat !important; }
+@media (max-width: 1024px) and (max-height: 900px) { .mcard { aspect-ratio: 1.75; } }
+@media (max-height: 760px) {
+    .mcard { aspect-ratio: 2.35; padding: 14px 20px; border-radius: 22px; }
+    .mcard svg { width: 58px; }
+    :is(#x-none#x-none, html) body #account-modal .mv2-hero { gap: 12px; }
+}

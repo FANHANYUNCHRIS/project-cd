@@ -2401,3 +2401,42 @@ document.addEventListener('touchstart', () => {}, { passive: true });
         });
     }));
 })();
+
+/* 會員卡（2026-12-23）：手指按著會跟著轉、反光跟著跑，放開彈回來；打開會員畫面時輕輕晃一下。系統設定「減少動態」時不動。 */
+(function () {
+    const card = document.getElementById('member-card'), modal = document.getElementById('account-modal');
+    if (!card || !modal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const axis = () => ({ x: 0, v: 0, t: 0 }), rx = axis(), ry = axis();
+    let held = false, raf = 0, last = 0;
+    const step = (s, dt) => {
+        const w = 2 * Math.PI / (held ? 0.22 : 0.7), d = held ? 0.9 : 0.45;
+        for (let i = 0; i < 4; i++) { s.v += (-w * w * (s.x - s.t) - 2 * d * w * s.v) * dt / 4; s.x += s.v * dt / 4; }
+        return Math.abs(s.x - s.t) > 0.02 || Math.abs(s.v) > 0.3;
+    };
+    const frame = now => {
+        const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+        const a = step(rx, dt), b = step(ry, dt), moving = a || b;
+        if (!moving) { rx.x = rx.t; ry.x = ry.t; rx.v = ry.v = 0; }
+        card.style.transform = rx.x || ry.x ? `rotateX(${rx.x.toFixed(2)}deg) rotateY(${ry.x.toFixed(2)}deg)` : '';
+        card.style.setProperty('--mx', (50 + ry.x * 2.4).toFixed(1) + '%');
+        card.style.setProperty('--my', (30 - rx.x * 2.4).toFixed(1) + '%');
+        raf = moving ? requestAnimationFrame(frame) : 0;
+    };
+    const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const follow = e => {
+        const r = card.parentNode.getBoundingClientRect();
+        const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        held = true; ry.t = (px - 0.5) * 34; rx.t = -(py - 0.5) * 26; run();
+    };
+    const release = () => { held = false; rx.t = ry.t = 0; run(); };
+    card.addEventListener('mousedown', e => e.preventDefault()); // 拖出卡片外不要反白選到字
+    card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); follow(e); });
+    card.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || held) follow(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => card.addEventListener(n, release));
+    let open = false;
+    new MutationObserver(() => {
+        const now = modal.classList.contains('active');
+        if (now && !open) { held = false; rx.t = ry.t = 0; rx.v = -90; ry.v = 160; run(); }
+        open = now;
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+})();
