@@ -174,10 +174,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // 換算回消費金額要 1 萬／5 萬元，以商品均價 NT$400-650 來看等於要買
     // 75-125 次才有金卡，等級制度形同虛設——改成銀 300／金 1000 點，
     // 對應消費滿 3,000／10,000 元，大約買 5-8 次、15-20 次就能感受到升級
+    // 2026-12-23 擁有者：不叫銅／銀／金卡，改成等級 1／2／3，門檻不變
     function getMemberTier(points) {
-        if (points >= 1000) return '金卡會員';
-        if (points >= 300) return '銀卡會員';
-        return '銅卡會員';
+        if (points >= 1000) return '等級 3';
+        if (points >= 300) return '等級 2';
+        return '等級 1';
     }
 
     // 進度條門檻直接用消費金額（累積金額 completedSpend），跟 getMemberTier
@@ -196,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 中欄卡片較窄，文字要短到不會換行（見 CSS 的 white-space:nowrap）——
         // 拿掉「會員」跟多餘空格，金額前不留空格，比原本「再消費 NT$ X 升級XX會員」
         // 短了近 1/4
-        const nextTier = target === TIER_SPEND_THRESHOLDS.gold ? '金卡' : '銀卡';
+        const nextTier = target === TIER_SPEND_THRESHOLDS.gold ? '等級 3' : '等級 2';
         return { percent, text: `還差 NT$${remaining.toLocaleString()} 升${nextTier}` };
     }
 

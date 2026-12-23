@@ -10436,26 +10436,20 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none, html) body #account-modal .mv2-hero { padding: 0 !important; background: none !important; border-radius: 0; gap: 16px; overflow: visible; }
 .mcard-wrap { perspective: 900px; }
 .mcard {
-    position: relative; box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1.586; padding: 20px 22px; border-radius: 26px;
+    position: relative; box-sizing: border-box; width: 100%; max-width: 420px; margin: 0 auto; padding: 20px 22px; border-radius: 26px;
     display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #1D1D1F;
     background: #FFFFFF; border: 2px solid #1D1D1F; /* 擁有者 2026-12-23：蘋果白底、蘋果黑邊，跟其他卡片同一種 */
     touch-action: pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.mcard-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.mcard-top { align-items: flex-start; }
 .mcard svg { flex: none; width: 78px; fill: #1D1D1F; }
 .mcard p { margin: 0; }
-:is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier, :is(#x-none#x-none, html) body #account-modal .mcard .mcard-tier span { color: #1D1D1F !important; font: 700 16px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
 :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1D1D1F !important; font: 800 25px/1.25 'League Spartan', 'CD Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
 :is(#x-none#x-none, html) body #account-modal .mcard b { flex: none; color: #1D1D1F !important; font: 700 23px/1.25 'League Spartan', 'CD Sans TC', sans-serif; }
-:is(#x-none#x-none, html) body #account-modal .mv2-stats > div { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--apple-card-2) !important; }
-:is(#x-none#x-none, html) body #account-modal .mv2-stats dd { font-size: 17px; }
 :is(#x-none#x-none, html) body #account-modal .mv2-info > div { align-items: center; padding: 0 !important; }
 /* 購買紀錄的小圖換成磅蛋糕 */
 :is(#x-none#x-none, html) body #account-modal .game-item-icon { background: #F2F2F7 url("../images/products/pound.svg") center / 86% no-repeat !important; }
-@media (max-width: 1024px) and (max-height: 900px) { .mcard { aspect-ratio: 1.75; } }
 @media (max-height: 760px) {
-    .mcard { aspect-ratio: 2.35; padding: 14px 20px; border-radius: 22px; }
+    .mcard { padding: 14px 20px; border-radius: 22px; }
     .mcard svg { width: 58px; }
     :is(#x-none#x-none, html) body #account-modal .mv2-hero { gap: 12px; }
 }
@@ -10487,3 +10481,40 @@ html body #cart-modal .cart-empty .account-empty-text { font: 900 28px/1.3 'Leag
 :is(#x-none#x-none#x-none, html)[data-theme="dark"] body .modal-container.hsheet { box-shadow: inset 0 0 0 2px #48484A !important; border-color: transparent !important; outline: 0 !important; }
 :is(#x-none#x-none#x-none, html) body .modal-container.hsheet::after { content: none !important; display: none !important; }
 :is(#x-none#x-none#x-none, html) body #account-modal .mcard { border-color: #1D1D1F !important; }
+
+/* ===================== 會員卡內容（擁有者 2026-12-23）=====================
+   高的手機：標誌一排、名字和等級一排；矮的手機：標誌、名字、等級擠成一排。卡片永遠白底，所以顏色寫死，不跟深色版走。 */
+.mcard { display: grid; grid-template: "logo brand brand" auto "name name level" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; align-items: center; gap: 18px 12px; }
+.mcard > svg { grid-area: logo; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-brand { grid-area: brand; justify-self: end; font-size: 20px; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { grid-area: name; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-level { grid-area: level; white-space: nowrap; color: #1D1D1F !important; font: 800 22px/1.25 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+.mcard-exp { grid-area: exp; }
+.mcard-track { height: 10px; border-radius: 100px; background: #E5E5EA; overflow: hidden; }
+:is(#x-none#x-none, html) body #account-modal .mcard .account-tier-progress-fill { height: 100%; min-width: 10px; border-radius: inherit; background: #3CCFD3 !important; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-exp p { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 600 13px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-exp span { color: #6E6E73 !important; white-space: nowrap; }
+.mcard-stats { grid-area: stats; display: flex; justify-content: space-between; gap: 16px; margin: 0; padding-top: 14px; border-top: 1px solid #D2D2D7; }
+.mcard-stats > div:last-child { text-align: right; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-stats dt { color: #6E6E73 !important; font: 600 13px/1.3 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+:is(#x-none#x-none, html) body #account-modal .mcard .mcard-stats dd { margin: 2px 0 0; color: #1D1D1F !important; font: 800 22px/1.2 'League Spartan', 'CD Sans TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; white-space: nowrap; }
+@media (max-height: 760px) {
+    .mcard { grid-template: "logo name level" auto "exp exp exp" auto "stats stats stats" auto / auto 1fr auto; gap: 12px; }
+    .mcard svg { width: 48px; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-brand { display: none; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-name { font-size: 22px; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-level { font-size: 20px; }
+    .mcard-stats { padding-top: 10px; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-exp p { margin-top: 6px; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-stats dd { font-size: 20px; }
+}
+/* 最小的手機：金額和單數改成同一行，讓下面四列資料不會擠在一起 */
+@media (max-height: 600px) {
+    .mcard { padding: 8px 16px; gap: 6px 10px; }
+    .mcard svg { width: 40px; }
+    .mcard-stats { padding-top: 6px; }
+    .mcard-stats > div { display: flex; align-items: center; gap: 8px; }
+    :is(#x-none#x-none, html) body #account-modal .mcard .mcard-stats dd { margin: 0; font-size: 17px; }
+    :is(#x-none#x-none, html) body #account-modal .mv2-hero { gap: 8px; }
+    :is(#x-none#x-none, html) body #account-modal .member-v2 { gap: 8px; }
+}

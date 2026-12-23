@@ -118,10 +118,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/tc-700-a.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261223-edge">
+    <link rel="stylesheet" href="css/style.css?v=20261223-level">
 
     <!-- 2026-12-18 擁有者下架鳳梨酥、改成磅蛋糕：鳳梨酥 3D 模型（three.js、pineapple-model.js）不再載入，檔案留著 -->
-    <script src="js/script.js?v=20261223-edge" defer></script>
+    <script src="js/script.js?v=20261223-level" defer></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bakery_dining,groups,home,person,shopping_bag,storefront,workspace_premium&display=block" />
     <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/icons.css?v=20261214">
@@ -134,7 +134,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
     <script src="js/firebase-config.js" defer></script>
     <script src="js/demo-login.js?v=20261223-sale" defer></script>
-    <script src="js/member.js?v=20261223-sale" defer></script>
+    <script src="js/member.js?v=20261223-level" defer></script>
     <script src="js/pagination.js?v=20261214-typing" defer></script>
 </head>
 
@@ -960,27 +960,23 @@
             <div class="game-card member-v2" id="game-card">
                 <p class="hs-eyebrow game-eyebrow" aria-hidden="true"><span class="hs-tri"></span>會員卡<span class="hs-en" lang="en">MEMBER CARD</span></p>
                 <section class="mv2-hero" aria-label="會員等級">
-                    <!-- 2026-12-23 擁有者：改用新版（lab/next）的黑色會員卡，手指按著會跟著轉、會反光（script.js 的 member-card） -->
+                    <!-- 2026-12-23 擁有者：銅／銀／金卡改成等級 1／2／3，名字、經驗條、購買金額、成交單數都放進卡片 -->
                     <div class="mcard-wrap">
                         <div class="mcard" id="member-card">
-                            <div class="mcard-row mcard-top">
-                                <svg viewBox="-3.3 -2.8 6.6 5.6" aria-hidden="true"><path d="M-1-2.59A2.638 2.638 0 0 0-1 2.59V1.56A1.638 1.638 0 0 1-1-1.56Z"/><path fill-rule="evenodd" d="M0-2.59A2.638 2.638 0 1 1 0 2.59ZM1-1.56V1.56A1.638 1.638 0 0 0 1-1.56Z"/></svg>
-                                <p class="mcard-tier"><span id="game-hero-class">—</span></p>
+                            <svg viewBox="-3.3 -2.8 6.6 5.6" aria-hidden="true"><path d="M-1-2.59A2.638 2.638 0 0 0-1 2.59V1.56A1.638 1.638 0 0 1-1-1.56Z"/><path fill-rule="evenodd" d="M0-2.59A2.638 2.638 0 1 1 0 2.59ZM1-1.56V1.56A1.638 1.638 0 0 0 1-1.56Z"/></svg>
+                            <b class="mcard-brand" aria-hidden="true">Project.CD</b>
+                            <p class="mcard-name" id="account-info-name">—</p>
+                            <p class="mcard-level" id="game-hero-class">—</p>
+                            <div class="mcard-exp">
+                                <div class="mcard-track"><div class="account-tier-progress-fill" id="account-tier-progress-fill"></div></div>
+                                <p><span>經驗值</span><span id="account-tier-progress-text">—</span></p>
                             </div>
-                            <div class="mcard-row mcard-bottom">
-                                <p class="mcard-name" id="account-info-name">—</p>
-                                <b aria-hidden="true">Project.CD</b>
-                            </div>
+                            <dl class="mcard-stats">
+                                <div><dt>購買金額</dt><dd id="account-info-spend">—</dd></div>
+                                <div><dt>成交單數</dt><dd id="game-order-count">—</dd></div>
+                            </dl>
                         </div>
                     </div>
-                    <div class="mv2-exp game-exp">
-                        <div class="game-exp-head"><span>升級進度</span><span class="account-tier-progress-text" id="account-tier-progress-text">—</span></div>
-                        <div class="game-exp-track"><div class="account-tier-progress-fill" id="account-tier-progress-fill"></div></div>
-                    </div>
-                    <dl class="mv2-stats">
-                        <div><dt>累積金額</dt><dd id="account-info-spend">—</dd></div>
-                        <div><dt>完成訂單</dt><dd id="game-order-count">—</dd></div>
-                    </dl>
                 </section>
                 <div class="game-card-tabs mv2-tabs" role="tablist" aria-label="會員卡">
                     <button type="button" role="tab" class="game-card-tab" id="game-tab-0" aria-controls="game-face-0" aria-selected="true">資料</button>
