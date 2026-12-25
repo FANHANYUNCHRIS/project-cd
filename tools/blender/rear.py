@@ -3,10 +3,11 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import rear
+from shopfront import rear, grow
 
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
+OPT['warp'] = grow(lambda z: -0.7, lambda z: 3.7)
 rear(ROOT, 9)
 bake_and_export('Rear', OUT, RES, SAMPLES, wall_z=-40)

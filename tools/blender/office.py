@@ -6,7 +6,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import shell, upper_front, indoor
+from shopfront import shell, upper_front, indoor, grow
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -35,6 +35,8 @@ CAKES = [(M('cake_plain', '#d68a3c', 0.6), M('cut_plain', '#ffdc83', 0.7)),
          (M('cake_lemon', '#efc43f', 0.6), M('cut_lemon', '#fff0a0', 0.7))]
 
 # ── 樓下：跟外觀同一個外殼（深色玻璃、實心，省效能）─────────────
+OPT['warp'] = grow(lambda z: -2.5, lambda z: 4.385)
+n1 = len(PARTS)
 shell(ROOT, True)
 
 # ── 二樓 ─────────────────────────────────
@@ -63,6 +65,8 @@ for F, w, ww, n, z in ((R.at(0, 0, 0, PI / 2), 8.1, 7.0, 3, 6.16),):
     F.box(ww, 1.6, 0.03, 0, 0.88, z, mWindow, bevel=0)
     for k in range(1, n):
         F.box(0.03, 1.6, 0.07, -ww / 2 + k * ww / n, 0.88, z, mBlack, bevel=0.003)
+
+tag(n1, 'sh_')                                                            # 牆、地板、樓下：從外面看的時候用 outside.py 的，這些收起來
 
 
 def desk(F, w, d, h=0.76, top=mDark):
@@ -237,7 +241,9 @@ for z in (-0.33, 0.29):
     r.cyl(0.345, 0.345, 0.05, 0, D - 0.025, z, mSteel, seg=48, bevel=0.01, rx=PI / 2)
 r.cyl(0.315, 0.315, 0.05, 0, D - 0.025, 0.33, mBlack, seg=48, bevel=0.012, rx=PI / 2)             # 前面板
 r.cyl(0.1, 0.1, 0.03, 0, D + 0.1 - 0.015, 0.365, mSteel, seg=32, bevel=0.006, rx=PI / 2)           # 觀豆窗
+n0 = len(PARTS)
 r.cyl(0.078, 0.078, 0.012, 0, D + 0.1 - 0.006, 0.384, mBean2, seg=28, bevel=0, rx=PI / 2)
+tag(n0, 'day_')                                                          # day_：打烊時收起來（擁有者 2026-12-25：關店後豆子、蛋糕、麵糊都要清乾淨）
 r.cyl(0.022, 0.022, 0.22, 0.2, D + 0.0, 0.4, mSteel, seg=14, rx=PI / 2)                            # 取樣棒
 r.ball(0.032, 0.2, D + 0.11, 0.53, mBlack, seg=14)
 r.box(0.2, 0.17, 0.035, 0, D - 0.28, 0.37, mSteel, bevel=0.008)                                      # 出豆門和把手
@@ -245,7 +251,9 @@ r.box(0.025, 0.2, 0.03, -0.15, D - 0.24, 0.39, mBlack, bevel=0.008, rz=0.5)
 r.box(0.2, 0.03, 0.26, 0, D - 0.33, 0.46, mSteel, bevel=0.006, rx=0.5)                               # 滑豆槽
 r.cyl(0.27, 0.07, 0.26, 0, 1.4, 0.04, mSteel, seg=36, bevel=0.006)                                   # 進豆漏斗
 r.cyl(0.075, 0.075, 0.12, 0, 1.3, 0.04, mBlack, seg=20)
+n0 = len(PARTS)
 r.cyl(0.24, 0.24, 0.012, 0, 1.635, 0.04, mBean3, seg=32, bevel=0)
+tag(n0, 'day_')
 r.tube([(0, D + 0.2, -0.36), (0, 1.55, -0.36), (0, 2.14, -0.32)], 0.06, mHood2)                      # 排煙管接到上面的罩子
 r.box(0.05, 0.42, 0.3, -0.36, 0.84, 0.1, mBlack, bevel=0.012)                                        # 側邊的控制箱
 r.box(0.26, 0.17, 0.03, -0.42, 1.13, 0.3, mBlack, bevel=0.01, rx=-0.2)
@@ -254,7 +262,9 @@ c = r.at(0, 0, 0.8)                                                      # 冷�
 c.cyl(0.13, 0.2, 0.42, 0, 0.02, 0, mBlack, seg=32, bevel=0.01)
 c.cyl(0.38, 0.34, 0.15, 0, 0.44, 0, mWhite, seg=56, bevel=0.012)
 c.cyl(0.395, 0.395, 0.03, 0, 0.575, 0, mSteel, seg=56, bevel=0.008)
+n0 = len(PARTS)
 c.cyl(0.35, 0.35, 0.02, 0, 0.592, 0, mBean2, seg=48, bevel=0)
+tag(n0, 'day_')
 c.cyl(0.035, 0.035, 0.08, 0, 0.6, 0, mSteel, seg=16)
 for a in (0.5, 0.5 + PI / 2):                                               # 攪拌臂
     c.box(0.66, 0.022, 0.03, 0, 0.625, 0, mSteel, bevel=0.005, ry=a)
@@ -270,7 +280,9 @@ for n, y in enumerate((0.16, 0.54)):
     for sx in (-0.225, 0.225):
         ov.box(0.42, 0.03, 0.6, sx, y + 0.024, 0, mBlack, bevel=0.008)
         for k in range(2):
+            n0 = len(PARTS)
             cake(ov, sx - 0.105 + k * 0.21, y + 0.045, 0.02, (0, 1, 2, 0)[(n * 2 + k + (sx > 0)) % 4], 0.98)
+            tag(n0, 'day_')
 ov.box(0.98, 0.76, 0.66, 0, 0.98, 0, mBlack, bevel=0.03, seg=3)
 ov.box(0.7, 0.5, 0.02, -0.11, 1.12, 0.325, mGlow, bevel=0.008)
 mLoaf, mLoaf2 = M('loaf_hot', '#f0a94e', 0.7, emit='#ff9a3c', emit_strength=0.18), M('loaf_dark', '#6b3a22', 0.7, emit='#ff7a2c', emit_strength=0.08)
@@ -278,7 +290,9 @@ for n in range(3):                                                       # 爐�
     y = 1.135 + n * 0.16
     ov.box(0.67, 0.012, 0.016, -0.11, y, 0.338, mShine, bevel=0)
     for k in range(4):
+        n0 = len(PARTS)
         ov.box(0.135, 0.05, 0.02, -0.35 + k * 0.16, y + 0.012, 0.336, mBlack, bevel=0.006)
+        tag(n0, 'day_')                                                  # 打烊時烤模也收走，爐內是空的
         ov.ball(0.062, -0.35 + k * 0.16, y + 0.062, 0.336, mLoaf2 if n == 1 else mLoaf, sy=0.62, sz=0.2, seg=24)
 ov.box(0.62, 0.014, 0.012, -0.11, 1.6, 0.338, M('oven_lamp', '#fff1d6', 0.4, emit='#ffe2b0', emit_strength=1.0), bevel=0)
 ov.box(0.72, 0.028, 0.045, -0.11, 1.655, 0.36, mSteel, bevel=0.01)
@@ -311,13 +325,15 @@ mx.box(0.38, 0.045, 0.06, 0, 0.23, -0.14, mGloss, bevel=0.016, seg=4)
 mx.ball(0.1575, 0, 0.185, 0.1, mShine, sy=0.76, seg=48)                      # 圓底的不鏽鋼碗
 mx.cyl(0.158, 0.1565, 0.115, 0, 0.18, 0.1, mShine, seg=48, bevel=0)
 mx.cyl(0.164, 0.164, 0.012, 0, 0.289, 0.1, mShine, seg=56, bevel=0.004)
+n0 = len(PARTS)
 mx.cyl(0.143, 0.143, 0.006, 0, 0.301, 0.1, M('batter', '#ffe3a1', 0.6), seg=44, bevel=0)
+tag(n0, 'day_')
 mx.tube([(0.155, 0.27, 0.13), (0.215, 0.265, 0.15), (0.222, 0.2, 0.152), (0.205, 0.145, 0.147), (0.142, 0.14, 0.127)], 0.011, mShine)      # 碗的把手
 mx.tube([(0.1, 0.2, -0.17), (0.16, 0.2, -0.17), (0.175, 0.3, -0.15)], 0.011, mShine)       # 升降碗的把手
 mx.ball(0.022, 0.175, 0.31, -0.148, mBlack, seg=16)
-R.box(0.34, 0.12, 0.08, 4.36, 2.95, -3.92, mWhite, bevel=0.012)                 # 緊急照明燈
+R.box(0.34, 0.12, 0.08, 4.2, 2.95, -3.92, mWhite, bevel=0.012)                 # 緊急照明燈
 for s in (-1, 1):
-    R.cyl(0.05, 0.05, 0.05, 4.36 + s * 0.1, 2.88, -3.88, mScreen, seg=16)
+    R.cyl(0.05, 0.05, 0.05, 4.2 + s * 0.1, 2.88, -3.88, mScreen, seg=16)
 f = R.at(3.66, 0, -3.5)                                                   # 冰箱
 f.box(0.8, 1.95, 0.74, 0, 0, 0, mAlu, bevel=0.025)
 f.box(0.76, 1.16, 0.02, 0, 0.74, 0.37, mAlu, bevel=0.008)
@@ -346,6 +362,7 @@ def island(x, top, under):                                               # 前�
 
 
 c = island(0.2, mDark, mBlack)                                            # 做咖啡的桌子：分豆 → 沖煮 → 試喝 → 包裝
+n0 = len(PARTS)
 for k, n in enumerate((mBean3, mBean2, mBean)):
     c.box(0.36, 0.05, 0.46, -0.42 + k * 0.42, 0.9, -1.32, mWhite, bevel=0.012)
     c.box(0.3, 0.02, 0.4, -0.42 + k * 0.42, 0.943, -1.32, n, bevel=0.004)
@@ -367,10 +384,12 @@ for k in range(8):                                                       # 裝�
     x, z = -0.45 + (k % 4) * 0.3, 0.86 + (k // 4) * 0.42
     c.box(0.23, 0.34, 0.17, x, 0.9, z, m, bevel=0.035, seg=3)
     c.box(0.15, 0.1, 0.006, x, 1.0, z + 0.09, mBlack if m is mWhite else mStone, bevel=0)
+tag(n0, 'day_')
 for k in range(4):                                                       # 桌下：生豆袋
     c.box(0.9, 0.3, 0.56, 0, 0.24, -1.15 + k * 0.76, mSack, bevel=0.09, seg=4)
 d = island(3.4, mStone, mSteel)                                           # 做甜點的桌子：秤料、攪拌 → 入模 → 放涼 → 試吃
 # 桌面後三分之二會跟著台北時間換（備料、出爐、包裝、收工），由 cafe/scene.js 的 SHIFT 畫，這裡留空
+n0 = len(PARTS)
 for k in range(3):                                                       # 試吃：三盤蛋糕，盤子前只有號碼
     x = -0.45 + k * 0.45
     d.cyl(0.2, 0.2, 0.022, x, 0.9, 0.98, mCer, seg=36, bevel=0.006)
@@ -378,6 +397,7 @@ for k in range(3):                                                       # 試�
     d.box(0.2, 0.15, 0.02, x, 0.9, 1.36, mStone, bevel=0.004, rx=-0.2)
     for n in range(k + 1):                                               # 用點數當號碼
         d.ball(0.018, x - 0.032 * k + n * 0.064, 0.975, 1.383, mBlack, seg=10)
+tag(n0, 'day_')
 for k in range(3):                                                       # 桌下：盆子和烤模
     d.cyl(0.26, 0.17, 0.2, -0.25, 0.24, -1.1 + k * 0.7, mAlu, seg=30, bevel=0.01)
     d.box(0.3, 0.16, 0.5, 0.32, 0.24, -1.1 + k * 0.7, mSteel, bevel=0.015)
@@ -390,7 +410,9 @@ for n in range(5):
     k0.box(0.6, 0.025, 0.72, 0, 0.22 + n * 0.3, 0, mSteel, bevel=0.005)
     for j in range(2):
         if n < 4:
+            n0 = len(PARTS)
             cake(k0, -0.15 + j * 0.3, 0.245 + n * 0.3, 0, (n + j) % 3, 0.95)
+            tag(n0, 'day_')
 
 for x, z, k in ((-5.4, 3.25, 0.9), (5.4, 3.3, 0.85), (-2.05, 0.2, 0.75)):
     plant(x, z, k)

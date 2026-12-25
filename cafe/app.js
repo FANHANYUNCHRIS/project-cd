@@ -31,16 +31,16 @@
   const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(opened).offsetWidth + 20) / 2 : 0); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
-  let want = +(/[?&]floor=([12])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  let want = +(/[?&]floor=([123])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
   const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 0 ? '正在切換外觀' : at() === 0 ? n === 2 ? '正在切換二樓' : '正在切換一樓' : n > at() ? '正在上樓' : '正在下樓';
+      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 3 ? '正在切換全景' : n === 0 ? '正在切換外觀' : at() % 3 === 0 ? n === 2 ? '正在切換二樓' : '正在切換一樓' : n > at() ? '正在上樓' : '正在下樓';
       ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
       if (!ok && want === n) { want = floor; if (PLACE[opened] && PLACE[opened] !== floor && !docked(opened)) openPanel(null); }
     }
-    if (floor) inner = floor;
+    if (floor === 1 || floor === 2) inner = floor;
     document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '現在切換不了，請再試一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();
@@ -104,7 +104,9 @@
     const s = window.cafeSky(), r = document.documentElement, t = s.dark ? 'dark' : 'light', bar = $('meta[name="theme-color"]');
     if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
     window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; const w = window.cafeWeather;   // 超過三小時的觀測不用
-    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '') + (window.cafeOpen() ? '' : '　休息中'); $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-met').hidden = !w.met; }   // 按月亮換白天晚上時也要看得到（擁有者 2026-12-25）
+    const g = new Date(s.now + 288e5), two = n => String(n).padStart(2, '0');   // 台北的年月日、星期、時間、天氣、溫度（擁有者 2026-12-25）；按月亮換白天晚上時也要看得到
+    $('#day').textContent = `${g.getUTCFullYear()}年${g.getUTCMonth() + 1}月${g.getUTCDate()}日 週${'日一二三四五六'[g.getUTCDay()]}`; $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
+    $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
@@ -122,13 +124,18 @@
     }
     return { ...j, t: j.got, met: true };
   }
+  // 兩邊合起來看（擁有者 2026-12-25：外面在下雨，網站卻寫陰天）：雨量筒要積到 0.5 公釐才算有雨，毛毛雨量不到，所以預報說現在有雨、測站又不是晴天時就算小雨；測站溫度超過兩小時就用預報的溫度
+  function join(real, plan) {
+    if (!plan) return real; if (!real || Date.now() - real.t > 72e5) return plan; const out = { ...real };
+    if (!out.rain && plan.rain && out.kind !== '晴') Object.assign(out, { kind: '小雨', rain: Math.min(0.3, plan.rain), cloud: 1, both: true }); if (out.temp === null) { out.temp = plan.temp; out.both = true; } return out;
+  }
   async function weather() {
     if (TRY) air = { t: Date.now(), kind: TRY[0], cloud: TRY[1], rain: TRY[2], fog: TRY[3], wind: 3, temp: 20 };
-    else try { const j = await (await fetch('https://raw.githubusercontent.com/fanhanyunchris/project-cd/weather/weather.json')).json(); if (/^[晴多雲陰小大雨霧]{1,2}$/.test(j.kind) && j.t > 0) air = { t: +j.t, kind: j.kind, cloud: num(j.cloud, 0, 1), rain: num(j.rain, 0, 1), fog: num(j.fog, 0, 1), wind: num(j.wind, 0, 40), temp: Number.isFinite(j.temp) ? j.temp : null }; } catch (e) { /* 讀不到就用上一次的 */ }
-    if (!TRY && !(air && !air.met && Date.now() - air.t < 72e5)) try { air = await spare(); } catch (e) { /* 兩邊都讀不到就只照時間 */ }
+    else try { sky(); const j = await (await fetch('https://raw.githubusercontent.com/fanhanyunchris/project-cd/weather/weather.json')).json(); if (/^[晴多雲陰小大雨霧]{1,2}$/.test(j.kind) && j.t > 0) air = { t: +j.t, kind: j.kind, cloud: num(j.cloud, 0, 1), rain: num(j.rain, 0, 1), fog: num(j.fog, 0, 1), wind: num(j.wind, 0, 40), temp: Number.isFinite(j.temp) ? j.temp : null }; } catch (e) { /* 讀不到就用上一次的 */ }
+    if (!TRY) { let plan = null; try { plan = await spare(); } catch (e) { /* 讀不到就只用測站 */ } air = join(air && !air.met ? air : null, plan) || air; }
     sky();
   }
-  sky(); weather(); setInterval(sky, 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
+  sky(); weather(); setTimeout(() => { sky(); setInterval(sky, 60000); }, 60050 - Date.now() % 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
   themeLabel(); if (wide.matches) opened = 'product'; paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
   setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);   // 立體畫面 12 秒還沒好就先放照片，好了再換回來
   const from = { '#products': 'product', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結

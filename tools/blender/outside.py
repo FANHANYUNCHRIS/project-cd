@@ -8,12 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh
 from shoplib import *
 from shoplib import _finish, _obj
-from shopfront import shell, hull, sheet, roof_floor, HATCH, upper_front, F2, DEPTH, EDGE, WALL
+from shopfront import shell, hull, sheet, roof_floor, HATCH, upper_front, grow, F2, DEPTH, EDGE, WALL
 
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
 R = ROOT
+OPT['warp'] = grow(lambda z: -2.5, lambda z: 4.385)
 shell(R, False)
 mWall, mWhite, mFin, mGlass = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('fin', '#1d1d1f', 0.45), M('glass_two', '#a9c8cf', 0.6, 0.0, alpha=0.26)
 
@@ -26,14 +27,16 @@ R.box(12.0, 0.2, 8.0, 0, F2 + 2.95, -0.02, mHall, bevel=0)
 R.box(12.0, 2.93, 0.1, 0, F2 + 0.02, -3.95, mHall, bevel=0)
 for s in (-1, 1):
     sheet(R, 'x', s * 5.985, 0.02, (-3.9, -3.5, 3.5, 3.9), (F2 + 0.02, F2 + 0.88, F2 + 2.48, F2 + 2.95), lambda z, y: abs(z) > 3.5 or y < F2 + 0.88 or y > F2 + 2.48, mHall)
+n0 = len(PARTS)
 for w, h, d, x, y, z, m in ((1.3, 0.05, 2.7, 3.4, 0.86, 0, mWhite), (1.2, 0.05, 2.6, 0.7, 0.86, 0.3, mDark), (2.2, 0.05, 0.9, -4.0, 0.72, -3.2, mDark), (1.0, 0.5, 0.06, -4.0, 0.95, -3.4, mDark),
-                            (0.7, 1.7, 0.7, 0.3, 0, -3.4, mDark), (0.8, 1.9, 0.7, 4.3, 0, -3.5, mSeat), (0.5, 0.85, 3.0, -5.6, 0, 0.4, mWhite), (0.52, 0.03, 3.04, -5.6, 0.85, 0.4, mDark), (1.6, 0.9, 0.6, 2.3, 0, -3.5, mWhite),
+                            (0.7, 1.7, 0.7, 0.3, 0, -3.4, mDark), (0.8, 1.9, 0.7, 3.66, 0, -3.5, mSeat), (0.5, 0.85, 3.0, -5.6, 0, 0.4, mWhite), (0.52, 0.03, 3.04, -5.6, 0.85, 0.4, mDark), (1.6, 0.9, 0.6, 2.0, 0, -3.5, mWhite),
                             (3.2, 0.7, 0.03, 2.5, 2.05, -3.88, mDark), (2.2, 0.6, 0.03, -4.0, 2.1, -3.88, mDark)):
     R.box(w, h, d, x, F2 + 0.02 + y, z, m, bevel=0.01)
 for x, z0 in ((3.4, 0), (0.7, 0.3)):                                          # 兩張工作台的腳
     for a in (-0.55, 0.55):
         for b in (-1.2, 1.2):
             R.box(0.05, 0.86, 0.05, x + a, F2 + 0.02, z0 + b, mDark, bevel=0)
+tag(n0, 'dm_')                                                                # 真的二樓載好之後，這些替身就收起來
 R.box(11.6, 0.02, 0.05, 0, F2 + 3.18, 4.5, M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0), bevel=0)   # 陽台天花板一條細燈
 upper_front(R, mGlass)
 hull(R, mWall, 9)                                                             # 左右、後面、屋頂、矮牆、正面上緣：同一塊
@@ -53,7 +56,7 @@ roof_floor(R, Z0 - 0.02, Z1, 6.0, TOP + 0.08, M('roof_floor', '#dfe2e6', 0.9))
 # 停機坪（擁有者 2026-12-25：拿掉太陽能板改這個）：全部是平的，黑底白字，外圈一條青色光，晚上會亮（cafe/scene.js 的 light()）。
 # 每一圈都在同一個高度、互不重疊，遠看才不會閃。冷氣、水塔、排煙管都收進後面的設備箱（rear()），比四周的牆低
 mPad, mMark, mLight = M('pad', '#1d1d1f', 0.7), M('pad_mark', '#f4f4f2', 0.6), M('pad_light', '#3ccfd3', 0.4, emit='#3ccfd3', emit_strength=0.3)
-PAD, PADZ, SEG = TOP + 0.15, -0.35, 128
+PAD, PADZ, SEG, G = TOP + 0.15, -1.3, 128, 1.12
 
 
 def flat_ring(r0, r1, mat):
@@ -75,12 +78,14 @@ def flat_ring(r0, r1, mat):
     return _finish(o, mat, smooth=False)
 
 
-R.cyl(4.0, 4.0, 0.045, 0, TOP + 0.1, PADZ, mPad, seg=SEG, bevel=0)
+OPT['fix'] = True
+R.cyl(4.0 * G, 4.0 * G, 0.045, 0, TOP + 0.1, PADZ, mPad, seg=SEG, bevel=0)
 for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82, 3.92, mLight), (3.92, 4.0, mPad)):
-    flat_ring(r0, r1, m)
+    flat_ring(r0 * G, r1 * G, m)
 for x in (-0.85, 0.85):
-    R.box(0.42, 0.012, 2.7, x, PAD + 0.03, PADZ, mMark, bevel=0)
-R.box(1.28, 0.012, 0.42, 0, PAD + 0.03, PADZ, mMark, bevel=0)
+    R.box(0.42 * G, 0.012, 2.7 * G, x * G, PAD + 0.03, PADZ, mMark, bevel=0)
+R.box(1.28 * G, 0.012, 0.42 * G, 0, PAD + 0.03, PADZ, mMark, bevel=0)
+OPT['fix'] = False
 # 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
 R.box(5.6, 0.82, 1.86, 2.4, BACK, -6.96, mWhite, bevel=0.02)
@@ -88,4 +93,11 @@ R.box(5.2, 0.02, 1.46, 2.4, BACK + 0.82, -6.96, mBlack, bevel=0)
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
 R.box(0.06, 0.012, d - c, a - 0.03, BACK, (c + d) / 2, mBlack, bevel=0)
+# 開口的護欄（擁有者 2026-12-25：蓋子打開時四周要有護欄，法規 1.1 公尺）：後面、左邊靠矮牆，前面這一長條玻璃接到左牆，右邊是會自動關的小門（網頁做）。跟四周矮牆一樣高，從地面看不到
+for y in (0.0, 1.05):
+    R.box(4.1, 0.05, 0.05, -3.95, BACK + y, -6.0, mBlack, bevel=0)
+R.box(4.0, 1.0, 0.02, -3.95, BACK + 0.05, -6.0, M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), bevel=0)
+for x in (-5.95, -3.93, -1.9):
+    R.box(0.05, 1.1, 0.05, x, BACK, -6.0, mBlack, bevel=0)
+R.box(0.05, 1.1, 0.05, -1.9, BACK, -7.86, mBlack, bevel=0)
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)

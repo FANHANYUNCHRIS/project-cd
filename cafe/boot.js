@@ -24,9 +24,9 @@
     return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
   };
   /* 店的營業時間（擁有者 2026-12-25：店要跟著現實的營業時間開關）。照台北時間；off＝公休的星期幾（0 是星期日）。
-     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息 */
+     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息、?leave=1 看關店後兩個人開車回家 */
   window.cafeHours = { off: [1], from: 6, to: 23 };
-  window.cafeOpen = function () { var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
+  window.cafeOpen = function () { if (q.has('leave')) return false; var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
   // 瀏覽器會留舊畫面十分鐘：背景問一次有沒有新版，有就馬上換（一個分頁只換一次，已經開始點就不換）
   var mine = +((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1], touched = false; ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = true; }, { once: true, passive: true }); });
   if (mine && location.protocol === 'https:') fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { var n = +(t.match(/boot\.js\?v=(\d+)/) || [])[1]; if (n > mine && !touched && sessionStorage.getItem('cafe-new') !== String(n)) { sessionStorage.setItem('cafe-new', n); location.reload(); } }).catch(function () {});
@@ -35,18 +35,18 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=51">
-<script src="cafe/site.js?v=51" defer><\/script>
-<script src="cafe/app.js?v=51" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=52">
+<script src="cafe/site.js?v=52" defer><\/script>
+<script src="cafe/app.js?v=52" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=51" defer><\/script>
-<script src="cafe/scene.js?v=51" defer><\/script>
+<script src="cafe/street.js?v=52" defer><\/script>
+<script src="cafe/scene.js?v=52" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
-  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><p class="sky" id="sky" hidden></p>
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><p class="sky" id="sky" hidden><span id="day"></span><span id="air"></span></p>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
   <div class="tools">
     <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
@@ -58,7 +58,7 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><b>線上虛擬咖啡甜點店</b>沒有實體門市，做好寄到超商</p>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵上下左右轉</p></div>
+<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵上下左右轉</p></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
@@ -144,7 +144,7 @@
   <ul id="help"></ul>
   <h3>追蹤我們</h3>
   <ul id="social"></ul>
-  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
+  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
 </section>
 

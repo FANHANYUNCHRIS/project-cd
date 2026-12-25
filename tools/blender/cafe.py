@@ -7,11 +7,12 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import glazing, SLAB, indoor, washroom, block
+from shopfront import glazing, SLAB, indoor, washroom, block, grow
 
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
+OPT['warp'] = grow(lambda z: -2.35, lambda z: 4.48 if z < -2 else 4.52)
 mWall = M('wall', '#fbfbfa', 0.8)
 mWhite = M('white', '#f4f4f2', 0.4)
 mFloor = M('floor', '#ffffff', 0.6)          # 地板純白、店裡不用木頭色、不放地毯（擁有者 2026-12-25）
@@ -128,7 +129,9 @@ for k in range(5):
 gr = R.at(-0.48, 0.98, -3.58)                                              # 磨豆機
 gr.box(0.24, 0.38, 0.32, 0, 0, 0, mBlack, bevel=0.03)
 gr.cyl(0.14, 0.07, 0.24, 0, 0.39, 0, mGlass, bevel=0)
+n0 = len(PARTS)
 gr.cyl(0.115, 0.07, 0.12, 0, 0.4, 0, M('beans', '#4a2f22', 0.7), seg=20, bevel=0)
+tag(n0, 'day_')                                                            # 打烊時豆槽是空的
 gr.box(0.05, 0.03, 0.12, 0, 0.2, 0.2, mSteel, bevel=0.006)
 tp = R.at(0.02, 0.98, -3.58)                                              # 壓粉機
 tp.box(0.24, 0.04, 0.34, 0, 0, 0.02, mSteel, bevel=0.01)
@@ -146,9 +149,11 @@ for sx in (-0.57, 0.57):
 for k, m in enumerate((mCer, mCyan, mCer)):
     x = -0.36 + k * 0.36
     ps.cyl(0.115, 0.04, 0.13, x, 0.385, 0, m, seg=28)
-    ps.cyl(0.095, 0.095, 0.008, x, 0.5, 0, M('beans', '#4a2f22', 0.7), seg=24, bevel=0)
     ps.cyl(0.06, 0.11, 0.18, x, 0.03, 0, mGlass, seg=24, bevel=0)
+    n0 = len(PARTS)
+    ps.cyl(0.095, 0.095, 0.008, x, 0.5, 0, M('beans', '#4a2f22', 0.7), seg=24, bevel=0)
     ps.cyl(0.1, 0.1, 0.05, x, 0.035, 0, M('coffee', '#3a2216', 0.3), seg=24, bevel=0)
+    tag(n0, 'day_')
 kt = R.at(2.02, 0.98, -3.55)                                              # 細口壺和磅秤
 kt.box(0.34, 0.035, 0.3, 0, 0, 0, mBlack, bevel=0.01)
 kt.cyl(0.1, 0.135, 0.2, 0, 0.035, 0, mSteel, seg=28)
@@ -207,6 +212,7 @@ for sx in (-1, 1):
 g.box(GW - 0.04, 0.83, 0.012, 0, 0.03, 0.325, mCase, bevel=0)
 for sx in (-1, 1):
     g.box(0.012, 0.83, 0.62, sx * (GW / 2 - 0.012), 0.03, 0, mCase, bevel=0)
+n0 = len(PARTS)
 # 三種口味各佔三分之一（擁有者 2026-12-25：櫃台先放磅蛋糕）。以後有新品，換掉其中一格就好；左右順序跟網站的口味一樣，位置要對 cafe/scene.js 的 CASE
 for k, kind in enumerate(('plain', 'choco', 'lemon')):
     x = (k - 1) * 1.07
@@ -214,6 +220,7 @@ for k, kind in enumerate(('plain', 'choco', 'lemon')):
     g.box(0.86, 0.014, 0.3, x, 0.458, -0.03, mCer, bevel=0.004)
     for n in range(3):
         cut(g, x + (n - 1) * 0.27, 0.472, -0.03, kind)
+tag(n0, 'day_')                                                            # 打烊時蛋糕收起來
 
 c = R.at(0, 0.98, CZ)                                                      # 收銀：兩片平板背對背，店員和客人各看一面
 c.box(0.24, 0.018, 0.2, 0, 0, 0, mBlack, bevel=0.008)
@@ -230,11 +237,13 @@ R.box(1.3, 2.5, 0.12, 5.31, 0, PZ, mWall, bevel=0)
 plant(R, 5.4, -0.42, 0.9, True)
 # 洗手間前面不放遮擋牆（擁有者 2026-12-25 截圖：擋視野，刪掉），字放在門的上方
 # 洗手間：店裡只看得到牆上的一扇門，房間蓋在後牆外面（擁有者 2026-12-25：不要凸出來）
-for s in (-1, 1):
-    R.box(0.06, 2.2, 0.1, -5.0 + s * 0.48, 0, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
-R.box(1.02, 0.06, 0.1, -5.0, 2.2, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
-R.box(0.9, 2.19, 0.05, -5.0, 0.01, -3.95, M('bdoor_white', '#f4f4f2', 0.4), bevel=0.006)
-R.box(0.13, 0.025, 0.05, -4.68, 1.0, -3.91, M('bdoor_steel', '#c9cdd3', 0.25, 0.9), bevel=0.006)
+# 廚餘回收間也開一扇門（擁有者 2026-12-25：廁所跟廚餘間太隱密，看不出來）；兩扇門上面的大圖示牌、地上的字由網頁畫
+for x in (-5.0, -3.24):
+    for s in (-1, 1):
+        R.box(0.06, 2.2, 0.1, x + s * 0.48, 0, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
+    R.box(1.02, 0.06, 0.1, x, 2.2, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
+    R.box(0.9, 2.19, 0.05, x, 0.01, -3.95, M('bdoor_white', '#f4f4f2', 0.4), bevel=0.006)
+    R.box(0.13, 0.025, 0.05, x + 0.32, 1.0, -3.91, M('bdoor_steel', '#c9cdd3', 0.25, 0.9), bevel=0.006)
 washroom(ROOT, True)
 for x in (-3.4, 4.05):                                                      # 緊急照明燈
     R.box(0.34, 0.12, 0.08, x, 3.0, -3.92, mWhite, bevel=0.012)
@@ -259,15 +268,13 @@ for x0, w in ((-3.9, 3.9), (3.9, 3.9)):
     ROOT.box(w, 0.42, 0.55, x0, 0, 4.7, mWhite, bevel=0.03)
     ROOT.box(w - 0.12, 0.03, 0.43, x0, 0.4, 4.7, mSoil, bevel=0)
     ROOT.box(w - 0.16, 0.42, 0.4, x0, 0.4, 4.7, mGreen, bevel=0.09, seg=4)      # 修成長方形的樹籬
-for s in (-1, 1):                                                       # 大門兩邊的黑色方盆
-    ROOT.box(0.62, 0.62, 0.62, s * 2.0, 0, 5.95, mBlack, bevel=0.02)
-    ROOT.box(0.52, 0.02, 0.52, s * 2.0, 0.61, 5.95, mSoil, bevel=0)
-    ROOT.ball(0.42, s * 2.0, 0.98, 5.95, mGreen, seg=26)
+# 大門兩邊的圓球樹擁有者 2026-12-25 看了刪掉，不要加回來
 # ── 正面和右面：白框＋落地玻璃（擁有者 2026-12-25：換視角這邊也要有牆壁與窗戶）；靠近鏡頭時網頁會把它降下來
 glazing(ROOT, M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26))
 for y, h in ((0.1, 0.14), (3.26, SLAB - 3.26)):
     if y > 1:
-        ROOT.box(12.2, h, 0.3, 0, y, 4.08, mWall, bevel=0.01)
+        for s in (-1, 1):                                               # 中間留給大門上方的黑色實板
+            ROOT.box(4.84, h, 0.3, s * 3.68, y, 4.08, mWall, bevel=0.01)
     else:                                                               # 門口不留門檻
         for s in (-1, 1):
             ROOT.box(4.85, h, 0.3, s * 3.705, y, 4.08, mWall, bevel=0.01)
@@ -275,6 +282,7 @@ for y, h in ((0.1, 0.14), (3.26, SLAB - 3.26)):
 for x, z in ((-6.16, 4.02), (6.16, 4.02), (6.16, -4.15)):
     ROOT.box(0.42, SLAB - 0.1, 0.42, x, 0.1, z, mWall, bevel=0.012)
 bake_and_export('Cafe', OUT, RES, SAMPLES, wall_z=-40)
+OPT['warp'] = None
 
 # ══ 送貨車 ═══════════════════════════════════
 reset()

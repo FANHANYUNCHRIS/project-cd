@@ -8,6 +8,32 @@ B = Matrix.Rotation(math.radians(90), 4, 'X')      # 網頁座標 → Blender �
 BI = B.inverted()
 PARTS = []
 MATS = {}
+OPT = {'warp': None, 'fix': False}   # warp：合併前把每個點搬到新位置（整棟放大用，見 shopfront.py 的 grow）；fix＝True 時做的零件已經是新位置，不搬
+
+
+def tag(start, prefix):
+    """把 PARTS[start:] 的材質換成 prefix 開頭的複本：day_ 打烊時收起來、sh_ 看外觀時收起來、dm_ 二樓載好後收起來"""
+    for o in PARTS[start:]:
+        for i, m in enumerate(o.data.materials):
+            if m.name.startswith(prefix):
+                continue
+            n = prefix + m.name
+            if n not in MATS:
+                MATS[n] = m.copy()
+                MATS[n].name = n
+            o.data.materials[i] = MATS[n]
+
+
+def _warp():
+    for o in PARTS:
+        if o.get('fix'):
+            continue
+        mw, inv = o.matrix_world.copy(), o.matrix_world.inverted()
+        for v in o.data.vertices:
+            p = mw @ v.co
+            x, y, z = OPT['warp'](p.x, p.z, -p.y)
+            v.co = inv @ Vector((x, -z, y))
+        o.data.update()
 
 
 def args():
@@ -230,6 +256,8 @@ def _finish(obj, mat, bevel=0.0, seg=2, smooth=True):
         for p in obj.data.polygons:
             p.use_smooth = True
     col().objects.link(obj)
+    if OPT['fix']:
+        obj['fix'] = 1
     PARTS.append(obj)
     return obj
 
@@ -241,6 +269,9 @@ def bake_and_export(name, out, res, samples, wall_z=-2.36):
         o.select_set(True)
     bpy.context.view_layer.objects.active = PARTS[0]
     bpy.ops.object.convert(target='MESH')            # 套用倒角
+    if OPT['warp']:
+        bpy.context.view_layer.update()
+        _warp()
     bpy.ops.object.join()
     obj = bpy.context.active_object
     obj.name = name
@@ -297,6 +328,24 @@ def bake_and_export(name, out, res, samples, wall_z=-2.36):
     bpy.context.view_layer.objects.active = obj
     sc.render.bake.margin = 6
     bpy.ops.object.bake(type='AO')
+    if any(m.name.startswith('day_') for m in obj.data.materials):       # 打烊會收起來的東西，不要在桌面上留下影子：把它們拿掉，剩下的再烘一次蓋過去
+        two = obj.copy()
+        two.data = obj.data.copy()
+        col().objects.link(two)
+        bm = bmesh.new()
+        bm.from_mesh(two.data)
+        day = {i for i, m in enumerate(two.data.materials) if m.name.startswith('day_')}
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in day], context='FACES')
+        bm.to_mesh(two.data)
+        bm.free()
+        obj.hide_render = True
+        bpy.ops.object.select_all(action='DESELECT')
+        two.select_set(True)
+        bpy.context.view_layer.objects.active = two
+        sc.render.bake.use_clear = False
+        bpy.ops.object.bake(type='AO')
+        bpy.data.objects.remove(two, do_unlink=True)
+        obj.hide_render = False
     img.filepath_raw = os.path.join(out, name.lower() + '-ao.png')
     img.file_format = 'PNG'
     img.save()
