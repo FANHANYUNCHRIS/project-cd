@@ -24,8 +24,9 @@ def glazing(R, mPane):
     # 大門（擁有者 2026-12-25：大門要明顯）：正中間的黑色門框。材質叫 door_ 開頭的，牆降下來時不會被切掉。玻璃門會自動開，由網頁做
     mDoor = M('door_black', '#1d1d1f', 0.45)
     for s in (-1, 1):
-        R.box(0.14, 2.7, 0.2, s * 1.1, 0.1, 4.07, mDoor, bevel=0.01)
-    R.box(2.34, 0.16, 0.2, 0, 2.64, 4.07, mDoor, bevel=0.01)
+        R.box(0.26, 2.7, 0.2, s * 1.16, 0.1, 4.07, mDoor, bevel=0)          # 外側要貼到門廊的黑柱（1.26），中間不能留縫（擁有者 2026-12-25 截圖）
+    R.box(2.58, 0.16, 0.2, 0, 2.64, 4.07, mDoor, bevel=0.01)
+    R.box(2.56, 0.1, 0.32, 0, 0.012, 4.08, mDoor, bevel=0)                    # 門底的黑色收邊，跟地板平（只高 1 公分）；沒有的話白地板的邊會像一條縫
     R.box(0.03, H, 8.1, 6.16, 0.12, 0, mPane, bevel=0)
     for x in (-6.02, 6.02):                                                # 每邊一整片大玻璃，中間不切（擁有者 2026-12-25：極簡，像蘋果、特斯拉）
         R.box(0.035, H, 0.09, x, 0.12, 4.1, mSteel, bevel=0.004)
@@ -50,7 +51,7 @@ def shell(R, solid):
     if solid:
         glazing(R, mGlassD)
         for s in (-1, 1):
-            R.box(0.98, 2.52, 0.03, s * 0.5, 0.12, 4.09, mGlassD, bevel=0)
+            R.box(1.03, 2.54, 0.03, s * 0.515, 0.1, 4.09, mGlassD, bevel=0)
             R.box(0.06, 1.5, 0.06, s * 0.14, 0.6, 4.15, M('cyan', '#3ccfd3', 0.5) if s < 0 else M('pink', '#ff7eb3', 0.5), bevel=0.012)
     # 門廊：從店門一直到陽台前緣的黑色框，兩側各一條藍、粉燈
     mBlack = M('black', '#1d1d1f', 0.45)
@@ -143,7 +144,7 @@ def roof_floor(R, z0, z1, w, y, mat):
 def rear_hole(x, y):
     """背面那片牆的洞：停車的空地、二樓走廊的玻璃、電梯的直窗、樓梯間的大玻璃"""
     L, ceil = SHAFT[0] - SHAFT[1] / 2, ROOF - 0.4
-    return (TOWER < x < L and (y < F2 - 0.16 or F2 < y < ceil)) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil)
+    return (TOWER < x < L and (y < F2 - 0.16 or F2 < y < ceil)) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil) or (GLASS[0] < x < LANDING and F2 - 0.16 < y < ceil)
 
 
 def hull(R, mat, z1):
@@ -163,7 +164,7 @@ def hull(R, mat, z1):
         return y > F2 + 3.2 or z < -4.0
     zs = [EDGE, EDGE + 0.2, EDGE + 0.4, HATCH[3], -4.4, -4.0, front - WALL, front] + [q for w in left + right for q in w[:2]]
     ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN] + [q for w in left + right for q in w[2:]]
-    return block(R, [-6.4, -6.2, -6, *GLASS, HATCH[0], HATCH[1], TOWER, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
+    return block(R, [-6.4, -6.2, -6, *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
 
 
 DOOR = 5.1                                   # 通往電梯的門，一二樓和電梯對齊同一個 x
@@ -221,6 +222,8 @@ HATCH = (-5.4, RUN, EDGE + 0.4, INNER + 0.49)  # 屋頂地板的開口（左、�
 EXIT = (-6.12, -4.74)                        # 一樓電梯前通到車子旁邊的安全出口（後、前）
 GLASS = (-5.8, -2.35)                         # 樓梯間背面的大片玻璃（左、右），從地面到二樓天花板，看得到裡面的樓梯（擁有者 2026-12-25）
 
+LANDING = TOWER - 0.2                         # 二樓那一段玻璃往右開到走廊旁邊，看得到走廊的門接到樓梯平台（擁有者 2026-12-25）
+
 
 def rear(R, top):
     """top＝蓋到多高"""
@@ -274,16 +277,22 @@ def rear(R, top):
     up(0.012, 1.0, TOWER + 0.012, -6.9, F2 + 0.02, F2 + 2.2, dBlack, 0)
     up(0.012, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
     up(0.03, 0.3, TOWER + 0.035, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
+    # 同一扇門的樓梯那一側：走廊 → 門 → 平台 → 逃生梯（擁有者 2026-12-25：背面也要有出口連接樓梯）
+    up(0.012, 1.0, LANDING - 0.022, -6.9, F2 + 0.02, F2 + 2.2, mBlack, 0)
+    up(0.012, 0.9, LANDING - 0.03, -6.9, F2 + 0.02, F2 + 2.14, mWhite, 0)
+    up(0.03, 0.3, LANDING - 0.045, -7.15, F2 + 1.0, F2 + 1.04, mBlack, 0)
     # 樓梯間：固定式膠合安全玻璃，打不開，看得到裡面的樓梯；加黑框和看得出來的顏色，才不會像沒裝玻璃（擁有者 2026-12-25：鏤空會有壞人進來）
     def framed(x0, x1, y0, y1, cols=1, bars=(), F=0.07):                                     # 有黑框的固定玻璃：背面三處都用同一種（擁有者 2026-12-25：全透明看起來像沒裝）
         up(x1 - x0, 0.02, (x0 + x1) / 2, PLANE, y0, y1, M('stair_glass', '#a9d0d8', 0.3, 0.0, alpha=0.34), 0)
-        xs = [x0 + F / 2 + k * (x1 - x0 - F) / cols for k in range(cols + 1)]
+        xs = cols if isinstance(cols, list) else [x0 + F / 2 + k * (x1 - x0 - F) / cols for k in range(cols + 1)]
         for x in xs:
             up(F, 0.07, x, PLANE, y0, y1, mBlack, 0)
         for y in (y0, *bars, y1 - F):
             for a, b in zip(xs, xs[1:]):
                 up(b - a - F, 0.07, (a + b) / 2, PLANE, y, y + F, mBlack, 0)
-    framed(*GLASS, 0.1, CEIL, 2, (F2 - 0.16,))
+    g0, g1 = GLASS[0] + 0.035, GLASS[1] - 0.035
+    framed(*GLASS, 0.1, F2 - 0.16, 2)
+    framed(GLASS[0], LANDING, F2 - 0.16, CEIL, [g0, (g0 + g1) / 2, g1, LANDING - 0.035])
     mStair = M('hall', '#ffffff', 0.8)                                                       # 裡面的牆，晚上跟二樓走廊一起亮
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, HOUSE - 0.025, 2.96, CEIL, mStair, 0)
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, -6.05, 0.1, 2.95, mStair, 0)
@@ -348,6 +357,9 @@ def rear(R, top):
     cx, w = DOOR, P1 - P0
     flat(w, 0.03, 1.7, cx, 0.09, MID, mSteel, 0)
     framed(cx - w / 2, cx + w / 2, 3.08, CEIL)
+    for x in (P0 + 0.04, P1 - 0.04):                                         # 一樓電梯外門的黑框，貼滿洞口，門邊和門上才沒有縫
+        up(0.08, 0.12, x, PLANE, 0.09, 2.36, mBlack, 0)
+    flat(w, 0.28, 0.12, cx, 2.35, PLANE, mBlack, 0)
     flat(w, 0.46, 0.08, cx, 2.62, PLANE, mWall, 0)                       # 招牌底（字由網頁畫）
     for y0, y1, e in ((0.09, SLABB, 2.35), (F2, CEIL, F2 + 2.3)):               # 一、二樓靠房子那面：門以外都是白牆
         sheet(R, 'z', GAL - 0.02, 0.08, (L, E0, E1, 6.2), (y0, e, y1), lambda x, y, e=e: not (E0 < x < E1 and y < e), mWall)
@@ -390,31 +402,24 @@ def balcony(R):
     mWall, mWhite, mFin = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('fin', '#1d1d1f', 0.45)
     mRail, mBlack = M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), M('black', '#1d1d1f', 0.45)
     mCyan, mPink = M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5)
-    mPot, mGreen, mGreen2 = M('pot', '#f1efea', 0.7), M('green', '#5f9a63', 0.8), M('green2', '#7db57c', 0.8)
-    mLed = M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0)
+    mGreen, mLed = M('green', '#5f9a63', 0.8), M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0)
     R.box(12.28, F2 - SLAB, 8.28, 0, SLAB, 0, mWall, bevel=0.012)                      # 樓板
     R.box(12.04, F2 - 3.46, DEPTH + 0.1, 0, 3.46, 4.09 + DEPTH / 2, mBlack, bevel=0.012)     # 陽台（正面是黑色招牌）
     R.box(11.6, 0.02, 0.06, 0, 3.445, 4.09 + DEPTH / 2, mLed, bevel=0)
     R.box(11.9, 0.02, 1.36, 0, F2, 4.84, mWhite, bevel=0.004)                            # 白色地面
     z = 4.09 + DEPTH - 0.02
-    for k in range(6):                                                                  # 玻璃欄杆
-        R.box(1.96, 1.1, 0.025, -5.0 + k * 2.0, F2 + 0.02, z, mRail, bevel=0)
-    R.box(12.0, 0.035, 0.05, 0, F2 + 1.12, z, mFin, bevel=0.006)
-    t = R.at(-3.4, F2 + 0.02, 4.85)                                                     # 小圓桌、兩張椅子
-    t.cyl(0.2, 0.22, 0.02, 0, 0, 0, mBlack)
-    t.cyl(0.022, 0.022, 0.66, 0, 0.02, 0, mBlack, seg=12)
-    t.cyl(0.34, 0.34, 0.035, 0, 0.68, 0, mWhite, seg=40, bevel=0.01)
-    for sx in (-1, 1):
-        t.box(0.4, 0.05, 0.4, sx * 0.72, 0.42, 0, mCyan if sx < 0 else mPink, bevel=0.015)
-        t.box(0.04, 0.36, 0.4, sx * 0.9, 0.5, 0, mCyan if sx < 0 else mPink, bevel=0.012)
-        for a in (-0.16, 0.16):
-            for b in (-0.16, 0.16):
-                t.cyl(0.014, 0.012, 0.42, sx * 0.72 + a, 0, b, mBlack, seg=8, bevel=0)
-    for x, sc in ((-5.35, 0.9), (5.3, 1.0), (4.6, 0.7)):
-        p = R.at(x, F2 + 0.02, 4.95, 0, sc)
-        p.cyl(0.24, 0.19, 0.42, 0, 0, 0, mPot, bevel=0.012)
-        p.ball(0.33, 0, 0.68, 0, mGreen, seg=16)
-        p.ball(0.22, 0.16, 0.9, 0.06, mGreen2, seg=14)
+    # 欄杆：一整片玻璃，上緣一條細金屬（高 1.13 公尺，法規要 1.1 以上）
+    R.box(11.96, 1.1, 0.025, 0, F2 + 0.02, z, mRail, bevel=0)
+    R.box(12.0, 0.022, 0.04, 0, F2 + 1.12, z, M('rail', '#c9cdd3', 0.35, 0.4), bevel=0.004)
+    # 左右對稱（擁有者 2026-12-25 問陽台怎麼改善，三個 AI 都說左重右空、彩色椅子像玩具）：靠玻璃各一張白色長椅、一顆品牌色靠枕、一張小圓几，兩端跟大門口同款的黑盆圓球
+    for s, accent in ((-1, mCyan), (1, mPink)):
+        R.box(2.9, 0.08, 0.34, s * 3.4, F2 + 0.02, 4.42, mBlack, bevel=0)
+        R.box(3.0, 0.3, 0.46, s * 3.4, F2 + 0.1, 4.42, mWhite, bevel=0.012)
+        R.box(2.96, 0.06, 0.44, s * 3.4, F2 + 0.4, 4.42, M('seat', '#e4e6ea', 0.85), bevel=0.02, seg=3)
+        R.box(0.42, 0.36, 0.1, s * 4.6, F2 + 0.46, 4.3, accent, bevel=0.04, seg=3, rx=-0.16)
+        R.cyl(0.19, 0.19, 0.44, s * 1.58, F2 + 0.02, 4.44, mWhite, seg=40, bevel=0.012)
+        R.box(0.46, 0.46, 0.46, s * 5.5, F2 + 0.02, 4.72, mBlack, bevel=0.016)
+        R.ball(0.32, s * 5.5, F2 + 0.75, 4.72, mGreen, seg=24)
 
 
 def upper_front(R, mGlass):

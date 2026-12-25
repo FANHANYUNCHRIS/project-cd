@@ -365,10 +365,10 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const pane = new T.MeshStandardMaterial({ color: '#bfe3e8', roughness: 0.06, transparent: true, opacity: 0.3, depthWrite: false }), black = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 }); let gap = 0;
     const doors = [-1, 1].map(s => {
         const g = new T.Group(), bar = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = m !== pane; g.add(b); };
-        bar(1, 2.5, 0.02, 0, 1.38, 0, pane); bar(0.05, 2.5, 0.05, 0.48, 1.38, 0, black); bar(0.05, 2.5, 0.05, -0.48, 1.38, 0, black); bar(1, 0.06, 0.05, 0, 2.6, 0, black); bar(1, 0.1, 0.05, 0, 0.19, 0, black);
+        bar(1, 2.5, 0.02, 0, 1.38, 0, pane); bar(0.08, 2.55, 0.05, s * 0.495, 1.375, 0, black); bar(0.05, 2.55, 0.05, -s * 0.48, 1.375, 0, black); bar(1, 0.09, 0.05, 0, 2.61, 0, black); bar(1, 0.14, 0.05, 0, 0.17, 0, black);
         bar(0.07, 1.5, 0.07, -s * 0.36, 1.35, 0.08, new T.MeshStandardMaterial({ color: s < 0 ? '#3ccfd3' : '#ff7eb3', emissive: s < 0 ? '#3ccfd3' : '#ff7eb3', emissiveIntensity: 0.25, roughness: 0.4 })); low.add(g); return { g, s };
     });
-    function door(dt) { const near = guests.some(p => Math.abs(p.root.position.x) < 1 && p.root.position.z > 2.4 && p.root.position.z < 5.8); gap = ease(gap, near ? 0.86 : 0, dt, 4); doors.forEach(({ g, s }) => g.position.set(s * (0.51 + gap), 0, 4.0)); }
+    function door(dt) { const near = guests.some(p => Math.abs(p.root.position.x) < 1 && p.root.position.z > 2.4 && p.root.position.z < 5.8); gap = ease(gap, near ? 0.86 : 0, dt, 4); doors.forEach(({ g, s }) => g.position.set(s * (0.505 + gap), 0, 4.0)); }
 
     /* ── 雨 ── */
     const DROPS = 2600, drop = new T.BufferGeometry(), look = { time: { value: 0 }, wind: { value: 0.1 }, tint: { value: new T.Color('#8fa0b5') }, strong: { value: 0.5 } };

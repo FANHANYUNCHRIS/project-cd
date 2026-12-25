@@ -270,7 +270,7 @@ for y, h in ((0.1, 0.14), (3.26, SLAB - 3.26)):
         ROOT.box(12.2, h, 0.3, 0, y, 4.08, mWall, bevel=0.01)
     else:                                                               # 門口不留門檻
         for s in (-1, 1):
-            ROOT.box(5.0, h, 0.3, s * 3.6, y, 4.08, mWall, bevel=0.01)
+            ROOT.box(4.85, h, 0.3, s * 3.705, y, 4.08, mWall, bevel=0.01)
     ROOT.box(0.4, h, 8.1, 6.16, y, 0, mWall, bevel=0.01)
 for x, z in ((-6.16, 4.02), (6.16, 4.02), (6.16, -4.15)):
     ROOT.box(0.42, SLAB - 0.1, 0.42, x, 0.1, z, mWall, bevel=0.012)
