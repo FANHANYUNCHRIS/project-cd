@@ -27,13 +27,13 @@
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
-<link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=20">
-<script src="cafe/site.js?v=20" defer><\/script>
-<script src="cafe/app.js?v=20" defer><\/script>
+<link rel="stylesheet" href="fonts/tc-rest.css?v=21261223">
+<link rel="stylesheet" href="cafe/style.css?v=21">
+<script src="cafe/site.js?v=21" defer><\/script>
+<script src="cafe/app.js?v=21" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=20" defer><\/script>
-<script src="cafe/scene.js?v=20" defer><\/script>
+<script src="cafe/street.js?v=21" defer><\/script>
+<script src="cafe/scene.js?v=21" defer><\/script>
 </head><body>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -52,7 +52,7 @@
 
 <p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
 <div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="false">外觀</button><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵或按左右鍵旋轉</p></div>
-<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
+<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 <button type="button" class="quick" data-open="product"><img src="images/products/pound.svg" alt=""><span><b id="quick-name">磅蛋糕</b><span id="quick-price"></span></span><i>看產品</i></button>
 
 <main>
@@ -104,6 +104,12 @@
   <header><h2 id="h-recipe" tabindex="-1">配方</h2></header>
   <p>不寫「適量」，只寫數字。</p>
   <dl class="tiles"><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div></dl>
+  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+</section>
+
+<section class="panel" id="p-roast" aria-labelledby="h-roast" hidden>
+  <header><h2 id="h-roast" tabindex="-1">烘豆</h2></header>
+  <p>畫出來的烘豆區。咖啡豆目前沒有販售，現在只賣磅蛋糕。</p>
   <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
 </section>
 

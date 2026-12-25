@@ -1,8 +1,8 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
-  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, recipe: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
-  const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'blind', 'ship', 'service'];
+  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
+  const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'roast', 'blind', 'ship', 'service'];
   let floor = 1, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 

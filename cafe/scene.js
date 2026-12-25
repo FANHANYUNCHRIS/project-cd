@@ -9,13 +9,16 @@ const stage = document.getElementById('stage'), pinsEl = document.getElementById
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 位置要對齊 tools/blender/cafe.py。at＝標籤指的點，box＝可以點的範圍（中心、大小），look／zoom＝點了之後鏡頭看哪裡、拉多近
 const F2 = 4.14;   // 二樓地板的高度
-const desk = (label, x, y, z, tz) => ({ floor: 2, label, at: [x, F2 + y, z], box: [x, F2 + 1.05, (z + tz) / 2, 3.2, 2.1, Math.abs(tz - z) + 1], look: [x, F2 + 0.8, tz - 0.3], zoom: 0.5 });
 const SPOT = {
     in1: { floor: 0, label: '一樓 線上咖啡廳', at: [0, 3.0, 4.6], box: [0, 2.05, 0, 12.4, 4.1, 9.6], look: [0, 1, 0], zoom: 1 },
     in2: { floor: 0, label: '二樓 辦公室', at: [3.2, 6.3, 4.2], box: [0, 6, 0, 12.4, 3.8, 8.4], look: [0, 1, 0], zoom: 1 },
-    office: { floor: 2, label: '店裡的兩個角色', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
-    recipe: { ...desk('配方', 3.1, 2.3, -2.4, -1.5), quiet: true }, blind: desk('盲測', 3.1, 2.2, 1.2, 2.05), ship: desk('出貨', -2.9, 2.2, 1.2, 2.05),
-    service: { quiet: true, floor: 2, label: '客服', at: [-3.25, F2 + 1.95, -1.7], box: [-2.75, F2 + 0.85, -1.7, 2.1, 1.7, 2.4], look: [-2.6, F2 + 0.8, -1.5], zoom: 0.5 },
+    // 二樓三個區域：左邊辦公、中間烘豆、右邊甜點
+    office: { floor: 2, label: '店裡的兩個角色', at: [-4, F2 + 3.05, -3.9], box: [-4, F2 + 2.55, -3.9, 2.7, 0.9, 0.3], look: [-3.6, F2 + 1.9, -3.2], zoom: 0.52 },
+    service: { floor: 2, label: '客服', at: [-4, F2 + 1.7, -3.1], box: [-4, F2 + 0.85, -2.9, 2.6, 1.7, 1.7], look: [-3.8, F2 + 0.9, -2.8], zoom: 0.46 },
+    ship: { floor: 2, label: '出貨', at: [-5.4, F2 + 1.6, 1.1], box: [-5.4, F2 + 0.7, 1.1, 0.9, 1.4, 2.7], look: [-4.6, F2 + 0.7, 1], zoom: 0.5 },
+    roast: { floor: 2, label: '烘豆', at: [-0.6, F2 + 2.1, -3], box: [0, F2 + 0.95, -2.2, 3.6, 1.9, 3.3], look: [0, F2 + 0.9, -2], zoom: 0.5 },
+    recipe: { floor: 2, label: '配方', at: [3.95, F2 + 1.9, -2.2], box: [3.95, F2 + 1, -2.2, 3.8, 2, 3.3], look: [3.9, F2 + 0.9, -2], zoom: 0.5 },
+    blind: { floor: 2, label: '盲測', at: [3.6, F2 + 1.4, 2.2], box: [3.6, F2 + 0.6, 2.2, 2.6, 1.2, 1], look: [3.6, F2 + 0.7, 1.9], zoom: 0.46 },
     product: { label: '磅蛋糕', at: [0.1, 2.0, -0.95], box: [1.35, 1.2, -1.15, 3.6, 2.0, 0.9], look: [1.35, 1.1, -0.8], zoom: 0.5 },
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
@@ -140,7 +143,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=8'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=8')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=9'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=9')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -174,21 +177,24 @@ function start() {
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */
     let team = [], staff = null;
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
-        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '二樓辦公室做甜點、烘豆，回訊息、出貨。極致是算出來的').catch(() => {}))]);
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆甜點區回訊息、出貨淺中深極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
         lit(room); boards(); const PI = Math.PI;
-        team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, [[3.1, -2.42, 12, 0, 'make'], [0.35, -2.42, 11, PI, 'make'], [3.1, -2.42, 3, 0, 'make'], [5.15, -2.3], [5.2, 0.5], [3.1, 1.2, 9, 0, 'taste'], [5.2, 0.5], [5.15, -2.3]])];
+        team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, [[3.95, -2.05, 14, 0, 'make'], [3.0, -2.6, 5, PI, 'make'], [2.28, -2.05], [2.28, 0.3], [1.5, 0.3], [1.5, -1.8], [0, -1.8, 10, 0, 'make'], [-0.75, -1.85, 8, PI, 'make'], [1.5, -1.8], [1.5, 0.3], [-2.9, 0.75], [-2.9, -1.6], [-3.2, -2.3], [-4, -2.32, 16, PI, 'type'], [-3.2, -2.3], [-2.9, -1.6], [-2.9, 0.75], [2.28, 0.9], [3.6, 1.3, 7, 0, 'taste'], [2.28, 0.9], [2.28, -2.05]])];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
         if (!stopped) up.add(room);
     }
     const boards = () => {
-    sign(3.4, 1.5, -3.2, F2 + 2, -3.88, (c, w, h) => {
-        c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D1D1F'; font(c, 900, 112); c.fillText('二樓辦公室', 60, 140); c.fillStyle = '#3CCFD3'; c.fillRect(60, 182, w - 120, 10);
-        c.fillStyle = '#1D1D1F'; font(c, 700, 70); c.fillText('做甜點、烘豆，', 60, 292); c.fillText('回訊息、出貨。', 60, 386);
-    }, up);
-    sign(3.4, 0.86, 2.3, F2 + 2.325, -3.88, (c, w, h) => {
-        c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; font(c, 900, 104); c.fillText('極致是算出來的。', w / 2, h * 0.54);
-    }, up);
+        [[-4, '辦公區', '回訊息、出貨'], [0.35, '烘豆區', '淺烘、中烘、深烘'], [3.95, '甜點區', '極致是算出來的。']].forEach(([x, a, b], i) => sign(2.6, 0.8, x, F2 + 2.55, -3.88, (c, w, h) => {
+            c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.fillStyle = ['#3CCFD3', '#ffffff', '#FF7EB3'][i]; c.fillRect(56, 60, 14, h - 120); c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; font(c, 900, 118); c.fillText(a, 104, h * 0.38); font(c, 700, 62); c.fillText(b, 108, h * 0.75);
+        }, up));
+        // 曲面螢幕的畫面：彎的弧度跟 office.py 一樣
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 360; const g = c.getContext('2d'); g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, 1024, 360); g.fillStyle = '#1D1D1F'; g.fillRect(0, 0, 1024, 26);
+        [[24, 48, 250, 288], [298, 48, 430, 288], [752, 48, 248, 134], [752, 202, 248, 134]].forEach(r => { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(...r, 16); g.fill(); }); g.fillStyle = '#D2D2D7'; for (let i = 0; i < 6; i++) g.fillRect(48, 80 + i * 40, 200 - i * 37 % 70, 14);
+        g.lineWidth = 9; g.lineJoin = 'round'; [['#3CCFD3', [260, 190, 150, 128, 112, 100]], ['#FF7EB3', [285, 262, 226, 196, 182, 150]]].forEach(([k, ys]) => { g.strokeStyle = k; g.beginPath(); ys.forEach((y, i) => g.lineTo(330 + i * 73, y)); g.stroke(); });
+        ['#1D1D1F', '#3CCFD3', '#FF7EB3', '#1D1D1F'].forEach((k, i) => { g.fillStyle = k; g.fillRect(784 + i * 50, 160 - 22 * (i + 1), 32, 22 * (i + 1)); }); g.fillStyle = '#3CCFD3'; g.fillRect(776, 232, 200, 18); g.fillStyle = '#D2D2D7'; g.fillRect(776, 264, 160, 14); g.fillRect(776, 292, 120, 14);
+        const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; const geo = new T.PlaneGeometry(1, 0.46, 28, 1), at = geo.attributes.position, R = 1.33; for (let i = 0; i < at.count; i++) { const a = at.getX(i) * 1.05; at.setX(i, R * Math.sin(a)); at.setZ(i, 0.02 + R - R * Math.cos(a)); }
+        const screen = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex })); screen.position.set(-4, F2 + 1.23, -3.47); up.add(screen);
     };
 
     /* 整棟店的外觀：第一次拉遠才下載 */
