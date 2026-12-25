@@ -49,10 +49,11 @@
   const leave = n => { if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) openPanel(null); };
   $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
   window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
-  // 鍵盤：左右鍵轉、加減鍵遠近
+  // 鍵盤：上下左右鍵轉、加減鍵遠近
   addEventListener('keydown', e => {
     if (!window.CafeScene || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.panel')) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') window.CafeScene.turn(e.key === 'ArrowLeft' ? -Math.PI / 6 : Math.PI / 6);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') window.CafeScene.turn(0, e.key === 'ArrowUp' ? 0.2 : -0.2);
     else if ('+=-'.includes(e.key)) window.CafeScene.magnify(e.key === '-' ? 1.18 : 0.85);
   });
   try { if (localStorage.getItem('cafe-knows')) document.body.classList.add('knows'); } catch (e) { /* 讀不到就照樣提示 */ }
