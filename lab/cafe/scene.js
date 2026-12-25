@@ -1,5 +1,6 @@
 /* 咖啡廳立體畫面（擁有者 2026-12-25）。模型：tools/blender/cafe.py；人物、走動、讀模型的程式沿用 shop/index.html。
-   對外：window.CafeScene = { focus(name, 卡片寬), dark(bool) }；點到東西時呼叫 window.openPanel(name)。 */
+   電腦跑不動時自動降畫質（LEVEL），還是不行就換成照片（fail）。測試用網址：?level=0~3 固定畫質、?still=1 直接看照片。
+   對外：window.CafeScene = { focus(name, 卡片寬), dark(bool), menu(商品資料) }；點到東西時呼叫 window.openPanel(name)。 */
 (function () {
 const stage = document.getElementById('stage'), pinsEl = document.getElementById('pins');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,19 +10,30 @@ const SPOT = {
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
     brand: { label: '品牌', at: [0, 2.25, 0], box: null, look: [2.4, 1.3, -2.4], zoom: 0.5 },
-    pickup: { label: '取貨', at: [-2.2, 2.3, 7.3], box: [-2.2, 1.1, 7.3, 4.4, 2.2, 1.7], look: [-1.6, 0.6, 6.6], zoom: 0.62 }
+    account: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
+    pickup: { label: '超商取貨', at: [-2.2, 2.3, 7.3], box: [-2.2, 1.1, 7.3, 4.4, 2.2, 1.7], look: [-1.6, 0.6, 6.6], zoom: 0.62 }
 };
-const fail = () => document.body.classList.add('no-3d');
+const ask = new URLSearchParams(location.search);
+let stopped = false;
+let release = () => {};
+const fail = () => { if (stopped) return; stopped = true; document.body.classList.add('no-3d'); stage.replaceChildren(); window.CafeScene = null; release(); };
+// 畫質由高到低：dpr 解析度、map 影子細緻度、every 幾格更新一次影子（0＝不更新，會動的東西不投影）
+const LEVEL = [{ dpr: 2, map: 4096, every: 1 }, { dpr: 1, map: 2048, every: 1 }, { dpr: 0.8, map: 1024, every: 3 }, { dpr: 0.6, map: 1024, every: 0 }];
 
 function start() {
-    if (!window.THREE) return fail();
+    if (!window.THREE || ask.has('still')) return fail();
     const T = THREE; let renderer;
-    try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { return fail(); }
+    try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); } catch (e) { return fail(); }
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.append(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextlost', fail);
+    const off = new AbortController(), on = { signal: off.signal };
+    release = () => { off.abort(); stage.style.cursor = ''; scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { ['map', 'aoMap'].forEach(k => o.material[k] && o.material[k].dispose()); o.material.dispose(); } }); if (sun.shadow.map) sun.shadow.map.dispose(); if (envTex) envTex.dispose(); renderer.dispose(); };
+    let chip = ''; try { chip = renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); } catch (e) { /* 查不到就從最高畫質開始量 */ }
+    const fixed = ask.has('level'); let level = fixed ? Math.min(3, +ask.get('level') || 0) : /intel|uhd|iris|radeon\(tm\) graphics/i.test(chip) ? 1 : 0;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(22, 1, 1, 200);
     const hemi = new T.HemisphereLight('#ffffff', '#e4e6ec', 1.5), sun = new T.DirectionalLight('#fffaf3', 2.0);
-    sun.position.set(9, 17, 13); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+    sun.position.set(9, 17, 13); sun.castShadow = true; sun.shadow.mapSize.set(LEVEL[level].map, LEVEL[level].map);
     Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 60 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
     scene.add(hemi, sun);
@@ -215,7 +227,7 @@ function start() {
         draw(c.getContext('2d'), c.width, c.height);
         const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
         const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true }));
-        m.position.set(x, y, z); scene.add(m); return m;
+        m.position.set(x, y, z); scene.add(m); m.userData.redraw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); tex.needsUpdate = true; }; return m;
     }
     const font = (c, w, s) => { c.font = w + ' ' + s + 'px "League Spartan","CD Sans TC",sans-serif'; };
     const name = sign(2.3, 0.4, -3.4, 3.28, -3.92, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 158); c.fillText('Project.CD', w / 2, h * 0.56); });
@@ -224,9 +236,10 @@ function start() {
         c.fillStyle = '#3CCFD3'; c.fillRect(64, 236, w - 128, 10); c.fillStyle = '#1D1D1F'; font(c, 700, 92); c.fillText('磅蛋糕三種口味', 64, 380);
         c.fillStyle = '#6E6E73'; font(c, 500, 66); c.fillText('原味、巧克力、檸檬', 64, 500);
     });
-    sign(2.7, 0.86, 3.75, 2.62, -3.84, (c, w, h) => {
-        c.fillStyle = '#1D1D1F'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#ffffff'; font(c, 900, 122); c.fillText('磅蛋糕', 60, 158);
-        c.textAlign = 'right'; font(c, 700, 96); c.fillText('NT$500', w - 60, 152); c.textAlign = 'left'; c.fillStyle = '#3CCFD3'; font(c, 700, 74); c.fillText('原味　巧克力　檸檬', 60, 268);
+    let menu = window.cafeMenu;   // 牆上的價格也用正式官網的資料；還沒讀到就先不寫
+    const board = sign(2.7, 0.86, 3.75, 2.62, -3.84, (c, w, h) => {
+        c.fillStyle = '#1D1D1F'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#ffffff'; font(c, 900, 122); c.textAlign = 'left'; c.fillText(menu ? menu.title : '磅蛋糕', 60, 158); if (!menu) return;
+        c.textAlign = 'right'; font(c, 700, 96); c.fillText('NT$' + menu.price.toLocaleString(), w - 60, 152); c.textAlign = 'left'; c.fillStyle = '#3CCFD3'; font(c, 700, 74); c.fillText(menu.flavors.map(f => f.name).join('　'), 60, 268);
     });
 
     /* 店員：在蛋糕櫃、攪拌機、收銀台之間走 */
@@ -241,7 +254,7 @@ function start() {
     const vanX = t => { const k = t % LOOP; return k < 22 ? -2.2 : k < 27 ? -2.2 + 34 * Math.pow((k - 22) / 5, 3) : k < 28 ? -36 : -36 + 33.8 * ease((k - 28) / 6); };
 
     /* 標籤 */
-    const pins = Object.entries(SPOT).map(([k, s]) => {
+    const pins = Object.entries(SPOT).filter(([, s]) => !s.hide).map(([k, s]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.dataset.open = k; b.textContent = s.label; pinsEl.append(b);
         return { k, s, b, v: new T.Vector3(...s.at) };
     });
@@ -253,11 +266,11 @@ function start() {
     let W = 1, H = 1, base = 40, yaw = 0, yawGoal = 0;
     function size() {
         W = stage.clientWidth; H = stage.clientHeight;
-        renderer.setPixelRatio(Math.min(devicePixelRatio, W * H > 3e6 ? 1 : 2)); renderer.setSize(W, H); camera.aspect = W / H;
+        renderer.setPixelRatio(level > 1 ? LEVEL[level].dpr : Math.min(devicePixelRatio, W * H > 3e6 ? 1 : LEVEL[level].dpr)); renderer.setSize(W, H); camera.aspect = W / H;
         const half = Math.tan(camera.fov * Math.PI / 360);
         base = Math.max(10.9 * H / Math.max(H - 76, 200) / (2 * half), 17.5 / (2 * half * camera.aspect));    // 整家店剛好放進畫面
     }
-    addEventListener('resize', size); size();
+    addEventListener('resize', size, on); size();
 
     const ray = new T.Raycaster(), hitP = new T.Vector3();
     function hit(e) {
@@ -268,17 +281,18 @@ function start() {
     }
     let drag = null, over = null;
     const setOver = k => { if (k === over) return; over = k; stage.style.cursor = k ? 'pointer' : 'grab'; pins.forEach(p => p.b.classList.toggle('is-over', p.k === k)); };
-    stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false }; stage.setPointerCapture(e.pointerId); }, on);
     stage.addEventListener('pointermove', e => {
         if (!drag) return setOver(hit(e));
         const dx = e.clientX - drag.x; if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
         if (drag.moved) { stage.style.cursor = 'grabbing'; yawGoal = Math.max(-0.5, Math.min(0.55, drag.yaw - dx / W * 2)); }
-    });
-    stage.addEventListener('pointerup', e => { const d = drag; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && !d.moved) window.openPanel(k); });
-    stage.addEventListener('pointercancel', () => { drag = null; });
-    stage.addEventListener('pointerleave', () => setOver(null));
+    }, on);
+    stage.addEventListener('pointerup', e => { const d = drag; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && !d.moved) window.openPanel(k); }, on);
+    stage.addEventListener('pointercancel', () => { drag = null; }, on);
+    stage.addEventListener('pointerleave', () => setOver(null), on);
 
     window.CafeScene = {
+        menu(m) { menu = m; board.userData.redraw(); },
         focus(k, shift) { const s = SPOT[k] || HOME; goal.p.set(...s.look); goal.zoom = s.zoom; goal.shift = shift || 0; if (!k) yawGoal = 0; },
         dark(on) {
             hemi.intensity = on ? 0.32 : 1.5; hemi.color.set(on ? '#8fa3c8' : '#ffffff'); sun.intensity = on ? 0.28 : 2.0; sun.color.set(on ? '#9fb4e0' : '#fffaf3');
@@ -291,12 +305,35 @@ function start() {
         scene.add(cafe); van.add(v);
         for (let i = -9; i <= 9; i++) [[5.1, 0], [10.2, 1.5]].forEach(([z, o]) => { const x = i * 4.6 + o; if (Math.abs(x) < (z < 6 ? 7.4 : 19)) return; const t = tree.clone(); t.position.set(x, 0, z + (z < 6 ? -0.2 : 0)); t.rotation.y = i * 1.7; t.scale.setScalar(0.86 + (i * i % 5) * 0.05); if (z > 6) t.scale.multiplyScalar(0.8); scene.add(t); });
         for (const [x, z] of [[-9.5, -1], [-10.5, -6.5], [-14.5, -3], [-16, -8.5], [10, -2], [9.2, -7.5], [14.5, -5], [4, -9.5], [-3, -9.8], [-20, -5], [19.5, -3], [15.5, -10.5], [0.5, -14], [8.5, -14.5], [-8, -13.5]]) { const t = tree.clone(); t.position.set(x, 0, z); t.rotation.y = x; t.scale.setScalar(0.95 + Math.abs(x * z) % 5 * 0.06); scene.add(t); }
-        document.body.classList.add('ready');
+        if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); setLevel(level);
     }).catch(e => { console.error(e); fail(); });
+
+    /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
+    let n = 0, sum = 0, rest = 1.2, before = 0, settled = 0, tick = 0;
+    document.addEventListener('visibilitychange', () => { last = performance.now(); n = sum = 0; rest = 1; }, on);
+    function setLevel(l) {
+        level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+        renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
+        [crew, van].forEach(g => g.traverse(o => { if (o.isMesh) { if (o.userData.cast === undefined) o.userData.cast = o.castShadow; o.castShadow = o.userData.cast && L.every > 0; } }));
+        size(); document.body.dataset.level = l;
+    }
+    function measure(dt) {
+        if (fixed || document.hidden || !document.body.classList.contains('ready')) return;
+        if (rest > 0) { rest -= dt; return; }
+        sum += dt; if (++n < 45 && sum < 4) return;
+        const avg = sum / n; n = sum = 0;
+        if (settled) { if (avg < settled * 1.4) return; settled = before = 0; }   // 之後又變慢才重新判斷
+        if (before && avg > before * 0.92 && avg < 0.05) { settled = avg; return setLevel(level - 1); }
+        if (avg < 0.028) { before = 0; return; }
+        if (level === 3) { if (avg > 0.09) fail(); return; }
+        before = avg; rest = 0.6; setLevel(level + 1);
+    }
 
     let last = performance.now(), clock = 0; const dir = new T.Vector3(), tmp = new T.Vector3();
     function frame(ms) {
-        requestAnimationFrame(frame);
+        if (stopped) return; requestAnimationFrame(frame);
+        measure((ms - last) / 1000); if (stopped) return;
+        const every = LEVEL[level].every; if (every > 1 && ++tick % every === 0) renderer.shadowMap.needsUpdate = true;
         const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (!calm) clock += dt;
         const k = calm ? 1 : 1 - Math.exp(-dt * 5);
         now.p.lerp(goal.p, k); now.zoom += (goal.zoom - now.zoom) * k; now.shift += (goal.shift - now.shift) * k; yaw += (yawGoal - yaw) * k;
@@ -323,5 +360,7 @@ function start() {
     requestAnimationFrame(frame);
 }
 const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '公告磅蛋糕三種口味原巧克力檸')).concat(document.fonts.load('700 40px "League Spartan"')));
+// 網路很慢：12 秒還沒好就先給照片，讀完再換成立體的
+setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);
 Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(start);
 })();
