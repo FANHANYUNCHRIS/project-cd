@@ -21,7 +21,8 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
 
     // 打開頁面時一律跟伺服器確認有沒有新版（沒改只回一個很小的「沒變」），避免手機一直拿到舊頁面
-    const live = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req);
+    // redirect: 'manual'：網址少了結尾斜線時伺服器會轉址，要交給瀏覽器自己轉，不然整頁打不開
+    const live = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' }) : fetch(req);
     event.respondWith(
         live
             .then((res) => {

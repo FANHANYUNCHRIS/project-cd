@@ -363,7 +363,5 @@ function start() {
     requestAnimationFrame(frame);
 }
 const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '公告磅蛋糕三種口味原巧克力檸')).concat(document.fonts.load('700 40px "League Spartan"')));
-// 網路很慢：12 秒還沒好就先給照片，讀完再換成立體的
-setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);
 Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(start);
 })();

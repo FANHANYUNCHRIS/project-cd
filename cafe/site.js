@@ -9,7 +9,8 @@ window.CafeSite = (() => {
   const theme = api.theme = () => { if (!d) return; const t = document.documentElement.dataset.theme, r = d.documentElement; r.dataset.theme = t; r.style.colorScheme = t; };
   api.close = () => active().reverse().forEach(m => w.closeModal(m));
   api.idle = () => !active().length;
-  api.open = k => { if (!d) return false; api.close(); d.querySelector(k === 'cart' ? '.nav-cart-btn' : '.nav-account-btn').click(); return true; };
+  api.member = () => !!(w && w.addItemToCart);   // 會員服務沒載到時，商品和條款照看，只有購物車和會員不能用
+  api.open = k => { if (!d || !api.member()) return false; api.close(); d.querySelector(k === 'cart' ? '.nav-cart-btn' : '.nav-account-btn').click(); return true; };
 
   api.help = i => { api.close(); d.querySelectorAll('.site-footer-links a')[i].click(); };
   api.focus = () => { const m = active().pop(); if (!m) return; frame.focus(); if (!m.contains(d.activeElement)) (m.querySelector('.modal-close') || m).focus(); };
@@ -41,7 +42,7 @@ window.CafeSite = (() => {
     const css = d.createElement('style');
     // 矮螢幕（筆電）的購物車：每列矮一點、姓名和電話放同一排，不用捲就看得到全部
     const cart = ':is(#x#x#x#x,html) body #cart-modal ';
-    css.textContent = '@media(max-height:640px){' + cart + '.cart-line-item{min-height:0!important;height:46px!important;padding-block:0!important}' + cart + '.cart-checkout-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 20px!important}' + cart + '.cart-checkout-fields>*{grid-column:1/-1}' + cart + '.cf-row{min-height:0!important;height:34px!important;padding-block:0!important}' + cart + '.cf-row:has(#checkout-name),' + cart + '.cf-row:has(#checkout-phone){grid-column:auto!important}}main,footer,body .navbar.navbar,.skip-link,.demo-badge{display:none!important}html,body{background:transparent!important}@media(max-height:600px){#auth-modal .hsheet:has(#signup-form:not([hidden])) #auth-cart-intent{display:none!important}}';
+    css.textContent = '@media(max-height:640px){' + cart + '.cart-line-item{min-height:0!important;height:46px!important;padding-block:0!important}' + cart + '.cart-checkout-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 20px!important}' + cart + '.cart-checkout-fields>*{grid-column:1/-1}' + cart + '.cf-row{min-height:34px!important;height:auto!important;padding-block:0!important}' + cart + '.checkout-chain{min-height:0!important;height:34px!important}' + cart + '.checkout-chain button{min-height:0!important;height:100%!important}' + cart + '.cf-row>input,' + cart + '#pickup-trigger{height:34px!important;min-height:34px!important}' + cart + '.cf-row:has(#checkout-name),' + cart + '.cf-row:has(#checkout-phone){grid-column:auto!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:8px!important}}main,footer,body .navbar.navbar,.skip-link,.demo-badge{display:none!important}html,body{background:transparent!important}@media(max-height:600px){#auth-modal .hsheet:has(#signup-form:not([hidden])) #auth-cart-intent{display:none!important}}';
     // 外面的小卡已經有框，裡面就不要再一圈
     d.querySelectorAll('.hsheet-overlay').forEach(e => e.style.setProperty('padding', '0', 'important'));
     d.querySelectorAll('.modal-container.hsheet').forEach(e => [['inset', '0'], ['width', '100%'], ['height', '100%'], ['border', '0'], ['border-radius', '0'], ['box-shadow', 'none']].forEach(([k, v]) => e.style.setProperty(k, v, 'important')));
@@ -62,7 +63,8 @@ window.CafeSite = (() => {
   api.start = () => {
     frame.src = './?inner=1' + (new URLSearchParams(location.search).get('demo') === '1' ? '&demo=1' : '');
     const t0 = Date.now(), poll = setInterval(() => {
-      try { w = frame.contentWindow; if (w.addItemToCart && w.showBuyDone && w.document.querySelector('.flavor-select')) { clearInterval(poll); d = w.document; connect(); return; } } catch (e) { clearInterval(poll); console.error(e); api.onData(null); return; }
+      try { w = frame.contentWindow; const ok = w.showBuyDone && w.document.querySelector('.flavor-select');
+        if (ok && (w.addItemToCart || w.document.readyState === 'complete' || Date.now() - t0 > 12000)) { clearInterval(poll); d = w.document; connect(); return; } } catch (e) { clearInterval(poll); console.error(e); api.onData(null); return; }
       if (Date.now() - t0 > 15000) { clearInterval(poll); api.onData(null); }
     }, 80);
   };
