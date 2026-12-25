@@ -60,7 +60,6 @@ def shell(R, solid):
     balcony(R)
     if solid:
         skin(R, F2)
-        washroom(R, False)
 
 
 def skin(R, top):
@@ -105,24 +104,42 @@ def indoor(R, plain=False):
 
 
 def washroom(R, inside):
-    """洗手間：接在後牆外面的小房間，外牆跟整棟切齊。inside＝裡面的馬桶、洗手台也要做（看一樓背面時後牆會降下來）"""
+    """後面一樓的附屬空間：左半是洗手間、右半是清潔回收間（擁有者 2026-12-25 問原本的方盒子怎麼設計比較好）。
+    外牆跟整棟切齊，上緣和二樓走廊的黑色樓板同一條線，頂上種綠籬。inside＝裡面也要做（看一樓背面時後牆會降下來）"""
     mWall, mWhite, mBlack = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('black', '#1d1d1f', 0.45)
-    H, Z = 2.95, -6.2
-    for x in (-6.3, -4.1):
-        R.box(0.2, H, -4.38 - Z, x, 0, (Z - 4.38) / 2, mWall, bevel=0)
-    R.box(2.0, H, 0.2, -5.2, 0, Z + 0.1, mWall, bevel=0)
-    R.box(2.44, 0.1, -4.38 - Z + 0.04, -5.2, H, (Z - 4.38) / 2 - 0.02, mWhite, bevel=0.012)
-    R.box(0.96, 0.46, 0.05, -5.2, 2.05, Z - 0.005, mBlack, bevel=0.006)                # 通風的高窗
-    R.box(0.88, 0.38, 0.05, -5.2, 2.09, Z - 0.02, M('frost', '#b9cdd1', 0.3), bevel=0.004)
+    H, Z, X0, X1 = (2.95, -6.33, -6.37, -2.08) if inside else (F2 - 0.16, -6.36, -6.4, -2.05)     # 裡面那份縮 3 公分，兩份疊在一起才不會閃
+    D, CZ, CX, W = -4.38 - Z, (Z - 4.38) / 2, (X0 + X1) / 2, X1 - X0
+    if inside:
+        R.box(0.2, H, D - 0.1, -4.1, 0, CZ + 0.05, mWall, bevel=0)                     # 隔間牆：不要碰到外牆的外表面，會閃
+    for x in (X0 + 0.1, X1 - 0.1):
+        R.box(0.2, H, D, x, 0, CZ, mWall, bevel=0)
+    R.box(W - 0.4, H, 0.2, CX, 0, Z + 0.1, mWall, bevel=0)
     if not inside:
+        R.box(0.05, 0.46, 1.2, X0 - 0.005, 2.35, -5.36, mBlack, bevel=0.006)                 # 洗手間的高窗，開在側面，不對著逃生樓梯
+        R.box(0.05, 0.38, 1.12, X0 - 0.02, 2.39, -5.36, M('frost', '#b9cdd1', 0.3), bevel=0.004)
+        R.box(0.05, 2.2, 0.98, X1 + 0.005, 0.09, -5.4, mBlack, bevel=0.006)                # 清潔回收間的門，開在走廊底下
+        R.box(0.05, 2.12, 0.88, X1 + 0.02, 0.09, -5.4, mWhite, bevel=0.004)
+        R.box(0.05, 0.4, 0.03, X1 + 0.05, 0.95, -5.08, mBlack, bevel=0.006)
+        R.box(W, 0.16, D, CX, F2 - 0.16, CZ, mBlack, bevel=0.006)                         # 跟二樓走廊同一條黑色樓板線
+        for w, d, x, z in ((W - 0.06, 0.1, CX, Z + 0.08), (0.1, D - 0.1, X0 + 0.08, CZ), (0.1, D - 0.1, X1 - 0.08, CZ)):
+            R.box(w, 0.2, d, x, F2, z, mWhite, bevel=0.01)                              # 花台的邊
+        R.box(W - 0.24, 0.06, D - 0.14, CX, F2, CZ + 0.07, M('soil', '#4b4f4a', 0.95), bevel=0)
+        g1, g2 = M('green', '#5f9a63', 0.8), M('green2', '#7db57c', 0.8)
+        for k in range(4):                                                             # 兩排修剪過的矮籬
+            for r in range(2):
+                R.box(0.94, 0.34 + 0.1 * r, 0.62, X0 + 0.68 + k * 0.995, F2 + 0.04, Z + 0.55 + r * 0.86, g1 if (k + r) % 2 else g2, bevel=0.09, seg=4)
         return
     mSteel = M('steel', '#c9cdd3', 0.25, 0.9)
-    R.box(2.0, 0.12, 1.62, -5.2, 0, -5.19, M('floor', '#ffffff', 0.6), bevel=0)
+    R.box(2.0, 0.12, 1.78, -5.2, 0, -5.27, M('floor', '#ffffff', 0.6), bevel=0)
     t = R.at(-5.7, 0.12, -5.62)                                                         # 馬桶
     t.box(0.4, 0.42, 0.18, 0, 0.36, -0.26, mWhite, bevel=0.03, seg=3)
     t.box(0.24, 0.36, 0.44, 0, 0, 0.02, mWhite, bevel=0.06, seg=3)
     t.box(0.38, 0.07, 0.52, 0, 0.36, 0.08, mWhite, bevel=0.03, seg=3)
     t.box(0.05, 0.6, 0.05, -0.33, 0.3, 0.1, mSteel, bevel=0.01)
+    R.box(1.86, 0.12, D - 0.2, -3.08, 0, CZ + 0.1, M('floor', '#ffffff', 0.6), bevel=0)      # 清潔回收間：三個分類桶、層架
+    for k, m in enumerate((mWhite, M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5))):
+        R.box(0.42, 0.56, 0.4, -3.66 + k * 0.52, 0.12, -5.86, mWhite, bevel=0.03, seg=3)
+        R.box(0.44, 0.06, 0.42, -3.66 + k * 0.52, 0.68, -5.86, mBlack if k == 0 else m, bevel=0.015)
     b = R.at(-4.62, 0.12, -5.5)                                                         # 洗手台、鏡子
     b.box(0.74, 0.08, 0.5, 0, 0.72, 0, mWhite, bevel=0.02)
     b.cyl(0.17, 0.12, 0.1, 0, 0.78, 0, M('ceramic', '#ffffff', 0.2), seg=28)
@@ -135,7 +152,7 @@ GAL = -6.6                                   # 二樓後走廊的外緣；走廊
 BAY = (0.1, 3.1, -7.45)                       # 走廊外側放貨的平台：左、右、外緣
 SHAFT = (DOOR, 2.3)                          # 電梯的中心 x、寬；深度是 GAL 往後 1.6
 TURN, LAND, RUN = 2.11, -4.9, -2.0           # 樓梯：一樓半的平台高度、平台的右緣、樓梯口
-OUTER, INNER, STEP = -7.98, -6.93, 2.9 / 11   # 樓梯外側、內側兩段的中線（洗手間在它和房子中間）；每階深 26.4 公分
+OUTER, INNER, STEP = -7.98, -6.93, 2.9 / 11   # 樓梯外側、內側兩段的中線（洗手間和清潔間在它和房子中間）；每階深 26.4 公分
 DECK = -0.9                                  # 樓梯口平台的右緣
 
 
@@ -187,6 +204,35 @@ def rear(R, top):
             R.box(0.6, 2.18, 0.04, DOOR + s * 0.305, y + 0.02, HOUSE - 0.015, mFrost, bevel=0.004)
             R.box(0.03, 0.7, 0.05, DOOR + s * 0.07, y + 0.75, HOUSE - 0.05, mBlack, bevel=0.008)
         R.box(1.4, 0.1, 0.08, DOOR, y + 2.22, HOUSE - 0.02, mBlack, bevel=0.006)
+    washroom(R, False)
+    # 一樓後牆（擁有者 2026-12-25 問正常後面放什麼）：寄件櫃、水電表箱、員工休息的長椅、盆栽、壁燈。都貼著牆，前面留給逃生和送貨
+    mWhite, mCy, mPk = M('white', '#f4f4f2', 0.4), M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5)
+    k0 = R.at(2.45, 0.09, HOUSE - 0.27)                                       # 寄件櫃：四直排，做好的包裹等物流來收
+    k0.box(2.06, 0.08, 0.46, 0, 0, 0, mBlack, bevel=0.006)
+    k0.box(2.1, 1.92, 0.5, 0, 0.08, 0, mBlack, bevel=0.012)
+    k0.box(2.2, 0.06, 0.62, 0, 2.0, -0.03, mWhite, bevel=0.01)
+    for c, hs in enumerate(((0.44, 0.44, 0.92), (0.92, 0.44, 0.44), (0.44, 0.92, 0.44), (0.44, 0.44, 0.92))):
+        y = 0.11
+        for n, h in enumerate(hs):
+            m = mCy if (c, n) == (1, 1) else mPk if (c, n) == (3, 0) else mWhite
+            k0.box(0.49, h, 0.03, -0.77 + c * 0.513, y, -0.255, m, bevel=0.008)
+            k0.box(0.03, 0.12, 0.025, -0.77 + c * 0.513 - 0.18, y + h / 2 - 0.06, -0.28, mBlack, bevel=0.005)
+            y += h + 0.025
+    e = R.at(0.72, 1.0, HOUSE - 0.09)                                         # 水電表箱
+    for x, w, h in ((-0.24, 0.42, 0.66), (0.24, 0.42, 0.66)):
+        e.box(w, h, 0.16, x, 0, 0, mSteel, bevel=0.012)
+        e.box(0.18, 0.14, 0.01, x, 0.4, -0.084, mFrost, bevel=0)
+    e.box(0.05, 1.0, 0.05, 0.24, -0.91, 0.03, mSteel, bevel=0.006)
+    s = R.at(-0.75, 0.09, HOUSE - 0.3)                                        # 長椅
+    s.box(1.5, 0.07, 0.42, 0, 0.4, 0, mWhite, bevel=0.012)
+    for x in (-0.62, 0.62):
+        s.box(0.06, 0.4, 0.38, x, 0, 0, mBlack, bevel=0.006)
+    g = R.at(0.32, 0.09, HOUSE - 0.36)                                        # 盆栽
+    g.box(0.46, 0.46, 0.46, 0, 0, 0, mBlack, bevel=0.015)
+    g.ball(0.33, 0, 0.72, 0, M('green', '#5f9a63', 0.8), seg=24)
+    for x in (-0.75, 0.72):                                                   # 壁燈
+        flat(0.5, 0.05, 0.1, x, 2.42, HOUSE - 0.05, mBlack)
+        flat(0.44, 0.012, 0.07, x, 2.408, HOUSE - 0.055, mLed, 0)
     # 二樓後走廊、放貨平台、樓梯口平台
     XR = 6.38
     for x0, x1, z0, z1 in ((RUN, XR, GAL, HOUSE + 0.02), (BAY[0], BAY[1], BAY[2], GAL + 0.02), (RUN, DECK, OUTER - 0.5, GAL + 0.02)):
@@ -212,7 +258,7 @@ def rear(R, top):
     # 雨遮：跟屋頂接在一起；左邊那一條同時是上屋頂的走道
     for x0, x1, z0, z1 in ((RUN - 0.05, XR + 0.02, BAY[2] - 0.05, HOUSE + 0.02), (L - 0.1, XR + 0.02, BACK - 0.14, BAY[2] - 0.05)):
         flat(x1 - x0, 0.14, z1 - z0, (x0 + x1) / 2, CEIL, (z0 + z1) / 2, mBlack, 0)
-        flat(x1 - x0 - 0.12, 0.02, z1 - z0 - (0.06 if z0 > -8 else 0.1), (x0 + x1) / 2, ROOF, (z0 + z1) / 2 + (0.03 if z0 > -8 else 0.05), mGrey, 0)
+        flat(x1 - x0 - 0.12, 0.02, z1 - z0 - (0.06 if z0 > -8 else 0), (x0 + x1) / 2, ROOF, (z0 + z1) / 2 + (0.03 if z0 > -8 else 0.06), mGrey, 0)      # 兩片的灰色地面要剛好接上，中間不能露出黑底
     for x in (0.4, 2.9):
         flat(1.6, 0.03, 0.1, x, CEIL - 0.025, GZ, mLed, 0)
     rail(BAY[2], HOUSE, -0.8, ROOF + 0.02, 'z')

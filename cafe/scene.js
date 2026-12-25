@@ -144,12 +144,12 @@ function start() {
         m.customProgramCacheKey = () => m.name && m.name.startsWith('hood_') ? 'cut-hood' : 'cut'; return m;
     }
     const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.78, 0.56, 0, -4.11]], [[0.52, 8.64, -6.13, -0.07]], [[0.52, 8.64, 6.13, -0.07]], [[5.31, 0.35, -3.735, 4.075], [5.31, 0.35, 3.735, 4.075], [2.2, 0.35, 0, 4.075]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const h = z > 4 || x > 6 ? 0.18 : 0.06, c = new T.Mesh(new T.BoxGeometry(w, h, d), capMat); c.position.set(x, 0.03 - h / 2, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
-    [[0.22, 1.86, -6.3, -5.3], [0.22, 1.86, -4.1, -5.3], [2.42, 0.22, -5.2, -6.1]].forEach(([w, d, x, z]) => { const m = new T.Mesh(new T.BoxGeometry(w, 0.05, d), capMat); m.position.set(x, 0.005, z); m.receiveShadow = true; m.name = 'wc'; caps[0].add(m); });   // 洗手間三面牆的封邊
+    [[0.22, 1.8, -6.3, -5.28], [0.22, 1.8, -4.1, -5.28], [0.22, 1.8, -2.15, -5.28], [4.37, 0.22, -4.225, -6.26]].forEach(([w, d, x, z]) => { const m = new T.Mesh(new T.BoxGeometry(w, 0.05, d), capMat); m.position.set(x, 0.005, z); m.receiveShadow = true; m.name = 'wc'; caps[0].add(m); });   // 洗手間、清潔間的牆封邊
     const posts = [['side', 'back', -6.15, -4.13], ['right', 'back', 6.15, -4.13], ['side', 'front', -6.15, 4.0], ['right', 'front', 6.15, 4.0]].map(([a, b, x, z]) => { const m = new T.Mesh(new T.BoxGeometry(0.52, 1, 0.56), capMat); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return { a, b, m }; });   // 四個實心角柱：蓋住牆降下來時露出的空心斷面
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=17'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=17')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=18'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=18')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
