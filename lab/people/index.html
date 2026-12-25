@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>店裡的小人物</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#eef0f3;font-family:"LINE Seed TW","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1d1d1f}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:14px;background:#fff}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;color:inherit;white-space:nowrap}
+button[aria-pressed=true]{background:#1d1d1f;color:#fff}button:focus-visible{outline:2px solid #0a7f84;outline-offset:2px}
+</style></head><body>
+<nav><button data-g="staff">店員</button><button data-g="adult">客人</button><button data-g="old">長輩</button><button data-g="kid">學生和小孩</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+<script src="../../cafe/people.js"></script>
+<script>
+const T = THREE, r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.prepend(r.domElement);
+const s = new T.Scene(); s.background = new T.Color('#eef0f3'); s.add(new T.HemisphereLight('#ffffff', '#e4e6ec', 1.5)); const sun = new T.DirectionalLight('#fffaf3', 2); sun.position.set(3, 6, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 4, bottom: -3 }); sun.shadow.normalBias = 0.02; s.add(sun);
+const floor = new T.Mesh(new T.CircleGeometry(30, 48), new T.ShadowMaterial({ opacity: 0.16 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
+const person = cafePeople({ T }), cam = new T.PerspectiveCamera(24, 1, 0.1, 60), G = '#c4c6ca', V = '#e9eaec';
+const SET = {
+    staff: [{ size: 0.97, slim: 1, bob: 1, hair: '#3a2a22', shirt: '#ffffff', sleeve: '#ffffff', collar: '#ffffff', apron: '#ff7eb3', pants: '#1d1d1f' }, { size: 0.97, hat: 'chef', shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b' }],
+    adult: [{ size: 0.99, shirt: '#46536b' }, { size: 0.94, slim: 1, long: true, shirt: '#ffffff', pants: '#ff7eb3', skirt: 1 }, { size: 1, beard: 1, shirt: '#e4e6ea', pants: '#3a3f4b' }, { size: 0.95, slim: 1, bun: 1, hair: '#1a1a1c', shirt: '#1d1d1f', sleeve: '#1d1d1f', pants: '#c9ccd2' }, { size: 0.97, belly: 1, glasses: 1, hair: '#55565c', shirt: '#ffffff', collar: '#ffffff', tie: '#46536b', pants: '#1d1d1f' }, { size: 0.91, belly: 1, curl: 1, hair: '#4a352a', shirt: '#5c6470', pants: '#1d1d1f' }],
+    old: [{ size: 0.93, hair: G, bald: 1, glasses: 1, shirt: '#8e939b', pants: '#3a3f4b' }, { size: 0.87, slim: 1, hair: V, bun: 1, shirt: '#ff7eb3', sleeve: '#ff7eb3', pants: '#5d6a80', skirt: 1 }, { size: 0.89, slim: 1, hair: G, curl: 1, glasses: 1, shirt: '#e4e6ea', sleeve: '#e4e6ea', pants: '#46536b' }, { size: 0.95, hair: V, cap: '#46536b', beard: 1, shirt: '#3a3f4b', pants: '#8e939b' }],
+    kid: [{ size: 0.87, slim: 1, tail: 1, shirt: '#ffffff', pants: '#46536b', skirt: 1, pack: '#ff7eb3' }, { size: 0.91, cap: '#1d1d1f', shirt: '#3ccfd3', pants: '#5d6a80', pack: '#1d1d1f' }, { size: 0.93, slim: 1, bob: 1, shirt: '#3ccfd3', pants: '#1d1d1f' }, { size: 0.58, big: 1.22, slim: 1, tail: 1, band: '#3ccfd3', shirt: '#ff7eb3', pants: '#ffffff', skirt: 1, pack: '#3ccfd3' }, { size: 0.62, big: 1.22, cut: 'short', shirt: '#ffffff', pants: '#46536b', shorts: 1, pack: '#1d1d1f' }]
+};
+const box = new T.Group(); s.add(box); const mats = new Map(), mat = c => { if (!mats.has(c)) mats.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.8 })); return mats.get(c); };
+let crew = [], span = 1, yaw = 0, near = 0, spin = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+function show(k) {
+    box.clear(); const list = SET[k], gap = 1.02; span = list.length * gap; crew = list.map((o, i) => { const p = person(o); p.root.scale.setScalar(o.size); p.root.position.x = (i - (list.length - 1) / 2) * gap; p.parts.forEach(q => { const m = new T.Mesh(q.geo, mat(q.color)); m.castShadow = m.receiveShadow = true; q.m.add(m); }); box.add(p.root); return p; });
+    document.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === k)); size();
+}
+function size() { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); document.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.g));
+let drag = 0; r.domElement.onpointerdown = e => { drag = 1; spin = false; r.domElement.setPointerCapture(e.pointerId); }; r.domElement.onpointermove = e => { if (drag) yaw += e.movementX * 0.01; }; r.domElement.onpointerup = r.domElement.onpointercancel = () => { drag = 0; };
+window.look = (k, y, n, w) => { show(k); yaw = y; near = n || 0; spin = false; walk = w; }; let walk = undefined;
+window.tris = () => crew.map(p => [p.parts.length, p.parts.reduce((n, q) => n + q.geo.index.count / 3, 0)]);
+show('staff'); let was = 0;
+r.setAnimationLoop(now => {
+    const t = now / 1000, dt = Math.min(0.05, t - was); was = t; if (spin) yaw = Math.sin(t * 0.5) * 0.7;
+    crew.forEach((p, i) => { const w = walk === undefined ? Math.sin(t * 1.4 + i) * 0.06 : walk, [L, R] = p.legs, [a, b] = p.arms; p.root.rotation.y = yaw; if (walk !== undefined) { L.hip.rotation.x = 0.45 * w; R.hip.rotation.x = -0.45 * w; L.knee.rotation.x = Math.max(0, -w) * 0.5; R.knee.rotation.x = Math.max(0, w) * 0.5; a.el.rotation.x = b.el.rotation.x = -0.25; } a.sh.rotation.x = -0.4 * w; b.sh.rotation.x = 0.4 * w; p.head.rotation.y = walk === undefined ? Math.sin(t * 0.7 + i * 2) * 0.12 : 0; });
+    const h = 2.35, d = Math.max(h, (span + 0.3) / cam.aspect) / 2 / Math.tan(12 * Math.PI / 180), y = near ? 1.45 : 0.9; cam.position.set(0, y + 0.25, near || d); cam.lookAt(0, y, 0); r.render(s, cam);
+});
+</script></body></html>
