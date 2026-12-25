@@ -149,7 +149,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=16'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=16')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=17'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=17')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
