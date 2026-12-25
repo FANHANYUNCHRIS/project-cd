@@ -26,8 +26,8 @@
     return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
   };
   /* 店的營業時間（擁有者 2026-12-25：店要跟著現實的營業時間開關）。照台北時間；off＝公休的星期幾（0 是星期日）。
-     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息、?leave=1 看關店後兩個人開車回家、?come=1 看兩個人開車來上班 */
-  window.cafeHours = { off: [1], from: 6, to: 23 };
+     早上 9 點到晚上 10 點，先不管公休（擁有者 2026-12-26）。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息、?leave=1 看關店後兩個人開車回家、?come=1 看兩個人開車來上班 */
+  window.cafeHours = { off: [], from: 9, to: 22 };
   window.cafeOpen = function () { if (q.has('leave')) return false; if (q.has('come')) return true; var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
   window.cafeFresh = function () { var t = new Date(window.cafeSky().now + 288e5), m = (t.getUTCHours() - window.cafeHours.from) * 60 + t.getUTCMinutes(); return m >= 0 && m < 10; };   // 剛開門十分鐘內：先看到店員開車來
   // 瀏覽器會留舊畫面十分鐘：背景問一次有沒有新版，有就馬上換（一個分頁只換一次，已經開始點就不換）
@@ -36,13 +36,14 @@
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=53">
-<link rel="stylesheet" href="cafe/style.css?v=53">
-<script src="cafe/site.js?v=53" defer><\/script>
-<script src="cafe/app.js?v=53" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=56">
+<link rel="stylesheet" href="cafe/style.css?v=56">
+<script src="cafe/site.js?v=56" defer><\/script>
+<script src="cafe/app.js?v=56" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=53" defer><\/script>
-<script src="cafe/scene.js?v=53" defer><\/script>
+<script src="cafe/mountain.js?v=56" defer><\/script>
+<script src="cafe/street.js?v=56" defer><\/script>
+<script src="cafe/scene.js?v=56" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>

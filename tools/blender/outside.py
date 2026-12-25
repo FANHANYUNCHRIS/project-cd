@@ -93,11 +93,5 @@ R.box(5.2, 0.02, 1.46, 2.4, BACK + 0.82, -6.96, mBlack, bevel=0)
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
 R.box(0.06, 0.012, d - c, a - 0.03, BACK, (c + d) / 2, mBlack, bevel=0)
-# 開口的護欄（擁有者 2026-12-25：蓋子打開時四周要有護欄，法規 1.1 公尺）：後面、左邊靠矮牆，前面這一長條玻璃接到左牆，右邊是會自動關的小門（網頁做）。跟四周矮牆一樣高，從地面看不到
-for y in (0.0, 1.05):
-    R.box(4.1, 0.05, 0.05, -3.95, BACK + y, -6.0, mBlack, bevel=0)
-R.box(4.0, 1.0, 0.02, -3.95, BACK + 0.05, -6.0, M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), bevel=0)
-for x in (-5.95, -3.93, -1.9):
-    R.box(0.05, 1.1, 0.05, x, BACK, -6.0, mBlack, bevel=0)
-R.box(0.05, 1.1, 0.05, -1.9, BACK, -7.86, mBlack, bevel=0)
+# 開口四周不放玻璃護欄（擁有者 2026-12-26：加玻璃很奇怪，改回只有蓋子，兩邊油壓頂桿做粗）
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)

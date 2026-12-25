@@ -189,14 +189,14 @@ document.addEventListener('DOMContentLoaded', () => {
         select('1F');
     })();
 
-    // 營業狀態（台灣時間 06:00–22:00）與天氣（讀 3D 大樓同一份 building/weather.json，沒有今天的資料就不顯示）。
+    // 營業狀態（台灣時間 09:00–22:00）與天氣（讀 3D 大樓同一份 building/weather.json，沒有今天的資料就不顯示）。
     (function initBuildingStatus() {
         const list = buildingSection.querySelector('.building-status');
         const text = document.getElementById('building-status-text');
         const weather = document.getElementById('building-status-weather');
         const update = () => {
             const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
-            const open = hour >= 6 && hour < 22;
+            const open = hour >= 9 && hour < 22;
             text.textContent = open ? '營業中' : '已打烊';
             list.classList.toggle('is-closed', !open);
         };
