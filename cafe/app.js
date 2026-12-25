@@ -17,7 +17,7 @@
   }
   window.openPanel = (k, from, bySite) => {
     if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
-    if (['girl', 'cat', 'boy', 'dog'].includes(k)) k = 'office';
+    if (['girl', 'boy'].includes(k)) k = 'office';
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
     if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }

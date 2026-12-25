@@ -28,12 +28,12 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=19">
-<script src="cafe/site.js?v=19" defer><\/script>
-<script src="cafe/app.js?v=19" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=20">
+<script src="cafe/site.js?v=20" defer><\/script>
+<script src="cafe/app.js?v=20" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=19" defer><\/script>
-<script src="cafe/scene.js?v=19" defer><\/script>
+<script src="cafe/street.js?v=20" defer><\/script>
+<script src="cafe/scene.js?v=20" defer><\/script>
 </head><body>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -52,7 +52,7 @@
 
 <p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
 <div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="false">外觀</button><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵或按左右鍵旋轉</p></div>
-<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的四個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
+<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 <button type="button" class="quick" data-open="product"><img src="images/products/pound.svg" alt=""><span><b id="quick-name">磅蛋糕</b><span id="quick-price"></span></span><i>看產品</i></button>
 
 <main>
@@ -95,9 +95,9 @@
 </section>
 
 <section class="panel" id="p-office" aria-labelledby="h-office" hidden>
-  <header><h2 id="h-office" tabindex="-1">店裡的四個角色</h2></header>
+  <header><h2 id="h-office" tabindex="-1">店裡的兩個角色</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
-  <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="help"><b>貓</b><span>一樓招呼客人、打掃</span></button><button type="button" data-open="recipe"><b>男生</b><span>二樓做甜點、烘咖啡豆</span></button><button type="button" data-open="service"><b>狗</b><span>二樓電腦文書、打掃</span></button></div>
+  <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="recipe"><b>男生</b><span>二樓做甜點、烘咖啡豆</span></button></div>
 </section>
 
 <section class="panel" id="p-recipe" aria-labelledby="h-recipe" hidden>
