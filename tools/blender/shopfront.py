@@ -3,6 +3,7 @@
 # solid=False：玻璃是透明的，裡面由網頁放真的咖啡廳模型；solid=True：實心、深色玻璃，省效能。
 import math
 from shoplib import *
+from shoplib import _finish, _obj
 
 PI = math.pi
 SLAB = 3.66      # 樓板的高度（咖啡廳牆頂 3.66）
@@ -25,12 +26,12 @@ def glazing(R, mPane):
         R.box(0.14, 2.7, 0.2, s * 1.1, 0.1, 4.07, mDoor, bevel=0.01)
     R.box(2.34, 0.16, 0.2, 0, 2.64, 4.07, mDoor, bevel=0.01)
     R.box(0.03, H, 8.1, 6.16, 0.12, 0, mPane, bevel=0)
-    for x in (-6.02, -4.4, -2.75, 2.75, 4.4, 6.02):
+    for x in (-6.02, 6.02):                                                # 每邊一整片大玻璃，中間不切（擁有者 2026-12-25：極簡，像蘋果、特斯拉）
         R.box(0.035, H, 0.09, x, 0.12, 4.1, mSteel, bevel=0.004)
     for s in (-1, 1):                                                    # 玻璃的底框：沒有的話會留一條縫，遠看一閃一閃
         R.box(4.86, 0.1, 0.09, s * 3.59, 0.08, 4.07, mSteel, bevel=0.004)
     R.box(0.09, 0.1, 8.1, 6.16, 0.08, 0, mSteel, bevel=0.004)
-    for z in (-4.05, -2.05, 0, 2.05):
+    for z in (-4.05,):
         R.box(0.09, H, 0.035, 6.16, 0.12, z, mSteel, bevel=0.004)
 
 
@@ -88,17 +89,39 @@ def skin(R, top):
     face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, WALL, (a + b) / 2, y0, -4.2, mWall, bevel=0), -6.0, 6.0, [])
 
 
+def sheet(R, axis, at, thick, us, ys, solid, mat):
+    """一整片牆，只在洞的地方留空，沒有任何接縫。axis='z'：牆面朝前後（us 是 x）；'x'：朝左右（us 是 z）。solid(u, y) 回傳那一格有沒有牆"""
+    us, ys = sorted(us), sorted(ys); bm = bmesh.new(); V = {}
+    def v(i, j, k):
+        if (i, j, k) not in V:
+            t = at + (k - 0.5) * thick
+            V[i, j, k] = bm.verts.new(B @ R.pt((us[i], ys[j], t) if axis == 'z' else (t, ys[j], us[i])))
+        return V[i, j, k]
+    on = lambda i, j: 0 <= i < len(us) - 1 and 0 <= j < len(ys) - 1 and solid((us[i] + us[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2)
+    for i in range(len(us) - 1):
+        for j in range(len(ys) - 1):
+            if not on(i, j):
+                continue
+            for k in (0, 1):
+                bm.faces.new([v(i, j, k), v(i + 1, j, k), v(i + 1, j + 1, k), v(i, j + 1, k)])
+            for (a, b), (di, dj) in ((((i, j), (i, j + 1)), (-1, 0)), (((i + 1, j), (i + 1, j + 1)), (1, 0)), (((i, j), (i + 1, j)), (0, -1)), (((i, j + 1), (i + 1, j + 1)), (0, 1))):
+                if not on(i + di, j + dj):
+                    bm.faces.new([v(*a, 0), v(*b, 0), v(*b, 1), v(*a, 1)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _finish(_obj(bm, 'sheet'), mat, 0, smooth=False)
+
+
 DOOR = 5.1                                   # 通往電梯的門，一二樓和電梯對齊同一個 x
 
 
 def indoor(R, plain=False):
     """通往後面電梯的室內門（在後牆右邊），一二樓各一扇。plain＝跟牆一樣白、沒有黑框和字（擁有者 2026-12-25：一樓的電梯不要讓客人注意到）"""
-    mBlack, mFrost, mWall = M('black', '#1d1d1f', 0.45), M('frost', '#b9cdd1', 0.3), M('wall', '#fbfbfa', 0.8)
+    mBlack, mFrost, mWall = M('bdoor_black', '#1d1d1f', 0.45), M('bdoor_frost', '#b9cdd1', 0.3), M('bdoor_wall', '#fbfbfa', 0.8)   # bdoor_ 開頭：後牆降下來時整扇收起來，不會被切一半
     for s in (-1, 1):
         if not plain:
             R.box(0.08, 2.24, 0.14, DOOR + s * 0.66, 0, -3.95, mBlack, bevel=0.008)
         R.box(0.6, 2.2, 0.05, DOOR + s * 0.305, 0.02, -3.945 if plain else -3.96, mWall if plain else mFrost, bevel=0.006)
-        R.box(0.02 if plain else 0.03, 0.5 if plain else 0.7, 0.05, DOOR + s * 0.07, 0.85 if plain else 0.75, -3.91, M('steel', '#c9cdd3', 0.25, 0.9) if plain else mBlack, bevel=0.008)
+        R.box(0.02 if plain else 0.03, 0.5 if plain else 0.7, 0.05, DOOR + s * 0.07, 0.85 if plain else 0.75, -3.91, M('bdoor_steel', '#c9cdd3', 0.25, 0.9) if plain else mBlack, bevel=0.008)
     if not plain:
         R.box(1.4, 0.36, 0.14, DOOR, 2.22, -3.95, mBlack, bevel=0.008)                   # 門楣（字由網頁畫）
 
@@ -162,92 +185,72 @@ def rear(R, top):
             a -= math.copysign(PI, a)
         R.box(math.hypot(x1 - x0, y1 - y0), h, d, (x0 + x1) / 2, (y0 + y1) / 2 - h / 2, z, m, bevel=0.006, rz=a)
 
-    def run(a, b, at, along):                                            # 沿著 x 或 z 的一段：回傳放東西的函式
-        def put(p, w, y, h, t, m, bevel=0.0):                              # p＝中心、w＝長、t＝厚
-            R.box(w, h, t, p, y, at, m, bevel=bevel) if along == 'x' else R.box(t, h, w, at, y, p, m, bevel=bevel)
-        return put
-
-    def rail(a, b, at, y, along='x'):                                     # 1.1 公尺以上的玻璃欄杆
-        a, b = sorted((a, b)); put = run(a, b, at, along)
-        put((a + b) / 2, b - a, y + 1.08, 0.045, 0.05, mBlack, 0.006)
-        put((a + b) / 2, b - a - 0.06, y + 0.1, 0.96, 0.02, mPane)
-        for p in (a + 0.02, b - 0.02):
-            put(p, 0.04, y, 1.09, 0.045, mBlack, 0.004)
-
-    def screen(a, b, at, y0, y1, along='x', step=1.62):                    # 整片玻璃：擋雨。只留上下框和少少幾根直線
-        a, b = sorted((a, b)); put = run(a, b, at, along); n = max(1, round((b - a) / step))
-        put((a + b) / 2, b - a - 0.06, y0 + 0.05, y1 - y0 - 0.1, 0.02, mPane)
-        for y in (y0, y1 - 0.05):
-            put((a + b) / 2, b - a, y, 0.05, 0.05, mBlack, 0.004)
-        for k in range(n + 1):
-            put(a + 0.025 + (b - a - 0.05) * k / n, 0.04, y0, y1 - y0, 0.05, mBlack, 0.004)
-
     # 兩扇通往室內的門（外面這一側）
+    dBlack, dFrost = M('bdoor_black', '#1d1d1f', 0.45), M('bdoor_frost', '#b9cdd1', 0.3)
     for y in (0.1, F2):
         for s in (-1, 1):
-            R.box(0.08, 2.24, 0.08, DOOR + s * 0.66, y, HOUSE - 0.02, mBlack, bevel=0.006)
-            R.box(0.6, 2.18, 0.04, DOOR + s * 0.305, y + 0.02, HOUSE - 0.015, mFrost, bevel=0.004)
-            R.box(0.03, 0.7, 0.05, DOOR + s * 0.07, y + 0.75, HOUSE - 0.05, mBlack, bevel=0.008)
-        R.box(1.4, 0.1, 0.08, DOOR, y + 2.22, HOUSE - 0.02, mBlack, bevel=0.006)
-    # 樓梯間：一個乾淨的白色方盒，樓梯收在裡面，只留一道直窗和一扇逃生門
+            R.box(0.08, 2.24, 0.08, DOOR + s * 0.66, y, HOUSE - 0.02, dBlack, bevel=0.006)
+            R.box(0.6, 2.18, 0.04, DOOR + s * 0.305, y + 0.02, HOUSE - 0.015, dFrost, bevel=0.004)
+            R.box(0.03, 0.7, 0.05, DOOR + s * 0.07, y + 0.75, HOUSE - 0.05, dBlack, bevel=0.008)
+        R.box(1.4, 0.1, 0.08, DOOR, y + 2.22, HOUSE - 0.02, dBlack, bevel=0.006)
+    # 外牆（擁有者 2026-12-25 重新設計：極簡、像蘋果和特斯拉的店）：左、後、右三面各是從地面到最高處的一整片白牆，中間沒有接縫。
+    # 屋頂後緣是同樣高的一整條白色量體，樓梯間、設備、電梯都收在裡面，不再是一個個方塊
     mWall, mWhite, mCy, mPk = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5)
-    TOP, XR, L, S0, S1 = ROOF - 0.02, 6.38, SHAFT[0] - SHAFT[1] / 2, -3.85, -3.15
-
-    def wall(x0, x1, z0, z1, y0=0, y1=TOP - 0.38):
-        R.box(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, y0, (z0 + z1) / 2, mWall, bevel=0)
-    wall(-6.4, -6.2, EDGE, HOUSE)
-    wall(-6.2, S0, EDGE, EDGE + 0.2); wall(S1, -1.95, EDGE, EDGE + 0.2); wall(-0.95, TOWER, EDGE, EDGE + 0.2)
-    wall(S0, S1, EDGE, EDGE + 0.2, 0, 0.9); wall(S0, S1, EDGE, EDGE + 0.2, 6.5)
-    wall(-1.95, -0.95, EDGE, EDGE + 0.2, 2.3)
-    for z0, z1, y0, y1 in ((EDGE + 0.2, HOUSE, 0, F2), (EDGE + 0.2, -7.4, F2, F2 + 2.2), (-6.4, HOUSE, F2, F2 + 2.2), (EDGE + 0.2, HOUSE, F2 + 2.2, TOP - 0.38)):
-        wall(TOWER - 0.2, TOWER, z0, z1, y0, y1)
-    up(S1 - S0, 0.03, (S0 + S1) / 2, EDGE + 0.1, 0.9, 6.5, mPane, 0)                      # 直窗
-    for x in (S0 + 0.02, S1 - 0.02):
-        up(0.04, 0.08, x, EDGE + 0.1, 0.9, 6.5, mBlack)
-    up(1.0, 0.06, -1.45, EDGE + 0.06, 0.09, 2.3, mBlack)                                  # 一樓逃生門
-    up(0.9, 0.06, -1.45, EDGE + 0.04, 0.09, 2.24, mWhite)
-    up(0.3, 0.05, -1.24, EDGE, 1.0, 1.04, mBlack)
-    up(0.05, 1.0, TOWER - 0.12, -6.9, F2 + 2.14, F2 + 2.2, mBlack)                                # 二樓走廊進樓梯間的門
-    up(0.05, 0.92, TOWER - 0.12, -6.9, F2 + 0.02, F2 + 2.14, mWhite)
-    for z in (-7.38, -6.42):
-        up(0.06, 0.04, TOWER - 0.1, z, F2, F2 + 2.2, mBlack)
-    up(0.05, 0.3, TOWER - 0.09, -7.2, F2 + 1.0, F2 + 1.04, mBlack)
+    mGlassD = M('glass_dark', '#3f545c', 0.12)
+    TOP, L, FRONT = ROOF - 0.02, SHAFT[0] - SHAFT[1] / 2, -6.0
+    H = TOP + 2.5                                                                          # 最高處：電梯到屋頂要這麼高
+    SLABB, P0, P1 = F2 - 0.16, 4.02, 6.18                                                   # 走廊底、電梯直窗的左右
+    hole = lambda x, y: (TOWER < x < L and (y < SLABB or F2 < y < CEIL)) or (P0 < x < P1 and y < H - 0.32)
+    sheet(R, 'z', EDGE + 0.1, 0.2, (-6.4, TOWER, L, P0, P1, 6.4), (0, SLABB, F2, CEIL, H - 0.32, H), lambda x, y: not hole(x, y), mWall)
+    for s in (-1, 1):
+        sheet(R, 'x', s * 6.3, 0.2, (EDGE + 0.2, FRONT - 0.2, HOUSE), (0, TOP, H), lambda z, y: z < FRONT - 0.2 or y < TOP, mWall)
+    # 屋頂那一條的正面：只有兩扇門。右邊電梯（門由網頁畫，往內縮），左邊樓梯
+    E0, E1, EH = DOOR - 1.05, DOOR + 1.05, ROOF + 2.3
+    sheet(R, 'z', FRONT - 0.1, 0.2, (-6.4, E0, E1, 6.4), (TOP, EH, H), lambda x, y: not (E0 < x < E1 and y < EH), mWall)
+    for x in (E0 + 0.01, E1 - 0.01):                                                       # 電梯門口的兩側
+        up(0.06, FRONT - GAL - 0.24, x, (GAL + FRONT) / 2 - 0.07, ROOF, EH + 0.1, mWall, 0)
+    flat(E1 - E0 - 0.02, 0.08, FRONT - GAL - 0.24, DOOR, EH - 0.03, (GAL + FRONT) / 2 - 0.07, mWall, 0)
+    for x in (E0 + 0.03, E1 - 0.03):
+        up(0.06, 0.22, x, FRONT - 0.08, ROOF, EH, mBlack, 0)
+    flat(E1 - E0, 0.06, 0.22, DOOR, EH - 0.06, FRONT - 0.08, mBlack, 0)
+    flat(0.12, 0.26, 0.02, E0 - 0.3, ROOF + 1.0, FRONT + 0.005, mBlack, 0)                   # 電梯按鈕
+    flat(0.05, 0.05, 0.012, E0 - 0.3, ROOF + 1.13, FRONT + 0.018, mCy, 0)
+    up(1.0, 0.04, -2.1, FRONT + 0.01, ROOF + 0.007, ROOF + 2.2, mBlack, 0)                   # 樓梯的門
+    up(0.9, 0.04, -2.1, FRONT + 0.02, ROOF + 0.007, ROOF + 2.14, mWhite, 0)
+    flat(0.3, 0.04, 0.05, -1.86, ROOF + 1.0, FRONT + 0.06, mBlack, 0)
+    # 電梯井的左牆、樓梯間的右牆（二樓走廊進樓梯間的門開在這面）
+    sheet(R, 'x', L - 0.05, 0.1, (EDGE + 0.2, GAL, HOUSE), (0, SLABB, H), lambda z, y: z < GAL or y < SLABB, mWall)
+    sheet(R, 'x', TOWER - 0.1, 0.2, (EDGE + 0.2, HOUSE), (0, CEIL), lambda z, y: True, mWall)
+    up(0.04, 1.0, TOWER + 0.01, -6.9, F2 + 0.02, F2 + 2.2, dBlack, 0)
+    up(0.04, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
+    up(0.05, 0.3, TOWER + 0.05, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
+    up(0.42, 0.03, -3.5, EDGE - 0.005, 0.9, H - 0.32, mGlassD, 0)                              # 樓梯間的直窗：一條到頂，跟電梯那條對稱
+    up(1.0, 0.03, -1.6, EDGE - 0.005, 0.09, 2.3, mBlack, 0)                                   # 一樓逃生門
+    up(0.9, 0.03, -1.6, EDGE - 0.015, 0.09, 2.24, mWhite, 0)
+    up(0.3, 0.05, -1.36, EDGE - 0.04, 1.0, 1.04, mBlack, 0)
     flat(0.05, 0.46, 1.2, -6.4, 2.35, -5.25, mBlack)                                      # 洗手間的高窗
     flat(0.05, 0.38, 1.12, -6.412, 2.39, -5.25, mFrost, 0.004)
     flat(TOWER - RUN, 0.16, OUTER * -1 - 0.49 - 6.09 + 0.98, (RUN + TOWER) / 2 - 0.1, F2 - 0.14, (OUTER + INNER) / 2, mTread)      # 樓梯間裡的二樓平台
-    # 屋頂：跟房子的屋頂同一個高度、同一片；四周矮牆和玻璃欄杆也接著繞一圈
-    SX0, SZ = L - 0.05, GAL + 0.02                                                       # 電梯穿過屋頂的洞
-    for x0, x1, z0, z1 in ((-6.4, SX0, EDGE, HOUSE), (SX0, 6.4, SZ, HOUSE)):
+    # 屋頂：跟房子的屋頂同一片
+    for x0, x1, z0, z1 in ((-6.2, L - 0.1, EDGE + 0.2, HOUSE), (L - 0.1, 6.2, GAL + 0.02, HOUSE)):
         flat(x1 - x0, 0.38, z1 - z0, (x0 + x1) / 2, TOP - 0.38, (z0 + z1) / 2, mWall, 0)
-    for x0, x1, z0, z1 in ((-6.2, SX0, EDGE + 0.2, HOUSE + 0.2), (SX0, 6.2, SZ, HOUSE + 0.2)):
-        flat(x1 - x0, 0.02, z1 - z0, (x0 + x1) / 2, TOP, (z0 + z1) / 2, mGrey, 0)
-    B0, B1, BZ = -3.3, TOWER, -6.0                                                       # 屋頂上的樓梯間出口
-    for x, z0 in ((-6.3, EDGE), (6.3, SZ)):
-        flat(0.2, 0.5, HOUSE - z0, x, TOP, (HOUSE + z0) / 2, mWall, 0)
-        up(0.016, HOUSE - z0, x, (HOUSE + z0) / 2 + 0.05, TOP + 0.5, TOP + 1.12, mPane, 0)
-        flat(0.045, 0.035, HOUSE - z0, x, TOP + 1.12, (HOUSE + z0) / 2 + 0.05, mBlack)
-        up(0.03, 0.03, x, z0 + 0.1, TOP + 0.5, TOP + 1.13, mBlack, 0)
-    for a, b in ((-6.2, B0), (B1, SX0)):
-        flat(b - a, 0.5, 0.2, (a + b) / 2, TOP, EDGE + 0.1, mWall, 0)
-        up(b - a, 0.016, (a + b) / 2, EDGE + 0.1, TOP + 0.5, TOP + 1.12, mPane, 0)
-        flat(b - a + 0.1, 0.035, 0.045, (a + b) / 2, TOP + 1.12, EDGE + 0.1, mBlack)
-    up(0.03, 0.03, 1.5, EDGE + 0.1, TOP + 0.5, TOP + 1.13, mBlack, 0)
-    up(B1 - B0, BZ - EDGE, (B0 + B1) / 2, (BZ + EDGE) / 2, TOP, TOP + 2.2, mWall, 0)      # 門開在側面，從店正面看只是一塊乾淨的白色
-    up(0.05, 1.0, B1 + 0.01, -6.75, ROOF + 0.007, TOP + 2.08, mBlack)
-    up(0.05, 0.9, B1 + 0.025, -6.75, ROOF + 0.007, TOP + 2.02, mWhite)
-    # 二樓走廊：外面就是一整條玻璃。從樓梯間到電梯沒有柱子
-    flat(L - TOWER, 0.16, HOUSE - PLANE + 0.05, (TOWER + L) / 2, F2 - 0.16, (HOUSE + PLANE) / 2 - 0.01, mBlack)
+    flat(12.4, 0.02, HOUSE + 0.2 - FRONT, 0, TOP, (FRONT + HOUSE + 0.2) / 2, mGrey, 0)
+    flat(10.1, 0.02, FRONT - EDGE - 0.4, -1.15, TOP, (FRONT + EDGE) / 2, mGrey, 0)
+    for x in (-6.3, 6.3):                                                                  # 兩側矮牆和玻璃欄杆，接到白色量體為止
+        flat(0.2, 0.5, HOUSE - FRONT, x, TOP, (HOUSE + FRONT) / 2, mWall, 0)
+        up(0.016, HOUSE - FRONT + 0.1, x, (HOUSE + FRONT) / 2 + 0.05, TOP + 0.5, TOP + 1.12, mPane, 0)
+        flat(0.045, 0.035, HOUSE - FRONT + 0.1, x, TOP + 1.12, (HOUSE + FRONT) / 2 + 0.05, mBlack, 0)
+    # 整條一片頂蓋。設備（冷氣、水塔、排煙管）都在裡面，上面只留一道散熱格柵
+    flat(12.4, 0.1, FRONT - EDGE - 0.4, 0, H - 0.1, (FRONT + EDGE) / 2, mWall, 0)
+    flat(6.0, 0.02, 0.5, -0.5, H, (FRONT + EDGE) / 2, mBlack, 0)
+    # 二樓走廊：外面是一整條玻璃，沒有柱子、沒有直框
+    flat(L - TOWER, 0.15, HOUSE - EDGE - 0.22, (TOWER + L) / 2, F2 - 0.155, (HOUSE + EDGE + 0.2) / 2, mWall, 0)
     flat(L - TOWER, 0.02, HOUSE - PLANE - 0.03, (TOWER + L) / 2, F2, (HOUSE + PLANE) / 2 + 0.03, mDeck, 0)
-    flat(XR - L, 0.16, GD + 0.02, (L + XR) / 2, F2 - 0.16, GZ + 0.01, mBlack)
-    flat(XR - L - 0.03, 0.02, GD, (L + XR) / 2, F2, GZ, mDeck, 0)
-    screen(TOWER, L, PLANE, F2, CEIL)
-    screen(GAL, HOUSE, XR - 0.04, F2, CEIL, 'z', 9)
-    for x in (L - 0.03, XR - 0.04):                                                    # 一樓：門到電梯之間左右都有玻璃
-        screen(GAL, HOUSE, x, 0.09, F2 - 0.16, 'z', 9)
+    flat(6.2 - L, 0.15, GD + 0.02, (L + 6.2) / 2, F2 - 0.155, GZ + 0.01, mWall, 0)
+    flat(6.2 - L, 0.02, GD, (L + 6.2) / 2, F2, GZ, mDeck, 0)
+    up(L - TOWER, 0.02, (TOWER + L) / 2, PLANE, F2, CEIL, mPane, 0)
     for x, w, y, z in ((DOOR, 1.5, F2 - 0.185, GZ), (1.5, 3.4, F2 - 0.185, -4.9), (1.5, 3.4, CEIL - 0.025, -6.0), (DOOR, 1.5, CEIL - 0.025, GZ)):
         flat(w, 0.03, 0.08, x, y, z, mLed, 0)
-    for y in (2.0, 3.9, 5.8):
-        up(0.5, 0.04, -5.3, EDGE + 0.23, y, y + 0.05, mLed, 0)
     # 一樓走廊下面是空地，停一台公司車（擁有者 2026-12-25；車由網頁放）
     # 送貨置物區：靠玻璃的一排層架，離走道遠遠的；中間空著，送貨員把箱子放在那裡（網頁做）
     SH = -7.8
@@ -260,28 +263,13 @@ def rear(R, top):
         R.box(w, h, 0.42, x, F2 + y, SH, mWhite, bevel=0.008)
         R.box(0.08, h + 0.012, 0.432, x, F2 + y, SH, m, bevel=0)
 
-    # 電梯井：黑框、玻璃，頂到雨遮。靠房子那面和一樓靠停車場那面都有門（網頁做）
-    H = ROOF + 2.55                                                             # 電梯三層：一樓、二樓、屋頂（擁有者 2026-12-25）
-    cx, w = SHAFT
-    flat(w + 0.1, 0.03, 1.7, cx, 0.09, MID, mSteel, 0.004)
-    for s in (-1, 1):
-        x = cx + s * (w / 2 - 0.04)
-        for z in (GAL - 0.04, BACK):
-            up(0.08, 0.08, x, z, 0.09, H, mBlack)
-        for y in (0.12, F2 - 0.14, ROOF - 0.12, H - 0.08):
-            flat(0.07, 0.08, 1.5, x, y, MID, mBlack)
-        up(0.02, 1.46, x, MID, 0.2, H - 0.08, mPane, 0)
-    for z in (GAL - 0.04, BACK):
-        flat(w, 0.08, 0.08, cx, H - 0.08, z, mBlack)
-        flat(w, 0.14, 0.07, cx, F2 - 0.16, z, mBlack)
-    flat(w, 0.08, 0.07, cx, F2 + 2.3, GAL - 0.04, mBlack)                  # 二樓電梯門的上框
-    up(w - 0.1, 0.02, cx, GAL - 0.04, F2 + 2.38, CEIL, mPane, 0)
-    flat(w, 0.4, 0.07, cx, CEIL, GAL - 0.04, mWall, 0)
-    flat(w, 0.08, 0.07, cx, ROOF + 2.3, GAL - 0.04, mBlack)                  # 屋頂電梯門的上框
-    flat(w + 0.2, 0.14, GAL - BACK + 0.24, cx, H, MID, mWall)              # 電梯的頂蓋
-    flat(w, 0.46, 0.08, cx, 2.62, BACK, mBlack)                           # 招牌底（字由網頁畫）
-    flat(w, 0.1, 0.075, cx, ROOF - 0.12, BACK, mBlack)
-    up(w - 0.1, 0.02, cx, BACK, 3.08, H - 0.08, mPane, 0)
+    # 電梯井：三面白牆，只有背面是一整條玻璃，看得到車廂上下。靠房子那面和一樓靠停車那面有門（網頁做）
+    cx, w = DOOR, P1 - P0
+    flat(w, 0.03, 1.7, cx, 0.09, MID, mSteel, 0)
+    up(w, 0.02, cx, PLANE, 3.08, H - 0.32, mPane, 0)
+    flat(w, 0.46, 0.08, cx, 2.62, PLANE, mWall, 0)                       # 招牌底（字由網頁畫）
+    for y0, y1, e in ((0.09, SLABB, 2.35), (F2, CEIL, F2 + 2.3)):               # 一、二樓靠房子那面：門以外都是白牆
+        sheet(R, 'z', GAL - 0.02, 0.08, (L, E0, E1, 6.2), (y0, e, y1), lambda x, y, e=e: not (E0 < x < E1 and y < e), mWall)
     # 逃生樓梯：折返兩段到二樓，再折返兩段到屋頂（擁有者 2026-12-25：人要上得去屋頂）。級高 18.3、級深 26.4 公分
     x2 = RUN - 9 * STEP
     for z, x0, x1, y0, y1, n in ((OUTER, RUN, LAND, 0.09, TURN, 11), (INNER, LAND, RUN, TURN, F2 + 0.02, 11), (OUTER, RUN, x2, F2 + 0.02, (F2 + ROOF) / 2 + 0.02, 9), (INNER, x2, RUN, (F2 + ROOF) / 2 + 0.02, ROOF + 0.02, 9)):
@@ -350,7 +338,7 @@ def upper_front(R, mGlass):
     R.box(12.2, 0.72, 0.3, 0, F2 + 2.48, 4.08, mWall, bevel=0)
     R.box(11.0, 2.44, 0.03, 0, F2 + 0.04, 4.05, mGlass, bevel=0)
     R.box(11.0, 0.13, 0.09, 0, F2 - 0.04, 4.05, mFin, bevel=0.004)       # 底框
-    for k in range(7):
-        R.box(0.035, 2.44, 0.08, -5.5 + k * 11 / 6, F2 + 0.04, 4.05, mFin, bevel=0.004)
+    for x in (-5.5, -1.0, 1.0, 5.5):                                        # 只留門的兩邊
+        R.box(0.035, 2.44, 0.08, x, F2 + 0.04, 4.05, mFin, bevel=0.004)
     for x in (-0.12, 0.12):
         R.box(0.03, 0.7, 0.05, x, F2 + 0.75, 4.12, mFin, bevel=0.008)

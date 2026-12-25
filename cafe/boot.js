@@ -23,17 +23,20 @@
     if (pick === 'day' && real) { alt = 42; az = 150; } if (pick === 'night' && !real) { alt = -30; az = 300; }
     return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
   };
+  // 瀏覽器會留舊畫面十分鐘：背景問一次有沒有新版，有就馬上換（一個分頁只換一次，已經開始點就不換）
+  var mine = +((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1], touched = false; ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = true; }, { once: true, passive: true }); });
+  if (mine && location.protocol === 'https:') fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { var n = +(t.match(/boot\.js\?v=(\d+)/) || [])[1]; if (n > mine && !touched && sessionStorage.getItem('cafe-new') !== String(n)) { sessionStorage.setItem('cafe-new', n); location.reload(); } }).catch(function () {});
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=37">
-<script src="cafe/site.js?v=37" defer><\/script>
-<script src="cafe/app.js?v=37" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=38">
+<script src="cafe/site.js?v=38" defer><\/script>
+<script src="cafe/app.js?v=38" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=37" defer><\/script>
-<script src="cafe/scene.js?v=37" defer><\/script>
+<script src="cafe/street.js?v=38" defer><\/script>
+<script src="cafe/scene.js?v=38" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>

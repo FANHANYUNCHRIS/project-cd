@@ -29,7 +29,7 @@ def ribbon(F, w, h, y, z, n):
 
 
 for s in (1, -1):
-    ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 3)
+    ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 1)
 # 屋頂：跟牆切齊的一片平板（天窗擁有者不要，刪掉了）
 Z0, Z1 = -4.4, 4.14 + DEPTH
 R.box(12.8, 0.08, Z1 - Z0, 0, TOP, (Z0 + Z1) / 2, mWall, bevel=0)
@@ -43,44 +43,16 @@ R.box(12.4, 0.5, 0.2, 0, TOP + 0.08, Z1 - 0.1, mWall, bevel=0)
 # 後面不做矮牆：屋頂一路接到背面，那邊的矮牆、欄杆、樓梯間在 rear.py
 # 人上得去的屋頂，四周要 1.1 公尺以上：矮牆上面再加一圈細的玻璃欄杆
 mRail = M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26)
-for a, b, z in ((-6.3, 6.3, Z1 - 0.1),):
-    R.box(b - a, 0.035, 0.045, (a + b) / 2, TOP + 1.2, z, mFin, bevel=0.005)
-    R.box(b - a - 0.05, 0.6, 0.016, (a + b) / 2, TOP + 0.59, z, mRail, bevel=0)
-    for k in range(max(2, round((b - a) / 2.1)) + 1):
-        R.box(0.03, 0.64, 0.03, a + (b - a) * k / max(2, round((b - a) / 2.1)), TOP + 0.57, z, mFin, bevel=0)
+R.box(12.6, 0.035, 0.045, 0, TOP + 1.2, Z1 - 0.1, mFin, bevel=0)                 # 一整條，不要直桿：遠看會閃、線條也亂（擁有者 2026-12-25）
+R.box(12.55, 0.6, 0.016, 0, TOP + 0.59, Z1 - 0.1, mRail, bevel=0)
 for s in (-1, 1):
-    R.box(0.045, 0.035, Z1 - Z0 - 0.2, s * 6.3, TOP + 1.2, (Z0 + Z1) / 2, mFin, bevel=0.005)
+    R.box(0.045, 0.035, Z1 - Z0 - 0.2, s * 6.3, TOP + 1.2, (Z0 + Z1) / 2, mFin, bevel=0)
     R.box(0.016, 0.6, Z1 - Z0 - 0.25, s * 6.3, TOP + 0.59, (Z0 + Z1) / 2, mRail, bevel=0)
-    for k in range(1, 5):
-        R.box(0.03, 0.64, 0.03, s * 6.3, TOP + 0.57, Z0 + 0.1 + (Z1 - Z0 - 0.2) * k / 5, mFin, bevel=0)
-Y = TOP + 0.1
-for r in range(3):                                                         # 太陽能板：三排，朝南斜 10 度
+# 太陽能板：一整片低斜度的黑色平面，像車頂玻璃。冷氣、水塔、排煙管都收進後面的白色量體（rear()）
+for r in range(4):
     for k in range(5):
-        c = R.at(-3.9 + k * 1.95, Y, 0.1 + r * 1.6)
-        c.box(1.85, 0.04, 1.2, 0, 0.17, 0, mSolar, bevel=0.006, rx=0.17)
-        for n in (-0.31, 0.31):
-            c.box(0.015, 0.006, 1.18, n, 0.209, 0, mSteel, bevel=0, rx=0.17)
+        c = R.at(-3.96 + k * 1.98, TOP + 0.1, -1.3 + r * 1.36)
+        c.box(1.94, 0.04, 1.3, 0, 0.16, 0, mSolar, bevel=0, rx=0.05)
         for sx in (-0.7, 0.7):
-            c.box(0.05, 0.24, 0.05, sx, 0, -0.45, mSteel, bevel=0)
-            c.box(0.05, 0.08, 0.05, sx, 0, 0.45, mSteel, bevel=0)
-for k in range(2):                                                         # 冷氣室外機
-    c = R.at(1.5 + k * 1.35, Y, -2.9)
-    c.box(1.1, 0.1, 0.5, 0, 0, 0, mBlack, bevel=0.01)
-    c.box(1.1, 0.85, 0.55, 0, 0.1, 0, mWhite, bevel=0.03)
-    for s in (-1, 1):
-        c.cyl(0.33, 0.33, 0.02, -0.12, 0.52 - 0.01, s * 0.28, mBlack, seg=32, bevel=0, rx=PI / 2)
-        c.cyl(0.08, 0.08, 0.02, -0.12, 0.52 - 0.01, s * 0.295, mSteel, seg=18, bevel=0, rx=PI / 2)
-c = R.at(-0.38, Y, -3.3)                                                   # 排煙管：對齊二樓的排煙罩
-c.box(0.5, 0.12, 0.5, 0, 0, 0, mSteel, bevel=0.01)
-c.cyl(0.14, 0.14, 0.85, 0, 0.12, 0, mSteel, seg=24)
-c.cyl(0.24, 0.24, 0.05, 0, 1.06, 0, mBlack, seg=24)
-for a in range(4):
-    c.box(0.02, 0.12, 0.02, 0.11 * math.cos(a * PI / 2), 0.95, 0.11 * math.sin(a * PI / 2), mBlack, bevel=0)
-c = R.at(-4.3, Y, -2.8)                                                    # 不鏽鋼水塔
-for sx in (-0.45, 0.45):
-    for sz in (-0.45, 0.45):
-        c.box(0.06, 0.3, 0.06, sx, 0, sz, mBlack, bevel=0)
-c.box(1.1, 0.05, 1.1, 0, 0.3, 0, mBlack, bevel=0.006)
-c.cyl(0.55, 0.55, 0.95, 0, 0.35, 0, mSteel, seg=36, bevel=0.05)
-c.cyl(0.16, 0.16, 0.08, 0, 1.3, 0, mBlack, seg=20)
+            c.box(0.05, 0.16, 0.9, sx, 0, 0, mSteel, bevel=0)
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)
