@@ -232,7 +232,7 @@ def rear(R, top):
         up(b - a, 0.016, (a + b) / 2, EDGE + 0.1, TOP + 0.5, TOP + 1.12, mPane, 0)
         flat(b - a + 0.1, 0.035, 0.045, (a + b) / 2, TOP + 1.12, EDGE + 0.1, mBlack)
     up(0.03, 0.03, 1.5, EDGE + 0.1, TOP + 0.5, TOP + 1.13, mBlack, 0)
-    up(B1 - B0, BZ - EDGE, (B0 + B1) / 2, (BZ + EDGE) / 2, ROOF + 0.007, TOP + 2.2, mWall, 0)      # 門開在側面，從店正面看只是一塊乾淨的白色
+    up(B1 - B0, BZ - EDGE, (B0 + B1) / 2, (BZ + EDGE) / 2, TOP, TOP + 2.2, mWall, 0)      # 門開在側面，從店正面看只是一塊乾淨的白色
     up(0.05, 1.0, B1 + 0.01, -6.75, ROOF + 0.007, TOP + 2.08, mBlack)
     up(0.05, 0.9, B1 + 0.025, -6.75, ROOF + 0.007, TOP + 2.02, mWhite)
     # 二樓走廊：外面就是一整條玻璃。從樓梯間到電梯沒有柱子
