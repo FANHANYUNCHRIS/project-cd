@@ -32,16 +32,29 @@ ribbon(R.at(-0.7, 0, 0, PI), 9.6, 1.6, F2 + 0.88, 4.1, 5)
 for s in (1, -1):
     ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 3)
 # 屋頂：跟牆切齊的一片平板（天窗擁有者不要，刪掉了）
-Z0, Z1 = -4.2, 4.14 + DEPTH
-R.box(12.4, 0.08, Z1 - Z0, 0, TOP, (Z0 + Z1) / 2, mWall, bevel=0)
+Z0, Z1 = -4.4, 4.14 + DEPTH
+R.box(12.8, 0.08, Z1 - Z0, 0, TOP, (Z0 + Z1) / 2, mWall, bevel=0)
 # 屋頂（擁有者 2026-12-25 問正常會有什麼）：一圈矮牆、太陽能板、冷氣室外機、排煙管、水塔。設備都靠後面，從正面看不到
 mGrey, mSteel, mBlack = M('roof_floor', '#dfe2e6', 0.9), M('steel', '#c9cdd3', 0.25, 0.9), M('black', '#1d1d1f', 0.45)
 mWhite, mSolar = M('white', '#f4f4f2', 0.4), M('solar', '#20242c', 0.2)
-R.box(12.0, 0.02, Z1 - Z0 - 0.4, 0, TOP + 0.08, (Z0 + Z1) / 2, mGrey, bevel=0)
+R.box(12.4, 0.02, Z1 - Z0 - 0.4, 0, TOP + 0.08, (Z0 + Z1) / 2, mGrey, bevel=0)
 for s in (-1, 1):
-    R.box(0.2, 0.5, Z1 - Z0, s * 6.1, TOP + 0.08, (Z0 + Z1) / 2, mWall, bevel=0)
-for z in (Z0 + 0.1, Z1 - 0.1):
-    R.box(12.0, 0.5, 0.2, 0, TOP + 0.08, z, mWall, bevel=0)
+    R.box(0.2, 0.5, Z1 - Z0, s * 6.3, TOP + 0.08, (Z0 + Z1) / 2, mWall, bevel=0)
+R.box(12.4, 0.5, 0.2, 0, TOP + 0.08, Z1 - 0.1, mWall, bevel=0)
+for a, b in ((-6.2, -2.0), (-0.8, 6.2)):                                      # 後面的矮牆：留一個口，從屋頂樓梯走進來
+    R.box(b - a, 0.5, 0.2, (a + b) / 2, TOP + 0.08, Z0 + 0.1, mWall, bevel=0)
+# 人上得去的屋頂，四周要 1.1 公尺以上：矮牆上面再加一圈細的玻璃欄杆
+mRail = M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26)
+for a, b, z in ((-6.3, 6.3, Z1 - 0.1), (-6.3, -2.0, Z0 + 0.1), (-0.8, 6.3, Z0 + 0.1)):
+    R.box(b - a, 0.035, 0.045, (a + b) / 2, TOP + 1.2, z, mFin, bevel=0.005)
+    R.box(b - a - 0.05, 0.6, 0.016, (a + b) / 2, TOP + 0.59, z, mRail, bevel=0)
+    for k in range(max(2, round((b - a) / 2.1)) + 1):
+        R.box(0.03, 0.64, 0.03, a + (b - a) * k / max(2, round((b - a) / 2.1)), TOP + 0.57, z, mFin, bevel=0)
+for s in (-1, 1):
+    R.box(0.045, 0.035, Z1 - Z0 - 0.2, s * 6.3, TOP + 1.2, (Z0 + Z1) / 2, mFin, bevel=0.005)
+    R.box(0.016, 0.6, Z1 - Z0 - 0.25, s * 6.3, TOP + 0.59, (Z0 + Z1) / 2, mRail, bevel=0)
+    for k in range(1, 5):
+        R.box(0.03, 0.64, 0.03, s * 6.3, TOP + 0.57, Z0 + 0.1 + (Z1 - Z0 - 0.2) * k / 5, mFin, bevel=0)
 Y = TOP + 0.1
 for r in range(3):                                                         # 太陽能板：三排，朝南斜 10 度
     for k in range(5):

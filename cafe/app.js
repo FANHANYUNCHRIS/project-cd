@@ -3,7 +3,7 @@
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
   const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
   const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'roast', 'blind', 'ship', 'service'];
-  let floor = 1, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
+  let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
   /* 小卡：一次開一張；超寬螢幕左邊固定放公告和取貨。購物車和會員共用一張（裡面是正式官網） */
@@ -31,7 +31,7 @@
   const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(opened).offsetWidth + 20) / 2 : 0); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
-  let want = 1, trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  let want = +(/[?&]floor=([12])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
   const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;

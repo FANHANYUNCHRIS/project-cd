@@ -7,7 +7,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import glazing, SLAB, indoor
+from shopfront import glazing, SLAB, indoor, washroom
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -78,22 +78,23 @@ def table(F, x, z):
 
 
 # ── 地板：一整片純白 ─────────────────────────
-ROOT.box(12.3, 0.1, 8.3, 0, 0, 0, mWhite, bevel=0.03)
+ROOT.box(12.7, 0.1, 8.5, 0, 0, -0.1, mWhite, bevel=0.03)
 ROOT.box(12.0, 0.02, 8.0, 0, 0.1, 0, mFloor, bevel=0.004)
 
 # ── 後牆、左牆（右邊和前面打開，看得到店裡）──────────
-R.box(12.2, 3.5, 0.18, 0, 0, -4.05, mWall, bevel=0.02)
-R.box(12.24, 0.06, 0.24, 0, 3.5, -4.05, mWhite, bevel=0.01)
+# 牆厚 40 公分（擁有者 2026-12-25：牆太薄、像空心）；室內那一面的位置不變，往外加厚
+R.box(12.72, 3.5, 0.4, 0, 0, -4.16, mWall, bevel=0.02)
+R.box(12.78, 0.06, 0.46, 0, 3.5, -4.16, mWhite, bevel=0.01)
 # 左牆兩扇大窗
-R.box(0.18, 0.15, 8.1, -6.05, 0, 0, mWall, bevel=0.02)
-R.box(0.18, 0.3, 8.1, -6.05, 3.2, 0, mWall, bevel=0.02)
+R.box(0.4, 0.15, 8.1, -6.16, 0, 0, mWall, bevel=0.02)
+R.box(0.4, 0.3, 8.1, -6.16, 3.2, 0, mWall, bevel=0.02)
 for z, w in ((-3.75, 0.7), (0, 0.6), (3.8, 0.5)):
-    R.box(0.18, 3.1, w, -6.05, 0.12, z, mWall, bevel=0.01)
-R.box(0.24, 0.06, 8.14, -6.05, 3.5, 0, mWhite, bevel=0.01)
+    R.box(0.4, 3.1, w, -6.16, 0.12, z, mWall, bevel=0.01)
+R.box(0.46, 0.06, 8.14, -6.16, 3.5, 0, mWhite, bevel=0.01)
 for z0 in (-1.85, 1.925):
     w = 3.1 if z0 < 0 else 3.25
-    R.box(0.03, 3.05, w, -6.05, 0.15, z0, mWindow, bevel=0)
-    R.box(0.07, 3.05, 0.03, -6.05, 0.15, z0, mBlack, bevel=0.004)
+    R.box(0.03, 3.05, w, -6.16, 0.15, z0, mWindow, bevel=0)
+    R.box(0.07, 3.05, 0.03, -6.16, 0.15, z0, mBlack, bevel=0.004)
 # 左窗邊長椅
 R.box(0.55, 0.42, 5.4, -5.6, 0, 1.2, mWhite, bevel=0.02)
 for i in range(4):
@@ -101,8 +102,8 @@ for i in range(4):
 
 # ── 櫃台後面（擁有者 2026-12-25）：白牆只掛一塊菜單板；檯面只放咖啡機、磨豆機、壓粉機、手沖器具 ──────
 R.box(3.5, 1.24, 0.05, 0.1, 1.86, -3.93, mBlack, bevel=0.015)            # 菜單板（字由網頁畫）
-R.box(5.64, 0.9, 0.62, 0.48, 0, -3.6, mWhite, bevel=0.02)
-for w, d, x, z in ((4.86, 0.66, 0.07, -3.6), (0.3, 0.66, 3.17, -3.6), (0.54, 0.12, 2.75, -3.87), (0.54, 0.12, 2.75, -3.33)):   # 檯面留一個洞放水槽
+R.box(5.64, 0.9, 0.68, 0.48, 0, -3.63, mWhite, bevel=0.02)
+for w, d, x, z in ((4.86, 0.7, 0.07, -3.62), (0.3, 0.7, 3.17, -3.62), (0.54, 0.16, 2.75, -3.89), (0.54, 0.12, 2.75, -3.33)):   # 檯面留一個洞放水槽
     R.box(w, 0.05, d, x, 0.9, z, mStone, bevel=0.006)
 for k in range(4):
     R.box(1.38, 0.76, 0.015, -1.635 + k * 1.41, 0.07, -3.285, mWhite, bevel=0.006)
@@ -225,11 +226,17 @@ for sz in (-0.06, 0.06):
 indoor(R, plain=True)
 R.box(1.3, 2.5, 0.12, 5.31, 0, CZ, mWall, bevel=0.012)
 plant(R, 5.4, -0.62, 0.9, True)
-W0 = R.at(-5.22, 0, -2.5)                                                   # 洗手間：在左後角、座位區盡頭，離甜點最遠（擁有者 2026-12-25 覺得放在甜點櫃旁邊不合理）
-W0.box(1.3, 2.5, 1.34, 0, 0, -0.67, mWall, bevel=0.012)
-W0.box(0.84, 2.14, 0.03, 0, 0, 0, mBlack, bevel=0.006)
-W0.box(0.76, 2.08, 0.03, 0, 0.02, 0.012, mWhite, bevel=0.006)
-W0.box(0.03, 0.26, 0.05, -0.29, 0.9, 0.04, mBlack, bevel=0.008)
+# 洗手間：店裡只看得到牆上的一扇門，房間蓋在後牆外面（擁有者 2026-12-25：不要凸出來）
+for s in (-1, 1):
+    R.box(0.06, 2.2, 0.1, -5.0 + s * 0.48, 0, -3.94, mBlack, bevel=0.006)
+R.box(1.02, 0.06, 0.1, -5.0, 2.2, -3.94, mBlack, bevel=0.006)
+R.box(0.9, 2.19, 0.05, -5.0, 0.01, -3.95, mWhite, bevel=0.006)
+R.box(0.13, 0.025, 0.05, -4.68, 1.0, -3.91, mSteel, bevel=0.006)
+washroom(ROOT, True)
+for x in (-3.4, 4.05):                                                      # 緊急照明燈
+    R.box(0.34, 0.12, 0.08, x, 3.0, -3.92, mWhite, bevel=0.012)
+    for s in (-1, 1):
+        R.cyl(0.05, 0.05, 0.05, x + s * 0.1, 2.93, -3.88, mLed, seg=16)
 fe = R.at(-2.52, 0, -3.84)                                                  # 滅火器
 fe.cyl(0.075, 0.075, 0.42, 0, 0.3, 0, M('red', '#d8343c', 0.4), seg=20, bevel=0.02)
 fe.cyl(0.03, 0.03, 0.06, 0, 0.72, 0, mBlack, seg=12)
@@ -258,13 +265,13 @@ for s in (-1, 1):                                                       # 大門
 glazing(ROOT, M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26))
 for y, h in ((0.1, 0.14), (3.26, SLAB - 3.26)):
     if y > 1:
-        ROOT.box(12.2, h, 0.18, 0, y, 4.05, mWall, bevel=0.01)
+        ROOT.box(12.2, h, 0.3, 0, y, 4.08, mWall, bevel=0.01)
     else:                                                               # 門口不留門檻
         for s in (-1, 1):
-            ROOT.box(5.0, h, 0.18, s * 3.6, y, 4.05, mWall, bevel=0.01)
-    ROOT.box(0.18, h, 8.1, 6.05, y, 0, mWall, bevel=0.01)
-for x, z in ((-6.05, 4.05), (6.05, 4.05), (6.05, -4.05)):
-    ROOT.box(0.24, SLAB - 0.1, 0.24, x, 0.1, z, mWall, bevel=0.012)
+            ROOT.box(5.0, h, 0.3, s * 3.6, y, 4.08, mWall, bevel=0.01)
+    ROOT.box(0.4, h, 8.1, 6.16, y, 0, mWall, bevel=0.01)
+for x, z in ((-6.16, 4.02), (6.16, 4.02), (6.16, -4.15)):
+    ROOT.box(0.42, SLAB - 0.1, 0.42, x, 0.1, z, mWall, bevel=0.012)
 bake_and_export('Cafe', OUT, RES, SAMPLES, wall_z=-40)
 
 # ══ 送貨車 ═══════════════════════════════════
