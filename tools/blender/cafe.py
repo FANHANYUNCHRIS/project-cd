@@ -83,28 +83,25 @@ for i in range(16):
 
 # ── 後牆、左牆（右邊和前面打開，看得到店裡）──────────
 R.box(12.2, 3.5, 0.18, 0, 0, -4.05, mWall, bevel=0.02)
-R.box(12.24, 0.06, 0.24, 0, 3.5, -4.05, mBlack, bevel=0.01)
+R.box(12.24, 0.06, 0.24, 0, 3.5, -4.05, mWhite, bevel=0.01)
 # 左牆兩扇大窗
-R.box(0.18, 0.5, 8.1, -6.05, 0, 0, mWall, bevel=0.02)
-R.box(0.18, 0.45, 8.1, -6.05, 3.05, 0, mWall, bevel=0.02)
+R.box(0.18, 0.15, 8.1, -6.05, 0, 0, mWall, bevel=0.02)
+R.box(0.18, 0.3, 8.1, -6.05, 3.2, 0, mWall, bevel=0.02)
 for z, w in ((-3.75, 0.7), (0, 0.6), (3.8, 0.5)):
-    R.box(0.18, 2.6, w, -6.05, 0.48, z, mWall, bevel=0.01)
-R.box(0.24, 0.06, 8.14, -6.05, 3.5, 0, mBlack, bevel=0.01)
+    R.box(0.18, 3.1, w, -6.05, 0.12, z, mWall, bevel=0.01)
+R.box(0.24, 0.06, 8.14, -6.05, 3.5, 0, mWhite, bevel=0.01)
 for z0 in (-1.85, 1.925):
     w = 3.1 if z0 < 0 else 3.25
-    R.box(0.03, 2.55, w, -6.05, 0.5, z0, mWindow, bevel=0)
-    for k in (-0.5, 0, 0.5):
-        R.box(0.08, 2.55, 0.05, -6.05, 0.5, z0 + k * (w - 0.05), mBlack, bevel=0.006)
-    for y in (0.5, 1.9, 3.0):
-        R.box(0.08, 0.05, w, -6.05, y, z0, mBlack, bevel=0.006)
+    R.box(0.03, 3.05, w, -6.05, 0.15, z0, mWindow, bevel=0)
+    R.box(0.07, 3.05, 0.03, -6.05, 0.15, z0, mSteel, bevel=0.004)
 # 左窗邊長椅
 R.box(0.55, 0.42, 5.6, -5.6, 0, 0.6, mOak, bevel=0.02)
 for i in range(4):
     R.box(0.5, 0.09, 1.34, -5.6, 0.42, -1.45 + i * 1.38, mWhite if i % 2 else mCyan, bevel=0.035, seg=3)
 
 # ── 後牆木格柵＋層架（櫃台後面）────────────────────
-for k in range(46):
-    R.box(0.075, 3.3, 0.05, -0.45 + k * 0.135, 0.1, -3.94, mOak, bevel=0.006)
+for k in range(4):                                                      # 四片平整的木板，只留細縫
+    R.box(1.53, 3.3, 0.05, 0.27 + k * 1.55, 0.1, -3.94, mOak, bevel=0.004)
 R.box(6.4, 0.9, 0.62, 2.6, 0, -3.6, mWhite, bevel=0.02)                  # 後工作台
 R.box(6.44, 0.05, 0.66, 2.6, 0.9, -3.6, mStone, bevel=0.012)
 for k in range(5):
@@ -150,8 +147,7 @@ R.ball(0.13, 1.45, 2.56, -3.78, mGreen, seg=16)
 # ── 前櫃台：玻璃蛋糕櫃＋收銀台 ──────────────────────
 CZ = -1.15
 R.box(5.9, 0.92, 0.75, 2.35, 0, CZ, mWhite, bevel=0.03)
-for k in range(58):
-    R.box(0.05, 0.8, 0.03, -0.55 + k * 0.1015, 0.05, CZ + 0.385, mOak, bevel=0.005)
+R.box(5.86, 0.8, 0.03, 2.35, 0.05, CZ + 0.385, mOak, bevel=0.005)
 R.box(6.0, 0.06, 0.86, 2.35, 0.92, CZ, mStone, bevel=0.018)
 R.box(5.9, 0.025, 0.03, 2.35, 0.885, CZ + 0.4, mLed, bevel=0)
 # 玻璃櫃：兩層，三種口味各一區
@@ -159,11 +155,11 @@ GX, GW = 1.35, 3.5
 g = R.at(GX, 0.98, CZ)
 g.box(GW, 0.03, 0.66, 0, 0, 0, mWhite, bevel=0.006)
 g.box(GW - 0.06, 0.018, 0.5, 0, 0.44, -0.05, mGlass, bevel=0)
-g.box(GW, 0.035, 0.68, 0, 0.86, 0, mBlack, bevel=0.008)
+g.box(GW, 0.035, 0.68, 0, 0.86, 0, mWhite, bevel=0.008)
 g.box(GW - 0.1, 0.012, 0.04, 0, 0.845, 0.2, mLed, bevel=0)
 for sx in (-1, 1):
     for sz in (-1, 1):
-        g.box(0.025, 0.84, 0.025, sx * (GW / 2 - 0.015), 0.02, sz * 0.32, mBlack, bevel=0.004)
+        g.box(0.018, 0.84, 0.018, sx * (GW / 2 - 0.015), 0.02, sz * 0.32, mSteel, bevel=0.003)
 g.box(GW - 0.04, 0.83, 0.012, 0, 0.03, 0.325, mGlass, bevel=0)
 for sx in (-1, 1):
     g.box(0.012, 0.83, 0.62, sx * (GW / 2 - 0.012), 0.03, 0, mGlass, bevel=0)
@@ -217,7 +213,7 @@ plant(R, 5.55, 3.5, 1.1)
 
 # ── 黑色鋼架＋吊燈 ──────────────────────────────
 # 前面和右邊的橫梁會擋住店裡，不做；只留櫃台上面這根
-R.box(5.6, 0.06, 0.06, 2.35, 3.4, -1.15, mBlack, bevel=0.008)
+R.box(5.6, 0.04, 0.04, 2.35, 3.42, -1.15, mSteel, bevel=0.006)
 
 
 def lamp(x, z, m, h=0.95):
@@ -227,7 +223,7 @@ def lamp(x, z, m, h=0.95):
 
 
 for x in (0.2, 1.35, 2.5):
-    lamp(x, CZ, mBlack, 0.55)
+    lamp(x, CZ, mWhite, 0.55)
 lamp(4.4, CZ, mPink, 0.55)
 
 # ── 門口：地墊、花台、馬路 ─────────────────────────
@@ -235,9 +231,7 @@ ROOT.box(2.0, 0.02, 0.9, 0.5, 0.0, 4.85, mBlack, bevel=0.008)
 for x0, w in ((-3.9, 4.0), (3.9, 3.2)):
     ROOT.box(w, 0.42, 0.55, x0, 0, 4.7, mWhite, bevel=0.03)
     ROOT.box(w - 0.12, 0.03, 0.43, x0, 0.4, 4.7, mSoil, bevel=0)
-    n = int(w / 0.36)
-    for k in range(n):
-        ROOT.ball(0.24, x0 - w / 2 + 0.24 + k * (w - 0.48) / (n - 1), 0.54, 4.7 + 0.04 * (-1) ** k, mGreen if k % 2 else mGreen2, sy=0.85, seg=14)
+    ROOT.box(w - 0.16, 0.42, 0.4, x0, 0.4, 4.7, mGreen, bevel=0.09, seg=4)      # 修成長方形的樹籬
 bake_and_export('Cafe', OUT, RES, SAMPLES, wall_z=-40)
 
 # ══ 送貨車 ═══════════════════════════════════

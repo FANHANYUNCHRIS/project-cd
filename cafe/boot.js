@@ -15,11 +15,11 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=12">
-<script src="cafe/site.js?v=12" defer><\/script>
-<script src="cafe/app.js?v=12" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=13">
+<script src="cafe/site.js?v=13" defer><\/script>
+<script src="cafe/app.js?v=13" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/scene.js?v=12" defer><\/script>
+<script src="cafe/scene.js?v=13" defer><\/script>
 </head><body>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -37,7 +37,7 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p></div>
+<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="false">外觀</button><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵轉一圈</p></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">一人工作室</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 <button type="button" class="quick" data-open="product"><img src="images/products/pound.svg" alt=""><span><b id="quick-name">磅蛋糕</b><span id="quick-price"></span></span><i>看產品</i></button>
 

@@ -3,7 +3,7 @@
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
   const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, office: 2, recipe: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
   const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'blind', 'ship', 'service'];
-  let floor = 1;
+  let floor = 1, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
   /* 小卡：一次開一張；超寬螢幕左邊固定放公告和取貨。購物車和會員共用一張（裡面是正式官網） */
@@ -16,6 +16,7 @@
     $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened));
   }
   window.openPanel = (k, from, bySite) => {
+    if (k === 'in1' || k === 'in2') return go(+k[2]);   // 外觀上的「一樓」「二樓」
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
     if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }
@@ -28,20 +29,29 @@
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
   let want = 1, trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
-  const go = n => { want = n; return trip = trip || travel().finally(() => { trip = null; }); };
+  const go = (n, byWheel) => { want = n; if (n) inner = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 2 ? '正在上樓' : '正在下樓';
-      ok = !window.CafeScene || await window.CafeScene.floor(n); floor = ok ? n : at();
+      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 0 ? '正在走到外面' : n > floor ? '正在上樓' : '正在下樓';
+      ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
       if (!ok && want === n) { want = floor; if (PLACE[opened] && PLACE[opened] !== floor && !docked(opened)) openPanel(null); }
     }
-    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '二樓打不開，請再按一次';
+    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '打不開，請再按一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();
   }
   window.cafeReady = () => go(want);   // 立體畫面還沒好就先按了二樓：好了再補上樓
-  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) { openPanel(null); b.focus({ preventScroll: true }); } go(n); }));
+  const leave = n => { if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) openPanel(null); };
+  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
+  window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
+  // 鍵盤：左右鍵轉、加減鍵遠近
+  addEventListener('keydown', e => {
+    if (!window.CafeScene || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.panel')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') window.CafeScene.turn(e.key === 'ArrowLeft' ? -Math.PI / 6 : Math.PI / 6);
+    else if ('+=-'.includes(e.key)) window.CafeScene.magnify(e.key === '-' ? 1.18 : 0.85);
+  });
+  try { if (localStorage.getItem('cafe-knows')) document.body.classList.add('knows'); } catch (e) { /* 讀不到就照樣提示 */ }
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openPanel(b.dataset.open === opened ? null : b.dataset.open, b); });
   $('#close').addEventListener('click', () => openPanel(null));
   addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(null); });
@@ -72,7 +82,7 @@
   Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); };
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
   $('#help').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Site.help(+b.dataset.help); });
-  $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); });
+  $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); if (window.CafeScene) window.CafeScene.home(); });
   $('.flavors').addEventListener('change', e => show(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; if (!Site.member()) return openPanel('cart'); busy = true; buy('busy'); Site.add(now, qty); });

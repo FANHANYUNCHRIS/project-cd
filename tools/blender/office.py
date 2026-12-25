@@ -6,6 +6,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
+from shopfront import shell, SLAB
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -38,25 +39,9 @@ CAKES = [(M('cake_plain', '#d68a3c', 0.6), M('cut_plain', '#ffdc83', 0.7)),
          (M('cake_choco', '#5a3423', 0.6), M('cut_choco', '#a26e4c', 0.7)),
          (M('cake_lemon', '#efc43f', 0.6), M('cut_lemon', '#fff0a0', 0.7))]
 
-# ── 一樓外牆（實心、簡單，只讓人看出這裡是樓上）────────────────
-ROOT.box(12.3, 0.1, 8.3, 0, 0, 0, mWhite, bevel=0.03)
-ROOT.box(12.1, 3.95, 8.1, 0, 0.05, 0, mWall, bevel=0.03)
-for x, w in ((-3.9, 3.6), (3.9, 3.6)):                     # 正面兩扇大窗
-    ROOT.box(w, 2.5, 0.06, x, 0.55, 4.05, mGlassD, bevel=0.01)
-    for k in (-0.5, 0, 0.5):
-        ROOT.box(0.06, 2.5, 0.1, x + k * (w - 0.06), 0.55, 4.06, mBlack, bevel=0.006)
-    for y in (0.55, 3.0):
-        ROOT.box(w, 0.06, 0.1, x, y, 4.06, mBlack, bevel=0.006)
-ROOT.box(2.2, 2.75, 0.06, 0, 0.1, 4.05, mGlassD, bevel=0.01)     # 門
-for x in (-1.1, 0, 1.1):
-    ROOT.box(0.07, 2.8, 0.1, x, 0.1, 4.06, mBlack, bevel=0.006)
-for k in range(24):                                        # 遮陽棚，青白相間
-    ROOT.box(0.5, 0.05, 0.95, -5.75 + k * 0.5, 3.2, 4.45, mCyan if k % 2 else mWhite, bevel=0.008, rx=0.3)
-for z, w in ((-2.0, 3.0), (2.0, 3.0)):                     # 右側兩扇窗
-    ROOT.box(0.06, 2.0, w, 6.05, 0.95, z, mGlassD, bevel=0.01)
-    for k in (-0.5, 0, 0.5):
-        ROOT.box(0.1, 2.0, 0.06, 6.06, 0.95, z + k * (w - 0.06), mBlack, bevel=0.006)
-ROOT.box(12.36, 0.12, 8.36, 0, 4.0, 0, mBlack, bevel=0.02)       # 樓板
+# ── 樓下：跟外觀同一個外殼（深色玻璃、實心，省效能）─────────────
+shell(ROOT, True)
+ROOT.box(12.2, 0.32, 8.2, 0, SLAB + 0.14, 0, mWall, bevel=0.02)
 
 # ── 二樓 ─────────────────────────────────
 R = ROOT.at(0, 4.12, 0)
@@ -65,18 +50,15 @@ for i in range(12):
         R.box(0.99, 0.02, 0.99, -5.5 + i, 0, -3.5 + j, mFloor if (i + j) % 2 else mFloor2, bevel=0.004)
 R = ROOT.at(0, 4.14, 0)
 R.box(12.2, 3.2, 0.18, 0, 0, -4.05, mWall, bevel=0.02)
-R.box(12.24, 0.06, 0.24, 0, 3.2, -4.05, mBlack, bevel=0.01)
+R.box(12.24, 0.06, 0.24, 0, 3.2, -4.05, mWhite, bevel=0.01)
 R.box(0.18, 0.7, 8.1, -6.05, 0, 0, mWall, bevel=0.02)
 R.box(0.18, 0.45, 8.1, -6.05, 2.75, 0, mWall, bevel=0.02)
 for z, w in ((-3.75, 0.7), (0, 0.6), (3.8, 0.5)):
     R.box(0.18, 2.1, w, -6.05, 0.68, z, mWall, bevel=0.01)
-R.box(0.24, 0.06, 8.14, -6.05, 3.2, 0, mBlack, bevel=0.01)
+R.box(0.24, 0.06, 8.14, -6.05, 3.2, 0, mWhite, bevel=0.01)
 for z0, w in ((-1.85, 3.1), (1.925, 3.25)):
     R.box(0.03, 2.05, w, -6.05, 0.7, z0, mWindow, bevel=0)
-    for k in (-0.5, 0, 0.5):
-        R.box(0.08, 2.05, 0.05, -6.05, 0.7, z0 + k * (w - 0.05), mBlack, bevel=0.006)
-    for y in (0.7, 2.7):
-        R.box(0.08, 0.05, w, -6.05, y, z0, mBlack, bevel=0.006)
+    R.box(0.07, 2.05, 0.03, -6.05, 0.7, z0, mSteel, bevel=0.004)
 
 
 def rug(x, z, w, d, m):
