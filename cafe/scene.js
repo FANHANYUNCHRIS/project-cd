@@ -134,15 +134,17 @@ function start() {
 
     // 牆的剖面：四面都有牆，靠近鏡頭的那幾面降下來，才看得到裡面。back 後、side 左、right 右、front 正面，數字是現在的高度（世界座標）
     const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 } }, STUB = { back: 0.96, side: 0.6, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 3.35 };
+    // 轉角同時屬於兩面牆，兩面都降下來才切，不然站著的那面牆會露出空心的斷面
     function sliced(m) {
         m.onBeforeCompile = sh => {
             sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side; sh.uniforms.cutRight = CUT.right; sh.uniforms.cutFront = CUT.front;
             sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vCut.y > cutBack && (vCut.z < ' + (m.name && m.name.startsWith('hood_') ? '-3.0' : '-3.86') + ')) || (vCut.y > cutSide && vCut.x < -5.9) || (vCut.y > cutRight && vCut.x > 5.92) || (vCut.y > cutFront && vCut.z > 3.92 && vCut.z < 4.25)) discard;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat cutX = vCut.x < -5.9 ? cutSide : vCut.x > 5.92 ? cutRight : -1.0, cutZ = vCut.z < ' + (m.name && m.name.startsWith('hood_') ? '-3.0' : '-3.86') + ' ? cutBack : vCut.z > 3.92 && vCut.z < 4.25 ? cutFront : -1.0, cutY = vCut.z < -4.25 ? cutBack : max(cutX, cutZ);\nif (cutY > 0.0 && vCut.y > cutY) discard;');
         };
         m.customProgramCacheKey = () => m.name && m.name.startsWith('hood_') ? 'cut-hood' : 'cut'; return m;
     }
-    const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.24, 0.3, 0, -4.02]], [[0.24, 8.14, -6.05, 0]], [[0.24, 8.14, 6.05, 0]], [[5.09, 0.24, -3.625, 4.05], [5.09, 0.24, 3.625, 4.05], [2.2, 0.24, 0, 4.05]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const h = z === 4.05 ? 0.18 : 0.06, c = new T.Mesh(new T.BoxGeometry(w, h, d), capMat); c.position.set(x, 0.03 - h / 2, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
+    const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.34, 0.3, 0, -4.02]], [[0.24, 8.34, -6.05, 0]], [[0.24, 8.34, 6.05, 0]], [[5.09, 0.24, -3.625, 4.05], [5.09, 0.24, 3.625, 4.05], [2.2, 0.24, 0, 4.05]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const h = z === 4.05 || x > 6 ? 0.18 : 0.06, c = new T.Mesh(new T.BoxGeometry(w, h, d), capMat); c.position.set(x, 0.03 - h / 2, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
+    const posts = [['side', 'back', -6.03, -4.01], ['right', 'back', 6.03, -4.01], ['side', 'front', -6.03, 4.03], ['right', 'front', 6.03, 4.03]].map(([a, b, x, z]) => { const m = new T.Mesh(new T.BoxGeometry(0.31, 1, 0.31), capMat); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return { a, b, m }; });   // 四個實心角柱：蓋住牆降下來時露出的空心斷面
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
@@ -336,8 +338,10 @@ function start() {
         behind.add(back);
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
         cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText('Project.CD', w / 2, h * 0.54); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
+        [-1, 1].forEach(s => { sign(1.5, 0.3, -9.4 + s * 0.868, 0.56, 1.5, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.86); c.fillText('Project.CD', w / 2, h * 0.54); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
+        [['公司車', -9.4], ['員工車', -11.7]].forEach(([s, x]) => { sign(1.5, 0.5, x, 0.02, 4.2, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText(s, w / 2, h * 0.54); }, scene).rotation.x = -Math.PI / 2; });
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
-        trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 12.6, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods());
+        trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s > 0 ? 12.6 : -15.4, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods());
         if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
     }).catch(e => { console.error(e); fail(); });
 
@@ -374,6 +378,7 @@ function start() {
             lower[n] = step(lower[n], floor && near[n] ? 1 : 0); const y0 = floor === 2 ? F2 : 0.1, h = FULL[floor] + (y0 + STUB[n] - FULL[floor]) * lower[n];
             CUT[n].value = floor && lower[n] ? h : 99; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0; if (i === 3) caps[3].children[2].visible = floor === 2;   // 一樓中間是門口，不封
         });
+        posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         trees.forEach(t => {   // 從樹往鏡頭的反方向看過去，會碰到店就先收起來
             let block = false; const far = t.wild ? 11 : 8.2, bx = t.wild ? 6.6 : 5.6, bz = t.wild ? 4.8 : 3.6; for (let d = 0; d < far; d += 0.9) if (Math.abs(t.x - sx * d) < bx && Math.abs(t.z - sz * d) < bz) { block = true; break; }
             const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
@@ -412,6 +417,6 @@ function start() {
     light();
     requestAnimationFrame(frame);
 }
-const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '載貨逃生樓梯・安全洗手間送置物區文書件菜單結帳甜點電梯進貨蛋糕原味巧克力檸檬')).concat(document.fonts.load('700 40px "League Spartan"')));
+const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '載貨逃生樓梯・公司車員工安全洗手間送置物區文書件菜單結帳甜點電梯進貨蛋糕原味巧克力檸檬')).concat(document.fonts.load('700 40px "League Spartan"')));
 Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(start);
 })();

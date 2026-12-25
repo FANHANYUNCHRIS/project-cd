@@ -20,7 +20,11 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     });
     lay('walk', -130, 130, 5.06, 9.34, 0.094); lay('walk', -130, 130, 18.66, 130, 0.094); lay('walk', -7.44, 7.44, -8.24, 5.06, 0.094); lay('land', -130, 130, 21.4, 130, 0.106);
     // 森林的草地；空出後面的林間道路和進貨區
-    [[-130, -7.6, -8.4, 4.9], [7.6, 130, -8.4, 4.9], [-130, -13, -10.2, -8.4], [13, 130, -10.2, -8.4], [-130, 130, -130, -15.2]].forEach(r => lay('grass', ...r, 0.05));
+    [[7.6, 130, -8.4, 4.9], [-8.1, -7.6, -8.4, 4.9], [-13, -8.1, -8.4, -1.3], [-130, -13, -8.4, 4.9], [-130, -13, -10.2, -8.4], [13, 130, -10.2, -8.4], [-130, 130, -130, -15.2]].forEach(r => lay('grass', ...r, 0.05));
+    // 店左邊的迷你停車場（擁有者 2026-12-25）：兩格，靠店的是公司車、外側是員工車。出口在斑馬線旁邊，不蓋到斑馬線
+    lay('road', -12.9, -9.3, 4.89, 9.51, 0.1); for (const x of [-8.3, -10.6, -12.9]) lay('line', x, x + 0.1, -1.1, 4.7, 0.012); lay('line', -12.9, -8.2, -1.2, -1.1, 0.012);
+    [[-10.55, -1.36, 5.02, 0.12], [-8.1, 1.75, 0.12, 6.3], [-13, 1.75, 0.12, 6.3]].forEach(([x, z, w, d]) => { const c = new T.Mesh(new T.BoxGeometry(w, 0.14, d), M.curb); c.position.set(x, 0.07, z); c.receiveShadow = true; scene.add(c); });
+    for (const x of [-9.4, -11.7]) { const c = new T.Mesh(new T.BoxGeometry(1.7, 0.1, 0.14), M.line); c.position.set(x, 0.05, -0.85); c.castShadow = c.receiveShadow = true; scene.add(c); }   // 車輪擋
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) lay('line', s * 7.8 - 1.3, s * 7.8 + 1.3, 10 + k * 0.96, 10.46 + k * 0.96, 0.012);   // 斑馬線
     for (let x = -60; x < 60; x += 3) if (Math.abs(Math.abs(x + 0.7) - 7.8) > 2.2) { lay('line', x, x + 1.4, 15.25, 15.35, 0.012); lay('line', x, x + 1.4, 12.06, 12.14, 0.012); }
     for (const z of [-11.7, -9.15]) lay('line', -1.7, 4.7, z, z + 0.09, 0.012); for (const x of [-1.7, 4.61]) lay('line', x, x + 0.09, -11.7, -9.06, 0.012);   // 卸貨車位
@@ -56,7 +60,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const round = kind([[new T.CylinderGeometry(0.09, 0.14, 1.6, 7), trunk, 0, 0.75, 0], [new T.SphereGeometry(1.1, 14, 10), leaf, 0, 2.3, 0], [new T.SphereGeometry(0.75, 12, 9), leaf, 0.5, 3.0, 0.25]]);
         const bush = kind([[new T.SphereGeometry(0.5, 10, 7), leaf, 0, 0.22, 0], [new T.SphereGeometry(0.34, 9, 6), leaf, 0.42, 0.14, 0.1]]);
         const GREEN = ['#5f9a63', '#7db57c', '#4f8a5c', '#6ba872', '#8abf83', '#558f5f'], far = 26, spots = { pine: [[], []], round: [[], []], bush: [[], []] };
-        const open = (x, z, r) => z > 3.9 - r || (Math.abs(x) < 7.9 + r && z > -8.8) || (z < -9.6 + r && z > -15.6 - r) || (Math.abs(x) < 13.3 + r && z > -10.4 && z < -4.6);   // 店、人行道、進貨區、林間道路不種樹
+        const open = (x, z, r) => z > 3.9 - r || (x < -7 && x > -13.3 - r && z > -2 - r) || (Math.abs(x) < 7.9 + r && z > -8.8) || (z < -9.6 + r && z > -15.6 - r) || (Math.abs(x) < 13.3 + r && z > -10.4 && z < -4.6);   // 店、人行道、進貨區、林間道路不種樹
         for (let i = -21; i <= 21; i++) for (let j = 0; j < 20; j++) {
             const n = i * 53 + j * 131, x = i * 2.7 + dice(n) * 1.9 - 0.95, z = 3 - j * 2.7 + dice(n + 1) * 1.9 - 0.95, r = dice(n + 2), away = Math.hypot(x, z) > far ? 1 : 0; if (dice(n + 3) > (away ? 0.72 : 0.86)) continue;
             const k = r < 0.45 ? 'pine' : r < 0.85 ? 'round' : 'bush'; if (open(x, z, k === 'bush' ? 0.4 : 1)) continue;
@@ -272,7 +276,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, forest, woods, supply, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
-        garage(model) { cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
+        garage(model) { const lot = many(model, 2, { paint: 'paint' }); [[-9.4, '#ffffff'], [-11.7, '#8e939b']].forEach(([x, c], i) => { obj.position.set(x, 0, 1.45); obj.rotation.set(0, -PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         dispose() { free.forEach(m => m.dispose()); }
