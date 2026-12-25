@@ -95,16 +95,29 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
 
     /* ── 車流：正面兩條車道，靠右行駛 ── */
     const LANES = [[0, -1, 13.7], [0, 1, 16.9]];   // [0 東西向／1 南北向, 方向, 位置]
-    const PAINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#3ccfd3', '#ffffff', '#ff7eb3'].map(c => new T.Color(c)); let cars = null;
+    const PAINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#ffffff', '#7a2f35', '#b9b2a6', '#d5d9df'].map(c => new T.Color(c)); let cars = null;   // 一般的車色；青色和粉紅只留給自己的店
+    // 路上的車（擁有者 2026-12-25：不要跟公司車一樣，普通的、各種類型）：轎車、掀背、休旅、廂型、小貨車、巴士、計程車。順序照 street_cars.py
+    const TYPE = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6], ONLY = { 4: new T.Color('#3d5a80'), 5: new T.Color('#f1f2f4'), 6: new T.Color('#f0c02e') };
     const MAXCAR = 60;
     function traffic(t) {
-        if (!cars) return; let n = 0; const round = Math.floor(t / LAP);
+        if (!cars) return; let n = 0; const each = cars.kinds.map(() => 0); cars.at.length = 0; const round = Math.floor(t / LAP);
         LANES.forEach(([axis, way, at], l) => { for (let c = round - 1; c <= round + 1; c++) for (let k = 0; k < 3; k++) {
             const seed = c * 97 + l * 13 + k * 5; if (dice(seed) > 0.55 || n >= MAXCAR) continue;
             const s = way * (-18 + 9 * (t - c * LAP - axis * 13 - 0.4 - k * 2.6 - dice(seed + 0.5) * 0.7)); if (Math.abs(s) > 130) continue;   // 開到很遠才收，不然側面看車會突然不見
-            obj.position.set(axis ? at : s, 0, axis ? s + 2 : at); obj.rotation.set(0, axis ? -way * PI / 2 : way > 0 ? 0 : PI, 0); obj.scale.setScalar(1); obj.updateMatrix(); cars.set(n, obj.matrix); cars.color(n, PAINT[Math.floor(dice(seed + 0.7) * PAINT.length)]); n++;
+            obj.position.set(axis ? at : s, 0, axis ? s + 2 : at); obj.rotation.set(0, axis ? -way * PI / 2 : way > 0 ? 0 : PI, 0); obj.scale.setScalar(1); obj.updateMatrix(); const k7 = TYPE[Math.floor(dice(seed + 0.31) * TYPE.length)], g = cars.kinds[k7], i = each[k7]++; g.set(i, obj.matrix); g.color(i, ONLY[k7] || PAINT[Math.floor(dice(seed + 0.7) * PAINT.length)]); cars.at.push([s, at, k7 === 5 ? 3.75 : 2.3]); n++;
         } });
-        cars.count(n);
+        cars.kinds.forEach((g, i) => g.count(each[i]));
+    }
+    // 七種車放在同一個模型檔，左右隔 2.8 公尺：照位置拆成七台，各自移到中間
+    function split(model) {
+        model.updateMatrixWorld(true); return Array.from({ length: 7 }, (_, k) => {
+            const out = new T.Group(); model.traverse(o => {
+                if (!o.isMesh) return; const src = o.geometry.clone().applyMatrix4(o.matrixWorld), P = src.attributes.position, idx = src.index.array, map = new Map(), ids = [], from = [];
+                for (let i = 0; i < idx.length; i += 3) if (Math.round((P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / 8.4) + 3 === k) for (let j = i; j < i + 3; j++) { if (!map.has(idx[j])) { map.set(idx[j], from.length); from.push(idx[j]); } ids.push(map.get(idx[j])); }
+                if (!ids.length) return; const g = new T.BufferGeometry(); for (const [n, a] of Object.entries(src.attributes)) { const A = new Float32Array(from.length * a.itemSize); from.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) A[i * a.itemSize + c] = a.getComponent(v, c); }); g.setAttribute(n, new T.BufferAttribute(A, a.itemSize)); }
+                g.setIndex(ids); g.translate(0, 0, (3 - k) * 2.8); src.dispose(); out.add(new T.Mesh(g, o.material));
+            }); return out;
+        });
     }
 
     /* ── 人 ── */
@@ -380,7 +393,8 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, hatch, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
-        garage(model) { const lot = many(model, 1, { paint: 'paint' }); [[1.5, '#ffffff']].forEach(([x, c], i) => { obj.position.set(x, 0.1, -6.5); obj.rotation.set(0, PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
+        garage(model) { const lot = many(model, 1, { paint: 'paint' }); [[1.5, '#ffffff']].forEach(([x, c], i) => { obj.position.set(x, 0.1, -6.5); obj.rotation.set(0, PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); },
+        drive(model) { const kinds = split(model).map(m => many(m, 24, { paint: 'paint' })); kinds.forEach(g => g.count(0)); cars = { kinds, at: [], batch: kinds.flatMap(g => g.batch) }; traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         hours, closed: () => !open && empty(),
