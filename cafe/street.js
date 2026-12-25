@@ -109,8 +109,8 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     /* ── 車流：正面兩條車道，靠右行駛 ── */
     const LANES = [[0, -1, 13.7], [0, 1, 16.9]];   // [0 東西向／1 南北向, 方向, 位置]
     const PAINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#ffffff', '#7a2f35', '#b9b2a6', '#d5d9df'].map(c => new T.Color(c)); let cars = null;   // 一般的車色；青色和粉紅只留給自己的店
-    // 路上的車（擁有者 2026-12-25：不要跟公司車一樣，普通的、各種類型）：轎車、掀背、休旅、廂型、小貨車、巴士、計程車。順序照 street_cars.py
-    const TYPE = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6], ONLY = { 4: new T.Color('#3d5a80'), 5: new T.Color('#f1f2f4'), 6: new T.Color('#f0c02e') };
+    // 路上的車（擁有者 2026-12-25：不要跟公司車一樣，普通的、各種類型）：轎車、掀背、休旅、廂型、小貨車、巴士、計程車。順序照 street_cars.py。廂型、小貨車、巴士太高，從正面看會遮到店，所以不放（擁有者 2026-12-26：只要看得到房子就不能被擋）
+    const TYPE = [0, 0, 1, 1, 2, 2, 6], ONLY = { 4: new T.Color('#3d5a80'), 5: new T.Color('#f1f2f4'), 6: new T.Color('#f0c02e') };
     const MAXCAR = 60;
     function traffic(t) {
         if (!cars) return; if (alps.on) { cars.at.length = 0; cars.kinds.forEach(g => g.count(0)); return; } let n = 0;   // 全景只有追逐的那兩台
@@ -418,7 +418,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const pole = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.5 }), bulb = new T.MeshStandardMaterial({ color: '#f4f4f2', emissive: '#ffe2b0', emissiveIntensity: 0, roughness: 0.4 });
     function lampposts() {
         const g = new T.Group(); [[new T.CylinderGeometry(0.035, 0.055, 4.4, 10), pole, 0, 2.2, 0], [new T.CylinderGeometry(0.12, 0.14, 0.12, 14), pole, 0, 0.1, 0], [new T.BoxGeometry(0.06, 0.05, 0.85), pole, 0, 4.4, 0.38], [new T.BoxGeometry(0.24, 0.07, 0.62), pole, 0, 4.42, 0.95], [new T.BoxGeometry(0.19, 0.03, 0.54), bulb, 0, 4.375, 0.95]].forEach(([geo, m, x, y, z]) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); });
-        return forest(g, LAMPS.map(([x, z, r]) => [x, z, r, 1]));
+        return forest(g, LAMPS.map(([x, z, r]) => [x, z, r, 1])).map(o => Object.assign(o, { r: 0.3, h: 4.6 }));
     }
     const halo = document.createElement('canvas'); halo.width = halo.height = 128; { const g = halo.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.25, 0.72], [0.55, 0.28], [0.8, 0.07], [1, 0]].forEach(([k, a]) => r.addColorStop(k, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
     const glow = new T.MeshBasicMaterial({ map: new T.CanvasTexture(halo), color: '#ffcf94', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }), POOL = [...LAMPS.map(([x, z, r]) => [x + Math.sin(r) * 0.95, z + Math.cos(r) * 0.95, 8.6, 8.6]), [0, 6.6, 14, 5], [8.3, -11.7, 9, 4.6]];
