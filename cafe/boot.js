@@ -1,0 +1,93 @@
+/* 電腦版首頁：咖啡廳（擁有者 2026-12-25 同意換上正式官網）。index.html 在載入樣式之前先跑這支：
+   - 電腦（滑鼠、寬 1024 以上）：寫出咖啡廳的畫面，後面原本的官網內容用 <plaintext> 整段略過，不顯示也不執行。
+   - 手機、平板、小視窗、內嵌頁（?inner=1）、網址加 ?m=1：什麼都不做，照原本的官網顯示。
+   購物車、會員、條款用內嵌頁（site.js）開原本的官網，所以那些功能只要改官網一份。
+   改了 cafe/ 裡的檔案，這裡的 ?v= 要一起加；改了這支，index.html 裡的 ?v= 也要加。
+   「沒有實體門市」一定要一直看得到；不寫店址、營業時間、歡迎來店（公平交易法 21、消保法 22）。 */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (self !== top || q.has('inner') || q.has('m') || !matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches) return;
+  if (/iPad|Android|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;   // 平板接滑鼠也照舊
+  if (location.hash === '#virtual-building') return;   // 3D 大樓只有原本的官網有
+  // 咖啡廳的程式沒載到：退回原本的官網，客人一定買得到
+  setTimeout(function () { if (!window.cafeStarted) location.replace('./?m=1'); }, 15000);
+  document.write(`
+<link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cafe/fonts.css">
+<link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
+<link rel="stylesheet" href="cafe/style.css?v=10">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
+<script src="cafe/site.js?v=10" defer><\/script>
+<script src="cafe/app.js?v=10" defer><\/script>
+<script src="cafe/scene.js?v=10" defer><\/script>
+</head><body>
+<div id="stage" class="stage" aria-hidden="true"></div>
+<p class="loading" role="status">正在準備線上咖啡廳</p>
+
+<header class="top">
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到店裡"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a>
+  <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
+  <div class="tools">
+    <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+    <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+    <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
+  </div>
+</header>
+<p class="demo" id="demo" hidden>示範模式，會員和訂單都是假的</p>
+<div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
+
+<p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
+<button type="button" class="quick" data-open="product"><img src="images/products/pound.svg" alt=""><span><b id="quick-name">磅蛋糕</b><span id="quick-price"></span></span><i>看產品</i></button>
+
+<main>
+<section class="panel" id="p-product" aria-labelledby="h-product" hidden>
+  <header><h1 id="h-product" tabindex="-1">磅蛋糕</h1><p class="price"><span id="price"></span><small>／條</small></p></header>
+  <p id="wait" role="status">正在讀取商品</p>
+  <div id="shop" hidden>
+  <div class="tabs" role="tablist" aria-label="磅蛋糕"><button type="button" role="tab" id="t-buy" aria-controls="b-buy" aria-selected="true">購買</button><button type="button" role="tab" id="t-ing" aria-controls="b-ing" aria-selected="false" tabindex="-1">成分</button><button type="button" role="tab" id="t-nut" aria-controls="b-nut" aria-selected="false" tabindex="-1">營養標示</button></div>
+  <div class="body" id="b-buy" role="tabpanel" aria-labelledby="t-buy">
+  <div class="shot"><img id="shot" alt=""><small>示意圖</small></div>
+  <fieldset class="flavors"><legend class="sr">口味</legend></fieldset>
+  <div class="order">
+    <div class="qty" role="group" aria-label="購買數量"><button type="button" data-step="-1" aria-label="少一條" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" data-step="1" aria-label="多一條">+</button></div>
+    <button type="button" class="add" id="add"><span>加入購物車・NT$<span id="total"></span></span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 24.5l6.5 6.5L33.5 18"/></svg></button><span class="sr" role="status" id="say"></span>
+  </div>
+  <p class="note" id="oops" hidden>沒有加進去，請再試一次</p>
+  </div>
+  <div class="body" id="b-ing" role="tabpanel" aria-labelledby="t-ing" hidden><dl class="tiles" id="ing"></dl><p class="note" id="ing-note"></p></div>
+  <div class="body" id="b-nut" role="tabpanel" aria-labelledby="t-nut" hidden><p class="serve" id="serve"></p><table aria-label="營養標示"><thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead><tbody id="nut"></tbody></table><p class="note" id="nut-note"></p></div>
+  </div>
+</section>
+
+<section class="panel" id="p-news" aria-labelledby="h-news" hidden>
+  <header><h2 id="h-news" tabindex="-1">公告</h2><time datetime="2026-12-23">2026.12.23</time></header>
+  <h3>磅蛋糕三種口味</h3>
+  <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
+  <p>現在有原味、巧克力、檸檬三種，都是一整條，不切片。</p>
+  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+</section>
+
+<section class="panel" id="p-brand" aria-labelledby="h-brand" hidden>
+  <header><h2 id="h-brand" tabindex="-1">極致是算出來的。</h2></header>
+  <p>我們是一人在家手作，沒有實體門市。每一款甜點，都以十輪盲測為目標。</p>
+  <dl class="tiles"><div class="wide"><dt>配方</dt><dd>不寫「適量」，只寫數字。</dd></div><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div><div class="wide"><dt>盲測</dt><dd>十輪。沒過，就不賣。</dd></div></dl>
+</section>
+
+<section class="panel" id="p-pickup" aria-labelledby="h-pickup" hidden>
+  <header><h2 id="h-pickup" tabindex="-1">超商取貨</h2></header>
+  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl>
+</section>
+
+<section class="panel" id="p-help" aria-labelledby="h-help" hidden>
+  <header><h2 id="h-help" tabindex="-1">購物說明</h2></header>
+  <ul id="help"></ul>
+  <h3>追蹤我們</h3>
+  <ul id="social"></ul>
+  <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
+</section>
+
+<section class="panel site off" id="p-site" aria-label="購物車、會員與說明"><div id="site-wait" tabindex="-1" role="status"><p id="site-text">正在讀取</p><a class="main-btn" id="site-link" href="./?m=1" hidden>打開簡單版官網</a></div><iframe id="site" title="購物車、會員與說明"></iframe></section>
+</main>
+<button type="button" class="tool close" id="close" aria-label="關閉小卡" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<plaintext hidden>`);
+})();

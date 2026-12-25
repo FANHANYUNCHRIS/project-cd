@@ -1,12 +1,12 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
-  const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account'];
+  const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
   /* 小卡：一次開一張；超寬螢幕左邊固定放公告和取貨。購物車和會員共用一張（裡面是正式官網） */
   const docked = k => wide.matches && (k === 'news' || k === 'pickup'), card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
   function paint() {
-    ['product', 'news', 'brand', 'pickup'].forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
+    ['product', 'news', 'brand', 'pickup', 'help'].forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
     card('cart').classList.toggle('off', !SITE.includes(opened));
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === opened)));
     $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && !!menu); $('#site-wait').hidden = !!menu; document.body.classList.toggle('has-panel', !!opened && !docked(opened));
@@ -33,18 +33,22 @@
   function setQty(n) { qty = Math.max(1, Math.min(99, n)); $('#qty').textContent = qty; $('#total').textContent = (menu.price * qty).toLocaleString(); $('.order [data-step="-1"]').disabled = qty === 1; $('.order [data-step="1"]').disabled = qty === 99; }
   const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
   Site.onData = m => {
-    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; $('#site-text').textContent = '現在打不開，請重新整理，或到手機版官網'; $('#site-link').hidden = false; return; }
+    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; $('#help').innerHTML = '<li><p>說明讀不到，請重新整理，或打開下面的簡單版官網</p></li>'; $('#p-help h3').hidden = true; return; }
     menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price); $('#quick-name').textContent = m.title; $('#quick-price').textContent = money(m.price) + '／條';
     $('.flavors').insertAdjacentHTML('beforeend', m.flavors.map((f, i) => `<label><input type="radio" name="flavor" value="${i}"${i ? '' : ' checked'}>${f.name}</label>`).join(''));
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
+    $('#help').innerHTML = m.help.map(([t, more], i) => `<li><button type="button" data-help="${i}"><b>${t}</b><span>${more}</span></button></li>`).join('');
+    $('#social').innerHTML = m.social.map(([t, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('');
     paint(); show(0); setQty(1); $('#shop').hidden = false; window.cafeMenu = m; if (window.CafeScene) window.CafeScene.menu(m);
     if (waiting) { const k = waiting; waiting = null; if (opened === k) Site.open(k); }
   };
-  Site.onState = k => { if (k) { buy(''); openPanel(k, null, true); } else if (SITE.includes(opened)) openPanel(null, null, true); };
+  Site.onState = k => { if (k) { buy(''); openPanel(k, null, true); } else if (opened === 'policy') openPanel('help', null, true); else if (SITE.includes(opened)) openPanel(null, null, true); };
   Site.onBadge = (n, who) => { $('#badge').textContent = n; $('#badge').hidden = !n; $('#open-cart').setAttribute('aria-label', `購物車，${n} 條`); $('#open-account').setAttribute('aria-label', who); };
   Site.onAdded = (name, n) => { if (!opened || (SITE.includes(opened) && Site.idle())) openPanel('product'); buy('done', `已加入購物車：${name} ${n} 條`); setQty(1); timer = setTimeout(() => buy(''), 1500); };
   Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); };
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
+  $('#help').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Site.help(+b.dataset.help); });
+  $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); });
   $('.flavors').addEventListener('change', e => show(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; busy = true; buy('busy'); Site.add(now, qty); });
@@ -53,6 +57,7 @@
 
   /* 白天／晚上：跟正式官網共用同一個設定 */
   const themeLabel = () => $('#theme').setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切換白天' : '切換晚上');
-  $('#theme').addEventListener('click', () => { const r = document.documentElement, t = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = t; themeLabel(); Site.theme(); if (window.CafeScene) window.CafeScene.dark(t === 'dark'); try { localStorage.setItem('cd-theme2', t); } catch (e) {} });
-  themeLabel(); if (wide.matches) opened = 'product'; paint(); Site.start();
+  $('#theme').addEventListener('click', () => { const r = document.documentElement, t = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = r.style.colorScheme = t; const bar = $('meta[name="theme-color"]'); if (bar) bar.content = t === 'dark' ? '#000000' : '#FFFFFF'; themeLabel(); Site.theme(); if (window.CafeScene) window.CafeScene.dark(t === 'dark'); try { localStorage.setItem('cd-theme2', t); } catch (e) {} });
+  themeLabel(); if (wide.matches) opened = 'product'; paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
+  const from = { '#products': 'product', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結
 })();

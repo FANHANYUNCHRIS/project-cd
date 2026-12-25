@@ -10,6 +10,7 @@ const SPOT = {
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
     brand: { label: '品牌', at: [0, 2.25, 0], box: null, look: [2.4, 1.3, -2.4], zoom: 0.5 },
+    policy: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
     account: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
     pickup: { label: '超商取貨', at: [-2.2, 2.3, 7.3], box: [-2.2, 1.1, 7.3, 4.4, 2.2, 1.7], look: [-1.6, 0.6, 6.6], zoom: 0.62 }
 };
@@ -212,7 +213,7 @@ function start() {
     }
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('models/' + name + '.glb?v=2'), new T.TextureLoader().loadAsync('models/' + name + '-ao.webp?v=2')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=2'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=2')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -280,7 +281,7 @@ function start() {
         return best;
     }
     let edge = 1e9; const cover = () => { const p = document.querySelector('.panel:not([hidden],.off,.dock)'); edge = p && innerWidth > 959 ? p.offsetLeft : 1e9; };   // 被小卡蓋住的標籤要藏起來，鍵盤才不會跳進去
-    window.cafePaint(); cover();
+    if (window.cafePaint) window.cafePaint(); cover();
     let drag = null, over = null;
     const setOver = k => { if (k === over) return; over = k; stage.style.cursor = k ? 'pointer' : 'grab'; pins.forEach(p => p.b.classList.toggle('is-over', p.k === k)); };
     stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false }; stage.setPointerCapture(e.pointerId); }, on);
@@ -307,11 +308,11 @@ function start() {
         scene.add(cafe); van.add(v);
         for (let i = -9; i <= 9; i++) [[5.1, 0], [10.2, 1.5]].forEach(([z, o]) => { const x = i * 4.6 + o; if (Math.abs(x) < (z < 6 ? 7.4 : 19)) return; const t = tree.clone(); t.position.set(x, 0, z + (z < 6 ? -0.2 : 0)); t.rotation.y = i * 1.7; t.scale.setScalar(0.86 + (i * i % 5) * 0.05); if (z > 6) t.scale.multiplyScalar(0.8); scene.add(t); });
         for (const [x, z] of [[-9.5, -1], [-10.5, -6.5], [-14.5, -3], [-16, -8.5], [10, -2], [9.2, -7.5], [14.5, -5], [4, -9.5], [-3, -9.8], [-20, -5], [19.5, -3], [15.5, -10.5], [0.5, -14], [8.5, -14.5], [-8, -13.5]]) { const t = tree.clone(); t.position.set(x, 0, z); t.rotation.y = x; t.scale.setScalar(0.95 + Math.abs(x * z) % 5 * 0.06); scene.add(t); }
-        if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); setLevel(level);
+        if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level);
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
-    let n = 0, sum = 0, work = 0, rest = 2, before = 0, settled = 0, tick = 0;
+    let n = 0, sum = 0, work = 0, rest = 2, openAt = 0, before = 0, settled = 0, tick = 0;
     document.addEventListener('visibilitychange', () => { last = performance.now(); n = sum = work = 0; rest = 1; }, on);
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
@@ -320,7 +321,7 @@ function start() {
         size(); document.body.dataset.level = l;
     }
     function measure(dt) {
-        if (fixed || document.hidden || !document.body.matches('.ready.open-now,.ready.no-site')) return;   // 官網還在載入時不準，先不量
+        if (fixed || document.hidden || !openAt || (performance.now() - openAt < 5000 && !document.body.matches('.open-now,.no-site'))) return;   // 官網還在載入時不準，先不量（最多等 5 秒）
         if (rest > 0) { rest -= dt; work = 0; return; }
         sum += dt; if (++n < 45 && sum < 4) return;
         const avg = sum / n, own = work / n; n = sum = work = 0;

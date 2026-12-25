@@ -1,9 +1,9 @@
 # 咖啡廳首頁 lab/cafe（擁有者 2026-12-25：官網一打開就是一家咖啡廳，從斜上方看的立體小世界）
 #   只擺有在賣的磅蛋糕；沒有客人、沒有店址（線上咖啡廳，沒有實體門市）。
 # 用法：
-#   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/cafe.py -- lab/cafe/models 3072 128
+#   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/cafe.py -- cafe/models 3072 128
 # 輸出 cafe／van／tree 三組 .glb ＋ -ao.png（用 Pillow 轉灰階 webp 後刪 png）。
-# 網頁會動、會點的位置要對齊 lab/cafe/scene.js 開頭的 SPOT。
+# 網頁會動、會點的位置要對齊 cafe/scene.js 開頭的 SPOT。
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
