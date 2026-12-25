@@ -31,12 +31,12 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=40">
-<script src="cafe/site.js?v=40" defer><\/script>
-<script src="cafe/app.js?v=40" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=41">
+<script src="cafe/site.js?v=41" defer><\/script>
+<script src="cafe/app.js?v=41" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=40" defer><\/script>
-<script src="cafe/scene.js?v=40" defer><\/script>
+<script src="cafe/street.js?v=41" defer><\/script>
+<script src="cafe/scene.js?v=41" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -82,7 +82,7 @@
   <h3>磅蛋糕三種口味</h3>
   <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
   <p>現在有原味、巧克力、檸檬三種，都是一整條，不切片。</p>
-  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+  <button type="button" class="main-btn" data-open="product">看甜點</button>
 </section>
 
 <section class="panel" id="p-brand" aria-labelledby="h-brand" hidden>
@@ -106,20 +106,20 @@
   <header><h2 id="h-recipe" tabindex="-1">配方</h2></header>
   <p>不寫「適量」，只寫數字。</p>
   <dl class="tiles"><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div></dl>
-  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+  <button type="button" class="main-btn" data-open="product">看甜點</button>
 </section>
 
 <section class="panel" id="p-roast" aria-labelledby="h-roast" hidden>
   <header><h2 id="h-roast" tabindex="-1">烘豆</h2></header>
   <p>畫出來的烘豆區。咖啡豆目前沒有販售，現在只賣磅蛋糕。</p>
-  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+  <button type="button" class="main-btn" data-open="product">看甜點</button>
 </section>
 
 <section class="panel" id="p-blind" aria-labelledby="h-blind" hidden>
   <header><h2 id="h-blind" tabindex="-1">盲測</h2></header>
   <p>每一款甜點，都以十輪盲測為目標。</p>
   <dl class="tiles"><div><dt>目標</dt><dd>十輪</dd></div><div><dt>沒過</dt><dd>就不賣</dd></div></dl>
-  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+  <button type="button" class="main-btn" data-open="product">看甜點</button>
 </section>
 
 <section class="panel" id="p-ship" aria-labelledby="h-ship" hidden>

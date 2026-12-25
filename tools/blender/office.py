@@ -371,18 +371,7 @@ for k in range(8):                                                       # 裝�
 for k in range(4):                                                       # 桌下：生豆袋
     c.box(0.9, 0.3, 0.56, 0, 0.24, -1.15 + k * 0.76, mSack, bevel=0.09, seg=4)
 d = island(3.4, mStone, mSteel)                                           # 做甜點的桌子：秤料、攪拌 → 入模 → 放涼 → 試吃
-for k, m in enumerate((mWhite, mCyan)):                                   # 粉袋
-    d.box(0.26, 0.4, 0.18, -0.48 + k * 0.3, 0.9, -1.48, m, bevel=0.05, seg=3)
-d.box(0.46, 0.07, 0.4, 0.36, 0.9, -1.3, mSteel, bevel=0.015)               # 磅秤、盆
-d.cyl(0.24, 0.13, 0.2, 0.36, 0.97, -1.3, mCer, seg=36, bevel=0.01)
-d.cyl(0.21, 0.19, 0.02, 0.36, 1.13, -1.3, M('batter', '#ffe3a1', 0.6), seg=36, bevel=0)
-for k in range(3):                                                       # 三個長條模，裡面是麵糊
-    q = d.at(-0.4 + k * 0.4, 0.9, -0.62)
-    q.box(0.24, 0.16, 0.54, 0, 0, 0, mSteel, bevel=0.015)
-    q.box(0.2, 0.012, 0.5, 0, 0.152, 0, (M('batter', '#ffe3a1', 0.6), CAKES[1][0], CAKES[2][1])[k], bevel=0.002)
-d.box(1.16, 0.03, 0.62, 0, 0.92, 0.16, mSteel, bevel=0.006)                 # 放涼架
-for k in range(4):
-    cake(d, -0.42 + k * 0.28, 0.95, 0.16, (0, 1, 2, 0)[k], 1.0)
+# 桌面後三分之二會跟著台北時間換（備料、出爐、包裝、收工），由 cafe/scene.js 的 SHIFT 畫，這裡留空
 for k in range(3):                                                       # 試吃：三盤蛋糕，盤子前只有號碼
     x = -0.45 + k * 0.45
     d.cyl(0.2, 0.2, 0.022, x, 0.9, 0.98, mCer, seg=36, bevel=0.006)

@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=23'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=23')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=25'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=25')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -183,6 +183,8 @@ function start() {
     });
     const plate = (text, w, h, x, y, z, to, bg = '#1D1D1F', ink = '#ffffff') => sign(w, h, x, y, z, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, Math.min(H * 0.72, W * 0.92 / text.length)); c.fillText(text, W / 2, H * 0.54); }, to);
     plate('洗手間', 0.7, 0.21, -5.0, 2.46, -3.87, low); plate('安全出口', 0.95, 0.27, 5.1, F2 + 2.82, -3.9, up, '#12834a'); plate('電梯・樓梯', 1.2, 0.26, 5.1, F2 + 2.4, -3.87, up);
+    // 甜點櫃：三格對應三種口味；選到哪一種，櫃子前緣就亮一條青色
+    const CASE = i => 2.85 + (i - 1) * 1.07, mark = new T.Mesh(new T.BoxGeometry(0.86, 0.028, 0.016), new T.MeshBasicMaterial({ color: '#3CCFD3' })); mark.position.set(CASE(0), 1.115, -0.811); low.add(mark);
     const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝背面整組（電梯、樓梯）；看一樓時二樓是切掉的，所以整組收起來，才不會懸空
     [['電梯', 0.72, 5.1, 2.85, -8.21, 0.28, '#fbfbfa', '#1D1D1F'], ['逃生出口', 0.86, -1.6, 2.56, -8.315, 0.34, '#12834a']].forEach(([s, w, x, y, z, h, bg, ink]) => { plate(s, w, h, x, y, z, tags, bg, ink).rotation.y = Math.PI; });
 
@@ -205,19 +207,48 @@ function start() {
     }
 
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */
-    let team = [], staff = null;
+    let team = [], staff = null, shift = '', area = null, crewPlan = [], bench = {};
+    /* 二樓跟著台北時間換工作（擁有者 2026-12-25）：桌面上的東西、店員走的路線、烤箱亮不亮、牆上的字一起換 */
+    const PI = Math.PI, DESK = [[-1.3, 0.6], [-2.9, 0.85], [-2.9, -1.6], [-3.2, -2.3], [-4, -2.32, 16, PI, 'type'], [-3.2, -2.3], [-2.9, -1.6], [-2.9, 0.85], [-1.3, 0.6]], TABLE = [3.4, -1.45, 14, 0, 'make'], MIXER = [2.66, -2.75, 9, PI, 'make'], OVEN = [0.3, -2.7, 9, PI, 'make'], TASTE = [2.35, 1.6, 8, PI / 2, 'taste'], SIDE = [2.35, 0.3, 14, PI / 2, 'make'], ROAST = [-0.5, -2.45, 8, -PI / 2, 'make'], BREW = [0.2, -1.45, 8, 0, 'make'];
+    const SHIFT = {
+        prep: { word: '早上備料', steps: [TABLE, MIXER, TABLE, MIXER, ROAST, BREW] },
+        bake: { word: '下午出爐', steps: [OVEN, TABLE, [1.8, -1.9], TASTE, [2.1, -1.9], OVEN, BREW] },
+        pack: { word: '晚上包裝', steps: [SIDE, [1.8, -1.9], TABLE, [1.8, -1.9], [-1.3, -1.9], ...DESK, [-1.3, -1.9], [1.8, -1.9]] },
+        rest: { word: '深夜收工', steps: [...DESK.map(p => p[4] ? [p[0], p[1], 40, p[3], p[4]] : p), [-1.3, -1.9], BREW, [-1.3, -1.9]] }
+    };
+    const phase = () => { const h = ((window.cafeSky().now + 288e5) % 864e5) / 36e5; return h < 6 || h >= 23 ? 'rest' : h < 12 ? 'prep' : h < 18 ? 'bake' : 'pack'; };
+    function change() {
+        const n = phase(); if (n === shift || !team.length) return; shift = n; Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
+        crewPlan.splice(0, crewPlan.length, ...SHIFT[n].steps); const p = team[0], s = crewPlan[0]; p.i = 0; p.left = s[2] || 0; p.yaw = s[3] || 0; p.sitting = 0; p.root.position.set(s[0], F2, s[1]);
+        up.traverse(o => { const m = o.isMesh && o.material.name; if (m === 'loaf_hot' || m === 'loaf_dark') o.visible = n === 'bake'; if (m === 'oven_glow' || m === 'oven_lamp') o.material.emissiveIntensity = n === 'bake' ? 1.5 : 0; });
+        if (area) area.userData.redraw(); renderer.shadowMap.needsUpdate = true;
+    }
+    function benches() {   // 甜點桌上的四種樣子
+        const mat = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), WHITE = mat('#fafafa', 0.5), STEEL = mat('#c9cdd3', 0.3, 0.6), CYAN = mat('#3ccfd3'), PINK = mat('#ff7eb3'), DARK = mat('#1d1d1f'), BATTER = mat('#ffe3a1'), EGG = mat('#f3dfcc'), CRUST = ['#d68a3c', '#5a3423', '#efc43f'].map(c => mat(c)), INNER = ['#ffdc83', '#a26e4c', '#fff0a0'].map(c => mat(c));
+        const out = new T.Shape(); out.moveTo(-0.09, 0.01); out.lineTo(0.09, 0.01); out.lineTo(0.095, 0.12); out.absarc(0, 0.12, 0.095, 0, PI); out.lineTo(-0.09, 0.01); const bread = new T.ExtrudeGeometry(out, { depth: 0.38, bevelSize: 0.01, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 14 }); bread.translate(0, 0, -0.19);
+        const put = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, box = (g, w, h, d, m, x, y, z) => put(g, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z), pot = (g, r0, r1, h, m, x, y, z) => put(g, new T.CylinderGeometry(r0, r1, h, 32), m, x, y + h / 2, z);
+        const loaf = (g, k, x, y, z) => { put(g, bread, CRUST[k], x, y, z); box(g, 0.03, 0.014, 0.28, INNER[k], x, y + 0.218, z); }, bowl = (g, r, m, fill, x, y, z) => { pot(g, r, r * 0.6, r * 0.85, m, x, y, z); if (fill) pot(g, r * 0.88, r * 0.88, 0.01, fill, x, y + r * 0.85 - 0.004, z); };
+        const handle = new T.TorusGeometry(0.07, 0.015, 10, 24, PI), PURE = new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35 });   // 手提袋：黑袋、白提把
+        const make = f => { const g = new T.Group(); g.position.set(3.4, F2 + 0.9, 0.7); g.visible = false; f(g); up.add(g); return g; };
+        bench = {
+            prep: make(g => { [WHITE, CYAN].forEach((m, i) => box(g, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45)); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; box(g, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(g, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = put(g, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14); e.scale.y = 1.25; } }),
+            bake: make(g => { for (let k = 0; k < 3; k++) box(g, 0.25, 0.16, 0.52, STEEL, -0.42 + k * 0.42, 0, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }),
+            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); box(g, 0.32, 0.34, 0.17, DARK, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, PURE, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); } }),
+            rest: make(g => { bowl(g, 0.23, WHITE, null, -0.4, 0, -1.3); box(g, 0.34, 0.03, 0.24, CYAN, 0.35, 0, -1.3); for (let k = 0; k < 3; k++) box(g, 0.25, 0.16, 0.52, STEEL, -0.42 + k * 0.42, 0, -0.55); })
+        };
+    }
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
-        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書淺中深，極致是算出來的。').catch(() => {}))]);
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝深夜收工，極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
-        lit(room); boards(); const PI = Math.PI;
-        team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, [[3.4, -1.45, 14, 0, 'make'], [2.66, -2.75, 6, PI, 'make'], [0.3, -2.7, 6, PI, 'make'], [0.2, -1.45, 10, 0, 'make'], [-0.5, -2.45, 8, -PI / 2, 'make'], [-1.3, 0.6], [-2.9, 0.85], [-2.9, -1.6], [-3.2, -2.3], [-4, -2.32, 16, PI, 'type'], [-3.2, -2.3], [-2.9, -1.6], [-2.9, 0.85], [-1.3, 0.6], [-1.3, -1.9], [1.8, -1.9], [2.35, 1.6, 7, PI / 2, 'taste'], [2.1, -1.9]])];
+        lit(room); boards(); benches();
+        crewPlan.push(...SHIFT[phase()].steps); team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, crewPlan)];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
-        if (!stopped) up.add(room);
+        if (!stopped) { up.add(room); shift = ''; change(); }
     }
     const boards = () => {
-        [[-4, 2.6, '辦公區', '回訊息、文書'], [2.65, 3.0, '烘豆・甜點區', '淺烘、中烘、深烘，極致是算出來的。']].forEach(([x, w, a, b], i) => sign(w, 0.8, x, F2 + 2.55, -3.88, (c, w, h) => {
-            const u = h / 315; c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.fillStyle = ['#3CCFD3', '#FF7EB3'][i]; c.fillRect(56 * u, 60 * u, 14 * u, h - 120 * u); c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; font(c, 900, 118 * u); c.fillText(a, 104 * u, h * 0.38); font(c, 700, 55 * u); c.fillText(b, 108 * u, h * 0.75);
-        }, up));
+        [[-4, 2.6, '辦公區', '回訊息、文書'], [2.65, 3.0, '烘豆・甜點區', '']].forEach(([x, w, a, b], i) => { const m = sign(w, 0.8, x, F2 + 2.55, -3.88, (c, w, h) => {
+            const u = h / 315; c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.fillStyle = ['#3CCFD3', '#FF7EB3'][i]; c.fillRect(56 * u, 60 * u, 14 * u, h - 120 * u); c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; font(c, 900, 118 * u); c.fillText(a, 104 * u, h * 0.38); font(c, 700, 55 * u); c.fillText(b || SHIFT[shift || phase()].word + '，極致是算出來的。', 108 * u, h * 0.75);
+        }, up); if (i) area = m; });
         // 曲面螢幕的畫面：彎的弧度跟 office.py 一樣
         const c = document.createElement('canvas'); c.width = 1024; c.height = 360; const g = c.getContext('2d'); g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, 1024, 360); g.fillStyle = '#1D1D1F'; g.fillRect(0, 0, 1024, 26);
         [[24, 48, 250, 288], [298, 48, 430, 288], [752, 48, 248, 134], [752, 202, 248, 134]].forEach(r => { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(...r, 16); g.fill(); }); g.fillStyle = '#D2D2D7'; for (let i = 0; i < 6; i++) g.fillRect(48, 80 + i * 40, 200 - i * 37 % 70, 14);
@@ -248,7 +279,7 @@ function start() {
         lamps.forEach(l => { l.intensity = 15 * (1 - d) + 2.5 * wetness * d; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d); });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
         const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#34363c', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#8a8a94', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#6f8a93', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#0a0b10', '#eaf0f8', e).lerp(mix('#0a0b10', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
-        town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
+        change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
 
     /* 送貨車：只在後面進貨（前面那台擁有者 2026-12-25 刪掉了）。開進來、停好、再開走的時間在 street.js 的 supply() */
@@ -262,6 +293,9 @@ function start() {
     const boxes = Object.entries(SPOT).filter(([, s]) => s.box && !s.quiet).map(([k, { box: b, floor: f = 1 }]) => ({ k, f, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
     ['roast', 'recipe'].forEach(k => { const b = SPOT[k].also; boxes.push({ k, f: 2, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }); });   // 後面的工作台也可以點
     const crewOf = { girl: () => town.girl, boy: () => team[0] }; Object.keys(crewOf).forEach(k => boxes.push({ k, f: SPOT[k].floor || 1, box: new T.Box3() }));
+
+    { const at = boxes.findIndex(b => b.k === 'product'), b = boxes[at].box; boxes.splice(at, 1, ...[0, 1, 2].map(i => ({ k: 'product', f: 1, pick: i, box: new T.Box3(new T.Vector3(i ? CASE(i) - 0.535 : b.min.x, b.min.y, b.min.z), new T.Vector3(i < 2 ? CASE(i) + 0.535 : b.max.x, b.max.y, b.max.z)) }))); }   // 甜點櫃分三格，點哪一格就是哪個口味
+    let flavor;
 
     /* 鏡頭 */
     let floor = 0; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: 1.22 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0 };
@@ -279,8 +313,8 @@ function start() {
     const ray = new T.Raycaster(), hitP = new T.Vector3();
     function hit(e) {
         const r = stage.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), camera);
-        let best = null, d = 1e9;
-        boxes.forEach(b => { if (b.f === floor && !(lower.back > 0.5 && (b.k === 'news' || b.k === 'office')) && ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; } } });
+        let best = null, d = 1e9; flavor = undefined;
+        boxes.forEach(b => { if (b.f === floor && !(lower.back > 0.5 && (b.k === 'news' || b.k === 'office')) && ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; flavor = b.pick; } } });
         return best;
     }
     let edge = 1e9, edgeL = 0; const cover = () => { const l = document.querySelector('.panel.dock'); edgeL = l ? l.offsetLeft + l.offsetWidth + 50 : 0; const p = document.querySelector('.panel:not([hidden],.off,.dock)'); edge = p && innerWidth > 959 ? p.offsetLeft : 1e9; };   // 被小卡蓋住的標籤要藏起來，鍵盤才不會跳進去
@@ -301,7 +335,7 @@ function start() {
         const dx = e.clientX - drag.x; if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
         if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used(); }
     }, on);
-    stage.addEventListener('pointerup', e => { const d = drag; if (d && e.pointerId !== d.id) return; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && d.tap && !d.moved) window.openPanel(d.pin || k); }, on);
+    stage.addEventListener('pointerup', e => { const d = drag; if (d && e.pointerId !== d.id) return; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }, on);
     stage.addEventListener('pointercancel', () => { drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 遠近：裡面拉到底就到外面，外面拉近就回到剛剛那層
@@ -314,6 +348,7 @@ function start() {
 
     window.CafeScene = {
         menu(m) { menu = m; board.userData.redraw(); },
+        flavor(i, near) { mark.position.x = CASE(i); if (near && floor === 1) { goal.p.set(CASE(i) - 0.1, 1.15, -0.8); goal.zoom = 0.34; mag = 1; aimed = true; } },
         focus(k, shift) {
             const s0 = SPOT[k], mine = s0 && !s0.hide && (s0.floor ?? 1) === floor;   // 不看現在沒畫出來的那層
             const s = mine ? s0 : floor === 2 && s0 && (s0.hide || k === 'cart') ? SPOT.service : floor === 1 && s0 && s0.hide ? s0 : VIEW[floor];

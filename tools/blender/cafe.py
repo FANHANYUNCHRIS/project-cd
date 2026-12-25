@@ -24,6 +24,7 @@ mCyan = M('cyan', '#3ccfd3', 0.5)
 mPink = M('pink', '#ff7eb3', 0.5)
 mStone = M('stone', '#ffffff', 0.25)
 mGlass = M('glass', '#dff3f6', 0.05, 0.0, alpha=0.2)
+mCase = M('glass_case', '#e8f6f8', 0.35, 0.0, alpha=0.06)                 # 甜點櫃的玻璃要很透，蛋糕的顏色才清楚
 mWindow = M('window', '#bfe9ee', 0.08, 0.0, alpha=0.32)
 mGreen = M('green', '#5f9a63', 0.8)
 mGreen2 = M('green2', '#7db57c', 0.8)
@@ -173,41 +174,49 @@ def counter(x, w):
     R.box(w, 0.025, 0.03, x, 0.885, CZ + 0.4, mLed, bevel=0)
 
 
-def whole(F, x, y, z, side, top, dot):                                     # 圓蛋糕
-    F.cyl(0.2, 0.2, 0.02, x, y, z, mCer, seg=32)
-    F.cyl(0.16, 0.16, 0.13, x, y + 0.02, z, side, seg=32, bevel=0.015)
-    F.cyl(0.162, 0.162, 0.03, x, y + 0.14, z, top, seg=32, bevel=0.012)
-    for k in range(6):
-        F.ball(0.022, x + 0.11 * math.sin(k * PI / 3), y + 0.182, z + 0.11 * math.cos(k * PI / 3), dot, seg=8)
+def hero(F, x, y, z, kind):                                                # 一整條放大、橫著擺：從正面就看得出是哪一種
+    a, b = CAKES[kind]
+    F.box(0.86, 0.018, 0.42, x, y, z, mCer, bevel=0.006)
+    c = F.at(x, y + 0.018, z, PI / 2, 1.5)
+    c.box(0.2, 0.13, 0.42, 0, 0, 0, a, bevel=0.03, seg=4)
+    c.cyl(0.1, 0.1, 0.41, 0, 0.125 - 0.205, 0, a, seg=40, bevel=0.02, rx=PI / 2)
+    if kind == 'plain':                                                    # 原味：中間一道裂口
+        c.box(0.034, 0.02, 0.32, 0, 0.217, 0, b, bevel=0.009)
+    else:                                                                  # 巧克力、檸檬：上面一層淋面，邊緣往下流一點
+        t = M('glaze_choco', '#3a1f15', 0.3) if kind == 'choco' else mCer
+        c.cyl(0.103, 0.103, 0.36, 0, 0.13 - 0.18, 0, t, seg=40, bevel=0.03, rx=PI / 2)
+        for k in range(5):
+            for sx in (-1, 1):
+                c.ball(0.022, sx * 0.1, 0.128 - 0.012 * ((k + sx) % 3), -0.15 + k * 0.075, t, sy=1.9, sx=0.5, seg=12)
 
 
-def piece(F, x, y, z, a, b):                                               # 切片蛋糕：兩層蛋糕夾奶油
-    F.box(0.2, 0.012, 0.3, x, y, z, mCer, bevel=0.003)
-    for k, (m, h) in enumerate(((a, 0.05), (b, 0.02), (a, 0.05), (b, 0.025))):
-        F.box(0.13, h, 0.24, x, y + 0.012 + (0, 0.05, 0.07, 0.12)[k], z, m, bevel=0.004)
-    F.ball(0.028, x, y + 0.17, z + 0.06, mPink, seg=10)
+def cut(F, x, y, z, kind):                                                 # 切片：正面看得到裡面的顏色
+    a, b = CAKES[kind]
+    for m, w, t, dz in ((a, 1.0, 0.045, 0), (b, 0.86, 0.006, 0.024)):
+        F.box(0.2 * w, 0.13 * w, t, x, y + 0.13 * (1 - w) / 2, z + dz, m, bevel=0.002)
+        F.cyl(0.1 * w, 0.1 * w, t, x, y + 0.125 - t / 2, z + dz, m, seg=32, bevel=0.002, rx=PI / 2)
 
 
 counter(1.23, 6.86)                                                        # 靠電梯那一側（擁有者 2026-12-25）
 GX, GW = 2.85, 3.3
 g = R.at(GX, 0.98, CZ)
 g.box(GW, 0.03, 0.66, 0, 0, 0, mWhite, bevel=0.006)
-g.box(GW - 0.06, 0.018, 0.5, 0, 0.44, -0.05, mGlass, bevel=0)
+g.box(GW - 0.06, 0.018, 0.5, 0, 0.44, -0.05, mCase, bevel=0)
 g.box(GW, 0.035, 0.68, 0, 0.86, 0, mWhite, bevel=0.008)
 g.box(GW - 0.1, 0.012, 0.04, 0, 0.845, 0.2, mLed, bevel=0)
 for sx in (-1, 1):
     for sz in (-1, 1):
         g.box(0.018, 0.84, 0.018, sx * (GW / 2 - 0.015), 0.02, sz * 0.32, mSteel, bevel=0.003)
-g.box(GW - 0.04, 0.83, 0.012, 0, 0.03, 0.325, mGlass, bevel=0)
+g.box(GW - 0.04, 0.83, 0.012, 0, 0.03, 0.325, mCase, bevel=0)
 for sx in (-1, 1):
-    g.box(0.012, 0.83, 0.62, sx * (GW / 2 - 0.012), 0.03, 0, mGlass, bevel=0)
-P, C2, L = CAKES['plain'], CAKES['choco'], CAKES['lemon']
-for k, (s, t, d) in enumerate(((P[1], mCer, mPink), (C2[0], C2[1], mCer), (L[0], L[1], mCer), (mPink, mCer, mPink), (P[0], P[1], C2[0]), (C2[0], mCer, mPink), (mCer, mCer, mCyan))):
-    whole(g, -1.38 + k * 0.46, 0.035, 0.02, s, t, d)
-for k in range(5):
-    piece(g, -1.5 + k * 0.28, 0.458, -0.04, *((P[0], mCer), (C2[0], C2[1]), (L[0], mCer), (C2[0], mCer), (P[1], mPink))[k])
-for k, kind in enumerate(('plain', 'choco', 'lemon', 'plain', 'choco', 'lemon')):
-    cake(g, 0.04 + k * 0.27, 0.458, -0.05, kind, 0.95)
+    g.box(0.012, 0.83, 0.62, sx * (GW / 2 - 0.012), 0.03, 0, mCase, bevel=0)
+# 三種口味各佔三分之一（擁有者 2026-12-25：櫃台先放磅蛋糕）。以後有新品，換掉其中一格就好；左右順序跟網站的口味一樣，位置要對 cafe/scene.js 的 CASE
+for k, kind in enumerate(('plain', 'choco', 'lemon')):
+    x = (k - 1) * 1.07
+    hero(g, x, 0.032, 0.0, kind)
+    g.box(0.86, 0.014, 0.3, x, 0.458, -0.03, mCer, bevel=0.004)
+    for n in range(3):
+        cut(g, x + (n - 1) * 0.27, 0.472, -0.03, kind)
 
 # ── 櫃台和工作區圍成一個長方形（擁有者 2026-12-25）：結帳台跟甜點櫃是同一座、同一片檯面；左邊矮牆加小門，右邊隔板接到後牆 ──
 WX, WZ0, WZ1 = -2.12, -3.27, CZ - 0.43                                    # 左邊矮牆：從後面檯面接到前面櫃台

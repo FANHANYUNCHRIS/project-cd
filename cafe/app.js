@@ -45,7 +45,7 @@
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();
   }
-  window.cafeReady = () => go(want);   // 立體畫面還沒好就先按了二樓：好了再補上樓
+  window.cafeReady = () => { go(want); window.CafeScene.flavor(now || 0); };   // 立體畫面還沒好就先按了二樓：好了再補上樓
   const leave = n => { if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) openPanel(null); };
   $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
   window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
@@ -65,8 +65,11 @@
   /* 產品：資料來自正式官網 */
   function show(i) {
     now = i; const f = menu.flavors[i]; $('#shot').src = f.img; $('#shot').alt = f.name + menu.title + '示意圖';
-    $('#ing').innerHTML = f.rows.map(([t, text, c]) => `<div class="${c}"><dt>${t}</dt><dd>${text}</dd></div>`).join(''); $('#nut').innerHTML = f.nut;
+    $('#ing').innerHTML = f.rows.map(([t, text, c]) => `<div class="${c}"><dt>${t}</dt><dd>${text}</dd></div>`).join(''); $('#nut').innerHTML = f.nut; if (window.CafeScene) window.CafeScene.flavor(i);
   }
+  // 口味和甜點櫃連在一起：點櫃子裡的蛋糕會換口味，換口味鏡頭也會看過去
+  const choose = i => { show(i); if (opened === 'product' && window.CafeScene) window.CafeScene.flavor(i, true); };
+  window.cafePick = i => { const r = $(`.flavors input[value="${i}"]`); if (!r) return; r.checked = true; choose(i); };
   function setQty(n) { qty = Math.max(1, Math.min(99, n)); $('#qty').textContent = qty; $('#total').textContent = (menu.price * qty).toLocaleString(); $('.order [data-step="-1"]').disabled = qty === 1; $('.order [data-step="1"]').disabled = qty === 99; }
   const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
   const broken = () => { $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
@@ -88,7 +91,7 @@
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
   $('#help').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Site.help(+b.dataset.help); });
   $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); if (window.CafeScene) window.CafeScene.home(); });
-  $('.flavors').addEventListener('change', e => show(+e.target.value));
+  $('.flavors').addEventListener('change', e => choose(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; if (!Site.member()) return openPanel('cart'); busy = true; buy('busy'); Site.add(now, qty); });
   const tabs = $$('[role=tab]'), pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });

@@ -138,7 +138,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const p = { root, body, head, arms, legs, parts };
         if (o.guest) {   // 客人的東西：提袋、盤子和杯子、雨傘。不用的時候縮到看不見
             const prop = to => { const g = joint(to, 0, 0, 0); g.scale.setScalar(0.0001); return g; };
-            p.bag = prop(arms[0].el); part(p.bag, G('Box', 0.3, 0.32, 0.15), '#3ccfd3', 0, -0.56); part(p.bag, G('Box', 0.02, 0.12, 0.02), '#1d1d1f', -0.07, -0.35); part(p.bag, G('Box', 0.02, 0.12, 0.02), '#1d1d1f', 0.07, -0.35);
+            p.bag = prop(arms[0].el); part(p.bag, G('Box', 0.3, 0.32, 0.15), '#1d1d1f', 0, -0.56); part(p.bag, G('Box', 0.026, 0.13, 0.026), '#ffffff', -0.07, -0.345); part(p.bag, G('Box', 0.026, 0.13, 0.026), '#ffffff', 0.07, -0.345); part(p.bag, G('Box', 0.166, 0.026, 0.026), '#ffffff', 0, -0.28);   // 黑袋、白提把（擁有者 2026-12-25 指定）
             p.meal = prop(root); part(p.meal, G('Cylinder', 0.17, 0.17, 0.02, 24), '#ffffff', 0, 0.915, 0.66); part(p.meal, G('Box', 0.13, 0.1, 0.09), o.cake, 0, 0.975, 0.66); part(p.meal, G('Cylinder', 0.055, 0.04, 0.09, 16), '#ffffff', 0.27, 0.95, 0.6);
             p.umbrella = prop(root); part(p.umbrella, G('Cylinder', 0.03, 0.66, 0.26, 10), o.umbrella, 0.2, 2.12, 0.12); part(p.umbrella, G('Cylinder', 0.014, 0.014, 1, 6), '#1d1d1f', 0.2, 1.62, 0.12);
         }
