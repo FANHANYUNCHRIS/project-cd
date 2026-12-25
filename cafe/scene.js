@@ -23,8 +23,8 @@ const SPOT = {
     menu: { label: '菜單', at: [1.85, 3.2, -3.85], box: [1.85, 2.6, -3.9, 3.5, 1.3, 0.3], look: [1.85, 1.9, -3], zoom: 0.5 },
     news: { hide: true, look: [1.4, 1.7, -2.6], zoom: 0.6 },
     cart: { label: '結帳', at: [4.25, 1.85, -1.1], box: [4.25, 0.95, -1.1, 1.4, 1.9, 0.9], look: [4.0, 1.2, -1], zoom: 0.48 },
-    lift: { label: '搭電梯上二樓', at: [5.18, 2.9, -2.4], box: [5.18, 1.7, -3.15, 1.4, 3.3, 1.45], look: [5, 1.5, -2.4], zoom: 0.5 },
-    lift2: { floor: 2, label: '搭電梯下一樓', at: [5.18, F2 + 2.7, -2.4], box: [5.18, F2 + 1.5, -3.15, 1.4, 3, 1.45], look: [5, F2 + 1.4, -2.4], zoom: 0.5 },
+    lift: { label: '搭電梯上二樓', at: [5.18, 2.7, -3.8], box: [5.18, 1.4, -3.9, 1.4, 2.6, 0.4], look: [5, 1.5, -3], zoom: 0.5 },
+    lift2: { floor: 2, label: '搭電梯下一樓', at: [5.18, F2 + 2.7, -3.8], box: [5.1, F2 + 1.4, -5.4, 1.6, 2.8, 3.2], look: [5, F2 + 1.4, -3], zoom: 0.5 },
     // 跟著店員走的標籤，點了都是打開「店裡的兩個角色」
     girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 },
     brand: { hide: true, look: [2.4, 1.3, -2.4], zoom: 0.5 },
@@ -146,12 +146,12 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=10'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=10')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=11'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=11')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
             const m = o.material; m.aoMap = ao; m.envMap = studioEnv(); m.envMapIntensity = m.metalness > 0.5 ? 1 : 0.3; m.needsUpdate = true;
-            if ((name === 'cafe' || name === 'office') && !m.name.startsWith('door_')) { sliced(m); o.customDepthMaterial = sliceShadow; }
+            if ((name === 'cafe' || name === 'office' || name === 'rear') && !m.name.startsWith('door_')) { sliced(m); o.customDepthMaterial = sliceShadow; }
             o.castShadow = !m.transparent; o.receiveShadow = true;
         });
         return root;
@@ -177,17 +177,29 @@ function start() {
         });
     });
     const plate = (text, w, h, x, y, z, to, bg = '#1D1D1F') => sign(w, h, x, y, z, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, H * 0.72); c.fillText(text, W / 2, H * 0.54); }, to);
-    plate('結帳', 0.62, 0.24, 4.25, 0.72, -0.745, low, '#232428'); plate('甜點', 0.62, 0.24, 1, 0.72, -0.745, low, '#232428'); plate('電梯', 0.6, 0.22, 5.18, 2.58, -2.42, low); plate('電梯', 0.6, 0.22, 5.18, F2 + 2.44, -2.42, up); plate('進貨', 1.1, 0.42, 3.42, 2.2, -4.24, out).rotation.y = Math.PI;
+    plate('結帳', 0.62, 0.24, 4.25, 0.72, -0.745, low, '#232428'); plate('甜點', 0.62, 0.24, 1, 0.72, -0.745, low, '#232428'); plate('電梯・樓梯', 1.2, 0.26, 5.18, 2.52, -3.87, low); plate('電梯・樓梯', 1.2, 0.26, 5.18, F2 + 2.4, -3.87, up);
+    const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝背面整組（電梯、樓梯）；看一樓時二樓是切掉的，所以整組收起來，才不會懸空
+    [['載貨', 1.1, 1.9, 2.85, -7.115], ['電梯', 1.1, 5, 2.85, -7.115], ['逃生樓梯', 1.7, -0.85, F2 - 0.42, -5.57, '#12834a']].forEach(([s, w, x, y, z, bg]) => { plate(s, w, 0.42, x, y, z, tags, bg).rotation.y = Math.PI; });
 
-    /* 電梯（擁有者 2026-12-25：一二樓要有電梯連結）：車廂自己上下，載著一車蛋糕；點電梯就換樓層。電梯井在 shopfront.py 的 lift() */
-    const cab = new T.Group(), roof = new T.Plane(new T.Vector3(0, -1, 0), 99), stops = [0.12, F2], trip = { y: 0.12, to: 0, rest: 7 }, gates = [low, up].map((g, i) => [-1, 1].map(s => { const d = new T.Mesh(new T.BoxGeometry(0.62, 2.22, 0.025), new T.MeshStandardMaterial({ color: '#d5dade', roughness: 0.3, metalness: 0.25 })); d.position.set(5.18 + s * 0.315, stops[i] + 1.16, -2.5); d.castShadow = true; g.add(d); return { d, s }; }));
-    const gap = [0, 0]; [[1.2, 0.05, 1.22, 0, 0.03, 0, '#e4e7ea'], [1.2, 0.06, 1.22, 0, 2.27, 0, '#1d1d1f'], [1.2, 2.2, 0.03, 0, 1.15, -0.6, '#eef0f2'], [0.62, 0.03, 0.44, -0.12, 0.34, -0.15, '#1d1d1f'], [0.62, 0.03, 0.44, -0.12, 0.72, -0.15, '#1d1d1f'], [0.03, 0.9, 0.03, -0.42, 0.5, -0.34, '#1d1d1f'], [0.03, 0.9, 0.03, 0.18, 0.5, -0.34, '#1d1d1f'],
-        [0.16, 0.13, 0.3, -0.3, 0.8, -0.15, '#d68a3c'], [0.16, 0.13, 0.3, -0.12, 0.8, -0.15, '#5a3423'], [0.16, 0.13, 0.3, 0.06, 0.8, -0.15, '#efc43f'], [0.16, 0.13, 0.3, -0.3, 0.42, -0.15, '#efc43f'], [0.16, 0.13, 0.3, -0.12, 0.42, -0.15, '#d68a3c'], [0.16, 0.13, 0.3, 0.06, 0.42, -0.15, '#5a3423']].forEach(([w, h, d, x, y, z, k]) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: k, roughness: 0.6, clippingPlanes: [roof] })); m.position.set(x, y, z); m.receiveShadow = true; cab.add(m); });
-    cab.position.set(5.18, 0.12, -3.15); scene.add(cab);
-    const board2 = n => { trip.to = n - 1; trip.rest = 9; trip.y = stops[n - 1] + (n === 2 ? -1.6 : 1.6); };   // 換樓層時，車廂剛好到
+    /* 背面的兩座電梯（擁有者 2026-12-25：放在建築外面、背面）：載人的玻璃電梯、載貨的升降梯。井和樓梯在 shopfront.py 的 rear() */
+    let clock = town.start; const roof = new T.Plane(new T.Vector3(0, -1, 0), 99), stops = [0.14, F2 - 0.01], trip = { y: stops[0], to: 0, rest: 7 }, hoist = { y: stops[0] };
+    const crate = (x, z, list) => { const g = new T.Group(); list.forEach(([w, h, d, x, y, z, k]) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: k, roughness: 0.6, clippingPlanes: [roof], clipShadows: true })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); }); g.position.set(x, 0, z); behind.add(g); return g; };
+    const K = '#1d1d1f', cab = crate(5, -6.3, [[1.4, 0.06, 1.36, 0, 0.03, 0, '#e4e7ea'], [1.4, 0.08, 1.36, 0, 2.3, 0, K], [0.03, 0.05, 1.2, 0.66, 1, 0, K], [0.03, 0.05, 1.2, -0.66, 1, 0, K], [1.3, 0.05, 0.03, 0, 1, -0.66, K]]);
+    const deck = crate(1.9, -6.3, [[2.1, 0.08, 1.4, 0, 0.03, 0, '#8e939b'], ...[-1, 1].flatMap(s => [[0.04, 0.05, 1.36, s * 1.02, 1.05, 0, '#3ccfd3'], [0.04, 0.05, 1.36, s * 1.02, 0.55, 0, '#3ccfd3'], [0.05, 1.05, 0.05, s * 1.02, 0.55, 0.66, '#3ccfd3'], [0.05, 1.05, 0.05, s * 1.02, 0.55, -0.66, '#3ccfd3']])]);
+    const cargo = crate(1.9, -6.3, [[0.62, 0.42, 0.55, -0.42, 0.29, 0.1, '#ffffff'], [0.09, 0.43, 0.56, -0.42, 0.29, 0.1, '#3ccfd3'], [0.62, 0.42, 0.55, 0.36, 0.29, 0.12, '#ffffff'], [0.09, 0.43, 0.56, 0.36, 0.29, 0.12, '#ff7eb3'], [0.56, 0.36, 0.5, -0.05, 0.69, 0.1, '#ffffff'], [0.09, 0.37, 0.51, -0.05, 0.69, 0.1, '#3ccfd3']]);
+    const doors2 = stops.map(y => [-1, 1].map(s => { const g = crate(5 + s * 0.36, -5.54, [[0.7, 2.24, 0.03, 0, 1.12, 0, '#d5dade']]); g.position.y = y; return { g, s }; })), gap = [0, 0];
+    const bars = [[-7.06, 0], [-5.54, 1]].map(([z, i]) => { const g = crate(1.9, z, [0.35, 0.7, 1.05].map(y => [2.1, 0.05, 0.04, 0, y, 0, '#3ccfd3'])); g.position.y = stops[i]; return { g, i, v: 0 }; });   // 貨梯沒停在那層就放下來的護欄
+    const rider = town.worker({ shirt: '#46536b', sleeve: '#46536b', pants: '#1d1d1f', hair: '#2a2320' }, 0.97, 0, [[5, -6.3, 1, Math.PI]]), ride1 = town.crowd([rider], behind); rider.root.rotation.y = Math.PI;
+    const board2 = n => { trip.to = n - 1; trip.rest = 9; trip.y = stops[n - 1]; };   // 換樓層時，載人電梯剛好在那層
     function ride(dt) {
-        const to = stops[trip.to], here = Math.abs(trip.y - to) < 0.005; if (here) { trip.rest -= dt; if (trip.rest <= 0) { trip.to = 1 - trip.to; trip.rest = 9; } } else if (Math.max(...gap) < 0.02) { const d = to - trip.y; trip.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.5, 0.25 + Math.abs(d) * 2)); }
-        cab.position.y = trip.y; roof.constant = floor === 1 ? 3.45 : 99; gates.forEach((pair, i) => { const open = here && trip.to === i && trip.rest > 1.4 && trip.rest < 8.6 ? 1 : 0; gap[i] += Math.max(-dt * 1.3, Math.min(dt * 1.3, open - gap[i])); pair.forEach(({ d, s }) => { d.scale.x = 1 - gap[i] * 0.86; d.position.x = 5.18 + s * (0.315 + gap[i] * 0.265); }); });
+        const to = stops[trip.to], here = Math.abs(trip.y - to) < 0.005, move = (o, to, v) => { const d = to - o.y; o.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(v, 0.2 + Math.abs(d) * 2)); };
+        if (here) { trip.rest -= dt; if (trip.rest <= 0) { trip.to = 1 - trip.to; trip.rest = 9; } } else if (Math.max(...gap) < 0.02) move(trip, to, 1.4);
+        roof.constant = CUT.back.value; behind.visible = floor !== 1; cab.position.y = trip.y; tags.visible = roof.constant > 4.5;
+        rider.root.position.set(5, trip.y + 0.06, -6.3); rider.root.scale.setScalar(roof.constant > trip.y + 1.9 ? 0.97 : 0.0001); ride1.sync();
+        doors2.forEach((pair, i) => { const open = here && trip.to === i && trip.rest > 1.4 && trip.rest < 8.6 ? 1 : 0; gap[i] += Math.max(-dt * 1.3, Math.min(dt * 1.3, open - gap[i])); pair.forEach(({ g, s }) => { g.scale.x = 1 - gap[i] * 0.86; g.position.x = 5 + s * (0.36 + gap[i] * 0.3); }); });
+        // 載貨：送貨員把箱子放好走開才上去，下一趟之前先回到一樓
+        const s = town.supply(clock), k = (s.stay - 7) % 12, high = s.busy ? s.stay > 7 && k < 5.4 : clock % 40 < 16; move(hoist, stops[high ? 1 : 0], 1.7); deck.position.y = cargo.position.y = hoist.y; cargo.visible = high;
+        bars.forEach(b => { b.v += Math.max(-dt * 1.6, Math.min(dt * 1.6, (Math.abs(hoist.y - stops[b.i]) < 0.02 ? 1 : 0) - b.v)); b.g.position.y = stops[b.i] + b.v * 1.35; });
     }
 
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */
@@ -323,7 +335,8 @@ function start() {
     };
 
     let trees = []; const reach = () => { const r = floor ? 19 : 32; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); }; reach();
-    Promise.all([model('cafe'), model('van'), model('tree'), model('car')]).then(([cafe, v, tree, car]) => {
+    Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear')]).then(([cafe, v, tree, car, back]) => {
+        behind.add(back);
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
         cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); van.add(v); truck.add(v.clone()); town.garage(car);
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
@@ -338,7 +351,7 @@ function start() {
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
-        [van, truck, ...up.children].forEach(cast); town.shadows(L.every > 0); light();
+        [van, truck, behind, ...up.children].forEach(cast); town.shadows(L.every > 0); light();
         size(); document.body.dataset.level = l;
     }
     const n_reset = () => { last = performance.now(); n = sum = work = 0; rest = 1; settled = before = 0; };   // 換樓層後重新量
@@ -371,7 +384,7 @@ function start() {
         const shown = !(floor === 1 && lower.front > 0.3); entry.forEach(o => { if (o.visible !== shown) { o.visible = shown; busy = true; } });
         if (busy) renderer.shadowMap.needsUpdate = true;
     }
-    let last = performance.now(), clock = town.start; const dir = new T.Vector3(), tmp = new T.Vector3();
+    let last = performance.now(); const dir = new T.Vector3(), tmp = new T.Vector3();
     function frame(ms) {
         if (stopped) return; requestAnimationFrame(frame);
         measure((ms - last) / 1000); if (stopped) return;
@@ -402,6 +415,6 @@ function start() {
     light();
     requestAnimationFrame(frame);
 }
-const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '文書件菜單結帳甜點電梯進貨蛋糕原味巧克力檸檬')).concat(document.fonts.load('700 40px "League Spartan"')));
+const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '載貨逃生樓梯・文書件菜單結帳甜點電梯進貨蛋糕原味巧克力檸檬')).concat(document.fonts.load('700 40px "League Spartan"')));
 Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(start);
 })();

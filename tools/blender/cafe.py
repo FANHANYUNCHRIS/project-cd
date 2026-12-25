@@ -7,7 +7,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import glazing, SLAB, lift
+from shopfront import glazing, SLAB, indoor
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -209,7 +209,7 @@ for sz in (-0.06, 0.06):
     b.tube([(-0.09, 0.39, sz), (-0.08, 0.53, sz), (0.08, 0.53, sz), (0.09, 0.39, sz)], 0.01, mBlack)
 
 # ── 電梯（擁有者 2026-12-25）：後右角的玻璃電梯井，車廂和門由網頁動 ─────────────
-lift(R, 3.36)
+indoor(R)
 
 # ── 座位區 ─────────────────────────────────
 # 位子要對齊 cafe/scene.js 的 SEAT。盤子、杯子跟著客人出現

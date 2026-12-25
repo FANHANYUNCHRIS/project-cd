@@ -6,7 +6,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import shell, upper_front, lift
+from shopfront import shell, upper_front, indoor
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -263,7 +263,7 @@ for k, m in enumerate((mCyan, mWhite, mPink)):
     u.box(0.15, 0.1, 0.006, 0.45 + k * 0.28, 0.88, 0.04, mBlack if m is mWhite else mStone, bevel=0)
 
 # ── 電梯：跟一樓同一個位置 ──
-lift(R, 3.06)
+indoor(R)
 
 # ── 做甜點：後面烤箱、水槽、冰箱，中間大理石台，旁邊出爐架，前面試吃桌 ──
 b = R.at(3.66, 0, -3.5)

@@ -52,7 +52,6 @@ def shell(R, solid):
         R.box(0.05, 3.2, 0.03, s * 1.3, 0.14, 4.16 + DEPTH, M('led_cyan', '#3ccfd3', 0.5, emit='#3ccfd3', emit_strength=0.8) if s < 0 else M('led_pink', '#ff7eb3', 0.5, emit='#ff7eb3', emit_strength=0.8), bevel=0)
     R.box(2.56, 0.1, DEPTH + 0.02, 0, 3.38, 4.11 + DEPTH / 2, mBlack, bevel=0.006)
     R.box(1.9, 0.02, 0.8, 0, 3.365, 4.85, mLed, bevel=0)
-    # 後面不開門（擁有者 2026-12-25：不合邏輯，刪掉）
     balcony(R)
     if solid:
         skin(R, F2)
@@ -79,40 +78,123 @@ def skin(R, top):
     def side(s):
         return lambda a, b, y0, y1: y1 > y0 and R.box(0.18, y1 - y0, b - a, s * 6.11, y0, (a + b) / 2, mWall, bevel=0)
     up = [-3.5, 3.5, F2 + 0.88, F2 + 2.48]
-    dock(R)
     face(side(-1), -4.2, FRONT, [[-3.4, -0.3, 0.25, 3.3], [0.3, 3.55, 0.25, 3.3], up])
     face(side(1), -4.2, FRONT, [[-3.93, 3.93, 0.24, 3.26], up])
-    face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, 0.18, (a + b) / 2, y0, -4.11, mWall, bevel=0), -6.02, 6.02, [[-5.5, 5.5, F2 + 0.88, F2 + 2.48]])
+    face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, 0.18, (a + b) / 2, y0, -4.11, mWall, bevel=0), -6.02, 6.02, [[-5.5, 4.1, F2 + 0.88, F2 + 2.48]])
 
 
-def lift(R, h):
-    """電梯井：黑框、玻璃牆，前面留給網頁做的滑門。x 4.5～5.86、z -3.84～-2.45，兩層樓同一個位置（網頁的 LIFT）"""
-    mPane, mBlack = M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), M('black', '#1d1d1f', 0.45)
-    for x in (4.52, 5.84):
-        for z in (-3.82, -2.47):
-            R.box(0.05, h, 0.05, x, 0, z, mBlack, bevel=0.005)
-        R.box(0.02, h - 0.04, 1.3, x, 0.02, -3.145, mPane, bevel=0)
-        for y in (0, h - 0.05):
-            R.box(0.05, 0.05, 1.36, x, y, -3.145, mBlack, bevel=0.005)
-    for y in (0, h - 0.05):
-        R.box(1.36, 0.05, 0.05, 5.18, y, -3.82, mBlack, bevel=0.005)
-    R.box(1.36, 0.32, 0.07, 5.18, 2.3, -2.47, mBlack, bevel=0.008)                       # 門楣（字由網頁畫）
-    R.box(1.36, h - 2.62, 0.02, 5.18, 2.6, -2.47, mPane, bevel=0)
-    R.box(1.36, 0.05, 0.05, 5.18, h - 0.05, -2.47, mBlack, bevel=0.005)
-    R.box(0.05, 0.16, 0.02, 4.52, 1.05, -2.435, M('steel', '#c9cdd3', 0.25, 0.9), bevel=0.004)
-
-
-def dock(R):
-    """後面的卸貨口：捲門捲到一半，裡面就是電梯，貨直接上二樓"""
-    mBlack, mIn, mSlat = M('black', '#1d1d1f', 0.45), M('dock_dark', '#3a3e45', 0.8), M('slat', '#cfd3d9', 0.5)
-    R.box(1.5, 2.4, 0.03, 5.0, 0.1, -4.2, mIn, bevel=0)
-    for k in range(7):
-        R.box(1.5, 0.1, 0.05, 5.0, 1.8 + k * 0.105, -4.21, mSlat, bevel=0.012)
+def indoor(R):
+    """通往後面電梯和樓梯的室內門（在後牆右邊），一二樓各一扇。R 的原點在那層地板"""
+    mBlack, mFrost = M('black', '#1d1d1f', 0.45), M('frost', '#b9cdd1', 0.3)
     for s in (-1, 1):
-        R.box(0.1, 2.5, 0.14, 5.0 + s * 0.8, 0.0, -4.23, mBlack, bevel=0.008)
-        R.box(0.1, 0.5, 0.12, 5.0 + s * 0.98, 0.1, -4.26, mBlack, bevel=0.03)
-    R.box(1.7, 0.16, 0.2, 5.0, 2.5, -4.25, mBlack, bevel=0.01)
-    R.box(2.3, 0.08, 1.1, 5.0, 2.86, -4.74, mBlack, bevel=0.01)
+        R.box(0.08, 2.24, 0.14, 5.18 + s * 0.66, 0, -3.95, mBlack, bevel=0.008)
+        R.box(0.6, 2.2, 0.05, 5.18 + s * 0.305, 0.02, -3.96, mFrost, bevel=0.006)
+        R.box(0.03, 0.7, 0.05, 5.18 + s * 0.07, 0.75, -3.91, mBlack, bevel=0.008)
+    R.box(1.4, 0.36, 0.14, 5.18, 2.22, -3.95, mBlack, bevel=0.008)                       # 門楣（字由網頁畫）
+
+
+# 背面（擁有者 2026-12-25：電梯放在建築外面、背面；載貨升降梯、載人電梯、逃生樓梯）。網頁的車廂和門照這些數字放
+GAL = -5.5                                   # 二樓後走廊的外緣；走廊從牆 -4.2 到這裡
+CARGO, PEOPLE = (1.9, 2.3), (5.0, 1.6)       # 兩座電梯的中心 x、寬；深度都是 z -5.5～-7.1
+TURN, LAND, RUN = 2.11, -4.9, -2.0           # 樓梯：轉角平台高度、平台的右緣、樓梯口
+
+
+def rear(R, top):
+    """top＝蓋到多高"""
+    mBlack, mSteel, mPane = M('black', '#1d1d1f', 0.45), M('steel', '#c9cdd3', 0.25, 0.9), M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26)
+    mTread, mFrost, mDeck = M('tread', '#8e939b', 0.7), M('frost', '#b9cdd1', 0.3), M('deck', '#d9dce0', 0.8)
+    full = top > F2 + 2
+
+    def up(w, d, x, z, y0, y1, m, bevel=0.006):                         # 直的東西，超過 top 就切掉
+        if min(y1, top) > y0:
+            R.box(w, min(y1, top) - y0, d, x, y0, z, m, bevel=bevel)
+
+    def flat(w, h, d, x, y, z, m, bevel=0.006):                          # 橫的東西，超過 top 就不做
+        if y + h <= top:
+            R.box(w, h, d, x, y, z, m, bevel=bevel)
+
+    def slope(x0, y0, x1, y1, z, h, d, m):                               # 斜的扶手、側板
+        if y0 >= top:
+            return
+        if y1 > top:
+            x1, y1 = x0 + (x1 - x0) * (top - y0) / (y1 - y0), top
+        a = math.atan2(y1 - y0, x1 - x0)
+        if abs(a) > PI / 2:
+            a -= math.copysign(PI, a)
+        R.box(math.hypot(x1 - x0, y1 - y0), h, d, (x0 + x1) / 2, (y0 + y1) / 2 - h / 2, z, m, bevel=0.006, rz=a)
+
+    # 兩扇通往室內的門（外面這一側）
+    for y in (0.1, F2):
+        if y == 0.1 or full:
+            for s in (-1, 1):
+                R.box(0.08, 2.24, 0.08, 5.0 + s * 0.66, y, -4.22, mBlack, bevel=0.006)
+                R.box(0.6, 2.18, 0.04, 5.0 + s * 0.305, y + 0.02, -4.215, mFrost, bevel=0.004)
+                R.box(0.03, 0.7, 0.05, 5.0 + s * 0.07, y + 0.75, -4.25, mBlack, bevel=0.008)
+            R.box(1.4, 0.1, 0.08, 5.0, y + 2.22, -4.22, mBlack, bevel=0.006)
+    # 二樓後走廊：從樓梯口通到兩座電梯和二樓的門，底下有柱子
+    flat(8.1, 0.16, 1.3, 2.05, F2 - 0.16, -4.85, mBlack)
+    flat(8.0, 0.02, 1.2, 2.05, F2, -4.85, mDeck, 0)
+    for x in (-1.92, 0.55, 3.65, 6.02):
+        up(0.1, 0.1, x, GAL + 0.06, 0.09, F2 - 0.16, mBlack)
+
+    def rail(x0, x1, z, y):                                              # 玻璃欄杆
+        flat(x1 - x0, 0.045, 0.05, (x0 + x1) / 2, y + 1.05, z, mBlack)
+        flat(x1 - x0 - 0.06, 0.86, 0.02, (x0 + x1) / 2, y + 0.1, z, mPane, 0)
+        for x in (x0 + 0.02, x1 - 0.02):
+            up(0.04, 0.05, x, z, y, y + 1.06, mBlack)
+    if full:
+        rail(-2.0, CARGO[0] - CARGO[1] / 2, GAL + 0.03, F2)
+        rail(CARGO[0] + CARGO[1] / 2, PEOPLE[0] - PEOPLE[1] / 2, GAL + 0.03, F2)
+        rail(PEOPLE[0] + PEOPLE[1] / 2, 6.1, GAL + 0.03, F2)
+        R.box(0.05, 0.045, 1.2, 6.07, F2 + 1.05, -4.87, mBlack, bevel=0.006)
+        R.box(0.02, 0.86, 1.2, 6.07, F2 + 0.1, -4.87, mPane, bevel=0)
+
+    # 兩座電梯井：黑框；載人的是玻璃，載貨的是鐵條
+    H = F2 + 2.62
+    for (cx, w), glass in ((CARGO, False), (PEOPLE, True)):
+        flat(w + 0.1, 0.03, 1.7, cx, 0.09, -6.3, mSteel, 0.004)
+        for s in (-1, 1):
+            x = cx + s * (w / 2 - 0.04)
+            for z in (GAL - 0.04, -7.06):
+                up(0.08, 0.08, x, z, 0.09, H, mBlack)
+            for y in (0.12, F2 - 0.14, H - 0.08):
+                flat(0.07, 0.08, 1.5, x, y, -6.3, mBlack)
+            if glass:
+                up(0.02, 1.46, x, -6.3, 0.2, H - 0.08, mPane, 0)
+            else:
+                for k in range(1, 12):
+                    flat(0.03, 0.03, 1.46, x, 0.2 + k * 0.54, -6.3, mBlack, 0.004)
+                for z in (-5.92, -6.3, -6.68):
+                    up(0.025, 0.025, x, z, 0.2, H - 0.08, mBlack, 0.004)
+        for z in (GAL - 0.04, -7.06):
+            flat(w, 0.08, 0.08, cx, H - 0.08, z, mBlack)
+            flat(w, 0.14, 0.07, cx, F2 - 0.16, z, mBlack)
+        flat(w, 0.46, 0.08, cx, 2.62, -7.06, mBlack)                       # 招牌底（字由網頁畫）
+        if glass:
+            up(w - 0.1, 0.02, cx, -7.06, 0.2, 2.62, mPane, 0)
+            up(w - 0.1, 0.02, cx, -7.06, 3.08, H - 0.08, mPane, 0)
+        flat(w + 0.16, 0.1, 1.76, cx, H, -6.3, mBlack, 0.01)
+    # 逃生樓梯：靠牆折返兩段，外側那段先上到轉角平台，再沿牆走上二樓走廊
+    n = 11
+    for z, x0, x1, y0 in ((-5.83, RUN, LAND, 0.09), (-4.78, LAND, RUN, TURN)):
+        rise, go = (F2 - 0.09) / 2 / n, (x1 - x0) / n
+        for k in range(n):
+            flat(abs(go) + 0.03, 0.05, 0.94, x0 + go * (k + 0.5), y0 + rise * (k + 1) - 0.05, z, mTread, 0.006)
+        y1 = y0 + rise * n
+        for s in (-1, 1):
+            zz = z + s * 0.485
+            slope(x0, y0 + 0.02, x1, y1 - 0.02, zz, 0.2, 0.035, mBlack)
+            slope(x0, y0 + 1.0, x1, y1 + 0.95, zz, 0.05, 0.05, mBlack)
+            for k in range(0, n + 1, 2):
+                y = y0 + (y1 - y0) * k / n
+                up(0.025, 0.025, x0 + go * k, zz, y, y + 0.98, mBlack, 0.004)
+    flat(0.97, 0.1, 2.05, LAND - 0.48, TURN - 0.1, -5.3, mTread)
+    for x in (LAND - 0.96, LAND - 0.06):
+        for z in (-6.28, -4.32):
+            up(0.08, 0.08, x, z, 0.09, TURN + (0.98 if x < LAND - 0.5 else -0.1), mBlack)
+    for h in (0.5, 0.98):
+        flat(0.05, 0.05, 2.0, LAND - 0.95, TURN + h - 0.03, -5.3, mBlack)
+        flat(0.96, 0.05, 0.05, LAND - 0.48, TURN + h - 0.03, -6.28, mBlack)
 
 
 def balcony(R):
