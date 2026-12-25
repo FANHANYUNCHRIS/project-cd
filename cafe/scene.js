@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=32'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=32')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=33'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=33')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -198,16 +198,26 @@ function start() {
     const gates = [[-6.66, 0], [-6.66, 1], [-8.16, 0]].map(([z, i], n) => ({ i, n, open: 0, pair: [-1, 1].map(s => { const g = crate(LX, z, [[1.05, n % 2 ? 2.24 : 2.4, 0.03, 0, n % 2 ? 1.12 : 1.2, 0, '#b9d3d8']], 0.5); g.position.y = stops[i] - 0.01; inner.push(g); return { g, s }; }) }));
     // 平常電梯是空的、停在一樓、門關著；只有送貨員來、或換樓層時才動（擁有者 2026-12-25：裡面不要一直站著一個人）
     const board2 = n => { if (!lift.goods) { lift.y = stops[n - 1]; lift.at = n - 1; lift.hold = 7; } };   // 換樓層時，電梯剛好在那層
-    /* 屋頂開口的蓋子（擁有者 2026-12-25）：跟旁邊的設備箱同高、同深，後面那邊是轉軸；有人走樓梯上來才掀開（開多少在 street.js 的 climb()） */
-    const lid = { k: 0, g: new T.Group() }; { const W = 3.56, H = 0.82, D = 1.86, w = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.6 }), k = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 }), box = (a, b, c, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(a, b, c), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; lid.g.add(o); };
-        box(W, 0.05, D, 0, -0.025, D / 2, w); box(W - 0.4, 0.02, D - 0.4, 0, 0.01, D / 2, k); box(W, H - 0.05, 0.05, 0, -H / 2 - 0.025, D - 0.025, w); [-1, 1].forEach(s => box(0.05, H - 0.05, D - 0.05, s * (W / 2 - 0.025), -H / 2 - 0.025, D / 2 - 0.025, w)); lid.g.position.set(-3.7, 7.42 + H, -7.89); out.add(lid.g); }
+    /* 屋頂開口的蓋子（擁有者 2026-12-25）：一片 6 公分厚的金屬板，左邊短邊是轉軸，兩側長邊各一支油壓頂桿；有人走樓梯上來才掀開（開多少在 street.js 的 climb()） */
+    const lid = { k: -1, g: new T.Group(), rods: [] };
+    {
+        const metal = (c, r, m) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMap: studioEnv(), envMapIntensity: 0.9 }), plate = metal('#b4b9c0', 0.42, 0.55), dark = metal('#1d1d1f', 0.45, 0), chrome = metal('#e2e5e9', 0.2, 0.7), put = (to, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+        put(lid.g, new T.BoxGeometry(3.52, 0.06, 1.86), plate, 1.76, 0.03, 0); put(lid.g, new T.BoxGeometry(0.03, 0.02, 0.5), dark, 3.34, 0.068, 0);   // 板子、把手
+        lid.g.position.set(-5.47, 7.435, -6.965); out.add(lid.g);
+        for (const z of [-0.62, 0.62]) put(out, new T.CylinderGeometry(0.04, 0.04, 0.3, 16).rotateX(Math.PI / 2), dark, -5.47, 7.47, -6.965 + z);   // 轉軸
+        for (const z of [-0.84, 0.84]) { const r = { z: -6.965 + z, tube: put(out, new T.CylinderGeometry(0.034, 0.034, 1.12, 16), dark, 0, 0, 0), rod: put(out, new T.CylinderGeometry(0.017, 0.017, 1.12, 12), chrome, 0, 0, 0) }; lid.rods.push(r); }
+    }
+    function hoist(k) {   // 頂桿：粗的一節固定在開口邊，細的一節接在板子上，板子掀開就拉長
+        lid.k = k; const a = 0.98 * k * k * (3 - 2 * k), bx = -5.47 + 0.9 * Math.cos(a), by = 7.40 + 0.9 * Math.sin(a), ax = -5.47 + 2.1, ay = 7.39, d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, turn = Math.atan2(-ux, uy); lid.g.rotation.z = a;
+        lid.rods.forEach(({ z, tube, rod }) => { tube.position.set(ax + ux * 0.56, ay + uy * 0.56, z); rod.position.set(bx - ux * 0.56, by - uy * 0.56, z); tube.rotation.z = rod.rotation.z = turn; }); renderer.shadowMap.needsUpdate = true;
+    }
     function ride(dt) {
         const s = town.supply(clock), k = s.stay, { up: rise, down: sink } = town.LIFT; lift.hold = Math.max(0, lift.hold - dt);
         if (Math.abs(lift.y - stops[0]) < 0.02 && s.busy !== lift.goods && (s.busy || lift.y === stops[0])) lift.goods = s.busy;   // 在一樓才換成載貨或載人
         const top = lift.goods ? +(s.busy && k > rise && k < sink) : s.busy ? 0 : lift.hold ? lift.at : !calm && window.cafeOpen() && clock % 40 < 13 ? 1 : 0, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
         gates.forEach(g => { const want = here && (lift.goods || lift.hold || top) && g.i === top && !(lift.goods && (Math.abs(k - rise + 0.35) < 0.36 || Math.abs(k - sink + 0.35) < 0.36)) ? 1 : 0; g.open += Math.max(-dt * 1.8, Math.min(dt * 1.8, want - g.open)); g.pair.forEach(({ g: m, s }) => { m.scale.x = 1 - g.open * 0.86; m.position.x = LX + s * (0.53 + g.open * 0.45); }); });
         if (!here && gates.every(g => g.open < 0.02)) { const d = to - lift.y; lift.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.8, 0.2 + Math.abs(d) * 2.4)); if (Math.abs(to - lift.y) < 0.008) lift.y = to; }   // 要比上面 here 的 0.005 大，不然會停在差一點點的地方卡住
-        roof.constant = CUT.rear.value; behind.visible = floor !== 1; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1; town.spot.out = floor === 0; if (lid.k !== town.hatch.open) { lid.k = town.hatch.open; lid.g.rotation.x = -1.5 * lid.k * lid.k * (3 - 2 * lid.k); renderer.shadowMap.needsUpdate = true; }
+        roof.constant = CUT.rear.value; behind.visible = floor !== 1; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1; town.spot.out = floor === 0; if (lid.k !== town.hatch.open) hoist(town.hatch.open);
     }
 
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */

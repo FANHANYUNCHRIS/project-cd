@@ -275,13 +275,15 @@ def rear(R, top):
     up(0.012, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
     up(0.03, 0.3, TOWER + 0.035, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
     # 樓梯間：固定式膠合安全玻璃，打不開，看得到裡面的樓梯；加黑框和看得出來的顏色，才不會像沒裝玻璃（擁有者 2026-12-25：鏤空會有壞人進來）
-    g0, g1, gm, F = GLASS[0], GLASS[1], sum(GLASS) / 2, 0.07
-    up(g1 - g0, 0.02, gm, PLANE, 0.1, CEIL, M('stair_glass', '#a9d0d8', 0.3, 0.0, alpha=0.34), 0)
-    for x in (g0 + F / 2, gm, g1 - F / 2):
-        up(F, 0.07, x, PLANE, 0.1, CEIL, mBlack, 0)
-    for y in (0.1, F2 - 0.16, CEIL - F):
-        for x0, x1 in ((g0 + F, gm - F / 2), (gm + F / 2, g1 - F)):
-            up(x1 - x0, 0.07, (x0 + x1) / 2, PLANE, y, y + F, mBlack, 0)
+    def framed(x0, x1, y0, y1, cols=1, bars=(), F=0.07):                                     # 有黑框的固定玻璃：背面三處都用同一種（擁有者 2026-12-25：全透明看起來像沒裝）
+        up(x1 - x0, 0.02, (x0 + x1) / 2, PLANE, y0, y1, M('stair_glass', '#a9d0d8', 0.3, 0.0, alpha=0.34), 0)
+        xs = [x0 + F / 2 + k * (x1 - x0 - F) / cols for k in range(cols + 1)]
+        for x in xs:
+            up(F, 0.07, x, PLANE, y0, y1, mBlack, 0)
+        for y in (y0, *bars, y1 - F):
+            for a, b in zip(xs, xs[1:]):
+                up(b - a - F, 0.07, (a + b) / 2, PLANE, y, y + F, mBlack, 0)
+    framed(*GLASS, 0.1, CEIL, 2, (F2 - 0.16,))
     mStair = M('hall', '#ffffff', 0.8)                                                       # 裡面的牆，晚上跟二樓走廊一起亮
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, HOUSE - 0.025, 2.96, CEIL, mStair, 0)
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, -6.05, 0.1, 2.95, mStair, 0)
@@ -302,7 +304,7 @@ def rear(R, top):
     flat(L - TOWER, 0.02, HOUSE - PLANE - 0.03, (TOWER + L) / 2, F2, (HOUSE + PLANE) / 2 + 0.03, mDeck, 0)
     flat(6.2 - L, 0.15, GD + 0.02, (L + 6.2) / 2, F2 - 0.155, GZ + 0.01, mWall, 0)
     flat(6.2 - L, 0.02, GD, (L + 6.2) / 2, F2, GZ, mDeck, 0)
-    up(L - TOWER, 0.02, (TOWER + L) / 2, PLANE, F2, CEIL, mPane, 0)
+    framed(TOWER, L, F2, CEIL, 3)
     for x, w, y, z in ((DOOR, 1.5, F2 - 0.185, GZ), (1.5, 3.4, F2 - 0.185, -4.9), (1.5, 3.4, CEIL - 0.025, -6.0), (DOOR, 1.5, CEIL - 0.025, GZ)):
         flat(w, 0.03, 0.08, x, y, z, mLed, 0)
     # 走廊裡面的牆和天花板另外一層，晚上網頁會打亮（擁有者 2026-12-25 截圖：燈亮著裡面卻灰灰髒髒）
@@ -345,7 +347,7 @@ def rear(R, top):
     # 電梯井：三面白牆，只有背面是一整條玻璃，看得到車廂上下。靠房子那面和一樓靠停車那面有門（網頁做）
     cx, w = DOOR, P1 - P0
     flat(w, 0.03, 1.7, cx, 0.09, MID, mSteel, 0)
-    up(w, 0.02, cx, PLANE, 3.08, CEIL, mPane, 0)
+    framed(cx - w / 2, cx + w / 2, 3.08, CEIL)
     flat(w, 0.46, 0.08, cx, 2.62, PLANE, mWall, 0)                       # 招牌底（字由網頁畫）
     for y0, y1, e in ((0.09, SLABB, 2.35), (F2, CEIL, F2 + 2.3)):               # 一、二樓靠房子那面：門以外都是白牆
         sheet(R, 'z', GAL - 0.02, 0.08, (L, E0, E1, 6.2), (y0, e, y1), lambda x, y, e=e: not (E0 < x < E1 and y < e), mWall)
