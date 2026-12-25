@@ -20,7 +20,7 @@ const SPOT = {
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
     // 跟著店員走的標籤，點了都是打開「店裡的四個角色」
-    girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, cat: { label: '招呼與打掃', at: [0, 1.85, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 }, dog: { floor: 2, label: '文書與打掃', at: [0, F2 + 1.85, 0], who: 1 },
+    girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, cat: { label: '招呼與打掃', at: [0, 1.2, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 }, dog: { floor: 2, label: '文書與打掃', at: [0, F2 + 1.75, 0], who: 1 },
     brand: { hide: true, look: [2.4, 1.3, -2.4], zoom: 0.5 },
     policy: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
     account: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
@@ -127,20 +127,20 @@ function start() {
     }
 
     // 牆的剖面：四面都有牆，靠近鏡頭的那幾面降下來，才看得到裡面。back 後、side 左、right 右、front 正面，數字是現在的高度（世界座標）
-    const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 } }, STUB = { back: 0.6, side: 0.6, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 3.35 };
+    const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 } }, STUB = { back: 0.96, side: 0.6, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 3.35 };
     function sliced(m) {
         m.onBeforeCompile = sh => {
             sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side; sh.uniforms.cutRight = CUT.right; sh.uniforms.cutFront = CUT.front;
             sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vCut.y > cutBack && (vCut.z < -3.86 || (vCut.z < -3.55 && vCut.x < 1.95 && vCut.x > -0.6 && vCut.y > 1.62 && vCut.y < 4.0))) || (vCut.y > cutSide && vCut.x < -5.9) || (vCut.y > cutRight && vCut.x > 5.92) || (vCut.y > cutFront && vCut.z > 3.92 && vCut.z < 4.25)) discard;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vCut.y > cutBack && (vCut.z < -3.86 || (vCut.z < -3.55 && vCut.x < 1.95 && vCut.x > -0.6 && vCut.y > 1.62 && vCut.y < 4.0) || (vCut.z < -3.6 && vCut.x < -2.6 && vCut.x > -3.1 && vCut.y < 1.4))) || (vCut.y > cutSide && vCut.x < -5.9) || (vCut.y > cutRight && vCut.x > 5.92) || (vCut.y > cutFront && vCut.z > 3.92 && vCut.z < 4.25)) discard;');
         };
         return m;
     }
-    const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.24, 0.24, 0, -4.05]], [[0.24, 8.14, -6.05, 0]], [[0.24, 8.14, 6.05, 0]], [[4.95, 0.24, -3.645, 4.05], [4.95, 0.24, 3.645, 4.05]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const c = new T.Mesh(new T.BoxGeometry(w, 0.06, d), capMat); c.position.set(x, 0, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
+    const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.24, 0.3, 0, -4.02]], [[0.24, 8.14, -6.05, 0]], [[0.24, 8.14, 6.05, 0]], [[5.09, 0.24, -3.625, 4.05], [5.09, 0.24, 3.625, 4.05], [2.2, 0.24, 0, 4.05]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const h = z === 4.05 ? 0.18 : 0.06, c = new T.Mesh(new T.BoxGeometry(w, h, d), capMat); c.position.set(x, 0.03 - h / 2, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=7'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=7')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=8'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=8')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -178,7 +178,7 @@ function start() {
         if (stopped) return;
         lit(room); boards(); const PI = Math.PI;
         team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, [[3.1, -2.42, 12, 0, 'make'], [0.35, -2.42, 11, PI, 'make'], [3.1, -2.42, 3, 0, 'make'], [5.15, -2.3], [5.2, 0.5], [3.1, 1.2, 9, 0, 'taste'], [5.2, 0.5], [5.15, -2.3]]),
-            town.worker({ pet: 'dog', fur: '#dba768', ear: '#b98246', skin: '#dba768', shirt: '#dba768', pants: '#dba768', scarf: '#ff7eb3', apron: '#1d1d1f' }, 0.82, F2, [[-3.3, -1.7, 16, PI / 2, 'type'], [-3.4, -0.2], [-2.9, 1.2, 8, 0, 'make'], [-0.7, 0], [-0.6, 0.1, 6, 0.8, 'sweep'], [-0.5, 2.3, 6, 0.3, 'sweep'], [0.9, 0.3, 6, 1.2, 'sweep'], [-0.7, 0], [-3.4, -0.2]])];
+            town.worker({ pet: 'dog', fur: '#dba768', ear: '#a86f38', scarf: '#ff7eb3' }, 1.15, F2, [[-3.3, -1.7, 18, PI / 2, 'type'], [-3.4, -0.2], [-2.9, 1.0, 7, 0, 'look'], [-0.9, 0], [-0.4, 0.4, 2, undefined, 'push'], [0.2, 1.1, 3, undefined, 'push'], [0.9, 0.6, 3, undefined, 'push'], [-0.7, 0], [-3.4, -0.2]])];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
         if (!stopped) up.add(room);
     }
@@ -194,13 +194,8 @@ function start() {
 
     /* 整棟店的外觀：第一次拉遠才下載 */
     async function facade() {
-        const logo = new Image(); logo.src = 'images/unicorn-logo-256.png';
-        const [house] = await Promise.all([model('outside'), logo.decode().catch(() => {})]); if (stopped) return;
-        const ink = document.createElement('canvas'); ink.width = ink.height = 256;   // 標誌跟著字的顏色走
-        sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => {   // 黑底白字，正中間、大門上面
-            const color = '#ffffff', x = 34, g = ink.getContext('2d'); g.clearRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over'; if (logo.naturalWidth) g.drawImage(logo, 0, 0, 256, 256); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 256, 256);
-            c.drawImage(ink, x, 8, h - 16, h - 16); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', x + h + 14, h * 0.57); c.fillStyle = '#3CCFD3'; font(c, 700, 62); c.fillText('線上咖啡廳', x + h + 540, h * 0.52);
-        }, out);
+        const house = await model('outside'); if (stopped) return;
+        sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 100); c.fillText('Project.CD', w / 2, h * 0.57); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
         lit(house);
         if (renderer.compileAsync) await renderer.compileAsync(house, camera, scene);
         if (!stopped) out.add(house);
@@ -346,7 +341,7 @@ function start() {
         const near = { back: sz < 0.12, side: sx < -0.05, right: sx > -0.05, front: sz > 0.12 };
         ['back', 'side', 'right', 'front'].forEach((n, i) => {
             lower[n] = step(lower[n], floor && near[n] ? 1 : 0); const y0 = floor === 2 ? F2 : 0.1, h = FULL[floor] + (y0 + STUB[n] - FULL[floor]) * lower[n];
-            CUT[n].value = floor && lower[n] ? h : 99; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0;
+            CUT[n].value = floor && lower[n] ? h : 99; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0; if (i === 3) caps[3].children[2].visible = floor === 2;   // 一樓中間是門口，不封
         });
         trees.forEach(t => {   // 從樹往鏡頭的反方向看過去，會碰到店就先收起來
             let block = false; for (let d = 0; d < 8.2; d += 0.9) if (Math.abs(t.x - sx * d) < 5.6 && Math.abs(t.z - sz * d) < 3.6) block = true;
@@ -370,7 +365,7 @@ function start() {
 
         town.update(clock, calm ? 0 : dt); if (floor === 2) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }
 
-        boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
+        boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, p.pose ? 0.5 : 0.95, 0)), p.pose ? dir.set(1, 1, 1) : dir.set(0.8, 1.9, 0.8)); });
         van.position.set(vanX(clock), 0, 10.8); scene.fog.near = d + 14 - 22 * mist; scene.fog.far = d + 75 - 50 * mist;
 
         pins.forEach(p => {

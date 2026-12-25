@@ -52,19 +52,36 @@ def shell(R, solid):
         R.box(0.05, 3.2, 0.03, s * 1.3, 0.14, 4.16 + DEPTH, M('led_cyan', '#3ccfd3', 0.5, emit='#3ccfd3', emit_strength=0.8) if s < 0 else M('led_pink', '#ff7eb3', 0.5, emit='#ff7eb3', emit_strength=0.8), bevel=0)
     R.box(2.56, 0.1, DEPTH + 0.02, 0, 3.38, 4.11 + DEPTH / 2, mBlack, bevel=0.006)
     R.box(1.9, 0.02, 0.8, 0, 3.365, 4.85, mLed, bevel=0)
-    # 後門（擁有者 2026-12-25：原本只是一塊板子，很怪）：黑門框、玻璃門片、藍色長把手、小雨遮、壁燈
-    d = R.at(3.6, 0.1, -4.14, PI)
-    d.box(1.12, 2.4, 0.04, 0, 0, 0.0, mGlassD, bevel=0)
-    for sx in (-1, 1):
-        d.box(0.1, 2.5, 0.14, sx * 0.61, 0, 0.03, mSteel, bevel=0.008)
-        d.box(0.09, 2.36, 0.05, sx * 0.5, 0.02, 0.035, mWhite, bevel=0.004)
-    d.box(1.32, 0.1, 0.14, 0, 2.4, 0.03, mSteel, bevel=0.008)
-    for y, h in ((0.02, 0.3), (1.02, 0.09), (2.29, 0.1)):
-        d.box(0.92, h, 0.05, 0, y, 0.035, mWhite, bevel=0.004)
-    d.box(0.05, 0.8, 0.05, -0.38, 0.72, 0.1, M('cyan', '#3ccfd3', 0.5), bevel=0.012)
-    d.box(1.9, 0.1, 0.85, 0, 2.72, 0.4, mSteel, bevel=0.012)
-    d.box(1.2, 0.02, 0.1, 0, 2.705, 0.5, mLed, bevel=0)
+    # 後面不開門（擁有者 2026-12-25：不合邏輯，刪掉）
     balcony(R)
+    if solid:
+        skin(R, F2)
+
+
+def skin(R, top):
+    """外牆（擁有者 2026-12-25：一二樓建築一體成形）：左、右、後三面各是一整片從地面到屋頂的平牆，只在窗戶的位置挖洞，沒有腰線和接縫。top＝蓋到多高"""
+    mWall = M('wall', '#fbfbfa', 0.8)
+    FRONT = 4.09 + DEPTH + 0.05
+
+    def face(put, a0, a1, holes):                                       # holes：[左, 右, 下, 上]，同一層的洞高度一樣
+        rows = sorted({(h[2], h[3]) for h in holes if h[3] < top})
+        y = 0
+        for lo, hi in rows + [(top, top)]:
+            if lo > y:
+                put(a0, a1, y, lo)
+            x = a0
+            for h in sorted(h for h in holes if h[2] == lo and h[3] == hi) + [[a1, a1]]:
+                if h[0] > x:
+                    put(x, h[0], lo, hi)
+                x = h[1]
+            y = hi
+
+    def side(s):
+        return lambda a, b, y0, y1: y1 > y0 and R.box(0.18, y1 - y0, b - a, s * 6.11, y0, (a + b) / 2, mWall, bevel=0)
+    up = [-3.5, 3.5, F2 + 0.88, F2 + 2.48]
+    face(side(-1), -4.2, FRONT, [[-3.4, -0.3, 0.25, 3.3], [0.3, 3.55, 0.25, 3.3], up])
+    face(side(1), -4.2, FRONT, [[-3.93, 3.93, 0.24, 3.26], up])
+    face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, 0.18, (a + b) / 2, y0, -4.11, mWall, bevel=0), -6.02, 6.02, [[-5.5, 5.5, F2 + 0.88, F2 + 2.48]])
 
 
 def balcony(R):
@@ -75,7 +92,7 @@ def balcony(R):
     mPot, mGreen, mGreen2 = M('pot', '#f1efea', 0.7), M('green', '#5f9a63', 0.8), M('green2', '#7db57c', 0.8)
     mLed = M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0)
     R.box(12.28, F2 - SLAB, 8.28, 0, SLAB, 0, mWall, bevel=0.012)                      # 樓板
-    R.box(12.28, F2 - 3.46, DEPTH + 0.1, 0, 3.46, 4.09 + DEPTH / 2, mBlack, bevel=0.012)     # 陽台（正面是黑色招牌）
+    R.box(12.04, F2 - 3.46, DEPTH + 0.1, 0, 3.46, 4.09 + DEPTH / 2, mBlack, bevel=0.012)     # 陽台（正面是黑色招牌）
     R.box(11.6, 0.02, 0.06, 0, 3.445, 4.09 + DEPTH / 2, mLed, bevel=0)
     R.box(11.9, 0.02, 1.36, 0, F2, 4.84, mWhite, bevel=0.004)                            # 白色地面
     z = 4.09 + DEPTH - 0.02
