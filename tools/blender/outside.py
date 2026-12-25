@@ -31,8 +31,6 @@ def ribbon(F, w, h, y, z, n):
 ribbon(R.at(0, 0, 0, PI), 11.0, 1.6, F2 + 0.88, 4.1, 5)
 for s in (1, -1):
     ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 3)
-# 屋頂：跟牆切齊的一片平板、一扇天窗
+# 屋頂：跟牆切齊的一片平板（天窗擁有者不要，刪掉了）
 R.box(12.4, 0.3, 4.2 + 4.14 + DEPTH, 0, TOP, (4.14 + DEPTH - 4.2) / 2, mWall, bevel=0)
-R.box(5.0, 0.03, 2.2, 0, TOP + 0.3, 0, mFin, bevel=0.01)
-R.box(4.86, 0.04, 2.06, 0, TOP + 0.3, 0, mGlass, bevel=0.01)
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)

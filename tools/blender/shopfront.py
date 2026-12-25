@@ -79,9 +79,40 @@ def skin(R, top):
     def side(s):
         return lambda a, b, y0, y1: y1 > y0 and R.box(0.18, y1 - y0, b - a, s * 6.11, y0, (a + b) / 2, mWall, bevel=0)
     up = [-3.5, 3.5, F2 + 0.88, F2 + 2.48]
+    dock(R)
     face(side(-1), -4.2, FRONT, [[-3.4, -0.3, 0.25, 3.3], [0.3, 3.55, 0.25, 3.3], up])
     face(side(1), -4.2, FRONT, [[-3.93, 3.93, 0.24, 3.26], up])
     face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, 0.18, (a + b) / 2, y0, -4.11, mWall, bevel=0), -6.02, 6.02, [[-5.5, 5.5, F2 + 0.88, F2 + 2.48]])
+
+
+def lift(R, h):
+    """電梯井：黑框、玻璃牆，前面留給網頁做的滑門。x 4.5～5.86、z -3.84～-2.45，兩層樓同一個位置（網頁的 LIFT）"""
+    mPane, mBlack = M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), M('black', '#1d1d1f', 0.45)
+    for x in (4.52, 5.84):
+        for z in (-3.82, -2.47):
+            R.box(0.05, h, 0.05, x, 0, z, mBlack, bevel=0.005)
+        R.box(0.02, h - 0.04, 1.3, x, 0.02, -3.145, mPane, bevel=0)
+        for y in (0, h - 0.05):
+            R.box(0.05, 0.05, 1.36, x, y, -3.145, mBlack, bevel=0.005)
+    for y in (0, h - 0.05):
+        R.box(1.36, 0.05, 0.05, 5.18, y, -3.82, mBlack, bevel=0.005)
+    R.box(1.36, 0.32, 0.07, 5.18, 2.3, -2.47, mBlack, bevel=0.008)                       # 門楣（字由網頁畫）
+    R.box(1.36, h - 2.62, 0.02, 5.18, 2.6, -2.47, mPane, bevel=0)
+    R.box(1.36, 0.05, 0.05, 5.18, h - 0.05, -2.47, mBlack, bevel=0.005)
+    R.box(0.05, 0.16, 0.02, 4.52, 1.05, -2.435, M('steel', '#c9cdd3', 0.25, 0.9), bevel=0.004)
+
+
+def dock(R):
+    """後面的卸貨口：捲門捲到一半，裡面就是電梯，貨直接上二樓"""
+    mBlack, mIn, mSlat = M('black', '#1d1d1f', 0.45), M('dock_dark', '#3a3e45', 0.8), M('slat', '#cfd3d9', 0.5)
+    R.box(1.5, 2.4, 0.03, 5.0, 0.1, -4.2, mIn, bevel=0)
+    for k in range(7):
+        R.box(1.5, 0.1, 0.05, 5.0, 1.8 + k * 0.105, -4.21, mSlat, bevel=0.012)
+    for s in (-1, 1):
+        R.box(0.1, 2.5, 0.14, 5.0 + s * 0.8, 0.0, -4.23, mBlack, bevel=0.008)
+        R.box(0.1, 0.5, 0.12, 5.0 + s * 0.98, 0.1, -4.26, mBlack, bevel=0.03)
+    R.box(1.7, 0.16, 0.2, 5.0, 2.5, -4.25, mBlack, bevel=0.01)
+    R.box(2.3, 0.08, 1.1, 5.0, 2.86, -4.74, mBlack, bevel=0.01)
 
 
 def balcony(R):

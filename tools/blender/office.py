@@ -6,7 +6,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import shell, upper_front
+from shopfront import shell, upper_front, lift
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -117,7 +117,7 @@ for x in (-2.05, 1.95):                                               # 區域�
         R.box(0.05, 0.05, 3.54, x, y, -2.1, mBlack, bevel=0.006)
     for z in (-3.84, -2.1, -0.36):
         R.box(0.05, 1.24, 0.05, x, 0, z, mBlack, bevel=0.006)
-for x in (-4.0, 0.35, 3.95):                                           # 牆上三塊區域牌（字由網頁畫）
+for x in (-4.0, 0.2, 3.1):                                           # 牆上三塊區域牌（字由網頁畫）
     R.box(2.7, 0.9, 0.05, x, 2.1, -3.93, mBlack, bevel=0.015)
 
 # ── 辦公區：升降桌、工學椅、曲面寬螢幕、整套銀色電腦（不放任何品牌標誌）──
@@ -171,25 +171,41 @@ h.box(0.04, 0.12, 0.03, 0, 1.1, -0.34, mBlack, bevel=0.005)
 for s in (-1, 1):
     h.box(0.04, 0.2, 0.05, s * 0.3, 0.46, -0.06, mBlack, bevel=0.008)
     h.box(0.08, 0.03, 0.26, s * 0.3, 0.66, 0.0, mBlack, bevel=0.012)
-# 出貨：靠左窗的矮台、紙箱（算在辦公區裡）
+# 靠左窗的矮櫃（算在辦公區裡）；點了是出貨說明
 p = R.at(-5.4, 0, 1.1, PI / 2)
 p.box(2.6, 0.62, 0.72, 0, 0, 0, mWhite, bevel=0.015)
 p.box(2.64, 0.04, 0.76, 0, 0.62, 0, mDark, bevel=0.01)
 for k in range(3):
     p.box(0.83, 0.52, 0.012, -0.865 + k * 0.865, 0.05, 0.36, mWhite, bevel=0.005)
     p.box(0.3, 0.018, 0.02, -0.865 + k * 0.865, 0.5, 0.372, mBlack, bevel=0.003)
-carton(p, -0.92, 0.66, -0.05, 1.0, 0.06)
-carton(p, -0.9, 1.0, -0.05, 0.85, -0.08)
-o = p.at(0.02, 0.66, 0.02)
-o.box(0.62, 0.02, 0.4, 0, 0, 0, mBox, bevel=0.004)
-for sz in (-1, 1):
-    o.box(0.62, 0.24, 0.02, 0, 0, sz * 0.2, mBox, bevel=0.004)
-for sx in (-1, 1):
-    o.box(0.02, 0.24, 0.4, sx * 0.3, 0, 0, mBox, bevel=0.004)
-cake(o, 0, 0.03, 0, 0, 1.0, PI / 2)
-p.box(0.3, 0.22, 0.26, 0.98, 0.66, -0.08, mBlack, bevel=0.025)        # 標籤機
-p.box(0.18, 0.012, 0.14, 0.98, 0.72, 0.12, mStone, bevel=0.002)
-p.cyl(0.08, 0.08, 0.07, 0.6, 0.66, 0.15, mCyan, seg=24)
+# 文書（擁有者 2026-12-25：「這邊要放文書」）：檔案夾、三層文件盤、一疊文件和筆、標籤機
+for k, m in enumerate((mBlack, mWhite, mBlack, mCyan, mWhite, mBlack, mPink, mWhite)):
+    x = -1.17 + k * 0.094
+    p.box(0.082, 0.34, 0.27, x, 0.66, -0.12, m, bevel=0.008)
+    p.box(0.05, 0.12, 0.006, x, 0.81, 0.017, mBlack if m is mWhite else mWhite, bevel=0)
+    p.cyl(0.014, 0.014, 0.006, x, 0.713, 0.017, mSteel, seg=12, bevel=0, rx=PI / 2)
+p.box(0.03, 0.22, 0.27, -0.4, 0.66, -0.12, mBlack, bevel=0.006)        # 書擋
+t = p.at(0.0, 0.66, -0.08)
+for k in range(3):
+    t.box(0.5, 0.014, 0.38, 0, 0.02 + k * 0.12, 0, mBlack, bevel=0.004)
+    t.box(0.5, 0.045, 0.014, 0, 0.02 + k * 0.12, -0.185, mBlack, bevel=0.003)
+    for n in range(2 + (k + 1) % 3):
+        t.box(0.3, 0.012, 0.31, 0.01 * (n - 1), 0.036 + k * 0.12 + n * 0.014, 0.01 * n, mStone if n % 2 else mWhite, bevel=0.002, ry=0.05 * (n - 1))
+for sx in (-0.243, 0.243):
+    for sz in (-0.17, 0.17):
+        t.box(0.014, 0.3, 0.014, sx, 0, sz, mBlack, bevel=0.003)
+for n in range(4):                                                    # 一疊文件，最上面是夾板
+    p.box(0.26, 0.012, 0.35, 0.52 + 0.008 * (n % 2), 0.66 + n * 0.013, 0.02, mWhite if n % 2 else mStone, bevel=0.002, ry=0.05 * (n - 1.5))
+p.box(0.28, 0.012, 0.37, 0.52, 0.714, 0.02, mBlack, bevel=0.004, ry=0.1)
+p.box(0.24, 0.006, 0.31, 0.522, 0.728, 0.035, mWhite, bevel=0, ry=0.1)
+p.box(0.1, 0.02, 0.035, 0.508, 0.728, -0.135, mSteel, bevel=0.005, ry=0.1)
+for n in range(5):
+    p.box(0.17 if n % 2 else 0.19, 0.004, 0.012, 0.52, 0.735, -0.06 + n * 0.045, mSteel, bevel=0, ry=0.1)
+p.cyl(0.05, 0.045, 0.11, 0.79, 0.66, -0.2, mCyan, seg=24)                 # 筆筒
+for n, m in enumerate((mBlack, mPink, mWhite)):
+    p.cyl(0.008, 0.008, 0.17, 0.775 + n * 0.017, 0.7, -0.2 + 0.012 * (n % 2), m, seg=8, bevel=0, rz=0.12 * (1 - n))
+p.box(0.3, 0.22, 0.26, 1.06, 0.66, -0.1, mBlack, bevel=0.025)        # 標籤機
+p.box(0.16, 0.012, 0.13, 1.06, 0.7, 0.09, mWhite, bevel=0.002)
 
 # ── 烘咖啡豆：滾筒烘豆機、冷卻盤、豆架，前面一張分豆台 ──
 r = R.at(-0.75, 0, -3.2, 0, 1.18)
@@ -229,7 +245,7 @@ for k, b in enumerate((mBean3, mBean2, mBean)):
     i.box(0.4, 0.02, 0.28, x, 0.943, 0.08, b, bevel=0.004)
 i.box(0.3, 0.05, 0.28, 0.78, 0.9, 0.08, mSteel, bevel=0.012)           # 磅秤和杯子
 i.cyl(0.085, 0.065, 0.12, 0.78, 0.95, 0.06, mCer, seg=24)
-i.cyl(0.075, 0.075, 0.01, 0.78, 1.062, 0.06, mBean, seg=24, bevel=0)
+i.cyl(0.075, 0.075, 0.01, 0.78, 1.066, 0.06, mBean, seg=24, bevel=0)
 for k, (x, z) in enumerate(((-1.62, -1.9), (-1.6, -1.35))):            # 生豆麻袋
     R.cyl(0.24, 0.27, 0.46, x, 0, z, mSack, seg=22, bevel=0.06)
     R.cyl(0.2, 0.2, 0.02, x, 0.455, z, mBean3, seg=22, bevel=0)
@@ -237,7 +253,7 @@ u = R.at(-0.55, 0, 2.2)                                                # 試喝�
 desk(u, 2.4, 0.85, 0.78, mDark)
 for k, b in enumerate((mBean2, mBean, mBean)):
     u.cyl(0.095, 0.07, 0.1, -0.92 + k * 0.27, 0.78, 0.12, mCer, seg=24)
-    u.cyl(0.082, 0.082, 0.008, -0.92 + k * 0.27, 0.872, 0.12, b, seg=24, bevel=0)
+    u.cyl(0.082, 0.082, 0.008, -0.92 + k * 0.27, 0.877, 0.12, b, seg=24, bevel=0)
 u.cyl(0.1, 0.13, 0.2, 0.0, 0.78, 0.0, mSteel, seg=28)
 u.cyl(0.03, 0.03, 0.05, 0.0, 0.98, 0.0, mBlack, seg=14)
 u.box(0.03, 0.16, 0.03, 0.17, 0.81, 0.0, mBlack, bevel=0.008)
@@ -246,35 +262,34 @@ for k, m in enumerate((mCyan, mWhite, mPink)):
     u.box(0.23, 0.34, 0.17, 0.45 + k * 0.28, 0.78, -0.05, m, bevel=0.035, seg=3)
     u.box(0.15, 0.1, 0.006, 0.45 + k * 0.28, 0.88, 0.04, mBlack if m is mWhite else mStone, bevel=0)
 
+# ── 電梯：跟一樓同一個位置 ──
+lift(R, 3.06)
+
 # ── 做甜點：後面烤箱、水槽、冰箱，中間大理石台，旁邊出爐架，前面試吃桌 ──
-b = R.at(3.55, 0, -3.5)
-b.box(2.9, 0.86, 0.66, 0, 0, 0, mWhite, bevel=0.015)
-b.box(2.94, 0.05, 0.7, 0, 0.86, 0, mStone, bevel=0.012)
-for k in range(4):
-    b.box(0.69, 0.72, 0.014, -1.08 + k * 0.72, 0.08, 0.333, mWhite, bevel=0.006)
-    b.box(0.26, 0.018, 0.022, -1.08 + k * 0.72, 0.7, 0.35, mBlack, bevel=0.004)
-ov = b.at(-0.75, 0.91, 0)                                             # 烤箱
-ov.box(1.1, 0.8, 0.58, 0, 0, 0, mBlack, bevel=0.03)
-ov.box(0.76, 0.48, 0.02, -0.12, 0.13, 0.29, mGlow, bevel=0.01)
-ov.box(0.76, 0.025, 0.04, -0.12, 0.68, 0.32, mSteel, bevel=0.008)
+b = R.at(3.66, 0, -3.5)
+b.box(1.5, 0.86, 0.66, 0, 0, 0, mWhite, bevel=0.015)
+b.box(1.54, 0.05, 0.7, 0, 0.86, 0, mStone, bevel=0.012)
+for k in range(2):
+    b.box(0.71, 0.72, 0.014, -0.37 + k * 0.74, 0.08, 0.333, mWhite, bevel=0.006)
+    b.box(0.26, 0.018, 0.022, -0.37 + k * 0.74, 0.7, 0.35, mBlack, bevel=0.004)
+ov = b.at(-0.2, 0.91, 0)                                              # 烤箱
+ov.box(1.04, 0.8, 0.58, 0, 0, 0, mBlack, bevel=0.03)
+ov.box(0.72, 0.48, 0.02, -0.12, 0.13, 0.29, mGlow, bevel=0.01)
+ov.box(0.72, 0.025, 0.04, -0.12, 0.68, 0.32, mSteel, bevel=0.008)
 for k in range(3):
-    ov.cyl(0.032, 0.032, 0.03, 0.42, 0.2 + k * 0.16, 0.3, mSteel, seg=18, rx=PI / 2)
-mx = b.at(0.2, 0.91, 0)                                               # 攪拌機
+    ov.cyl(0.032, 0.032, 0.03, 0.4, 0.2 + k * 0.16, 0.3, mSteel, seg=18, rx=PI / 2)
+mx = b.at(0.55, 0.91, 0)                                               # 攪拌機
 mx.box(0.34, 0.06, 0.46, 0, 0, 0, mPink, bevel=0.025)
 mx.box(0.16, 0.42, 0.14, 0, 0.05, -0.15, mPink, bevel=0.04, seg=3)
 mx.box(0.2, 0.18, 0.46, 0, 0.42, 0.02, mPink, bevel=0.07, seg=4)
 mx.cyl(0.15, 0.1, 0.2, 0, 0.07, 0.08, mSteel, bevel=0.006)
-b.box(0.62, 0.015, 0.4, 0.95, 0.9, 0.04, mSteel, bevel=0.004)          # 水槽
-b.box(0.54, 0.012, 0.32, 0.95, 0.908, 0.04, mBlack, bevel=0.002)
-b.cyl(0.02, 0.02, 0.34, 0.95, 0.91, -0.22, mSteel, seg=12)
-b.cyl(0.018, 0.018, 0.2, 0.95, 1.14, -0.13, mSteel, seg=12, rx=PI / 2)
-f = R.at(5.42, 0, -3.46)                                              # 冰箱
+f = R.at(2.48, 0, -3.46)                                              # 冰箱
 f.box(0.8, 1.95, 0.74, 0, 0, 0, mAlu, bevel=0.025)
 f.box(0.76, 1.16, 0.02, 0, 0.74, 0.37, mAlu, bevel=0.008)
 f.box(0.76, 0.66, 0.02, 0, 0.05, 0.37, mAlu, bevel=0.008)
 f.box(0.03, 0.6, 0.04, -0.3, 0.86, 0.4, mBlack, bevel=0.008)
 f.box(0.03, 0.3, 0.04, -0.3, 0.32, 0.4, mBlack, bevel=0.008)
-d = R.at(3.95, 0, -1.05)                                              # 大理石工作台
+d = R.at(3.95, 0, -0.85)                                              # 大理石工作台
 d.box(2.6, 0.84, 0.86, 0, 0, 0, mDark, bevel=0.012)
 d.box(2.8, 0.06, 1.0, 0, 0.84, 0, mStone, bevel=0.014)
 d.box(0.46, 0.07, 0.4, 0.0, 0.9, -0.08, mSteel, bevel=0.015)           # 磅秤、盆
@@ -286,8 +301,10 @@ for k in range(3):                                                    # 三個�
     q.box(0.2, 0.012, 0.5, 0, 0.152, 0, (M('batter', '#ffe3a1', 0.6), CAKES[1][0], CAKES[2][1])[k], bevel=0.002)
 for k, m in enumerate((mWhite, mCyan)):                               # 粉袋
     d.box(0.26, 0.4, 0.18, -1.15 + k * 0.29, 0.9, -0.22, m, bevel=0.05, seg=3)
-d.box(0.4, 0.025, 0.3, -0.68, 0.9, 0.24, mPink, bevel=0.005)           # 筆記本
-d.box(0.36, 0.01, 0.26, -0.68, 0.925, 0.24, mStone, bevel=0.002)
+d.box(0.6, 0.015, 0.38, -0.78, 0.895, 0.2, mSteel, bevel=0.004)         # 水槽
+d.box(0.52, 0.012, 0.3, -0.78, 0.903, 0.2, mBlack, bevel=0.002)
+d.cyl(0.02, 0.02, 0.32, -0.44, 0.9, 0.2, mSteel, seg=12)
+d.box(0.2, 0.025, 0.025, -0.54, 1.2, 0.2, mSteel, bevel=0.008)
 k0 = R.at(5.52, 0, 0.65)                                              # 出爐架：六層烤盤
 for x in (-0.3, 0.3):
     for z in (-0.36, 0.36):

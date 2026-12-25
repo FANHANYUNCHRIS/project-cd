@@ -1,5 +1,5 @@
-/* 咖啡廳外面的街道和人（擁有者 2026-12-25：店的四周人行道、外圈車道，有路人和車，客人會進店買東西和用餐，天氣跟現實一致）。scene.js 呼叫。
-   街道：店在一個街廓中間，四面都是馬路。紅綠燈一輪 LAP 秒：前半東西向的車走、後半南北向的車走，行人過馬路的時間錯開，所以不會撞到。
+/* 咖啡廳外面的街道、森林和人（擁有者 2026-12-25：正面維持人行道和馬路；左、右、後三側是森林，後方有貨車進貨區）。scene.js 呼叫。
+   正面一條東西向的馬路。紅綠燈一輪 LAP 秒：前半車子走、後半行人過馬路，所以不會撞到。
    人：每個人有一串要做的事（todo），做完就決定下一步；走到店門口有機會進去排隊、結帳，外帶提袋子走，或坐下來吃完再走。
    同樣形狀的零件全部一次畫完（InstancedMesh），人和車再多也只多畫幾次。
    店是線上咖啡廳，人物只是動畫；畫面上「沒有實體門市」那塊一定要留著。 */
@@ -11,23 +11,20 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const tile = document.createElement('canvas'); tile.width = tile.height = 128;
     { const g = tile.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#c3c7cf'; g.lineWidth = 5; g.strokeRect(0, 0, 128, 128); }
     const tiles = new T.CanvasTexture(tile); tiles.wrapS = tiles.wrapT = T.RepeatWrapping; tiles.colorSpace = T.SRGBColorSpace; tiles.anisotropy = 8;
-    const M = { road: new T.MeshStandardMaterial({ roughness: 1 }), walk: new T.MeshStandardMaterial({ map: tiles, roughness: 1 }), curb: new T.MeshStandardMaterial({ roughness: 0.9 }), land: new T.MeshStandardMaterial({ roughness: 1 }), line: new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }) };
+    const M = { road: new T.MeshStandardMaterial({ roughness: 1 }), walk: new T.MeshStandardMaterial({ map: tiles, roughness: 1 }), curb: new T.MeshStandardMaterial({ roughness: 0.9 }), land: new T.MeshStandardMaterial({ roughness: 1 }), grass: new T.MeshStandardMaterial({ roughness: 1 }), line: new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }) };
     const sheet = {};   // 同一種材質的平面合成一塊：[x0, x1, z0, z1, 高度]
     const lay = (k, ...r) => (sheet[k] = sheet[k] || []).push(r);
-    const XB = [[-130, -16], [-9.5, 9.5], [16, 130]], ZB = [[-130, -13.7], [-7.3, 9.5], [18.5, 130]];   // 九個街廓，中間那個是店
     lay('road', -130, 130, -130, 130, 0);
-    XB.forEach(([x0, x1], i) => ZB.forEach(([z0, z1], j) => {
-        const c = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.09, z1 - z0), M.curb); c.position.set((x0 + x1) / 2, 0.045, (z0 + z1) / 2); c.receiveShadow = true; scene.add(c);
-        lay('walk', x0 + 0.16, x1 - 0.16, z0 + 0.16, z1 - 0.16, 0.094);
-        if (i !== 1 || j !== 1) lay('land', x0 + 2.9, x1 - 2.9, z0 + 2.9, z1 - 2.9, 0.106);
-    }));
-    for (const s of [-1, 1]) {   // 店四個角的斑馬線、車道線
-        for (let k = 0; k < 9; k++) lay('line', s * 7.8 - 1.3, s * 7.8 + 1.3, 10 + k * 0.96, 10.46 + k * 0.96, 0.012);
-        for (let k = 0; k < 7; k++) lay('line', s * 7.8 - 1.3, s * 7.8 + 1.3, -13.3 + k * 0.9, -12.88 + k * 0.9, 0.012);
-        for (const z of [7.4, -5.6]) for (let k = 0; k < 7; k++) { const x = s * 12.75 - 2.9 + k * 0.9; lay('line', x, x + 0.44, z - 1.3, z + 1.3, 0.012); }
-        for (const [a, b] of [[-5.9, 5.9], [17, 60]]) for (let x = a; x < b; x += 3) { const d = s < 0 ? -x - 1.4 : x; if (a > 0 || s > 0) { lay('line', d, d + 1.4, 15.25, 15.35, 0.012); lay('line', d, d + 1.4, -10.55, -10.45, 0.012); lay('line', d, d + 1.4, 12.06, 12.14, 0.012); } }
-        for (const [a, b] of [[-3.6, 5.4], [19.5, 60], [-60, -15]]) for (let z = a; z < b; z += 3) lay('line', s * 12.75 - 0.05, s * 12.75 + 0.05, z, z + 1.4, 0.012);
-    }
+    [[-130, 130, 4.9, 9.5], [-130, 130, 18.5, 130], [-7.6, 7.6, -4.9, 5.2]].forEach(([x0, x1, z0, z1], i) => {   // 店前人行道、對街、店的四周
+        const c = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.09, z1 - z0), M.curb); c.position.set((x0 + x1) / 2, 0.045 - i * 0.001, (z0 + z1) / 2); c.receiveShadow = true; scene.add(c);
+    });
+    lay('walk', -130, 130, 5.06, 9.34, 0.094); lay('walk', -130, 130, 18.66, 130, 0.094); lay('walk', -7.44, 7.44, -4.74, 5.06, 0.094); lay('land', -130, 130, 21.4, 130, 0.106);
+    // 森林的草地；空出後面的林間道路和進貨區
+    [[-130, -7.6, -4.9, 4.9], [7.6, 130, -4.9, 4.9], [-130, -13, -10.2, -4.9], [13, 130, -10.2, -4.9], [-130, 130, -130, -15.2]].forEach(r => lay('grass', ...r, 0.05));
+    for (const s of [-1, 1]) for (let k = 0; k < 9; k++) lay('line', s * 7.8 - 1.3, s * 7.8 + 1.3, 10 + k * 0.96, 10.46 + k * 0.96, 0.012);   // 斑馬線
+    for (let x = -60; x < 60; x += 3) if (Math.abs(Math.abs(x + 0.7) - 7.8) > 2.2) { lay('line', x, x + 1.4, 15.25, 15.35, 0.012); lay('line', x, x + 1.4, 12.06, 12.14, 0.012); }
+    for (const z of [-8.75, -5.95]) lay('line', -3.2, 3.2, z, z + 0.09, 0.012); for (const x of [-3.2, 3.11]) lay('line', x, x + 0.09, -8.75, -5.86, 0.012);   // 卸貨車位
+    for (let k = 0; k < 7; k++) lay('line', 4.3 + k * 0.42, 4.5 + k * 0.42, -6.6, -5.1, 0.012);
     for (const [k, list] of Object.entries(sheet)) {
         const pos = [], nor = [], uv = [], idx = [];
         list.forEach(([x0, x1, z0, z1, y], i) => { for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { pos.push(x, y, z); nor.push(0, 1, 0); uv.push(x / 0.75, z / 0.75); } idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); });
@@ -40,19 +37,36 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const batch = []; model.updateMatrixWorld(true);
         model.traverse(o => {
             if (!o.isMesh) return; const m = new T.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), o.material, count);
-            m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; m.userData.paint = o.material.name === paint; if (m.userData.paint) for (let i = 0; i < count; i++) m.setColorAt(i, new T.Color('#ffffff'));
+            m.castShadow = shadow; m.userData.shadow = shadow; m.receiveShadow = true; m.frustumCulled = false; m.userData.paint = o.material.name === paint; if (m.userData.paint) for (let i = 0; i < count; i++) m.setColorAt(i, new T.Color('#ffffff'));
             batch.push(m); scene.add(m); free.push(m);
         });
         return { batch, set(i, mx) { batch.forEach(m => { m.setMatrixAt(i, mx); m.instanceMatrix.needsUpdate = true; }); }, color(i, c) { batch.forEach(m => { if (m.userData.paint) { m.setColorAt(i, c); m.instanceColor.needsUpdate = true; } }); }, count(n) { batch.forEach(m => { m.count = n; }); } };
     }
     const obj = new T.Object3D();
-    function forest(model, spots) {   // spots：[x, z, 轉, 大小]
-        const wood = many(model, spots.length), list = spots.map(([x, z, ry, s], i) => ({ x, z, now: 1, set(v) { this.now = v; obj.position.set(x, 0.05, z); obj.rotation.set(0, ry, 0); obj.scale.setScalar(s * Math.max(v, 0.0001)); obj.updateMatrix(); wood.set(i, obj.matrix); } }));
+    function forest(model, spots, shadow = true) {   // spots：[x, z, 轉, 大小, 葉子顏色]
+        const wood = many(model, spots.length, { paint: 'leaf', shadow }), list = spots.map(([x, z, ry, s, c], i) => (c && wood.color(i, new T.Color(c)), { x, z, now: 1, set(v) { this.now = v; obj.position.set(x, 0.05, z); obj.rotation.set(0, ry, 0); obj.scale.setScalar(s * Math.max(v, 0.0001)); obj.updateMatrix(); wood.set(i, obj.matrix); } }));
         list.forEach(t => t.set(1)); return list;
     }
 
-    /* ── 車流：八條車道，靠右行駛 ── */
-    const LANES = [[0, -1, 13.7], [0, 1, 16.9], [0, -1, -12.1], [0, 1, -8.9], [1, 1, -14.4], [1, -1, -11.1], [1, -1, 14.4], [1, 1, 11.1]];   // [0 東西向／1 南北向, 方向, 位置]
+    /* ── 森林：兩種樹（尖的、圓的）加矮樹叢，全部用簡單形狀 ── */
+    const trunk = new T.MeshStandardMaterial({ color: '#7b6350', roughness: 1 }), leaf = new T.MeshStandardMaterial({ roughness: 0.95 }); leaf.name = 'leaf';
+    function woods() {
+        const kind = list => { const g = new T.Group(); list.forEach(([geo, m, x, y, z]) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); }); return g; };
+        const pine = kind([[new T.CylinderGeometry(0.1, 0.15, 0.9, 7), trunk, 0, 0.4, 0], [new T.ConeGeometry(1.15, 1.9, 12), leaf, 0, 1.7, 0], [new T.ConeGeometry(0.92, 1.7, 12), leaf, 0, 2.7, 0], [new T.ConeGeometry(0.62, 1.5, 12), leaf, 0, 3.7, 0]]);
+        const round = kind([[new T.CylinderGeometry(0.09, 0.14, 1.6, 7), trunk, 0, 0.75, 0], [new T.SphereGeometry(1.1, 14, 10), leaf, 0, 2.3, 0], [new T.SphereGeometry(0.75, 12, 9), leaf, 0.5, 3.0, 0.25]]);
+        const bush = kind([[new T.SphereGeometry(0.5, 10, 7), leaf, 0, 0.22, 0], [new T.SphereGeometry(0.34, 9, 6), leaf, 0.42, 0.14, 0.1]]);
+        const GREEN = ['#5f9a63', '#7db57c', '#4f8a5c', '#6ba872', '#8abf83', '#558f5f'], far = 26, spots = { pine: [[], []], round: [[], []], bush: [[], []] };
+        const open = (x, z, r) => z > 3.9 - r || (Math.abs(x) < 7.9 + r && z > -5.2) || (z < -9.6 + r && z > -15.6 - r) || (Math.abs(x) < 13.3 + r && z > -10.4 && z < -4.6);   // 店、人行道、進貨區、林間道路不種樹
+        for (let i = -21; i <= 21; i++) for (let j = 0; j < 20; j++) {
+            const n = i * 53 + j * 131, x = i * 2.7 + dice(n) * 1.9 - 0.95, z = 3 - j * 2.7 + dice(n + 1) * 1.9 - 0.95, r = dice(n + 2), away = Math.hypot(x, z) > far ? 1 : 0; if (dice(n + 3) > (away ? 0.72 : 0.86)) continue;
+            const k = r < 0.45 ? 'pine' : r < 0.85 ? 'round' : 'bush'; if (open(x, z, k === 'bush' ? 0.4 : 1)) continue;
+            spots[k][away].push([x, z, r * 40, (k === 'pine' ? 0.85 : 0.8) + dice(n + 4) * 0.45, GREEN[Math.floor(dice(n + 5) * GREEN.length)]]);
+        }
+        const all = Object.entries(spots).flatMap(([k, two]) => two.flatMap((list, i) => list.length ? forest({ pine, round, bush }[k], list, !i).map(o => Object.assign(o, { wild: k !== 'bush' })) : [])); return all;
+    }
+
+    /* ── 車流：正面兩條車道，靠右行駛 ── */
+    const LANES = [[0, -1, 13.7], [0, 1, 16.9]];   // [0 東西向／1 南北向, 方向, 位置]
     const PAINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#3ccfd3', '#ffffff', '#ff7eb3'].map(c => new T.Color(c)); let cars = null;
     const MAXCAR = 60;
     function traffic(t) {
@@ -73,17 +87,27 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const joint = (to, x, y, z) => { const g = new T.Group(); g.position.set(x, y, z); to.add(g); return g; };
         for (const s of [-1, 1]) {
             const hip = joint(root, 0.11 * s, 0.74, 0), knee = joint(hip, 0, -0.38, 0); legs.push({ hip, knee });
-            part(hip, G('Box', 0.17, 0.38, 0.19), pants, 0, -0.19); part(knee, G('Box', 0.16, 0.3, 0.18), pants, 0, -0.15); part(knee, G('Box', 0.18, 0.07, 0.27), '#24262d', 0, -0.325, 0.04);
+            part(hip, G('Box', 0.17, 0.38, 0.19), pants, 0, -0.19).scale.set(o.skirt ? 1.25 : 1, 1, o.skirt ? 1.4 : 1); part(knee, G('Box', 0.16, 0.3, 0.18), o.skirt || o.shorts ? skin : pants, 0, -0.15).scale.set(o.skirt ? 0.8 : 0.95, 1, o.skirt ? 0.8 : 0.95); part(knee, G('Box', 0.18, 0.07, 0.27), '#24262d', 0, -0.325, 0.04);
         }
-        const body = joint(root, 0, 0.74, 0); part(body, G('Box', 0.48, 0.6, 0.3), o.shirt, 0, 0.3); if (o.apron) part(body, G('Box', 0.42, 0.66, 0.02), o.apron, 0, 0.18, 0.16);
+        const body = joint(root, 0, 0.74, 0); part(body, G('Box', 0.48, 0.6, 0.3), o.shirt, 0, 0.3).scale.set(o.slim ? 0.9 : 1, 1, o.belly ? 1.25 : 1); if (o.skirt) part(body, G('Box', 0.44, 0.14, 0.3), pants, 0, 0.0).scale.set(1.06, 1, 1.12); if (o.apron) part(body, G('Box', 0.42, 0.66, 0.02), o.apron, 0, 0.18, 0.16);
         for (const s of [-1, 1]) {
             const sh = joint(body, 0.31 * s, 0.55, 0), el = joint(sh, 0, -0.3, 0); sh.rotation.z = 0.08 * s; arms.push({ sh, el });
             part(sh, G('Box', 0.13, 0.3, 0.15), o.shirt, 0, -0.15); part(el, G('Box', 0.12, 0.26, 0.13), o.sleeve || skin, 0, -0.13); part(el, G('Sphere', 0.075, 10, 8), skin, 0, -0.29);
         }
         const head = joint(body, 0, 0.6, 0); part(head, G('Cylinder', 0.07, 0.07, 0.1, 10), skin, 0, 0.04); part(head, G('Sphere', 0.24, 20, 14), skin, 0, 0.29);
-        part(head, G('Sphere', 0.255, 20, 14, 0, PI * 2, 0, PI * 0.55), o.hair || '#2a2320', 0, 0.31).rotation.x = -0.3;
+        part(head, G('Sphere', 0.255, 20, 14, 0, PI * 2, 0, PI * 0.55), o.hair || '#2a2320', 0, 0.31).rotation.x = o.bald ? -0.85 : -0.3;
         if (o.long) part(head, G('Box', 0.38, 0.36, 0.14), o.hair, 0, 0.12, -0.17);
         for (const s of [-1, 1]) { part(head, G('Sphere', 0.03, 8, 8), '#1a1a1a', 0.085 * s, 0.29, 0.222); part(head, G('Sphere', 0.035, 8, 8), '#f2a0a0', 0.14 * s, 0.22, 0.2).scale.set(1, 0.6, 0.4); }
+        // 年紀和樣子：包頭、馬尾、捲髮、短髮、鬍子、眼鏡、帽子、背包、拐杖
+        if (o.bun) part(head, G('Sphere', 0.11, 12, 8), o.hair, 0, 0.5, -0.17);
+        if (o.tail) part(head, G('Box', 0.11, 0.36, 0.1), o.hair, 0, 0.14, -0.29).rotation.x = 0.2;
+        if (o.bob) { part(head, G('Box', 0.46, 0.2, 0.2), o.hair, 0, 0.2, -0.13); }
+        if (o.curl) for (const [x, y, z] of [[0, 0.52, 0], [0.17, 0.44, 0.02], [-0.17, 0.44, 0.02], [0.2, 0.28, -0.08], [-0.2, 0.28, -0.08], [0, 0.42, -0.2], [0.1, 0.24, -0.2], [-0.1, 0.24, -0.2]]) part(head, G('Sphere', 0.11, 12, 8), o.hair, x, y, z);
+        if (o.beard) part(head, G('Sphere', 0.15, 14, 10), o.hair, 0, 0.16, 0.1).scale.set(1.1, 0.8, 0.85);
+        if (o.glasses) { for (const s of [-1, 1]) part(head, G('Torus', 0.052, 0.009, 6, 16), '#1d1d1f', 0.085 * s, 0.29, 0.236); part(head, G('Box', 0.06, 0.012, 0.012), '#1d1d1f', 0, 0.3, 0.245); }
+        if (o.cap) { part(head, G('Sphere', 0.255, 20, 14, 0, PI * 2, 0, PI * 0.55), o.cap, 0, 0.33).scale.set(1.04, 0.95, 1.04); part(head, G('Box', 0.28, 0.025, 0.2), o.cap, 0, 0.36, 0.3); }
+        if (o.pack) part(body, G('Box', 0.34, 0.4, 0.16), o.pack, 0, 0.34, -0.23);
+        if (o.big) head.scale.setScalar(o.big);
         if (o.hat === 'chef') { part(head, G('Cylinder', 0.2, 0.21, 0.2, 20), '#ffffff', 0, 0.58); part(head, G('Sphere', 0.25, 18, 12), '#ffffff', 0, 0.7).scale.y = 0.62; }
         const p = { root, body, head, arms, legs, parts };
         if (o.guest) {   // 客人的東西：提袋、盤子和杯子、雨傘。不用的時候縮到看不見
@@ -92,6 +116,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
             p.meal = prop(root); part(p.meal, G('Cylinder', 0.17, 0.17, 0.02, 24), '#ffffff', 0, 0.915, 0.66); part(p.meal, G('Box', 0.13, 0.1, 0.09), o.cake, 0, 0.975, 0.66); part(p.meal, G('Cylinder', 0.055, 0.04, 0.09, 16), '#ffffff', 0.27, 0.95, 0.6);
             p.umbrella = prop(root); part(p.umbrella, G('Cylinder', 0.03, 0.66, 0.26, 10), o.umbrella, 0.2, 2.12, 0.12); part(p.umbrella, G('Cylinder', 0.014, 0.014, 1, 6), '#1d1d1f', 0.2, 1.62, 0.12);
         }
+        if (o.cane) { p.cane = joint(arms[1].el, 0, -0.29, 0.03); part(p.cane, G('Cylinder', 0.014, 0.014, 1, 6), '#1d1d1f', 0, -0.33).scale.y = 0.68; part(p.cane, G('Box', 0.03, 0.03, 0.14), '#1d1d1f', 0, 0.01, 0.02); }
         return p;
     }
     function crowd(people, to) {   // 把一群人的零件按形狀分批
@@ -100,11 +125,10 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         return { box, group: batch.map(b => b.m), sync() { box.updateMatrixWorld(true); batch.forEach(({ m, list }) => { list.forEach((q, i) => m.setMatrixAt(i, q.m.matrixWorld)); m.instanceMatrix.needsUpdate = true; }); } };
     }
 
-    // 走路的路口。A B C D＝店這個街廓的四個角，S＝店門口，2、3 結尾＝對街，E 開頭＝很遠的地方（走到就從別的地方再出現）
-    const NODE = { S: [0, 7.4], A: [-7.8, 7.4], B: [7.8, 7.4], C: [7.8, -5.6], D: [-7.8, -5.6], A2: [-7.8, 20], B2: [7.8, 20], C2: [7.8, -15.1], D2: [-7.8, -15.1], A3: [-17.5, 7.4], B3: [17.5, 7.4], C3: [17.5, -5.6], D3: [-17.5, -5.6],
-        E1: [-58, 7.4], E2: [58, 7.4], E3: [-7.8, 58], E4: [7.8, 58], E5: [-7.8, -58], E6: [7.8, -58], E7: [-58, -5.6], E8: [58, -5.6] };
-    const LINK = {}; 'S-A S-B B-C C-D D-A A2-B2 C2-D2 A3-D3 B3-C3 A3-E1 B3-E2 A2-E3 B2-E4 D2-E5 C2-E6 D3-E7 C3-E8 A-A3x B-B3x C-C3x D-D3x A-A2z B-B2z C-C2z D-D2z'.split(' ').forEach(s => { const gate = /[xz]$/.test(s) ? s.slice(-1) : '', [a, b] = s.replace(/[xz]$/, '').split('-'); (LINK[a] = LINK[a] || []).push([b, gate]); (LINK[b] = LINK[b] || []).push([a, gate]); });
-    const GATE = { x: [0, 4.2], z: [11, 14.2] }, SIDE = 0.45;   // 可以開始過馬路的秒數；靠右走的距離
+    // 走路的路口。A B＝店前人行道的兩頭，S＝店門口，A2 B2＝對街，E 開頭＝很遠的地方（走到就從別的地方再出現）
+    const NODE = { S: [0, 7.4], A: [-7.8, 7.4], B: [7.8, 7.4], A2: [-7.8, 20], B2: [7.8, 20], E1: [-58, 7.4], E2: [58, 7.4], E3: [-58, 20], E4: [58, 20] }, ENDS = 4;
+    const LINK = {}; 'S-A S-B A2-B2 A-E1 B-E2 A2-E3 B2-E4 A-A2z B-B2z'.split(' ').forEach(s => { const gate = /z$/.test(s) ? 'z' : '', [a, b] = s.replace(/z$/, '').split('-'); (LINK[a] = LINK[a] || []).push([b, gate]); (LINK[b] = LINK[b] || []).push([a, gate]); });
+    const GATE = { z: [11, 14.2] }, SIDE = 0.45;   // 可以開始過馬路的秒數；靠右走的距離
     // 位子：坐的地方、面向、從走道走進去的路
     const SEAT = [...[-1.5, 0.6, 2.7].flatMap(z => [{ x: -3.7, z, face: -PI / 2, way: [[-2.8, z - 0.55], [-3.6, z - 0.5]] }, { x: -5.4, z, face: PI / 2, way: [[-2.8, z - 1.05], [-4.9, z - 1.05]] }])];
     SEAT.forEach(s => { s.who = null; });
@@ -118,10 +142,10 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const [n, gate] = near.length ? near.some(([x]) => x === 'S') && Math.random() < 0.55 ? near.find(([x]) => x === 'S') : pick(near) : LINK[p.at][0], [x0, z0] = NODE[p.at], [x1, z1] = NODE[n], d = Math.hypot(x1 - x0, z1 - z0), ox = -(z1 - z0) / d * p.side, oz = (x1 - x0) / d * p.side;
         p.todo.push(go(x0 + ox, z0 + oz)); if (gate) p.todo.push({ gate, face: Math.atan2(x1 - x0, z1 - z0) });
         p.todo.push(go(x1 + ox, z1 + oz, gate)); p.from = p.at; p.at = n;
-        if (n[0] === 'E') p.todo.push({ run() { const e = 'E' + (1 + Math.floor(Math.random() * 8)); p.at = e; p.from = null; p.root.position.set(NODE[e][0], 0.1, NODE[e][1]); p.carry = false; } });
+        if (n[0] === 'E') p.todo.push({ run() { const e = 'E' + (1 + Math.floor(Math.random() * ENDS)); p.at = e; p.from = null; p.root.position.set(NODE[e][0], 0.1, NODE[e][1]); p.carry = false; } });
     }
     function shop(p) {
-        const seat = Math.random() < 0.6 ? pick(SEAT.filter(s => !s.who)) : null; if (seat) seat.who = p; queue.push(p);
+        const seat = !p.kid && Math.random() < 0.6 ? pick(SEAT.filter(s => !s.who)) : null; if (seat) seat.who = p; queue.push(p);
         p.todo.push(go(SIDE, 6), go(SIDE, 3.2), go(SIDE, 0.4), { line: true });
         if (seat) sit(p, seat); else p.todo.push({ run() { p.carry = true; } }, go(3.9, 0.45));
         p.todo.push(go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), { run() { p.at = 'S'; p.from = null; p.done = true; } });
@@ -129,24 +153,42 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     function sit(p, seat) { const way = seat.way.map(([x, z]) => go(x, z)); p.todo.push(go(3.9, 0.45), go(-0.6, 0.45), ...way, { seat, time: 50 + Math.random() * 60 }, { run() { seat.who = null; } }, ...[...way].reverse()); }
 
     const SHIRT = ['#ffffff', '#1d1d1f', '#8e939b', '#3ccfd3', '#ff7eb3', '#46536b', '#e4e6ea', '#5c6470'], PANTS = ['#3a3f4b', '#1d1d1f', '#5d6a80', '#c9ccd2'], HAIR = ['#2a2320', '#1a1a1c', '#4a352a', '#6e4c35'], SKIN = ['#f0c8a4', '#e8b78f', '#f5d5b8', '#c98f68'], CAKE = ['#d68a3c', '#5a3423', '#efc43f'];
-    const guests = Array.from({ length: 18 }, (_, i) => {
-        const p = person({ guest: true, shirt: SHIRT[i % 8], sleeve: i % 3 ? SHIRT[i % 8] : null, pants: PANTS[(i * 3 + 1) % 4], hair: HAIR[(i * 5) % 4], long: i % 2 === 1, skin: SKIN[(i * 7) % 4], cake: CAKE[i % 3], umbrella: ['#1d1d1f', '#3ccfd3', '#ffffff', '#ff7eb3'][i % 4] });
-        const e = pick(['A', 'B', 'C', 'D', 'A2', 'B2', 'A3', 'B3', 'D2', 'C3']); Object.assign(p, { todo: [], at: e, from: null, side: 0.3 + Math.random() * 0.4, speed: 0.95 + Math.random() * 0.35, beat: Math.random() * 6, yaw: 0, sitting: 0, slow: 1, pace: 0, hold: 0, open: 0, plate: 0 });
-        p.root.scale.setScalar(0.92 + Math.random() * 0.08); p.root.position.set(NODE[e][0] + Math.random() * 4 - 2, 0.1, NODE[e][1]); return p;
+    // 客人（擁有者 2026-12-25：「客人男女各種年齡都有」）：長輩、中年、年輕人、學生、帶小孩的爸媽。size＝身高，speed＝走路快慢；小孩一定跟著大人
+    const GRAY = '#c4c6ca', SILVER = '#e9eaec', old = { speed: 0.68, lean: 0.13 }, teen = { size: 0.87, speed: 1.15 };
+    const LOOK = [
+        { size: 0.99, shirt: '#46536b' }, { size: 0.94, slim: 1, long: true, shirt: '#ffffff', pants: '#ff7eb3', skirt: 1 },
+        { ...old, size: 0.93, hair: GRAY, bald: 1, glasses: 1, cane: 1, shirt: '#8e939b', pants: '#3a3f4b' }, { ...old, size: 0.87, slim: 1, hair: SILVER, bun: 1, shirt: '#ff7eb3', pants: '#5d6a80', skirt: 1 },
+        { size: 0.93, slim: 1, bob: 1, shirt: '#3ccfd3', pants: '#1d1d1f', kid: { slim: 1, tail: 1, shirt: '#ff7eb3', pants: '#ffffff', skirt: 1, pack: '#3ccfd3' } }, { size: 1, beard: 1, shirt: '#e4e6ea', pants: '#3a3f4b', kid: { cap: '#3ccfd3', shirt: '#ffffff', pants: '#46536b', shorts: 1, pack: '#1d1d1f' } },
+        { ...teen, slim: 1, tail: 1, shirt: '#ffffff', pants: '#46536b', skirt: 1, pack: '#ff7eb3' }, { ...teen, size: 0.91, cap: '#1d1d1f', shirt: '#3ccfd3', pants: '#5d6a80', pack: '#1d1d1f' },
+        { size: 0.97, belly: 1, glasses: 1, hair: '#55565c', shirt: '#ffffff', pants: '#1d1d1f', speed: 0.9 }, { size: 0.91, belly: 1, curl: 1, hair: '#4a352a', shirt: '#5c6470', pants: '#1d1d1f', speed: 0.88 },
+        { ...old, size: 0.89, slim: 1, hair: GRAY, curl: 1, glasses: 1, cane: 1, shirt: '#e4e6ea', pants: '#46536b' }, { ...old, size: 0.95, hair: SILVER, cap: '#46536b', beard: 1, shirt: '#3a3f4b', pants: '#8e939b', speed: 0.76 },
+        { size: 0.95, slim: 1, bun: 1, hair: '#1a1a1c', shirt: '#1d1d1f', pants: '#c9ccd2' }, { size: 1.01, shirt: '#1d1d1f', pants: '#5d6a80', glasses: 1 },
+        { size: 0.94, slim: 1, long: true, hair: '#6e4c35', glasses: 1, shirt: '#46536b', pants: '#c9ccd2', kid: { bob: 1, slim: 1, shirt: '#3ccfd3', pants: '#1d1d1f', shorts: 1 } }, { size: 0.98, belly: 1, beard: 1, hair: '#2a2320', shirt: '#ff7eb3', pants: '#1d1d1f' }
+    ];
+    const born = (o, i, e) => {
+        const p = person({ hair: HAIR[(i * 5) % 4], skin: SKIN[(i * 7) % 4], pants: PANTS[(i * 3 + 1) % 4], sleeve: i % 3 ? o.shirt : null, ...o, guest: true, cake: CAKE[i % 3], umbrella: ['#1d1d1f', '#3ccfd3', '#ffffff', '#ff7eb3'][i % 4] });
+        Object.assign(p, { todo: [], at: e, from: null, side: 0.3 + Math.random() * 0.4, speed: (o.speed || 1) * (0.95 + Math.random() * 0.25), lean: o.lean || 0, beat: Math.random() * 6, yaw: 0, sitting: 0, slow: 1, pace: 0, hold: 0, open: 0, plate: 0 }); p.root.scale.setScalar(o.size); return p;
+    };
+    const guests = LOOK.flatMap((o, i) => {
+        const e = pick(['A', 'B', 'A2', 'B2', 'E1', 'E2', 'E3', 'E4']), p = born(o, i, e); p.root.position.set(NODE[e][0] + (e[0] === 'E' ? Math.random() * -40 * Math.sign(NODE[e][0]) : Math.random() * 4 - 2), 0.1, NODE[e][1]); if (!o.kid) return [p];
+        const k = born({ size: i % 2 ? 0.66 : 0.6, big: 1.28, ...o.kid }, i, e); k.parent = p; p.kid = k; k.root.position.copy(p.root.position); return [p, k];
     });
     [[0, 0], [1, 3], [2, 4]].forEach(([i, s]) => { const p = guests[i], q = SEAT[s]; p.at = 'S'; q.who = p; p.root.position.set(q.x, 0.12, q.z); sit(p, q); p.todo.splice(0, 2 + q.way.length); p.todo.push(go(-0.6, 0.45), go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), { run() { p.at = 'S'; p.from = null; p.done = true; } }); });
 
     const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, ease = (v, to, dt, s = 5) => calm ? to : v + (to - v) * Math.min(1, dt * s);
     function act(p, dt) {
-        const r = p.root.position; let s = p.todo[0], face = p.yaw, pace = 0, seat = 0;
-        while (!s || s.run) { if (s) { s.run(); p.todo.shift(); } else street(p); s = p.todo[0]; }
+        const r = p.root.position; let s = p.parent ? {} : p.todo[0], face = p.yaw, pace = 0, seat = 0;
+        if (p.parent) {   // 小孩：在路上走大人旁邊，進店走大人後面
+            const m = p.parent, o = m.root.position, inn = o.z < 6.2 && Math.abs(o.x) < 6.2, b = inn ? 0.62 : 0.12, h = inn ? 0 : 0.52, x = o.x - Math.sin(m.yaw) * b + Math.cos(m.yaw) * h, z = o.z - Math.cos(m.yaw) * b - Math.sin(m.yaw) * h, dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz);
+            if (d > 4) { r.x = x; r.z = z; } else if (d > (p.moving ? 0.04 : 0.22)) { const v = Math.min(m.pace + d * 1.6, 2.2), k = Math.min(d, v * dt); r.x += dx / d * k; r.z += dz / d * k; pace = v; p.moving = true; face = m.pace && d < 0.4 ? m.yaw : Math.atan2(dx, dz); } else { p.moving = false; face = m.yaw; }
+        } else while (!s || s.run) { if (s) { s.run(); p.todo.shift(); } else street(p); s = p.todo[0]; }
         const walk = (x, z, fast) => {
-            const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz); if (d < 0.06) return true; let v = p.speed * (fast ? 1.3 : 1);
-            for (const q of guests) if (q !== p && !q.sitting) { const ax = q.root.position.x - r.x, az = q.root.position.z - r.z, f = (ax * dx + az * dz) / d; if (f > 0 && f < 0.85 && Math.abs(ax * dz - az * dx) / d < 0.3 && Math.cos(q.yaw - Math.atan2(dx, dz)) > 0.3) v = Math.min(v, q.pace * 0.9); }   // 前面有同方向的人就慢下來
+            const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz); if (d < 0.06) return true; let v = fast ? Math.max(1.22, p.speed * 1.3) : p.speed;
+            for (const q of guests) if (q !== p && q !== p.kid && !q.sitting) { const ax = q.root.position.x - r.x, az = q.root.position.z - r.z, f = (ax * dx + az * dz) / d; if (f > 0 && f < 0.85 && Math.abs(ax * dz - az * dx) / d < 0.3 && Math.cos(q.yaw - Math.atan2(dx, dz)) > 0.3) v = Math.min(v, q.pace * 0.9); }   // 前面有同方向的人就慢下來
             if (v < 0.05) { p.stuck = (p.stuck || 0) + dt; if (p.stuck > 3) v = p.speed; } else p.stuck = 0;   // 卡住太久就直接走
             const m = Math.min(d, v * dt); r.x += dx / d * m; r.z += dz / d * m; face = Math.atan2(dx, dz); pace = v; return d - m < 0.06;
         };
-        if (s.x !== undefined) { if (walk(s.x, s.z, s.fast)) p.todo.shift(); }
+        if (p.parent) { /* 已經走好了 */ } else if (s.x !== undefined) { if (walk(s.x, s.z, s.fast)) p.todo.shift(); }
         else if (s.gate) { const [a, b] = GATE[s.gate], now = clock % LAP; face = s.face; if (now >= a && now <= b) p.todo.shift(); }
         else if (s.line) { const i = queue.indexOf(p); if (walk(LINE[i], -0.3)) { face = PI; if (!i) { p.pay = (p.pay || 0) + dt; if (p.pay > 6.5) { p.pay = 0; queue.shift(); p.todo.shift(); } } } }
         else if (s.seat) { if (walk(s.seat.x, s.seat.z)) { face = s.seat.face; seat = 1; s.time -= dt; if (s.time <= 0) p.todo.shift(); } }
@@ -154,12 +196,12 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         // 姿勢
         p.beat += pace * dt * 6.2; const w = pace ? Math.sin(p.beat) : 0, [L, R] = p.legs, [a, b] = p.arms, q = p.sitting;
         L.hip.rotation.x = 0.45 * w * (1 - q) - PI / 2 * q; R.hip.rotation.x = -0.45 * w * (1 - q) - PI / 2 * q; L.knee.rotation.x = Math.max(0, -w) * 0.5 + PI / 2 * q; R.knee.rotation.x = Math.max(0, w) * 0.5 + PI / 2 * q;
-        const inShop = r.z < 4.3 && r.z > -4.2 && Math.abs(r.x) < 6.2, onRoad = Math.abs(r.x) > 9.5 && Math.abs(r.x) < 16 || r.z > 9.5 && r.z < 18.5 || r.z < -7.3 && r.z > -13.7;
+        const inShop = r.z < 4.3 && r.z > -4.2 && Math.abs(r.x) < 6.2, onRoad = r.z > 9.5 && r.z < 18.5;
         p.high = ease(p.high ?? 0.1, onRoad ? 0 : inShop ? 0.12 : 0.1, dt, 8); r.y = p.high + Math.abs(w) * 0.025 - 0.13 * q;
         const sheltered = r.z < 5.6 && r.z > -4.2 && Math.abs(r.x) < 6.2; p.hold = ease(p.hold, p.carry ? 1 : 0, dt); p.open = ease(p.open, wet > 0.03 && !sheltered ? 1 : 0, dt, 4); p.plate = ease(p.plate, q > 0.9 ? 1 : 0, dt, 6);
         [[p.bag, p.hold], [p.umbrella, p.open], [p.meal, p.plate]].forEach(([g, v]) => g.scale.setScalar(Math.max(0.0001, v)));
         const bite = q * Math.max(0, Math.sin(p.beat + clock * 0.9)); a.sh.rotation.x = -0.4 * w * (1 - p.hold) - 0.55 * q; a.el.rotation.x = (pace ? -0.25 : 0) * (1 - p.hold) - 0.5 * q;
-        b.sh.rotation.x = 0.4 * w * (1 - p.open) - 0.9 * p.open - q * (0.6 + bite * 0.5); b.el.rotation.x = -1.3 * p.open - q * (0.6 + bite * 1.2) - (s.line && !pace ? 0.5 : 0); p.head.rotation.x = q * (0.18 - bite * 0.12) + (s.line && !pace ? 0.15 : 0);
+        b.sh.rotation.x = 0.4 * w * (1 - p.open) - 0.9 * p.open - q * (0.6 + bite * 0.5); b.el.rotation.x = -1.3 * p.open - q * (0.6 + bite * 1.2) - (s.line && !pace ? 0.5 : 0); p.head.rotation.x = q * (0.18 - bite * 0.12) + (s.line && !pace ? 0.15 : 0) - p.lean * 0.7; p.body.rotation.x = p.lean; if (p.cane) p.cane.scale.setScalar(p.open > 0.1 || q > 0.1 ? 0.0001 : 1);
     }
 
     /* 店員（擁有者 2026-12-25：一樓女生、二樓男生）。一樓櫃台的女生：有客人就先拿蛋糕、再去收銀台；沒客人就煮咖啡、整理蛋糕櫃 */
@@ -187,7 +229,22 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         };
         return p;
     }
-    const all = crowd([...guests, baker], scene);
+    /* ── 進貨：貨車從後面的林間道路開進來、停在卸貨口，送貨員搬三趟，再開走。沒有倒車 ── */
+    const DOCK = { in: 11, stay: 36, out: 11, gap: 14 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, WALK = [[-2.7, -7.3], [-2.7, -5.55], [5, -5.55], [5, -4.45]];
+    function supply(t) {   // 貨車現在在哪裡
+        const k = calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 90 : -62 * Math.pow(a, 2.2) + 62 * Math.pow(b, 2.2);
+        const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -7.3 - 5.3 * s * s * (3 - 2 * s); }; return { x, z: at(x), turn: -Math.atan2(at(x + 0.1) - at(x - 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay };
+    }
+    const porter = person({ shirt: '#3ccfd3', pants: '#1d1d1f', hair: '#2a2320' }), load = new T.Group(); porter.root.add(load); for (const [g, c, y] of [[G('Box', 0.46, 0.34, 0.36), '#ffffff', 1.12], [G('Box', 0.47, 0.35, 0.07), '#3ccfd3', 1.12]]) { const m = new T.Object3D(); m.position.set(0, y, 0.42); load.add(m); porter.parts.push({ m, geo: g, color: c }); }
+    function haul(t) {
+        const s = supply(t), k = s.stay % 12, there = k < 6, len = WALK.slice(1).map((p, i) => Math.hypot(p[0] - WALK[i][0], p[1] - WALK[i][1])), sum = len.reduce((a, b) => a + b), go = Math.min(1, there ? k / 5.4 : Math.max(0, 1 - (k - 6.3) / 5.2)); let left = go * sum, i = 0; while (i < 2 && left > len[i]) left -= len[i++];
+        const [a, b] = [WALK[i], WALK[i + 1]], f = Math.min(1, left / len[i]), show = s.busy && go > 0.02 && go < 0.99, w = calm ? 0 : Math.sin(t * 7.5), dir = Math.atan2(b[0] - a[0], b[1] - a[1]) + (there ? 0 : PI);
+        porter.root.scale.setScalar(show ? 0.97 : 0.0001); load.scale.setScalar(there ? 1 : 0.0001); porter.root.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f > -4.9 || i > 1 && f > 0.6 ? 0.09 : 0, a[1] + (b[1] - a[1]) * f); porter.root.rotation.y = porter.turn = turnTo(porter.turn || dir, dir, 0.2);
+        porter.legs.forEach((l, n) => { l.hip.rotation.x = 0.42 * w * (n ? -1 : 1); l.knee.rotation.x = Math.max(0, n ? w : -w) * 0.5; }); porter.arms.forEach((l, n) => { l.sh.rotation.x = there ? -0.75 : 0.4 * w * (n ? 1 : -1); l.el.rotation.x = there ? -0.75 : -0.25; });
+    }
+    for (const [x, y, z, w, h, c] of [[-5.2, 0.05, -5.5, 1.3, 0.1, '#8e939b'], [-5.5, 0.32, -5.5, 0.6, 0.44, '#ffffff'], [-4.86, 0.32, -5.52, 0.56, 0.44, '#ffffff'], [-5.2, 0.74, -5.48, 0.6, 0.4, '#ffffff'], [-5.2, 0.74, -5.48, 0.09, 0.405, '#3ccfd3'], [-5.5, 0.32, -5.5, 0.09, 0.445, '#3ccfd3'], [-4.86, 0.32, -5.52, 0.09, 0.445, '#ff7eb3']]) { const m = new T.Mesh(new T.BoxGeometry(w, h, h === 0.1 ? 0.9 : 0.605), new T.MeshStandardMaterial({ color: c, roughness: 0.85 })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); }   // 棧板上的紙箱
+
+    const all = crowd([...guests, baker, porter], scene);
 
     /* ── 自動玻璃門：左邊藍色把手、右邊粉紅色把手 ── */
     const pane = new T.MeshStandardMaterial({ color: '#bfe3e8', roughness: 0.06, transparent: true, opacity: 0.3, depthWrite: false }), black = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 }); let gap = 0;
@@ -205,12 +262,12 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         vertexShader: 'attribute float end; uniform float time, wind; varying float show; void main(){ vec3 p = position; p.y = mod(p.y - time * 15.0, 16.0); p.x += p.y * wind; show = (abs(p.x) < 6.3 && p.z > -4.4 && p.z < 5.7) ? 0.0 : 1.0; p.y += end * 0.55; p.x += end * 0.55 * wind; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform vec3 tint; uniform float strong; varying float show; void main(){ if (show < 0.99) discard; gl_FragColor = vec4(tint, strong); }' })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); door(dt); all.sync(); traffic(t); look.time.value = t; }
+    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); door(dt); all.sync(); traffic(t); look.time.value = t; }
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
-        M, forest, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
+        M, forest, woods, supply, porter, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
         garage(model) { cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
-        shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); },
+        shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         dispose() { free.forEach(m => m.dispose()); }
     };

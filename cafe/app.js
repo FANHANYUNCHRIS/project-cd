@@ -17,6 +17,8 @@
   }
   window.openPanel = (k, from, bySite) => {
     if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
+    if (k === 'lift' || k === 'lift2') { const n = k === 'lift' ? 2 : 1; leave(n); return go(n); }   // 點電梯就換樓層
+    if (k === 'menu') k = 'product';
     if (['girl', 'boy'].includes(k)) k = 'office';
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
@@ -69,7 +71,7 @@
   const broken = () => { $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
   Site.onData = m => {
     document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#help').innerHTML = '<li><p>說明讀不到，請重新整理，或打開下面的簡單版官網</p></li>'; $('#p-help h3').hidden = true; return; }
-    menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price); $('#quick-name').textContent = m.title; $('#quick-price').textContent = money(m.price) + '／條';
+    menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price);
     $('.flavors').insertAdjacentHTML('beforeend', m.flavors.map((f, i) => `<label><input type="radio" name="flavor" value="${i}"${i ? '' : ' checked'}>${f.name}</label>`).join(''));
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
     $('#help').innerHTML = m.help.map(([t, more], i) => `<li><button type="button" data-help="${i}"><b>${t}</b><span>${more}</span></button></li>`).join('');
