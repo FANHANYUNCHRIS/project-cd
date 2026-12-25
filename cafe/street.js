@@ -65,29 +65,29 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const all = Object.entries(spots).flatMap(([k, two]) => two.flatMap((list, i) => list.length ? forest({ pine, round, bush }[k], list, !i).map(o => Object.assign(o, { wild: k !== 'bush' })) : [])); return all;
     }
 
-    /* ── 山：店在山谷裡，前後都是長滿樹的山坡。整片合成兩塊（坡、樹），擋在鏡頭和店中間的那半邊會自己壓平 ── */
+    /* ── 山：店在山谷裡，前後都是長滿樹的山坡。整片合成兩塊（坡、樹），擋在鏡頭和店中間的那一塊會整棵收起來；收放都在畫面左右兩邊的外面，畫面裡的樹不會變形（擁有者 2026-12-25：左右底端綠綠的閃爍） ── */
     const ridge = { value: new T.Vector2(0, 1) }, HILL = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-    HILL.onBeforeCompile = s => { s.uniforms.uSide = ridge; s.vertexShader = 'uniform vec2 uSide;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = mix(transformed.y, -2.0, smoothstep(1.0, 13.0, dot(position.xz, uSide)));'); };
+    HILL.onBeforeCompile = s => { s.uniforms.uSide = ridge; s.vertexShader = 'uniform vec2 uSide;\nattribute vec3 base;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed = mix(transformed, base, smoothstep(0.66, 0.78, dot(base.xz, uSide) / max(length(base.xz), 1.0)));'); };
     function hills() {
         const S = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
         const high = (x, z) => { const r = Math.hypot(x, z + 3), a = Math.atan2(x, z), w = (k, p) => 1 - Math.abs(Math.sin(a * k + p)), n = 0.62 * w(6, 0.35) + 0.38 * w(11, 1.1), m = 0.6 * w(5, 1.2) + 0.4 * w(9, 0.2); return (S(40, 72, r) * (3 + 10 * n) + S(84, 114, r) * (2 + 13 * m)) * S(20, 48, Math.abs(z - 2)); };   // 馬路那一條一路留平到天邊
-        const build = (pos, nor, col) => { const g = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col]].forEach(([k, v]) => g.setAttribute(k, new T.Float32BufferAttribute(v, 3))); const m = new T.Mesh(g, HILL); m.frustumCulled = false; scene.add(m); };
+        const build = (pos, nor, col, base) => { const g = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col], ['base', base]].forEach(([k, v]) => g.setAttribute(k, new T.Float32BufferAttribute(v, 3))); const m = new T.Mesh(g, HILL); m.frustumCulled = false; scene.add(m); };
         // 坡
-        const pos = [], nor = [], col = [], A = 220, R = [38, 46, 54, 62, 70, 78, 86, 94, 104, 116, 128], c = new T.Color(), at = (i, j) => { const a = i / A * PI * 2, x = Math.sin(a) * R[j], z = Math.cos(a) * R[j] - 3; return [x, high(x, z) - 0.3, z]; }, v1 = new T.Vector3();
+        const pos = [], nor = [], col = [], sink = [], A = 220, R = [38, 46, 54, 62, 70, 78, 86, 94, 104, 116, 128], c = new T.Color(), at = (i, j) => { const a = i / A * PI * 2, x = Math.sin(a) * R[j], z = Math.cos(a) * R[j] - 3; return [x, high(x, z) - 0.3, z]; }, v1 = new T.Vector3();
         const up = (x, z) => { const e = 1.5; return v1.set(high(x - e, z) - high(x + e, z), 2 * e, high(x, z - e) - high(x, z + e)).normalize(); };
-        for (let i = 0; i < A; i++) for (let j = 0; j < R.length - 1; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) { const [x, y, z] = at(i + p, j + q), n = up(x, z); pos.push(x, y, z); nor.push(n.x, n.y, n.z); c.set('#a3c795').lerp(new T.Color('#5c8f66'), S(0, 9, y)); col.push(c.r, c.g, c.b); }
-        build(pos, nor, col);
+        for (let i = 0; i < A; i++) for (let j = 0; j < R.length - 1; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) { const [x, y, z] = at(i + p, j + q), n = up(x, z); pos.push(x, y, z); sink.push(x, -2, z); nor.push(n.x, n.y, n.z); c.set('#a3c795').lerp(new T.Color('#5c8f66'), S(0, 9, y)); col.push(c.r, c.g, c.b); }
+        build(pos, nor, col, sink);
         // 樹：遠的樹顏色要跟山靠近，不然整片山會閃。近的多、遠的少，跟前面樹林同一組綠色
-        const tp = [], tn = [], tc = [], GREEN = ['#5f9a63', '#6ba872', '#4f8a5c', '#7db57c', '#558f5f', '#4a8156'], cone = new T.ConeGeometry(1, 1, 6, 1, true).toNonIndexed(), ball = new T.IcosahedronGeometry(1, 1), put = (g, x, y, z, w, h) => { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { tp.push(x + P.getX(i) * w, y + P.getY(i) * h, z + P.getZ(i) * w); v1.set(N.getX(i), N.getY(i) + 1.1, N.getZ(i)).normalize(); tn.push(v1.x, v1.y, v1.z); tc.push(c.r, c.g, c.b); } };
+        const tp = [], tn = [], tc = [], tb = [], GREEN = ['#5f9a63', '#6ba872', '#4f8a5c', '#7db57c', '#558f5f', '#4a8156'], cone = new T.ConeGeometry(1, 1, 6, 1, true).toNonIndexed(), ball = new T.IcosahedronGeometry(1, 1), put = (g, x, y, z, w, h, stay) => { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { tp.push(x + P.getX(i) * w, y + P.getY(i) * h, z + P.getZ(i) * w); v1.set(N.getX(i), N.getY(i) + 1.1, N.getZ(i)).normalize(); tn.push(v1.x, v1.y, v1.z); tc.push(c.r, c.g, c.b); if (stay) tb.push(...tp.slice(-3)); else tb.push(x, -2, z); } };
         for (let i = 0; i < 3000; i++) {
             const a = dice(i * 3) * PI * 2, r = 24 + 92 * Math.sqrt(dice(i * 3 + 1)), x = Math.sin(a) * r, z = Math.cos(a) * r - 3, k = dice(i * 3 + 2), y = high(x, z) - 0.2;
-            if ((z < 23.5 && z > -53 && Math.abs(x) < 58) || (Math.abs(z - 2) < 20 && y < 0.6)) continue;   // 原本的樹林和馬路
+            if ((z < 23.5 && z > -53 && Math.abs(x) < 58) || (Math.abs(z - 2) < 20 && y < 0.6) || Math.hypot(x, z) < (z > 0 ? 47 : 58)) continue;   // 原本的樹林和馬路
             c.set(GREEN[Math.floor(k * 97) % 6]); c.lerp(new T.Color('#5c8f66'), 0.72 * S(34, 70, r)); const s = (0.9 + k * 0.7) * (1 - 0.32 * S(34, 62, r)); if (k < 0.62) { put(cone, x, y + 1.25 * s, z, 1.35 * s, 2.6 * s); put(cone, x, y + 2.75 * s, z, 0.95 * s, 2.3 * s); } else put(ball, x, y + 1.35 * s, z, 1.35 * s, 1.5 * s);
         }
         for (let i = 0; i < 46; i++) {   // 草地上的石頭：山區的感覺
-            const x = (i % 2 ? 1 : -1) * (10 + 48 * dice(i * 7 + 900)), z = i % 3 ? -7.6 + 11 * dice(i * 7 + 901) : 23 + 9 * dice(i * 7 + 902), s = 0.22 + 0.5 * dice(i * 7 + 903) ** 2; c.set(['#a9aeb5', '#bfc3c9', '#969ca5'][i % 3]); put(ball, x, 0.05 + s * 0.2, z, s * 1.25, s * 0.75);
+            const x = (i % 2 ? 1 : -1) * (10 + 48 * dice(i * 7 + 900)), z = i % 3 ? -7.6 + 11 * dice(i * 7 + 901) : 23 + 9 * dice(i * 7 + 902), s = 0.22 + 0.5 * dice(i * 7 + 903) ** 2; c.set(['#a9aeb5', '#bfc3c9', '#969ca5'][i % 3]); put(ball, x, 0.05 + s * 0.2, z, s * 1.25, s * 0.75, true);
         }
-        build(tp, tn, tc); cone.dispose(); ball.dispose();
+        build(tp, tn, tc, tb); cone.dispose(); ball.dispose();
     }
     hills();
 
