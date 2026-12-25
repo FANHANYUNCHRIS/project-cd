@@ -28,8 +28,8 @@ function step(dt) {
     const d = Math.hypot(vx, vz); let go = 0; if (d) { const m = Math.min(SPEED * dt, goal ? d : 9), nx = x + vx / d * m, nz = z + vz / d * m, a = Math.atan2(vx, vz) / (Math.PI / 4), near = Math.round(a); if (Math.abs(((a - dir + 12) % 8) - 4) > 0.62) dir = (near + 8) % 8;   // 差很多才換方向，斜走時不會一直抖
         const ox = x, oz = z; if (!hit(nx, z)) x = nx; if (!hit(x, nz)) z = nz; go = Math.hypot(x - ox, z - oz) > m * 0.2 ? 1 : 0; if (!go) goal = null; }
     beat = go ? beat + dt * PACE : 0; const f = go ? FRAME[Math.floor(beat) % 4] : 0; map.offset.set(dir / 8, (2 - f) / 3);
-    const breath = go ? 0 : Math.sin(performance.now() / 620) * 0.006, hop = go ? Math.abs(Math.sin(beat * Math.PI / 2)) * 0.025 : 0; me.position.set(x, hop, z); shade.position.set(x, 0.01, z + 0.02); me.scale.set(TALL * wide, TALL * (1 + breath), 1);
-    const far = innerWidth < innerHeight ? 13 : 11; cam.position.set(x * 0.6, far * 0.62, z * 0.6 + far * 0.8); cam.lookAt(x * 0.6, 0.7, z * 0.6); me.rotation.x = -0.36; window.state = { x, z, dir, f, go };
+    const breath = go ? 0 : Math.sin(performance.now() / 620) * 0.006, hop = go ? Math.abs(Math.sin(beat * Math.PI / 2)) * 0.025 : 0; me.position.set(x, hop, z); shade.position.set(x, 0.01, z + 0.02); me.scale.set(TALL * wide, TALL * 1.21 * (1 + breath), 1);
+    const far = innerWidth < innerHeight ? 13 : 11; cam.position.set(x * 0.6, far * 0.62, z * 0.6 + far * 0.8); cam.lookAt(x * 0.6, 0.7, z * 0.6); window.state = { x, z, dir, f, go };
 }
 window.pose = (d, f) => { dir = d; map.offset.set(d / 8, (2 - f) / 3); };
 r.setAnimationLoop(n => { const t = n / 1000, dt = Math.min(0.05, t - was); was = t; step(dt); r.render(s, cam); });
