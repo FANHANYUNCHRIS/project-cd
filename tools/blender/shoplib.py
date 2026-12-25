@@ -59,6 +59,15 @@ def M(name, color, rough=0.6, metal=0.0, alpha=1.0, emit=None, emit_strength=1.0
     return m
 
 
+def _bread(e=0.0):
+    """磅蛋糕的剖面：底部小圓角、兩側微微外張、上面是圓頂。e＝往內縮多少"""
+    p = [(0.1 - 0.018 + 0.018 * math.sin(k * math.pi / 10), 0.018 - 0.018 * math.cos(k * math.pi / 10)) for k in range(6)]
+    p += [(0.1 + 0.004 * k / 4, 0.018 + 0.102 * k / 4) for k in range(1, 4)]
+    p += [(0.104 * math.cos(k * math.pi / 32), 0.12 + 0.105 * math.sin(k * math.pi / 32)) for k in range(17)]
+    p += [(-x, y) for x, y in reversed(p[:-1])]
+    return [(x * (1 - e / 0.104), 0.1125 + (y - 0.1125) * (1 - e / 0.1125)) for x, y in p]
+
+
 # ── 群組座標 ─────────────────────────────────────
 class Frame:
     def __init__(self, m=None):
@@ -92,6 +101,59 @@ class Frame:
         o = _obj(bm, 'ball')
         self._place(o, (x, y, z), (rx, ry, rz), (sx, sy, sz))
         return _finish(o, mat)
+
+    def skin(self, rings, mat, loop=True, caps=True):
+        """一圈一圈的點（網頁座標）連成一整塊，沒有接縫。loop＝每圈頭尾相接、caps＝兩端封起來"""
+        bm = bmesh.new()
+        vs = [[bm.verts.new((x, -z, y)) for x, y, z in r] for r in rings]
+        n = len(rings[0])
+        for p, q in zip(vs, vs[1:]):
+            for i in range(n if loop else n - 1):
+                j = (i + 1) % n
+                bm.faces.new((p[i], p[j], q[j], q[i]))
+        if caps:
+            bm.faces.new(list(reversed(vs[0])))
+            bm.faces.new(vs[-1])
+        if loop:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        o = _obj(bm, 'skin')
+        self._place(o, (0, 0, 0), (0, 0, 0))
+        return _finish(o, mat)
+
+    # ── 磅蛋糕：整條、切片、淋面都是一體成形（擁有者 2026-12-25 截圖：接縫很怪、切片會閃）
+    def loaf(self, mat, L=0.42, inset=0.0, round=0.028):
+        rings = []
+        for s in (-1, 1):
+            st = [(L / 2 - round * (1 - math.sin(k * math.pi / 12)), round * (1 - math.cos(k * math.pi / 12))) for k in range(6, -1, -1)]
+            for z, e in (st if s < 0 else reversed(st)):
+                rings.append([(x, y, s * z) for x, y in _bread(inset + e)])
+        return self.skin(rings, mat)
+
+    def icing(self, mat, L=0.36, seed=0):
+        half, out = [(0.104 * math.sin(k * math.pi / 40), 0.12 + 0.105 * math.cos(k * math.pi / 40)) for k in range(21)] + [(0.104 - 0.004 * k / 10, 0.12 - 0.012 * k) for k in range(1, 10)], []
+        dist = [0]
+        for p, q in zip(half, half[1:]):
+            dist.append(dist[-1] + math.dist(p, q))
+
+        def at(d):                                                       # 從頂端往下走 d 的位置
+            i = max(i for i in range(len(dist) - 1) if dist[i] <= d or i == 0)
+            t = min(1, (d - dist[i]) / (dist[i + 1] - dist[i]))
+            return [half[i][c] + (half[i + 1][c] - half[i][c]) * t for c in (0, 1)]
+        N, Q = 72, 18
+        for k in range(N + 1):
+            z = (k / N - 0.5) * L
+            end = 1 - abs(2 * k / N - 1) ** 10
+            row = []
+            for j in range(Q, -Q - 1, -1):
+                u, side = abs(j) / Q, 1 if j >= 0 else -1
+                w = 0.5 + 0.5 * math.cos(z * 2 * math.pi / 0.072 + side * 0.9 + seed)
+                deep = 0.135 + 0.055 * w ** 1.5 * (0.65 + 0.35 * math.sin(z * 31 + side * 2 + seed))
+                x, y = at(u * deep)
+                h = 0.011 * (1 - u ** 8) * end - 0.003
+                n = math.hypot(x, max(0, y - 0.12)) or 1
+                row.append((side * (x + h * x / n), y + h * max(0, y - 0.12) / n, z))
+            out.append(row)
+        return self.skin(out, mat, loop=False, caps=False)
 
     def torus(self, R, r, x, y, z, mat, axis='z', seg=48, rx=0, ry=0):
         """axis='z'：圓環立著面向鏡頭（像錶框）；axis='y'：平放"""

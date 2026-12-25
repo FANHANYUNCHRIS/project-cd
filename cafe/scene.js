@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=25'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=25')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=26'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=26')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -224,17 +224,18 @@ function start() {
         if (area) area.userData.redraw(); renderer.shadowMap.needsUpdate = true;
     }
     function benches() {   // 甜點桌上的四種樣子
-        const mat = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), WHITE = mat('#fafafa', 0.5), STEEL = mat('#c9cdd3', 0.3, 0.6), CYAN = mat('#3ccfd3'), PINK = mat('#ff7eb3'), DARK = mat('#1d1d1f'), BATTER = mat('#ffe3a1'), EGG = mat('#f3dfcc'), CRUST = ['#d68a3c', '#5a3423', '#efc43f'].map(c => mat(c)), INNER = ['#ffdc83', '#a26e4c', '#fff0a0'].map(c => mat(c));
+        const mat = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), WHITE = mat('#fafafa', 0.5), STEEL = mat('#d3d6da', 0.35, 0.15), DEEP = mat('#a9adb3', 0.5), CYAN = mat('#3ccfd3'), PINK = mat('#ff7eb3'), DARK = mat('#1d1d1f'), BATTER = mat('#ffe3a1'), EGG = mat('#f3dfcc'), CRUST = ['#d68a3c', '#5a3423', '#efc43f'].map(c => mat(c)), INNER = ['#ffdc83', '#a26e4c', '#fff0a0'].map(c => mat(c));
         const out = new T.Shape(); out.moveTo(-0.09, 0.01); out.lineTo(0.09, 0.01); out.lineTo(0.095, 0.12); out.absarc(0, 0.12, 0.095, 0, PI); out.lineTo(-0.09, 0.01); const bread = new T.ExtrudeGeometry(out, { depth: 0.38, bevelSize: 0.01, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 14 }); bread.translate(0, 0, -0.19);
         const put = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, box = (g, w, h, d, m, x, y, z) => put(g, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z), pot = (g, r0, r1, h, m, x, y, z) => put(g, new T.CylinderGeometry(r0, r1, h, 32), m, x, y + h / 2, z);
         const loaf = (g, k, x, y, z) => { put(g, bread, CRUST[k], x, y, z); box(g, 0.03, 0.014, 0.28, INNER[k], x, y + 0.218, z); }, bowl = (g, r, m, fill, x, y, z) => { pot(g, r, r * 0.6, r * 0.85, m, x, y, z); if (fill) pot(g, r * 0.88, r * 0.88, 0.01, fill, x, y + r * 0.85 - 0.004, z); };
-        const handle = new T.TorusGeometry(0.07, 0.015, 10, 24, PI), PURE = new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35 });   // 手提袋：黑袋、白提把
+        const handle = new T.TorusGeometry(0.07, 0.015, 10, 24, PI);   // 手提袋：白紙袋、黑提把
+        const mold = (g, x, z) => { box(g, 0.25, 0.015, 0.52, DEEP, x, 0, z); [-0.119, 0.119].forEach(d => box(g, 0.012, 0.15, 0.52, STEEL, x + d, 0, z)); [-0.254, 0.254].forEach(d => box(g, 0.25, 0.15, 0.012, STEEL, x, 0, z + d)); };   // 空的長條模
         const make = f => { const g = new T.Group(); g.position.set(3.4, F2 + 0.9, 0.7); g.visible = false; f(g); up.add(g); return g; };
         bench = {
             prep: make(g => { [WHITE, CYAN].forEach((m, i) => box(g, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45)); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; box(g, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(g, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = put(g, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14); e.scale.y = 1.25; } }),
-            bake: make(g => { for (let k = 0; k < 3; k++) box(g, 0.25, 0.16, 0.52, STEEL, -0.42 + k * 0.42, 0, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }),
-            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); box(g, 0.32, 0.34, 0.17, DARK, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, PURE, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); } }),
-            rest: make(g => { bowl(g, 0.23, WHITE, null, -0.4, 0, -1.3); box(g, 0.34, 0.03, 0.24, CYAN, 0.35, 0, -1.3); for (let k = 0; k < 3; k++) box(g, 0.25, 0.16, 0.52, STEEL, -0.42 + k * 0.42, 0, -0.55); })
+            bake: make(g => { for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }),
+            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); box(g, 0.32, 0.34, 0.17, WHITE, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, DARK, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); } }),
+            rest: make(g => { bowl(g, 0.23, WHITE, null, -0.4, 0, -1.3); box(g, 0.34, 0.03, 0.24, CYAN, 0.35, 0, -1.3); for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, -0.55); })
         };
     }
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物

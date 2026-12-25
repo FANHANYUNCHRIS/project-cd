@@ -82,9 +82,8 @@ def laptop(F, x, y, z, ry=0):
 def cake(F, x, y, z, kind, s=1.0, ry=0):
     a, b = CAKES[kind]
     c = F.at(x, y, z, ry, s)
-    c.box(0.2, 0.13, 0.42, 0, 0, 0, a, bevel=0.03, seg=3)
-    c.cyl(0.1, 0.1, 0.41, 0, 0.125 - 0.205, 0, a, seg=20, bevel=0.02, rx=PI / 2)
-    c.box(0.03, 0.02, 0.3, 0, 0.218, 0, b, bevel=0.008)
+    c.loaf(a)
+    c.ball(0.15, 0, 0.222, 0, b, sx=0.11, sy=0.05, seg=20)                  # 頂端的裂口
 
 
 def carton(F, x, y, z, s=1.0, ry=0):

@@ -44,9 +44,8 @@ R = ROOT.at(0, 0.12, 0)           # 店內地板高度 0.12
 def cake(F, x, y, z, kind, s=1.0, ry=0):
     a, b = CAKES[kind]
     c = F.at(x, y, z, ry, s)
-    c.box(0.2, 0.13, 0.42, 0, 0, 0, a, bevel=0.03, seg=3)
-    c.cyl(0.1, 0.1, 0.41, 0, 0.125 - 0.205, 0, a, seg=24, bevel=0.02, rx=PI / 2)
-    c.box(0.03, 0.02, 0.3, 0, 0.218, 0, b, bevel=0.008)
+    c.loaf(a)
+    c.ball(0.15, 0, 0.222, 0, b, sx=0.11, sy=0.05, seg=20)                  # 頂端的裂口
 
 
 def plant(F, x, z, s=1.0, tall=False):
@@ -178,23 +177,17 @@ def hero(F, x, y, z, kind):                                                # 一
     a, b = CAKES[kind]
     F.box(0.86, 0.018, 0.42, x, y, z, mCer, bevel=0.006)
     c = F.at(x, y + 0.018, z, PI / 2, 1.5)
-    c.box(0.2, 0.13, 0.42, 0, 0, 0, a, bevel=0.03, seg=4)
-    c.cyl(0.1, 0.1, 0.41, 0, 0.125 - 0.205, 0, a, seg=40, bevel=0.02, rx=PI / 2)
-    if kind == 'plain':                                                    # 原味：中間一道裂口
-        c.box(0.034, 0.02, 0.32, 0, 0.217, 0, b, bevel=0.009)
-    else:                                                                  # 巧克力、檸檬：上面一層淋面，邊緣往下流一點
-        t = M('glaze_choco', '#3a1f15', 0.3) if kind == 'choco' else mCer
-        c.cyl(0.103, 0.103, 0.36, 0, 0.13 - 0.18, 0, t, seg=40, bevel=0.03, rx=PI / 2)
-        for k in range(5):
-            for sx in (-1, 1):
-                c.ball(0.022, sx * 0.1, 0.128 - 0.012 * ((k + sx) % 3), -0.15 + k * 0.075, t, sy=1.9, sx=0.5, seg=12)
+    c.loaf(a)
+    if kind == 'plain':                                                    # 原味：頂端一道裂口
+        c.ball(0.16, 0, 0.221, 0, b, sx=0.13, sy=0.06, seg=32)
+    else:                                                                  # 巧克力、檸檬：一整片淋面，邊緣自然往下流
+        c.icing(M('glaze_choco', '#3a1f15', 0.3) if kind == 'choco' else mCer, seed=1.3 if kind == 'choco' else 0)
 
 
-def cut(F, x, y, z, kind):                                                 # 切片：正面看得到裡面的顏色
+def cut(F, x, y, z, kind):                                                 # 切片：正面看得到裡面的顏色，跟外皮差 4 毫米，不會閃
     a, b = CAKES[kind]
-    for m, w, t, dz in ((a, 1.0, 0.045, 0), (b, 0.86, 0.006, 0.024)):
-        F.box(0.2 * w, 0.13 * w, t, x, y + 0.13 * (1 - w) / 2, z + dz, m, bevel=0.002)
-        F.cyl(0.1 * w, 0.1 * w, t, x, y + 0.125 - t / 2, z + dz, m, seg=32, bevel=0.002, rx=PI / 2)
+    F.at(x, y, z).loaf(a, L=0.045, round=0.004)
+    F.at(x, y, z + 0.0225).loaf(b, L=0.008, inset=0.012, round=0.002)
 
 
 counter(1.23, 6.86)                                                        # 靠電梯那一側（擁有者 2026-12-25）
