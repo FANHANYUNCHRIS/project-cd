@@ -23,6 +23,10 @@
     if (pick === 'day' && real) { alt = 42; az = 150; } if (pick === 'night' && !real) { alt = -30; az = 300; }
     return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
   };
+  /* 店的營業時間（擁有者 2026-12-25：店要跟著現實的營業時間開關）。照台北時間；off＝公休的星期幾（0 是星期日）。
+     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息 */
+  window.cafeHours = { off: [1], from: 6, to: 23 };
+  window.cafeOpen = function () { var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
   // 瀏覽器會留舊畫面十分鐘：背景問一次有沒有新版，有就馬上換（一個分頁只換一次，已經開始點就不換）
   var mine = +((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1], touched = false; ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = true; }, { once: true, passive: true }); });
   if (mine && location.protocol === 'https:') fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { var n = +(t.match(/boot\.js\?v=(\d+)/) || [])[1]; if (n > mine && !touched && sessionStorage.getItem('cafe-new') !== String(n)) { sessionStorage.setItem('cafe-new', n); location.reload(); } }).catch(function () {});
@@ -31,12 +35,12 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=45">
-<script src="cafe/site.js?v=45" defer><\/script>
-<script src="cafe/app.js?v=45" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=46">
+<script src="cafe/site.js?v=46" defer><\/script>
+<script src="cafe/app.js?v=46" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=45" defer><\/script>
-<script src="cafe/scene.js?v=45" defer><\/script>
+<script src="cafe/street.js?v=46" defer><\/script>
+<script src="cafe/scene.js?v=46" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>

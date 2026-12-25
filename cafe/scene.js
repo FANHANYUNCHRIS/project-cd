@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=29'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=29')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=30'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=30')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -201,7 +201,7 @@ function start() {
     function ride(dt) {
         const s = town.supply(clock), k = s.stay, { up: rise, down: sink } = town.LIFT; lift.hold = Math.max(0, lift.hold - dt);
         if (Math.abs(lift.y - stops[0]) < 0.02 && s.busy !== lift.goods && (s.busy || lift.y === stops[0])) lift.goods = s.busy;   // 在一樓才換成載貨或載人
-        const top = lift.goods ? +(s.busy && k > rise && k < sink) : s.busy ? 0 : lift.hold ? lift.at : !calm && clock % 40 < 13 ? 1 : 0, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
+        const top = lift.goods ? +(s.busy && k > rise && k < sink) : s.busy ? 0 : lift.hold ? lift.at : !calm && window.cafeOpen() && clock % 40 < 13 ? 1 : 0, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
         gates.forEach(g => { const want = here && (lift.goods || lift.hold || top) && g.i === top && !(lift.goods && (Math.abs(k - rise + 0.35) < 0.36 || Math.abs(k - sink + 0.35) < 0.36)) ? 1 : 0; g.open += Math.max(-dt * 1.8, Math.min(dt * 1.8, want - g.open)); g.pair.forEach(({ g: m, s }) => { m.scale.x = 1 - g.open * 0.86; m.position.x = LX + s * (0.53 + g.open * 0.45); }); });
         if (!here && gates.every(g => g.open < 0.02)) { const d = to - lift.y; lift.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.8, 0.2 + Math.abs(d) * 2.4)); if (Math.abs(to - lift.y) < 0.008) lift.y = to; }   // 要比上面 here 的 0.005 大，不然會停在差一點點的地方卡住
         roof.constant = CUT.rear.value; behind.visible = floor !== 1; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1;
@@ -215,9 +215,9 @@ function start() {
         prep: { word: '早上備料', steps: [TABLE, MIXER, TABLE, MIXER, ROAST, BREW] },
         bake: { word: '下午出爐', steps: [OVEN, TABLE, [1.8, -1.9], TASTE, [2.1, -1.9], OVEN, BREW] },
         pack: { word: '晚上包裝', steps: [SIDE, [1.8, -1.9], TABLE, [1.8, -1.9], [-1.3, -1.9], ...DESK, [-1.3, -1.9], [1.8, -1.9]] },
-        rest: { word: '深夜收工', steps: [...DESK.map(p => p[4] ? [p[0], p[1], 40, p[3], p[4]] : p), [-1.3, -1.9], BREW, [-1.3, -1.9]] }
+        rest: { word: '收工休息', steps: [...DESK.map(p => p[4] ? [p[0], p[1], 40, p[3], p[4]] : p), [-1.3, -1.9], BREW, [-1.3, -1.9]] }
     };
-    const phase = () => { const h = ((window.cafeSky().now + 288e5) % 864e5) / 36e5; return h < 6 || h >= 23 ? 'rest' : h < 12 ? 'prep' : h < 18 ? 'bake' : 'pack'; };
+    const phase = () => { const h = ((window.cafeSky().now + 288e5) % 864e5) / 36e5; return !window.cafeOpen() ? 'rest' : h < 12 ? 'prep' : h < 18 ? 'bake' : 'pack'; };
     function change() {
         const n = phase(); if (n === shift || !team.length) return; shift = n; Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
         crewPlan.splice(0, crewPlan.length, ...SHIFT[n].steps); const p = team[0], s = crewPlan[0]; p.i = 0; p.left = s[2] || 0; p.yaw = s[3] || 0; p.sitting = 0; p.root.position.set(s[0], F2, s[1]);
@@ -240,12 +240,12 @@ function start() {
         };
     }
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
-        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝深夜收工，極致是算出來的。').catch(() => {}))]);
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝收工休息，極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
         lit(room); boards(); benches();
         crewPlan.push(...SHIFT[phase()].steps); team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, crewPlan)];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
-        if (!stopped) { up.add(room); shift = ''; change(); }
+        if (!stopped) { up.add(room); shift = ''; change(); light(); }
     }
     const boards = () => {
         [[-4, 2.6, '辦公區', '回訊息、文書'], [2.65, 3.0, '烘豆・甜點區', '']].forEach(([x, w, a, b], i) => { const m = sign(w, 0.8, x, F2 + 2.55, -3.88, (c, w, h) => {
@@ -257,7 +257,7 @@ function start() {
         g.lineWidth = 9; g.lineJoin = 'round'; [['#3CCFD3', [260, 190, 150, 128, 112, 100]], ['#FF7EB3', [285, 262, 226, 196, 182, 150]]].forEach(([k, ys]) => { g.strokeStyle = k; g.beginPath(); ys.forEach((y, i) => g.lineTo(330 + i * 73, y)); g.stroke(); });
         ['#1D1D1F', '#3CCFD3', '#FF7EB3', '#1D1D1F'].forEach((k, i) => { g.fillStyle = k; g.fillRect(784 + i * 50, 160 - 22 * (i + 1), 32, 22 * (i + 1)); }); g.fillStyle = '#3CCFD3'; g.fillRect(776, 232, 200, 18); g.fillStyle = '#D2D2D7'; g.fillRect(776, 264, 160, 14); g.fillRect(776, 292, 120, 14);
         const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; const geo = new T.PlaneGeometry(1, 0.46, 28, 1), at = geo.attributes.position, R = 1.33; for (let i = 0; i < at.count; i++) { const a = at.getX(i) * 1.05; at.setX(i, R * Math.sin(a)); at.setZ(i, 0.02 + R - R * Math.cos(a)); }
-        const screen = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex })); screen.position.set(-4, F2 + 1.23, -3.47); up.add(screen);
+        const screen = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex })); monitor = screen.material; screen.position.set(-4, F2 + 1.23, -3.47); up.add(screen);
     };
 
     /* 整棟店的外觀：第一次拉遠才下載 */
@@ -268,7 +268,11 @@ function start() {
         if (renderer.compileAsync) await renderer.compileAsync(house, camera, scene);
         if (!stopped) out.add(house);
     }
-    let pad = null; const hull = [], hall = [cargo.children[0].material, cargo.children[2].material], glass = [], lit = o => { o.traverse(m => { if (m.isMesh && m.material.name === 'pad_light') pad = m.material; if (m.isMesh && /^hall|^deck/.test(m.material.name)) hall.push(m.material); if (m.isMesh && m.material.name === 'glass_dark') { m.material.color.set('#a9c8cf'); glass.push(m.material); } }); light(); };
+    /* 休息時的店面：窗簾放下、燈關掉、螢幕關掉、門上掛一塊小牌子（擁有者 2026-12-25：沒營業的時候店是關的） */
+    const night = new T.Group(); let monitor = null; const leds = []; night.visible = false; out.add(night);
+    [-1, 1].forEach(s => [[2.5, '#f1f1ef', 2.18], [0.05, '#1d1d1f', 0.9]].forEach(([h, c, y]) => { const m = new T.Mesh(new T.BoxGeometry(4.75, h, 0.03), new T.MeshStandardMaterial({ color: c, roughness: 0.85 })); m.position.set(s * 3.58, y, 3.84); night.add(m); }));
+    sign(0.72, 0.4, 0.56, 1.78, 4.05, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.42); c.fillText('休息中', w / 2, h * 0.38); font(c, 700, h * 0.2); c.fillText('網站照常下單', w / 2, h * 0.78); }, night);
+    let pad = null; const hull = [], hall = [cargo.children[0].material, cargo.children[2].material], glass = [], lit = o => { o.traverse(m => { if (m.isMesh && /^led/.test(m.material.name) && !leds.includes(m.material)) { m.material.userData.on = m.material.emissiveIntensity; leds.push(m.material); } if (m.isMesh && m.material.name === 'pad_light') pad = m.material; if (m.isMesh && /^hall|^deck/.test(m.material.name)) hall.push(m.material); if (m.isMesh && m.material.name === 'glass_dark') { m.material.color.set('#a9c8cf'); glass.push(m.material); } }); light(); };
 
     /* 光線：太陽的位置照台北現在的時間算（boot.js 的 cafeSky），雲、雨、霧照氣象署的觀測（app.js 的 cafeWeather） */
     const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0;
@@ -278,9 +282,10 @@ function start() {
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
         else { sun.position.set(14, 26, 20); sun.intensity = 0.5 * (1 - 0.5 * w.cloud); sun.color.set('#9fb4e0'); }
+        town.hours(window.cafeOpen()); const off = town.closed(), on = off ? 0.06 : 1; night.visible = off; leds.forEach(m => { m.emissiveIntensity = m.userData.on * on; }); if (monitor) monitor.color.set(off ? '#1d1d1f' : '#ffffff'); if (team[0]) team[0].root.scale.setScalar(off ? 0.0001 : 0.97);   // 客人都走了才關燈
         if (pad) pad.emissiveIntensity = 0.15 + 1.1 * (1 - d);   // 停機坪外圈的青色光，天黑才亮
-        hall.forEach(m => { m.emissive.set('#fff1dd'); m.emissiveIntensity = (m.name === 'hall' ? 0.55 : 0.4) * (1 - d); });   // 二樓後面走廊的燈
-        lamps.forEach(l => { l.intensity = 15 * (1 - d) + 2.5 * wetness * d; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d); });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
+        hall.forEach(m => { m.emissive.set('#fff1dd'); m.emissiveIntensity = (m.name === 'hall' ? 0.55 : 0.4) * (1 - d) * on; });   // 二樓後面走廊的燈
+        lamps.forEach(l => { l.intensity = (15 * (1 - d) + 2.5 * wetness * d) * on; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d) * on; });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
         const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#34363c', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#8a8a94', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#6f8a93', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#0a0b10', '#eaf0f8', e).lerp(mix('#0a0b10', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
         change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
@@ -380,7 +385,7 @@ function start() {
     Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear'), ready[0] = facade()]).then(async ([cafe, v, tree, car, back]) => {
         lit(back); behind.add(back); back.traverse(o => { if (o.isMesh && o.material.name.startsWith('shell')) { o.visible = floor !== 0; hull.push(o); } if (o.isMesh && o.material.transparent) { o.material.roughness = 1; if (o.material.name.endsWith('pane')) { o.material.color.set('#e8f4f6'); o.material.opacity = 0.12; } } });   // 背面的玻璃不要映出路燈的亮點，看起來像一顆燈泡（擁有者 2026-12-25 截圖）
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
-        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
+        lit(cafe); cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
         [-1, 1].forEach(s => { sign(1.3, 0.26, 1.5 + s * 0.895, 0.6, -6.45, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 17, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());

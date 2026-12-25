@@ -104,7 +104,7 @@
     const s = window.cafeSky(), r = document.documentElement, t = s.dark ? 'dark' : 'light', bar = $('meta[name="theme-color"]');
     if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
     window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; const w = window.cafeWeather;   // 超過三小時的觀測不用
-    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : ''); $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-met').hidden = !w.met; }   // 按月亮換白天晚上時也要看得到（擁有者 2026-12-25）
+    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '') + (window.cafeOpen() ? '' : '　休息中'); $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-met').hidden = !w.met; }   // 按月亮換白天晚上時也要看得到（擁有者 2026-12-25）
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
