@@ -130,7 +130,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const LINK = {}; 'S-A S-B A2-B2 A-E1 B-E2 A2-E3 B2-E4 A-A2z B-B2z'.split(' ').forEach(s => { const gate = /z$/.test(s) ? 'z' : '', [a, b] = s.replace(/z$/, '').split('-'); (LINK[a] = LINK[a] || []).push([b, gate]); (LINK[b] = LINK[b] || []).push([a, gate]); });
     const GATE = { z: [11, 14.2] }, SIDE = 0.45;   // 可以開始過馬路的秒數；靠右走的距離
     // 位子：坐的地方、面向、從走道走進去的路
-    const SEAT = [...[-1.5, 0.6, 2.7].flatMap(z => [{ x: -3.7, z, face: -PI / 2, way: [[-2.8, z - 0.55], [-3.6, z - 0.5]] }, { x: -5.4, z, face: PI / 2, way: [[-2.8, z - 1.05], [-4.9, z - 1.05]] }])];
+    const SEAT = [...[-0.9, 1.1, 3.1].flatMap(z => [{ x: -3.7, z, face: -PI / 2, way: [[-2.8, z - 0.55], [-3.6, z - 0.5]] }, { x: -5.4, z, face: PI / 2, way: [[-2.8, z - 1.05], [-4.9, z - 1.05]] }])];
     SEAT.forEach(s => { s.who = null; });
     const LINE = [0, 0.95, 1.9, 2.85], queue = []; let clock = 15, wet = 0;
     const go = (x, z, fast) => ({ x, z, fast });

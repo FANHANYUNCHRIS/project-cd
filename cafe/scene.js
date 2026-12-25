@@ -146,7 +146,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=14'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=14')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=15'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=15')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -177,7 +177,7 @@ function start() {
         });
     });
     const plate = (text, w, h, x, y, z, to, bg = '#1D1D1F') => sign(w, h, x, y, z, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, H * 0.72); c.fillText(text, W / 2, H * 0.54); }, to);
-    plate('洗手間', 0.66, 0.2, 5.27, 2.42, -1.055, low); plate('安全出口', 0.95, 0.27, 5.1, F2 + 2.82, -3.9, up, '#12834a'); plate('電梯・樓梯', 1.2, 0.26, 5.1, F2 + 2.4, -3.87, up);
+    plate('洗手間', 0.66, 0.2, -5.22, 2.44, -2.465, low); plate('安全出口', 0.95, 0.27, 5.1, F2 + 2.82, -3.9, up, '#12834a'); plate('電梯・樓梯', 1.2, 0.26, 5.1, F2 + 2.4, -3.87, up);
     const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝背面整組（電梯、樓梯）；看一樓時二樓是切掉的，所以整組收起來，才不會懸空
     [['電梯', 1.1, 5.1, 2.85, -8.015], ['送貨置物區', 1.95, 1.6, F2 - 0.3, -7.27], ['逃生樓梯', 1.7, -1.05, F2 - 0.3, -6.42, '#12834a']].forEach(([s, w, x, y, z, bg]) => { plate(s, w, 0.42, x, y, z, tags, bg).rotation.y = Math.PI; });
 
