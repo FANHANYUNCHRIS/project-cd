@@ -66,10 +66,10 @@ for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82,
 for x in (-0.85, 0.85):
     R.box(0.42, 0.012, 2.7, x, PAD + 0.03, PADZ, mMark, bevel=0)
 R.box(1.28, 0.012, 0.42, 0, PAD + 0.03, PADZ, mMark, bevel=0)
-# 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，跟地板齊平，只有一圈細黑邊。後半段屋頂是 rear.py 的，地面高 7.42
+# 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，平常蓋著一個跟設備箱同高、同深的蓋子，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
-R.box(5.6, 0.82, 1.5, 2.4, BACK, -6.9, mWhite, bevel=0.02)
-R.box(5.2, 0.02, 1.1, 2.4, BACK + 0.82, -6.9, mBlack, bevel=0)
+R.box(5.6, 0.82, 1.86, 2.4, BACK, -6.96, mWhite, bevel=0.02)
+R.box(5.2, 0.02, 1.46, 2.4, BACK + 0.82, -6.96, mBlack, bevel=0)
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
 R.box(0.06, 0.012, d - c, a - 0.03, BACK, (c + d) / 2, mBlack, bevel=0)

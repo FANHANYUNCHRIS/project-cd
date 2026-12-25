@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=30'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=30')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=31'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=31')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -198,13 +198,16 @@ function start() {
     const gates = [[-6.66, 0], [-6.66, 1], [-8.16, 0]].map(([z, i], n) => ({ i, n, open: 0, pair: [-1, 1].map(s => { const g = crate(LX, z, [[1.05, n % 2 ? 2.24 : 2.4, 0.03, 0, n % 2 ? 1.12 : 1.2, 0, '#b9d3d8']], 0.5); g.position.y = stops[i] - 0.01; inner.push(g); return { g, s }; }) }));
     // 平常電梯是空的、停在一樓、門關著；只有送貨員來、或換樓層時才動（擁有者 2026-12-25：裡面不要一直站著一個人）
     const board2 = n => { if (!lift.goods) { lift.y = stops[n - 1]; lift.at = n - 1; lift.hold = 7; } };   // 換樓層時，電梯剛好在那層
+    /* 屋頂開口的蓋子（擁有者 2026-12-25）：跟旁邊的設備箱同高、同深，後面那邊是轉軸；有人走樓梯上來才掀開（開多少在 street.js 的 climb()） */
+    const lid = { k: 0, g: new T.Group() }; { const W = 3.56, H = 0.82, D = 1.86, w = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.6 }), k = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 }), box = (a, b, c, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(a, b, c), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; lid.g.add(o); };
+        box(W, 0.05, D, 0, -0.025, D / 2, w); box(W - 0.4, 0.02, D - 0.4, 0, 0.01, D / 2, k); box(W, H - 0.05, 0.05, 0, -H / 2 - 0.025, D - 0.025, w); [-1, 1].forEach(s => box(0.05, H - 0.05, D - 0.05, s * (W / 2 - 0.025), -H / 2 - 0.025, D / 2 - 0.025, w)); lid.g.position.set(-3.7, 7.42 + H, -7.89); out.add(lid.g); }
     function ride(dt) {
         const s = town.supply(clock), k = s.stay, { up: rise, down: sink } = town.LIFT; lift.hold = Math.max(0, lift.hold - dt);
         if (Math.abs(lift.y - stops[0]) < 0.02 && s.busy !== lift.goods && (s.busy || lift.y === stops[0])) lift.goods = s.busy;   // 在一樓才換成載貨或載人
         const top = lift.goods ? +(s.busy && k > rise && k < sink) : s.busy ? 0 : lift.hold ? lift.at : !calm && window.cafeOpen() && clock % 40 < 13 ? 1 : 0, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
         gates.forEach(g => { const want = here && (lift.goods || lift.hold || top) && g.i === top && !(lift.goods && (Math.abs(k - rise + 0.35) < 0.36 || Math.abs(k - sink + 0.35) < 0.36)) ? 1 : 0; g.open += Math.max(-dt * 1.8, Math.min(dt * 1.8, want - g.open)); g.pair.forEach(({ g: m, s }) => { m.scale.x = 1 - g.open * 0.86; m.position.x = LX + s * (0.53 + g.open * 0.45); }); });
         if (!here && gates.every(g => g.open < 0.02)) { const d = to - lift.y; lift.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.8, 0.2 + Math.abs(d) * 2.4)); if (Math.abs(to - lift.y) < 0.008) lift.y = to; }   // 要比上面 here 的 0.005 大，不然會停在差一點點的地方卡住
-        roof.constant = CUT.rear.value; behind.visible = floor !== 1; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1;
+        roof.constant = CUT.rear.value; behind.visible = floor !== 1; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1; town.spot.out = floor === 0; if (lid.k !== town.hatch.open) { lid.k = town.hatch.open; lid.g.rotation.x = -1.5 * lid.k * lid.k * (3 - 2 * lid.k); renderer.shadowMap.needsUpdate = true; }
     }
 
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */

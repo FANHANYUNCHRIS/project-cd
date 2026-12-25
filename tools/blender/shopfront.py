@@ -274,7 +274,14 @@ def rear(R, top):
     up(0.012, 1.0, TOWER + 0.012, -6.9, F2 + 0.02, F2 + 2.2, dBlack, 0)
     up(0.012, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
     up(0.03, 0.3, TOWER + 0.035, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
-    up(GLASS[1] - GLASS[0], 0.02, sum(GLASS) / 2, PLANE, 0.1, CEIL, mPane, 0)                 # 樓梯間：一整片玻璃，沒有直框
+    # 樓梯間：固定式膠合安全玻璃，打不開，看得到裡面的樓梯；加黑框和看得出來的顏色，才不會像沒裝玻璃（擁有者 2026-12-25：鏤空會有壞人進來）
+    g0, g1, gm, F = GLASS[0], GLASS[1], sum(GLASS) / 2, 0.07
+    up(g1 - g0, 0.02, gm, PLANE, 0.1, CEIL, M('stair_glass', '#a9d0d8', 0.3, 0.0, alpha=0.34), 0)
+    for x in (g0 + F / 2, gm, g1 - F / 2):
+        up(F, 0.07, x, PLANE, 0.1, CEIL, mBlack, 0)
+    for y in (0.1, F2 - 0.16, CEIL - F):
+        for x0, x1 in ((g0 + F, gm - F / 2), (gm + F / 2, g1 - F)):
+            up(x1 - x0, 0.07, (x0 + x1) / 2, PLANE, y, y + F, mBlack, 0)
     mStair = M('hall', '#ffffff', 0.8)                                                       # 裡面的牆，晚上跟二樓走廊一起亮
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, HOUSE - 0.025, 2.96, CEIL, mStair, 0)
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, -6.05, 0.1, 2.95, mStair, 0)
