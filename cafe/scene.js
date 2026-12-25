@@ -351,8 +351,8 @@ function start() {
     /* 鏡頭 */
     let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
-    const WIDE = [190, 400, 560];   // 全景：最近、一開始、最遠幾公尺（擁有者 2026-12-26：店變成很小一點，整個畫面是山區）
-    const lean = () => pano ? 0.31 + 0.09 * (1 - Math.cos(0.66 + yaw)) : floor ? 0.53 : Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : Math.min(0.1, lean()), Math.min(1.45, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const WIDE = [190, 480, 640];   // 全景：最近、一開始、最遠幾公尺（擁有者 2026-12-26：店變成很小一點，整個畫面是山區）
+    const lean = () => pano ? 0.235 + 0.21 * (1 - Math.cos(0.66 + yaw)) : floor ? 0.53 : Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : Math.min(0.1, lean()), Math.min(1.45, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -501,7 +501,7 @@ function start() {
         });
         posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         trees.forEach(t => {   // 從樹往鏡頭的反方向看過去，會碰到店就先收起來
-            let block = false; const far = t.wild ? 17 : 8.2, bx = t.wild ? 7.5 : 6.5, bz = t.wild ? 4.8 : 3.6; for (let d = 0; d < far; d += 0.9) if (Math.abs(t.x - sx * d) < bx && Math.abs(t.z - sz * d) < bz) { block = true; break; }
+            let block = pano && (Math.abs(t.x) > 25 || t.z < -19 || t.z > 9); const far = t.wild ? 17 : 8.2, bx = t.wild ? 7.5 : 6.5, bz = t.wild ? 4.8 : 3.6; for (let d = 0; d < far; d += 0.9) if (Math.abs(t.x - sx * d) < bx && Math.abs(t.z - sz * d) < bz) { block = true; break; }
             const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
         });
         const whole = !(floor && lower.back > 0.02); inner.forEach(o => { if (o.visible !== whole) { o.visible = whole; busy = true; } });
@@ -519,7 +519,7 @@ function start() {
         now.p.lerp(goal.p, k); now.zoom += (goal.zoom * mag - now.zoom) * k; now.shift += (goal.shift - now.shift) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
         tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.min(1.45, tilt + 0.06 * rear), d = base * now.zoom * (1 + 0.3 * rear); eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear);   // 外觀轉到背面：拉開一點，電梯和車都拍進來
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
-        camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = pano ? 2200 : 320; camera.fov = pano ? 46 : 22;   // 全景用廣角，遠方的山稜和天空才進得來
+        camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = pano ? 2200 : 320; camera.fov = pano ? (W < H ? 76 : 54) : 22;   // 全景用廣角，遠方的山稜和天空才進得來
 
         // 外觀：不管轉到哪一面、拉多遠，整棟房子都在導覽列的正下方、左右對齊畫面正中間（擁有者 2026-12-25）
         let ox = 0, oy = -34; if (!floor) { camera.clearViewOffset(); camera.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of BODY) { tmp.set(...p).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); } ox = (x0 + x1) / 4 * W; oy = -(y0 + y1) / 4 * H - 38; }
@@ -530,7 +530,7 @@ function start() {
         ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
-        { const s = town.supply(clock); truck.position.set(s.x, 0, s.z); truck.rotation.y = s.turn; } scene.fog.near = pano ? d * (1.15 - 0.7 * mist) : d + 30 - 38 * mist; scene.fog.far = pano ? d * (3.9 - 2 * mist) : d + 210 - 185 * mist;
+        { const s = town.supply(clock); truck.position.set(s.x, 0, s.z); truck.rotation.y = s.turn; truck.visible = !pano || Math.abs(s.x) < 27; } scene.fog.near = pano ? d * (1.15 - 0.7 * mist) : d + 30 - 38 * mist; scene.fog.far = pano ? d * (3.9 - 2 * mist) : d + 210 - 185 * mist;
 
         pins.forEach(p => {
             if (p.b.hidden) return;
