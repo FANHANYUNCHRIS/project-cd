@@ -11,21 +11,35 @@
   if (location.hash === '#virtual-building') return;   // 3D 大樓只有原本的官網有
   // 咖啡廳的程式沒載到：退回原本的官網，客人一定買得到
   setTimeout(function () { if (!window.cafeStarted) location.replace('./?m=1'); }, 15000);
+  /* 天色照台北現在的時間：算太陽在哪裡（alt 高度、az 方位，單位是度）。客人在哪裡看都一樣，不用問位置。
+     按月亮可以暫時換成白天或晚上（只記到關掉分頁）。測試：?at=18.2 指定台北幾點 */
+  window.cafeSky = function () {
+    var pick = null, at = parseFloat(q.get('at')), now = Date.now(), R = Math.PI / 180; try { pick = sessionStorage.getItem('cafe-sky'); } catch (e) {}
+    if (at >= 0 && at < 24) now = Math.floor((now + 288e5) / 864e5) * 864e5 - 288e5 + at * 36e5;
+    var d = (now - 946728e6) / 864e5, g = (357.529 + 0.98560028 * d) * R, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R;
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), H = ((18.697374558 + 24.06570982441908 * d) * 15 + 121.56) * R - ra, lat = 25.04 * R;
+    var alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / R, az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H)) / R, real = alt < -1;
+    if (pick && (pick === 'night') === real) { pick = null; try { sessionStorage.removeItem('cafe-sky'); } catch (e) {} }   // 真的天色追上了就回到自動
+    if (pick === 'day' && real) { alt = 42; az = 150; } if (pick === 'night' && !real) { alt = -30; az = 300; }
+    return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
+  };
+  var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=13">
-<script src="cafe/site.js?v=13" defer><\/script>
-<script src="cafe/app.js?v=13" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=16">
+<script src="cafe/site.js?v=16" defer><\/script>
+<script src="cafe/app.js?v=16" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/scene.js?v=13" defer><\/script>
+<script src="cafe/street.js?v=16" defer><\/script>
+<script src="cafe/scene.js?v=16" defer><\/script>
 </head><body>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
-  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a>
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><p class="sky" id="sky" hidden></p>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
   <div class="tools">
     <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
@@ -37,8 +51,8 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="false">外觀</button><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵轉一圈</p></div>
-<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">一人工作室</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
+<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="false">外觀</button><button type="button" data-floor-to="1" aria-pressed="true">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵或按左右鍵旋轉</p></div>
+<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的四個人</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 <button type="button" class="quick" data-open="product"><img src="images/products/pound.svg" alt=""><span><b id="quick-name">磅蛋糕</b><span id="quick-price"></span></span><i>看產品</i></button>
 
 <main>
@@ -81,10 +95,9 @@
 </section>
 
 <section class="panel" id="p-office" aria-labelledby="h-office" hidden>
-  <header><h2 id="h-office" tabindex="-1">一人工作室</h2></header>
-  <p>這裡有四個位子，坐的都是同一個人。從配方、試吃到寄出，都是一個人做。</p>
-  <div class="seats"><button type="button" data-open="recipe"><b>配方</b><span>只寫數字</span></button><button type="button" data-open="blind"><b>盲測</b><span>目標十輪</span></button><button type="button" data-open="ship"><b>出貨</b><span>寄到超商</span></button><button type="button" data-open="service"><b>客服</b><span>用 LINE 回覆</span></button></div>
-  <p class="note">辦公室是畫出來的，甜點實際在家裡製作。</p>
+  <header><h2 id="h-office" tabindex="-1">店裡的四個人</h2></header>
+  <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="help"><b>貓</b><span>一樓招呼客人、打掃</span></button><button type="button" data-open="recipe"><b>男生</b><span>二樓做甜點、烘咖啡豆</span></button><button type="button" data-open="service"><b>狗</b><span>二樓電腦文書、打掃</span></button></div>
+  <p class="note">人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
 </section>
 
 <section class="panel" id="p-recipe" aria-labelledby="h-recipe" hidden>
@@ -119,6 +132,7 @@
   <ul id="help"></ul>
   <h3>追蹤我們</h3>
   <ul id="social"></ul>
+  <p class="note" id="source" hidden>天色照台北時間，天氣是<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
 </section>
 

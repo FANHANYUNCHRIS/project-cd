@@ -1,0 +1,33 @@
+# 2026-12-25 擁有者：咖啡廳的天氣要跟現實一致。每 15 分鐘讀一次氣象署的觀測，有變才更新 weather 分支的 weather.json。
+# 只碰 weather 分支，不會動到網站、也不會重新發布。整理的程式在 tools/weather.mjs。
+name: Weather
+
+on:
+  schedule:
+    - cron: '6,21,36,51 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: weather
+          path: data
+      - run: node tools/weather.mjs data/weather.json data/weather.json
+      - name: Save when changed
+        working-directory: data
+        run: |
+          git diff --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "Update weather"
+          git push -q origin HEAD:weather

@@ -1,7 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
-  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, office: 2, recipe: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
+  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, recipe: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
   const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'blind', 'ship', 'service'];
   let floor = 1, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
@@ -16,7 +16,8 @@
     $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened));
   }
   window.openPanel = (k, from, bySite) => {
-    if (k === 'in1' || k === 'in2') return go(+k[2]);   // 外觀上的「一樓」「二樓」
+    if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
+    if (['girl', 'cat', 'boy', 'dog'].includes(k)) k = 'office';
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
     if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }
@@ -29,15 +30,16 @@
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
   let want = 1, trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
-  const go = (n, byWheel) => { want = n; if (n) inner = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
+  const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 0 ? '正在走到外面' : n > floor ? '正在上樓' : '正在下樓';
+      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 0 ? '正在切換外觀' : at() === 0 ? n === 2 ? '正在切換二樓' : '正在切換一樓' : n > at() ? '正在上樓' : '正在下樓';
       ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
       if (!ok && want === n) { want = floor; if (PLACE[opened] && PLACE[opened] !== floor && !docked(opened)) openPanel(null); }
     }
-    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '打不開，請再按一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
+    if (floor) inner = floor;
+    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '現在切換不了，請再試一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();
   }
@@ -89,9 +91,26 @@
   const tabs = $$('[role=tab]'), pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
   tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; pick(n); n.focus(); } }); });
 
-  /* 白天／晚上：跟正式官網共用同一個設定 */
+  /* 白天／晚上：照台北現在的天色；按月亮可以暫時換，再按一次回到現在 */
   const themeLabel = () => $('#theme').setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切換白天' : '切換晚上');
-  $('#theme').addEventListener('click', () => { const r = document.documentElement, t = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = r.style.colorScheme = t; const bar = $('meta[name="theme-color"]'); if (bar) bar.content = t === 'dark' ? '#000000' : '#FFFFFF'; themeLabel(); Site.theme(); if (window.CafeScene) window.CafeScene.dark(t === 'dark'); try { localStorage.setItem('cd-theme2', t); } catch (e) {} });
+  let air = null;
+  function sky() {
+    const s = window.cafeSky(), r = document.documentElement, t = s.dark ? 'dark' : 'light', bar = $('meta[name="theme-color"]');
+    if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
+    window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; const w = window.cafeWeather;   // 超過三小時的觀測不用
+    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : ''); $('#sky').hidden = s.picked; $('#source').hidden = !w;
+    if (window.CafeScene) window.CafeScene.light();
+  }
+  $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
+  // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog
+  const TRY = { clear: ['晴', 0.05, 0, 0], cloudy: ['多雲', 0.5, 0, 0], overcast: ['陰', 1, 0, 0], rain: ['小雨', 1, 0.25, 0.1], heavy: ['大雨', 1, 0.9, 0.3], fog: ['霧', 0.8, 0, 1] }[new URLSearchParams(location.search).get('wx')];
+  const num = (v, lo, hi) => Math.max(lo, Math.min(hi, +v || 0));
+  async function weather() {
+    if (TRY) air = { t: Date.now(), kind: TRY[0], cloud: TRY[1], rain: TRY[2], fog: TRY[3], wind: 3, temp: 20 };
+    else try { const j = await (await fetch('https://raw.githubusercontent.com/fanhanyunchris/project-cd/weather/weather.json')).json(); if (/^[晴多雲陰小大雨霧]{1,2}$/.test(j.kind) && j.t > 0) air = { t: +j.t, kind: j.kind, cloud: num(j.cloud, 0, 1), rain: num(j.rain, 0, 1), fog: num(j.fog, 0, 1), wind: num(j.wind, 0, 40), temp: Number.isFinite(j.temp) ? j.temp : null }; } catch (e) { /* 讀不到就用上一次的 */ }
+    sky();
+  }
+  sky(); weather(); setInterval(sky, 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
   themeLabel(); if (wide.matches) opened = 'product'; paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
   setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);   // 立體畫面 12 秒還沒好就先放照片，好了再換回來
   const from = { '#products': 'product', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結

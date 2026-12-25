@@ -1,4 +1,4 @@
-# 咖啡廳二樓辦公室（擁有者 2026-12-25）。四個座位：配方、盲測、出貨、客服；人物由網頁畫（cafe/scene.js 的 staff）。
+# 咖啡廳二樓辦公室（擁有者 2026-12-25）。配方、烘豆、盲測、出貨、電腦桌；人物由網頁畫（cafe/street.js 的 worker）。
 #   靈感：斜上方看的辦公室、點人看他在做什麼。只學概念，模型全部自己畫。
 # 用法（輸出 office.glb＋office-ao.png，再用 Pillow 轉灰階 webp 後刪 png）：
 #   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/office.py -- cafe/models 2048 64
@@ -6,17 +6,16 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import shell, SLAB
+from shopfront import shell, upper_front
 
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
 mWall = M('wall', '#fbfbfa', 0.8)
 mWhite = M('white', '#f4f4f2', 0.4)
-mFloor = M('floor', '#dfe1e6', 0.7)
-mFloor2 = M('floor2', '#e8eaee', 0.7)
-mOak = M('oak', '#c99f6c', 0.55)
-mOakD = M('oak_dark', '#a97a4a', 0.55)
+mFloor = M('floor', '#ffffff', 0.6)          # 地板純白、不用木頭色、不放地毯（擁有者 2026-12-25）
+mDark = M('soft_black', '#232428', 0.5)
+mStem = M('stem', '#6b6f76', 0.7)
 mBlack = M('black', '#1d1d1f', 0.45)
 mSteel = M('steel', '#c9cdd3', 0.25, 0.9)
 mCyan = M('cyan', '#3ccfd3', 0.5)
@@ -29,11 +28,7 @@ mGreen2 = M('green2', '#7db57c', 0.8)
 mPot = M('pot', '#f1efea', 0.7)
 mSoil = M('soil', '#5a4636', 0.9)
 mCer = M('ceramic', '#ffffff', 0.2)
-mBox = M('carton', '#d9b17c', 0.85)
-mRugC = M('rug_cyan', '#bfeef0', 0.95)
-mRugP = M('rug_pink', '#ffd3e4', 0.95)
-mRugW = M('rug_wood', '#ecd9ba', 0.95)
-mRugG = M('rug_grey', '#fafafa', 0.95)
+mBox = M('carton', '#f7f7f8', 0.85)
 mScreen = M('screen', '#d5f6f7', 0.4, emit='#aef0f2', emit_strength=0.6)
 CAKES = [(M('cake_plain', '#d68a3c', 0.6), M('cut_plain', '#ffdc83', 0.7)),
          (M('cake_choco', '#5a3423', 0.6), M('cut_choco', '#a26e4c', 0.7)),
@@ -41,13 +36,10 @@ CAKES = [(M('cake_plain', '#d68a3c', 0.6), M('cut_plain', '#ffdc83', 0.7)),
 
 # ── 樓下：跟外觀同一個外殼（深色玻璃、實心，省效能）─────────────
 shell(ROOT, True)
-ROOT.box(12.2, 0.32, 8.2, 0, SLAB + 0.14, 0, mWall, bevel=0.02)
 
 # ── 二樓 ─────────────────────────────────
 R = ROOT.at(0, 4.12, 0)
-for i in range(12):
-    for j in range(8):
-        R.box(0.99, 0.02, 0.99, -5.5 + i, 0, -3.5 + j, mFloor if (i + j) % 2 else mFloor2, bevel=0.004)
+R.box(12.0, 0.02, 8.0, 0, 0, 0, mFloor, bevel=0.004)
 R = ROOT.at(0, 4.14, 0)
 R.box(12.2, 3.2, 0.18, 0, 0, -4.05, mWall, bevel=0.02)
 R.box(12.24, 0.06, 0.24, 0, 3.2, -4.05, mWhite, bevel=0.01)
@@ -58,14 +50,22 @@ for z, w in ((-3.75, 0.7), (0, 0.6), (3.8, 0.5)):
 R.box(0.24, 0.06, 8.14, -6.05, 3.2, 0, mWhite, bevel=0.01)
 for z0, w in ((-1.85, 3.1), (1.925, 3.25)):
     R.box(0.03, 2.05, w, -6.05, 0.7, z0, mWindow, bevel=0)
-    R.box(0.07, 2.05, 0.03, -6.05, 0.7, z0, mSteel, bevel=0.004)
+    R.box(0.07, 2.05, 0.03, -6.05, 0.7, z0, mBlack, bevel=0.004)
+
+# 正面是落地窗和陽台，右面白牆＋一條長窗，跟外觀的位置一樣；靠近鏡頭時網頁會把它降下來
+upper_front(ROOT, mWindow)
+for F, w, ww, n, z in ((R.at(0, 0, 0, PI / 2), 8.1, 7.0, 3, 6.05),):
+    F.box(w, 0.88, 0.18, 0, 0, z, mWall, bevel=0.01)
+    F.box(w, 0.72, 0.18, 0, 2.48, z, mWall, bevel=0.01)
+    F.box(w + 0.04, 0.06, 0.24, 0, 3.2, z, mWhite, bevel=0.01)
+    for s in (-1, 1):
+        F.box((w - ww) / 2, 1.62, 0.18, s * (w + ww) / 4, 0.87, z, mWall, bevel=0.004)
+    F.box(ww, 1.6, 0.03, 0, 0.88, z, mWindow, bevel=0)
+    for k in range(1, n):
+        F.box(0.03, 1.6, 0.07, -ww / 2 + k * ww / n, 0.88, z, mBlack, bevel=0.003)
 
 
-def rug(x, z, w, d, m):
-    R.box(w, 0.015, d, x, 0.0, z, m, bevel=0.006)
-
-
-def desk(F, w, d, h=0.76, top=mOak):
+def desk(F, w, d, h=0.76, top=mDark):
     F.box(w, 0.06, d, 0, h - 0.06, 0, top, bevel=0.015)
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -97,15 +97,14 @@ def plant(x, z, s=1.0):
     c = R.at(x, 0, z, 0, s)
     c.cyl(0.24, 0.18, 0.42, 0, 0, 0, mPot, bevel=0.015)
     c.cyl(0.21, 0.21, 0.02, 0, 0.412, 0, mSoil, bevel=0)
-    c.cyl(0.025, 0.035, 1.0, 0, 0.4, 0, mOakD, seg=10)
+    c.cyl(0.025, 0.035, 1.0, 0, 0.4, 0, mStem, seg=10)
     c.ball(0.34, 0, 1.45, 0, mGreen, seg=18)
     c.ball(0.25, 0.2, 1.65, 0.08, mGreen2, seg=16)
 
 
 # 配方（後右）：站在工作台後面，磅秤、攪拌盆、筆記本
-rug(3.1, -2.0, 5.2, 3.4, mRugC)
 d = R.at(3.1, 0, -1.5)
-desk(d, 3.2, 0.95, 0.9, mStone)
+desk(d, 3.2, 0.95, 0.9, mDark)
 d.box(0.5, 0.08, 0.42, -0.35, 0.9, 0, mSteel, bevel=0.015)            # 磅秤
 d.box(0.3, 0.05, 0.02, -0.35, 0.915, 0.215, mBlack, bevel=0.004)
 d.cyl(0.24, 0.13, 0.2, -0.35, 0.98, 0, mCer, seg=36, bevel=0.01)      # 盆
@@ -126,12 +125,24 @@ for x in (-1.08, 1.08):
     s.box(0.05, 0.45, 0.4, x, 0.93, 0, mBlack, bevel=0.008)
 for r in range(2):
     for k in range(13):
-        s.box(0.12, 0.4 - (k * 7 % 3) * 0.03, 0.28, -0.92 + k * 0.152, 0.2 + r * 0.6, 0, [mCyan, mWhite, mPink, mWhite, mOak][(k + r * 2) % 5], bevel=0.01)
+        s.box(0.12, 0.4 - (k * 7 % 3) * 0.03, 0.28, -0.92 + k * 0.152, 0.2 + r * 0.6, 0, [mCyan, mWhite, mPink, mWhite, mDark][(k + r * 2) % 5], bevel=0.01)
+
+# 烘豆機（後中，擁有者 2026-12-25：男生負責咖啡烘豆）：滾筒、進豆斗、冷卻盤
+r = R.at(0.35, 0, -3.35)
+r.box(0.9, 0.62, 0.6, 0, 0, 0, mBlack, bevel=0.03)
+r.cyl(0.33, 0.33, 0.62, 0, 0.68, -0.02, mWhite, seg=36, bevel=0.03, rx=PI / 2)
+r.cyl(0.24, 0.24, 0.03, 0, 0.975, 0.3, mBlack, seg=32, bevel=0.01, rx=PI / 2)
+r.cyl(0.1, 0.1, 0.02, 0, 0.98, 0.325, M('beans', '#4a2f22', 0.7), seg=24, bevel=0, rx=PI / 2)
+r.cyl(0.22, 0.07, 0.26, 0, 1.3, -0.08, mCyan, seg=28)
+r.cyl(0.05, 0.05, 1.0, 0.32, 1.1, -0.2, mSteel, seg=16)
+r.cyl(0.3, 0.3, 0.09, 0, 0.62, 0.52, mSteel, seg=36)
+r.cyl(0.26, 0.26, 0.015, 0, 0.705, 0.52, M('beans', '#4a2f22', 0.7), seg=36, bevel=0)
+for k, m in enumerate((mWhite, mPink)):                               # 豆袋
+    r.box(0.34, 0.46, 0.24, 0.78, 0, -0.1 + k * 0.3, m, bevel=0.07, seg=3)
 
 # 盲測（前右）：三盤蛋糕，盤子前只有號碼牌
-rug(3.1, 1.9, 5.2, 3.2, mRugP)
 t = R.at(3.1, 0, 2.05)
-desk(t, 3.0, 0.95, 0.78, mOak)
+desk(t, 3.0, 0.95, 0.78, mDark)
 for k in range(3):
     x = -0.9 + k * 0.9
     t.cyl(0.27, 0.27, 0.022, x, 0.78, -0.05, mCer, seg=36, bevel=0.006)
@@ -142,9 +153,8 @@ for k in range(3):
 t.box(0.3, 0.02, 0.4, 1.32, 0.78, -0.1, mCyan, bevel=0.004)           # 評分板
 
 # 出貨（前左）：打包台、紙箱
-rug(-3.0, 1.9, 5.2, 3.2, mRugW)
 p = R.at(-2.9, 0, 2.05)
-desk(p, 3.0, 0.95, 0.86, mOak)
+desk(p, 3.0, 0.95, 0.86, mDark)
 carton(p, -0.95, 0.86, 0, 1.0, 0.1)
 o = p.at(0.1, 0.86, 0.05)                                             # 打開的箱子，裡面一條蛋糕
 o.box(0.62, 0.02, 0.4, 0, 0, 0, mBox, bevel=0.004)
@@ -160,9 +170,8 @@ for x, y, z, r in ((-5.1, 0, 0.75, 0.1), (-5.1, 0.35, 0.78, -0.06), (-5.15, 0, 1
     carton(R, x, y, z, 1.0, r)
 
 # 客服（後左）：電腦桌＋椅子，人坐著面向右邊
-rug(-3.0, -2.0, 5.2, 3.4, mRugG)
 c = R.at(-2.35, 0, -1.7, PI / 2)
-desk(c, 2.2, 0.85, 0.76, mOak)
+desk(c, 2.2, 0.85, 0.76, mDark)
 laptop(c, 0.05, 0.76, 0.02)
 c.box(0.17, 0.02, 0.32, 0.55, 0.76, -0.1, mBlack, bevel=0.012)        # 手機
 c.cyl(0.055, 0.045, 0.1, -0.5, 0.76, -0.1, mCer, seg=20)
@@ -178,6 +187,6 @@ h.box(0.48, 0.42, 0.06, 0, 0.62, -0.26, mCyan, bevel=0.03, seg=3)
 # 後牆：左邊白板、右邊黑板（字由網頁畫）
 R.box(3.5, 1.6, 0.06, -3.2, 1.2, -3.93, mBlack, bevel=0.02)
 R.box(3.5, 0.95, 0.06, 2.3, 1.85, -3.93, mBlack, bevel=0.02)
-for x, z, k in ((-5.45, -3.4, 0.95), (0.05, -3.45, 1.0), (5.5, 3.4, 0.9), (0.05, 3.4, 0.75)):
+for x, z, k in ((-5.45, -3.4, 0.95), (5.5, 3.4, 0.9), (0.05, 3.4, 0.75)):
     plant(x, z, k)
 bake_and_export('Office', OUT, RES, SAMPLES, wall_z=-40)

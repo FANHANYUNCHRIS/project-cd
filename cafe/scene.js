@@ -3,7 +3,7 @@
    二樓辦公室（擁有者 2026-12-25）：模型 tools/blender/office.py，按了「二樓」才下載；一次只畫一層，所以不會多吃效能。
    操作（擁有者 2026-12-25）：左鍵只負責點；按住右鍵轉 360 度；滾輪遠近，拉到最遠換成整棟外觀（樓層 0，模型 tools/blender/outside.py）。
    轉到牆的背面時牆會降下來（CUT），擋在鏡頭前面的樹會收起來。
-   對外：window.CafeScene = { focus(name, 卡片寬), floor(0 外觀、1、2), turn(角度), mag(倍數), front(), dark(bool), menu(商品資料) }；點到東西時呼叫 window.openPanel(name)。 */
+   對外：window.CafeScene = { focus(name, 卡片寬), floor(0 外觀、1、2), turn(角度), mag(倍數), front(), light(), menu(商品資料) }；點到東西時呼叫 window.openPanel(name)。 */
 (function () {
 const stage = document.getElementById('stage'), pinsEl = document.getElementById('pins');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,18 +11,20 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const F2 = 4.14;   // 二樓地板的高度
 const desk = (label, x, y, z, tz) => ({ floor: 2, label, at: [x, F2 + y, z], box: [x, F2 + 1.05, (z + tz) / 2, 3.2, 2.1, Math.abs(tz - z) + 1], look: [x, F2 + 0.8, tz - 0.3], zoom: 0.5 });
 const SPOT = {
-    in1: { floor: 0, label: '一樓 咖啡廳', at: [0, 3.0, 4.6], box: [0, 2.05, 0, 12.4, 4.1, 9.6], look: [0, 1, 0], zoom: 1 },
+    in1: { floor: 0, label: '一樓 線上咖啡廳', at: [0, 3.0, 4.6], box: [0, 2.05, 0, 12.4, 4.1, 9.6], look: [0, 1, 0], zoom: 1 },
     in2: { floor: 0, label: '二樓 辦公室', at: [3.2, 6.3, 4.2], box: [0, 6, 0, 12.4, 3.8, 8.4], look: [0, 1, 0], zoom: 1 },
-    office: { floor: 2, label: '一人工作室', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
-    recipe: desk('配方', 3.1, 2.3, -2.4, -1.5), blind: desk('盲測', 3.1, 2.2, 1.2, 2.05), ship: desk('出貨', -2.9, 2.2, 1.2, 2.05),
-    service: { floor: 2, label: '客服', at: [-3.25, F2 + 1.95, -1.7], box: [-2.75, F2 + 0.85, -1.7, 2.1, 1.7, 2.4], look: [-2.6, F2 + 0.8, -1.5], zoom: 0.5 },
+    office: { floor: 2, label: '店裡的四個人', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
+    recipe: { ...desk('配方', 3.1, 2.3, -2.4, -1.5), quiet: true }, blind: desk('盲測', 3.1, 2.2, 1.2, 2.05), ship: desk('出貨', -2.9, 2.2, 1.2, 2.05),
+    service: { quiet: true, floor: 2, label: '客服', at: [-3.25, F2 + 1.95, -1.7], box: [-2.75, F2 + 0.85, -1.7, 2.1, 1.7, 2.4], look: [-2.6, F2 + 0.8, -1.5], zoom: 0.5 },
     product: { label: '磅蛋糕', at: [0.1, 2.0, -0.95], box: [1.35, 1.2, -1.15, 3.6, 2.0, 0.9], look: [1.35, 1.1, -0.8], zoom: 0.5 },
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
-    brand: { label: '品牌', at: [0, 2.25, 0], box: null, look: [2.4, 1.3, -2.4], zoom: 0.5 },
+    // 跟著店員走的標籤，點了都是打開「店裡的四個人」
+    girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, cat: { label: '招呼與打掃', at: [0, 1.85, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 }, dog: { floor: 2, label: '文書與打掃', at: [0, F2 + 1.85, 0], who: 1 },
+    brand: { hide: true, look: [2.4, 1.3, -2.4], zoom: 0.5 },
     policy: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
     account: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
-    pickup: { label: '超商取貨', at: [-2.2, 2.3, 7.3], box: [-2.2, 1.1, 7.3, 4.4, 2.2, 1.7], look: [-1.6, 0.6, 6.6], zoom: 0.62 }
+    pickup: { label: '超商取貨', at: [-1, 2.9, 10.2], box: [-0.5, 1.1, 10.8, 4.4, 2.2, 1.7], look: [-0.3, 0.6, 9.8], zoom: 0.62 }
 };
 const ask = new URLSearchParams(location.search);
 let stopped = false;
@@ -39,7 +41,7 @@ function start() {
     stage.append(renderer.domElement);
     renderer.domElement.addEventListener('webglcontextlost', fail);
     const off = new AbortController(), on = { signal: off.signal };
-    release = () => { off.abort(); stage.style.cursor = ''; scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { ['map', 'aoMap'].forEach(k => o.material[k] && o.material[k].dispose()); o.material.dispose(); } }); if (sun.shadow.map) sun.shadow.map.dispose(); if (envTex) envTex.dispose(); renderer.dispose(); };
+    release = () => { off.abort(); stage.style.cursor = ''; scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { ['map', 'aoMap'].forEach(k => o.material[k] && o.material[k].dispose()); o.material.dispose(); } }); if (sun.shadow.map) sun.shadow.map.dispose(); if (envTex) envTex.dispose(); town.dispose(); renderer.dispose(); };
     let chip = ''; try { chip = renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); } catch (e) { /* 查不到就從最高畫質開始量 */ }
     const fixed = ask.has('level'); let level = fixed ? Math.min(3, +ask.get('level') || 0) : /intel|uhd|iris|radeon\(tm\) graphics/i.test(chip) ? 1 : 0;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(22, 1, 1, 200);
@@ -49,138 +51,10 @@ function start() {
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
     scene.add(hemi, sun);
     const low = new T.Group(), up = new T.Group(), out = new T.Group(); up.visible = out.visible = false; scene.add(low, up, out);   // 一樓、二樓、外觀，一次只畫一個
-    const LAMP = { 0: [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]], 1: [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]], 2: [[3.1, 6.6, -1], [-3, 6.6, -1.2], [0.6, 6.6, 2.4]] }, lamps = LAMP[1].map(p => { const l = new T.PointLight('#ffd49a', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
+    const LAMP = { 0: [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]], 1: [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]], 2: [[3.1, 6.6, -1], [-3, 6.6, -1.2], [0.6, 6.6, 2.4]] }, lamps = LAMP[1].map(p => { const l = new T.PointLight('#fff0dc', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
 
-    const mats = new Map();
-    function mat(color, o) {
-        const k = color + (o ? JSON.stringify(o) : '');
-        if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.8 }, o)));
-        return mats.get(k);
-    }
-    const flat = (w, d, color, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ color, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
-    const ground = flat(260, 260, '#f4f7fc', 0, 0, 0), road = flat(260, 3.4, '#cdd3dc', 0, 0.012, 7.4), dash = [];
-    for (let i = -22; i <= 22; i++) dash.push(flat(1.3, 0.1, '#ffffff', i * 3, 0.02, 7.4));
-    [5.62, 9.18].forEach(z => dash.push(flat(260, 0.12, '#ffffff', 0, 0.022, z)));
-
-    // 人行道：店的四周和對街，方格地磚；靠馬路那邊有路緣石
-    const tile = document.createElement('canvas'); tile.width = tile.height = 128;
-    { const g = tile.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#c3c7cf'; g.lineWidth = 5; g.strokeRect(0, 0, 128, 128); }
-    const tileMap = new T.CanvasTexture(tile); tileMap.wrapS = tileMap.wrapT = T.RepeatWrapping; tileMap.colorSpace = T.SRGBColorSpace; tileMap.anisotropy = 8;
-    const walkMat = new T.MeshStandardMaterial({ map: tileMap, color: '#e3e6eb', roughness: 1 }), curbMat = new T.MeshStandardMaterial({ color: '#b9bec8', roughness: 0.9 });
-    [[-130, 130, 4.0, 5.5], [-130, 130, 9.3, 10.9], [-8, -6.1, -5.8, 4.0], [6.1, 8, -5.8, 4.0], [-6.1, 6.1, -5.8, -4.1]].forEach(([x0, x1, z0, z1]) => {
-        const g = new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0.022, (z0 + z1) / 2), p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, p.getX(i) / 0.75, p.getZ(i) / 0.75);
-        const m = new T.Mesh(g, walkMat); m.receiveShadow = true; scene.add(m);
-    });
-    [5.56, 9.24].forEach(z => { const m = new T.Mesh(new T.BoxGeometry(260, 0.09, 0.14), curbMat); m.position.set(0, 0.045, z); m.receiveShadow = true; scene.add(m); });
-
-    function person(o) {
-        const root = new T.Group();
-        const part = (geo, color) => { const m = new T.Mesh(geo, mat(color)); m.castShadow = true; return m; };
-        const skin = o.skin || '#f0c8a4';
-        const pants = o.pants || '#3a3f4b';
-        const legs = [];
-        for (const s of [-1, 1]) {
-            const hip = new T.Group(); hip.position.set(0.11 * s, 0.74, 0); root.add(hip);
-            const thigh = part(new T.BoxGeometry(0.17, 0.38, 0.19), pants); thigh.position.y = -0.19; hip.add(thigh);
-            const knee = new T.Group(); knee.position.y = -0.38; hip.add(knee);
-            const shin = part(new T.BoxGeometry(0.16, 0.3, 0.18), pants); shin.position.y = -0.15; knee.add(shin);
-            const shoe = part(new T.BoxGeometry(0.18, 0.07, 0.27), '#24262d'); shoe.position.set(0, -0.325, 0.04); knee.add(shoe);
-            legs.push({ hip, knee });
-        }
-        const body = new T.Group(); body.position.y = 0.74; root.add(body);
-        const torso = part(new T.BoxGeometry(0.48, 0.6, 0.3), o.shirt); torso.position.y = 0.3; body.add(torso);
-        if (o.apron) { const a = part(new T.BoxGeometry(0.42, 0.66, 0.02), o.apron); a.position.set(0, 0.18, 0.16); body.add(a); }
-        const arms = [];
-        for (const s of [-1, 1]) {
-            const sh = new T.Group(); sh.position.set(0.31 * s, 0.55, 0); body.add(sh);
-            const up = part(new T.BoxGeometry(0.13, 0.3, 0.15), o.shirt); up.position.y = -0.15; sh.add(up);
-            const el = new T.Group(); el.position.y = -0.3; sh.add(el);
-            const fo = part(new T.BoxGeometry(0.12, 0.26, 0.13), o.sleeve || skin); fo.position.y = -0.13; el.add(fo);
-            const hand = part(new T.SphereGeometry(0.075, 12, 10), skin); hand.position.y = -0.29; el.add(hand);
-            sh.rotation.z = 0.08 * s;
-            arms.push({ sh, el });
-        }
-        const head = new T.Group(); head.position.y = 0.6; body.add(head);
-        const neck = part(new T.CylinderGeometry(0.07, 0.07, 0.1, 10), skin); neck.position.y = 0.04; head.add(neck);
-        const skull = part(new T.SphereGeometry(0.24, 24, 18), skin); skull.position.y = 0.29; head.add(skull);
-        const hair = part(new T.SphereGeometry(0.255, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55), o.hair || '#2a2320');
-        hair.position.y = 0.31; hair.rotation.x = -0.3; head.add(hair);
-        for (const s of [-1, 1]) {
-            const eye = part(new T.SphereGeometry(0.03, 8, 8), '#1a1a1a'); eye.position.set(0.085 * s, 0.29, 0.222); head.add(eye);
-            const cheek = new T.Mesh(new T.SphereGeometry(0.035, 8, 8), mat('#f2a0a0')); cheek.position.set(0.14 * s, 0.22, 0.2); cheek.scale.set(1, 0.6, 0.4); head.add(cheek);
-        }
-        if (o.hat === 'chef') {
-            const h1 = part(new T.CylinderGeometry(0.2, 0.21, 0.2, 20), '#ffffff'); h1.position.y = 0.58; head.add(h1);
-            const h2 = part(new T.SphereGeometry(0.25, 18, 12), '#ffffff'); h2.position.y = 0.7; h2.scale.y = 0.62; head.add(h2);
-        }
-        if (o.hat === 'cap') {
-            const c1 = part(new T.SphereGeometry(0.265, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), o.capColor); c1.position.y = 0.33; head.add(c1);
-            const c2 = part(new T.BoxGeometry(0.3, 0.025, 0.18), o.capColor); c2.position.set(0, 0.45, 0.25); head.add(c2);
-        }
-        if (o.sit) legs.forEach(l => { l.hip.rotation.x = -Math.PI / 2; l.knee.rotation.x = Math.PI / 2; });
-        return { root, body, head, arms, legs };
-    }
-    // 把一個人身上不會各自動的零件合成一塊（顏色記在頂點上），少畫很多次；keep＝還要能單獨轉動的關節
-    const paintMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-    function fuse(node, keep) {
-        keep.filter(j => !keep.some(q => q !== j && isIn(j, q))).forEach(j => fuse(j, keep.filter(q => q !== j && isIn(q, j))));
-        node.updateWorldMatrix(true, true);
-        const back = node.matrixWorld.clone().invert(), found = [], pos = [], nor = [], col = [];
-        (function walk(o) { o.children.forEach(c => { if (keep.includes(c)) return; if (c.isMesh) found.push(c); walk(c); }); })(node);
-        found.forEach(m => {
-            const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(back.clone().multiply(m.matrixWorld)), a = g.attributes, c = m.material.color;
-            for (let i = 0; i < a.position.count; i++) { pos.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); nor.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); col.push(c.r, c.g, c.b); }
-            m.removeFromParent(); m.geometry.dispose(); g.dispose();
-        });
-        if (!pos.length) return;
-        const geo = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col]].forEach(([k, v]) => geo.setAttribute(k, new T.Float32BufferAttribute(v, 3)));
-        const one = new T.Mesh(geo, paintMat); one.castShadow = true; node.add(one);
-    }
-    const isIn = (o, top) => { while (o) { if (o === top) return true; o = o.parent; } return false; };
-    function walker(b, spots, speed) {
-        const legs = [];
-        spots.forEach((sp, i) => {
-            const n = spots[(i + 1) % spots.length];
-            if (sp.stay > 0) legs.push({ stay: sp });
-            legs.push({ from: sp, to: n, d: Math.max(0.01, Math.hypot(n.x - sp.x, n.z - sp.z) / speed) });
-        });
-        const dur = l => l.stay ? l.stay.stay : l.d;
-        const CYCLE = legs.reduce((a2, l) => a2 + dur(l), 0);
-        const angTo = (a2, b2, k) => { let d = b2 - a2; d = Math.atan2(Math.sin(d), Math.cos(d)); return a2 + d * k; };
-        const smooth = u => u * u * (3 - 2 * u);
-        let yaw = spots[0].face;
-        b.root.position.set(spots[0].x, 0, spots[0].z);
-        return (t, dt) => {
-            let tt = t % CYCLE, leg = legs[0];
-            for (const l of legs) { if (tt < dur(l)) { leg = l; break; } tt -= dur(l); }
-            let wantYaw, walking = false;
-            if (leg.stay) {
-                b.root.position.x = leg.stay.x; b.root.position.z = leg.stay.z;
-                wantYaw = leg.stay.face;
-            } else {
-                const u = smooth(Math.min(1, tt / leg.d));
-                b.root.position.x = leg.from.x + (leg.to.x - leg.from.x) * u;
-                b.root.position.z = leg.from.z + (leg.to.z - leg.from.z) * u;
-                wantYaw = Math.atan2(leg.to.x - leg.from.x, leg.to.z - leg.from.z);
-                walking = true;
-            }
-            yaw = angTo(yaw, wantYaw, Math.min(1, (dt || 0.016) * 7));
-            b.root.rotation.y = yaw;
-            const sw = walking ? Math.sin(t * 8) : 0;
-            b.legs[0].hip.rotation.x = 0.45 * sw; b.legs[1].hip.rotation.x = -0.45 * sw;
-            b.legs[0].knee.rotation.x = walking ? Math.max(0, -sw) * 0.5 : 0;
-            b.legs[1].knee.rotation.x = walking ? Math.max(0, sw) * 0.5 : 0;
-            b.root.position.y = walking ? Math.abs(Math.sin(t * 8)) * 0.025 : 0;
-            const A0 = b.arms[0], A1 = b.arms[1];
-            A0.sh.rotation.set(walking ? -0.4 * sw : 0, 0, -0.08);
-            A1.sh.rotation.set(walking ? 0.4 * sw : 0, 0, 0.08);
-            A0.el.rotation.x = A1.el.rotation.x = walking ? -0.25 : 0;
-            b.body.rotation.y = 0;
-            b.head.rotation.set(walking ? 0.05 : 0, 0, 0);
-            return { act: leg.stay ? leg.stay.act : null, walking, tIn: leg.stay ? tt : 0, stay: leg.stay ? leg.stay.stay : 0 };
-        };
-    }
+    // 街道、行人、車、客人、雨都在 street.js
+    const town = window.cafeStreet({ T, scene, low, calm }); if (ask.has('stats')) window.cafeTown = town;   // 測試用
 
     let envTex = null;
     function studioEnv() {
@@ -240,7 +114,7 @@ function start() {
                 const map = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv' };
                 for (const k in map) if (pr.attributes[k] !== undefined) geo.setAttribute(map[k], acc(pr.attributes[k]));
                 if (pr.indices !== undefined) geo.setIndex(acc(pr.indices));
-                const me = new T.Mesh(geo, pr.material !== undefined ? mats[pr.material] : mat('#cccccc'));
+                const me = new T.Mesh(geo, pr.material !== undefined ? mats[pr.material] : new T.MeshStandardMaterial());
                 me.userData.glb = true;
                 g.add(me);
             });
@@ -252,27 +126,26 @@ function start() {
         return root;
     }
 
-    // 牆的剖面：轉到牆的背面時，那面牆降到 0.6 高，才看得到裡面。back 後牆、side 左牆，數字是現在的高度（世界座標）
-    const CUT = { back: { value: 99 }, side: { value: 99 } }, FULL = { 1: 3.75, 2: F2 + 3.35 };
+    // 牆的剖面：四面都有牆，靠近鏡頭的那幾面降下來，才看得到裡面。back 後、side 左、right 右、front 正面，數字是現在的高度（世界座標）
+    const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 } }, STUB = { back: 0.6, side: 0.6, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 3.35 };
     function sliced(m) {
         m.onBeforeCompile = sh => {
-            sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side;
+            sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side; sh.uniforms.cutRight = CUT.right; sh.uniforms.cutFront = CUT.front;
             sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vCut.y > cutBack && (vCut.z < -3.86 || (vCut.z < -3.55 && vCut.x < 1.95 && vCut.x > -0.6 && vCut.y > 1.62 && vCut.y < 4.0))) || (vCut.y > cutSide && vCut.x < -5.9)) discard;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vCut.y > cutBack && (vCut.z < -3.86 || (vCut.z < -3.55 && vCut.x < 1.95 && vCut.x > -0.6 && vCut.y > 1.62 && vCut.y < 4.0))) || (vCut.y > cutSide && vCut.x < -5.9) || (vCut.y > cutRight && vCut.x > 5.92) || (vCut.y > cutFront && vCut.z > 3.92 && vCut.z < 4.25)) discard;');
         };
         return m;
     }
-    const caps = [new T.Mesh(new T.BoxGeometry(12.24, 0.06, 0.24), mat('#f4f4f2')), new T.Mesh(new T.BoxGeometry(0.24, 0.06, 8.14), mat('#f4f4f2'))];   // 牆降下來時的封邊
-    caps[0].position.set(0, 0, -4.05); caps[1].position.set(-6.05, 0, 0); caps.forEach(c => { c.visible = false; scene.add(c); });
+    const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), caps = [[[12.24, 0.24, 0, -4.05]], [[0.24, 8.14, -6.05, 0]], [[0.24, 8.14, 6.05, 0]], [[4.95, 0.24, -3.645, 4.05], [4.95, 0.24, 3.645, 4.05]]].map(list => { const g = new T.Group(); list.forEach(([w, d, x, z]) => { const c = new T.Mesh(new T.BoxGeometry(w, 0.06, d), capMat); c.position.set(x, 0, z); c.receiveShadow = true; g.add(c); }); g.visible = false; scene.add(g); return g; });   // 牆降下來時的封邊
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=3'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=3')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=7'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=7')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
             const m = o.material; m.aoMap = ao; m.envMap = studioEnv(); m.envMapIntensity = m.metalness > 0.5 ? 1 : 0.3; m.needsUpdate = true;
-            if (name === 'cafe' || name === 'office') { sliced(m); o.customDepthMaterial = sliceShadow; }
+            if ((name === 'cafe' || name === 'office') && !m.name.startsWith('door_')) { sliced(m); o.customDepthMaterial = sliceShadow; }
             o.castShadow = !m.transparent; o.receiveShadow = true;
         });
         return root;
@@ -298,38 +171,21 @@ function start() {
         c.textAlign = 'right'; font(c, 700, 96); c.fillText('NT$' + menu.price.toLocaleString(), w - 60, 152); c.textAlign = 'left'; c.fillStyle = '#3CCFD3'; font(c, 700, 74); c.fillText(menu.flavors.map(f => f.name).join('　'), 60, 268);
     });
 
-    /* 店員：在蛋糕櫃、攪拌機、收銀台之間走 */
-    const baker = person({ shirt: '#1D1D1F', apron: '#3CCFD3', pants: '#3a3f4b', hat: 'chef' });
-    baker.root.scale.setScalar(0.97); fuse(baker.root, [baker.body, baker.head, ...baker.arms.flatMap(a => [a.sh, a.el]), ...baker.legs.flatMap(l => [l.hip, l.knee])]);
-    const crew = new T.Group(); crew.position.y = 0.12; crew.add(baker.root); low.add(crew);
-    const walk = walker(baker, [{ x: 1.4, z: -2.05, face: 0, stay: 6, act: 'cake' }, { x: 3.75, z: -2.7, face: Math.PI, stay: 6, act: 'mix' }, { x: 3.45, z: -2.05, face: 0, stay: 5, act: 'till' }], 0.95);
-
-    /* 二樓辦公室：四個位子都是同一個人（一人工作室，不能讓客人以為有很多員工） */
-    const staff = new T.Group(); staff.position.y = F2; let team = [];
+    /* 二樓的店員：男生做甜點、烘豆，狗處理電腦文書和打掃（擁有者 2026-12-25）。角色是虛構的，「店裡的四個人」那張卡有寫實際是一個人在家做 */
+    let team = [], staff = null;
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
-        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '一人工作室每個位子，都是同極致算出來的。').catch(() => {}))]);
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '二樓辦公室做甜點、烘豆，回訊息、打掃。極致是算出來的').catch(() => {}))]);
         if (stopped) return;
-        lit(room); boards(); team = [['recipe', 3.1, -2.42, 0], ['blind', 3.1, 1.2, 0], ['ship', -2.9, 1.2, 0], ['service', -3.3, -1.7, Math.PI / 2]].map(([k, x, z, face]) => {
-        const p = person({ shirt: '#1D1D1F', apron: '#3CCFD3', pants: '#3a3f4b', hat: 'chef', sit: k === 'service' });
-        p.root.scale.setScalar(0.97); p.root.position.set(x, k === 'service' ? -0.12 : 0, z); p.root.rotation.y = face; fuse(p.root, [p.head, ...p.arms.flatMap(a => [a.sh, a.el])]); staff.add(p.root); return Object.assign(p, { k });
-    });
-        cast(staff); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
-        if (!stopped) up.add(room, staff);
-    }
-    function office(t) {
-        team.forEach((p, i) => {
-            const [A, B] = p.arms, w = Math.sin(t * 5 + i * 2), slow = Math.sin(t * 0.9 + i * 1.7); let tilt = 0.16;
-            if (p.k === 'recipe') { A.sh.rotation.x = -0.75; B.sh.rotation.x = -0.9 + w * 0.07; }                         // 看磅秤、寫紀錄
-            else if (p.k === 'blind') { const eat = Math.max(0, slow); A.sh.rotation.x = -0.6; B.sh.rotation.x = -0.6 - eat * 0.5; B.el.rotation.x = -0.6 - eat * 1.2; tilt = 0.2 - eat * 0.15; }   // 試吃
-            else if (p.k === 'ship') { A.sh.rotation.x = -0.8 + w * 0.08; B.sh.rotation.x = -0.8 - w * 0.08; }           // 包裝
-            else { A.sh.rotation.x = -0.85 + w * 0.03; B.sh.rotation.x = -0.85 - w * 0.03; tilt = 0.1; }                 // 打字
-            A.el.rotation.x = -0.6; if (p.k !== 'blind') B.el.rotation.x = -0.6; p.head.rotation.set(tilt, slow * 0.22, 0);
-        });
+        lit(room); boards(); const PI = Math.PI;
+        team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, [[3.1, -2.42, 12, 0, 'make'], [0.35, -2.42, 11, PI, 'make'], [3.1, -2.42, 3, 0, 'make'], [5.15, -2.3], [5.2, 0.5], [3.1, 1.2, 9, 0, 'taste'], [5.2, 0.5], [5.15, -2.3]]),
+            town.worker({ pet: 'dog', fur: '#dba768', ear: '#b98246', skin: '#dba768', shirt: '#dba768', pants: '#dba768', scarf: '#ff7eb3', apron: '#1d1d1f' }, 0.82, F2, [[-3.3, -1.7, 16, PI / 2, 'type'], [-3.4, -0.2], [-2.9, 1.2, 8, 0, 'make'], [-0.7, 0], [-0.6, 0.1, 6, 0.8, 'sweep'], [-0.5, 2.3, 6, 0.3, 'sweep'], [0.9, 0.3, 6, 1.2, 'sweep'], [-0.7, 0], [-3.4, -0.2]])];
+        staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
+        if (!stopped) up.add(room);
     }
     const boards = () => {
     sign(3.4, 1.5, -3.2, F2 + 2, -3.88, (c, w, h) => {
-        c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D1D1F'; font(c, 900, 112); c.fillText('一人工作室', 60, 140); c.fillStyle = '#3CCFD3'; c.fillRect(60, 182, w - 120, 10);
-        c.fillStyle = '#1D1D1F'; font(c, 700, 70); c.fillText('每一個位子，', 60, 292); c.fillText('都是同一個人。', 60, 386);
+        c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D1D1F'; font(c, 900, 112); c.fillText('二樓辦公室', 60, 140); c.fillStyle = '#3CCFD3'; c.fillRect(60, 182, w - 120, 10);
+        c.fillStyle = '#1D1D1F'; font(c, 700, 70); c.fillText('做甜點、烘豆，', 60, 292); c.fillText('回訊息、打掃。', 60, 386);
     }, up);
     sign(3.4, 0.86, 2.3, F2 + 2.325, -3.88, (c, w, h) => {
         c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; font(c, 900, 104); c.fillText('極致是算出來的。', w / 2, h * 0.54);
@@ -341,32 +197,45 @@ function start() {
         const logo = new Image(); logo.src = 'images/unicorn-logo-256.png';
         const [house] = await Promise.all([model('outside'), logo.decode().catch(() => {})]); if (stopped) return;
         const ink = document.createElement('canvas'); ink.width = ink.height = 256;   // 標誌跟著字的顏色走
-        shopSign = sign(6.4, 0.72, -2.2, 4.42, 4.07, (c, w, h) => {
-            const color = dark ? '#ffffff' : '#1D1D1F', g = ink.getContext('2d'); g.clearRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over'; if (logo.naturalWidth) g.drawImage(logo, 0, 0, 256, 256); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 256, 256);
-            c.drawImage(ink, 0, 0, h, h); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', h + 24, h * 0.57); font(c, 700, 56); c.fillText('線上咖啡廳', h + 540, h * 0.52);
+        sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => {   // 黑底白字，正中間、大門上面
+            const color = '#ffffff', x = 34, g = ink.getContext('2d'); g.clearRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over'; if (logo.naturalWidth) g.drawImage(logo, 0, 0, 256, 256); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 256, 256);
+            c.drawImage(ink, x, 8, h - 16, h - 16); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', x + h + 14, h * 0.57); c.fillStyle = '#3CCFD3'; font(c, 700, 62); c.fillText('線上咖啡廳', x + h + 540, h * 0.52);
         }, out);
         lit(house);
         if (renderer.compileAsync) await renderer.compileAsync(house, camera, scene);
         if (!stopped) out.add(house);
     }
-    const glass = [], lit = o => { o.traverse(m => { if (m.isMesh && m.material.name === 'glass_dark') glass.push(m.material); }); night(); };
-    let dark = false, shopSign = null; const night = () => glass.forEach(m => { m.emissive.set(dark ? '#ffcf8a' : '#000000'); m.emissiveIntensity = dark ? 0.85 : 1; });
+    const glass = [], lit = o => { o.traverse(m => { if (m.isMesh && m.material.name === 'glass_dark') { m.material.emissive.set('#ffe3b8'); glass.push(m.material); } }); light(); };
+
+    /* 光線：太陽的位置照台北現在的時間算（boot.js 的 cafeSky），雲、雨、霧照氣象署的觀測（app.js 的 cafeWeather） */
+    const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0;
+    function light() {
+        const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
+        hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
+        const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
+        if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
+        else { sun.position.set(14, 26, 20); sun.intensity = 0.5 * (1 - 0.5 * w.cloud); sun.color.set('#9fb4e0'); }
+        lamps.forEach(l => { l.intensity = 15 * (1 - d) + 2.5 * wetness * d; }); glass.forEach(m => { m.emissiveIntensity = 0.85 * (1 - d) + 0.05 * gray; });
+        const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#34363c', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#8a8a94', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.land.color.copy(mix('#17171a', '#f1f4f8', d)).multiplyScalar(dim);
+        const e = Math.sqrt(d), sky = mix('#0a0b10', '#eaf0f8', e).lerp(mix('#0a0b10', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
+        town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
+    }
 
     /* 送貨車：開進來、停在門口、再開走 */
     const van = new T.Group(); scene.add(van);
-    const LOOP = 34, ease = u => 1 - Math.pow(1 - u, 3);
-    const vanX = t => { const k = t % LOOP; return k < 22 ? -2.2 : k < 27 ? -2.2 + 34 * Math.pow((k - 22) / 5, 3) : k < 28 ? -36 : -36 + 33.8 * ease((k - 28) / 6); };
+    van.rotation.y = Math.PI;   // 停在店這一側的慢車道；三輪紅綠燈跑一趟，只在東西向可以走的時候進出
+    const vanX = t => { const k = t % (town.LAP * 3); return k < 1 || k >= 34 ? -0.5 : k < 7 ? -0.5 - 62 * Math.pow((k - 1) / 6, 2.5) : k < 27 ? -70 : -0.5 + 62 * Math.pow(1 - (k - 27) / 7, 3); };
 
     /* 標籤 */
-    const pins = Object.entries(SPOT).filter(([, s]) => !s.hide).map(([k, s]) => {
+    const pins = Object.entries(SPOT).filter(([, s]) => !s.hide && !s.quiet).map(([k, s]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.dataset.open = k; b.textContent = s.label; pinsEl.append(b);
         b.hidden = (s.floor ?? 1) !== 1; return { k, s, b, v: new T.Vector3(...s.at) };
     });
-    const boxes = Object.entries(SPOT).filter(([, s]) => s.box).map(([k, { box: b, floor: f = 1 }]) => ({ k, f, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
-    const bakerBox = new T.Box3(); boxes.push({ k: 'brand', f: 1, box: bakerBox });
+    const boxes = Object.entries(SPOT).filter(([, s]) => s.box && !s.quiet).map(([k, { box: b, floor: f = 1 }]) => ({ k, f, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
+    const crewOf = { girl: () => town.girl, cat: () => town.cat, boy: () => team[0], dog: () => team[1] }; Object.keys(crewOf).forEach(k => boxes.push({ k, f: SPOT[k].floor || 1, box: new T.Box3() }));
 
     /* 鏡頭 */
-    let floor = 1; const ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.75, 0.6], zoom: 1.02 }, VIEW = [{ look: [0, 3.3, 0.6], zoom: 1.4 }, HOME, TOP], goal = { p: new T.Vector3(...HOME.look), zoom: 1, shift: 0 }, now = { p: goal.p.clone(), zoom: 1, shift: 0 };
+    let floor = 1; const ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.3, 0.8], zoom: 1.4 }, HOME, TOP], goal = { p: new T.Vector3(...HOME.look), zoom: 1, shift: 0 }, now = { p: goal.p.clone(), zoom: 1, shift: 0 };
     let W = 1, H = 1, base = 40, yaw = 0, yawGoal = 0, mag = 1, tilt = 0.53;   // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 2.6;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -392,7 +261,7 @@ function start() {
     const used = () => { document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
     // 左鍵：點。右鍵按住（Mac 是 control＋按住；觸控螢幕是手指拖）：轉
     const turns = e => e.button === 2 || (e.button === 0 && (e.ctrlKey || e.pointerType === 'touch'));
-    const down = e => { if (drag || (e.button !== 0 && e.button !== 2)) return; if (e.currentTarget === pinsEl && !turns(e)) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawGoal, turn: turns(e), tap: e.button === 0 && !e.ctrlKey, moved: false }; stage.setPointerCapture(e.pointerId); };
+    const down = e => { if (drag || (e.button !== 0 && e.button !== 2)) return; if (e.currentTarget === pinsEl && !turns(e)) return; const pin = e.target.closest('.pin'); drag = { pin: pin && pin.dataset.open, id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawGoal, turn: turns(e), tap: e.button === 0 && !e.ctrlKey, moved: false }; stage.setPointerCapture(e.pointerId); };
     [stage, pinsEl].forEach(el => {
         el.addEventListener('pointerdown', down, on); el.addEventListener('contextmenu', e => e.preventDefault(), on);
         el.addEventListener('wheel', e => { e.preventDefault(); const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); magnify(Math.exp(Math.max(-240, Math.min(240, px)) * (e.ctrlKey ? 0.008 : 0.0014))); }, { passive: false, signal: off.signal });
@@ -402,7 +271,7 @@ function start() {
         const dx = e.clientX - drag.x; if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
         if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; used(); }
     }, on);
-    stage.addEventListener('pointerup', e => { const d = drag; if (d && e.pointerId !== d.id) return; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && d.tap && !d.moved) window.openPanel(k); }, on);
+    stage.addEventListener('pointerup', e => { const d = drag; if (d && e.pointerId !== d.id) return; drag = null; over = undefined; const k = hit(e); setOver(k); if (d && d.tap && !d.moved) window.openPanel(d.pin || k); }, on);
     stage.addEventListener('pointercancel', () => { drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 遠近：裡面拉到底就到外面，外面拉近就回到剛剛那層
@@ -427,26 +296,22 @@ function start() {
         // 換樓層：第一次去才下載；下載時還留在原本那層，好了才換。回傳 false＝沒下載到
         async floor(n, wheel) {
             const get = { 0: facade, 2: furnish }[n]; moving = true;
-            try { if (get) await Promise.race([ready[n] = ready[n] || get(), new Promise((_, no) => setTimeout(() => no(new Error('下載太久')), 20000))]); } catch (e) { moving = false; if (stopped) return true; console.error(e); ready[n] = null; return false; }
+            try { if (get) await Promise.race([ready[n] = ready[n] || get().catch(e => { ready[n] = null; throw e; }), new Promise((_, no) => setTimeout(() => no(new Error('下載太久')), 20000))]); } catch (e) { moving = false; if (stopped) return true; console.error(e); return false; }
             if (stopped) return true;
             stage.classList.add('moving'); if (!calm) await new Promise(r => setTimeout(r, 180)); if (stopped) return true;
             floor = n; low.visible = n !== 2; up.visible = n === 2; out.visible = n === 0; pins.forEach(p => { p.b.hidden = (p.s.floor ?? 1) !== n; });
-            lamps.forEach((l, i) => l.position.set(...LAMP[n][i])); renderer.shadowMap.needsUpdate = true; over = null; walls(1);
+            lamps.forEach((l, i) => l.position.set(...LAMP[n][i])); reach(); renderer.shadowMap.needsUpdate = true; over = null; walls(1);
             aimed = false; mag = 1; window.CafeScene.focus(null); now.p.copy(goal.p); tilt = n ? 0.53 : 0.33; now.zoom = goal.zoom * (wheel ? (n ? 1.25 : 0.86) : 1); n_reset(); moving = false; stage.classList.remove('moving'); return true;
         },
-        dark(on) {
-            dark = on; night(); if (shopSign) shopSign.userData.redraw(); walkMat.color.set(on ? '#8a8a94' : '#e3e6eb'); curbMat.color.set(on ? '#9a9aa4' : '#b9bec8');
-            hemi.intensity = on ? 0.32 : 1.5; hemi.color.set(on ? '#8fa3c8' : '#ffffff'); sun.intensity = on ? 0.28 : 2.0; sun.color.set(on ? '#9fb4e0' : '#fffaf3');
-            lamps.forEach(l => { l.intensity = on ? 14 : 0; }); ground.material.color.set(on ? '#17171a' : '#f4f7fc'); road.material.color.set(on ? '#2a2a2f' : '#cdd3dc');
-            scene.background = new T.Color(on ? '#000000' : '#ffffff');
-        }
+        light
     };
 
-    const trees = [], plant = t => { t.userData.size = t.scale.x; t.userData.now = 1; trees.push(t); scene.add(t); };
-    Promise.all([model('cafe'), model('van'), model('tree')]).then(([cafe, v, tree]) => {
-        low.add(cafe); van.add(v);
-        for (let i = -9; i <= 9; i++) [[5.1, 0], [10.2, 1.5]].forEach(([z, o]) => { const x = i * 4.6 + o; if (Math.abs(x) < (z < 6 ? 7.4 : 19)) return; const t = tree.clone(); t.position.set(x, 0, z + (z < 6 ? -0.2 : 0)); t.rotation.y = i * 1.7; t.scale.setScalar(0.86 + (i * i % 5) * 0.05); if (z > 6) t.scale.multiplyScalar(0.8); plant(t); });
-        for (const [x, z] of [[-9.5, -1], [-10.5, -6.5], [-14.5, -3], [-16, -8.5], [10, -2], [9.2, -7.5], [14.5, -5], [4, -9.5], [-3, -9.8], [-20, -5], [19.5, -3], [15.5, -10.5], [0.5, -14], [8.5, -14.5], [-8, -13.5]]) { const t = tree.clone(); t.position.set(x, 0, z); t.rotation.y = x; t.scale.setScalar(0.95 + Math.abs(x * z) % 5 * 0.06); plant(t); }
+    let trees = []; const reach = () => { const r = floor ? 19 : 32; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); }; reach();
+    Promise.all([model('cafe'), model('van'), model('tree'), model('car')]).then(([cafe, v, tree, car]) => {
+        if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
+        low.add(cafe); van.add(v); town.garage(car);
+        const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
+        trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 8.8, 2.4], [s * 8.8, -2.2], [s * 3.6, -6.6], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), ...row(4, i => [s * (19.5 + i * 6), -6.6]), ...row(4, i => [s * 16.7, -16 - i * 7]), [s * 23, 1], [s * 30, -1.5], [s * 24, 26], [s * 33, 29], [s * 25, -21], [s * 34, -18], [s * 2.5, -20], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05]));
         if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
     }).catch(e => { console.error(e); fail(); });
 
@@ -457,7 +322,7 @@ function start() {
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
-        [crew, staff, van].forEach(cast);
+        [van, ...up.children].forEach(cast); town.shadows(L.every > 0); light();
         size(); document.body.dataset.level = l;
     }
     const n_reset = () => { last = performance.now(); n = sum = work = 0; rest = 1; settled = before = 0; };   // 換樓層後重新量
@@ -473,21 +338,22 @@ function start() {
         before = avg; rest = 0.6; setLevel(level + 1);
     }
 
-    const lower = { back: 0, side: 0 };   // 0＝牆全高，1＝降下來
+    const lower = { back: 0, side: 0, right: 0, front: 0 };   // 0＝牆全高，1＝降下來
     function walls(k) {
         const sx = Math.sin(0.66 + yaw), sz = Math.cos(0.66 + yaw); let busy = false;
         const step = (v, to) => { const r = Math.abs(to - v) < 0.004 ? to : v + (to - v) * k; if (r !== v) busy = true; return r; };
-        lower.back = step(lower.back, floor && sz < 0.12 ? 1 : 0); lower.side = step(lower.side, floor && sx < -0.05 ? 1 : 0);
-        if (!floor) CUT.back.value = CUT.side.value = 99;
-        if (floor) [['back', 0], ['side', 1]].forEach(([n, i]) => { const y0 = floor === 2 ? F2 : 0.1, h = FULL[floor] + (y0 + 0.6 - FULL[floor]) * lower[n]; CUT[n].value = lower[n] ? h : 99; caps[i].position.y = h; });
-        caps[0].visible = !!floor && lower.back > 0; caps[1].visible = !!floor && lower.side > 0;
+        const near = { back: sz < 0.12, side: sx < -0.05, right: sx > -0.05, front: sz > 0.12 };
+        ['back', 'side', 'right', 'front'].forEach((n, i) => {
+            lower[n] = step(lower[n], floor && near[n] ? 1 : 0); const y0 = floor === 2 ? F2 : 0.1, h = FULL[floor] + (y0 + STUB[n] - FULL[floor]) * lower[n];
+            CUT[n].value = floor && lower[n] ? h : 99; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0;
+        });
         trees.forEach(t => {   // 從樹往鏡頭的反方向看過去，會碰到店就先收起來
-            let block = false; for (let d = 0; d < 5.5; d += 0.9) if (Math.abs(t.position.x - sx * d) < 5.6 && Math.abs(t.position.z - sz * d) < 3.6) block = true;
-            const v = step(t.userData.now, block ? 0 : 1); if (v !== t.userData.now) { t.userData.now = v; t.visible = v > 0.01; t.scale.setScalar(t.userData.size * Math.max(v, 0.01)); }
+            let block = false; for (let d = 0; d < 8.2; d += 0.9) if (Math.abs(t.x - sx * d) < 5.6 && Math.abs(t.z - sz * d) < 3.6) block = true;
+            const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
         });
         if (busy) renderer.shadowMap.needsUpdate = true;
     }
-    let last = performance.now(), clock = 0; const dir = new T.Vector3(), tmp = new T.Vector3();
+    let last = performance.now(), clock = town.start; const dir = new T.Vector3(), tmp = new T.Vector3();
     function frame(ms) {
         if (stopped) return; requestAnimationFrame(frame);
         measure((ms - last) / 1000); if (stopped) return;
@@ -500,26 +366,22 @@ function start() {
         camera.position.copy(now.p).addScaledVector(dir, d); camera.lookAt(now.p);
         camera.setViewOffset(W, H, now.shift, -34, W, H); camera.updateMatrixWorld();
 
-        const bp = baker.root.position;
-        if (floor === 2) office(clock); else {
-        const st = walk(clock, dt), A = baker.arms, w = Math.sin(clock * 5);
-        if (st.act === 'mix') { A[0].sh.rotation.x = -0.9; A[1].sh.rotation.x = -0.9 + w * 0.12; A[0].el.rotation.x = A[1].el.rotation.x = -0.6; baker.head.rotation.x = 0.2; }
-        else if (st.act) { A[0].sh.rotation.x = -0.7 + w * 0.08; A[1].sh.rotation.x = -0.7 - w * 0.08; A[0].el.rotation.x = A[1].el.rotation.x = -0.7; baker.head.rotation.set(0.15, Math.sin(clock) * 0.25, 0); }
-        bakerBox.setFromCenterAndSize(tmp.set(bp.x, 1.15, bp.z), dir.set(0.8, 2, 0.8));
-        }
-        van.position.set(calm ? -2.2 : vanX(clock), 0, 7.3);
+        town.update(clock, calm ? 0 : dt); if (floor === 2) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }
+
+        boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
+        van.position.set(vanX(clock), 0, 10.8); scene.fog.near = d + 14 - 22 * mist; scene.fog.far = d + 75 - 50 * mist;
 
         pins.forEach(p => {
             if (p.b.hidden) return;
-            if (p.k === 'brand') p.v.set(bp.x, 2.25, bp.z);
-            if (!floor) p.v.set(Math.sin(a) * 5.2, p.k === 'in1' ? 2.9 : 6.7, Math.cos(a) * 4.2);   // 外觀的標籤一直在面對鏡頭的那一側
+            if (p.s.who) { const c = crewOf[p.k]().root.position; p.v.set(c.x, p.s.at[1], c.z); }
+            if (!floor) p.v.set(Math.sin(a) * 5.4 + Math.cos(a) * 4.4, p.k === 'in1' ? 2.5 : 6.4, 0.7 + Math.cos(a) * 5 - Math.sin(a) * 4.4);   // 外觀的標籤一直在面對鏡頭那一側的右邊，不擋大門
             tmp.copy(p.v).project(camera);
             const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
             p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; p.b.style.visibility = y < 128 || y > H || x < (edgeL || 30) || x > Math.min(W, edge) - 30 || (lower.back > 0.5 && (p.k === 'news' || p.k === 'office')) ? 'hidden' : '';
         });
         renderer.render(scene, camera); if (ask.has('stats')) window.cafeStats = renderer.info.render; work += (performance.now() - begin) / 1000;
     }
-    window.CafeScene.dark(document.documentElement.dataset.theme === 'dark');
+    light();
     requestAnimationFrame(frame);
 }
 const fonts = Promise.all(['900 40px "CD Sans TC"', '700 40px "CD Sans TC"', '500 40px "CD Sans TC"'].map(f => document.fonts.load(f, '公告磅蛋糕三種口味原巧克力檸線上咖啡廳')).concat(document.fonts.load('700 40px "League Spartan"')));
