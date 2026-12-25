@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Project.CD</title>
+<link rel="icon" type="image/png" href="../../images/favicon.png?v=cd1">
+<script>try{if(localStorage.getItem('cd-lab-desktop-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preload" href="../../fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../../fonts/tc-rest.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<!-- 電腦版產品頁試做（2026-12-25）。資料是從 js/script.js 抄來示範的，正式做的時候要共用同一份，不要維護兩份。 -->
+<header class="top">
+  <a class="brand" href="../../"><img src="../../images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a>
+  <nav class="menu" aria-label="主選單">
+    <a href="../../#home">首頁</a><a href="#main" aria-current="page">產品</a><a href="../../#brand">品牌</a><a href="../../#shop">商城</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="tool" id="theme" aria-label="切換深色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+    <button type="button" class="tool" id="open-cart" aria-label="購物車，0 條"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
+  </div>
+</header>
+
+<main id="main" class="card">
+  <div class="shot"><img id="shot" src="../../images/products/pound.svg" alt="原味磅蛋糕示意圖"><small>示意圖</small></div>
+
+  <section class="buy" aria-labelledby="name">
+    <div class="title"><h1 id="name">磅蛋糕</h1><p class="price">NT$500<small>／條</small></p></div>
+    <fieldset class="flavors"><legend class="sr">口味</legend></fieldset>
+    <div class="order">
+      <div class="qty" role="group" aria-label="購買數量">
+        <button type="button" data-step="-1" aria-label="少一條" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" data-step="1" aria-label="多一條">+</button>
+      </div>
+      <button type="button" class="add" id="add"><span>加入購物車・NT$<span id="total">500</span></span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 24.5l6.5 6.5L33.5 18"/></svg></button>
+      <span class="sr" role="status" id="say"></span>
+    </div>
+  </section>
+
+  <section class="details" aria-label="產品資訊">
+    <div class="tabs" role="tablist" aria-label="產品資訊">
+      <button type="button" role="tab" id="t-ing" aria-controls="p-ing" aria-selected="true">成分</button>
+      <button type="button" role="tab" id="t-nut" aria-controls="p-nut" aria-selected="false" tabindex="-1">營養標示</button>
+    </div>
+    <div class="panel" id="p-ing" role="tabpanel" aria-labelledby="t-ing"><h2>成分</h2><dl class="ing"></dl><p class="note">＊模擬資料，開賣前會換成實際內容</p></div>
+    <div class="panel off" id="p-nut" role="tabpanel" aria-labelledby="t-nut"><h2>營養標示</h2>
+      <p class="serve"><b>每一份量 50 公克</b><span>一整條 10 份</span></p>
+      <table aria-label="營養標示"><thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead><tbody id="nut"></tbody></table>
+      <p class="note">模擬數值，開賣前會換成實際數據</p></div>
+  </section>
+</main>
+
+<dialog class="cart" id="cart" aria-labelledby="cart-title">
+  <div class="cart-in">
+    <header><h2 id="cart-title">購物車</h2><button type="button" class="tool" id="close-cart" aria-label="關閉購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <ul id="lines"></ul>
+    <p class="empty" id="empty">購物車是空的</p>
+    <footer id="sum"><p><span>運費</span><span>NT$60</span></p><p class="all"><span>合計</span><span id="all"></span></p>
+      <button type="button" class="pay" id="pay">填寫取貨資料</button><p class="note" id="pay-note" role="status"></p></footer>
+  </div>
+</dialog>
+<script src="app.js?v=1"></script>
+</body>
+</html>
