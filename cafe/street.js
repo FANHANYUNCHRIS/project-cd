@@ -214,9 +214,12 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     SEAT.forEach(s => { s.who = null; });
     const LINE = [0, 0.95, 1.9, 2.85], queue = []; let clock = 15, wet = 0;
     /* 營業與休息（擁有者 2026-12-25）：休息時沒有人再進店，裡面的客人吃完離開，店員下班，貨車不來；路上照常有人和車 */
-    let open = window.cafeOpen(), shut = -1;
+    /* 上班（擁有者 2026-12-25）：營業時間一到，兩個店員先開車來、倒車停進後面的車庫、走進店裡，才開燈開始營業。come.t＝從開始算的秒數，-1＝沒有在演。
+       剛開門十分鐘內打開網頁也看得到；網址加 ?come=1 可以直接看 */
+    const come = { t: -1, lit: 1e9, call: 0, up: 0, done: 0 }, fresh = !calm && window.cafeOpen() && (/[?&]come=1/.test(location.search) || (!/[?&](open|leave)=/.test(location.search) && window.cafeFresh && window.cafeFresh()));
+    let open = window.cafeOpen() && !fresh, shut = -1, hush = -1; if (fresh) come.t = 0;
     const empty = () => !queue.length && SEAT.every(s => !s.who) && !guests.some(({ rest, root: { position: r } }) => !rest && r.z < 5.2 && r.z > -4.2 && Math.abs(r.x) < 7.1);
-    function hours(v) { if (v === open) return; open = v; shut = Math.floor((clock + 18) / ROUND); if (!v) guests.forEach(p => p.todo.forEach(s => { if (s.seat) s.time = Math.min(s.time, 4); })); }
+    function hours(v) { if (come.t >= 0) { if (!v) come.t = -1; return; } if (v === open) return; if (v && !calm && away.t === 999) { come.t = 0; return; } open = v; shut = Math.floor((clock + 18) / ROUND); if (!v) guests.forEach(p => p.todo.forEach(s => { if (s.seat) s.time = Math.min(s.time, 4); })); }
     const go = (x, z, fast) => ({ x, z, fast });
 
     function street(p) {   // 決定下一段路
@@ -338,7 +341,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const DOCK = { in: 11, stay: 41, out: 11, gap: 14 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, LX = 6, LIFT = { up: 9.2, down: 26 }, PUT = 19.4;
     const TRIP = [[[1, 8.4], [[8.5, -12.5], [7.3, -11.2], [LX, -11.2], [LX, -9.5]]], [[13.9, 18.6], [[LX, -9.5], [LX, -5.95], [1.12, -5.95], [1.12, -5.52]]], [[20.3, 25], [[1.12, -5.52], [1.12, -5.95], [LX, -5.95], [LX, -9.5]]], [[30.4, 37.8], [[LX, -9.5], [LX, -11.2], [7.3, -11.2], [8.5, -12.5]]]];
     function supply(t) {   // 貨車現在在哪裡
-        const k = !open && Math.floor((t + 18) / ROUND) > shut ? ROUND - 1 : calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : -62 * Math.pow(a, 2.2) - 60 * Math.pow(a, 6) + 62 * Math.pow(b, 2.2) + 60 * Math.pow(b, 6);
+        const turn = Math.floor((t + 18) / ROUND), k = (!open && turn > shut) || turn <= hush ? ROUND - 1 : calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : -62 * Math.pow(a, 2.2) - 60 * Math.pow(a, 6) + 62 * Math.pow(b, 2.2) + 60 * Math.pow(b, 6);
         const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -12.5 - 2.2 * s * s * (3 - 2 * s); }; return { x: x + 11, z: at(x), turn: -Math.atan2(at(x + 0.1) - at(x - 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
     }
     const porter = person({ shirt: '#3ccfd3', pants: '#1d1d1f', hair: '#2a2320' }), load = new T.Group(); porter.root.add(load); for (const [g, c, y] of [[G('Box', 0.46, 0.34, 0.36), '#ffffff', 1.12], [G('Box', 0.47, 0.35, 0.07), '#3ccfd3', 1.12], [G('Box', 0.46, 0.34, 0.36), '#ffffff', 1.47], [G('Box', 0.47, 0.35, 0.07), '#ff7eb3', 1.47]]) { const m = new T.Object3D(); m.position.set(0, y, 0.42); load.add(m); porter.parts.push({ m, geo: g, color: c }); }
@@ -434,7 +437,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const side = new T.Group(); side.position.set(4.8, 0.1, -4.8); { const bar = (w, h, d, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(0, y, z); side.add(b); return b; }, ink = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.5 }); bar(0.02, 2.1, 1.16, 1.12, -0.64, new T.MeshStandardMaterial({ color: '#bfe3e8', roughness: 0.3, transparent: true, opacity: 0.26, depthWrite: false })); for (const z of [-0.05, -1.23]) bar(0.04, 2.18, 0.05, 1.1, z, ink); for (const y of [0.035, 2.165]) bar(0.04, 0.05, 1.23, y, -0.64, ink); bar(0.09, 0.7, 0.03, 1.15, -1.1, ink); } side.visible = false; scene.add(side);
     let swing = 0;
     function leave(dt) {
-        if (open) { if (away.t !== -1) { away.t = -1; fleet.forEach(c => { c.s = c.v = 0; }); } } else if (away.t === -1) { if (calm) away.t = 999; else if (empty() && supply(clock).x > 300) away.t = 0; }
+        if (open) { if (away.t !== -1) { away.t = -1; fleet.forEach(c => { c.s = c.v = 0; }); } } else if (away.t === -1 && come.t < 0) { if (calm) away.t = 999; else if (empty() && supply(clock).x > 300) away.t = 0; }
         if (away.t !== -1 && away.t < 999 && away.ready) away.t += dt; const t = away.t; let near = 0;
         mate.forEach((p, i) => {
             const plan = HOMEWARD[i], r = p.root.position, end = plan.down + far(plan.out) / PACE; let x, z, dir, move = 0, y = 4.14, k = 0;
@@ -452,6 +455,29 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
             const out = Math.max(0, Math.min(1, (c.z - 2.4 - z) / 0.6)); c.g.position.set(x, 0.1 * (1 - out), z); c.g.rotation.y = PI / 2 + a; c.g.visible = x > -125; c.lamp.visible = c.g.visible && !daylight && t > ready - 1; c.lamp.position.copy(c.g.position); c.lamp.rotation.y = c.g.rotation.y;
         });
         if (t < 999 && t > 40 && fleet.length && fleet.every(c => !c.g.visible)) away.t = 999;
+    }
+
+    /* 上班：車從右邊沿林間道路開來，開過車庫一點再倒車進去，所以車頭朝外；男生搭電梯上二樓，女生從一樓的門進店裡 */
+    const DRIVE = 9, WAIT = 0.7, BACK = 7, PARK = DRIVE + WAIT + BACK, START = [8, 0], INN = [{ way: [[1.55, -7.5], [1.55, -4.9], [4.3, -5.2], [6, -5.45], [6, -4.35]] }, { way: [...HOMEWARD[1].out].reverse(), up: [...HOMEWARD[1].way].reverse() }];
+    INN.forEach((q, i) => { q.out = START[i] + PARK + 1; q.end = q.out + far(q.way) / PACE; }); come.lit = START[1] + PARK; come.call = INN[1].end - 3.2; come.up = INN[1].end + 1.6; come.off = come.up + 4.4; come.done = come.off + far(INN[1].up) / PACE; come.over = Math.max(come.done, INN[0].end) + 0.8;
+    function arrive(dt) {
+        if (come.t < 0 || !away.ready || !fleet.length) return; come.t += dt; const t = come.t; let near = 0;
+        fleet.forEach((c, i) => {
+            const u = t - START[i], L = c.z + 10.9, bend = 2 * PI, stop = L + bend + 1.2; let s = stop, x, z, a;
+            if (u > DRIVE + WAIT) { const f = Math.min(1, (u - DRIVE - WAIT) / BACK); s = stop * (1 - f * f * (3 - 2 * f)); }
+            if (s < L) { x = c.x; z = c.z - s; a = 0; } else if (s < L + bend) { a = (s - L) / 4; x = c.x - 4 + 4 * Math.cos(a); z = -10.9 - 4 * Math.sin(a); } else { a = PI / 2; x = c.x - 4 - (s - L - bend) + 125 * Math.pow(1 - Math.max(0, Math.min(1, u / DRIVE)), 2.2); z = -14.9; }
+            const out = Math.max(0, Math.min(1, (c.z - 2.4 - z) / 0.6)); c.g.position.set(x, 0.1 * (1 - out), z); c.g.rotation.y = PI / 2 + a; c.g.visible = u > 0; c.lamp.visible = u > 0 && u < PARK + 0.6 && !daylight; c.lamp.position.copy(c.g.position); c.lamp.rotation.y = c.g.rotation.y;
+        });
+        mate.forEach((p, i) => {
+            const q = INN[i], r = p.root.position; let x, z, dir, move = 1, y = 0.1, k = 0;
+            if (t < q.out - 0.8 || t > (q.up ? come.done : q.end)) { p.root.scale.setScalar(0.0001); return; } p.root.scale.setScalar(0.97);
+            if (q.up && t > q.end) { const d = Math.max(0, t - come.off) * PACE; [x, z, dir] = along(q.up, d); move = +(t > come.off); if (!move) dir = 0; y = z < -8.75 ? spot.y + 0.06 : 4.14; }
+            else { [x, z, dir] = along(q.way, Math.max(0, t - q.out) * PACE); if (z < -8.75) y = spot.y + 0.06; k = Math.max(0, (q.out - t) / 0.8); if (k) { x += k * 0.75; y -= k * 0.62; dir = PI / 2; move = 0; } if (x < 6.4 && x > 3.6 && z > -7.2 && z < -4.6) near = 1; }
+            p.beat = (p.beat || 0) + dt * (move ? 9 : 0); const w = move ? Math.sin(p.beat) : 0, [L, R] = p.legs, [A, B] = p.arms; r.set(x, y + Math.abs(w) * 0.02, z); p.turn = turnTo(p.turn ?? dir, dir, Math.min(1, dt * 8)); p.root.rotation.y = p.turn;
+            L.hip.rotation.x = 0.42 * w - k * 1.2; R.hip.rotation.x = -0.42 * w - k * 1.2; L.knee.rotation.x = Math.max(0, -w) * 0.5 + k; R.knee.rotation.x = Math.max(0, w) * 0.5 + k; A.sh.rotation.x = -0.4 * w; B.sh.rotation.x = 0.4 * w; A.el.rotation.x = B.el.rotation.x = -0.25; p.body.rotation.x = 0.3 * k;
+        });
+        swing += ((near ? 1 : 0) - swing) * Math.min(1, dt * 4); side.rotation.y = -1.5 * swing;
+        if (t > come.over) { come.t = -1; open = true; hush = Math.floor((clock + 18) / ROUND); }
     }
 
     const all = crowd([...guests, baker, porter, ...mate, ...pets], scene);
@@ -472,13 +498,13 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         vertexShader: 'attribute float end; uniform float time, wind; varying float show; void main(){ vec3 p = position; p.y = mod(p.y - time * 15.0, 16.0); p.x += p.y * wind; show = (abs(p.x) < 7.35 && p.z > -10.5 && p.z < 5.7) ? 0.0 : 1.0; p.y += end * 0.55; p.x += end * 0.55 * wind; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform vec3 tint; uniform float strong; varying float show; void main(){ if (show < 0.99) discard; gl_FragColor = vec4(tint, strong); }' })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); leave(dt); recruit(dt); race(t, dt); door(dt); roam(dt); birds(t); all.sync(); traffic(t); look.time.value = t; }
+    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); leave(dt); arrive(dt); recruit(dt); race(t, dt); door(dt); roam(dt); birds(t); all.sync(); traffic(t); look.time.value = t; }
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
         /* 車庫的兩台車：女生的跑車在靠側門那格、男生的休旅車在另一格，車頭都朝外 */
         garage(sport, suv) { [[sport, 2.95, -7.75, 2.2, 0.62, 0.62], [suv, 0.08, -7.65, 2.36, 0.66, 0.79]].forEach(([m, x, z, nose, wide, y]) => { const g = new T.Group(); g.add(m); g.position.set(x, 0.1, z); g.rotation.y = PI / 2; scene.add(g); m.traverse(o => { if (o.isMesh) o.castShadow = !o.material.transparent; }); fleet.push({ g, x, z, s: 0, v: 0, lamp: lights(nose, wide, y, 0.075) }); }); side.visible = true; leave(0); },
-        fleet, away, bagSide: () => new T.Mesh(label, logo), ready() { away.ready = true; }, crowdMix: () => guests.filter(p => !p.parent && !p.rest).reduce((m, p) => (m[p.role]++, m), { w: 0, s: 0, g: 0 }),
+        fleet, away, come, bagSide: () => new T.Mesh(label, logo), ready() { away.ready = true; }, crowdMix: () => guests.filter(p => !p.parent && !p.rest).reduce((m, p) => (m[p.role]++, m), { w: 0, s: 0, g: 0 }),
         drive(model) { const kinds = split(model).map(m => many(m, 24, { paint: 'paint' })); kinds.forEach(g => g.count(0)); const own = split(model); racers = [own[0], own[1]].map((m, k) => { const g = many(m, 2, { paint: 'paint', shadow: false }); [0, 1].forEach(i => g.color(i, new T.Color([['#ffffff', '#c9302f'], ['#2f62c9', '#e6e8eb']][k][i]))); return g; }); for (let i = 0; i < 4; i++) beam.push(lights(2.15, 0.62, 0.68, 0.17)); cars = { kinds, at: [], batch: kinds.flatMap(g => g.batch) }; traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },

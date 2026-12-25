@@ -1,13 +1,15 @@
 /* 電腦版首頁：咖啡廳（擁有者 2026-12-25 同意換上正式官網）。index.html 在載入樣式之前先跑這支：
    - 電腦（滑鼠、寬 1024 以上）：寫出咖啡廳的畫面，後面原本的官網內容用 <plaintext> 整段略過，不顯示也不執行。
-   - 手機、平板、小視窗、內嵌頁（?inner=1）、網址加 ?m=1：什麼都不做，照原本的官網顯示。
+   - 手機、平板、小視窗、內嵌頁（?inner=1）、網址加 ?m=1：什麼都不做，照原本的官網顯示。手機要看立體店：網址加 ?cafe=1（首頁有連結）。
    購物車、會員、條款用內嵌頁（site.js）開原本的官網，所以那些功能只要改官網一份。
    改了 cafe/ 裡的檔案，這裡的 ?v= 要一起加；改了這支，index.html 裡的 ?v= 也要加。
    「沒有實體門市」一定要一直看得到；不寫店址、營業時間、歡迎來店（公平交易法 21、消保法 22）。 */
 (function () {
   var q = new URLSearchParams(location.search);
-  if (self !== top || q.has('inner') || q.has('m') || !matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches) return;
-  if (/iPad|Android|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;   // 平板接滑鼠也照舊
+  var ask = q.has('cafe');   // 手機、平板從官網首頁的「看店面」進來（擁有者 2026-12-25：手機也要看得到）；沒加的話照原本的官網
+  if (self !== top || q.has('inner') || q.has('m')) return;
+  if (!ask && !matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches) return;
+  if (!ask && (/iPad|Android|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1))) return;   // 平板接滑鼠也照舊
   if (location.hash === '#virtual-building') return;   // 3D 大樓只有原本的官網有
   // 咖啡廳的程式沒載到：退回原本的官網，客人一定買得到
   setTimeout(function () { if (!window.cafeStarted) location.replace('./?m=1'); }, 15000);
@@ -24,29 +26,30 @@
     return { alt: alt, az: az, real: real, dark: alt < -1, now: now, picked: (pick === 'day' && real) || (pick === 'night' && !real) };
   };
   /* 店的營業時間（擁有者 2026-12-25：店要跟著現實的營業時間開關）。照台北時間；off＝公休的星期幾（0 是星期日）。
-     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息、?leave=1 看關店後兩個人開車回家 */
+     公休日照取貨規則的「週一公休」；from、to 是暫定，等擁有者給實際時段。網站任何時候都能下單，畫面不寫時段。測試：?open=1 開店、?open=0 休息、?leave=1 看關店後兩個人開車回家、?come=1 看兩個人開車來上班 */
   window.cafeHours = { off: [1], from: 6, to: 23 };
-  window.cafeOpen = function () { if (q.has('leave')) return false; var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
+  window.cafeOpen = function () { if (q.has('leave')) return false; if (q.has('come')) return true; var o = q.get('open'), t = new Date(window.cafeSky().now + 288e5), h = t.getUTCHours() + t.getUTCMinutes() / 60, c = window.cafeHours; return o ? o !== '0' : c.off.indexOf(t.getUTCDay()) < 0 && h >= c.from && h < c.to; };
+  window.cafeFresh = function () { var t = new Date(window.cafeSky().now + 288e5), m = (t.getUTCHours() - window.cafeHours.from) * 60 + t.getUTCMinutes(); return m >= 0 && m < 10; };   // 剛開門十分鐘內：先看到店員開車來
   // 瀏覽器會留舊畫面十分鐘：背景問一次有沒有新版，有就馬上換（一個分頁只換一次，已經開始點就不換）
   var mine = +((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1], touched = false; ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = true; }, { once: true, passive: true }); });
   if (mine && location.protocol === 'https:') fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { var n = +(t.match(/boot\.js\?v=(\d+)/) || [])[1]; if (n > mine && !touched && sessionStorage.getItem('cafe-new') !== String(n)) { sessionStorage.setItem('cafe-new', n); location.reload(); } }).catch(function () {});
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts.css">
-<link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=52">
-<script src="cafe/site.js?v=52" defer><\/script>
-<script src="cafe/app.js?v=52" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=53">
+<link rel="stylesheet" href="cafe/style.css?v=53">
+<script src="cafe/site.js?v=53" defer><\/script>
+<script src="cafe/app.js?v=53" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=52" defer><\/script>
-<script src="cafe/scene.js?v=52" defer><\/script>
+<script src="cafe/street.js?v=53" defer><\/script>
+<script src="cafe/scene.js?v=53" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
   <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><p class="sky" id="sky" hidden><span id="day"></span><span id="air"></span></p>
+  <a class="to-phone" href="./">手機網站</a>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
   <div class="tools">
     <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
@@ -58,7 +61,7 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><b>線上虛擬咖啡甜點店</b>沒有實體門市，做好寄到超商</p>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint">滾輪拉遠拉近，按住右鍵上下左右轉</p></div>
+<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-pc">滾輪拉遠拉近、按住可以移動、點兩下回正中，按住右鍵轉</span><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>

@@ -10032,6 +10032,9 @@ html body #home .hero-flip .pcard-front.xcard-hero-copy {
     text-decoration: none;
 }
 #home .hero-explore { position: absolute; bottom: 12px; left: 20px; }
+/* 暫時的「看店面」按鈕，在深色／淺色按鈕左邊（擁有者 2026-12-25，之後會拔掉） */
+#home .hero-cafe { position: absolute; z-index: 4; top: 12px; right: 114px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border: 1px solid #C4C4CB; border-radius: 22px; background: #F5F5F7; color: #1D1D1F !important; font: 700 14px/1 'League Spartan', 'CD Sans TC', 'Noto Sans TC', sans-serif; text-decoration: none; }
+:root[data-theme="dark"] #home .hero-cafe { background: #1C1C1E; border-color: #48484A; color: #F5F5F7 !important; }
 #home .news-product-link { align-self: flex-start; font-size: 16px; }
 #home .hero-explore svg, .launch-link svg {
     width: 20px;
