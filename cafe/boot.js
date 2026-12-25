@@ -14,10 +14,11 @@
   // 咖啡廳的程式沒載到：退回原本的官網，客人一定買得到
   setTimeout(function () { if (!window.cafeStarted) location.replace('./?m=1'); }, 15000);
   /* 天色照台北現在的時間：算太陽在哪裡（alt 高度、az 方位，單位是度）。客人在哪裡看都一樣，不用問位置。
-     按月亮可以暫時換成白天或晚上（只記到關掉分頁）。測試：?at=18.2 指定台北幾點 */
+     按月亮可以暫時換成白天或晚上（只記到關掉分頁）。測試：?at=18.2 指定台北幾點、?day=1 指定星期幾（0 是星期日） */
   window.cafeSky = function () {
     var pick = null, at = parseFloat(q.get('at')), now = Date.now(), R = Math.PI / 180; try { pick = sessionStorage.getItem('cafe-sky'); } catch (e) {}
     if (at >= 0 && at < 24) now = Math.floor((now + 288e5) / 864e5) * 864e5 - 288e5 + at * 36e5;
+    if (/^[0-6]$/.test(q.get('day'))) now += ((+q.get('day') - new Date(now + 288e5).getUTCDay() + 7) % 7) * 864e5;
     var d = (now - 946728e6) / 864e5, g = (357.529 + 0.98560028 * d) * R, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R;
     var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), H = ((18.697374558 + 24.06570982441908 * d) * 15 + 121.56) * R - ra, lat = 25.04 * R;
     var alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / R, az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H)) / R, real = alt < -1;
@@ -36,14 +37,14 @@
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=64">
-<link rel="stylesheet" href="cafe/style.css?v=64">
-<script src="cafe/site.js?v=64" defer><\/script>
-<script src="cafe/app.js?v=64" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=65">
+<link rel="stylesheet" href="cafe/style.css?v=65">
+<script src="cafe/site.js?v=65" defer><\/script>
+<script src="cafe/app.js?v=65" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=64" defer><\/script>
-<script src="cafe/street.js?v=64" defer><\/script>
-<script src="cafe/scene.js?v=64" defer><\/script>
+<script src="cafe/mountain.js?v=65" defer><\/script>
+<script src="cafe/street.js?v=65" defer><\/script>
+<script src="cafe/scene.js?v=65" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>

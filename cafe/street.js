@@ -110,15 +110,26 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const LANES = [[0, -1, 13.7], [0, 1, 16.9]];   // [0 東西向／1 南北向, 方向, 位置]
     const PAINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#ffffff', '#7a2f35', '#b9b2a6', '#d5d9df'].map(c => new T.Color(c)); let cars = null;   // 一般的車色；青色和粉紅只留給自己的店
     // 路上的車（擁有者 2026-12-25：不要跟公司車一樣，普通的、各種類型）：轎車、掀背、休旅、廂型、小貨車、巴士、計程車。順序照 street_cars.py。廂型、小貨車、巴士太高，從正面看會遮到店，所以不放（擁有者 2026-12-26：只要看得到房子就不能被擋）
-    const TYPE = [0, 0, 1, 1, 2, 2, 6], ONLY = { 4: new T.Color('#3d5a80'), 5: new T.Color('#f1f2f4'), 6: new T.Color('#f0c02e') };
+    const TYPE = [0, 0, 1, 1, 2, 2], ONLY = { 4: new T.Color('#3d5a80'), 5: new T.Color('#f1f2f4'), 6: new T.Color('#f0c02e') };
     const MAXCAR = 60;
+    /* 各時段的人潮和車流（擁有者 2026-12-26：依照現實判斷）。0～23 點，最忙的時候＝100。
+       尖峰照台北市政府交通調查：平日 7～9、17～19 點，假日 10～12、16～18 點；雨天行人少約 15%（國外實測）、車少約 9%。
+       逐小時的完整數字沒有公開資料，尖峰以外是照這些尖峰和一般作息推估的 */
+    const BUSY = {
+        car: [[10, 6, 4, 4, 7, 20, 50, 90, 100, 76, 60, 58, 62, 60, 58, 62, 76, 97, 100, 76, 56, 44, 32, 19], [15, 10, 6, 5, 5, 9, 18, 32, 52, 72, 92, 96, 84, 78, 80, 86, 97, 100, 86, 70, 58, 48, 36, 24]],
+        walk: [[3, 2, 1, 1, 2, 9, 34, 82, 90, 48, 38, 48, 86, 66, 40, 44, 60, 86, 94, 72, 56, 38, 20, 9], [5, 3, 2, 1, 1, 5, 14, 24, 40, 58, 76, 86, 88, 84, 88, 94, 98, 95, 82, 68, 52, 36, 22, 11]],
+        shop: [[0, 0, 0, 0, 0, 0, 0, 0, 30, 45, 48, 50, 76, 82, 72, 84, 74, 56, 58, 64, 50, 26, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 30, 46, 68, 78, 80, 90, 100, 100, 92, 74, 64, 66, 54, 28, 0, 0]]
+    };
+    let gloom = 0;
+    function busy(kind) { const n = new Date(window.cafeSky().now + 288e5), h = (n.getUTCHours() + n.getUTCMinutes() / 60 + 23.5) % 24, i = Math.floor(h), l = BUSY[kind][n.getUTCDay() % 6 ? 0 : 1], v = l[i] + (l[(i + 1) % 24] - l[i]) * (h - i); return v / 100 * (1 - Math.min(1, wet) * (kind === 'car' ? 0.09 : 0.15)); }
+    const flow = new Map(), rate = c => { if (!flow.has(c)) { const h = new Date(window.cafeSky().now + 288e5).getUTCHours(); flow.set(c, [busy('car') * 0.92, h > 21 || h < 6 ? 0.4 : 0.14]); flow.forEach((_, k) => { if (Math.abs(k - c) > 3) flow.delete(k); }); } return flow.get(c); };   // 每一輪綠燈有多少車、多少計程車（深夜計程車多），決定了就不變，車才不會開到一半不見
     function traffic(t) {
         if (!cars) return; if (alps.on) { cars.at.length = 0; cars.kinds.forEach(g => g.count(0)); return; } let n = 0;   // 全景只有追逐的那兩台
         const each = cars.kinds.map(() => 0); cars.at.length = 0; const round = Math.floor(t / LAP);
-        LANES.forEach(([axis, way, at], l) => { const far = 130, more = 1; for (let c = round - more; c <= round + more; c++) for (let k = 0; k < 3; k++) {
-            const seed = c * 97 + l * 13 + k * 5; if (dice(seed) > 0.55 || n >= MAXCAR) continue;
+        LANES.forEach(([axis, way, at], l) => { const far = 130, more = 1; for (let c = round - more; c <= round + more; c++) for (let k = 0; k < 4; k++) {
+            const seed = c * 97 + l * 13 + k * 5, [many, cab] = rate(c); if (dice(seed) > many || n >= MAXCAR) continue;
             const s = way * (-18 + 9 * (t - c * LAP - axis * 13 - 0.4 - k * 2.6 - dice(seed + 0.5) * 0.7)); if (Math.abs(s) > far) continue;   // 開到很遠才收，不然側面看車會突然不見
-            obj.position.set(axis ? at : s, 0, axis ? s + 2 : at); obj.rotation.set(0, axis ? -way * PI / 2 : way > 0 ? 0 : PI, 0); obj.scale.setScalar(1); obj.updateMatrix(); const k7 = TYPE[Math.floor(dice(seed + 0.31) * TYPE.length)], g = cars.kinds[k7], i = each[k7]++; g.set(i, obj.matrix); g.color(i, ONLY[k7] || PAINT[Math.floor(dice(seed + 0.7) * PAINT.length)]); cars.at.push([s, at, k7 === 5 ? 3.75 : 2.3]); n++;
+            obj.position.set(axis ? at : s, 0, axis ? s + 2 : at); obj.rotation.set(0, axis ? -way * PI / 2 : way > 0 ? 0 : PI, 0); obj.scale.setScalar(1); obj.updateMatrix(); const k7 = dice(seed + 0.93) < cab ? 6 : TYPE[Math.floor(dice(seed + 0.31) * TYPE.length)], g = cars.kinds[k7], i = each[k7]++; g.set(i, obj.matrix); g.color(i, ONLY[k7] || PAINT[Math.floor(dice(seed + 0.7) * PAINT.length)]); cars.at.push([s, at, k7 === 5 ? 3.75 : 2.3]); n++;
         } });
         cars.kinds.forEach((g, i) => g.count(each[i]));
     }
@@ -128,7 +139,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const LOT = [[1, 0, 0, 27], [-1, 0, 0, 27], [0, 0, 1, 19], [0, 0, -1, 9.4]].map(([x, y, z, d]) => new T.Plane(new T.Vector3(x, y, z), d));   // 全景只留店的那塊地，平常的大馬路換成山路
     const torch = [];   // 山路的路燈：只有看全景時才畫
     function race(t, dt) {
-        const all = ridge.value.lengthSq() < 0.5; if (all !== alps.on) { alps.show(all); close.forEach(m => { m.visible = !all; }); rain.scale.setScalar(all ? 14 : 1); Object.values(M).forEach(m => { m.clippingPlanes = all ? LOT : null; m.needsUpdate = true; }); look.hole.value = all ? 0 : 1; if (!all) M.grass.color.copy(meadow); } if (all) { if (!M.grass.color.equals(turf)) meadow.copy(M.grass.color); turf.set('#6a9f6c').multiply(HILL.color); M.grass.color.copy(turf); alps.run(t, !daylight, HILL.color); if (racers) { racers.forEach(g => g.count(0)); beam.forEach(b => { b.visible = false; }); } return; } torch.forEach(m => { m.visible = false; }); if (!racers) return; let n = 0; const night = !daylight, spec = [[0, 25, 0], [0, 25, 1]];   // 只有兩台在追（擁有者 2026-12-26：不要有其他的車，很危險）
+        const all = ridge.value.lengthSq() < 0.5; if (all !== alps.on) { alps.show(all); close.forEach(m => { m.visible = !all; }); rain.scale.setScalar(all ? 14 : 1); Object.values(M).forEach(m => { m.clippingPlanes = all ? LOT : null; m.needsUpdate = true; }); look.hole.value = all ? 0 : 1; if (!all) M.grass.color.copy(meadow); } if (all) { if (!M.grass.color.equals(turf)) meadow.copy(M.grass.color); turf.set('#6a9f6c').multiply(HILL.color).multiplyScalar(1 + 2.4 * gloom); M.grass.color.copy(turf); alps.run(t, !daylight, HILL.color, gloom); if (racers) { racers.forEach(g => g.count(0)); beam.forEach(b => { b.visible = false; }); } return; } torch.forEach(m => { m.visible = false; }); if (!racers) return; let n = 0; const night = !daylight, spec = [[0, 25, 0], [0, 25, 1]];   // 只有兩台在追（擁有者 2026-12-26：不要有其他的車，很危險）
 
         spec.forEach(([team, speed, rank], i) => {
             const lap = 2 * PASS.end + 24, way = team ? -1 : 1, s = ((t * speed + team * 120 - rank * (7.5 + 2.5 * Math.sin(t * 0.7 + team))) % lap + lap) % lap, x = way * (s - PASS.end); if (Math.abs(x) > PASS.end - 3) return hideBeam(i);
@@ -227,9 +238,10 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     function hours(v) { if (come.t >= 0) { if (!v) come.t = -1; return; } if (v === open) return; if (v && !calm && away.t === 999) { come.t = 0; return; } open = v; shut = Math.floor((clock + 18) / ROUND); if (!v) guests.forEach(p => p.todo.forEach(s => { if (s.seat) s.time = Math.min(s.time, 4); })); }
     const go = (x, z, fast) => ({ x, z, fast });
 
+    const eager = () => Math.max(0.25, busy('shop'));   // 店裡現在有多熱門
     function street(p) {   // 決定下一段路
         const near = LINK[p.at].filter(([n]) => n !== p.from), inside = queue.length + SEAT.filter(s => s.who).length;
-        if (open && p.at === 'S' && queue.length < 4 && inside < 8 && !p.done && Math.random() < 0.7) return shop(p);
+        if (open && p.at === 'S' && queue.length < 4 && inside < 1 + Math.round(7 * eager()) && !p.done && Math.random() < 0.15 + 0.75 * eager()) return shop(p);
         if (p.at !== 'S') p.done = false;
         const [n, gate] = near.length ? near.some(([x]) => x === 'S') && Math.random() < 0.55 ? near.find(([x]) => x === 'S') : pick(near) : LINK[p.at][0], [x0, z0] = NODE[p.at], [x1, z1] = NODE[n], d = Math.hypot(x1 - x0, z1 - z0), ox = -(z1 - z0) / d * p.side, oz = (x1 - x0) / d * p.side;
         p.todo.push(go(x0 + ox, z0 + oz)); if (gate) p.todo.push({ gate, face: Math.atan2(x1 - x0, z1 - z0) });
@@ -265,7 +277,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     LOOK.forEach(o => { if (o.role === 'w' && !o.case && !o.long) o.case = '#1d1d1f'; });
     function mixNow() {
         const n = new Date(window.cafeSky().now + 288e5), h = n.getUTCHours() + n.getUTCMinutes() / 60, off = n.getUTCDay() % 6 === 0;
-        const [w, s, g, all] = h < 6 || h >= 23 ? [25, 0, 75, 4] : off ? [15, 20, 65, h > 10 && h < 20 ? 16 : 12] : h < 11 ? [45, 35, 20, 16] : h < 14 ? [50, 5, 45, 16] : h < 17 ? [15, 50, 35, 15] : h < 20 ? [55, 20, 25, 16] : [35, 15, 50, 11]; return { w: w * all / 100, s: s * all / 100, g: g * all / 100 };
+        const all = 13 * busy('walk') + (open ? 5 * busy('shop') : 0), [w, s, g] = h < 6 || h >= 23 ? [25, 0, 75] : off ? [15, 20, 65] : h < 9.5 ? [48, 36, 16] : h < 11 ? [20, 5, 75] : h < 14 ? [50, 5, 45] : h < 16 ? [20, 10, 70] : h < 17.5 ? [22, 45, 33] : h < 20 ? [55, 20, 25] : [35, 15, 50]; return { w: w * all / 100, s: s * all / 100, g: g * all / 100 };
     }
     // 走到很遠的地方才換人：照現在的比例，最缺哪種身分就讓那種人走進來，多的先休息（rest）
     function balance(p) {
@@ -284,7 +296,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     });
     { const want = mixNow(); guests.filter(p => !p.parent).sort(() => Math.random() - 0.5).forEach(p => { if (want[p.role] >= 0.5) want[p.role]--; else { p.rest = true; if (p.kid) p.kid.rest = true; } }); }   // 一打開就是現在這個時段的比例
     let muster = 0; const recruit = dt => { muster += dt; if (muster < 2.5) return; muster = 0; const q = balance(null); if (q && q.rest) enter(q, 'E' + (1 + Math.floor(Math.random() * ENDS))); };   // 時段換了、人不夠時從遠處補進來
-    if (open) guests.filter(p => !p.rest && !p.parent && !p.kid).slice(0, 3).map((p, i) => [p, [0, 3, 4][i]]).forEach(([p, s]) => { const q = SEAT[s]; p.at = 'S'; q.who = p; p.root.position.set(q.x, 0.12, q.z); sit(p, q); p.todo.splice(0, 1 + q.way.length); p.todo.push(go(-0.6, 0.45), go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), { run() { p.at = 'S'; p.from = null; p.done = true; } }); });
+    if (open) guests.filter(p => !p.rest && !p.parent && !p.kid).slice(0, Math.round(4 * eager())).map((p, i) => [p, [0, 3, 4, 1][i]]).forEach(([p, s]) => { const q = SEAT[s]; p.at = 'S'; q.who = p; p.root.position.set(q.x, 0.12, q.z); sit(p, q); p.todo.splice(0, 1 + q.way.length); p.todo.push(go(-0.6, 0.45), go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), { run() { p.at = 'S'; p.from = null; p.done = true; } }); });
 
     const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, ease = (v, to, dt, s = 5) => calm ? to : v + (to - v) * Math.min(1, dt * s);
     function act(p, dt) {
@@ -428,7 +440,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const at = []; for (let x = -91; x <= 91; x += 14) at.push(x); const stick = new T.CylinderGeometry(0.07, 0.09, 5, 6), arm = new T.BoxGeometry(0.4, 0.14, 1.3), pool = new T.PlaneGeometry(1, 1).rotateX(-PI / 2);
         for (const [geo, m] of [[stick, pole], [arm, bulb], [pool, glow]]) { const k = new T.InstancedMesh(geo, m, at.length); at.forEach((x, i) => { const l = PASS.lean(x), h = Math.hypot(1, l), o = geo === stick ? -4.1 : geo === arm ? -3.5 : -0.8; obj.position.set(x - l / h * o, PASS.y(x) + (geo === stick ? 2.3 : geo === arm ? 4.8 : 0.16 + i * 0.002), PASS.z(x) + o / h); obj.rotation.set(0, -Math.atan(l), geo === pool ? Math.atan(PASS.rise(x) / h) : 0, 'YZX'); obj.scale.set(...geo === pool ? [22, 1, 8] : [1, 1, 1]); obj.updateMatrix(); k.setMatrixAt(i, obj.matrix); }); obj.rotation.order = 'XYZ'; k.frustumCulled = false; k.visible = false; scene.add(k); free.push(k); torch.push(k); }
     }
-    const dusk = n => { bulb.emissiveIntensity = 1.5 * n; glow.opacity = 0.5 * n; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 14 * n; }); daylight = n < 0.6; };   // n＝天有多黑
+    const dusk = n => { gloom = n; bulb.emissiveIntensity = 1.5 * n; glow.opacity = 0.5 * n; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 14 * n; }); daylight = n < 0.6; };   // n＝天有多黑
 
     /* ── 下班（擁有者 2026-12-25）：客人走光、關燈後，兩個店員從二樓走廊搭電梯下來，走側門進車庫，各自開車回家；男生開休旅車、女生開跑車。隔天開店車才會在。
        away.t＝從關店開始算的秒數：-1 還沒下班、999 已經回家了。網址加 ?leave=1 可以直接看這一段 */
