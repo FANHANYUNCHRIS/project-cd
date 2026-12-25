@@ -283,7 +283,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -10.4 - 2.2 * s * s * (3 - 2 * s); }; return { x: x + 10.1, z: at(x), turn: -Math.atan2(at(x + 0.1) - at(x - 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
     }
     const porter = person({ shirt: '#3ccfd3', pants: '#1d1d1f', hair: '#2a2320' }), load = new T.Group(); porter.root.add(load); for (const [g, c, y] of [[G('Box', 0.46, 0.34, 0.36), '#ffffff', 1.12], [G('Box', 0.47, 0.35, 0.07), '#3ccfd3', 1.12], [G('Box', 0.46, 0.34, 0.36), '#ffffff', 1.47], [G('Box', 0.47, 0.35, 0.07), '#ff7eb3', 1.47]]) { const m = new T.Object3D(); m.position.set(0, y, 0.42); load.add(m); porter.parts.push({ m, geo: g, color: c }); }
-    const spot = { y: 0.12, low: false, out: true };   // 電梯現在的高度、是不是在看一樓（二樓那段就不畫）
+    const spot = { y: 0.12, low: false };   // 電梯現在的高度、是不是在看一樓（二樓那段就不畫）
     function haul(t) {
         const s = supply(t), k = s.stay, leg = TRIP.findIndex(([[a, b]]) => k >= a && k < b), show = s.busy && k > TRIP[0][0][0] && k < TRIP[3][0][1]; let x = LX, z = -7.4, dir = k < 20 ? 0 : PI, w = 0;
         if (leg >= 0) {
@@ -293,18 +293,6 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const inside = Math.abs(x - LX) < 0.9 && z < -6.6 && z > -8.2, upper = k > LIFT.up && k < LIFT.down + 4.4, y = inside ? spot.y + 0.06 : upper ? 4.14 : z > -8.8 ? 0.1 : 0, bend = Math.max(0, 1 - Math.abs(k - PUT) / 0.7), full = k < PUT;
         porter.root.scale.setScalar(show && !(spot.low && y > 0.5) ? 0.97 : 0.0001); load.scale.setScalar(full ? 1 : 0.0001); porter.root.position.set(x, y, z); porter.root.rotation.y = porter.turn = turnTo(porter.turn || dir, dir, 0.15);
         porter.body.rotation.x = bend * 0.35; porter.legs.forEach((l, n) => { l.hip.rotation.x = 0.42 * w * (n ? -1 : 1); l.knee.rotation.x = Math.max(0, n ? w : -w) * 0.5; }); porter.arms.forEach((l, n) => { l.sh.rotation.x = full ? -0.75 : 0.4 * w * (n ? 1 : -1); l.el.rotation.x = full ? -0.75 : -0.25; });
-    }
-
-    /* 屋頂的人（擁有者 2026-12-25：開口加蓋子，人要上來會打開）：店員從二樓走逃生梯上屋頂，看一看再走下去。蓋子開多少放在 hatch.open，scene.js 照著掀 */
-    const keeper = person({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hair: '#2a2320', hat: 'chef' }), hatch = { open: 0 }, REST = 9, EVERY = 78;
-    const UPWAY = [[-1.35, 4.14, -6.9], [-1.5, 4.14, -7.6], [-2, 4.14, -7.6], [-4.37, 5.79, -7.6], [-4.85, 5.79, -7.6], [-4.85, 5.79, -6.58], [-4.37, 5.79, -6.58], [-2, 7.43, -6.58], [-1.17, 7.43, -6.5], [-1.17, 7.47, -4.85]], PACE = 0.8;
-    const MARK = UPWAY.reduce((m, p, i) => (m.push(i ? m[i - 1] + Math.hypot(...p.map((v, j) => v - UPWAY[i - 1][j])) / PACE : 0), m), []), UP = MARK[MARK.length - 1], RAISE = MARK[3] - 1.2;   // 走到一半的平台前就先掀開
-    function climb(t, dt) {
-        const k = open && !calm ? (t + 11) % EVERY : EVERY, s = k < UP ? k : k < UP + REST ? UP : 2 * UP + REST - k, show = s > 0 && spot.out, back = k > UP + REST, still = s === UP; let i = 0; while (i < MARK.length - 2 && s > MARK[i + 1]) i++;
-        const want = s > RAISE ? 1 : 0; hatch.open += Math.max(-dt / 1.8, Math.min(dt / 1.8, want - hatch.open)); keeper.root.scale.setScalar(show ? 0.97 : 0.0001); if (!show) return;
-        const p = UPWAY[i], q = UPWAY[i + 1], f = Math.min(1, (s - MARK[i]) / (MARK[i + 1] - MARK[i])), w = still ? 0 : Math.sin(t * 7), dir = Math.atan2(q[0] - p[0], q[2] - p[2]) + (back ? PI : 0) + (still ? Math.sin((k - UP) * 0.7) * 0.7 : 0);
-        keeper.root.position.set(...p.map((v, j) => v + (q[j] - v) * f)); keeper.root.rotation.y = keeper.turn = turnTo(keeper.turn || dir, dir, Math.min(1, dt * 7));
-        keeper.legs.forEach((l, n) => { l.hip.rotation.x = 0.45 * w * (n ? -1 : 1); l.knee.rotation.x = Math.max(0, n ? w : -w) * 0.6; }); keeper.arms.forEach((l, n) => { l.sh.rotation.x = 0.4 * w * (n ? 1 : -1); l.el.rotation.x = -0.25; });
     }
 
     /* ── 貓、狗：偶爾沿著人行道走過（擁有者 2026-12-25：路上有時候會有貓跟狗）。四隻腳、照真的貓狗比例，不是人的身體 ── */
@@ -371,7 +359,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     const real = [[8.5, 3.7, 7.6], [-8.5, 3.7, 7.6], [-0.5, 5.2, -13]].map(p => { const l = new T.PointLight('#ffd9a6', 0, 15, 1.5); l.position.set(...p); scene.add(l); return l; });
     const dusk = n => { bulb.emissiveIntensity = 1.5 * n; glow.opacity = 0.5 * n; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 14 * n; }); daylight = n < 0.6; };   // n＝天有多黑
 
-    const all = crowd([...guests, baker, porter, keeper, ...pets], scene);
+    const all = crowd([...guests, baker, porter, ...pets], scene);
 
     /* ── 自動玻璃門：左邊藍色把手、右邊粉紅色把手 ── */
     const pane = new T.MeshStandardMaterial({ color: '#bfe3e8', roughness: 0.06, transparent: true, opacity: 0.3, depthWrite: false }), black = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 }); let gap = 0;
@@ -389,10 +377,10 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         vertexShader: 'attribute float end; uniform float time, wind; varying float show; void main(){ vec3 p = position; p.y = mod(p.y - time * 15.0, 16.0); p.x += p.y * wind; show = (abs(p.x) < 6.45 && p.z > -8.4 && p.z < 5.7) ? 0.0 : 1.0; p.y += end * 0.55; p.x += end * 0.55 * wind; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform vec3 tint; uniform float strong; varying float show; void main(){ if (show < 0.99) discard; gl_FragColor = vec4(tint, strong); }' })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); climb(t, dt); door(dt); roam(dt); birds(t); all.sync(); traffic(t); look.time.value = t; }
+    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); door(dt); roam(dt); birds(t); all.sync(); traffic(t); look.time.value = t; }
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
-        M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, hatch, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
+        M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
         garage(model) { const lot = many(model, 1, { paint: 'paint' }); [[1.5, '#ffffff']].forEach(([x, c], i) => { obj.position.set(x, 0.1, -6.5); obj.rotation.set(0, PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); },
         drive(model) { const kinds = split(model).map(m => many(m, 24, { paint: 'paint' })); kinds.forEach(g => g.count(0)); cars = { kinds, at: [], batch: kinds.flatMap(g => g.batch) }; traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
