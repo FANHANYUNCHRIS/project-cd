@@ -6,4 +6,12 @@ t=t.replace("apron: '#ff7eb3', pants: '#1d1d1f', hair: '#3a2a22', long: true","c
 open(f,'w',encoding='utf-8',newline='\n').write(t)
 f='cafe/boot.js'; t=open(f,encoding='utf-8').read(); k='<script src="cafe/street.js'
 assert t.count(k)==1 and 'people.js' not in t
-open(f,'w',encoding='utf-8',newline='\n').write(t.replace(k,'<script src="cafe/people.js?v=1" defer><\\/script>\n'+k))
+open(f,'w',encoding='utf-8',newline='\n').write(t.replace(k,'<script src="cafe/people.js?v=1" defer><\\/script>\n<script src="cafe/chibi.js?v=1" defer><\\/script>\n'+k))
+# 兩位店員改用手繪 Q 版
+def ed(f,L):
+    t=open(f,encoding='utf-8').read()
+    for a,b in L:
+        assert t.count(a)==1,(f,a[:60]); t=t.replace(a,b)
+    open(f,'w',encoding='utf-8',newline='\n').write(t)
+ed('cafe/street.js',[("const all = crowd([...guests, baker, porter,","const chibi = window.cafeChibi({ T, scene }); chibi('images/chibi/girl.webp', baker);\n    const all = crowd([...guests, porter,"),("worker, crowd, update,","worker, chibi, crowd, update,")])
+ed('cafe/scene.js',[("staff = town.crowd(team, up); up.children.forEach(cast);","staff = town.crowd([], up); up.children.forEach(cast); town.chibi('images/chibi/boy.webp', team[0], 2.05, up);")])
