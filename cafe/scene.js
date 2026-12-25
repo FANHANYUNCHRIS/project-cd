@@ -150,7 +150,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=27'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=27')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=28'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=28')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -262,12 +262,12 @@ function start() {
     /* 整棟店的外觀：第一次拉遠才下載 */
     async function facade() {
         const house = await model('outside'); if (stopped) return;
-        sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 100); c.fillText('Project.CD', w / 2, h * 0.57); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
+        sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', w / 2, h * 0.5); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
         lit(house);
         if (renderer.compileAsync) await renderer.compileAsync(house, camera, scene);
         if (!stopped) out.add(house);
     }
-    const glass = [], lit = o => { o.traverse(m => { if (m.isMesh && m.material.name === 'glass_dark') { m.material.color.set('#a9c8cf'); glass.push(m.material); } }); light(); };
+    let pad = null; const hall = [cargo.children[0].material, cargo.children[2].material], glass = [], lit = o => { o.traverse(m => { if (m.isMesh && m.material.name === 'pad_light') pad = m.material; if (m.isMesh && /^hall|^deck/.test(m.material.name)) hall.push(m.material); if (m.isMesh && m.material.name === 'glass_dark') { m.material.color.set('#a9c8cf'); glass.push(m.material); } }); light(); };
 
     /* 光線：太陽的位置照台北現在的時間算（boot.js 的 cafeSky），雲、雨、霧照氣象署的觀測（app.js 的 cafeWeather） */
     const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0;
@@ -277,6 +277,8 @@ function start() {
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
         else { sun.position.set(14, 26, 20); sun.intensity = 0.5 * (1 - 0.5 * w.cloud); sun.color.set('#9fb4e0'); }
+        if (pad) pad.emissiveIntensity = 0.15 + 1.1 * (1 - d);   // 停機坪外圈的青色光，天黑才亮
+        hall.forEach(m => { m.emissive.set('#fff1dd'); m.emissiveIntensity = (m.name === 'hall' ? 0.55 : 0.4) * (1 - d); });   // 二樓後面走廊的燈
         lamps.forEach(l => { l.intensity = 15 * (1 - d) + 2.5 * wetness * d; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d); });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
         const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#34363c', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#8a8a94', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#6f8a93', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#0a0b10', '#eaf0f8', e).lerp(mix('#0a0b10', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
@@ -375,10 +377,10 @@ function start() {
 
     let trees = []; const reach = () => { const r = floor ? 19 : 32; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); }; reach();
     Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear'), ready[0] = facade()]).then(async ([cafe, v, tree, car, back]) => {
-        lit(back); behind.add(back); back.traverse(o => { if (o.isMesh && o.material.transparent) o.material.roughness = 1; });   // 背面的玻璃不要映出路燈的亮點，看起來像一顆燈泡（擁有者 2026-12-25 截圖）
+        lit(back); behind.add(back); back.traverse(o => { if (o.isMesh && o.material.transparent) { o.material.roughness = 1; if (o.material.name === 'pane') { o.material.color.set('#e8f4f6'); o.material.opacity = 0.12; } } });   // 背面的玻璃不要映出路燈的亮點，看起來像一顆燈泡（擁有者 2026-12-25 截圖）
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
-        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText('Project.CD', w / 2, h * 0.54); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
-        [-1, 1].forEach(s => { sign(1.5, 0.3, 1.5 + s * 0.868, 0.66, -6.45, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.86); c.fillText('Project.CD', w / 2, h * 0.54); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
+        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
+        [-1, 1].forEach(s => { sign(1.3, 0.26, 1.5 + s * 0.895, 0.6, -6.45, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 17, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();

@@ -2,7 +2,7 @@
 #   只擺有在賣的磅蛋糕；沒有店址（線上咖啡廳，沒有實體門市）。客人、店員由網頁畫（cafe/street.js）。
 # 用法：
 #   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/cafe.py -- cafe/models 3072 128
-# 輸出 cafe／van／tree／car 四組 .glb ＋ -ao.png（用 Pillow 轉灰階 webp 後刪 png）。
+# 輸出 cafe／van／tree 三組 .glb ＋ -ao.png（用 Pillow 轉灰階 webp 後刪 png）。
 # 網頁會動、會點的位置要對齊 cafe/scene.js 開頭的 SPOT。
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -306,22 +306,7 @@ for sz in (-1, 1):
 V.box(4.0, 0.14, 1.36, 0.1, 0.3, 0, mBlack, bevel=0.03)
 bake_and_export('Van', OUT, 1024, SAMPLES, wall_z=-40)
 
-# ══ 街上的車（擁有者 2026-12-25：周圍會有車）：一般小車，不照任何一款；車身顏色由網頁換 ══
-reset()
-C = ROOT
-mPaint = M('paint', '#ffffff', 0.3)
-C.box(4.1, 0.5, 1.72, 0, 0.3, 0, mPaint, bevel=0.17, seg=5)
-C.box(2.35, 0.62, 1.5, -0.25, 0.74, 0, mBlack, bevel=0.24, seg=5)
-C.box(1.7, 0.06, 1.3, -0.3, 1.33, 0, mPaint, bevel=0.028, seg=3)
-C.box(3.7, 0.16, 1.5, 0, 0.2, 0, mBlack, bevel=0.03)
-for sz in (-1, 1):
-    C.box(0.05, 0.1, 0.36, 2.035, 0.54, sz * 0.56, mLed, bevel=0.015)
-    C.box(0.05, 0.1, 0.36, -2.035, 0.56, sz * 0.56, M('tail', '#e0343c', 0.4, emit='#e0343c', emit_strength=0.6), bevel=0.015)
-    C.box(0.16, 0.1, 0.16, 0.78, 0.86, sz * 0.9, mPaint, bevel=0.03)
-    for x in (1.28, -1.28):
-        C.cyl(0.32, 0.32, 0.22, x, 0.32 - 0.11, sz * 0.76, mBlack, seg=30, bevel=0.03, rx=PI / 2)
-        C.cyl(0.18, 0.18, 0.02, x, 0.32 - 0.01, sz * 0.875, mSteel, seg=24, bevel=0.004, rx=PI / 2)
-bake_and_export('Car', OUT, 512, SAMPLES, wall_z=-40)
+# 街上的車和公司車在 car.py
 
 # ══ 路樹 ═════════════════════════════════════
 reset()

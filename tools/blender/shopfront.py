@@ -209,9 +209,9 @@ def rear(R, top):
     # 電梯井的左牆、樓梯間的右牆（二樓走廊進樓梯間的門開在這面）
     sheet(R, 'x', L - 0.05, 0.1, (EDGE + 0.2, GAL, HOUSE), (0, SLABB, TOP - 0.02), lambda z, y: z < GAL or y < SLABB, mWall)
     sheet(R, 'x', TOWER - 0.1, 0.2, (EDGE + 0.2, HOUSE), (0, CEIL), lambda z, y: True, mWall)
-    up(0.04, 1.0, TOWER + 0.01, -6.9, F2 + 0.02, F2 + 2.2, dBlack, 0)
-    up(0.04, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
-    up(0.05, 0.3, TOWER + 0.05, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
+    up(0.012, 1.0, TOWER + 0.012, -6.9, F2 + 0.02, F2 + 2.2, dBlack, 0)
+    up(0.012, 0.9, TOWER + 0.02, -6.9, F2 + 0.02, F2 + 2.14, M('bdoor_white', '#f4f4f2', 0.4), 0)
+    up(0.03, 0.3, TOWER + 0.035, -7.15, F2 + 1.0, F2 + 1.04, dBlack, 0)
     up(0.42, 0.03, -3.5, EDGE - 0.005, 0.9, CEIL, mGlassD, 0)                              # 樓梯間的直窗：一條到頂，跟電梯那條對稱
     up(1.0, 0.03, -1.6, EDGE - 0.005, 0.09, 2.3, mBlack, 0)                                   # 一樓逃生門
     up(0.9, 0.03, -1.6, EDGE - 0.015, 0.09, 2.24, mWhite, 0)
@@ -225,10 +225,7 @@ def rear(R, top):
     for s in (-1, 1):                                                                        # 矮牆加厚到跟前半段一樣，內側才不會有一階
         flat(0.2, H - TOP, HOUSE - EDGE - 0.2, s * 6.1, TOP, (HOUSE + EDGE + 0.2) / 2, mWall, 0)
     flat(12.0, H - TOP, 0.2, 0, TOP, EDGE + 0.3, mWall, 0)
-    flat(6.0, 0.82, 1.5, 1.6, TOP + 0.02, -6.9, mWhite, 0.02)                                 # 設備箱：冷氣、水塔、排煙管都在裡面
-    flat(5.6, 0.02, 1.1, 1.6, TOP + 0.84, -6.9, mBlack, 0)
-    flat(1.1, 0.16, 1.1, -4.4, TOP + 0.02, -6.9, mBlack, 0.01)                               # 維修口：從樓梯間爬上來，蓋子是平的
-    flat(1.0, 0.03, 1.0, -4.4, TOP + 0.18, -6.9, mWhite, 0.006)
+    # 屋頂上的設備箱和維修口在 outside.py：放這裡的話，看二樓時會留下一塊黑影
     # 二樓走廊：外面是一整條玻璃，沒有柱子、沒有直框
     flat(L - TOWER, 0.15, HOUSE - EDGE - 0.22, (TOWER + L) / 2, F2 - 0.155, (HOUSE + EDGE + 0.2) / 2, mWall, 0)
     flat(L - TOWER, 0.02, HOUSE - PLANE - 0.03, (TOWER + L) / 2, F2, (HOUSE + PLANE) / 2 + 0.03, mDeck, 0)
@@ -237,6 +234,16 @@ def rear(R, top):
     up(L - TOWER, 0.02, (TOWER + L) / 2, PLANE, F2, CEIL, mPane, 0)
     for x, w, y, z in ((DOOR, 1.5, F2 - 0.185, GZ), (1.5, 3.4, F2 - 0.185, -4.9), (1.5, 3.4, CEIL - 0.025, -6.0), (DOOR, 1.5, CEIL - 0.025, GZ)):
         flat(w, 0.03, 0.08, x, y, z, mLed, 0)
+    # 走廊裡面的牆和天花板另外一層，晚上網頁會打亮（擁有者 2026-12-25 截圖：燈亮著裡面卻灰灰髒髒）
+    mHall, mBox = M('hall', '#ffffff', 0.8), M('hall_box', '#ffffff', 0.6)
+    for x0, x1, y in ((TOWER, DOOR - 0.72, F2 + 0.02), (DOOR - 0.72, DOOR + 0.72, F2 + 2.34), (DOOR + 0.72, 6.19, F2 + 0.02)):
+        up(x1 - x0, 0.01, (x0 + x1) / 2, HOUSE - 0.025, y, CEIL, mHall, 0)
+    flat(6.19 - L, 0.01, HOUSE - GAL - 0.06, (L + 6.19) / 2, CEIL - 0.012, (HOUSE + GAL) / 2, mHall, 0)
+    flat(L - TOWER, 0.01, HOUSE - PLANE - 0.06, (TOWER + L) / 2, CEIL - 0.012, (HOUSE + PLANE) / 2, mHall, 0)
+    up(0.01, GAL - PLANE - 0.06, L - 0.115, (GAL + PLANE) / 2, F2 + 0.02, CEIL, mHall, 0)
+    for z0, z1 in ((PLANE + 0.03, -7.42), (-6.38, HOUSE - 0.03)):
+        up(0.01, z1 - z0, TOWER + 0.007, (z0 + z1) / 2, F2 + 0.02, CEIL, mHall, 0)
+    up(0.01, 1.04, TOWER + 0.007, -6.9, F2 + 2.2, CEIL, mHall, 0)
     # 一樓走廊下面是空地，停一台公司車（擁有者 2026-12-25；車由網頁放）
     # 送貨置物區：靠玻璃的一排層架，離走道遠遠的；中間空著，送貨員把箱子放在那裡（網頁做）
     SH = -7.8
@@ -246,7 +253,7 @@ def rear(R, top):
         for z in (-0.22, 0.22):
             R.box(0.04, 0.7, 0.04, x, F2 + 0.02, SH + z, mBlack, bevel=0.004)
     for x, y, w, h, m in ((0.57, 0.16, 0.5, 0.36, mCy), (1.14, 0.16, 0.5, 0.3, mPk), (2.04, 0.16, 0.5, 0.38, mCy), (2.62, 0.16, 0.46, 0.32, mPk), (0.59, 0.7, 0.52, 0.34, mPk), (2.6, 0.7, 0.54, 0.36, mCy)):
-        R.box(w, h, 0.42, x, F2 + y, SH, mWhite, bevel=0.008)
+        R.box(w, h, 0.42, x, F2 + y, SH, mBox, bevel=0.008)
         R.box(0.08, h + 0.012, 0.432, x, F2 + y, SH, m, bevel=0)
 
     # 電梯井：三面白牆，只有背面是一整條玻璃，看得到車廂上下。靠房子那面和一樓靠停車那面有門（網頁做）
