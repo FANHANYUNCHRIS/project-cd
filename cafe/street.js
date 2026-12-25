@@ -18,7 +18,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     lay('road', -130, 130, -130, 130, 0);
     XB.forEach(([x0, x1], i) => ZB.forEach(([z0, z1], j) => {
         const c = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.09, z1 - z0), M.curb); c.position.set((x0 + x1) / 2, 0.045, (z0 + z1) / 2); c.receiveShadow = true; scene.add(c);
-        lay('walk', x0 + 0.16, x1 - 0.16, z0 + 0.16, z1 - 0.16, 0.1);
+        lay('walk', x0 + 0.16, x1 - 0.16, z0 + 0.16, z1 - 0.16, 0.094);
         if (i !== 1 || j !== 1) lay('land', x0 + 2.9, x1 - 2.9, z0 + 2.9, z1 - 2.9, 0.106);
     }));
     for (const s of [-1, 1]) {   // 店四個角的斑馬線、車道線
@@ -218,7 +218,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); cat.work(dt); door(dt); all.sync(); traffic(t); look.time.value = t; }
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); } cat.work(calm ? 0 : 0.01);   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
-        M, forest, worker, crowd, update, girl: baker, cat, guests, queue, cars: () => cars, start: clock, LAP,
+        M, forest, worker, crowd, update, girl: baker, cat, doors, guests, queue, cars: () => cars, start: clock, LAP,
         garage(model) { cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },

@@ -309,7 +309,7 @@ function start() {
     let trees = []; const reach = () => { const r = floor ? 19 : 32; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); }; reach();
     Promise.all([model('cafe'), model('van'), model('tree'), model('car')]).then(([cafe, v, tree, car]) => {
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
-        low.add(cafe); van.add(v); town.garage(car);
+        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); van.add(v); town.garage(car);
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 8.8, 2.4], [s * 8.8, -2.2], [s * 3.6, -6.6], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), ...row(4, i => [s * (19.5 + i * 6), -6.6]), ...row(4, i => [s * 16.7, -16 - i * 7]), [s * 23, 1], [s * 30, -1.5], [s * 24, 26], [s * 33, 29], [s * 25, -21], [s * 34, -18], [s * 2.5, -20], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05]));
         if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
@@ -338,6 +338,7 @@ function start() {
         before = avg; rest = 0.6; setLevel(level + 1);
     }
 
+    const entry = town.doors.map(d => d.g);   // 大門：正面的牆降下來時整組收起來（擁有者 2026-12-25：近距離不要顯示門）
     const lower = { back: 0, side: 0, right: 0, front: 0 };   // 0＝牆全高，1＝降下來
     function walls(k) {
         const sx = Math.sin(0.66 + yaw), sz = Math.cos(0.66 + yaw); let busy = false;
@@ -351,6 +352,7 @@ function start() {
             let block = false; for (let d = 0; d < 8.2; d += 0.9) if (Math.abs(t.x - sx * d) < 5.6 && Math.abs(t.z - sz * d) < 3.6) block = true;
             const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
         });
+        const shown = !(floor === 1 && lower.front > 0.3); entry.forEach(o => { if (o.visible !== shown) { o.visible = shown; busy = true; } });
         if (busy) renderer.shadowMap.needsUpdate = true;
     }
     let last = performance.now(), clock = town.start; const dir = new T.Vector3(), tmp = new T.Vector3();
