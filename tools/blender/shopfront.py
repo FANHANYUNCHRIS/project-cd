@@ -83,19 +83,25 @@ def skin(R, top):
     face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, 0.18, (a + b) / 2, y0, -4.11, mWall, bevel=0), -6.02, 6.02, [[-5.5, 4.1, F2 + 0.88, F2 + 2.48]])
 
 
-def indoor(R):
-    """通往後面電梯和樓梯的室內門（在後牆右邊），一二樓各一扇。R 的原點在那層地板"""
-    mBlack, mFrost = M('black', '#1d1d1f', 0.45), M('frost', '#b9cdd1', 0.3)
+DOOR = 5.1                                   # 通往電梯的門，一二樓和電梯對齊同一個 x
+
+
+def indoor(R, plain=False):
+    """通往後面電梯的室內門（在後牆右邊），一二樓各一扇。plain＝跟牆一樣白、沒有黑框和字（擁有者 2026-12-25：一樓的電梯不要讓客人注意到）"""
+    mBlack, mFrost, mWall = M('black', '#1d1d1f', 0.45), M('frost', '#b9cdd1', 0.3), M('wall', '#fbfbfa', 0.8)
     for s in (-1, 1):
-        R.box(0.08, 2.24, 0.14, 5.18 + s * 0.66, 0, -3.95, mBlack, bevel=0.008)
-        R.box(0.6, 2.2, 0.05, 5.18 + s * 0.305, 0.02, -3.96, mFrost, bevel=0.006)
-        R.box(0.03, 0.7, 0.05, 5.18 + s * 0.07, 0.75, -3.91, mBlack, bevel=0.008)
-    R.box(1.4, 0.36, 0.14, 5.18, 2.22, -3.95, mBlack, bevel=0.008)                       # 門楣（字由網頁畫）
+        if not plain:
+            R.box(0.08, 2.24, 0.14, DOOR + s * 0.66, 0, -3.95, mBlack, bevel=0.008)
+        R.box(0.6, 2.2, 0.05, DOOR + s * 0.305, 0.02, -3.945 if plain else -3.96, mWall if plain else mFrost, bevel=0.006)
+        R.box(0.02 if plain else 0.03, 0.5 if plain else 0.7, 0.05, DOOR + s * 0.07, 0.85 if plain else 0.75, -3.91, M('steel', '#c9cdd3', 0.25, 0.9) if plain else mBlack, bevel=0.008)
+    if not plain:
+        R.box(1.4, 0.36, 0.14, DOOR, 2.22, -3.95, mBlack, bevel=0.008)                   # 門楣（字由網頁畫）
 
 
 # 背面（擁有者 2026-12-25：電梯放在建築外面、背面；一座客貨共用的電梯、逃生樓梯）。網頁的車廂和門照這些數字放
-GAL = -5.5                                   # 二樓後走廊的外緣；走廊從牆 -4.2 到這裡
-SHAFT = (4.7, 2.3)                           # 電梯的中心 x、寬；深度是 z -5.5～-7.1
+GAL = -6.4                                   # 二樓後走廊的外緣；走廊從牆 -4.2 到這裡（擁有者 2026-12-25：要寬敞）
+BAY = (0.1, 3.1, -7.25)                       # 走廊外側放貨的平台：左、右、外緣
+SHAFT = (DOOR, 2.3)                          # 電梯的中心 x、寬；深度是 GAL 往後 1.6
 TURN, LAND, RUN = 2.11, -4.9, -2.0           # 樓梯：轉角平台高度、平台的右緣、樓梯口
 
 
@@ -104,6 +110,7 @@ def rear(R, top):
     mBlack, mSteel, mPane = M('black', '#1d1d1f', 0.45), M('steel', '#c9cdd3', 0.25, 0.9), M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26)
     mTread, mFrost, mDeck = M('tread', '#8e939b', 0.7), M('frost', '#b9cdd1', 0.3), M('deck', '#d9dce0', 0.8)
     full = top > F2 + 2
+    MID, BACK, GZ, GD = GAL - 0.8, GAL - 1.56, (GAL - 4.2) / 2, -4.2 - GAL     # 電梯井中間、後緣；走廊中線、寬度
 
     def up(w, d, x, z, y0, y1, m, bevel=0.006):                         # 直的東西，超過 top 就切掉
         if min(y1, top) > y0:
@@ -127,45 +134,61 @@ def rear(R, top):
     for y in (0.1, F2):
         if y == 0.1 or full:
             for s in (-1, 1):
-                R.box(0.08, 2.24, 0.08, 5.0 + s * 0.66, y, -4.22, mBlack, bevel=0.006)
-                R.box(0.6, 2.18, 0.04, 5.0 + s * 0.305, y + 0.02, -4.215, mFrost, bevel=0.004)
-                R.box(0.03, 0.7, 0.05, 5.0 + s * 0.07, y + 0.75, -4.25, mBlack, bevel=0.008)
-            R.box(1.4, 0.1, 0.08, 5.0, y + 2.22, -4.22, mBlack, bevel=0.006)
-    # 二樓後走廊：從樓梯口通到兩座電梯和二樓的門，底下有柱子
-    flat(8.1, 0.16, 1.3, 2.05, F2 - 0.16, -4.85, mBlack)
-    flat(8.0, 0.02, 1.2, 2.05, F2, -4.85, mDeck, 0)
-    for x in (-1.92, 0.85, 6.02):
+                R.box(0.08, 2.24, 0.08, DOOR + s * 0.66, y, -4.22, mBlack, bevel=0.006)
+                R.box(0.6, 2.18, 0.04, DOOR + s * 0.305, y + 0.02, -4.215, mFrost, bevel=0.004)
+                R.box(0.03, 0.7, 0.05, DOOR + s * 0.07, y + 0.75, -4.25, mBlack, bevel=0.008)
+            R.box(1.4, 0.1, 0.08, DOOR, y + 2.22, -4.22, mBlack, bevel=0.006)
+    # 二樓後走廊：從樓梯口通到電梯和二樓的門，底下有柱子
+    flat(8.3, 0.16, GD, 2.15, F2 - 0.16, GZ, mBlack)
+    flat(8.2, 0.02, GD - 0.1, 2.15, F2, GZ, mDeck, 0)
+    flat(BAY[1] - BAY[0], 0.16, GAL - BAY[2] + 0.02, (BAY[0] + BAY[1]) / 2, F2 - 0.16, (GAL + BAY[2]) / 2 + 0.01, mBlack)
+    flat(BAY[1] - BAY[0] - 0.1, 0.02, GAL - BAY[2] + 0.1, (BAY[0] + BAY[1]) / 2, F2, (GAL + BAY[2]) / 2 + 0.05, mDeck, 0)
+    for x in (BAY[0] + 0.07, BAY[1] - 0.07):
+        up(0.1, 0.1, x, BAY[2] + 0.07, 0.09, F2 - 0.16, mBlack)
+    for x in (-1.92, 3.8):
         up(0.1, 0.1, x, GAL + 0.06, 0.09, F2 - 0.16, mBlack)
 
     def rail(x0, x1, z, y):                                              # 玻璃欄杆
-        flat(x1 - x0, 0.045, 0.05, (x0 + x1) / 2, y + 1.05, z, mBlack)
-        flat(x1 - x0 - 0.06, 0.86, 0.02, (x0 + x1) / 2, y + 0.1, z, mPane, 0)
+        flat(x1 - x0, 0.045, 0.05, (x0 + x1) / 2, y + 1.08, z, mBlack)
+        flat(x1 - x0 - 0.06, 0.96, 0.02, (x0 + x1) / 2, y + 0.1, z, mPane, 0)
         for x in (x0 + 0.02, x1 - 0.02):
-            up(0.04, 0.05, x, z, y, y + 1.06, mBlack)
+            up(0.04, 0.05, x, z, y, y + 1.09, mBlack)
     if full:
-        rail(-2.0, 0.85, GAL + 0.03, F2)
-        rail(0.85, SHAFT[0] - SHAFT[1] / 2, GAL + 0.03, F2)
-        rail(SHAFT[0] + SHAFT[1] / 2, 6.1, GAL + 0.03, F2)
-        R.box(0.05, 0.045, 1.2, 6.07, F2 + 1.05, -4.87, mBlack, bevel=0.006)
-        R.box(0.02, 0.86, 1.2, 6.07, F2 + 0.1, -4.87, mPane, bevel=0)
+        rail(-2.0, BAY[0], GAL + 0.03, F2)
+        rail(BAY[0], BAY[1], BAY[2] + 0.03, F2)
+        rail(BAY[1], SHAFT[0] - SHAFT[1] / 2, GAL + 0.03, F2)
+        for x, z0, z1 in ((6.27, GAL, -4.24), (-1.97, GAL, -5.32), (BAY[0] + 0.03, BAY[2], GAL + 0.03), (BAY[1] - 0.03, BAY[2], GAL + 0.03)):          # 走廊兩頭；左邊留樓梯口
+            R.box(0.05, 0.045, z1 - z0, x, F2 + 1.08, (z0 + z1) / 2, mBlack, bevel=0.006)
+            R.box(0.02, 0.96, z1 - z0 - 0.06, x, F2 + 0.1, (z0 + z1) / 2, mPane, bevel=0)
+            up(0.05, 0.04, x, z1 - 0.02, F2, F2 + 1.09, mBlack)
+        # 送貨置物區（擁有者 2026-12-25）：走廊外側凸出去的一塊平台。走廊是逃生的路，東西不能擺在上面。中間空著，送貨員把箱子放在那裡（網頁做）
+        for y in (0.12, 0.66):
+            R.box(2.8, 0.04, 0.5, 1.6, F2 + y, BAY[2] + 0.36, mSteel, bevel=0.006)
+        for x in (0.24, 1.6, 2.96):
+            for z in (-0.22, 0.22):
+                R.box(0.04, 0.7, 0.04, x, F2 + 0.02, BAY[2] + 0.36 + z, mBlack, bevel=0.004)
+        mBox, mTapeA, mTapeB = M('white', '#f4f4f2', 0.4), M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5)
+        for x, y, w, h, m in ((0.56, 0.16, 0.5, 0.36, mTapeA), (1.14, 0.16, 0.5, 0.3, mTapeB), (2.04, 0.16, 0.5, 0.38, mTapeA), (2.62, 0.16, 0.46, 0.32, mTapeB), (0.58, 0.7, 0.52, 0.34, mTapeB), (2.6, 0.7, 0.54, 0.36, mTapeA)):
+            R.box(w, h, 0.42, x, F2 + y, BAY[2] + 0.36, mBox, bevel=0.008)
+            R.box(0.08, h + 0.012, 0.432, x, F2 + y, BAY[2] + 0.36, m, bevel=0)
 
     # 電梯井：黑框、玻璃。靠房子那面和一樓靠停車場那面都有門（網頁做）
     H = F2 + 2.62
     cx, w = SHAFT
-    flat(w + 0.1, 0.03, 1.7, cx, 0.09, -6.3, mSteel, 0.004)
+    flat(w + 0.1, 0.03, 1.7, cx, 0.09, MID, mSteel, 0.004)
     for s in (-1, 1):
         x = cx + s * (w / 2 - 0.04)
-        for z in (GAL - 0.04, -7.06):
+        for z in (GAL - 0.04, BACK):
             up(0.08, 0.08, x, z, 0.09, H, mBlack)
         for y in (0.12, F2 - 0.14, H - 0.08):
-            flat(0.07, 0.08, 1.5, x, y, -6.3, mBlack)
-        up(0.02, 1.46, x, -6.3, 0.2, H - 0.08, mPane, 0)
-    for z in (GAL - 0.04, -7.06):
+            flat(0.07, 0.08, 1.5, x, y, MID, mBlack)
+        up(0.02, 1.46, x, MID, 0.2, H - 0.08, mPane, 0)
+    for z in (GAL - 0.04, BACK):
         flat(w, 0.08, 0.08, cx, H - 0.08, z, mBlack)
         flat(w, 0.14, 0.07, cx, F2 - 0.16, z, mBlack)
-    flat(w, 0.46, 0.08, cx, 2.62, -7.06, mBlack)                           # 招牌底（字由網頁畫）
-    up(w - 0.1, 0.02, cx, -7.06, 3.08, H - 0.08, mPane, 0)
-    flat(w + 0.16, 0.1, 1.76, cx, H, -6.3, mBlack, 0.01)
+    flat(w, 0.46, 0.08, cx, 2.62, BACK, mBlack)                           # 招牌底（字由網頁畫）
+    up(w - 0.1, 0.02, cx, BACK, 3.08, H - 0.08, mPane, 0)
+    flat(w + 0.16, 0.1, 1.76, cx, H, MID, mBlack, 0.01)
     # 逃生樓梯：靠牆折返兩段，外側那段先上到轉角平台，再沿牆走上二樓走廊
     n = 11
     for z, x0, x1, y0 in ((-5.83, RUN, LAND, 0.09), (-4.78, LAND, RUN, TURN)):
@@ -176,17 +199,28 @@ def rear(R, top):
         for s in (-1, 1):
             zz = z + s * 0.485
             slope(x0, y0 + 0.02, x1, y1 - 0.02, zz, 0.2, 0.035, mBlack)
-            slope(x0, y0 + 1.0, x1, y1 + 0.95, zz, 0.05, 0.05, mBlack)
-            for k in range(0, n + 1, 2):
-                y = y0 + (y1 - y0) * k / n
-                up(0.025, 0.025, x0 + go * k, zz, y, y + 0.98, mBlack, 0.004)
+            slope(x0, y0 + 1.14, x1, y1 + 1.14, zz, 0.05, 0.05, mBlack)                # 欄杆 1.1 公尺以上，直桿間隔不到 10 公分
+            for k in range(n * 3 + 1):
+                y = y0 + (y1 - y0) * k / n / 3
+                up(0.018, 0.018, x0 + go * k / 3, zz, y, y + 1.12, mBlack, 0)
     flat(0.97, 0.1, 2.05, LAND - 0.48, TURN - 0.1, -5.3, mTread)
     for x in (LAND - 0.96, LAND - 0.06):
         for z in (-6.28, -4.32):
-            up(0.08, 0.08, x, z, 0.09, TURN + (0.98 if x < LAND - 0.5 else -0.1), mBlack)
-    for h in (0.5, 0.98):
+            up(0.08, 0.08, x, z, 0.09, TURN + (1.12 if x < LAND - 0.5 else -0.1), mBlack)
+    for h in (0.08, 1.12):
         flat(0.05, 0.05, 2.0, LAND - 0.95, TURN + h - 0.03, -5.3, mBlack)
-        flat(0.96, 0.05, 0.05, LAND - 0.48, TURN + h - 0.03, -6.28, mBlack)
+        for z in (-6.28, -4.32):
+            flat(0.96, 0.05, 0.05, LAND - 0.48, TURN + h - 0.03, z, mBlack)
+    for k in range(21):
+        up(0.018, 0.018, LAND - 0.95, -6.26 + k * 0.096, TURN, TURN + 1.1, mBlack, 0)
+    for k in range(10):
+        for z in (-6.28, -4.32):
+            up(0.018, 0.018, LAND - 0.92 + k * 0.096, z, TURN, TURN + 1.1, mBlack, 0)
+    if full:                                                              # 上屋頂維修的爬梯
+        for s in (-1, 1):
+            R.box(0.035, 4.1, 0.035, 6.0 + s * 0.17, F2, -4.36, mBlack, bevel=0)
+        for k in range(13):
+            R.box(0.34, 0.025, 0.025, 6.0, F2 + 0.3 + k * 0.29, -4.36, mBlack, bevel=0)
 
 
 def balcony(R):
@@ -202,8 +236,8 @@ def balcony(R):
     R.box(11.9, 0.02, 1.36, 0, F2, 4.84, mWhite, bevel=0.004)                            # 白色地面
     z = 4.09 + DEPTH - 0.02
     for k in range(6):                                                                  # 玻璃欄杆
-        R.box(1.96, 0.92, 0.025, -5.0 + k * 2.0, F2 + 0.02, z, mRail, bevel=0)
-    R.box(12.0, 0.035, 0.05, 0, F2 + 0.95, z, mFin, bevel=0.006)
+        R.box(1.96, 1.05, 0.025, -5.0 + k * 2.0, F2 + 0.02, z, mRail, bevel=0)
+    R.box(12.0, 0.035, 0.05, 0, F2 + 1.08, z, mFin, bevel=0.006)
     t = R.at(-3.4, F2 + 0.02, 4.85)                                                     # 小圓桌、兩張椅子
     t.cyl(0.2, 0.22, 0.02, 0, 0, 0, mBlack)
     t.cyl(0.022, 0.022, 0.66, 0, 0.02, 0, mBlack, seg=12)
@@ -225,8 +259,8 @@ def upper_front(R, mGlass):
     """二樓正面：落地窗，走出去就是陽台"""
     mWall, mFin = M('wall', '#fbfbfa', 0.8), M('fin', '#1d1d1f', 0.45)
     for s in (-1, 1):
-        R.box(0.6, 3.2, 0.18, s * 5.8, F2, 4.05, mWall, bevel=0.006)
-    R.box(12.2, 0.72, 0.18, 0, F2 + 2.48, 4.05, mWall, bevel=0.008)
+        R.box(0.6, 2.48, 0.18, s * 5.8, F2, 4.05, mWall, bevel=0)
+    R.box(12.2, 0.72, 0.18, 0, F2 + 2.48, 4.05, mWall, bevel=0)
     R.box(11.0, 2.44, 0.03, 0, F2 + 0.04, 4.05, mGlass, bevel=0)
     for k in range(7):
         R.box(0.035, 2.44, 0.08, -5.5 + k * 11 / 6, F2 + 0.04, 4.05, mFin, bevel=0.004)

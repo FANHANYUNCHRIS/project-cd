@@ -32,5 +32,44 @@ ribbon(R.at(-0.7, 0, 0, PI), 9.6, 1.6, F2 + 0.88, 4.1, 5)
 for s in (1, -1):
     ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 3)
 # 屋頂：跟牆切齊的一片平板（天窗擁有者不要，刪掉了）
-R.box(12.4, 0.3, 4.2 + 4.14 + DEPTH, 0, TOP, (4.14 + DEPTH - 4.2) / 2, mWall, bevel=0)
+Z0, Z1 = -4.2, 4.14 + DEPTH
+R.box(12.4, 0.08, Z1 - Z0, 0, TOP, (Z0 + Z1) / 2, mWall, bevel=0)
+# 屋頂（擁有者 2026-12-25 問正常會有什麼）：一圈矮牆、太陽能板、冷氣室外機、排煙管、水塔。設備都靠後面，從正面看不到
+mGrey, mSteel, mBlack = M('roof_floor', '#dfe2e6', 0.9), M('steel', '#c9cdd3', 0.25, 0.9), M('black', '#1d1d1f', 0.45)
+mWhite, mSolar = M('white', '#f4f4f2', 0.4), M('solar', '#20242c', 0.2)
+R.box(12.0, 0.02, Z1 - Z0 - 0.4, 0, TOP + 0.08, (Z0 + Z1) / 2, mGrey, bevel=0)
+for s in (-1, 1):
+    R.box(0.2, 0.5, Z1 - Z0, s * 6.1, TOP + 0.08, (Z0 + Z1) / 2, mWall, bevel=0)
+for z in (Z0 + 0.1, Z1 - 0.1):
+    R.box(12.0, 0.5, 0.2, 0, TOP + 0.08, z, mWall, bevel=0)
+Y = TOP + 0.1
+for r in range(3):                                                         # 太陽能板：三排，朝南斜 10 度
+    for k in range(5):
+        c = R.at(-3.9 + k * 1.95, Y, 0.1 + r * 1.6)
+        c.box(1.85, 0.04, 1.2, 0, 0.17, 0, mSolar, bevel=0.006, rx=0.17)
+        for n in (-0.31, 0.31):
+            c.box(0.015, 0.006, 1.18, n, 0.209, 0, mSteel, bevel=0, rx=0.17)
+        for sx in (-0.7, 0.7):
+            c.box(0.05, 0.24, 0.05, sx, 0, -0.45, mSteel, bevel=0)
+            c.box(0.05, 0.08, 0.05, sx, 0, 0.45, mSteel, bevel=0)
+for k in range(2):                                                         # 冷氣室外機
+    c = R.at(1.5 + k * 1.35, Y, -2.9)
+    c.box(1.1, 0.1, 0.5, 0, 0, 0, mBlack, bevel=0.01)
+    c.box(1.1, 0.85, 0.55, 0, 0.1, 0, mWhite, bevel=0.03)
+    for s in (-1, 1):
+        c.cyl(0.33, 0.33, 0.02, -0.12, 0.52 - 0.01, s * 0.28, mBlack, seg=32, bevel=0, rx=PI / 2)
+        c.cyl(0.08, 0.08, 0.02, -0.12, 0.52 - 0.01, s * 0.295, mSteel, seg=18, bevel=0, rx=PI / 2)
+c = R.at(-0.38, Y, -3.3)                                                   # 排煙管：對齊二樓的排煙罩
+c.box(0.5, 0.12, 0.5, 0, 0, 0, mSteel, bevel=0.01)
+c.cyl(0.14, 0.14, 0.85, 0, 0.12, 0, mSteel, seg=24)
+c.cyl(0.24, 0.24, 0.05, 0, 1.06, 0, mBlack, seg=24)
+for a in range(4):
+    c.box(0.02, 0.12, 0.02, 0.11 * math.cos(a * PI / 2), 0.95, 0.11 * math.sin(a * PI / 2), mBlack, bevel=0)
+c = R.at(-4.3, Y, -2.8)                                                    # 不鏽鋼水塔
+for sx in (-0.45, 0.45):
+    for sz in (-0.45, 0.45):
+        c.box(0.06, 0.3, 0.06, sx, 0, sz, mBlack, bevel=0)
+c.box(1.1, 0.05, 1.1, 0, 0.3, 0, mBlack, bevel=0.006)
+c.cyl(0.55, 0.55, 0.95, 0, 0.35, 0, mSteel, seg=36, bevel=0.05)
+c.cyl(0.16, 0.16, 0.08, 0, 1.3, 0, mBlack, seg=20)
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)
