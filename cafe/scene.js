@@ -30,7 +30,7 @@ const SPOT = {
     brand: { hide: true, look: [2.4, 1.3, -2.4], zoom: 0.5 },
     policy: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
     account: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
-    pickup: { label: '超商取貨', at: [-1, 2.9, 10.2], box: [-0.5, 1.1, 10.8, 4.4, 2.2, 1.7], look: [-0.3, 0.6, 9.8], zoom: 0.62 }
+    pickup: { hide: true, look: [4.0, 1.2, -1], zoom: 0.5 }
 };
 const ask = new URLSearchParams(location.search);
 let stopped = false;
@@ -146,7 +146,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=11'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=11')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=12'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=12')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -249,10 +249,8 @@ function start() {
         town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
 
-    /* 送貨車：開進來、停在門口、再開走 */
-    const van = new T.Group(), truck = new T.Group(); scene.add(van, truck);   // truck＝後面進貨的那台
-    van.rotation.y = Math.PI;   // 停在店這一側的慢車道；三輪紅綠燈跑一趟，只在東西向可以走的時候進出
-    const vanX = t => { const k = t % (town.LAP * 3); return k < 1 || k >= 34 ? -0.5 : k < 7 ? -0.5 - 62 * Math.pow((k - 1) / 6, 2.5) : k < 27 ? -70 : -0.5 + 62 * Math.pow(1 - (k - 27) / 7, 3); };
+    /* 送貨車：只在後面進貨（前面那台擁有者 2026-12-25 刪掉了）。開進來、停好、再開走的時間在 street.js 的 supply() */
+    const truck = new T.Group(); scene.add(truck);
 
     /* 標籤 */
     const pins = Object.entries(SPOT).filter(([, s]) => !s.hide && !s.quiet).map(([k, s]) => {
@@ -338,7 +336,7 @@ function start() {
     Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear')]).then(([cafe, v, tree, car, back]) => {
         behind.add(back);
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
-        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); van.add(v); truck.add(v.clone()); town.garage(car);
+        cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText('Project.CD', w / 2, h * 0.54); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 12.6, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods());
         if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
@@ -351,7 +349,7 @@ function start() {
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
-        [van, truck, behind, ...up.children].forEach(cast); town.shadows(L.every > 0); light();
+        [truck, behind, ...up.children].forEach(cast); town.shadows(L.every > 0); light();
         size(); document.body.dataset.level = l;
     }
     const n_reset = () => { last = performance.now(); n = sum = work = 0; rest = 1; settled = before = 0; };   // 換樓層後重新量
@@ -400,7 +398,7 @@ function start() {
         town.update(clock, calm ? 0 : dt); if (floor === 2) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
-        van.position.set(vanX(clock), 0, 10.8); { const s = town.supply(clock); truck.position.set(s.x, 0, s.z); truck.rotation.y = s.turn; } ride(calm ? 0 : dt); scene.fog.near = d + 14 - 22 * mist; scene.fog.far = d + 75 - 50 * mist;
+        { const s = town.supply(clock); truck.position.set(s.x, 0, s.z); truck.rotation.y = s.turn; } ride(calm ? 0 : dt); scene.fog.near = d + 14 - 22 * mist; scene.fog.far = d + 75 - 50 * mist;
 
         pins.forEach(p => {
             if (p.b.hidden) return;

@@ -27,13 +27,13 @@
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
-<link rel="stylesheet" href="fonts/tc-rest.css?v=23261223">
-<link rel="stylesheet" href="cafe/style.css?v=23">
-<script src="cafe/site.js?v=23" defer><\/script>
-<script src="cafe/app.js?v=23" defer><\/script>
+<link rel="stylesheet" href="fonts/tc-rest.css?v=24261223">
+<link rel="stylesheet" href="cafe/style.css?v=24">
+<script src="cafe/site.js?v=24" defer><\/script>
+<script src="cafe/app.js?v=24" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=23" defer><\/script>
-<script src="cafe/scene.js?v=23" defer><\/script>
+<script src="cafe/street.js?v=24" defer><\/script>
+<script src="cafe/scene.js?v=24" defer><\/script>
 </head><body>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>

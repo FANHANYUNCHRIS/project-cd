@@ -248,15 +248,17 @@ bake_and_export('Cafe', OUT, RES, SAMPLES, wall_z=-40)
 reset()
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
+# 黑白配色（擁有者 2026-12-25）：白色貨箱、黑色車頭；自己畫的造型，不照任何一款車
+mGlassV, mTail = M('van_glass', '#8d99a3', 0.15), M('van_tail', '#c8443c', 0.5)
 V = ROOT
-V.box(3.0, 1.5, 1.5, -0.45, 0.42, 0, mStone, bevel=0.08, seg=4)          # 貨箱
-V.box(1.15, 1.05, 1.42, 1.55, 0.42, 0, mCyan, bevel=0.12, seg=4)         # 車頭
-V.box(0.04, 0.46, 1.16, 2.115, 0.92, 0, mBlack, bevel=0.02)              # 前擋
+V.box(3.0, 1.5, 1.5, -0.45, 0.42, 0, mWhite, bevel=0.08, seg=4)          # 貨箱
+V.box(1.15, 1.05, 1.42, 1.55, 0.42, 0, mBlack, bevel=0.12, seg=4)         # 車頭
+V.box(0.04, 0.46, 1.16, 2.115, 0.92, 0, mGlassV, bevel=0.02)              # 前擋
 for sz in (-1, 1):
-    V.box(0.62, 0.42, 0.02, 1.6, 0.94, sz * 0.712, mBlack, bevel=0.01)
+    V.box(0.62, 0.42, 0.02, 1.6, 0.94, sz * 0.712, mGlassV, bevel=0.01)
     V.box(0.05, 0.12, 0.24, 2.12, 0.6, sz * 0.48, mLed, bevel=0.01)
-    V.box(0.05, 0.16, 0.12, -1.95, 0.6, sz * 0.62, mPink, bevel=0.01)
-    V.box(3.02, 0.12, 0.02, -0.45, 0.62, sz * 0.75, mPink, bevel=0.004)
+    V.box(0.05, 0.16, 0.12, -1.95, 0.6, sz * 0.62, mTail, bevel=0.01)
+    V.box(3.02, 0.12, 0.02, -0.45, 0.62, sz * 0.75, mBlack, bevel=0.004)
     for x in (1.45, -1.2):
         V.cyl(0.34, 0.34, 0.22, x, 0.34 - 0.11, sz * 0.66, mBlack, seg=36, bevel=0.03, rx=PI / 2)
         V.cyl(0.17, 0.17, 0.02, x, 0.34 - 0.01, sz * 0.778, mSteel, seg=28, bevel=0.004, rx=PI / 2)
