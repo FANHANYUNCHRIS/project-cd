@@ -4,7 +4,9 @@ name: Weather
 
 on:
   schedule:
-    - cron: '6,21,36,51 * * * *'
+    - cron: '9,24,39,54 * * * *'
+  push:
+    branches: [main]   # GitHub 的排程常常漏跑，上傳網站時也順便更新；都沒跑時網頁會改用挪威氣象局
   workflow_dispatch:
 
 permissions:

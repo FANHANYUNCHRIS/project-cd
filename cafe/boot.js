@@ -28,12 +28,12 @@
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts.css">
 <link rel="stylesheet" href="fonts/tc-rest.css?v=20261223">
-<link rel="stylesheet" href="cafe/style.css?v=34">
-<script src="cafe/site.js?v=34" defer><\/script>
-<script src="cafe/app.js?v=34" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=35">
+<script src="cafe/site.js?v=35" defer><\/script>
+<script src="cafe/app.js?v=35" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/street.js?v=34" defer><\/script>
-<script src="cafe/scene.js?v=34" defer><\/script>
+<script src="cafe/street.js?v=35" defer><\/script>
+<script src="cafe/scene.js?v=35" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -137,7 +137,7 @@
   <ul id="help"></ul>
   <h3>追蹤我們</h3>
   <ul id="social"></ul>
-  <p class="note" id="source" hidden>天色照台北時間，天氣是<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></p>
+  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
 </section>
 

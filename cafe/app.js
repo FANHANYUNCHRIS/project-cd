@@ -101,16 +101,28 @@
     const s = window.cafeSky(), r = document.documentElement, t = s.dark ? 'dark' : 'light', bar = $('meta[name="theme-color"]');
     if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
     window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; const w = window.cafeWeather;   // 超過三小時的觀測不用
-    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : ''); $('#sky').hidden = s.picked; $('#source').hidden = !w;
+    $('#sky').textContent = '台北 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(s.now) + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : ''); $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-met').hidden = !w.met; }   // 按月亮換白天晚上時也要看得到（擁有者 2026-12-25）
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
   // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog
   const TRY = { clear: ['晴', 0.05, 0, 0], cloudy: ['多雲', 0.5, 0, 0], overcast: ['陰', 1, 0, 0], rain: ['小雨', 1, 0.25, 0.1], heavy: ['大雨', 1, 0.9, 0.3], fog: ['霧', 0.8, 0, 1] }[new URLSearchParams(location.search).get('wx')];
   const num = (v, lo, hi) => Math.max(lo, Math.min(hi, +v || 0));
+  // 備援：氣象署那份太舊（GitHub 排程常常漏跑）就改讀挪威氣象局的預報。免費可商用、要標出處；規定同一份資料到期前不重抓，所以存 40 分鐘
+  async function spare() {
+    let j = null; try { j = JSON.parse(localStorage.getItem('cafe-air')); } catch (e) { /* 沒存過 */ }
+    if (!j || !(Math.abs(Date.now() - j.got) < 24e5)) {
+      const r = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=25.04&lon=121.56'); if (!r.ok) throw new Error('met ' + r.status);
+      const list = (await r.json()).properties.timeseries, x = list.filter(i => Date.parse(i.time) <= Date.now() + 18e5).pop() || list[0], d = x.data.instant.details, n = x.data.next_1_hours, code = n ? n.summary.symbol_code : '', mm = n ? +n.details.precipitation_amount || 0 : 0, cloud = num(d.cloud_area_fraction / 100, 0, 1), rain = /rain|sleet|snow/.test(code) ? Math.min(1, 0.2 + mm / 8) : 0, fog = code === 'fog' ? 1 : 0;
+      j = { got: Date.now(), kind: rain ? (rain > 0.6 ? '大雨' : '小雨') : fog ? '霧' : cloud < 0.3 ? '晴' : cloud < 0.8 ? '多雲' : '陰', cloud: rain ? 1 : cloud, rain, fog, wind: num(d.wind_speed, 0, 40), temp: Number.isFinite(d.air_temperature) ? d.air_temperature : null };
+      try { localStorage.setItem('cafe-air', JSON.stringify(j)); } catch (e) { /* 不能存就下次再抓 */ }
+    }
+    return { ...j, t: j.got, met: true };
+  }
   async function weather() {
     if (TRY) air = { t: Date.now(), kind: TRY[0], cloud: TRY[1], rain: TRY[2], fog: TRY[3], wind: 3, temp: 20 };
     else try { const j = await (await fetch('https://raw.githubusercontent.com/fanhanyunchris/project-cd/weather/weather.json')).json(); if (/^[晴多雲陰小大雨霧]{1,2}$/.test(j.kind) && j.t > 0) air = { t: +j.t, kind: j.kind, cloud: num(j.cloud, 0, 1), rain: num(j.rain, 0, 1), fog: num(j.fog, 0, 1), wind: num(j.wind, 0, 40), temp: Number.isFinite(j.temp) ? j.temp : null }; } catch (e) { /* 讀不到就用上一次的 */ }
+    if (!TRY && !(air && !air.met && Date.now() - air.t < 72e5)) try { air = await spare(); } catch (e) { /* 兩邊都讀不到就只照時間 */ }
     sky();
   }
   sky(); weather(); setInterval(sky, 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
