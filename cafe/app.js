@@ -1,13 +1,16 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
+  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, office: 2, recipe: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
+  const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'blind', 'ship', 'service'];
+  let floor = 1;
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
   /* 小卡：一次開一張；超寬螢幕左邊固定放公告和取貨。購物車和會員共用一張（裡面是正式官網） */
   const docked = k => wide.matches && (k === 'news' || k === 'pickup'), card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
   const usable = () => !!menu && (opened === 'policy' || Site.member());
   function paint() {
-    ['product', 'news', 'brand', 'pickup', 'help'].forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
+    HOME.forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
     card('cart').classList.toggle('off', !SITE.includes(opened));
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === opened)));
     $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened));
@@ -16,11 +19,29 @@
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
     if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }
-    if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(k).offsetWidth + 20) / 2 : 0);
+    if (PLACE[k] && PLACE[k] !== want && !docked(k)) go(PLACE[k]); else look();
     if (SITE.includes(k)) { if (usable()) Site.focus(); else $('#site-wait').focus(); return; }
-    if (k) $('#h-' + k).focus({ preventScroll: true }); else if (back) back.focus({ preventScroll: true });
+    if (k) $('#h-' + k).focus({ preventScroll: true }); else if (back) (back.getClientRects().length ? back : $(`[data-floor-to="${want}"]`)).focus({ preventScroll: true });   // 原本的按鈕在另一層就改回樓層按鈕
   };
   window.cafePaint = paint;
+  const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(opened).offsetWidth + 20) / 2 : 0); };
+
+  /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
+  let want = 1, trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  const go = n => { want = n; return trip = trip || travel().finally(() => { trip = null; }); };
+  async function travel() {
+    const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
+    while (floor !== want || at() !== want) {
+      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 2 ? '正在上樓' : '正在下樓';
+      ok = !window.CafeScene || await window.CafeScene.floor(n); floor = ok ? n : at();
+      if (!ok && want === n) { want = floor; if (PLACE[opened] && PLACE[opened] !== floor && !docked(opened)) openPanel(null); }
+    }
+    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '二樓打不開，請再按一次';
+    $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
+    paint(); look();
+  }
+  window.cafeReady = () => go(want);   // 立體畫面還沒好就先按了二樓：好了再補上樓
+  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) { openPanel(null); b.focus({ preventScroll: true }); } go(n); }));
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openPanel(b.dataset.open === opened ? null : b.dataset.open, b); });
   $('#close').addEventListener('click', () => openPanel(null));
   addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(null); });
@@ -40,6 +61,7 @@
     $('.flavors').insertAdjacentHTML('beforeend', m.flavors.map((f, i) => `<label><input type="radio" name="flavor" value="${i}"${i ? '' : ' checked'}>${f.name}</label>`).join(''));
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
     $('#help').innerHTML = m.help.map(([t, more], i) => `<li><button type="button" data-help="${i}"><b>${t}</b><span>${more}</span></button></li>`).join('');
+    const line = m.social.find(([t]) => /line/i.test(t)); if (line) { $('#line').href = line[1]; $('#line').hidden = false; }
     $('#social').innerHTML = m.social.map(([t, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('');
     if (!Site.member()) broken(); paint(); show(0); setQty(1); $('#shop').hidden = false; window.cafeMenu = m; if (window.CafeScene) window.CafeScene.menu(m);
     if (waiting) { const k = waiting; waiting = null; if (opened === k) Site.open(k); }

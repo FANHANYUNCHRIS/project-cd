@@ -1,11 +1,17 @@
 /* 咖啡廳立體畫面（擁有者 2026-12-25）。模型：tools/blender/cafe.py；人物、走動、讀模型的程式沿用 shop/index.html。
    電腦跑不動時自動降畫質（LEVEL），還是不行就換成照片（fail）。測試用網址：?level=0~3 固定畫質、?still=1 直接看照片。
-   對外：window.CafeScene = { focus(name, 卡片寬), dark(bool), menu(商品資料) }；點到東西時呼叫 window.openPanel(name)。 */
+   二樓辦公室（擁有者 2026-12-25）：模型 tools/blender/office.py，按了「二樓」才下載；一次只畫一層，所以不會多吃效能。
+   對外：window.CafeScene = { focus(name, 卡片寬), floor(1 或 2), dark(bool), menu(商品資料) }；點到東西時呼叫 window.openPanel(name)。 */
 (function () {
 const stage = document.getElementById('stage'), pinsEl = document.getElementById('pins');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 位置要對齊 tools/blender/cafe.py。at＝標籤指的點，box＝可以點的範圍（中心、大小），look／zoom＝點了之後鏡頭看哪裡、拉多近
+const F2 = 4.14;   // 二樓地板的高度
+const desk = (label, x, y, z, tz) => ({ floor: 2, label, at: [x, F2 + y, z], box: [x, F2 + 1.05, (z + tz) / 2, 3.2, 2.1, Math.abs(tz - z) + 1], look: [x, F2 + 0.8, tz - 0.3], zoom: 0.5 });
 const SPOT = {
+    office: { floor: 2, label: '一人工作室', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
+    recipe: desk('配方', 3.1, 2.3, -2.4, -1.5), blind: desk('盲測', 3.1, 2.2, 1.2, 2.05), ship: desk('出貨', -2.9, 2.2, 1.2, 2.05),
+    service: { floor: 2, label: '客服', at: [-3.25, F2 + 1.95, -1.7], box: [-2.75, F2 + 0.85, -1.7, 2.1, 1.7, 2.4], look: [-2.6, F2 + 0.8, -1.5], zoom: 0.5 },
     product: { label: '磅蛋糕', at: [0.1, 2.0, -0.95], box: [1.35, 1.2, -1.15, 3.6, 2.0, 0.9], look: [1.35, 1.1, -0.8], zoom: 0.5 },
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
@@ -17,7 +23,7 @@ const SPOT = {
 const ask = new URLSearchParams(location.search);
 let stopped = false;
 let release = () => {};
-const fail = () => { if (stopped) return; stopped = true; document.body.classList.add('no-3d'); stage.replaceChildren(); window.CafeScene = null; release(); };
+const fail = () => { if (stopped) return; stopped = true; document.body.classList.remove('ready'); document.body.classList.add('no-3d'); stage.classList.remove('moving'); stage.replaceChildren(); pinsEl.replaceChildren(); window.CafeScene = null; release(); };
 // 畫質由高到低：dpr 解析度、map 影子細緻度、every 幾格更新一次影子（0＝不更新，會動的東西不投影）
 const LEVEL = [{ dpr: 2, map: 4096, every: 1 }, { dpr: 1, map: 2048, every: 1 }, { dpr: 0.8, map: 1024, every: 3 }, { dpr: 0.6, map: 1024, every: 0 }];
 
@@ -38,7 +44,8 @@ function start() {
     Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 60 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
     scene.add(hemi, sun);
-    const lamps = [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]].map(p => { const l = new T.PointLight('#ffd49a', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
+    const low = new T.Group(), up = new T.Group(); up.visible = false; scene.add(low, up);   // 一樓、二樓，一次只畫一層
+    const LAMP = { 1: [[1.35, 2.4, -0.7], [-3.6, 2.3, -0.4], [2.2, 2.2, 1.9]], 2: [[3.1, 6.6, -1], [-3, 6.6, -1.2], [0.6, 6.6, 2.4]] }, lamps = LAMP[1].map(p => { const l = new T.PointLight('#ffd49a', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
 
     const mats = new Map();
     function mat(color, o) {
@@ -98,6 +105,23 @@ function start() {
         if (o.sit) legs.forEach(l => { l.hip.rotation.x = -Math.PI / 2; l.knee.rotation.x = Math.PI / 2; });
         return { root, body, head, arms, legs };
     }
+    // 把一個人身上不會各自動的零件合成一塊（顏色記在頂點上），少畫很多次；keep＝還要能單獨轉動的關節
+    const paintMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+    function fuse(node, keep) {
+        keep.filter(j => !keep.some(q => q !== j && isIn(j, q))).forEach(j => fuse(j, keep.filter(q => q !== j && isIn(q, j))));
+        node.updateWorldMatrix(true, true);
+        const back = node.matrixWorld.clone().invert(), found = [], pos = [], nor = [], col = [];
+        (function walk(o) { o.children.forEach(c => { if (keep.includes(c)) return; if (c.isMesh) found.push(c); walk(c); }); })(node);
+        found.forEach(m => {
+            const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(back.clone().multiply(m.matrixWorld)), a = g.attributes, c = m.material.color;
+            for (let i = 0; i < a.position.count; i++) { pos.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); nor.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); col.push(c.r, c.g, c.b); }
+            m.removeFromParent(); m.geometry.dispose(); g.dispose();
+        });
+        if (!pos.length) return;
+        const geo = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col]].forEach(([k, v]) => geo.setAttribute(k, new T.Float32BufferAttribute(v, 3)));
+        const one = new T.Mesh(geo, paintMat); one.castShadow = true; node.add(one);
+    }
+    const isIn = (o, top) => { while (o) { if (o === top) return true; o = o.parent; } return false; };
     function walker(b, spots, speed) {
         const legs = [];
         spots.forEach((sp, i) => {
@@ -223,12 +247,12 @@ function start() {
         return root;
     }
     // 用 canvas 畫字的牌子
-    function sign(w, h, x, y, z, draw) {
+    function sign(w, h, x, y, z, draw, to = low) {
         const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w);
         draw(c.getContext('2d'), c.width, c.height);
         const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
         const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true }));
-        m.position.set(x, y, z); scene.add(m); m.userData.redraw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); tex.needsUpdate = true; }; return m;
+        m.position.set(x, y, z); to.add(m); m.userData.redraw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); tex.needsUpdate = true; }; return m;
     }
     const font = (c, w, s) => { c.font = w + ' ' + s + 'px "League Spartan","CD Sans TC",sans-serif'; };
     const name = sign(2.3, 0.4, -3.4, 3.28, -3.92, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 158); c.fillText('Project.CD', w / 2, h * 0.56); });
@@ -245,9 +269,41 @@ function start() {
 
     /* 店員：在蛋糕櫃、攪拌機、收銀台之間走 */
     const baker = person({ shirt: '#1D1D1F', apron: '#3CCFD3', pants: '#3a3f4b', hat: 'chef' });
-    baker.root.scale.setScalar(0.97);
-    const crew = new T.Group(); crew.position.y = 0.12; crew.add(baker.root); scene.add(crew);
+    baker.root.scale.setScalar(0.97); fuse(baker.root, [baker.body, baker.head, ...baker.arms.flatMap(a => [a.sh, a.el]), ...baker.legs.flatMap(l => [l.hip, l.knee])]);
+    const crew = new T.Group(); crew.position.y = 0.12; crew.add(baker.root); low.add(crew);
     const walk = walker(baker, [{ x: 1.4, z: -2.05, face: 0, stay: 6, act: 'cake' }, { x: 3.75, z: -2.7, face: Math.PI, stay: 6, act: 'mix' }, { x: 3.45, z: -2.05, face: 0, stay: 5, act: 'till' }], 0.95);
+
+    /* 二樓辦公室：四個位子都是同一個人（一人工作室，不能讓客人以為有很多員工） */
+    const staff = new T.Group(); staff.position.y = F2; let team = [];
+    async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '一人工作室每個位子，都是同極致算出來的。').catch(() => {}))]);
+        if (stopped) return;
+        boards(); team = [['recipe', 3.1, -2.42, 0], ['blind', 3.1, 1.2, 0], ['ship', -2.9, 1.2, 0], ['service', -3.3, -1.7, Math.PI / 2]].map(([k, x, z, face]) => {
+        const p = person({ shirt: '#1D1D1F', apron: '#3CCFD3', pants: '#3a3f4b', hat: 'chef', sit: k === 'service' });
+        p.root.scale.setScalar(0.97); p.root.position.set(x, k === 'service' ? -0.12 : 0, z); p.root.rotation.y = face; fuse(p.root, [p.head, ...p.arms.flatMap(a => [a.sh, a.el])]); staff.add(p.root); return Object.assign(p, { k });
+    });
+        cast(staff); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
+        if (!stopped) up.add(room, staff);
+    }
+    function office(t) {
+        team.forEach((p, i) => {
+            const [A, B] = p.arms, w = Math.sin(t * 5 + i * 2), slow = Math.sin(t * 0.9 + i * 1.7); let tilt = 0.16;
+            if (p.k === 'recipe') { A.sh.rotation.x = -0.75; B.sh.rotation.x = -0.9 + w * 0.07; }                         // 看磅秤、寫紀錄
+            else if (p.k === 'blind') { const eat = Math.max(0, slow); A.sh.rotation.x = -0.6; B.sh.rotation.x = -0.6 - eat * 0.5; B.el.rotation.x = -0.6 - eat * 1.2; tilt = 0.2 - eat * 0.15; }   // 試吃
+            else if (p.k === 'ship') { A.sh.rotation.x = -0.8 + w * 0.08; B.sh.rotation.x = -0.8 - w * 0.08; }           // 包裝
+            else { A.sh.rotation.x = -0.85 + w * 0.03; B.sh.rotation.x = -0.85 - w * 0.03; tilt = 0.1; }                 // 打字
+            A.el.rotation.x = -0.6; if (p.k !== 'blind') B.el.rotation.x = -0.6; p.head.rotation.set(tilt, slow * 0.22, 0);
+        });
+    }
+    const boards = () => {
+    sign(3.4, 1.5, -3.2, F2 + 2, -3.88, (c, w, h) => {
+        c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D1D1F'; font(c, 900, 112); c.fillText('一人工作室', 60, 140); c.fillStyle = '#3CCFD3'; c.fillRect(60, 182, w - 120, 10);
+        c.fillStyle = '#1D1D1F'; font(c, 700, 70); c.fillText('每一個位子，', 60, 292); c.fillText('都是同一個人。', 60, 386);
+    }, up);
+    sign(3.4, 0.86, 2.3, F2 + 2.325, -3.88, (c, w, h) => {
+        c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#ffffff'; font(c, 900, 104); c.fillText('極致是算出來的。', w / 2, h * 0.54);
+    }, up);
+    };
 
     /* 送貨車：開進來、停在門口、再開走 */
     const van = new T.Group(); scene.add(van);
@@ -257,13 +313,13 @@ function start() {
     /* 標籤 */
     const pins = Object.entries(SPOT).filter(([, s]) => !s.hide).map(([k, s]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.dataset.open = k; b.textContent = s.label; pinsEl.append(b);
-        return { k, s, b, v: new T.Vector3(...s.at) };
+        b.hidden = s.floor === 2; return { k, s, b, v: new T.Vector3(...s.at) };
     });
-    const boxes = Object.entries(SPOT).filter(([, s]) => s.box).map(([k, { box: b }]) => ({ k, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
-    const bakerBox = new T.Box3(); boxes.push({ k: 'brand', box: bakerBox });
+    const boxes = Object.entries(SPOT).filter(([, s]) => s.box).map(([k, { box: b, floor: f = 1 }]) => ({ k, f, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
+    const bakerBox = new T.Box3(); boxes.push({ k: 'brand', f: 1, box: bakerBox });
 
     /* 鏡頭 */
-    const HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, goal = { p: new T.Vector3(...HOME.look), zoom: 1, shift: 0 }, now = { p: goal.p.clone(), zoom: 1, shift: 0 };
+    let floor = 1, upstairs = null; const HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.75, 0.6], zoom: 1.02 }, goal = { p: new T.Vector3(...HOME.look), zoom: 1, shift: 0 }, now = { p: goal.p.clone(), zoom: 1, shift: 0 };
     let W = 1, H = 1, base = 40, yaw = 0, yawGoal = 0;
     function size() {
         W = stage.clientWidth; H = stage.clientHeight;
@@ -277,7 +333,7 @@ function start() {
     function hit(e) {
         const r = stage.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), camera);
         let best = null, d = 1e9;
-        boxes.forEach(b => { if (ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; } } });
+        boxes.forEach(b => { if (b.f === floor && ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; } } });
         return best;
     }
     let edge = 1e9; const cover = () => { const p = document.querySelector('.panel:not([hidden],.off,.dock)'); edge = p && innerWidth > 959 ? p.offsetLeft : 1e9; };   // 被小卡蓋住的標籤要藏起來，鍵盤才不會跳進去
@@ -296,7 +352,19 @@ function start() {
 
     window.CafeScene = {
         menu(m) { menu = m; board.userData.redraw(); },
-        focus(k, shift) { const s = SPOT[k] || HOME; goal.p.set(...s.look); goal.zoom = s.zoom; goal.shift = shift || 0; cover(); if (!k) yawGoal = 0; },
+        focus(k, shift) { let s = SPOT[k]; if (floor === 2) s = !s ? TOP : s.floor === 2 ? s : s.hide || k === 'cart' ? SPOT.service : TOP; else if (!s || s.floor === 2) s = HOME;   // 不看現在沒畫出來的那層
+             goal.p.set(...s.look); goal.zoom = s.zoom; goal.shift = shift || 0; cover(); if (!k) yawGoal = 0; },
+        // 換樓層：第一次上二樓才下載模型；下載時還留在原本那層，好了才換。回傳 false＝沒下載到
+        at: () => floor,
+        async floor(n) {
+            if (n === 2 && !upstairs) upstairs = furnish();
+            try { if (n === 2) await upstairs; } catch (e) { if (stopped) return true; console.error(e); upstairs = null; return false; }
+            if (stopped) return true;
+            stage.classList.add('moving'); if (!calm) await new Promise(r => setTimeout(r, 180)); if (stopped) return true;
+            floor = n; low.visible = n === 1; up.visible = n === 2; pins.forEach(p => { p.b.hidden = (p.s.floor || 1) !== n; });
+            lamps.forEach((l, i) => l.position.set(...LAMP[n][i])); renderer.shadowMap.needsUpdate = true; over = null; yaw = yawGoal = 0;
+            window.CafeScene.focus(null); now.p.copy(goal.p); now.zoom = goal.zoom; n_reset(); stage.classList.remove('moving'); return true;
+        },
         dark(on) {
             hemi.intensity = on ? 0.32 : 1.5; hemi.color.set(on ? '#8fa3c8' : '#ffffff'); sun.intensity = on ? 0.28 : 2.0; sun.color.set(on ? '#9fb4e0' : '#fffaf3');
             lamps.forEach(l => { l.intensity = on ? 14 : 0; }); ground.material.color.set(on ? '#17171a' : '#f4f7fc'); road.material.color.set(on ? '#2a2a2f' : '#cdd3dc');
@@ -305,21 +373,23 @@ function start() {
     };
 
     Promise.all([model('cafe'), model('van'), model('tree')]).then(([cafe, v, tree]) => {
-        scene.add(cafe); van.add(v);
+        low.add(cafe); van.add(v);
         for (let i = -9; i <= 9; i++) [[5.1, 0], [10.2, 1.5]].forEach(([z, o]) => { const x = i * 4.6 + o; if (Math.abs(x) < (z < 6 ? 7.4 : 19)) return; const t = tree.clone(); t.position.set(x, 0, z + (z < 6 ? -0.2 : 0)); t.rotation.y = i * 1.7; t.scale.setScalar(0.86 + (i * i % 5) * 0.05); if (z > 6) t.scale.multiplyScalar(0.8); scene.add(t); });
         for (const [x, z] of [[-9.5, -1], [-10.5, -6.5], [-14.5, -3], [-16, -8.5], [10, -2], [9.2, -7.5], [14.5, -5], [4, -9.5], [-3, -9.8], [-20, -5], [19.5, -3], [15.5, -10.5], [0.5, -14], [8.5, -14.5], [-8, -13.5]]) { const t = tree.clone(); t.position.set(x, 0, z); t.rotation.y = x; t.scale.setScalar(0.95 + Math.abs(x * z) % 5 * 0.06); scene.add(t); }
-        if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level);
+        if (stopped) return; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
     let n = 0, sum = 0, work = 0, rest = 2, openAt = 0, before = 0, settled = 0, tick = 0;
     document.addEventListener('visibilitychange', () => { last = performance.now(); n = sum = work = 0; rest = 1; }, on);
+    function cast(g) { g.traverse(o => { if (o.isMesh) { if (o.userData.cast === undefined) o.userData.cast = o.castShadow; o.castShadow = o.userData.cast && LEVEL[level].every > 0; } }); }
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
-        [crew, van].forEach(g => g.traverse(o => { if (o.isMesh) { if (o.userData.cast === undefined) o.userData.cast = o.castShadow; o.castShadow = o.userData.cast && L.every > 0; } }));
+        [crew, staff, van].forEach(cast);
         size(); document.body.dataset.level = l;
     }
+    const n_reset = () => { last = performance.now(); n = sum = work = 0; rest = 1; settled = before = 0; };   // 換樓層後重新量
     function measure(dt) {
         if (fixed || document.hidden || !openAt || (performance.now() - openAt < 5000 && !document.body.matches('.open-now,.no-site'))) return;   // 官網還在載入時不準，先不量（最多等 5 秒）
         if (rest > 0) { rest -= dt; work = 0; return; }
@@ -345,19 +415,23 @@ function start() {
         camera.position.copy(now.p).addScaledVector(dir, d); camera.lookAt(now.p);
         camera.setViewOffset(W, H, now.shift, -34, W, H); camera.updateMatrixWorld();
 
+        const bp = baker.root.position;
+        if (floor === 2) office(clock); else {
         const st = walk(clock, dt), A = baker.arms, w = Math.sin(clock * 5);
         if (st.act === 'mix') { A[0].sh.rotation.x = -0.9; A[1].sh.rotation.x = -0.9 + w * 0.12; A[0].el.rotation.x = A[1].el.rotation.x = -0.6; baker.head.rotation.x = 0.2; }
         else if (st.act) { A[0].sh.rotation.x = -0.7 + w * 0.08; A[1].sh.rotation.x = -0.7 - w * 0.08; A[0].el.rotation.x = A[1].el.rotation.x = -0.7; baker.head.rotation.set(0.15, Math.sin(clock) * 0.25, 0); }
-        const bp = baker.root.position; bakerBox.setFromCenterAndSize(tmp.set(bp.x, 1.15, bp.z), dir.set(0.8, 2, 0.8));
+        bakerBox.setFromCenterAndSize(tmp.set(bp.x, 1.15, bp.z), dir.set(0.8, 2, 0.8));
+        }
         van.position.set(calm ? -2.2 : vanX(clock), 0, 7.3);
 
         pins.forEach(p => {
+            if (p.b.hidden) return;
             if (p.k === 'brand') p.v.set(bp.x, 2.25, bp.z);
             tmp.copy(p.v).project(camera);
             const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
             p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; p.b.style.visibility = y < 128 || y > H || x < 30 || x > Math.min(W, edge) - 30 ? 'hidden' : '';
         });
-        renderer.render(scene, camera); work += (performance.now() - begin) / 1000;
+        renderer.render(scene, camera); if (ask.has('stats')) window.cafeStats = renderer.info.render; work += (performance.now() - begin) / 1000;
     }
     window.CafeScene.dark(document.documentElement.dataset.theme === 'dark');
     requestAnimationFrame(frame);
