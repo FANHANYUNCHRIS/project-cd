@@ -6,8 +6,9 @@
 window.CafeSite = (() => {
   const api = {}, frame = document.getElementById('site'); let w, d;
   const active = () => d ? [...d.querySelectorAll('.modal-overlay.active')] : [];
-  const theme = api.theme = () => { if (!d) return; const t = document.documentElement.dataset.theme, r = d.documentElement; if (t === 'dark') r.dataset.theme = t; else delete r.dataset.theme; r.style.colorScheme = t; };
+  const theme = api.theme = () => { if (!d) return; const t = document.documentElement.dataset.theme, r = d.documentElement; r.dataset.theme = t; r.style.colorScheme = t; };
   api.close = () => active().reverse().forEach(m => w.closeModal(m));
+  api.idle = () => !active().length;
   api.open = k => { if (!d) return false; api.close(); d.querySelector(k === 'cart' ? '.nav-cart-btn' : '.nav-account-btn').click(); return true; };
 
   api.focus = () => { const m = active().pop(); if (!m) return; frame.focus(); if (!m.contains(d.activeElement)) (m.querySelector('.modal-close') || m).focus(); };
@@ -36,7 +37,7 @@ window.CafeSite = (() => {
     // 小卡裡只留彈出來的畫面：官網的頁面本身和下面那條導覽列收起來
     const css = d.createElement('style');
     css.textContent = 'main,footer,body .navbar.navbar,.skip-link,.demo-badge{display:none!important}html,body{background:transparent!important}@media(max-height:600px){#auth-modal .hsheet:has(#signup-form:not([hidden])) #auth-cart-intent{display:none!important}}';
-    d.querySelectorAll('.modal-container.hsheet').forEach(e => e.style.setProperty('padding-bottom', innerHeight < 800 ? '12px' : '24px', 'important'));   // 原本是讓給導覽列的空間
+    d.querySelectorAll('.modal-container.hsheet').forEach(e => e.style.setProperty('padding-bottom', innerHeight < 800 ? '10px' : '24px', 'important'));   // 原本是讓給導覽列的空間
     d.head.append(css); theme();
     let wait; const state = new w.MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => { const ids = active().map(m => m.id); api.onState(!ids.length ? null : ids.includes('cart-modal') ? 'cart' : 'account'); }, 30); });
     d.querySelectorAll('.modal-overlay').forEach(m => state.observe(m, { attributes: true, attributeFilter: ['class'] }));

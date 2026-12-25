@@ -279,6 +279,8 @@ function start() {
         boxes.forEach(b => { if (ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; } } });
         return best;
     }
+    let edge = 1e9; const cover = () => { const p = document.querySelector('.panel:not([hidden],.off,.dock)'); edge = p && innerWidth > 959 ? p.offsetLeft : 1e9; };   // 被小卡蓋住的標籤要藏起來，鍵盤才不會跳進去
+    window.cafePaint(); cover();
     let drag = null, over = null;
     const setOver = k => { if (k === over) return; over = k; stage.style.cursor = k ? 'pointer' : 'grab'; pins.forEach(p => p.b.classList.toggle('is-over', p.k === k)); };
     stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false }; stage.setPointerCapture(e.pointerId); }, on);
@@ -293,7 +295,7 @@ function start() {
 
     window.CafeScene = {
         menu(m) { menu = m; board.userData.redraw(); },
-        focus(k, shift) { const s = SPOT[k] || HOME; goal.p.set(...s.look); goal.zoom = s.zoom; goal.shift = shift || 0; if (!k) yawGoal = 0; },
+        focus(k, shift) { const s = SPOT[k] || HOME; goal.p.set(...s.look); goal.zoom = s.zoom; goal.shift = shift || 0; cover(); if (!k) yawGoal = 0; },
         dark(on) {
             hemi.intensity = on ? 0.32 : 1.5; hemi.color.set(on ? '#8fa3c8' : '#ffffff'); sun.intensity = on ? 0.28 : 2.0; sun.color.set(on ? '#9fb4e0' : '#fffaf3');
             lamps.forEach(l => { l.intensity = on ? 14 : 0; }); ground.material.color.set(on ? '#17171a' : '#f4f7fc'); road.material.color.set(on ? '#2a2a2f' : '#cdd3dc');
@@ -309,8 +311,8 @@ function start() {
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
-    let n = 0, sum = 0, rest = 1.2, before = 0, settled = 0, tick = 0;
-    document.addEventListener('visibilitychange', () => { last = performance.now(); n = sum = 0; rest = 1; }, on);
+    let n = 0, sum = 0, work = 0, rest = 2, before = 0, settled = 0, tick = 0;
+    document.addEventListener('visibilitychange', () => { last = performance.now(); n = sum = work = 0; rest = 1; }, on);
     function setLevel(l) {
         level = l; const L = LEVEL[l]; sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         renderer.shadowMap.autoUpdate = L.every === 1; renderer.shadowMap.needsUpdate = true;
@@ -318,12 +320,12 @@ function start() {
         size(); document.body.dataset.level = l;
     }
     function measure(dt) {
-        if (fixed || document.hidden || !document.body.classList.contains('ready')) return;
-        if (rest > 0) { rest -= dt; return; }
+        if (fixed || document.hidden || !document.body.matches('.ready.open-now,.ready.no-site')) return;   // 官網還在載入時不準，先不量
+        if (rest > 0) { rest -= dt; work = 0; return; }
         sum += dt; if (++n < 45 && sum < 4) return;
-        const avg = sum / n; n = sum = 0;
+        const avg = sum / n, own = work / n; n = sum = work = 0;
         if (settled) { if (avg < settled * 1.4) return; settled = before = 0; }   // 之後又變慢才重新判斷
-        if (before && avg > before * 0.92 && avg < 0.05) { settled = avg; return setLevel(level - 1); }
+        if (before && avg > before * 0.92 && avg < 0.05 && own < avg * 0.5) { settled = avg; return setLevel(level - 1); }
         if (avg < 0.028) { before = 0; return; }
         if (level === 3) { if (avg > 0.09) fail(); return; }
         before = avg; rest = 0.6; setLevel(level + 1);
@@ -333,7 +335,7 @@ function start() {
     function frame(ms) {
         if (stopped) return; requestAnimationFrame(frame);
         measure((ms - last) / 1000); if (stopped) return;
-        const every = LEVEL[level].every; if (every > 1 && ++tick % every === 0) renderer.shadowMap.needsUpdate = true;
+        const begin = performance.now(), every = LEVEL[level].every; if (every > 1 && ++tick % every === 0) renderer.shadowMap.needsUpdate = true;
         const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (!calm) clock += dt;
         const k = calm ? 1 : 1 - Math.exp(-dt * 5);
         now.p.lerp(goal.p, k); now.zoom += (goal.zoom - now.zoom) * k; now.shift += (goal.shift - now.shift) * k; yaw += (yawGoal - yaw) * k;
@@ -352,9 +354,9 @@ function start() {
             if (p.k === 'brand') p.v.set(bp.x, 2.25, bp.z);
             tmp.copy(p.v).project(camera);
             const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
-            p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; p.b.style.visibility = y < 128 || y > H || x < 30 || x > W - 30 ? 'hidden' : '';
+            p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; p.b.style.visibility = y < 128 || y > H || x < 30 || x > Math.min(W, edge) - 30 ? 'hidden' : '';
         });
-        renderer.render(scene, camera);
+        renderer.render(scene, camera); work += (performance.now() - begin) / 1000;
     }
     window.CafeScene.dark(document.documentElement.dataset.theme === 'dark');
     requestAnimationFrame(frame);

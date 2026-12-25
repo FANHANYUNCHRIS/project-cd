@@ -13,12 +13,13 @@
   }
   window.openPanel = (k, from, bySite) => {
     if (!k && !opened) return;
-    const back = opener, was = opened; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
-    if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else if (SITE.includes(was)) Site.close(); }
+    const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
+    if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }
     if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(k).offsetWidth + 20) / 2 : 0);
     if (SITE.includes(k)) { if (menu) Site.focus(); else $('#site-wait').focus(); return; }
     if (k) $('#h-' + k).focus({ preventScroll: true }); else if (back) back.focus({ preventScroll: true });
   };
+  window.cafePaint = paint;
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openPanel(b.dataset.open === opened ? null : b.dataset.open, b); });
   $('#close').addEventListener('click', () => openPanel(null));
   addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(null); });
@@ -30,7 +31,7 @@
     $('#ing').innerHTML = f.rows.map(([t, text, c]) => `<div class="${c}"><dt>${t}</dt><dd>${text}</dd></div>`).join(''); $('#nut').innerHTML = f.nut;
   }
   function setQty(n) { qty = Math.max(1, Math.min(99, n)); $('#qty').textContent = qty; $('#total').textContent = (menu.price * qty).toLocaleString(); $('.order [data-step="-1"]').disabled = qty === 1; $('.order [data-step="1"]').disabled = qty === 99; }
-  const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
+  const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
   Site.onData = m => {
     document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; $('#site-text').textContent = '現在打不開，請重新整理，或到手機版官網'; $('#site-link').hidden = false; return; }
     menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price); $('#quick-name').textContent = m.title; $('#quick-price').textContent = money(m.price) + '／條';
@@ -41,14 +42,14 @@
   };
   Site.onState = k => { if (k) { buy(''); openPanel(k, null, true); } else if (SITE.includes(opened)) openPanel(null, null, true); };
   Site.onBadge = (n, who) => { $('#badge').textContent = n; $('#badge').hidden = !n; $('#open-cart').setAttribute('aria-label', `購物車，${n} 條`); $('#open-account').setAttribute('aria-label', who); };
-  Site.onAdded = (name, n) => { if (!opened || SITE.includes(opened)) openPanel('product'); buy('done', `已加入購物車：${name} ${n} 條`); setQty(1); timer = setTimeout(() => buy(''), 1500); };
-  Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); else $('#add').disabled = false; };
+  Site.onAdded = (name, n) => { if (!opened || (SITE.includes(opened) && Site.idle())) openPanel('product'); buy('done', `已加入購物車：${name} ${n} 條`); setQty(1); timer = setTimeout(() => buy(''), 1500); };
+  Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); };
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
   $('.flavors').addEventListener('change', e => show(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; busy = true; buy('busy'); Site.add(now, qty); });
   const tabs = $$('[role=tab]'), pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
-  tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; pick(n); n.focus(); } }); });
+  tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; pick(n); n.focus(); } }); });
 
   /* 白天／晚上：跟正式官網共用同一個設定 */
   const themeLabel = () => $('#theme').setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切換白天' : '切換晚上');
