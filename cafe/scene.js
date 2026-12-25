@@ -263,7 +263,7 @@ function start() {
 
     /* 鏡頭 */
     let floor = 0; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [-0.8, 3.5, 0.8], zoom: 1.42 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0 };
-    let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, rise = 0;   // rise＝右鍵上下拖，比平常的角度高多少低多少
+    const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, rise = 0;   // rise＝右鍵上下拖，比平常的角度高多少低多少
     const lean = () => floor ? 0.53 : 0.2, face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(0.1, Math.min(1.45, lean() + v)) - lean(); };     // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 2.6;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -339,8 +339,8 @@ function start() {
         behind.add(back);
         if (stopped) return [cafe, v, tree, car].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
         cafe.traverse(o => { if (o.isMesh && o.material.name.startsWith('door_')) entry.push(o); }); low.add(cafe); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText('Project.CD', w / 2, h * 0.54); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car);
-        [-1, 1].forEach(s => { sign(1.5, 0.3, -9.4 + s * 0.868, 0.56, 1.5, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.86); c.fillText('Project.CD', w / 2, h * 0.54); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
-        [['公司車', -9.4], ['員工車', -11.7]].forEach(([s, x]) => { sign(1.5, 0.5, x, 0.02, 4.2, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText(s, w / 2, h * 0.54); }, scene).rotation.x = -Math.PI / 2; });
+        [-1, 1].forEach(s => { sign(1.5, 0.3, -3.35 + s * 0.868, 0.56, -18.6, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.86); c.fillText('Project.CD', w / 2, h * 0.54); }, scene).rotation.y = s * Math.PI / 2; });   // 公司車兩側的字
+        [['公司車', -3.35], ['員工車', -5.65]].forEach(([s, x]) => { sign(1.5, 0.5, x, 0.02, -21.4, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.8); c.fillText(s, w / 2, h * 0.54); }, scene).rotation.set(-Math.PI / 2, 0, Math.PI); });   // 從後面看過來是正的
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 17, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady();
@@ -381,7 +381,7 @@ function start() {
         });
         posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         trees.forEach(t => {   // 從樹往鏡頭的反方向看過去，會碰到店就先收起來
-            let block = false; const far = t.wild ? 11 : 8.2, bx = t.wild ? 6.6 : 5.6, bz = t.wild ? 4.8 : 3.6; for (let d = 0; d < far; d += 0.9) if (Math.abs(t.x - sx * d) < bx && Math.abs(t.z - sz * d) < bz) { block = true; break; }
+            let block = false; const far = t.wild ? 11 : 8.2, bx = t.wild ? 6.6 : 5.6, bz = t.wild ? 4.8 : 3.6; for (let d = 0; d < far; d += 0.9) if (Math.abs(t.x - sx * d) < bx && Math.abs(t.z - sz * d) < bz || !floor && sz < 0 && Math.abs(t.x - sx * d + 4.5) < 3.4 && Math.abs(t.z - sz * d + 18.6) < 4) { block = true; break; }
             const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
         });
         const shown = !(floor === 1 && lower.front > 0.3); entry.forEach(o => { if (o.visible !== shown) { o.visible = shown; busy = true; } });
@@ -395,9 +395,9 @@ function start() {
         const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (!calm) clock += dt;
         const k = calm ? 1 : 1 - Math.exp(-dt * 5);
         now.p.lerp(goal.p, k); now.zoom += (goal.zoom * mag - now.zoom) * k; now.shift += (goal.shift - now.shift) * k; yaw += (yawGoal - yaw) * k; walls(calm ? 1 : k);
-        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, pitch = tilt, d = base * now.zoom;
+        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, rear = floor ? 0 : Math.max(0, -Math.cos(a)), pitch = Math.min(1.45, tilt + 0.2 * rear), d = base * now.zoom * (1 + 0.42 * rear); eye.set(now.p.x - 1.2 * rear, now.p.y - 1.6 * rear, now.p.z - 9 * rear);   // 外觀轉到背面：拉開一點，把後面的停車場也拍進來（擁有者 2026-12-25）
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
-        camera.position.copy(now.p).addScaledVector(dir, d); camera.lookAt(now.p);
+        camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye);
         camera.setViewOffset(W, H, now.shift, -34, W, H); camera.updateMatrixWorld();
 
         ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (floor === 2) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }

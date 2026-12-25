@@ -20,11 +20,11 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     });
     lay('walk', -130, 130, 5.06, 9.34, 0.094); lay('walk', -130, 130, 18.66, 130, 0.094); lay('walk', -7.44, 7.44, -8.64, 5.06, 0.094); lay('land', -130, 130, 21.4, 130, 0.106);
     // 森林的草地；空出後面的林間道路和進貨區
-    [[7.6, 130, -8.4, 4.9], [-8.1, -7.6, -8.4, 4.9], [-13, -8.1, -8.4, -1.3], [-130, -13, -8.4, 4.9], [-130, -13, -10.2, -8.4], [13, 130, -10.2, -8.4], [-130, 130, -130, -15.2]].forEach(r => lay('grass', ...r, 0.05));
-    // 店左邊的迷你停車場（擁有者 2026-12-25）：兩格，靠店的是公司車、外側是員工車。出口在斑馬線旁邊，不蓋到斑馬線
-    lay('road', -12.9, -9.3, 4.89, 9.51, 0.1); for (const x of [-8.3, -10.6, -12.9]) lay('line', x, x + 0.1, -1.1, 4.7, 0.012); lay('line', -12.9, -8.2, -1.2, -1.1, 0.012);
-    [[-10.55, -1.36, 5.02, 0.12], [-8.1, 1.75, 0.12, 6.3], [-13, 1.75, 0.12, 6.3]].forEach(([x, z, w, d]) => { const c = new T.Mesh(new T.BoxGeometry(w, 0.14, d), M.curb); c.position.set(x, 0.07, z); c.receiveShadow = true; scene.add(c); });
-    for (const x of [-9.4, -11.7]) { const c = new T.Mesh(new T.BoxGeometry(1.7, 0.1, 0.14), M.line); c.position.set(x, 0.05, -0.85); c.castShadow = c.receiveShadow = true; scene.add(c); }   // 車輪擋
+    [[7.6, 130, -8.4, 4.9], [-130, -7.6, -8.4, 4.9], [-130, -13, -10.2, -8.4], [13, 130, -10.2, -8.4], [-130, -7.05, -130, -15.2], [-1.95, 130, -130, -15.2], [-7.05, -1.95, -130, -21.95]].forEach(r => lay('grass', ...r, 0.05));
+    // 迷你停車場（擁有者 2026-12-25：要在房子的後面）：後方道路的另一側、兩格，不擋貨車、電梯和逃生樓梯
+    for (const x of [-2.25, -4.55, -6.85]) lay('line', x, x + 0.1, -21.8, -15.4, 0.012); lay('line', -6.85, -2.15, -21.9, -21.8, 0.012);
+    [[-1.95, -18.6, 0.12, 6.8], [-7.05, -18.6, 0.12, 6.8]].forEach(([x, z, w, d]) => { const c = new T.Mesh(new T.BoxGeometry(w, 0.14, d), M.curb); c.position.set(x, 0.07, z); c.receiveShadow = true; scene.add(c); });
+    for (const x of [-3.35, -5.65]) { const c = new T.Mesh(new T.BoxGeometry(1.7, 0.1, 0.14), M.line); c.position.set(x, 0.05, -20.95); c.castShadow = c.receiveShadow = true; scene.add(c); }   // 車輪擋
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) lay('line', s * 7.8 - 1.3, s * 7.8 + 1.3, 10 + k * 0.96, 10.46 + k * 0.96, 0.012);   // 斑馬線
     for (let x = -60; x < 60; x += 3) if (Math.abs(Math.abs(x + 0.7) - 7.8) > 2.2) { lay('line', x, x + 1.4, 15.25, 15.35, 0.012); lay('line', x, x + 1.4, 12.06, 12.14, 0.012); }
     for (const z of [-11.7, -9.15]) lay('line', -1.7, 4.7, z, z + 0.09, 0.012); for (const x of [-1.7, 4.61]) lay('line', x, x + 0.09, -11.7, -9.06, 0.012);   // 卸貨車位
@@ -60,7 +60,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         const round = kind([[new T.CylinderGeometry(0.09, 0.14, 1.6, 7), trunk, 0, 0.75, 0], [new T.SphereGeometry(1.1, 14, 10), leaf, 0, 2.3, 0], [new T.SphereGeometry(0.75, 12, 9), leaf, 0.5, 3.0, 0.25]]);
         const bush = kind([[new T.SphereGeometry(0.5, 10, 7), leaf, 0, 0.22, 0], [new T.SphereGeometry(0.34, 9, 6), leaf, 0.42, 0.14, 0.1]]);
         const GREEN = ['#5f9a63', '#7db57c', '#4f8a5c', '#6ba872', '#8abf83', '#558f5f'], far = 26, spots = { pine: [[], []], round: [[], []], bush: [[], []] };
-        const open = (x, z, r) => z > 3.9 - r || (x < -7 && x > -13.3 - r && z > -2 - r) || (Math.abs(x) < 7.9 + r && z > -9.2) || (z < -9.6 + r && z > -15.6 - r) || (Math.abs(x) < 13.3 + r && z > -10.4 && z < -4.6);   // 店、人行道、進貨區、林間道路不種樹
+        const open = (x, z, r) => z > 3.9 - r || (x < -1.6 + r && x > -7.4 - r && z < -10 && z > -22.3 - r) || (Math.abs(x) < 7.9 + r && z > -9.2) || (z < -9.6 + r && z > -15.6 - r) || (Math.abs(x) < 13.3 + r && z > -10.4 && z < -4.6);   // 店、人行道、進貨區、林間道路不種樹
         for (let i = -21; i <= 21; i++) for (let j = 0; j < 20; j++) {
             const n = i * 53 + j * 131, x = i * 2.7 + dice(n) * 1.9 - 0.95, z = 3 - j * 2.7 + dice(n + 1) * 1.9 - 0.95, r = dice(n + 2), away = Math.hypot(x, z) > far ? 1 : 0; if (dice(n + 3) > (away ? 0.72 : 0.86)) continue;
             const k = r < 0.45 ? 'pine' : r < 0.85 ? 'round' : 'bush'; if (open(x, z, k === 'bush' ? 0.4 : 1)) continue;
@@ -306,14 +306,14 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     }
 
     /* ── 路燈（擁有者 2026-12-25：晚上周圍也要有燈光）：黑色細桿、扁的燈頭；地上的光是一片淡淡的圓，真的光源只放三盞，才不會變慢 ── */
-    const LAMPS = [[7.75, 5.35, 0], [-7.75, 5.35, 0], [14.2, 8.95, 0], [-15.4, 8.95, 0], ...[-46, -34.5, -23, 23, 34.5, 46].map(x => [x, 8.95, 0]), ...[-46, -34.5, -23, -10.2, 10.2, 23, 34.5, 46].map(x => [x, 19.05, PI]), [-7.05, -8.3, -PI / 2], [7.05, -8.3, PI / 2], [-21, -15.6, 0], [21, -15.6, 0]];
+    const LAMPS = [[7.75, 5.35, 0], [-7.75, 5.35, 0], [14.2, 8.95, 0], [-15.4, 8.95, 0], ...[-46, -34.5, -23, 23, 34.5, 46].map(x => [x, 8.95, 0]), ...[-46, -34.5, -23, -10.2, 10.2, 23, 34.5, 46].map(x => [x, 19.05, PI]), [-7.05, -8.3, -PI / 2], [7.05, -8.3, PI / 2], [-21, -15.6, 0], [21, -15.6, 0], [-7.7, -15.6, 0]];
     const pole = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.5 }), bulb = new T.MeshStandardMaterial({ color: '#f4f4f2', emissive: '#ffe2b0', emissiveIntensity: 0, roughness: 0.4 });
     function lampposts() {
         const g = new T.Group(); [[new T.CylinderGeometry(0.035, 0.055, 4.4, 10), pole, 0, 2.2, 0], [new T.CylinderGeometry(0.12, 0.14, 0.12, 14), pole, 0, 0.1, 0], [new T.BoxGeometry(0.06, 0.05, 0.85), pole, 0, 4.4, 0.38], [new T.BoxGeometry(0.24, 0.07, 0.62), pole, 0, 4.42, 0.95], [new T.BoxGeometry(0.19, 0.03, 0.54), bulb, 0, 4.375, 0.95]].forEach(([geo, m, x, y, z]) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); });
         return forest(g, LAMPS.map(([x, z, r]) => [x, z, r, 1]));
     }
     const halo = document.createElement('canvas'); halo.width = halo.height = 128; { const g = halo.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.25, 0.72], [0.55, 0.28], [0.8, 0.07], [1, 0]].forEach(([k, a]) => r.addColorStop(k, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
-    const glow = new T.MeshBasicMaterial({ map: new T.CanvasTexture(halo), color: '#ffcf94', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }), POOL = [...LAMPS.map(([x, z, r]) => [x + Math.sin(r) * 0.95, z + Math.cos(r) * 0.95, 8.6, 8.6]), [0, 6.6, 14, 5], [-9.6, 1.6, 8, 8], [5, -9.4, 7, 4.6]];
+    const glow = new T.MeshBasicMaterial({ map: new T.CanvasTexture(halo), color: '#ffcf94', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }), POOL = [...LAMPS.map(([x, z, r]) => [x + Math.sin(r) * 0.95, z + Math.cos(r) * 0.95, 8.6, 8.6]), [0, 6.6, 14, 5], [-4.5, -18.6, 9, 9], [5, -9.4, 7, 4.6]];
     const pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1), glow, POOL.length); POOL.forEach(([x, z, w, d], i) => { obj.position.set(x, 0.135 + i * 0.0015, z); obj.rotation.set(-PI / 2, 0, 0); obj.scale.set(w, d, 1); obj.updateMatrix(); pools.setMatrixAt(i, obj.matrix); }); pools.frustumCulled = false; pools.visible = false; scene.add(pools); free.push(pools);
     const real = [[8.5, 3.7, 7.6], [-8.5, 3.7, 7.6], [-1.5, 4.4, -9.6]].map(p => { const l = new T.PointLight('#ffd9a6', 0, 15, 1.5); l.position.set(...p); scene.add(l); return l; });
     const dusk = n => { bulb.emissiveIntensity = 1.5 * n; glow.opacity = 0.5 * n; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 14 * n; }); daylight = n < 0.6; };   // n＝天有多黑
@@ -340,7 +340,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
-        garage(model) { const lot = many(model, 2, { paint: 'paint' }); [[-9.4, '#ffffff'], [-11.7, '#8e939b']].forEach(([x, c], i) => { obj.position.set(x, 0, 1.45); obj.rotation.set(0, -PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
+        garage(model) { const lot = many(model, 2, { paint: 'paint' }); [[-3.35, '#ffffff'], [-5.65, '#8e939b']].forEach(([x, c], i) => { obj.position.set(x, 0, -18.65); obj.rotation.set(0, -PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         dispose() { free.forEach(m => m.dispose()); }
