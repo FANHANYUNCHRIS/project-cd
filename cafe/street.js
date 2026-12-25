@@ -82,7 +82,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         for (let i = 0; i < 4600; i++) {
             const a = dice(i * 3) * PI * 2, r = 24 + 92 * Math.sqrt(dice(i * 3 + 1)), x = Math.sin(a) * r, z = Math.cos(a) * r - 3, k = dice(i * 3 + 2), y = high(x, z);
             if ((z < 23.5 && z > -53 && Math.abs(x) < 58) || (Math.abs(z - 2) < 20 && y < 0.6)) continue;   // 原本的樹林和馬路
-            c.set(GREEN[Math.floor(k * 97) % 6]); const s = (0.9 + k * 0.7) * (1 - 0.5 * S(34, 62, r)); if (k < 0.62) { put(cone, x, y + 2 * s, z, 1.35 * s, 2.6 * s); put(cone, x, y + 3.5 * s, z, 0.95 * s, 2.3 * s); } else put(ball, x, y + 1.9 * s, z, 1.35 * s, 1.5 * s);
+            c.set(GREEN[Math.floor(k * 97) % 6]); const s = (0.9 + k * 0.7) * (1 - 0.5 * S(34, 62, r)); if (k < 0.62) { put(cone, x, y + 1.25 * s, z, 1.35 * s, 2.6 * s); put(cone, x, y + 2.75 * s, z, 0.95 * s, 2.3 * s); } else put(ball, x, y + 1.35 * s, z, 1.35 * s, 1.5 * s);
         }
         build(tp, tn, tc); cone.dispose(); ball.dispose();
     }
