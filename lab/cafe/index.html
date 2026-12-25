@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Project.CD</title>
+<link rel="icon" type="image/png" href="../../images/favicon.png?v=cd1">
+<script>try{if(localStorage.getItem('cd-lab-desktop-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preload" href="../../fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../desktop/fonts.css">
+<link rel="stylesheet" href="../../fonts/tc-rest.css">
+<link rel="stylesheet" href="style.css?v=3">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer></script>
+<script src="app.js?v=2" defer></script>
+<script src="scene.js?v=5" defer></script>
+</head>
+<body>
+<!-- 咖啡廳首頁試做（2026-12-25）。商品資料抄自 js/script.js 示範用，正式做時要共用同一份。「沒有實體門市」一定要一直看得到。 -->
+<div id="stage" class="stage" aria-hidden="true"></div>
+<p class="loading" role="status">正在開店</p>
+
+<header class="top">
+  <a class="brand" href="../../"><img src="../../images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a>
+  <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">取貨</button></nav>
+  <div class="tools">
+    <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+    <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
+  </div>
+</header>
+<div id="pins" class="pins" aria-label="店裡可以點的地方" role="group"></div>
+
+<p class="online"><b>線上咖啡廳</b>沒有實體門市，做好寄到超商</p>
+<button type="button" class="quick" data-open="product"><img src="../../images/products/pound.svg" alt=""><span><b>磅蛋糕</b>NT$500／條</span><i>看產品</i></button>
+
+<main>
+<section class="panel" id="p-product" aria-labelledby="h-product" hidden>
+  <header><h1 id="h-product" tabindex="-1">磅蛋糕</h1><p class="price">NT$500<small>／條</small></p></header>
+  <div class="tabs" role="tablist" aria-label="磅蛋糕"><button type="button" role="tab" id="t-buy" aria-controls="b-buy" aria-selected="true">購買</button><button type="button" role="tab" id="t-ing" aria-controls="b-ing" aria-selected="false" tabindex="-1">成分</button><button type="button" role="tab" id="t-nut" aria-controls="b-nut" aria-selected="false" tabindex="-1">營養標示</button></div>
+  <div class="body" id="b-buy" role="tabpanel" aria-labelledby="t-buy">
+  <div class="shot"><img id="shot" src="../../images/products/pound.svg" alt="原味磅蛋糕示意圖"><small>示意圖</small></div>
+  <fieldset class="flavors"><legend class="sr">口味</legend></fieldset>
+  <div class="order">
+    <div class="qty" role="group" aria-label="購買數量"><button type="button" data-step="-1" aria-label="少一條" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" data-step="1" aria-label="多一條">+</button></div>
+    <button type="button" class="add" id="add"><span>加入購物車・NT$<span id="total">500</span></span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 24.5l6.5 6.5L33.5 18"/></svg></button><span class="sr" role="status" id="say"></span>
+  </div>
+  </div>
+  <div class="body" id="b-ing" role="tabpanel" aria-labelledby="t-ing" hidden><dl class="tiles" id="ing"></dl><p class="note">＊模擬資料，開賣前會換成實際內容</p></div>
+  <div class="body" id="b-nut" role="tabpanel" aria-labelledby="t-nut" hidden><p class="serve"><b>每一份量 50 公克</b><span>一整條 10 份</span></p><table aria-label="營養標示"><thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead><tbody id="nut"></tbody></table><p class="note">模擬數值，開賣前會換成實際數據</p></div>
+</section>
+
+<section class="panel" id="p-news" aria-labelledby="h-news" hidden>
+  <header><h2 id="h-news" tabindex="-1">公告</h2><time datetime="2026-12-23">2026.12.23</time></header>
+  <h3>磅蛋糕三種口味</h3>
+  <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
+  <p>現在有原味、巧克力、檸檬三種，都是一整條，不切片。</p>
+  <button type="button" class="main-btn" data-open="product">看磅蛋糕</button>
+</section>
+
+<section class="panel" id="p-brand" aria-labelledby="h-brand" hidden>
+  <header><h2 id="h-brand" tabindex="-1">極致是算出來的。</h2></header>
+  <p>我們是一人在家手作，沒有實體門市。每一款甜點，都以十輪盲測為目標。</p>
+  <dl class="tiles"><div class="wide"><dt>配方</dt><dd>不寫「適量」，只寫數字。</dd></div><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div><div class="wide"><dt>盲測</dt><dd>十輪。沒過，就不賣。</dd></div></dl>
+</section>
+
+<section class="panel" id="p-pickup" aria-labelledby="h-pickup" hidden>
+  <header><h2 id="h-pickup" tabindex="-1">取貨</h2></header>
+  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl>
+</section>
+
+<section class="panel" id="p-cart" aria-labelledby="h-cart" hidden>
+  <header><h2 id="h-cart" tabindex="-1">購物車</h2></header>
+  <ul id="lines"></ul>
+  <div class="empty" id="empty"><p>購物車是空的</p><button type="button" class="main-btn" data-open="product">看磅蛋糕</button></div>
+  <footer id="sum"><p><span>運費</span><span>NT$60</span></p><p class="all"><span>合計</span><span id="all"></span></p><button type="button" class="main-btn" id="pay">填寫取貨資料</button><p class="note" id="pay-note" role="status"></p></footer>
+</section>
+</main>
+<button type="button" class="tool close" id="close" aria-label="關閉小卡" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</body>
+</html>
