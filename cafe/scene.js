@@ -13,13 +13,13 @@ const desk = (label, x, y, z, tz) => ({ floor: 2, label, at: [x, F2 + y, z], box
 const SPOT = {
     in1: { floor: 0, label: '一樓 線上咖啡廳', at: [0, 3.0, 4.6], box: [0, 2.05, 0, 12.4, 4.1, 9.6], look: [0, 1, 0], zoom: 1 },
     in2: { floor: 0, label: '二樓 辦公室', at: [3.2, 6.3, 4.2], box: [0, 6, 0, 12.4, 3.8, 8.4], look: [0, 1, 0], zoom: 1 },
-    office: { floor: 2, label: '店裡的四個人', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
+    office: { floor: 2, label: '店裡的四個角色', at: [-3.2, F2 + 2.95, -3.9], box: [-3.2, F2 + 2, -3.9, 3.5, 1.6, 0.3], look: [-2.8, F2 + 1.6, -3.2], zoom: 0.52 },
     recipe: { ...desk('配方', 3.1, 2.3, -2.4, -1.5), quiet: true }, blind: desk('盲測', 3.1, 2.2, 1.2, 2.05), ship: desk('出貨', -2.9, 2.2, 1.2, 2.05),
     service: { quiet: true, floor: 2, label: '客服', at: [-3.25, F2 + 1.95, -1.7], box: [-2.75, F2 + 0.85, -1.7, 2.1, 1.7, 2.4], look: [-2.6, F2 + 0.8, -1.5], zoom: 0.5 },
     product: { label: '磅蛋糕', at: [0.1, 2.0, -0.95], box: [1.35, 1.2, -1.15, 3.6, 2.0, 0.9], look: [1.35, 1.1, -0.8], zoom: 0.5 },
     news: { label: '公告', at: [-2.75, 2.3, -3.85], box: [-3.4, 1.95, -3.9, 2.6, 1.8, 0.3], look: [-3.2, 1.7, -3.4], zoom: 0.48 },
     cart: { label: '購物車', at: [4.95, 1.85, -1.1], box: [4.65, 1.4, -1.1, 1.3, 0.9, 0.7], look: [4.4, 1.2, -1], zoom: 0.48 },
-    // 跟著店員走的標籤，點了都是打開「店裡的四個人」
+    // 跟著店員走的標籤，點了都是打開「店裡的四個角色」
     girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, cat: { label: '招呼與打掃', at: [0, 1.85, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 }, dog: { floor: 2, label: '文書與打掃', at: [0, F2 + 1.85, 0], who: 1 },
     brand: { hide: true, look: [2.4, 1.3, -2.4], zoom: 0.5 },
     policy: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, look: [3.9, 1.2, -1.6], zoom: 0.5 },
@@ -171,7 +171,7 @@ function start() {
         c.textAlign = 'right'; font(c, 700, 96); c.fillText('NT$' + menu.price.toLocaleString(), w - 60, 152); c.textAlign = 'left'; c.fillStyle = '#3CCFD3'; font(c, 700, 74); c.fillText(menu.flavors.map(f => f.name).join('　'), 60, 268);
     });
 
-    /* 二樓的店員：男生做甜點、烘豆，狗處理電腦文書和打掃（擁有者 2026-12-25）。角色是虛構的，「店裡的四個人」那張卡有寫實際是一個人在家做 */
+    /* 二樓的店員：男生做甜點、烘豆，狗處理電腦文書和打掃（擁有者 2026-12-25）。角色是虛構的，「店裡的四個角色」那張卡有寫實際是一個人在家做 */
     let team = [], staff = null;
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
         const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '二樓辦公室做甜點、烘豆，回訊息、打掃。極致是算出來的').catch(() => {}))]);
