@@ -256,9 +256,9 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         return p;
     }
     /* ── 進貨：貨車從後面的林間道路開進來、停在電梯前面，再開走。沒有倒車 ──
-       送貨員（擁有者 2026-12-25）：抱著箱子搭電梯上二樓，放到走廊的置物區，再搭電梯下來離開。秒數從車停好開始算；電梯的門和升降在 scene.js 的 ride()，照 LIFT 的秒數走 */
+       送貨員（擁有者 2026-12-25）：抱著箱子搭電梯上二樓，放進走廊牆邊的金屬收納櫃，再搭電梯下來離開。秒數從車停好開始算；電梯的門和升降在 scene.js 的 ride()，照 LIFT 的秒數走 */
     const DOCK = { in: 11, stay: 41, out: 11, gap: 14 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, LX = 5.1, LIFT = { up: 9.2, down: 26 }, PUT = 19.4;
-    const TRIP = [[[1, 8.4], [[-0.4, -10.4], [-0.4, -8.95], [LX, -8.95], [LX, -7.4]]], [[13.9, 18.6], [[LX, -7.4], [LX, -5.7], [1.6, -5.7], [1.6, -6.96]]], [[20.3, 25], [[1.6, -6.96], [1.6, -5.7], [LX, -5.7], [LX, -7.4]]], [[30.4, 37.8], [[LX, -7.4], [LX, -8.95], [-0.4, -8.95], [-0.4, -10.4]]]];
+    const TRIP = [[[1, 8.4], [[-0.4, -10.4], [-0.4, -8.95], [LX, -8.95], [LX, -7.4]]], [[13.9, 18.6], [[LX, -7.4], [LX, -5.95], [1.92, -5.95], [1.92, -5.52]]], [[20.3, 25], [[1.92, -5.52], [1.92, -5.95], [LX, -5.95], [LX, -7.4]]], [[30.4, 37.8], [[LX, -7.4], [LX, -8.95], [-0.4, -8.95], [-0.4, -10.4]]]];
     function supply(t) {   // 貨車現在在哪裡
         const k = calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : -62 * Math.pow(a, 2.2) - 60 * Math.pow(a, 6) + 62 * Math.pow(b, 2.2) + 60 * Math.pow(b, 6);
         const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -10.4 - 2.2 * s * s * (3 - 2 * s); }; return { x: x + 1.5, z: at(x), turn: -Math.atan2(at(x + 0.1) - at(x - 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
@@ -270,7 +270,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
         if (leg >= 0) {
             const [[a, b], way] = TRIP[leg], len = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1])); let left = (k - a) / (b - a) * len.reduce((m, n) => m + n), i = 0; while (i < len.length - 1 && left > len[i]) left -= len[i++];
             const [p, q] = [way[i], way[i + 1]], f = Math.min(1, left / len[i]); x = p[0] + (q[0] - p[0]) * f; z = p[1] + (q[1] - p[1]) * f; dir = Math.atan2(q[0] - p[0], q[1] - p[1]); w = calm ? 0 : Math.sin(t * 7.5);
-        } else if (k >= TRIP[1][0][1] && k < TRIP[2][0][0]) { [x, z] = [1.6, -6.96]; dir = PI; }
+        } else if (k >= TRIP[1][0][1] && k < TRIP[2][0][0]) { [x, z] = [1.92, -5.52]; dir = 0; }
         const inside = Math.abs(x - LX) < 0.9 && z < -6.6 && z > -8.2, upper = k > LIFT.up && k < LIFT.down + 4.4, y = inside ? spot.y + 0.06 : upper ? 4.14 : z > -8.8 ? 0.1 : 0, bend = Math.max(0, 1 - Math.abs(k - PUT) / 0.7), full = k < PUT;
         porter.root.scale.setScalar(show && !(spot.low && y > 0.5) ? 0.97 : 0.0001); load.scale.setScalar(full ? 1 : 0.0001); porter.root.position.set(x, y, z); porter.root.rotation.y = porter.turn = turnTo(porter.turn || dir, dir, 0.15);
         porter.body.rotation.x = bend * 0.35; porter.legs.forEach((l, n) => { l.hip.rotation.x = 0.42 * w * (n ? -1 : 1); l.knee.rotation.x = Math.max(0, n ? w : -w) * 0.5; }); porter.arms.forEach((l, n) => { l.sh.rotation.x = full ? -0.75 : 0.4 * w * (n ? 1 : -1); l.el.rotation.x = full ? -0.75 : -0.25; });
@@ -362,7 +362,7 @@ window.cafeStreet = ({ T, scene, low, calm }) => {
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, cars: () => cars, start: clock, LAP,
-        garage(model) { const lot = many(model, 1, { paint: 'paint' }); [[1.5, '#ffffff']].forEach(([x, c], i) => { obj.position.set(x, 0.1, -6.5); obj.rotation.set(0, -PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
+        garage(model) { const lot = many(model, 1, { paint: 'paint' }); [[1.5, '#ffffff']].forEach(([x, c], i) => { obj.position.set(x, 0.1, -6.5); obj.rotation.set(0, PI / 2, 0); obj.scale.setScalar(1); obj.updateMatrix(); lot.set(i, obj.matrix); lot.color(i, new T.Color(c)); }); cars = many(model, MAXCAR, { paint: 'paint' }); cars.count(0); traffic(clock); },
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); if (cars) cars.batch.forEach(m => { m.castShadow = on; }); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         dispose() { free.forEach(m => m.dispose()); }

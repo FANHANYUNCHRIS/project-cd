@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh
 from shoplib import *
 from shoplib import _finish, _obj
-from shopfront import shell, skin, upper_front, F2, DEPTH, CROWN, WALL
+from shopfront import shell, hull, roof_floor, HATCH, upper_front, F2, DEPTH, EDGE, WALL
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -19,9 +19,9 @@ mWall, mWhite, mFin, mGlass = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0
 
 # 二樓：跟一樓一樣寬的方盒子；側牆和屋頂往前包住陽台，四邊切齊
 TOP = F2 + 3.2
-R.box(12.1, 3.2, 7.95, 0, F2, -0.07, mWall, bevel=0.01)
+R.box(11.9, 3.15, 7.95, 0, F2, -0.07, mWall, bevel=0.01)
 upper_front(R, mGlass)
-skin(R, TOP, CROWN)                                                          # 側牆一路到最高處，跟屋頂的矮牆是同一片
+hull(R, mWall, 9)                                                             # 左右、後面、屋頂、矮牆、正面上緣：同一塊
 
 
 def ribbon(F, w, h, y, z, n):
@@ -32,14 +32,9 @@ def ribbon(F, w, h, y, z, n):
 
 for s in (1, -1):
     ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 1)
-# 屋頂：跟牆切齊的一片平板（天窗擁有者不要，刪掉了）
-Z0, Z1 = -4.4, 4.14 + DEPTH
-R.box(12.0, 0.08, Z1 - Z0, 0, TOP, (Z0 + Z1) / 2, mWall, bevel=0)
-# 屋頂（擁有者 2026-12-25 問正常會有什麼）：一圈矮牆、冷氣室外機、排煙管、水塔。設備都靠後面，從正面看不到
-mGrey = M('roof_floor', '#dfe2e6', 0.9)
-R.box(12.0, 0.02, Z1 - Z0 - 0.4, 0, TOP + 0.08, (Z0 + Z1) / 2, mGrey, bevel=0)
-R.box(12.0, CROWN - TOP, WALL, 0, TOP, 4.09 + DEPTH + 0.05 - WALL / 2, mWall, bevel=0)     # 正面上緣：一整片，跟兩側的牆切齊
-# 四周的牆 1.1 公尺，本身就擋得住人，不用再加玻璃欄杆（擁有者 2026-12-25）。後面接 rear.py 同高的牆
+# 屋頂地面：一整片，從最前面到最後面
+Z0, Z1 = EDGE + 0.4, 4.14 + DEPTH - WALL
+roof_floor(R, Z0 - 0.02, Z1, 6.0, TOP + 0.08, M('roof_floor', '#dfe2e6', 0.9))
 # 停機坪（擁有者 2026-12-25：拿掉太陽能板改這個）：全部是平的，黑底白字，外圈一條青色光，晚上會亮（cafe/scene.js 的 light()）。
 # 每一圈都在同一個高度、互不重疊，遠看才不會閃。冷氣、水塔、排煙管都收進後面的設備箱（rear()），比四周的牆低
 mPad, mMark, mLight = M('pad', '#1d1d1f', 0.7), M('pad_mark', '#f4f4f2', 0.6), M('pad_light', '#3ccfd3', 0.4, emit='#3ccfd3', emit_strength=0.3)
@@ -71,10 +66,11 @@ for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82,
 for x in (-0.85, 0.85):
     R.box(0.42, 0.012, 2.7, x, PAD + 0.03, PADZ, mMark, bevel=0)
 R.box(1.28, 0.012, 0.42, 0, PAD + 0.03, PADZ, mMark, bevel=0)
-# 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）和平的維修口（從樓梯間爬上來）。後半段屋頂是 rear.py 的，地面高 7.42
+# 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，跟地板齊平，只有一圈細黑邊。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
-R.box(6.0, 0.82, 1.5, 1.6, BACK, -6.9, mWhite, bevel=0.02)
-R.box(5.6, 0.02, 1.1, 1.6, BACK + 0.82, -6.9, mBlack, bevel=0)
-R.box(1.1, 0.16, 1.1, -4.4, BACK, -6.9, mBlack, bevel=0.01)
-R.box(1.0, 0.03, 1.0, -4.4, BACK + 0.16, -6.9, mWhite, bevel=0.006)
+R.box(5.6, 0.82, 1.5, 2.4, BACK, -6.9, mWhite, bevel=0.02)
+R.box(5.2, 0.02, 1.1, 2.4, BACK + 0.82, -6.9, mBlack, bevel=0)
+a, b, c, d = HATCH
+R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
+R.box(0.06, 0.012, d - c, a - 0.03, BACK, (c + d) / 2, mBlack, bevel=0)
 bake_and_export('Outside', OUT, RES, SAMPLES, wall_z=-40)
