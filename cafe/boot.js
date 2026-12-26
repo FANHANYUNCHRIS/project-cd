@@ -39,14 +39,14 @@
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=76">
-<link rel="stylesheet" href="cafe/style.css?v=76">
-<script src="cafe/site.js?v=76" defer><\/script>
-<script src="cafe/app.js?v=76" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=77">
+<link rel="stylesheet" href="cafe/style.css?v=77">
+<script src="cafe/site.js?v=77" defer><\/script>
+<script src="cafe/app.js?v=77" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=76" defer><\/script>
-<script src="cafe/street.js?v=76" defer><\/script>
-<script src="cafe/scene.js?v=76" defer><\/script>
+<script src="cafe/mountain.js?v=77" defer><\/script>
+<script src="cafe/street.js?v=77" defer><\/script>
+<script src="cafe/scene.js?v=77" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -72,7 +72,7 @@
 
 <p class="online"><b>線上虛擬咖啡甜點店</b>沒有實體門市，做好寄到超商</p>
 <section class="tips" id="tips" aria-label="操作小技巧" hidden><b>操作小技巧</b><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <ul><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path class="on" d="M13 3v10h7v-2a8 8 0 0 0-7-8z"/></svg><span><b>按住右鍵拖</b>轉一圈看</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><rect class="on" x="10" y="7" width="4" height="9" rx="2"/></svg><span><b>按住滾輪拖</b>移動畫面</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path d="M12 6v11M9 9l3-3 3 3M9 14l3 3 3-3"/></svg><span><b>轉動滾輪</b>拉近拉遠</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path class="on" d="M11 3v10H4v-2a8 8 0 0 1 7-8z"/></svg><span><b>空白處點兩下</b>回到正中間</span></li></ul></section>
+  <ul><li><b>右鍵拖</b>旋轉</li><li><b>滾輪拖</b>移動</li><li><b>滾輪</b>縮放</li><li><b>點兩下</b>置中</li></ul></section>
 <button type="button" class="ask" id="tips-open" aria-label="操作小技巧" aria-controls="tips" aria-expanded="false">操作</button>
 <div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
