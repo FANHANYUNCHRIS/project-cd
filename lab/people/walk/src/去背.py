@@ -12,7 +12,7 @@ def cut(path, want):
     flat = a.min(2) > 250; fl, q = nd.label(nd.binary_opening(flat & ~bg)); y0 = min(nd.find_objects(L)[x - 1][0].start for x in keep); y1 = max(nd.find_objects(L)[x - 1][0].stop for x in keep); hole = np.zeros_like(bg)
     for x, b in enumerate(nd.find_objects(fl), 1):
         z = fl[b] == x; mid = ((b[0].start + b[0].stop) / 2 - y0) / (y1 - y0)
-        if z.sum() > 150 and 0.5 < mid < 0.95 and a[b][z].mean() > 253.5: hole[b] |= z; print("  挖洞", b[1].start, b[0].start, int(z.sum()))
+        if z.sum() > 25 and 0.4 < mid < 0.95 and a[b][z].mean() > 253.5: hole[b] |= z; print("  挖洞", b[1].start, b[0].start, int(z.sum()))
     hole = nd.binary_propagation(hole, mask=near & ~bg) if hole.any() else hole
     m = np.isin(L, keep) & ~nd.binary_dilation(hole, iterations=1); out_ = ~m; band = nd.binary_dilation(out_, iterations=2) & nd.binary_dilation(m, iterations=1)
     # 邊緣：顏色取附近最深的描邊色，透明度用「離白色多遠」算，才不會有白邊和鋸齒
