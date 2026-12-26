@@ -156,7 +156,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=42'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=42')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=43'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=43')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -260,7 +260,7 @@ function start() {
     function change() {
         const n = phase(); if (n === shift || !team.length) return; shift = n; Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
         crewPlan.splice(0, crewPlan.length, ...SHIFT[n].steps); const p = team[0], s = crewPlan[0]; p.i = 0; p.left = s[2] || 0; p.yaw = s[3] || 0; p.sitting = 0; p.root.position.set(s[0], F2, s[1]);
-        up.traverse(o => { const m = o.isMesh && o.material.name; if (m === 'loaf_hot' || m === 'loaf_dark') o.visible = n === 'bake'; if (m === 'oven_glow' || m === 'oven_lamp') o.material.emissiveIntensity = n === 'bake' ? 1.5 : 0; if (m === 'oven_glow') o.material.color.set(n === 'rest' ? '#3a3d42' : '#7a3c16'); });   // 打烊：爐內乾淨、沒開火
+        up.traverse(o => { const m = o.isMesh && o.material.name; if (m === 'loaf_hot' || m === 'loaf_dark') o.visible = n === 'bake' || n === 'prep'; if (m === 'oven_glow' || m === 'oven_lamp') o.material.emissiveIntensity = n === 'bake' || n === 'prep' ? 0.45 : 0; if (m === 'oven_glow') o.material.color.set(n === 'rest' ? '#3a3d42' : '#7a3c16'); });   // 打烊：爐內乾淨、沒開火
         if (area) area.userData.redraw(); renderer.shadowMap.needsUpdate = true;
     }
     function benches() {   // 甜點桌上的四種樣子
@@ -278,13 +278,52 @@ function start() {
             rest: make(() => {})   // 打烊：桌面清空（擁有者 2026-12-25）
         };
     }
+    /* 會動的機器（擁有者 2026-12-26）：烘豆機窗裡的豆子翻滾、冷卻盤的攪拌臂帶著豆子轉、攪拌機的鉤子揉麵糰、烤箱和烘豆機冒煙往上被排煙罩吸走。
+       每個角度都是慢慢加速、慢慢停；煙用同一張點雲在顯示卡上算，淡入淡出，不會一閃一閃 */
+    // 什麼時候動：90 秒一輪，早上備料攪拌多、下午烤箱多、晚上烘明天的豆子和揉一次隔夜麵糰，打烊全停。烘豆開始 14 秒後熱豆子才倒進冷卻盤
+    const TURNS = { prep: { mix: [[0, 28], [48, 76]], roast: [[20, 56]], oven: [[54, 88]] }, bake: { oven: [[0, 50]], mix: [[40, 62]], roast: [[58, 88]] }, pack: { roast: [[0, 40]], mix: [[54, 76]] }, rest: {} };
+    const gearNow = { mix: 0, roast: 0, cool: 0, oven: 0 }; let gear = null;
+    function gears() {
+        const mat = (color, roughness = 0.6, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness, envMap: studioEnv(), envMapIntensity: 0.3 }), BEAN = mat('#ffffff', 0.55), STEEL = mat('#dfe2e6', 0.4, 0.2), DOUGH = mat('#ffffff', 0.7), HOLE = mat('#aeb4bb', 0.5), o = new T.Object3D(), c = new T.Color(), dice = n => { const v = Math.sin(n * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+        const at = (x, y, z, ry = 0, s = 1) => { const g = new T.Group(); g.position.set(x, F2 + y, z); g.rotation.y = ry; g.scale.setScalar(s); up.add(g); return g; }, put = (g, geo, m, x = 0, y = 0, z = 0) => { const e = new T.Mesh(geo, m); e.position.set(x, y, z); g.add(e); return e; }, ovoid = new T.SphereGeometry(1, 10, 8);
+        const beans = (g, n, size, place) => { const m = new T.InstancedMesh(ovoid, BEAN, n); for (let i = 0; i < n; i++) { place(i); o.scale.set(size * 1.25, size * 0.72, size); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(['#7a4a2c', '#8a5633', '#6b3f25', '#94603a'][i % 4])); } m.frustumCulled = false; g.add(m); tagged.day.push(m); return m; };
+        // 烘豆機：窗裡的豆子被滾筒帶上去再落下來
+        const roaster = at(-1.22, 0, -3.42), N = 30, window_ = beans(roaster, N, 0.021, i => o.position.set(0, 1.06, 0.4)), low_ = -1.95, top_ = 0.75; let drum = 0;
+        const tumble = () => { for (let i = 0; i < N; i++) { const u = (i / N + drum + dice(i) * 0.02) % 1, R = 0.118 - (i % 4) * 0.017; let x, y; if (u < 0.62) { const a = low_ + (top_ - low_) * u / 0.62; x = Math.cos(a) * R; y = Math.sin(a) * R; } else { const k = (u - 0.62) / 0.38; x = R * (Math.cos(top_) + (Math.cos(low_) - Math.cos(top_)) * k); y = R * (Math.sin(top_) + (Math.sin(low_) - Math.sin(top_)) * k * k); } o.position.set(x, 1.06 + y, 0.396 + (i % 3) * 0.006); o.rotation.set(0, 0, i + u * 6.283); o.scale.set(0.026, 0.016, 0.014); o.updateMatrix(); window_.setMatrixAt(i, o.matrix); } window_.instanceMatrix.needsUpdate = true; }; tumble();
+        const tray = at(-1.22, 0.606, -2.62), rings = [[0.07, 0.2, 46], [0.21, 0.325, 110]].map(([a, b, n], k) => { const g = new T.Group(); tray.add(g); beans(g, n, 0.024, i => { const r = Math.sqrt(a * a + (b * b - a * a) * dice(i * 3 + k * 500)), w = i * 2.39996; o.position.set(Math.cos(w) * r, 0.004, Math.sin(w) * r); o.rotation.set(0, i * 1.7 + k, 0); }); return g; });
+        const arms = new T.Group(); tray.add(arms); [0, PI / 2].forEach(a => { put(arms, new T.BoxGeometry(0.66, 0.022, 0.03), STEEL, 0, 0.036, 0).rotation.y = a; }); put(arms, new T.CylinderGeometry(0.045, 0.045, 0.03, 24), STEEL, 0, 0.075, 0);
+        // 攪拌機：鉤子一邊自轉一邊繞圈，麵糰跟著慢慢翻
+        const mixer = at(2.66, 0.91, -3.5, -0.6, 1.2), bowl = new T.Group(); bowl.position.set(0, 0.3, 0.1); mixer.add(bowl); put(bowl, new T.CylinderGeometry(0.146, 0.146, 0.004, 48), HOLE, 0, 0, 0);
+        const lump = new T.SphereGeometry(0.128, 64, 24, 0, PI * 2, 0, PI / 2), P = lump.attributes.position, tint = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), f = Math.cos(3 * a + 26 * r) * Math.min(1, r / 0.03) * Math.min(1, (0.135 - r) / 0.03), k = 1 + 0.3 * f; c.set('#f2cf86').lerp(new T.Color('#fff0c4'), 0.5 + 0.5 * f); tint.push(c.r, c.g, c.b); P.setXYZ(i, x * (0.94 + 0.06 * Math.cos(2 * a)), y * 0.42 * k, z * (0.94 + 0.06 * Math.cos(2 * a))); } lump.setAttribute('color', new T.Float32BufferAttribute(tint, 3)); DOUGH.vertexColors = true; lump.computeVertexNormals(); const dough = put(bowl, lump, DOUGH, 0, 0.003, 0); tagged.day.push(dough);
+        const orbit = new T.Group(), hook = new T.Group(); hook.position.x = 0.035; orbit.add(hook); bowl.add(orbit); class Coil extends T.Curve { getPoint(t, v = new T.Vector3()) { const a = t * 7, r = 0.05 * Math.sin(Math.min(1, t * 1.3) * PI * 0.72); return v.set(Math.cos(a) * r, 0.095 - t * 0.075, Math.sin(a) * r); } } put(hook, new T.TubeGeometry(new Coil(), 40, 0.011, 8), STEEL);
+        // 煙：先往外冒，越靠近排煙罩越往裡收，到罩子底下就沒了
+        const start = [], end = [], seed = [], puff = (n, from, spread, to, k) => { for (let i = 0; i < n; i++) { const q = seed.length; start.push(from[0] + (dice(q) - 0.5) * spread[0], from[1], from[2] + (dice(q + 1) - 0.5) * spread[1]); end.push(to[0] + (dice(q + 2) - 0.5) * 0.35, to[1], to[2]); seed.push((i + 0.5 * dice(q + 3)) / n, dice(q + 4), k); } };
+        puff(18, [-1.22, 1.62, -3.08], [0.34, 0.1], [-1.1, 2.17, -3.32], 0); puff(30, [-1.22, 0.66, -2.62], [0.44, 0.44], [-1.05, 2.17, -3.3], 1); puff(26, [0.07, 1.7, -3.06], [0.62, 0.06], [-0.05, 2.17, -3.32], 2);
+        const cloud = new T.BufferGeometry(); [['position', start], ['aim', end], ['seed', seed]].forEach(([n, v]) => cloud.setAttribute(n, new T.Float32BufferAttribute(v, 3)));
+        const fog = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, amount: { value: new T.Vector3() }, tall: { value: 900 } },
+            vertexShader: 'attribute vec3 aim, seed; uniform float t, tall; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float far = seed.z > 0.5 && seed.z < 1.5 ? 1.0 : 0.0, u = fract(seed.x + t * mix(0.3, 0.17, far)), pull = smoothstep(0.45, 1.0, u); vec3 p = mix(position, aim, vec3(pull, u, pull)); p.x += sin(t * 0.7 + seed.y * 6.28 + u * 5.0) * 0.05 * (1.0 - pull); p.z += 0.12 * sin(u * 3.1416) * (1.0 - far);\nfloat on = seed.z < 0.5 ? amount.x : seed.z < 1.5 ? amount.y : amount.z; a = on * smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.72, 1.0, u)); turn = seed.y * 6.28 + t * 0.25;\nfloat size = mix(0.18, mix(0.42, 0.34, far), smoothstep(0.0, 0.6, u)) * (1.0 - 0.55 * pull); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = size * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
+            fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
+        const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
+        const fire = []; up.traverse(m => { if (m.isMesh && /^oven_(glow|lamp)$/.test(m.material.name) && !fire.includes(m.material)) fire.push(m.material); });
+        const ease = (k, to, dt, s) => { gearNow[k] += Math.max(-dt / s, Math.min(dt / s, to - gearNow[k])); const v = gearNow[k]; return v * v * (3 - 2 * v); }; let spin = 0;
+        gear = (t, dt) => {
+            const list = TURNS[shift] || {}, runs = (k, late = 0) => +(list[k] || []).some(([a, b]) => ((t - a - late) % 90 + 90) % 90 < b - a), quiet = shift === 'rest' ? 0.5 : 1;
+            const mixing = ease('mix', runs('mix'), dt, 1.6 * quiet), roasting = ease('roast', runs('roast'), dt, 2.5 * quiet), cooling = ease('cool', runs('roast', 14), dt, 2.5 * quiet), baking = ease('oven', runs('oven'), dt, 3.5 * quiet);
+            if (roasting) { drum = (drum + dt * 0.42 * roasting) % 1; tumble(); }
+            if (cooling) { arms.rotation.y -= dt * 1.7 * cooling; rings[0].rotation.y -= dt * 0.75 * cooling; rings[1].rotation.y -= dt * 0.5 * cooling; }
+            if (mixing) { spin += dt * mixing; orbit.rotation.y = spin * 3.2; hook.rotation.y = -spin * 7.4; dough.rotation.y = spin * 1.5; dough.scale.set(1 + 0.03 * Math.sin(spin * 3.2), 1 + 0.07 * Math.sin(spin * 6.4), 1 - 0.03 * Math.sin(spin * 3.2)); }
+            fog.uniforms.t.value = (fog.uniforms.t.value + dt) % 25132.7; fog.uniforms.amount.value.set(roasting, cooling, baking); smoke.visible = roasting + cooling + baking > 0.002;
+            if (shift === 'prep' || shift === 'bake') fire.forEach(m => { m.emissiveIntensity = 0.45 + 1.05 * baking; });
+        };
+        if (ask.has('stats')) town.gear = { now: gearNow, TURNS };
+    }
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
         const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝收工休息，極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
         lit(room); boards(); benches();
         crewPlan.push(...SHIFT[phase()].steps); team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, crewPlan)];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
-        if (!stopped) { up.add(room); shift = ''; change(); peek(); light(); }
+        if (!stopped) { up.add(room); gears(); shift = ''; change(); peek(); light(); }
     }
     /* 從外面看得到二樓裡面（擁有者 2026-12-25）：真的二樓放進外觀，牆和地板用外觀那一份的；最慢的電腦（畫質 3）才用簡單的替身 */
     let seen = false;
@@ -541,7 +580,7 @@ function start() {
         camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); camera.position.y = Math.max(0.5, camera.position.y); camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
 
         if (floor === 1 && !calm) fans.forEach(f => { f.rotation.z -= dt * 7; });
-        ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); }
+        ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); }
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
         { const s = town.supply(clock); truck.position.set(s.x, 0, s.z); truck.rotation.y = s.turn; truck.visible = !pano || Math.abs(s.x) < 27; { let hit = false; const fx = Math.cos(s.turn), fz = -Math.sin(s.turn); for (const i of [-2.6, 0, 2.6]) for (const y of [0.3, 1.4, 2.6]) for (const w of [-1, 1]) hit = hit || (!pano && behindIs(camera.position, s.x + fx * i + fz * w, y, s.z + fz * i - fx * w, 8.6)); const v = truck.userData.v ?? 1, to = hit ? 0 : 1; if (v !== to) { truck.userData.v = Math.abs(to - v) < 0.01 ? to : v + (to - v) * k; truck.scale.setScalar(Math.max(truck.userData.v, 0.0001)); renderer.shadowMap.needsUpdate = true; } }   // 送貨車遮到房子時也收起來

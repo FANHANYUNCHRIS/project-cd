@@ -12,7 +12,7 @@ from shopfront import glazing, SLAB, indoor, washroom, block, grow
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
-OPT['warp'] = grow(lambda z: -2.35, lambda z: 4.48 if z < -2 else 4.52)
+OPT['warp'] = grow(lambda z: -2.35, lambda z: 4.48 if z < -2 else 3.0 if 0 < z < 3.9 else 4.52)       # 右邊座位區的切線往裡移，桌椅才不會被拉長
 mWall = M('wall', '#fbfbfa', 0.8)
 mWhite = M('white', '#f4f4f2', 0.4)
 mFloor = M('floor', '#ffffff', 0.6)          # 地板純白、店裡不用木頭色、不放地毯（擁有者 2026-12-25）
@@ -234,7 +234,7 @@ for s in (-1, 1):
 indoor(R, plain=True)
 PX, PZ = 4.72, CZ + 0.33                                                   # 隔板的位置：貼著甜點櫃的尾端，正面跟櫃台切齊
 R.box(1.3, 2.5, 0.12, 5.31, 0, PZ, mWall, bevel=0)
-plant(R, 5.4, -0.42, 0.9, True)
+# 右邊兩盆盆栽擁有者 2026-12-26 看了刪掉，改放座位，不要加回來
 # 洗手間前面不放遮擋牆（擁有者 2026-12-25 截圖：擋視野，刪掉），字放在門的上方
 # 洗手間：店裡只看得到牆上的一扇門，房間蓋在後牆外面（擁有者 2026-12-25：不要凸出來）
 # 廚餘回收間也開一扇門（擁有者 2026-12-25：廁所跟廚餘間太隱密，看不出來）；兩扇門上面的大圖示牌、地上的字由網頁畫
@@ -259,7 +259,12 @@ fe.box(0.05, 0.03, 0.13, 0, 0.78, 0.03, mBlack, bevel=0.006)
 for z in (-0.9, 1.1, 3.1):
     table(R, -4.55, z)
     chair(R, -3.7, z, -PI / 2)
-plant(R, 5.3, 3.35, 1.0)
+R.box(0.55, 0.42, 3.7, 5.6, 0, 1.99, mWhite, bevel=0.02)                      # 右邊窗下也一樣：長椅、兩張桌子（擁有者 2026-12-26：增加座位）
+for i in range(3):
+    R.box(0.5, 0.09, 1.2, 5.6, 0.42, 0.76 + i * 1.23, [mWhite, mPink, mCyan][i], bevel=0.035, seg=3)
+for z in (1.1, 3.1):
+    table(R, 4.55, z)
+    chair(R, 3.7, z, PI / 2)
 
 # 吊燈擁有者 2026-12-25 看了礙眼，刪掉，不要加回來
 
