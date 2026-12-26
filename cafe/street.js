@@ -417,7 +417,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const homeward = p.done || !open, n = p.at === 'E1' ? LINK.E1[0][0] : p.at === 'S' ? (p.stroll && open ? 'l0' : homeward ? 'A' : 'l0') : /^[lR]/.test(p.at) ? (p.stroll === false || !open ? LEAVE[p.at] : /^l/.test(p.at) ? near[0][0] : (pick(near) || LINK[p.at][0])[0]) : homeward || !near.length ? LEAVE[p.at] : near[0][0];
         const [x0, z0] = NODE[p.at], [x1, z1] = NODE[n], d = Math.hypot(x1 - x0, z1 - z0), side = p.side * (Math.abs(x1) > 11 || z1 > 11 ? 0.6 : 1), ox = -(z1 - z0) / d * side, oz = (x1 - x0) / d * side;
         if (p.car && n === 'A' && p.at === 'S') return drivesOff(p);
-        if (!p.car && p.done && n === 'A' && p.at === 'S' && busMesh && busWait.length < 3 && Math.random() < 0.65) return boardBus(p);
+        if (!p.rest && !p.car && p.done && n === 'A' && p.at === 'S' && busMesh && busWait.length < 3 && Math.random() < 0.65) return boardBus(p);
         p.todo.push(go(x1 + ox, z1 + oz)); p.from = p.at; p.at = n; if (n === 'A' && p.from === 'S') p.stroll = undefined;
         if (n === 'E1') p.todo.push({ run() { p.rest = true; if (p.kid) p.kid.rest = true; const q = balance(p); if (q) enter(q, 'E1'); } });
     }
@@ -483,26 +483,27 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     };
     const seatCar = (bay, x, y, z, turn, size = 1) => { if (!rides || !rides[bay.i]) return; obj.rotation.set(0, turn, 0); obj.position.set(x, y, z); obj.scale.setScalar(size); obj.updateMatrix(); rides[bay.i].set(0, obj.matrix); };
     const settle = () => lot.forEach(b => { if (!mover || mover.bay !== b) seatCar(b, b.x, 0.07, 29.65, PI / 2, b.state ? 1 : 0.0001); });
-    function drivesOff(p) { const b = p.car; p.todo.push(...[...walkFor(b.x)].reverse().slice(0, -1).map(([x, z]) => go(x, z)), { hold: () => !mover && (p.lotWalk = true) }, go(Math.sign(b.x)*14.9, 32.9), go(b.x - Math.sign(b.x)*1.25, 32.9), go(b.x - Math.sign(b.x)*1.25, 30.6), { run() { p.lotWalk = false; p.car = null; p.rest = true; if (p.kid) p.kid.rest = true; b.state = 'off'; } }); }
+    function drivesOff(p) { const b = p.car; p.todo.push(...[...walkFor(b.x)].reverse().slice(0, -1).map(([x, z]) => go(x, z)), { hold: () => !mover && (p.lotWalk = true) }, go(Math.sign(b.x)*14.9, 32.9), go(b.x - Math.sign(b.x)*1.25, 32.9), go(b.x - Math.sign(b.x)*1.25, 30.6), { run() { p.lotWalk = false; p.car = null; p.at = 'E1'; p.from = null; p.done = false; p.rest = true; if (p.kid) p.kid.rest = true; b.state = 'off'; } }); }
     // 公車月台班次與客人搭公車上下車動畫（沿用 traffic2.glb 的低底盤市區公車，零額外模型負擔）
     let busMesh = null, busLamp = null; const busWait = [], bus = { state: 'idle', x: -58, v: 0, stay: 0, timer: 14, dropped: false };
     function boardBus(p) {
-        const idx = busWait.length; busWait.push(p); p.onBus = true;
-        p.todo.push(go(0, 10), go(0, 27), go(0, 35.2), go(2.2, 38.0), go(7.2 + idx * 1.45, 38.0), { hold: () => bus.state === 'dwell' }, go(9.6, 36.8), { run() { p.onBus = false; p.rest = true; if (p.kid) p.kid.rest = true; const i = busWait.indexOf(p); if (i >= 0) busWait.splice(i, 1); } });
+        const slot = [0, 1, 2].find(i => !busWait.some(q => q.slot === i)); p.slot = slot; busWait.push(p); p.onBus = true;   // 先過馬路的人不能擋到公車：公車快到就在橋頭等
+        p.todo.push(go(0, 10), go(0, 27), go(0, 30.2), { hold: () => !passing() }, go(0, 35.2), go(2.2, 38.0), go(7.2 + slot * 1.45, 38.0), { hold: () => bus.state === 'dwell' && bus.stay > 4.5 }, go(9.6, 36.8), { run() { p.onBus = false; p.at = 'E1'; p.from = null; p.done = false; p.rest = true; if (p.kid) p.kid.rest = true; busWait.splice(busWait.indexOf(p), 1); } });   // 上車後從遠處重新算，不然會馬上又被排進等車名單，三個位子很快塞滿
     }
+    const passing = () => bus.state === 'in' && bus.x > -20 && bus.x < 7;   // 公車正要通過斑馬線
     function busService(dt) {
         if (!busMesh || calm) return;
         const hide = () => { obj.position.set(-900, -900, 0); obj.scale.setScalar(0.0001); obj.updateMatrix(); busMesh.set(0, obj.matrix); if (busLamp) busLamp.visible = false; };
         if (bus.state === 'idle') {
             hide(); bus.timer -= dt;
-            if (bus.timer <= 0 && open && !mover && !walking()) { bus.state = 'in'; bus.x = -56; bus.v = 6.5; bus.dropped = false; }
+            if (bus.timer <= 0 && (open || busWait.length) && !mover && !walking()) { bus.state = 'in'; bus.x = -56; bus.v = 6.5; bus.dropped = false; }
             return;
         }
         const crossingBusy = guests.some(p => !p.rest && Math.abs(p.root.position.x) < 3.8 && Math.abs(p.root.position.z - 35.3) < 4.5);
         if (bus.state === 'in') {
             const stopX = 9.6, dist = stopX - bus.x;
-            const yieldCross = bus.x > -10 && bus.x < -4.2 && crossingBusy;
-            const want = yieldCross ? 0 : Math.min(7.2, Math.max(0.4, dist * 0.48));
+            const yieldCross = bus.x < -6.8 && crossingBusy;   // 車頭在車身中心前面 4.6 公尺，要停在斑馬線外
+            const want = Math.min(7.2, Math.max(0.4, dist * 0.48), yieldCross ? Math.max(0, (-7.2 - bus.x) * 0.8) : 9);
             bus.v += Math.max(-4.5 * dt, Math.min(2.2 * dt, want - bus.v)); bus.x += bus.v * dt;
             if (dist < 0.08) { bus.x = stopX; bus.v = 0; bus.state = 'dwell'; bus.stay = 9.0; }
         } else if (bus.state === 'dwell') {
