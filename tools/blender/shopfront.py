@@ -16,8 +16,9 @@ CROWN = ROOF - 0.02 + 1.12   # 整棟的最高處：平屋頂四周 1.1 公尺�
 
 # 整棟放大（擁有者 2026-12-25：車頭凸出來、車庫要停兩台車）：左右各加寬 WIDE、後面加深 DEEP；高度、家具、門的大小不變，只有牆、地板、櫃台在切線的地方拉長。
 # 下面所有尺寸都還是放大前的數字，烘焙前才由 grow() 一次搬過去；網頁（scene.js、street.js）寫的是放大後的位置
-WIDE, DEEP = 0.9, 2.1
-AISLE = 1.0       # 車庫再往後加深（擁有者 2026-12-26：車庫要大一點、側門不能被車擋到）：車往外停，車尾和牆之間留一條走道，正對側門。洗手間和回收間不動，樓梯、電梯、外牆一起往後搬
+WIDE, DEEP = 1.58, 2.1
+WIDER = WIDE - 0.9    # 2026-12-27 改成正方形時，左右各再加寬多少；直接寫放大後位置的零件（OPT['fix']）跟著牆搬這麼多
+AISLE = 0.0       # 車子搬到地下一樓以後，後面不用再加深（擁有者 2026-12-27：店面改成正方形，四邊約 16 公尺）
 
 
 def grow(left, right):
@@ -159,14 +160,17 @@ def roof_floor(R, z0, z1, w, y, mat):
 
 WCWIN = (-5.6, -4.55, 1.3, 2.7)              # 洗手間外牆的長窗（後、前、下、上）
 BACKDOOR = (-3.63, -2.67, 2.25)               # 回收間通往樓梯間的後門（左、右、高）
-ESCAPE = (-2.31, -1.12, 2.26)                 # 一樓逃生門的洞（左、右、高）
+ESCAPE = (-2.31, -1.12, 2.36)                 # 一樓逃生門的洞（左、右、高）
 INSIDE = ((-5.45, -4.55), (-3.69, -2.79), 2.32)    # 店裡通往洗手間、回收區的兩個門洞
+
+
+GOODS, HEAD = (-0.4, 3.6), 2.6                  # 出貨區的門（左、右）和背面所有門共用的上緣：雨庇的底（擁有者 2026-12-27：後方重新設計）
 
 
 def rear_hole(x, y):
     """背面那片牆的洞：停車的空地、二樓走廊的玻璃、電梯的直窗、樓梯間的大玻璃"""
     L, ceil = SHAFT[0] - SHAFT[1] / 2, ROOF - 0.4
-    return (TOWER < x < L and (y < F2 - 0.16 or F2 < y < ceil)) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil) or (GLASS[0] < x < LANDING and F2 - 0.16 < y < ceil) or (ESCAPE[0] < x < ESCAPE[1] and y < ESCAPE[2])
+    return (GOODS[0] < x < GOODS[1] and y < HEAD) or (TOWER < x < L and F2 < y < ceil) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil) or (GLASS[0] < x < LANDING and F2 - 0.16 < y < ceil) or (ESCAPE[0] < x < ESCAPE[1] and y < ESCAPE[2])
 
 
 def hull(R, mat, z1):
@@ -186,8 +190,8 @@ def hull(R, mat, z1):
             return not any(a < z < b and lo < y < hi for a, b, lo, hi in (left if x < 0 else right))
         return y > F2 + 3.2 or (z < -4.0 and not (y < INSIDE[2] and any(a < x < b for a, b in INSIDE[:2])))
     zs = [EDGE, EDGE + 0.2, EDGE + 0.4, HATCH[3], -4.4, -4.0, front - WALL, front, WCWIN[0], WCWIN[1]] + [q for w in left + right for q in w[:2]]
-    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN, WCWIN[2], WCWIN[3], ESCAPE[2], INSIDE[2]] + [q for w in left + right for q in w[2:]]
-    return block(R, [-6.4, -6.2, -6, *INSIDE[0], *INSIDE[1], ESCAPE[0], ESCAPE[1], *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
+    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN, WCWIN[2], WCWIN[3], ESCAPE[2], HEAD, INSIDE[2]] + [q for w in left + right for q in w[2:]]
+    return block(R, [-6.4, -6.2, -6, *INSIDE[0], *INSIDE[1], ESCAPE[0], ESCAPE[1], *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, *GOODS, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
 
 
 DOOR = 5.1                                   # 通往電梯的門，一二樓和電梯對齊同一個 x
@@ -392,6 +396,14 @@ def rear(R, top):
     roof_floor(R, EDGE + 0.01, HOUSE - 0.01, 6.39, TOP, M('shell_floor', '#dfe2e6', 0.9))
     flat(3.2, 0.03, 0.04, (HATCH[0] + HATCH[1]) / 2, TOP - 0.2, HATCH[3] - 0.02, mLed, 0)                      # 開口內側的燈，晚上看得到樓梯
     # 屋頂上的設備箱和維修口在 outside.py：放這裡的話，看二樓時會留下一塊黑影
+    # 背面一整條黑色雨庇（擁有者 2026-12-27：後方請建築師、土木、室內一起重新設計）：從左到右同一條線，蓋住電梯、出貨門、逃生門，搬貨不淋雨；底下一條暖白燈。小字和標示由網頁貼在前緣
+    OPT['fix'] = True
+    BZ = EDGE - DEEP
+    flat(2 * (6.4 + WIDE) - 0.02, 0.2, 1.25, 0, HEAD + 0.02, BZ - 0.62, mBlack, 0.006)
+    flat(2 * (6.4 + WIDE) - 0.5, 0.014, 0.05, 0, HEAD + 0.008, BZ - 0.95, mLed, 0)
+    for x in (GOODS[0] + 0.03, GOODS[1] - 0.03):                                               # 出貨門的細黑框
+        up(0.06, 0.24, x, BZ + 0.1, 0.09, HEAD, mBlack, 0)
+    OPT['fix'] = False
     # 二樓走廊：外面是一整條玻璃，沒有柱子、沒有直框
     flat(L - TOWER, 0.15, HOUSE - EDGE - 0.22, (TOWER + L) / 2, F2 - 0.155, (HOUSE + EDGE + 0.2) / 2, mWall, 0)
     flat(L - TOWER, 0.02, HOUSE - PLANE - 0.03, (TOWER + L) / 2, F2, (HOUSE + PLANE) / 2 + 0.03, mDeck, 0)

@@ -51,6 +51,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
 <script src="cafe/mountain.js?v=97" defer><\/script>
 <script src="cafe/street.js?v=97" defer><\/script>
+<script src="cafe/basement.js?v=97" defer><\/script>
 <script src="cafe/scene.js?v=97" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
@@ -70,7 +71,7 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><img src="images/cd-logo-white.png" alt="" width="44" height="44"><span><b>線上虛擬咖啡甜點店</b>沒有實體門市</span></p>
-<div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
+<div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="4" aria-pressed="false" aria-label="地下一樓停車場">B1</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
 <button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button>
 <section class="tips" id="tips" aria-label="滑鼠操作說明" hidden>

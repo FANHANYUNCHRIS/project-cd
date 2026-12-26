@@ -18,7 +18,7 @@ def quad(f):   # 換一種曲線記法，幾個小檔才能合成一個（字形
         if t in f: del f[t]
     f.sfntVersion = '\0\1\0\0'
 text = ''
-for p in ['cafe/boot.js', 'cafe/app.js', 'cafe/scene.js', 'cafe/site.js', 'cafe/street.js', 'index.html']:
+for p in ['cafe/boot.js', 'cafe/app.js', 'cafe/scene.js', 'cafe/basement.js', 'cafe/site.js', 'cafe/street.js', 'index.html']:
     t = open(p, encoding='utf8').read(); t = re.sub(r'<!--.*?-->|/\*.*?\*/|(?<!:)//[^\n]*', '', t, flags=re.S)
     if p == 'index.html': t = ''.join(re.findall(r'(?s)<section[^>]*id="products".*?</section>|<footer.*?</footer>|flink-title">[^<]*|flink-desc">[^<]*', t))
     text += t

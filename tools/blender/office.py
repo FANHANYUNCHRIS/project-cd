@@ -6,7 +6,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import shell, upper_front, indoor, grow
+from shopfront import shell, upper_front, indoor, WIDER, grow
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -36,6 +36,7 @@ CAKES = [(M('cake_plain', '#d68a3c', 0.6), M('cut_plain', '#ffdc83', 0.7)),
 
 # ── 樓下：跟外觀同一個外殼（深色玻璃、實心，省效能）─────────────
 OPT['warp'] = grow(lambda z: -2.6, lambda z: 4.385)
+OPT['shift'] = lambda x: -WIDER if x < -2.6 else WIDER if x > 5.7 else 0
 n1 = len(PARTS)
 shell(ROOT, True)
 

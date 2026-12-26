@@ -37,12 +37,12 @@
   const look = () => { if (window.CafeScene) window.CafeScene.focus(opened); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
-  let want = +(/[?&]floor=([123])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null, slow = 0;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  let want = +(/[?&]floor=([1234])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null, slow = 0;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
   const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); clearTimeout(slow); slow = setTimeout(() => { $('#climb').textContent = n === 3 ? '正在切換全景' : n === 0 ? '正在切換建築' : at() % 3 === 0 ? n === 2 ? '正在切換2樓' : '正在切換1樓' : n > at() ? '正在上樓' : '正在下樓'; }, 500);   // 很快就到的不用寫字，才不會閃一下
+      const n = want; bar.classList.add('going'); clearTimeout(slow); slow = setTimeout(() => { $('#climb').textContent = n === 4 ? '正在到地下一樓' : n === 3 ? '正在切換全景' : n === 0 ? '正在切換建築' : at() % 3 === 0 || at() === 4 ? n === 2 ? '正在切換2樓' : '正在切換1樓' : n > at() ? '正在上樓' : '正在下樓'; }, 500);   // 很快就到的不用寫字，才不會閃一下
       ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
       if (!ok && want === n) { want = floor; if (opened in PLACE && PLACE[opened] !== floor) openPanel(null); }
     }

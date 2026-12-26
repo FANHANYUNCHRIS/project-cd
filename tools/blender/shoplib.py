@@ -26,7 +26,12 @@ def tag(start, prefix):
 
 def _warp():
     for o in PARTS:
-        if o.get('fix'):
+        if o.get('fix'):                                   # 已經寫成放大後位置的零件：整棟再加寬時整個搬，不拉長
+            if OPT.get('shift'):
+                cs = [o.matrix_world @ v.co for v in o.data.vertices]
+                d = OPT['shift']((min(p.x for p in cs) + max(p.x for p in cs)) / 2)
+                if d:
+                    o.matrix_world = Matrix.Translation((d, 0, 0)) @ o.matrix_world
             continue
         mw, inv = o.matrix_world.copy(), o.matrix_world.inverted()
         for v in o.data.vertices:

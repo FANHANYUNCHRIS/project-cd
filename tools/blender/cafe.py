@@ -7,12 +7,13 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import glazing, SLAB, indoor, washroom, block, sheet, grow, INSIDE
+from shopfront import glazing, SLAB, indoor, WIDER, washroom, block, sheet, grow, INSIDE
 
 OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
 OPT['warp'] = grow(lambda z: -2.35, lambda z: 4.48 if z < -2 else 3.0 if 0 < z < 3.9 else 4.52)       # 右邊座位區的切線往裡移，桌椅才不會被拉長
+OPT['shift'] = lambda x: -WIDER if x < -2.6 else WIDER if x > 5.7 else 0
 mWall = M('wall', '#fbfbfa', 0.8)
 mWhite = M('white', '#f4f4f2', 0.4)
 mFloor = M('floor', '#ffffff', 0.6)          # 地板純白、店裡不用木頭色、不放地毯（擁有者 2026-12-25）
