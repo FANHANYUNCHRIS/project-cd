@@ -2,7 +2,7 @@
    - 電腦（滑鼠、寬 1024 以上）：寫出咖啡廳的畫面，後面原本的官網內容用 <plaintext> 整段略過，不顯示也不執行。
    - 手機、平板、小視窗、內嵌頁（?inner=1）、網址加 ?m=1：什麼都不做，照原本的官網顯示。手機要看立體店：網址加 ?cafe=1（首頁有連結）。
    購物車、會員、條款用內嵌頁（site.js）開原本的官網，所以那些功能只要改官網一份。
-   改了 cafe/ 裡的檔案，這裡的 ?v= 要一起加；改了這支，index.html 裡的 ?v= 也要加。
+   改了 cafe/ 裡的檔案，這裡的 ?v= 要一起加（只能用數字，用英文字的話客人的畫面不會自動換新版）；改了這支，index.html 裡的 ?v= 也要加。
    「沒有實體門市」一定要一直看得到；不寫店址、營業時間、歡迎來店（公平交易法 21、消保法 22）。 */
 (function () {
   var q = new URLSearchParams(location.search);
@@ -45,13 +45,13 @@
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts-cafe.css?v=80">
-<link rel="stylesheet" href="cafe/style.css?v=park7">
-<script src="cafe/site.js?v=80" defer><\/script>
-<script src="cafe/app.js?v=park7" defer><\/script>
+<link rel="stylesheet" href="cafe/style.css?v=82">
+<script src="cafe/site.js?v=82" defer><\/script>
+<script src="cafe/app.js?v=82" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=park7" defer><\/script>
-<script src="cafe/street.js?v=park7" defer><\/script>
-<script src="cafe/scene.js?v=park7" defer><\/script>
+<script src="cafe/mountain.js?v=82" defer><\/script>
+<script src="cafe/street.js?v=82" defer><\/script>
+<script src="cafe/scene.js?v=82" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -105,87 +105,82 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
   </div>
 </section>
 
-<section class="panel" id="p-christmas" aria-labelledby="h-christmas" hidden>
-  ${back('news', '公告')}<header><h2 id="h-christmas" tabindex="-1">祝大家聖誕節快樂</h2>${tree}</header>
-  <p>今天，想把第一片蛋糕留給你。</p>
-  <p>謝謝你來線上小店逛逛。願這個冬天，你有一杯暖手的咖啡，也有個能一起分蛋糕的人。</p>
-  <p>Project.CD 敬上</p>
+<section class="panel sheet" id="p-christmas" aria-labelledby="h-christmas" hidden>
+  <header>${back('news', '公告')}<h2 id="h-christmas" tabindex="-1">祝大家聖誕節快樂</h2></header>
+  <div class="letter">${tree}<div><p>今天，想把第一片蛋糕留給你。</p><p>謝謝你來線上小店逛逛。願這個冬天，你有一杯暖手的咖啡，也有個能一起分蛋糕的人。</p><p>Project.CD 敬上</p></div></div>
 </section>
-<section class="panel" id="p-flavors" aria-labelledby="h-flavors" hidden>
-  ${back('news', '公告')}<header><h2 id="h-flavors" tabindex="-1">磅蛋糕三種口味</h2></header>
+<section class="panel sheet" id="p-flavors" aria-labelledby="h-flavors" hidden>
+  <header>${back('news', '公告')}<h2 id="h-flavors" tabindex="-1">磅蛋糕三種口味</h2></header>
   <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
-  <p>現在有原味、巧克力、檸檬三種，都是一整條，不切片。</p>
-  <button type="button" class="main-btn" data-open="goods">看甜點</button>
+  <ul class="cards" id="cards-flavors"></ul>
 </section>
 
-<section class="panel" id="p-about" aria-labelledby="h-about" hidden>
-  ${back('brand', '品牌')}<header><h2 id="h-about" tabindex="-1">極致是算出來的。</h2></header>
+<section class="panel sheet" id="p-about" aria-labelledby="h-about" hidden>
+  <header>${back('brand', '品牌')}<h2 id="h-about" tabindex="-1">極致是算出來的。</h2></header>
   <p>我們是一人在家手作，沒有實體門市。每一款甜點，都以十輪盲測為目標。</p>
-  <dl class="tiles"><div><dt>C</dt><dd>咖啡</dd></div><div><dt>D</dt><dd>甜點</dd></div></dl>
-  <button type="button" class="main-btn" data-open="make">看做法</button>
+  <dl class="tiles big"><div><dt>C</dt><dd>咖啡</dd></div><div><dt>D</dt><dd>甜點</dd></div></dl>
+  <div class="foot"><button type="button" class="main-btn" data-open="make">看做法</button></div>
 </section>
 
-<section class="panel" id="p-make" aria-labelledby="h-make" hidden>
-  ${back('brand', '品牌')}<header><h2 id="h-make" tabindex="-1">做法</h2></header>
+<section class="panel sheet" id="p-make" aria-labelledby="h-make" hidden>
+  <header>${back('brand', '品牌')}<h2 id="h-make" tabindex="-1">做法</h2></header>
   <dl class="tiles"><div class="wide"><dt>配方</dt><dd>不寫「適量」，只寫數字。</dd></div><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div><div class="wide"><dt>盲測</dt><dd>十輪。沒過，就不賣。</dd></div></dl>
 </section>
 
-<section class="panel" id="p-store" aria-labelledby="h-store" hidden>
-  ${back('brand', '品牌')}<header><h2 id="h-store" tabindex="-1">線上店</h2></header>
+<section class="panel sheet" id="p-store" aria-labelledby="h-store" hidden>
+  <header>${back('brand', '品牌')}<h2 id="h-store" tabindex="-1">線上店</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
   <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去二樓</b><span>看辦公室</span></button></div>
-  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
-  <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
+  <div class="foot small"><p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
+  <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a></div>
 </section>
 
-<section class="panel" id="p-follow" aria-labelledby="h-follow" hidden>
-  ${back('brand', '品牌')}<header><h2 id="h-follow" tabindex="-1">追蹤我們</h2></header>
+<section class="panel sheet" id="p-follow" aria-labelledby="h-follow" hidden>
+  <header>${back('brand', '品牌')}<h2 id="h-follow" tabindex="-1">追蹤我們</h2></header>
   <p>LINE 可以直接問問題。</p>
   <ul id="social"></ul>
 </section>
 
-<section class="panel" id="p-pickup" aria-labelledby="h-pickup" hidden>
-  ${back('help', '須知')}<header><h2 id="h-pickup" tabindex="-1">超商取貨</h2></header>
+<section class="panel sheet" id="p-pickup" aria-labelledby="h-pickup" hidden>
+  <header>${back('help', '須知')}<h2 id="h-pickup" tabindex="-1">超商取貨</h2></header>
   <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl>
 </section>
 
-<section class="panel" id="p-office" aria-labelledby="h-office" hidden>
-  <header><h2 id="h-office" tabindex="-1">店裡的兩個角色</h2></header>
+<section class="panel sheet" id="p-office" aria-labelledby="h-office" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-office" tabindex="-1">店裡的兩個角色</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
   <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="recipe"><b>男生</b><span>二樓做甜點、烘咖啡豆</span></button></div>
 </section>
 
-<section class="panel" id="p-recipe" aria-labelledby="h-recipe" hidden>
-  <header><h2 id="h-recipe" tabindex="-1">配方</h2></header>
-  <p>不寫「適量」，只寫數字。</p>
-  <dl class="tiles"><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div></dl>
-  <button type="button" class="main-btn" data-open="product">看甜點</button>
+<section class="panel sheet" id="p-recipe" aria-labelledby="h-recipe" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-recipe" tabindex="-1">配方</h2></header>
+  <dl class="tiles"><div><dt>份量</dt><dd>不寫「適量」，只寫數字</dd></div><div><dt>溫度</dt><dd>每一爐，都記下來</dd></div></dl>
+  <div class="foot"><button type="button" class="main-btn" data-open="product">看甜點</button></div>
 </section>
 
-<section class="panel" id="p-roast" aria-labelledby="h-roast" hidden>
-  <header><h2 id="h-roast" tabindex="-1">烘豆</h2></header>
+<section class="panel sheet" id="p-roast" aria-labelledby="h-roast" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-roast" tabindex="-1">烘豆</h2></header>
   <p>畫出來的烘豆區。咖啡豆目前沒有販售，現在只賣磅蛋糕。</p>
-  <button type="button" class="main-btn" data-open="product">看甜點</button>
+  <div class="foot"><button type="button" class="main-btn" data-open="product">看甜點</button></div>
 </section>
 
-<section class="panel" id="p-blind" aria-labelledby="h-blind" hidden>
-  <header><h2 id="h-blind" tabindex="-1">盲測</h2></header>
+<section class="panel sheet" id="p-blind" aria-labelledby="h-blind" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-blind" tabindex="-1">盲測</h2></header>
   <p>每一款甜點，都以十輪盲測為目標。</p>
   <dl class="tiles"><div><dt>目標</dt><dd>十輪</dd></div><div><dt>沒過</dt><dd>就不賣</dd></div></dl>
-  <button type="button" class="main-btn" data-open="product">看甜點</button>
+  <div class="foot"><button type="button" class="main-btn" data-open="product">看甜點</button></div>
 </section>
 
-<section class="panel" id="p-ship" aria-labelledby="h-ship" hidden>
-  <header><h2 id="h-ship" tabindex="-1">出貨</h2></header>
+<section class="panel sheet" id="p-ship" aria-labelledby="h-ship" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-ship" tabindex="-1">出貨</h2></header>
   <ol class="steps"><li><b>下單</b><span>選口味、數量和取貨日</span></li><li><b>匯款</b><span>48 小時內，留帳號末五碼</span></li><li><b>製作</b><span>對完帳才開始做</span></li><li><b>寄出</b><span>用 LINE 通知，到超商拿</span></li></ol>
-  <button type="button" class="main-btn" data-open="pickup">看超商取貨</button>
+  <div class="foot"><button type="button" class="main-btn" data-open="pickup">看超商取貨</button></div>
 </section>
 
-<section class="panel" id="p-service" aria-labelledby="h-service" hidden>
-  <header><h2 id="h-service" tabindex="-1">客服</h2></header>
+<section class="panel sheet" id="p-service" aria-labelledby="h-service" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-service" tabindex="-1">客服</h2></header>
   <p>訂購、出貨、禮盒或公司訂購，都可以用 LINE 問。</p>
-  <a class="main-btn" id="line" target="_blank" rel="noopener noreferrer" hidden>用 LINE 問問題</a>
-  <button type="button" class="soft-btn" data-open="help">看須知</button>
+  <div class="foot"><a class="main-btn" id="line" target="_blank" rel="noopener noreferrer" hidden>用 LINE 問問題</a><button type="button" class="soft-btn" data-open="help">看須知</button></div>
 </section>
 
 <section class="panel site off" id="p-site" aria-label="購物車、會員與說明"><div id="site-wait" tabindex="-1" role="status"><p id="site-text">正在讀取</p><a class="main-btn" id="site-link" href="./?m=1" hidden>打開簡單版官網</a></div><iframe id="site" title="購物車、會員與說明"></iframe></section>
