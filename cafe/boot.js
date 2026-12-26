@@ -39,14 +39,14 @@
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=78">
-<link rel="stylesheet" href="cafe/style.css?v=78">
-<script src="cafe/site.js?v=78" defer><\/script>
-<script src="cafe/app.js?v=78" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=79">
+<link rel="stylesheet" href="cafe/style.css?v=79">
+<script src="cafe/site.js?v=79" defer><\/script>
+<script src="cafe/app.js?v=79" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=78" defer><\/script>
-<script src="cafe/street.js?v=78" defer><\/script>
-<script src="cafe/scene.js?v=78" defer><\/script>
+<script src="cafe/mountain.js?v=79" defer><\/script>
+<script src="cafe/street.js?v=79" defer><\/script>
+<script src="cafe/scene.js?v=79" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -54,7 +54,7 @@
 <header class="top">
   <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><button type="button" class="sky" id="sky" aria-expanded="false" aria-controls="months" hidden><span id="day"></span><span id="air"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <a class="to-phone" href="./">手機網站</a>
-  <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
+  <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="help">購物說明</button></nav>
   <div class="tools">
     <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
     <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
@@ -78,13 +78,16 @@
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
-<section class="panel" id="p-product" aria-labelledby="h-product" hidden>
+<section class="panel mid" id="p-product" aria-labelledby="h-product" hidden>
+  <div class="side"><div class="who"><img src="images/unicorn-logo-256.png" alt="" width="64" height="64"><p><b>Project.CD</b><span>一個人在家手作的甜點</span></p></div>
+  <div class="shot"><img id="shot" alt=""><small>示意圖</small></div></div>
+  <div class="info">
   <header><h1 id="h-product" tabindex="-1">磅蛋糕</h1><p class="price"><span id="price"></span><small>／條</small></p></header>
   <p id="wait" role="status">正在讀取商品</p>
   <div id="shop" hidden>
   <div class="tabs" role="tablist" aria-label="磅蛋糕"><button type="button" role="tab" id="t-buy" aria-controls="b-buy" aria-selected="true">購買</button><button type="button" role="tab" id="t-ing" aria-controls="b-ing" aria-selected="false" tabindex="-1">成分</button><button type="button" role="tab" id="t-nut" aria-controls="b-nut" aria-selected="false" tabindex="-1">營養標示</button></div>
   <div class="body" id="b-buy" role="tabpanel" aria-labelledby="t-buy">
-  <div class="shot"><img id="shot" alt=""><small>示意圖</small></div>
+  <dl class="tiles points"><div><dt>材料</dt><dd>發酵奶油、杏仁粉</dd></div><div><dt>份量</dt><dd>一整條，不切片</dd></div><div><dt>取貨</dt><dd>7-11 或全家</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div></dl>
   <fieldset class="flavors"><legend class="sr">口味</legend></fieldset>
   <div class="order">
     <div class="qty" role="group" aria-label="購買數量"><button type="button" data-step="-1" aria-label="少一條" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" data-step="1" aria-label="多一條">+</button></div>
@@ -94,6 +97,7 @@
   </div>
   <div class="body" id="b-ing" role="tabpanel" aria-labelledby="t-ing" hidden><dl class="tiles" id="ing"></dl><p class="note" id="ing-note"></p></div>
   <div class="body" id="b-nut" role="tabpanel" aria-labelledby="t-nut" hidden><p class="serve" id="serve"></p><table aria-label="營養標示"><thead><tr><td></td><th scope="col">每份</th><th scope="col">每 100 公克</th></tr></thead><tbody id="nut"></tbody></table><p class="note" id="nut-note"></p></div>
+  </div>
   </div>
 </section>
 
@@ -109,11 +113,6 @@
   <header><h2 id="h-brand" tabindex="-1">極致是算出來的。</h2></header>
   <p>我們是一人在家手作，沒有實體門市。每一款甜點，都以十輪盲測為目標。</p>
   <dl class="tiles"><div class="wide"><dt>配方</dt><dd>不寫「適量」，只寫數字。</dd></div><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div><div class="wide"><dt>盲測</dt><dd>十輪。沒過，就不賣。</dd></div></dl>
-</section>
-
-<section class="panel" id="p-pickup" aria-labelledby="h-pickup" hidden>
-  <header><h2 id="h-pickup" tabindex="-1">超商取貨</h2></header>
-  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl>
 </section>
 
 <section class="panel" id="p-office" aria-labelledby="h-office" hidden>
@@ -145,7 +144,7 @@
 <section class="panel" id="p-ship" aria-labelledby="h-ship" hidden>
   <header><h2 id="h-ship" tabindex="-1">出貨</h2></header>
   <ol class="steps"><li><b>下單</b><span>選口味、數量和取貨日</span></li><li><b>匯款</b><span>48 小時內，留帳號末五碼</span></li><li><b>製作</b><span>對完帳才開始做</span></li><li><b>寄出</b><span>用 LINE 通知，到超商拿</span></li></ol>
-  <button type="button" class="main-btn" data-open="pickup">看超商取貨</button>
+  <button type="button" class="main-btn" data-open="help">看超商取貨</button>
 </section>
 
 <section class="panel" id="p-service" aria-labelledby="h-service" hidden>
@@ -155,11 +154,13 @@
   <button type="button" class="soft-btn" data-open="help">看購物說明</button>
 </section>
 
-<section class="panel" id="p-help" aria-labelledby="h-help" hidden>
+<section class="panel mid" id="p-help" aria-labelledby="h-help" data-side="pick" hidden>
   <header><h2 id="h-help" tabindex="-1">購物說明</h2></header>
-  <ul id="help"></ul>
-  <h3>追蹤我們</h3>
-  <ul id="social"></ul>
+  <div class="tabs sides" role="group" aria-label="購物說明分兩頁"><button type="button" data-side="pick" aria-pressed="true">超商取貨</button><button type="button" data-side="ask" aria-pressed="false">其他說明</button></div>
+  <div class="cols"><div class="pick"><h3>超商取貨</h3>
+  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl></div>
+  <div class="ask-list"><h3>買之前先看看</h3><ul id="help"></ul></div></div>
+  <ul id="social" aria-label="追蹤我們"></ul>
   <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
 </section>

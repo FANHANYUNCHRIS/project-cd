@@ -1,19 +1,19 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
-  const PLACE = { product: 1, news: 1, brand: 1, pickup: 1, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
-  const HOME = ['product', 'news', 'brand', 'pickup', 'help', 'office', 'recipe', 'roast', 'blind', 'ship', 'service'];
+  const PLACE = { product: 1, news: 1, brand: 1, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
+  const HOME = ['product', 'news', 'brand', 'help', 'office', 'recipe', 'roast', 'blind', 'ship', 'service'];
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
-  /* 小卡：一次開一張；超寬螢幕左邊固定放公告和取貨。購物車和會員共用一張（裡面是正式官網） */
-  const docked = k => wide.matches && (k === 'news' || k === 'pickup'), card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
+  /* 小卡：一次開一張；超寬螢幕左邊固定放公告。產品和購物說明放在畫面正中間（擁有者 2026-12-26）。購物車和會員共用一張（裡面是正式官網） */
+  const docked = k => wide.matches && k === 'news', MID = ['product', 'help'], card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
   const usable = () => !!menu && (opened === 'policy' || Site.member());
   function paint() {
     HOME.forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
     card('cart').classList.toggle('off', !SITE.includes(opened));
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === opened)));
-    $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened));
+    $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened)); document.body.classList.toggle('has-mid', MID.includes(opened));
   }
   window.openPanel = (k, from, bySite) => {
     if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
@@ -28,7 +28,7 @@
     if (k) $('#h-' + k).focus({ preventScroll: true }); else if (back) (back.getClientRects().length ? back : $(`[data-floor-to="${want}"]`)).focus({ preventScroll: true });   // 原本的按鈕在另一層就改回樓層按鈕
   };
   window.cafePaint = paint;
-  const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches ? (card(opened).offsetWidth + 20) / 2 : 0); };
+  const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches && !MID.includes(opened) ? (card(opened).offsetWidth + 20) / 2 : 0); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
   let want = +(/[?&]floor=([123])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
@@ -74,7 +74,7 @@
   const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
   const broken = () => { $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
   Site.onData = m => {
-    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#help').innerHTML = '<li><p>說明讀不到，請重新整理，或打開下面的簡單版官網</p></li>'; $('#p-help h3').hidden = true; return; }
+    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#help').innerHTML = '<li><p>說明讀不到，請重新整理，或打開下面的簡單版官網</p></li>'; $('#social').hidden = true; return; }
     menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price);
     $('.flavors').insertAdjacentHTML('beforeend', m.flavors.map((f, i) => `<label><input type="radio" name="flavor" value="${i}"${i ? '' : ' checked'}>${f.name}</label>`).join(''));
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
@@ -94,6 +94,7 @@
   $('.flavors').addEventListener('change', e => choose(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; if (!Site.member()) return openPanel('cart'); busy = true; buy('busy'); Site.add(now, qty); });
+  $('.sides').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#p-help').dataset.side = b.dataset.side; $$('.sides button').forEach(x => x.setAttribute('aria-pressed', x === b)); });   // 窄畫面放不下兩欄，分兩頁
   const tabs = $$('[role=tab]'), pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
   tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; pick(n); n.focus(); } }); });
 
@@ -146,7 +147,7 @@
     sky();
   }
   sky(); weather(); setTimeout(() => { sky(); setInterval(sky, 60000); }, 60050 - Date.now() % 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
-  themeLabel(); if (wide.matches) opened = 'product'; paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
+  themeLabel(); paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
   setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);   // 立體畫面 12 秒還沒好就先放照片，好了再換回來
   const from = { '#products': 'product', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結
 })();
