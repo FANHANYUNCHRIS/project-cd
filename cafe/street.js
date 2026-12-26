@@ -83,7 +83,8 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     let wideNow = null; const turf = new T.Color();
     function world(t) {
         if (!alps.ready) return; if (!alps.on) alps.show(true); const wide = ridge.value.lengthSq() < 0.5; if (wide !== wideNow) { wideNow = wide; rain.scale.setScalar(wide ? 14 : 1); look.hole.value = wide ? 0 : 1; }
-        M.grass.color.copy(turf.set('#78a872').multiply(HILL.color).multiplyScalar(1 + 2.4 * gloom)); alps.run(t, !daylight, HILL.color, gloom, busy('car'));
+        M.grass.color.copy(turf.set('#78a872').multiply(HILL.color).multiplyScalar(1 + 2.4 * gloom)); if (!daylight && (supply(clock).x < 300 || refuse(clock).x < 300)) alps.taken();   // 天黑前就進店的貨車還沒走：比賽等它離開
+        alps.run(t, !daylight, HILL.color, gloom, busy('car'));
     }
     // 車燈：地上一片往前照的光、車頭兩點白、車尾兩點紅（nose＝車頭離中心多遠）
     const dots = {}, dot = c => dots[c] = dots[c] || new T.MeshBasicMaterial({ color: c, fog: false });
@@ -329,7 +330,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
        送貨員（擁有者 2026-12-25）：抱著箱子搭電梯上二樓，放進走廊牆邊的金屬收納櫃，再搭電梯下來離開。秒數從車停好開始算；電梯的門和升降在 scene.js 的 ride()，照 LIFT 的秒數走 */
     const DOCK = { in: 20, stay: 41, out: 20, gap: 14 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, LX = 6, LIFT = { up: 9.2, down: 26 }, PUT = 19.4;
     const TRIP = [[[1, 8.4], [[8.5, -13.5], [7.3, -12.2], [LX, -12.2], [LX, -10.5]]], [[13.9, 18.6], [[LX, -10.5], [LX, -5.95], [1.12, -5.95], [1.12, -5.52]]], [[20.3, 25], [[1.12, -5.52], [1.12, -5.95], [LX, -5.95], [LX, -10.5]]], [[30.4, 37.8], [[LX, -10.5], [LX, -12.2], [7.3, -12.2], [8.5, -13.5]]]];
-    let trip = null, sent = true;   // 晚上山路封起來比賽，貨車和垃圾車只在白天出車
+    let trip = null, sent = true, told = false;   // 晚上山路封起來比賽，貨車和垃圾車只在白天出車
     function supply(t) {   // 貨車現在在哪裡
         const turn = Math.floor((t + 18) / ROUND); if (turn !== trip) { trip = turn; sent = daylight; } const k = !sent || (!open && turn > shut) || turn <= hush ? ROUND - 1 : calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : -168 * Math.pow(a, 1.9) + 168 * Math.pow(b, 1.9);
         const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -13.5 - 1.2 * s * s * (3 - 2 * s); }; return { x: x + 11, z: at(x), turn: -Math.atan2(at(x + 0.1) - at(x - 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
@@ -446,7 +447,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const halos = (at, size) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(at.flat(), 3)); g.setAttribute('color', new T.Float32BufferAttribute(at.flatMap(() => [1, 1, 1]), 3)); const m = new T.Points(g, new T.PointsMaterial({ map: glow.map, color: '#ffc26e', size, transparent: true, opacity: 0, depthWrite: false, vertexColors: true, blending: T.AdditiveBlending, fog: false })); m.frustumCulled = false; m.visible = false; scene.add(m); free.push(m.geometry, m.material); return m; };
     const aura = halos(LAMPS.map(([x, z, r]) => [x + Math.sin(r) * 0.95, 4.4, z + Math.cos(r) * 0.95]), 3.2);
     const real = [[8.5, 3.7, 7.6], [-8.5, 3.7, 7.6], [-0.5, 5.2, -15.1]].map(p => { const l = new T.PointLight('#ffd9a6', 0, 24, 1.4); l.position.set(...p); scene.add(l); return l; });
-    const dusk = n => { gloom = n; bulb.emissiveIntensity = 3 * n; glow.opacity = 0.85 * n; aura.material.opacity = 0.9 * n; aura.visible = n > 0.02; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 24 * n; }); daylight = n < 0.6; };   // n＝天有多黑
+    const dusk = n => { gloom = n; bulb.emissiveIntensity = 3 * n; glow.opacity = 0.85 * n; aura.material.opacity = 0.9 * n; aura.visible = n > 0.02; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 24 * n; }); daylight = n < 0.6; if (!told) { told = true; trip = null; } };   // n＝天有多黑
 
     /* ── 下班（擁有者 2026-12-25）：客人走光、關燈後，兩個店員從二樓走廊搭電梯下來，走側門進車庫，各自開車回家；男生開休旅車、女生開跑車。隔天開店車才會在。
        away.t＝從關店開始算的秒數：-1 還沒下班、999 已經回家了。網址加 ?leave=1 可以直接看這一段 */
