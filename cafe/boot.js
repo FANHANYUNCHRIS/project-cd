@@ -108,7 +108,7 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
 <section class="panel" id="p-christmas" aria-labelledby="h-christmas" hidden>
   ${back('news', '公告')}<header><h2 id="h-christmas" tabindex="-1">祝大家聖誕節快樂</h2>${tree}</header>
   <p>今天，想把第一片蛋糕留給你。</p>
-  <p>謝謝你來山裡的小店坐坐。願這個冬天，你有一杯暖手的咖啡，也有個能一起分蛋糕的人。</p>
+  <p>謝謝你來線上小店逛逛。願這個冬天，你有一杯暖手的咖啡，也有個能一起分蛋糕的人。</p>
   <p>Project.CD 敬上</p>
 </section>
 <section class="panel" id="p-flavors" aria-labelledby="h-flavors" hidden>
