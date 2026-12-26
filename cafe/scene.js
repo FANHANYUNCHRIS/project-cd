@@ -525,7 +525,7 @@ function start() {
     let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0, drop: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0, drop: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, near2 = 1, wideK = 0, roomK = 0, flown = 9, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
     const PANORAMA = 440;   // 全景：最遠距離（公尺）（擁有者 2026-12-26 晚上用截圖指定最遠就到這裡）
-    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.47, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.41, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
