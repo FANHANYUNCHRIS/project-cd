@@ -2196,7 +2196,7 @@ function initFlipCard(card) {
 }
 (function initCardGroups() {
     document.querySelectorAll('.pcard[data-flip]').forEach(initFlipCard);
-    // 品牌兩張（獨角獸／CD）：左右滑換卡（不繞回）
+    // 品牌兩張（CD）：左右滑換卡（不繞回）
     document.querySelectorAll('.story-carousel').forEach(c =>
         initCardCarousel(c, { ignore: 'input', capture: false, loop: false }));
     // 封面卡背面的公告（擁有者 2026-11-30）：條列式、最新在上；一頁放幾條依卡片高度算（每條至少 72px），

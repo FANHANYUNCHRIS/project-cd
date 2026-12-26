@@ -119,11 +119,20 @@
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
-  // 操作小技巧（擁有者 2026-12-26）：第一次來自動打開，用過兩種操作、或按叉叉就收起來；旁邊的「操作」隨時可以再打開
-  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; if (!v) ask.classList.remove('guide'); ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
-    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } ask.classList.toggle('guide', !seen); tips.hidden = seen; ask.setAttribute('aria-expanded', !seen); let first = 0; const did = new Set();
-    ask.addEventListener('click', () => { first = -1; show(tips.hidden); }); $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
-    window.cafeTips = kind => { if (tips.hidden || first < 0) return; did.add(kind); if (!first) first = performance.now(); else if (did.size > 1 && performance.now() - first > 9000) show(false); }; }
+  // 操作小技巧（擁有者 2026-12-26）：點「操作」在按鈕旁展開，再點一次、按叉叉或 Esc 收起
+  {
+    const tips = $('#tips'), ask = $('#tips-open');
+    const show = open => {
+      tips.hidden = !open;
+      ask.setAttribute('aria-expanded', String(open));
+      ask.classList.remove('guide');
+      try { localStorage.setItem('cafe-tips', '1'); } catch {}
+    };
+    try { ask.classList.toggle('guide', !localStorage.getItem('cafe-tips')); } catch {}
+    ask.addEventListener('click', () => show(tips.hidden));
+    $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tips.hidden) { show(false); ask.focus(); } });
+  }
   // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog
   const TRY = { clear: ['晴', 0.05, 0, 0], cloudy: ['多雲', 0.5, 0, 0], overcast: ['陰', 1, 0, 0], rain: ['小雨', 1, 0.25, 0.1], heavy: ['大雨', 1, 0.9, 0.3], fog: ['霧', 0.8, 0, 1] }[new URLSearchParams(location.search).get('wx')];
   const num = (v, lo, hi) => Math.max(lo, Math.min(hi, +v || 0));

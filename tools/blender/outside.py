@@ -53,9 +53,9 @@ for s in (1, -1):
 # 屋頂地面：一整片，從最前面到最後面
 Z0, Z1 = EDGE + 0.4, 4.14 + DEPTH - WALL
 roof_floor(R, Z0 - 0.02, Z1, 6.0, TOP + 0.08, M('roof_floor', '#dfe2e6', 0.9))
-# 停機坪（擁有者 2026-12-25：拿掉太陽能板改這個）：全部是平的，黑底白字，外圈一條青色光，晚上會亮（cafe/scene.js 的 light()）。
+# 停機坪（擁有者 2026-12-25：拿掉太陽能板改這個）：全部是平的，黑底白色獨角獸、粉紅內圈，外圈一條青色光，晚上會亮（cafe/scene.js 的 light()）。
 # 每一圈都在同一個高度、互不重疊，遠看才不會閃。冷氣、水塔、排煙管都收進後面的設備箱（rear()），比四周的牆低
-mPad, mMark, mLight = M('pad', '#1d1d1f', 0.7), M('pad_mark', '#f4f4f2', 0.6), M('pad_light', '#3ccfd3', 0.4, emit='#3ccfd3', emit_strength=0.3)
+mPad, mMark, mLight = M('pad', '#1d1d1f', 0.7), M('pad_mark', '#ff5079', 0.6), M('pad_light', '#3ccfd3', 0.4, emit='#3ccfd3', emit_strength=0.3)
 PAD, PADZ, SEG, G = TOP + 0.15, -1.3, 128, 1.12
 
 
@@ -82,9 +82,7 @@ OPT['fix'] = True
 R.cyl(4.0 * G, 4.0 * G, 0.045, 0, TOP + 0.1, PADZ, mPad, seg=SEG, bevel=0)
 for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82, 3.92, mLight), (3.92, 4.0, mPad)):
     flat_ring(r0 * G, r1 * G, m)
-for x in (-0.85, 0.85):
-    R.box(0.42 * G, 0.012, 2.7 * G, x * G, PAD + 0.03, PADZ, mMark, bevel=0)
-R.box(1.28 * G, 0.012, 0.42 * G, 0, PAD + 0.03, PADZ, mMark, bevel=0)
+# 獨角獸圖案由 cafe/scene.js 載入，這裡只建圓環。
 OPT['fix'] = False
 # 屋頂後面：右邊是設備平台；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)

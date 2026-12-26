@@ -594,7 +594,7 @@ body {
 
 /* 首頁品牌進場：LOGO 先出現，品牌名稱接續，最後停留在置中構圖。 */
 
-/* 以同一張透明 LOGO 遮罩裁出掃光，只照亮獨角獸輪廓。 */
+/* 以同一張透明 LOGO 遮罩裁出掃光，只照亮品牌輪廓。 */
 
 @keyframes hero-tagline-enter {
     from { opacity: 0; transform: translateY(8px); }
@@ -4231,7 +4231,7 @@ body {
 
 /* ---------- 首頁 ---------- */
 
-/* 獨角獸背後常駐的金色光暈；原本的開場背光（::before）保留 */
+/* 品牌背後常駐的金色光暈；原本的開場背光（::before）保留 */
 
 /* 聖誕裝飾只在 12 月（html.is-festive）出現 */
 html:not(.is-festive) .hero-snow { display: none; }
@@ -5659,7 +5659,7 @@ body { background-color: var(--x-night); }
 /* 全站都是黑底了：LOGO 文字和圖案預設就用淺色（navObserver 的 .on-dark 切換照舊，只是兩種狀態現在一樣亮），
    隱藏中的舊 STAGE 頁碼也改淺色，免得之後被打開時黑字疊在黑底上。 */
 .navbar .logo-text { color: var(--paper); }
-.navbar .nav-icon { filter: invert(1); }
+.navbar .nav-icon { filter: none; }
 .section-index-label { color: var(--gold-soft); }
 .section-index-current { color: var(--paper); }
 .section-index-total { color: rgb(245 245 247 / 0.6); }
@@ -7589,7 +7589,7 @@ a.store-row[href]:focus-visible { outline: 2px solid var(--gold-soft); outline-o
 }
 
 /* ===== 卡片不要光暈（2026-11-29 擁有者：版面維持原樣，只拿掉光暈）=====
-   拿掉卡片外圍的金色光暈和大陰影，只留細金線外框；獨角獸標誌的金光也拿掉。 */
+   拿掉卡片外圍的金色光暈和大陰影，只留細金線外框；品牌標誌的金光也拿掉。 */
 .xcard .xpanel,
 .xcard .xpanel.pcard-back,
 .xcard .xpanel.xpanel-rpg,
@@ -7683,7 +7683,7 @@ body { background: var(--glass-page); }
 .xcard.card-stack { height: auto; min-height: 0; padding: 0; background: transparent; scroll-snap-align: none; scroll-snap-stop: normal; }
 
 /* ===================== 封面、頁尾也是卡片；圖片先拿掉（擁有者 2026-11-30）=====================
-   卡片排版定案：封面 → 產品 → 品牌（獨角獸／CD）→ 人物（兩位）→ 虛擬店 → 商城（三個平台同一張）→ 頁尾。
+   卡片排版定案：封面 → 產品 → 品牌（CD）→ 人物（兩位）→ 虛擬店 → 商城（三個平台同一張）→ 頁尾。
    每張都能翻面；常見問題、與我聯繫放在頁尾卡背面（點了開原本的彈窗）。
    除了標誌，照片都先拿掉，原位置放「圖片準備中」框（圖檔還在 images/，舊網站照用）。 */
 /* 封面卡：跟其他卡一樣四周留邊、毛玻璃、漸層細框 */
@@ -8269,7 +8269,7 @@ a.fsocial:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2
 .bcard-person .xcard-copy > .pcard-flip-hint { margin-top: auto; margin-bottom: 0; }
 
 /* ===================== 會員登入全滿（擁有者 2026-11-30：跟購物說明同一種黑卡流光框）=====================
-   上面「▶ 會員 … MEMBER ✕」、白色獨角獸標誌撐滿上半、登入／註冊切換（金色）、深色輸入框、金色主按鈕。 */
+   上面「▶ 會員 … MEMBER ✕」、白色品牌標誌撐滿上半、登入／註冊切換（金色）、深色輸入框、金色主按鈕。 */
 #auth-modal .modal-container.hsheet { padding-top: var(--sp-5); overflow-y: auto; overscroll-behavior: contain; }
 #auth-modal .auth-eyebrow { flex: none; padding-right: 52px; }
 #auth-modal .modal-close {
@@ -9493,7 +9493,7 @@ html body #product-modal-add-cart:not(.x-none):focus-visible, html body #product
 :is(#x-none, html) body .xpanel .xcard-eyebrow .xcard-eyebrow-en { color: var(--brand-cyan-text) !important; opacity: 1 !important; }
 
 :is(#x-none, html) body .xpanel .pcard-flip-hint, :is(#x-none, html) body .xpanel .pcard-flip-hint svg, :is(#x-none, html) body .xpanel .pcard-flip-hint i, :is(#x-none, html) body .xpanel .pcard-flip-hint span { color: var(--brand-pink-text) !important; }
-/* ⑤ 切換鈕選中的那一邊＝目前狀態 → 青色（獨角獸／CD、真實／2D、會員卡資料／紀錄） */
+/* ⑤ 切換鈕選中的那一邊＝目前狀態 → 青色（CD、真實／2D、會員卡資料／紀錄） */
 :is(#x-none, html) body .bcard-seg button[aria-pressed="true"],
 html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
     background: var(--brand-cyan) !important; color: #1D1D1F !important; box-shadow: none !important;
@@ -9535,7 +9535,7 @@ html body #account-modal .mv2-tabs .game-card-tab[aria-selected="true"] {
 :is(#x-none, html)[data-theme="light"] body .navbar .nav-links .cart-badge { color: #1D1D1F !important; }
 :is(#x-none, html) body .hero-flip .pcard-flip-hint svg { stroke: currentColor !important; }
 
-/* 封面主 Logo 改 CD（2026-12-08）：CD 是橫向圓形，比獨角獸視覺重量輕，稍微放大，跟標題留一點距離 */
+/* 封面主 Logo 改 CD（2026-12-08）：CD 是橫向圓形，視覺重量輕，稍微放大，跟標題留一點距離 */
 :is(#x-none, html) body .hero-flip .hero-logo-cd { width: clamp(104px, 10vw, 148px) !important; margin-bottom: var(--sp-4); }
 
 /* ===================== 品牌卡 v2：品牌宣言＋規格數字（擁有者 2026-12-08）=====================
@@ -10243,10 +10243,10 @@ html body #shop .store-row.is-locked { border-color: color-mix(in srgb, var(--ap
 
 /* 2026-12-23 淺色版左上角標誌：原本白字疊在淺底上看不見，改成深色。圖檔本身是黑的，不反白就好。 */
 :is(#x-none, html)[data-theme="light"] body .navbar .logo-text { color: #1D1D1F; }
-:is(#x-none, html)[data-theme="light"] body .navbar .nav-icon { filter: none; }
+:is(#x-none, html)[data-theme="light"] body .navbar .nav-icon { filter: brightness(0); }
 @media (prefers-color-scheme: light) {
     :is(#x-none, html):not([data-theme="dark"]) body .navbar .logo-text { color: #1D1D1F; }
-    :is(#x-none, html):not([data-theme="dark"]) body .navbar .nav-icon { filter: none; }
+    :is(#x-none, html):not([data-theme="dark"]) body .navbar .nav-icon { filter: brightness(0); }
 }
 
 /* 2026-12-23 蘋果瀏覽器不理 backface-visibility，背面會左右相反透到正面。

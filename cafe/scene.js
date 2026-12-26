@@ -421,6 +421,23 @@ function start() {
     /* 整棟店的外觀：第一次拉遠才下載 */
     async function facade() {
         const house = await model('outside'); if (stopped) return;
+        // 舊版 outside 模型把 H 和圓環合在一起。只保留外圈三角形。
+        house.traverse(mesh => {
+            if (!mesh.isMesh || mesh.material.name !== 'pad_mark') return;
+            mesh.material.color.set('#ff5079');
+            const g = mesh.geometry, pos = g.attributes.position;
+            const ring = Array.from(g.index.array).filter(i => Math.hypot(pos.getX(i), pos.getZ(i) + 1.3) > 3);
+            if (ring.length !== g.index.count) g.setIndex(ring);
+        });
+        const emblem = new T.TextureLoader().load('images/unicorn-logo-white.png');
+        emblem.colorSpace = T.SRGBColorSpace;
+        emblem.anisotropy = 4;
+        const crest = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), new T.MeshBasicMaterial({
+            map: emblem, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+        }));
+        crest.rotation.x = -Math.PI / 2;
+        crest.position.set(0, 7.482, -1.3);
+        house.add(crest);
         sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', w / 2, h * 0.5); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
         house.userData.house = true; lit(house);
         if (renderer.compileAsync) await renderer.compileAsync(house, camera, scene);
@@ -479,8 +496,8 @@ function start() {
     /* 鏡頭 */
     let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0, drop: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0, drop: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, near2 = 1, wideK = 0, roomK = 0, flown = 9, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
-    const WIDE = [190, 440, 440];   // 全景：最近、一開始、最遠幾公尺（擁有者 2026-12-26 晚上用截圖指定最遠就到這裡）
-    const lean = () => pano ? 0.215 + 0.23 * (1 - Math.cos(0.66 + yaw)) : floor ? 0.53 : Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const PANORAMA = 440;   // 全景：最遠距離（公尺）（擁有者 2026-12-26 晚上用截圖指定最遠就到這裡）
+    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.215 + 0.23 * (1 - Math.cos(0.66 + yaw)), wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -506,7 +523,7 @@ function start() {
     let drag = null, over = null;
     let aimed = false;
     const setOver = k => { if (k === over) return; over = k; stage.style.cursor = k ? 'pointer' : ''; pins.forEach(p => p.b.classList.toggle('is-over', p.k === k)); };
-    const used = kind => { if (window.cafeTips) window.cafeTips(kind); document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
+    const used = kind => { document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
     // 左鍵：點。右鍵按住（Mac 是 control＋按住；觸控螢幕是手指拖）：轉
     const turns = e => e.button === 2 || (e.button === 0 && (e.ctrlKey || e.pointerType === 'touch'));
     // 滾輪按住（手機是兩指）：移動畫面；滾輪點兩下（手機是空白處點兩下）：整個回到一開始的畫面：位置、角度、遠近（擁有者 2026-12-26：中鍵點兩下置中沒反應——原本只移位置，轉過、拉過就看不出來；兩下也要按得很快、手不能滑）。
@@ -515,7 +532,14 @@ function start() {
         const m = 2 * Math.tan(camera.fov * Math.PI / 360) * reach3 / H, far = pano ? 320 : floor ? 9 : 22; slideX.setFromMatrixColumn(camera.matrixWorld, 0); slideY.setFromMatrixColumn(camera.matrixWorld, 1);
         slip.addScaledVector(slideX, -dx * m).addScaledVector(slideY, dy * m).clampLength(0, far); used('move');
     }, centre = () => { slip.set(0, 0, 0); mag = 1; window.CafeScene.front(); used('centre'); };
-    let tapAt = 0, panned = -1e9; const twice = e => { const t = performance.now(), yes = t - tapAt < 700; tapAt = yes ? 0 : t; if (yes) centre(); return yes; };
+    let tapAt = 0, lastButton = -1, panned = -1e9;
+    const twice = e => {
+        const t = performance.now(), yes = lastButton === e.button && t - tapAt < 700;
+        lastButton = yes ? -1 : e.button;
+        tapAt = yes ? 0 : t;
+        if (yes) centre();
+        return yes;
+    };
     const fingers = new Map(); let pinch = null; const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
     const down = e => {
         if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; pinch = pair(); stage.setPointerCapture(e.pointerId); return; } }
@@ -524,7 +548,14 @@ function start() {
         el.addEventListener('pointerdown', down, on); ['mousedown', 'auxclick'].forEach(k => el.addEventListener(k, e => { if (e.button === 1) e.preventDefault(); }, on)); el.addEventListener('contextmenu', e => e.preventDefault(), on);
         el.addEventListener('wheel', wheel, { passive: false, signal: off.signal });
     });
-    function wheel(e) { e.preventDefault(); if (drag && drag.pan || e.buttons & 4 || performance.now() - panned < 250) return; const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); magnify(Math.exp(Math.max(-240, Math.min(240, px)) * (e.ctrlKey ? 0.008 : 0.0014))); }
+    function wheel(e) {
+        e.preventDefault();
+        if (drag && drag.pan || e.buttons & 4 || performance.now() - panned < 100) return;
+        // 一格最多約 5%，精細滾動依比例縮小。全景同時改變視角，距離步幅再縮小。
+        const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+        const step = T.MathUtils.clamp(px * (e.ctrlKey ? 0.003 : 0.0004), -0.048, 0.048);
+        if (step) magnify(Math.exp(step * (pano ? 0.64 : 1)));
+    }
     const move = e => {
         if (drag && e.pointerType === 'mouse' && e.buttons === 0) { drag = null; stage.style.cursor = ''; }   // 在視窗外面放開，沒收到通知：回來時不要黏著轉
         if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch) { if (fingers.size !== 2) return; const p = pair(); slideBy(p.x - pinch.x, p.y - pinch.y); if (Math.abs(p.d / pinch.d - 1) > 0.012) { magnify(pinch.d / p.d); pinch = p; } else { pinch.x = p.x; pinch.y = p.y; } return; } }
@@ -536,7 +567,7 @@ function start() {
         if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used('turn'); }
     }; stage.addEventListener('pointermove', move, on);
     const lift2 = e => { if (!fingers.delete(e.pointerId) || !pinch) return false; if (!fingers.size) pinch = null; return true; };   // 兩指都放開才算結束，剩一指不會突然轉
-    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { panned = performance.now(); over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else tapAt = 0; return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && d.tap | d.turn && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
+    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { panned = performance.now(); over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else { tapAt = 0; lastButton = -1; } return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && (d.tap || d.turn) && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
     stage.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); if (!fingers.size) pinch = null; drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 滑鼠在導覽列、按鈕、卡片、說明牌上面時，右鍵一樣能轉、滾輪按住一樣能移動（擁有者 2026-12-26：任何地方都要可以）。打字的格子除外，要留給貼上
@@ -559,8 +590,13 @@ function start() {
     function let_go() { if (calm) return; requestAnimationFrame(() => requestAnimationFrame(() => { shade.style.transition = 'opacity .5s ease-out'; shade.style.opacity = 0; clearTimeout(shadeT); shadeT = setTimeout(() => { shade.style.display = 'none'; shade.width = shade.height = 1; }, 560); })); }
     function magnify(f) {
         if (moving || performance.now() < hush) return; used('zoom'); const z = goal.zoom * mag * f;
-        if (floor && z > EDGE) return window.cafeGo(0); if (!floor && !pano && z < 0.8) return window.cafeGo(-1); if (!floor && !pano && z > FAR) return window.cafeGo(3);   // 外觀往後滾到底就變成全景（擁有者 2026-12-26）
-        if (pano) { if (z * base < WIDE[0]) return window.cafeGo(0); mag = Math.min(WIDE[2], z * base) / base / goal.zoom; return; } mag = Math.max(NEAR, Math.min(floor ? EDGE : FAR, z)) / goal.zoom;
+        if (floor && z > EDGE) return window.cafeGo(0);
+        if (!floor && !pano && z < 0.8) return window.cafeGo(-1);
+        if (!floor && ((pano && z < FAR) || (!pano && z > FAR))) {
+            mag = Math.min(z, PANORAMA / base) / goal.zoom;
+            return window.cafeGo(pano ? 0 : 3);
+        }
+        mag = Math.max(NEAR, Math.min(floor ? EDGE : pano ? PANORAMA / base : FAR, z)) / goal.zoom;
     }
 
     window.CafeScene = {
@@ -569,7 +605,7 @@ function start() {
         focus(k, shift) {
             const s0 = SPOT[k], mine = s0 && (s0.floor ?? 1) === floor;   // 不看現在沒畫出來的那層
             const s = mine ? s0 : floor === 2 && s0 && (s0.hide || k === 'cart') ? SPOT.service : floor === 1 && s0 && s0.hide ? s0 : VIEW[floor];
-            goal.p.set(...s.look); goal.zoom = pano ? WIDE[1] / base : s.zoom; goal.shift = shift || 0; goal.drop = mine && s0.drop && W > 959 ? s0.drop : 0; if (k || aimed) { mag = 1; slip.set(0, 0, 0); } aimed = !!k; cover(); if (['brand', 'news', 'goods', 'help', 'office'].includes(k)) window.CafeScene.front();   // 掛在牆上的要從正面看
+            goal.p.set(...s.look); goal.zoom = pano ? PANORAMA / base : s.zoom; goal.shift = shift || 0; goal.drop = mine && s0.drop && W > 959 ? s0.drop : 0; if (k || aimed) { mag = 1; slip.set(0, 0, 0); } aimed = !!k; cover(); if (['brand', 'news', 'goods', 'help', 'office'].includes(k)) window.CafeScene.front();   // 掛在牆上的要從正面看
         },
         front() { rise = 0; yawGoal = Math.round((yaw - face()) / (Math.PI * 2)) * Math.PI * 2 + face(); },
         home: centre,
@@ -583,8 +619,13 @@ function start() {
             clearTimeout(shadeT); hold(); const from = pano ? 3 : floor;
             if (n && floor) board2(n); const still = Math.abs(Math.sin((yawGoal - face()) / 2)) < 0.02; floor = n; pano = to === 3; if (still) { yawGoal = Math.round((yaw - face()) / (Math.PI * 2)) * Math.PI * 2 + face(); if (calm) yaw = yawGoal; } low.visible = n !== 2; out.visible = n === 0; peek(); hull.forEach(m => { m.visible = n !== 0; }); pins.forEach(p => { p.b.hidden = (p.s.floor ?? 1) !== n; });
             lamps.forEach((l, i) => l.position.set(...LAMP[n][i])); reach(); renderer.shadowMap.needsUpdate = true; over = null; walls(1);
-            aimed = false; mag = 1; slip.set(0, 0, 0); window.CafeScene.focus(null); rise = 0; if (wheel) mag = (to === 3 ? 205 / base : n ? 0.84 : from === 3 ? 1.75 : 1.42) / goal.zoom;   // 滾輪換的：接在剛才的遠近後面，不要跳到固定的距離
-            flown = 0; hush = performance.now() + 420; n_reset(); moving = false; let_go(); return true;
+            const crossing = wheel && (from === 3 || to === 3), distance = goal.zoom * mag;
+            aimed = false; mag = 1;
+            if (!crossing) { slip.set(0, 0, 0); rise = 0; }
+            window.CafeScene.focus(null);
+            if (wheel) mag = (crossing ? distance : n ? 0.8 : EDGE) / goal.zoom;
+            if (!crossing) { flown = 0; hush = performance.now() + 420; }
+            n_reset(); moving = false; let_go(); return true;
         },
         light
     };
@@ -659,12 +700,14 @@ function start() {
         const begin = performance.now(), every = LEVEL[level].every; if (every > 1 && ++tick % every === 0) renderer.shadowMap.needsUpdate = true;
         const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (!calm) clock += dt;
         flown += dt; const k = calm ? 1 : 1 - Math.exp(-dt * (flown < 2 ? 3.4 * Math.min(1, 0.15 + flown / 0.4) : 5));   // 換樓層時慢慢起步，再平順停下
-        now.p.lerp(goal.p, k); now.zoom *= Math.pow(goal.zoom * mag / now.zoom, k); wideK += (+pano - wideK) * k; roomK += (+!!floor - roomK) * k; if (Math.abs(pano - wideK) < 0.002) wideK = +pano; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
+        now.p.lerp(goal.p, k); now.zoom *= Math.pow(goal.zoom * mag / now.zoom, k); // 依實際距離連續展開廣角，跨過全景分界時不跳焦。
+        wideK = T.MathUtils.smoothstep(Math.log(now.zoom), Math.log(FAR), Math.log(Math.max(FAR + 0.01, PANORAMA / base)));
+        roomK += (+!!floor - roomK) * k; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
         tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.min(1.5, tilt + 0.06 * rear); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear);   // 外觀轉到背面：拉開一點，電梯和車都拍進來
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
         // 店在山腰，後面的坡比較高：沒有上下拖的時候把鏡頭抬到坡上面；自己上下拖時不抬（擁有者 2026-12-26：在電腦背後上下拖沒反應），改成鏡頭靠近一點，停在坡、地面、二樓地板的前面，視角同時放寬
         const lift = Math.max(0, 1 - Math.abs(rise) / 0.35), at = p => dir.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p));
-        if (!pano) { let p = pitch; for (let i = 0; i < 6; i++) {
+        if (wideK < 0.01) { let p = pitch; for (let i = 0; i < 6; i++) {
             let up = 0; for (const f of [0.45, 0.6, 0.75, 0.88, 1]) { const u = d * f, x = eye.x + dir.x * u, z = eye.z + dir.z * u; up = Math.max(up, (town.alps.land(x, z) + 2.5 - eye.y - dir.y * u) / u); } if (up < 0.004) break; p = Math.min(1.4, Math.asin(Math.max(-1, Math.min(0.98, dir.y))) + up); at(p); }
             if (lift < 1) { at(pitch + (p - pitch) * lift); for (let u = 0.4; u < whole; u += 0.4) { const x = eye.x + dir.x * u, y = eye.y + dir.y * u, z = eye.z + dir.z * u, low2 = Math.max(town.alps.land(x, z) + (u > 14 ? 1.2 : 0.35), floor === 2 && Math.abs(x) < 7.4 && z > -11 && z < 5.7 ? F2 + 0.2 : -99); if (y < low2) { d = Math.max(floor ? 0.8 : 16, u - 0.4); break; } } } }
         near2 += (d / whole - near2) * (d / whole < near2 ? Math.max(k, 0.3) : k); d = whole * near2;
