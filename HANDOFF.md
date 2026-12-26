@@ -2,6 +2,9 @@
 
 > Claude 與 GPT（Codex）輪流接手時看這份。只記目前狀態，舊內容做完就刪。開工先 `git pull`。
 
+## 正在做｜人物生成器（擁有者 12-26 指定由 Antigravity 做，Claude 檢查）
+- 規格在 `lab/people/maker/規格.md`。Antigravity 寫 `lab/people/maker/index.html`；Claude 測試、上傳。第一版只換顏色，擁有者看過再加髮型、衣服零件。
+
 ## 正在做｜12-26 中午起由 Antigravity（Gemini）接手 Q 版小人物（擁有者指定）
 只動下面列的檔案；Claude 這段時間不碰。
 **目標**：重畫女店員，讓走路時手會擺、腿往下變細、鞋子小。規則（比例、風格、不能抄）看下一節和知識庫 `wiki/主題/人物.md`。
