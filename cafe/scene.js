@@ -11,7 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = !ma
 const F2 = 4.14;   // 二樓地板的高度
 const SPOT = {
     in1: { floor: 0, label: '一樓 線上咖啡廳', at: [0, 3.0, 4.6], box: [0, 2.05, 0, 16, 4.1, 9.6], look: [0, 1, 0], zoom: 1 },
-    in2: { floor: 0, label: '二樓 辦公室', at: [3.2, 6.3, 4.2], box: [0, 6, 0, 16, 3.8, 8.8], look: [0, 1, 0], zoom: 1 },
+    in2: { floor: 0, label: '二樓 辦公室', at: [3.2, 6.3, 4.2], box: [0, 6.35, 0, 16, 4.5, 8.8], look: [0, 1, 0], zoom: 1 },
     // 二樓兩個區域：左邊辦公、右邊烘豆和甜點
     office: { floor: 2, label: '店裡的兩個角色', at: [-5.58, F2 + 3.05, -3.9], box: [-5.58, F2 + 2.27, -3.9, 2.1, 0.7, 0.3], look: [-5.2, F2 + 1.9, -3.2], zoom: 0.52 },
     service: { floor: 2, label: '客服', at: [-5.58, F2 + 1.7, -3.1], box: [-5.58, F2 + 0.85, -2.9, 2.6, 1.7, 1.7], look: [-5.4, F2 + 0.9, -2.8], zoom: 0.46 },
@@ -140,7 +140,7 @@ function start() {
 
     // 牆的剖面：四面都有牆，靠近鏡頭的那幾面降下來，才看得到裡面。back 後、side 左、right 右、front 正面，數字是現在的高度（世界座標）
     const inner = [];   // 後牆上的門：後牆降下來時整扇收起來，不要被切一半（擁有者 2026-12-25）
-    const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 }, rear: { value: 99 } }, STUB = { back: 0.96, side: 0.14, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 3.35, 4: 3.75 };
+    const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 }, rear: { value: 99 } }, STUB = { back: 0.96, side: 0.14, right: 0.14, front: 0.14 }, FULL = { 1: 3.75, 2: F2 + 4.05, 4: 3.75 };
     // 轉角同時屬於兩面牆，兩面都降下來才切，不然站著的那面牆會露出空心的斷面
     function sliced(m) {
         m.onBeforeCompile = sh => {
@@ -156,7 +156,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : name === 'office' || name === 'rear' || name === 'outside' ? 51 : name === 'cafe' ? 52 : 46;
+        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : name === 'office' || name === 'rear' || name === 'outside' ? 53 : name === 'cafe' ? 52 : 46;
         const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         const carModel = name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2' || name === 'van';
@@ -229,12 +229,12 @@ function start() {
     {
         const metal = (c, r, m) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMap: studioEnv(), envMapIntensity: 0.9 }), plate = metal('#7d838c', 0.42, 0.6), dark = metal('#1d1d1f', 0.45, 0), chrome = metal('#e2e5e9', 0.2, 0.7), put = (to, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
         put(lid.g, new T.BoxGeometry(3.52, 0.06, 1.86), plate, 1.76, 0.03, 0); put(lid.g, new T.BoxGeometry(0.03, 0.02, 0.5), dark, 3.34, 0.068, 0);   // 板子、把手
-        lid.g.position.set(-7.05, 7.435, -9.065); out.add(lid.g);
-        for (const z of [-0.62, 0.62]) put(out, new T.CylinderGeometry(0.04, 0.04, 0.3, 16).rotateX(Math.PI / 2), dark, -7.05, 7.47, -9.065 + z);   // 轉軸
-        for (const z of [-0.84, 0.84]) { const r = { z: -9.065 + z, tube: put(out, new T.CylinderGeometry(0.066, 0.066, 1.12, 20), dark, 0, 0, 0), rod: put(out, new T.CylinderGeometry(0.036, 0.036, 1.12, 16), chrome, 0, 0, 0) }; for (const o of [r.tube, r.rod]) put(o, new T.CylinderGeometry(0.075, 0.075, 0.13, 16).rotateX(Math.PI / 2), dark, 0, o === r.tube ? -0.56 : 0.56, 0); put(r.tube, new T.CylinderGeometry(0.074, 0.074, 0.08, 20), dark, 0, 0.53, 0); put(out, new T.BoxGeometry(0.24, 0.17, 0.15), dark, -4.95, 7.34, -9.065 + Math.sign(z) * 0.865); lid.rods.push(r); }   // 頂桿兩頭的粗接頭、筒口的一圈（擁有者 2026-12-26：做得粗壯一點）
+        lid.g.position.set(-7.05, 8.135, -9.065); out.add(lid.g);
+        for (const z of [-0.62, 0.62]) put(out, new T.CylinderGeometry(0.04, 0.04, 0.3, 16).rotateX(Math.PI / 2), dark, -7.05, 8.17, -9.065 + z);   // 轉軸
+        for (const z of [-0.84, 0.84]) { const r = { z: -9.065 + z, tube: put(out, new T.CylinderGeometry(0.066, 0.066, 1.12, 20), dark, 0, 0, 0), rod: put(out, new T.CylinderGeometry(0.036, 0.036, 1.12, 16), chrome, 0, 0, 0) }; for (const o of [r.tube, r.rod]) put(o, new T.CylinderGeometry(0.075, 0.075, 0.13, 16).rotateX(Math.PI / 2), dark, 0, o === r.tube ? -0.56 : 0.56, 0); put(r.tube, new T.CylinderGeometry(0.074, 0.074, 0.08, 20), dark, 0, 0.53, 0); put(out, new T.BoxGeometry(0.24, 0.17, 0.15), dark, -4.95, 8.04, -9.065 + Math.sign(z) * 0.865); lid.rods.push(r); }   // 頂桿兩頭的粗接頭、筒口的一圈（擁有者 2026-12-26：做得粗壯一點）
     }
     function hoist(k) {   // 頂桿：粗的一節固定在開口邊，細的一節接在板子上，板子掀開就拉長
-        lid.k = k; const a = 0.98 * k * k * (3 - 2 * k), bx = -7.05 + 0.9 * Math.cos(a), by = 7.40 + 0.9 * Math.sin(a), ax = -7.05 + 2.1, ay = 7.39, d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, turn = Math.atan2(-ux, uy); lid.g.rotation.z = a;
+        lid.k = k; const a = 0.98 * k * k * (3 - 2 * k), bx = -7.05 + 0.9 * Math.cos(a), by = 8.10 + 0.9 * Math.sin(a), ax = -7.05 + 2.1, ay = 8.09, d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, turn = Math.atan2(-ux, uy); lid.g.rotation.z = a;
         lid.rods.forEach(({ z, tube, rod }) => { tube.position.set(ax + ux * 0.56, ay + uy * 0.56, z); rod.position.set(bx - ux * 0.56, by - uy * 0.56, z); tube.rotation.z = rod.rotation.z = turn; }); renderer.shadowMap.needsUpdate = true;
     }
     hoist(0);
@@ -347,7 +347,7 @@ function start() {
             fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
         const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
         // 屋頂兩支煙囪的煙：左邊烘豆機、右邊烤箱；營業時一直有，機器在動時更濃（擁有者 2026-12-26：代表很認真在工作），休息後才停；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
-        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? 2.43 : 1.75, 8.34, -9.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
+        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? 2.43 : 1.75, 9.04, -9.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
         const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: { value: new T.Vector3() }, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
             vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.55, u); p.y += 3.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.42, 1.8, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: fog.fragmentShader.replace('varying float a;', 'uniform vec3 tint; varying float a;').replace('vec4(0.63, 0.65, 0.68, a * edge * 0.62)', 'vec4(tint, a * edge * 0.7)') });
@@ -446,7 +446,7 @@ function start() {
             map: emblem, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
         }));
         crest.rotation.x = -Math.PI / 2;
-        crest.position.set(0, 7.482, -1.3);
+        crest.position.set(0, 8.182, -1.3);
         house.add(crest);
         sign(5.6, 0.63, 0, 3.79, 5.58, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', w / 2, h * 0.5); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
         house.userData.house = true; lit(house);
@@ -456,7 +456,7 @@ function start() {
     /* 休息時的店面：窗簾放下、燈關掉、螢幕關掉。門上不掛牌子（擁有者 2026-12-25：很土，燈暗了就代表關門） */
     const night = new T.Group(); let monitor = null; const leds = []; night.visible = false; out.add(night);
     // 每扇窗一片：[寬, 上緣, 放下多長, x, z, 轉向]。一樓正面兩片、兩側，二樓正面、兩側（擁有者 2026-12-25：側邊和二樓也要）；從上面捲下來，底下一條黑色壓條。側邊的要緊貼玻璃，不然矮牆、層架、盆栽會穿出來（擁有者 2026-12-26）
-    const blinds = [[6.33, 3.43, 3.2, -4.37, 3.84], [6.33, 3.43, 3.2, 4.37, 3.84], [7.35, 3.42, 3.12, -7.65, 0, 1], [8.35, 3.42, 3.12, 7.655, 0, 1], [14.26, F2 + 3.0, 2.9, 0, 3.84], [7.6, F2 + 2.52, 1.66, -7.62, 0, 1], [7.6, F2 + 2.52, 1.66, 7.62, 0, 1]].map(([w, top, long, x, z, side]) => {
+    const blinds = [[6.33, 3.43, 3.2, -4.37, 3.84], [6.33, 3.43, 3.2, 4.37, 3.84], [7.35, 3.42, 3.12, -7.65, 0, 1], [8.35, 3.42, 3.12, 7.655, 0, 1], [14.26, F2 + 3.7, 3.6, 0, 3.84], [7.6, F2 + 3.12, 2.26, -7.62, 0, 1], [7.6, F2 + 3.12, 2.26, 7.62, 0, 1]].map(([w, top, long, x, z, side]) => {
         const g = new T.Group(), cloth = new T.Mesh(new T.BoxGeometry(w, 1, 0.03).translate(0, -0.5, 0), new T.MeshStandardMaterial({ color: '#f1f1ef', roughness: 0.85 })), bar = new T.Mesh(new T.BoxGeometry(w, 0.05, 0.04), new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.85 }));
         g.add(cloth, bar); g.position.set(x, top, z); if (side) g.rotation.y = Math.PI / 2; night.add(g); return { cloth, bar, long };
     });
@@ -522,10 +522,10 @@ function start() {
     let flavor;
 
     /* 鏡頭 */
-    let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP, null, { look: [0.1, 0.4, -2.4], zoom: 1.3 }], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0, drop: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0, drop: 0 };
+    let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 4.25, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP, null, { look: [0.1, 0.4, -2.4], zoom: 1.3 }], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0, drop: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0, drop: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, near2 = 1, wideK = 0, roomK = 0, flown = 9, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
     const PANORAMA = 780;   // 全景：最遠距離（公尺）（擁有者 2026-12-26 晚上用截圖指定最遠就到這裡）
-    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.43, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor === B1 ? 0.22 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.85 / (base * VIEW[0].zoom))), 0.43, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor === B1 ? 0.22 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -709,7 +709,7 @@ function start() {
         const near = { back: sz < 0.12, side: sx < -0.05, right: sx > -0.05, front: sz > 0.12 };
         ['back', 'side', 'right', 'front'].forEach((n, i) => {
             lower[n] = step(lower[n], floor && near[n] ? 1 : 0); const y0 = floor === 2 ? F2 : 0.1, h = FULL[floor] + (y0 + STUB[n] - FULL[floor]) * lower[n];
-            CUT[n].value = floor && lower[n] ? h : 99; if (!i) CUT.rear.value = floor === 2 ? Math.min(CUT.back.value, 7.425) : CUT.back.value; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0; if (i === 3) caps[3].children[2].visible = floor === 2; if (!i) { caps[0].children.forEach(c => { if (c.name) c.visible = floor === (c.name === 'wc' ? 1 : 2); }); floorTag.forEach(m => { m.visible = floor === 1 && lower.back > 0.5; }); }   // 一樓中間是門口，不封
+            CUT[n].value = floor && lower[n] ? h : 99; if (!i) CUT.rear.value = floor === 2 ? Math.min(CUT.back.value, 8.125) : CUT.back.value; caps[i].position.y = h || 0; caps[i].visible = !!floor && lower[n] > 0; if (i === 3) caps[3].children[2].visible = floor === 2; if (!i) { caps[0].children.forEach(c => { if (c.name) c.visible = floor === (c.name === 'wc' ? 1 : 2); }); floorTag.forEach(m => { m.visible = floor === 1 && lower.back > 0.5; }); }   // 一樓中間是門口，不封
         });
         posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         const top = floor === 1 ? 4 : 8.6, C = camera.position, still = camAt.distanceToSquared(C) < 1e-6 && camAt.f === floor + (pano ? 9 : 0); if (!still) { camAt.copy(C); camAt.f = floor + (pano ? 9 : 0); }   // 鏡頭沒動就不用重算
@@ -723,7 +723,7 @@ function start() {
         const shown = !(floor === 1 && lower.front > 0.3); entry.forEach(o => { if (o.visible !== shown) { o.visible = shown; busy = true; } });
         if (busy) renderer.shadowMap.needsUpdate = true;
     }
-    const BODY = [-7.98, 7.98].flatMap(x => [[x, 0.1, 5], [x, 8.52, 5.56], [x, 0.1, -10.4], [x, 8.52, -10.4]]);   // 房子的外框：一個完整的長方形
+    const BODY = [-7.98, 7.98].flatMap(x => [[x, 0.1, 5], [x, 9.22, 5.56], [x, 0.1, -10.4], [x, 9.22, -10.4]]);   // 房子的外框：一個完整的長方形
     let touched = performance.now(); ['pointermove', 'pointerdown', 'wheel', 'keydown'].forEach(k => addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true, signal: off.signal }));
     let last = performance.now(); const dir = new T.Vector3(), tmp = new T.Vector3();
     function frame(ms) {
@@ -743,7 +743,7 @@ function start() {
             let up = 0; for (const f of [0.45, 0.6, 0.75, 0.88, 1]) { const u = d * f, x = eye.x + dir.x * u, z = eye.z + dir.z * u; up = Math.max(up, (town.alps.land(x, z) + 2.5 - eye.y - dir.y * u) / u); } if (up < 0.004) break; p = Math.min(1.4, Math.asin(Math.max(-1, Math.min(0.98, dir.y))) + up); at(p); }
             if (lift < 1) { at(pitch + (p - pitch) * lift); for (let u = 0.4; u < whole; u += 0.4) { const x = eye.x + dir.x * u, y = eye.y + dir.y * u, z = eye.z + dir.z * u, low2 = Math.max(town.alps.land(x, z) + (u > 14 ? 1.2 : 0.35), floor === 2 && Math.abs(x) < 8.1 && z > -10 && z < 5.7 ? F2 + 0.2 : -99); if (y < low2) { d = Math.max(floor ? 0.8 : 16, u - 0.4); break; } } } }
         if (!floor && !pano && slid.lengthSq() > 0.01) {   // 移到停車場那邊再轉：鏡頭不能轉進房子裡，停在牆外，視角同時放寬
-            const inside = p => Math.abs(p.x) < 9.6 && p.z > -13.2 && p.z < 7.2 && p.y < 9.6; if (!inside(tmp.copy(eye).add(slid))) for (let u = 0.5; u < d; u += 0.5) if (inside(tmp.copy(eye).add(slid).addScaledVector(dir, u))) { d = Math.max(4, u - 0.5); break; }
+            const inside = p => Math.abs(p.x) < 9.6 && p.z > -13.2 && p.z < 7.2 && p.y < 10.3; if (!inside(tmp.copy(eye).add(slid))) for (let u = 0.5; u < d; u += 0.5) if (inside(tmp.copy(eye).add(slid).addScaledVector(dir, u))) { d = Math.max(4, u - 0.5); break; }
         }
         near2 += (d / whole - near2) * (d / whole < near2 ? Math.max(k, 0.3) : k); d = whole * near2;
         camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = 2600; camera.fov = T.MathUtils.lerp(Math.min(62, 360 / Math.PI * Math.atan(Math.tan(11 * Math.PI / 180) / near2)), W < H ? 76 : 58, wideK);   // 全景用廣角，遠方的山稜和天空才進得來

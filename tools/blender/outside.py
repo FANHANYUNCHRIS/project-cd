@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh
 from shoplib import *
 from shoplib import _finish, _obj
-from shopfront import shell, hull, sheet, roof_floor, HATCH, upper_front, grow, F2, DEPTH, EDGE, WALL
+from shopfront import shell, hull, sheet, roof_floor, HATCH, upper_front, grow, F2, DEPTH, EDGE, WALL, ROOF, HEADW
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -19,14 +19,14 @@ shell(R, False)
 mWall, mWhite, mFin, mGlass = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('fin', '#1d1d1f', 0.45), M('glass_two', '#a9c8cf', 0.6, 0.0, alpha=0.26)
 
 # 二樓：跟一樓一樣寬的方盒子；側牆和屋頂往前包住陽台，四邊切齊
-TOP = F2 + 3.2
+TOP = F2 + 3.9
 # 二樓裡面（擁有者 2026-12-25：玻璃不要像一整片燈箱）：簡單的房間和家具輪廓，位置照 office.py；hall、deck 開頭的材質晚上會亮、休息時會暗
 mHall, mDeck, mSeat, mDark = M('hall', '#ffffff', 0.8), M('deck', '#ffffff', 0.8), M('steel', '#c9cdd3', 0.35, 0.4), M('black', '#1d1d1f', 0.45)
 R.box(12.0, 0.02, 8.0, 0, F2, -0.02, mDeck, bevel=0)
-R.box(12.0, 0.16, 8.0, 0, F2 + 3.02, -0.02, mHall, bevel=0)
-R.box(12.0, 3.0, 0.1, 0, F2 + 0.02, -3.95, mHall, bevel=0)
+R.box(12.0, 0.16, 8.0, 0, F2 + 3.72, -0.02, mHall, bevel=0)
+R.box(12.0, 3.7, 0.1, 0, F2 + 0.02, -3.95, mHall, bevel=0)
 for s in (-1, 1):
-    sheet(R, 'x', s * 5.985, 0.02, (-3.9, -3.5, 3.5, 3.9), (F2 + 0.02, F2 + 0.88, F2 + 2.48, F2 + 3.02), lambda z, y: abs(z) > 3.5 or y < F2 + 0.88 or y > F2 + 2.48, mHall)
+    sheet(R, 'x', s * 5.985, 0.02, (-3.9, -3.5, 3.5, 3.9), (F2 + 0.02, F2 + 0.88, HEADW, F2 + 3.72), lambda z, y: abs(z) > 3.5 or y < F2 + 0.88 or y > HEADW, mHall)
 n0 = len(PARTS)
 for w, h, d, x, y, z, m in ((1.3, 0.05, 2.7, 3.4, 0.86, 0, mWhite), (1.2, 0.05, 2.6, -0.5, 0.86, 0.6, mDark), (2.2, 0.05, 0.9, -4.0, 0.72, -3.2, mDark), (1.0, 0.5, 0.06, -4.0, 0.95, -3.4, mDark),
                             (0.7, 1.7, 0.7, -0.52, 0, -3.4, mDark), (0.8, 1.9, 0.7, 3.66, 0, -3.5, mSeat), (0.5, 0.85, 3.0, -5.6, 0, 0.4, mWhite), (0.52, 0.03, 3.04, -5.6, 0.85, 0.4, mDark), (3.1, 0.9, 0.6, 1.62, 0, -3.5, mWhite),
@@ -37,7 +37,7 @@ for x, z0 in ((3.4, 0), (-0.5, 0.6)):                                          #
         for b in (-1.2, 1.2):
             R.box(0.05, 0.86, 0.05, x + a, F2 + 0.02, z0 + b, mDark, bevel=0)
 tag(n0, 'dm_')                                                                # 真的二樓載好之後，這些替身就收起來
-R.box(11.6, 0.02, 0.05, 0, F2 + 3.18, 4.5, M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0), bevel=0)   # 陽台天花板一條細燈
+R.box(11.6, 0.02, 0.05, 0, F2 + 3.88, 4.5, M('led_soffit', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0), bevel=0)   # 陽台天花板一條細燈
 upper_front(R, mGlass)
 hull(R, mWall, 9)                                                             # 左右、後面、屋頂、矮牆、正面上緣：同一塊
 
@@ -49,7 +49,7 @@ def ribbon(F, w, h, y, z, n):
 
 
 for s in (1, -1):
-    ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, 1.6, F2 + 0.88, 6.1, 1)
+    ribbon(R.at(0, 0, 0, s * PI / 2), 7.0, HEADW - F2 - 0.88, F2 + 0.88, 6.1, 1)
 # 屋頂地面：一整片，從最前面到最後面
 Z0, Z1 = EDGE + 0.4, 4.14 + DEPTH - WALL
 roof_floor(R, Z0 - 0.02, Z1, 6.0, TOP + 0.08, M('roof_floor', '#dfe2e6', 0.9))
@@ -84,8 +84,8 @@ for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82,
     flat_ring(r0 * G, r1 * G, m)
 # 獨角獸圖案由 cafe/scene.js 載入，這裡只建圓環。
 OPT['fix'] = False
-# 屋頂後面：右邊是設備平台；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
-BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
+# 屋頂後面：右邊是設備平台；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 ROOF
+BACK, mBlack = ROOF, M('black', '#1d1d1f', 0.45)
 # 一座白色平台，靠右邊、離左邊的樓梯出口 4 公尺以上（擁有者 2026-12-26：煙囪原本在出口正前方，動線很怪）：左端兩支排煙管，右端是空調主機。
 # 排煙管（擁有者 2026-12-26：屋頂要有漂亮的煙囪、會冒煙、不能比四周的牆高）：亮面不鏽鋼圓管，一支烘豆機、一支烤箱。最高 8.43，牆頂 8.52。煙由 cafe/scene.js 的 gears() 畫，機器在動才冒
 OPT['fix'] = True

@@ -10,7 +10,8 @@ SLAB = 3.66      # 樓板的高度（咖啡廳牆頂 3.66）
 F2 = 4.12        # 二樓地板
 DEPTH = 1.42     # 陽台深度
 WALL = 0.4       # 外牆厚度（擁有者 2026-12-25：牆太薄、像空心）；外緣在 x ±6.4、z -4.4
-ROOF = F2 + 3.3  # 屋頂地面
+ROOF = F2 + 4.0  # 屋頂地面（擁有者 2026-12-27：二樓改成 4 公尺；一樓地板面到二樓地板面本來就是 4 公尺，從一樓地板到最高處 9.1 公尺）
+HEADW = F2 + 3.08  # 二樓側窗的上緣
 CROWN = ROOF - 0.02 + 1.12   # 整棟的最高處：平屋頂四周 1.1 公尺高的牆，跟外牆是同一片（擁有者 2026-12-25：完整的長方形，屋頂不要多一節）
 
 
@@ -26,7 +27,7 @@ def grow(left, right):
     def f(x, y, z):
         rear = z < -4.3
         a, b = (-0.7, 3.7) if rear else (left(z), right(z))
-        cut = -5.95 if y > 7.3 else -4.6 if x < -0.7 else -6.2
+        cut = -5.95 if y > ROOF - 0.12 else -4.6 if x < -0.7 else -6.2
         far = AISLE if z < (cut if cut < -5 else -6.06) else 0          # 左半邊：洗手間（後牆 -6.03）不動，後面的樓梯才搬
         return x - WIDE if x < a else x + WIDE if x > b else x, y, z - DEEP - far if z < cut else z
     return f
@@ -102,7 +103,7 @@ def skin(R, top, side_top=None):
 
     def side(s):
         return lambda a, b, y0, y1: y1 > y0 and R.box(WALL, y1 - y0, b - a, s * 6.2, y0, (a + b) / 2, mWall, bevel=0)
-    up, tall = [-3.5, 3.5, F2 + 0.88, F2 + 2.48], side_top or top
+    up, tall = [-3.5, 3.5, F2 + 0.88, HEADW], side_top or top
     face(side(-1), -4.4, FRONT, [[-3.93, 3.93, 0.24, 3.26], up], tall)
     face(side(1), -4.4, FRONT, [[-3.93, 3.93, 0.24, 3.26], up], tall)
     face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, WALL, (a + b) / 2, y0, -4.2, mWall, bevel=0), -6.0, 6.0, [])
@@ -176,7 +177,7 @@ def rear_hole(x, y):
 def hull(R, mat, z1):
     """整棟的白色外殼：左右、後面、屋頂、四周矮牆、正面上緣，全部是同一塊（擁有者 2026-12-25：不要有縫隙）。z1＝做到多前面；-4.4 只做後半段（看二樓時用）"""
     L, front, deck, ceil = SHAFT[0] - SHAFT[1] / 2, 4.09 + DEPTH + 0.05, ROOF - 0.02, ROOF - 0.4
-    left = right = [(-3.93, 3.93, 0.24, 3.26), (-3.5, 3.5, F2 + 0.88, F2 + 2.48)]             # 左右一樣，中間沒有柱子（擁有者 2026-12-26）
+    left = right = [(-3.93, 3.93, 0.24, 3.26), (-3.5, 3.5, F2 + 0.88, HEADW)]             # 左右一樣，中間沒有柱子（擁有者 2026-12-26）
     def solid(x, y, z):
         if y > deck:                                                                         # 四周矮牆
             return abs(x) > 6 or z < EDGE + 0.4 or z > front - WALL
@@ -188,9 +189,9 @@ def hull(R, mat, z1):
             return abs(x) > 6.2 or (y > ceil and not (HATCH[0] < x < HATCH[1] and HATCH[2] < z < HATCH[3]))
         if abs(x) > 6:
             return not any(a < z < b and lo < y < hi for a, b, lo, hi in (left if x < 0 else right))
-        return y > F2 + 3.2 or (z < -4.0 and not (y < INSIDE[2] and any(a < x < b for a, b in INSIDE[:2])))
+        return y > F2 + 3.9 or (z < -4.0 and not (y < INSIDE[2] and any(a < x < b for a, b in INSIDE[:2])))
     zs = [EDGE, EDGE + 0.2, EDGE + 0.4, HATCH[3], -4.4, -4.0, front - WALL, front, WCWIN[0], WCWIN[1]] + [q for w in left + right for q in w[:2]]
-    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN, WCWIN[2], WCWIN[3], ESCAPE[2], HEAD, INSIDE[2]] + [q for w in left + right for q in w[2:]]
+    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.9, deck, CROWN, WCWIN[2], WCWIN[3], ESCAPE[2], HEAD, INSIDE[2]] + [q for w in left + right for q in w[2:]]
     return block(R, [-6.4, -6.2, -6, *INSIDE[0], *INSIDE[1], ESCAPE[0], ESCAPE[1], *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, *GOODS, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
 
 
@@ -472,8 +473,8 @@ def rear(R, top):
     # 逃生樓梯：折返兩段到二樓，再折返兩段從屋頂地板的開口走上停機坪（不加高，最上面一段不做扶手，才不會高出地板）。級高 18.3、級深 26.4 公分
     low = (mTread, mBlack, mPane)
     high = (M('bdoor_tread', '#8e939b', 0.7), M('bdoor_rail', '#1d1d1f', 0.45), M('bdoor_pane', '#bfe3e8', 0.06, 0.0, alpha=0.26))   # 二樓以上那兩段：看二樓時牆會切開，bdoor_ 開頭的整段收起來
-    x2, half = RUN - 9 * STEP, (F2 + TOP) / 2 + 0.02
-    for z, x0, x1, y0, y1, n in ((OUTER, FOOT, LAND, 0.09, TURN, 11), (INNER, LAND, FOOT, TURN, F2 + 0.02, 11), (OUTER, RUN, x2, F2 + 0.02, half, 9), (INNER, x2, RUN, half, TOP + 0.02, 9)):
+    x2, half = RUN - 11 * STEP, (F2 + TOP) / 2 + 0.02
+    for z, x0, x1, y0, y1, n in ((OUTER, FOOT, LAND, 0.09, TURN, 11), (INNER, LAND, FOOT, TURN, F2 + 0.02, 11), (OUTER, RUN, x2, F2 + 0.02, half, 11), (INNER, x2, RUN, half, TOP + 0.02, 11)):
         rise, go = (y1 - y0) / n, (x1 - x0) / n
         tread, rail, pane = low if y0 < F2 else high
         for k in range(n):
@@ -536,10 +537,10 @@ def balcony(R):
 def upper_front(R, mGlass):
     """二樓正面：落地窗，走出去就是陽台"""
     mWall, mFin = M('wall', '#fbfbfa', 0.8), M('fin', '#1d1d1f', 0.45)
-    sheet(R, 'z', 4.08, 0.3, (-6.05, -5.5, 5.5, 6.05), (F2, F2 + 3.0, F2 + 3.25), lambda x, y: abs(x) > 5.5 or y > F2 + 3.0, mWall)   # 玻璃一路到天花板（擁有者 2026-12-25：從外面看二樓要跟裡面一樣，牆上的牌子才不會被擋掉）
-    R.box(11.0, 2.96, 0.03, 0, F2 + 0.04, 4.05, mGlass, bevel=0)
+    sheet(R, 'z', 4.08, 0.3, (-6.05, -5.5, 5.5, 6.05), (F2, F2 + 3.7, F2 + 3.95), lambda x, y: abs(x) > 5.5 or y > F2 + 3.7, mWall)   # 玻璃一路到天花板（擁有者 2026-12-25：從外面看二樓要跟裡面一樣，牆上的牌子才不會被擋掉）
+    R.box(11.0, 3.66, 0.03, 0, F2 + 0.04, 4.05, mGlass, bevel=0)
     R.box(11.0, 0.13, 0.09, 0, F2 - 0.04, 4.05, mFin, bevel=0.004)       # 底框
     for x in (-5.5, -1.0, 1.0, 5.5):                                        # 只留門的兩邊
-        R.box(0.035, 2.96, 0.08, x, F2 + 0.04, 4.05, mFin, bevel=0.004)
+        R.box(0.035, 3.66, 0.08, x, F2 + 0.04, 4.05, mFin, bevel=0.004)
     for x in (-0.12, 0.12):
         R.box(0.03, 0.7, 0.05, x, F2 + 0.75, 4.12, mFin, bevel=0.008)

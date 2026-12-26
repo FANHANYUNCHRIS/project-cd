@@ -44,20 +44,20 @@ shell(ROOT, True)
 R = ROOT.at(0, 4.12, 0)
 R.box(12.0, 0.02, 8.0, 0, 0, 0, mFloor, bevel=0.004)
 R = ROOT.at(0, 4.14, 0)
-R.box(12.72, 3.2, 0.4, 0, 0, -4.16, mWall, bevel=0.02)
-R.box(12.78, 0.06, 0.46, 0, 3.2, -4.16, mWhite, bevel=0.01)
+R.box(12.72, 3.9, 0.4, 0, 0, -4.16, mWall, bevel=0.02)
+R.box(12.78, 0.06, 0.46, 0, 3.9, -4.16, mWhite, bevel=0.01)
 
 # 正面是落地窗和陽台，左右兩面都是白牆＋一條長窗、中間沒有柱子（擁有者 2026-12-26：左右要一樣），跟外觀的位置一樣；靠近鏡頭時網頁會把它降下來
 upper_front(ROOT, mWindow)
 for F, w, ww, n, z in ((R.at(0, 0, 0, PI / 2), 8.1, 7.0, 3, 6.16), (R.at(0, 0, 0, -PI / 2), 8.1, 7.0, 3, 6.16)):
     F.box(w, 0.88, 0.4, 0, 0, z, mWall, bevel=0.01)
-    F.box(w, 0.72, 0.4, 0, 2.48, z, mWall, bevel=0.01)
-    F.box(w + 0.04, 0.06, 0.46, 0, 3.2, z, mWhite, bevel=0.01)
+    F.box(w, 0.82, 0.4, 0, 3.08, z, mWall, bevel=0.01)
+    F.box(w + 0.04, 0.06, 0.46, 0, 3.9, z, mWhite, bevel=0.01)
     for s in (-1, 1):
-        F.box((w - ww) / 2, 1.62, 0.4, s * (w + ww) / 4, 0.87, z, mWall, bevel=0.004)
-    F.box(ww, 1.6, 0.03, 0, 0.88, z, mWindow, bevel=0)
+        F.box((w - ww) / 2, 2.22, 0.4, s * (w + ww) / 4, 0.87, z, mWall, bevel=0.004)
+    F.box(ww, 2.2, 0.03, 0, 0.88, z, mWindow, bevel=0)
     for k in range(1, n):
-        F.box(0.03, 1.6, 0.07, -ww / 2 + k * ww / n, 0.88, z, mBlack, bevel=0.003)
+        F.box(0.03, 2.2, 0.07, -ww / 2 + k * ww / n, 0.88, z, mBlack, bevel=0.003)
 
 tag(n1, 'sh_')                                                            # 牆、地板、樓下：從外面看的時候用 outside.py 的，這些收起來
 
@@ -228,7 +228,7 @@ mHood, mHood2 = M('hood_a', '#d3d6da', 0.3, 0.7), M('hood_b', '#c9cdd3', 0.25, 0
 hd = R.at(-1.25, 0, -3.58)                                                 # 排煙罩和煙管
 hd.box(2.6, 0.1, 0.78, 0, 2.12, 0, mHood, bevel=0.012)
 hd.box(2.0, 0.2, 0.46, 0, 2.22, -0.12, mHood, bevel=0.02)
-hd.cyl(0.13, 0.13, 0.78, 0.17, 2.4, -0.1, mHood2, seg=24)
+hd.cyl(0.13, 0.13, 1.48, 0.17, 2.4, -0.1, mHood2, seg=24)
 # 落地式滾筒烘豆機（自己畫的造型，不照任何一款）：機座 → 滾筒 → 正前方的圓形冷卻盤，豆子從出豆口直接落進盤子
 r = R.at(-1.92, 0, -3.42)
 r.box(0.62, 0.1, 0.8, 0, 0, 0, mBlack, bevel=0.02)
