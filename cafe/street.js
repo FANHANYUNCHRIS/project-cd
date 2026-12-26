@@ -12,25 +12,17 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     /* ── 路面、人行道、斑馬線 ── */
     const M = { road: new T.MeshStandardMaterial({ roughness: 1 }), walk: new T.MeshStandardMaterial({ roughness: 1 }), curb: new T.MeshStandardMaterial({ roughness: 0.9 }), land: new T.MeshStandardMaterial({ roughness: 1 }), grass: new T.MeshStandardMaterial({ roughness: 1 }), line: new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }) };
     const sheet = {};   // 同一種材質的平面合成一塊：[x0, x1, z0, z1, 高度]
-    /* 地下車道每一點的高度：x 從 -8 往右下降，頭尾 2.4 公尺放緩，中間 1 比 6 */
-    const slope = x => { const d = Math.max(0, Math.min(21.6, x + 8)), e = 2.4, k = 1 / 6, y = d < e ? k * d * d / (2 * e) : d < 21.6 - e ? k * (d - e / 2) : k * (21.6 - e) - k * (21.6 - d) ** 2 / (2 * e); return 0.05 - y; };
+    /* 地下車道每一點的高度：從 z＝-32.2 往店的方向下降，頭尾 2.4 公尺放緩，中間 1 比 6 */
+    const RAMP = 3.25, slope = z => { const d = Math.max(0, Math.min(21.6, z + 32.2)), e = 2.4, k = 1 / 6, y = d < e ? k * d * d / (2 * e) : d < 21.6 - e ? k * (d - e / 2) : k * (21.6 - e) - k * (21.6 - d) ** 2 / (2 * e); return 0.05 - y; };
     const lay = (k, ...r) => (sheet[k] = sheet[k] || []).push(r);
-    lay('road', -17, 17, -17.4, -11.5, 0.05);   // 後面的車道
-    [[-12, 12, 4.9, 9.5], [-9.3, 9.3, -11.9, 5.2]].forEach(([x0, x1, z0, z1], i) => {   // 門口的石板空地、店的四周
+    [[-12, 12, 4.9, 9.5], [-9.3, 9.3, -10.4, 5.2]].forEach(([x0, x1, z0, z1], i) => {   // 門口的石板空地、店的四周
         const c = new T.Mesh(new T.BoxGeometry(x1 - x0, 1.6, z1 - z0), M.curb); c.position.set((x0 + x1) / 2, -0.725 - i * 0.004, (z0 + z1) / 2); c.receiveShadow = true; scene.add(c);
     });
-    { const c = new T.Mesh(new T.BoxGeometry(54, 1.2, 28.4), M.grass); c.position.set(0, -0.56, -4.8); c.receiveShadow = true; scene.add(c); }   // 整塊平台：底下包住，靠近看不會懸空
+    for (const [x0, x1, z0, z1] of [[-27, 27, -10.4, 9.4], [-27, 1.2, -19, -10.4], [5.3, 27, -19, -10.4], [-1, 1.2, -34.6, -19], [5.3, 7.4, -34.6, -19]]) { const c = new T.Mesh(new T.BoxGeometry(x1 - x0, 1.2, z1 - z0), M.grass); c.position.set((x0 + x1) / 2, z0 < -20 ? -0.6 : -0.56, (z0 + z1) / 2); c.receiveShadow = true; scene.add(c); }   // 整塊平台：底下包住，靠近看不會懸空
     // 店對面的汽車位：d＝車頭朝向（-1 西排、1 東排），z＝車格中心；會開進開出的只有這五格，其他格停著不動的車
     const BAYS = [[-1, 23.25], [1, 23.25], [-1, 18.25], [1, 18.25], [-1, 20.75]].map(([d, z]) => ({ d, z, x: d < 0 ? -38.3 : -26.7 })), STILL = [[-1, 25.75, 0], [1, 25.75, 1], [1, 13.25, 0], [-1, 13.25, 2], [1, 15.75, 1]];
-    lay('road', -17, 17, -18.8, -17.4, 0.05);
-    lay('walk', -11.84, 11.84, 5.06, 9.34, 0.094); lay('walk', -9.14, 9.14, -11.74, 5.06, 0.094);
-    for (const z of [-14.8, -12.25]) lay('line', 7.8, 14.2, z, z + 0.09, 0.062); for (const x of [7.8, 14.11]) lay('line', x, x + 0.09, -14.8, -12.16, 0.062);   // 卸貨車位
-    for (const z of [-14.8, -12.25]) lay('line', -16, -9.7, z, z + 0.09, 0.062); for (const x of [-16, -9.79]) lay('line', x, x + 0.09, -14.8, -12.16, 0.062);   // 左後方：垃圾車的位置
-    for (let k = 0; k < 5; k++) lay('line', -47.95 + k * 0.76, -47.55 + k * 0.76, 22.1, 24.1, 0.085);   // 步道穿過員工通道的斑馬線
-    /* 店後面（擁有者 2026-12-27：後面的停車場刪掉、地留著，車停到地下一樓）：左邊是車子轉彎的地方，中間一條往地下的車道，其他是草地 */
-    lay('road', -17, -8, -25.3, -18.8, 0.05);
-    for (let k = 0; k < 5; k++) lay('line', 5.58 + k * 0.52, 5.86 + k * 0.52, -13.0, -11.94, 0.062);   // 電梯到卸貨車位：給人走的斑馬線
-    for (const z of [-13, -12.03]) lay('line', -3.93, -2.48, z, z + 0.09, 0.062); for (const x of [-3.93, -2.57]) lay('line', x, x + 0.09, -13, -11.94, 0.062); for (let k = 0; k < 3; k++) lay('line', -3.63 + k * 0.4, -3.53 + k * 0.4, -12.91, -12.03, 0.062);   // 逃生門前面禁止停車
+    lay('walk', -11.84, 11.84, 5.06, 9.34, 0.094); lay('walk', -9.14, 9.14, -15.04, 5.06, 0.094);   // 店後面多一塊 4.6 公尺深的平台，地下車道從它底下穿過去
+    for (const x of [-3.28, 6.68]) lay('walk', x - 0.85, x + 0.85, -35.2, -15.04, 0.07);   // 逃生門、電梯各一條直直的步道，走到環園車道旁邊的停靠格
     for (const [k, list] of Object.entries(sheet)) {
         const pos = [], nor = [], uv = [], idx = [];
         list.forEach(([x0, x1, z0, z1, y], i) => { for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { pos.push(x, y, z); nor.push(0, 1, 0); uv.push(x / 0.75, z / 0.75); } idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); });
@@ -109,14 +101,14 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const bush = kind([[new T.SphereGeometry(0.5, 8, 6), leaf, 0, 0.22, 0], [new T.SphereGeometry(0.34, 8, 5), leaf, 0.42, 0.14, 0.1]]);
         const birch = kind([...[[-0.16, -0.05, 0.07], [0.14, 0.1, -0.06], [0.02, -0.14, 0.02]].map(([x, z, t]) => [new T.CylinderGeometry(0.035, 0.06, 3, 7).rotateZ(t), pale, x, 1.5, z]), [new T.SphereGeometry(0.72, 9, 7).scale(1, 1.15, 1), leaf, -0.25, 3.1, 0], [new T.SphereGeometry(0.62, 9, 7), leaf, 0.4, 3.45, 0.2], [new T.SphereGeometry(0.55, 9, 7), leaf, 0.05, 4.1, -0.15]]);
         const GREEN = ['#2ea866', '#56c462', '#1f8f6e', '#40b55c', '#7cd45e', '#289968'], far = 26, spots = { pine: [[], []], round: [[], []], bush: [[], []], birch: [[], []] };
-        const open = (x, z, r) => alps.VISIT.C.some((p, i, l) => (i < alps.VISIT.a + 2 || i > alps.VISIT.b - 2) && Math.hypot(p.x - x, p.z - z) < 6.5 + r) || alps.VISIT.gates.some(g => Math.hypot(g.x - g.dx * 5 - x, g.z - g.dz * 5 - z) < 8 + r) || alps.lot(x, z, 1.4 + r) || x > -27 - r && x < -10 + r && z > -10.5 && z < 9 || x > 11 && x < 27.4 && z > -11 && z < 10 || z > 3.9 - r && Math.abs(x) < 27 || Math.abs(x) < 8.8 + r && z > -12.3 && z < 10 || Math.abs(x) < 18 && z < -11 + r && z > -26 - r || Math.abs(x) > 15 && Math.abs(x) < 39 && z < -8 && z > rearZ(Math.sign(x), Math.abs(x)) + 1 || Math.abs(x) < 14.9 + r && z > -13.5 && z < -4.6 || Math.abs(x) < 9.9 + r && z > -29 && z < 0 || alps.yard(x, z) < 1.02 || alps.near(x, z)[0] < 5.5 + r || alps.rill(x, z)[0] < 5 || alps.TRAIL.some(([a, b], i, l) => { if (!i) return false; const [c, d] = l[i - 1], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < 1.9 + r; });   // 店、正後方（不要擋到車和電梯）、門口、車道、湖邊、溪、小徑不種樹
+        const open = (x, z, r) => alps.VISIT.C.some((p, i, l) => (i < alps.VISIT.a + 2 || i > alps.VISIT.b - 2) && Math.hypot(p.x - x, p.z - z) < 6.5 + r) || alps.VISIT.gates.some(g => Math.hypot(g.x - g.dx * 5 - x, g.z - g.dz * 5 - z) < 8 + r) || alps.lot(x, z, 1.4 + r) || x > -27 - r && x < -10 + r && z > -10.5 && z < 9 || x > 11 && x < 27.4 && z > -11 && z < 10 || z > 3.9 - r && Math.abs(x) < 27 || Math.abs(x) < 8.8 + r && z > -12.3 && z < 10 || Math.abs(x) < 14 + r && z < -11 + r && z > -40 || Math.abs(x) > 15 && Math.abs(x) < 39 && z < -8 && z > rearZ(Math.sign(x), Math.abs(x)) + 1 || Math.abs(x) < 14.9 + r && z > -13.5 && z < -4.6 ||  alps.yard(x, z) < 1.02 || alps.near(x, z)[0] < 5.5 + r || alps.rill(x, z)[0] < 5 || alps.TRAIL.some(([a, b], i, l) => { if (!i) return false; const [c, d] = l[i - 1], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < 1.9 + r; });   // 店、正後方（不要擋到車和電梯）、門口、車道、湖邊、溪、小徑不種樹
         for (let i = -26; i <= 26; i++) for (let j = -25; j < 27; j++) {
             const n = i * 53 + j * 131, x = i * 2.7 + dice(n) * 1.9 - 0.95, z = 3 - j * 2.7 + dice(n + 1) * 1.9 - 0.95, r = dice(n + 2), d = Math.hypot(x, z), away = d > far ? 1 : 0; if (d > 68 || dice(n + 3) > (away ? 0.62 : 0.86)) continue;
             const k = r < 0.45 ? 'pine' : r < 0.85 ? 'round' : 'bush'; if (open(x, z, k === 'bush' ? 0.4 : 1)) continue;
             spots[k][away].push([x, z, r * 40, ((k === 'pine' ? 0.85 : 0.8) + dice(n + 4) * 0.45) * (1 + 0.45 * Math.max(0, Math.min(1, (d - 24) / 36))), GREEN[Math.floor(dice(n + 5) * GREEN.length)], Math.abs(x) < 27 && z > -19 && z < 9.4 ? 0.05 : alps.land(x, z) - 0.45]);
         }
         /* 淺綠色的樹林圍成一整圈（擁有者 2026-12-26：「綠色的樹林幫我圍成一圈」）：沿著山谷四周的山坡，店後面那片往左右、湖的對岸接成一圈 */
-        for (let r = 0; r < 8; r++) { const e = 0.74 + r * 0.045, m = Math.round(PI * 2 * 98 * e / 4.1); for (let i = 0; i < m; i++) { const n = r * 977 + i * 13 + 5000, a = (i + 0.7 * dice(n) + r * 0.5) / m * 2 * PI, q = e + (dice(n + 1) - 0.5) * 0.04, x = 100 * q * Math.cos(a), z = 18 + 100 * q * Math.sin(a), t = dice(n + 2); if (Math.abs(x) > 60 && Math.abs(z - 36) < 9 || Math.hypot(x, z) < 66 && z < 3 || dice(n + 3) > 0.86 || r < 0 && Math.abs(x) < 57) continue; const k = t < 0.45 ? 'pine' : t < 0.88 ? 'round' : 'bush'; if (Math.abs(x) > 57 && z > 0 ? Math.abs(z - 36) < 10 && x > 0 && x < 76 || alps.near(x, z)[0] < 6.5 || alps.pond(x, z) < 2.1 || alps.VISIT.gates.some(g => Math.hypot(g.x - x, g.z - z) < 11) || alps.rill(x, z)[0] < 5 : open(x, z, 1)) continue; spots[k][1].push([x, z, t * 40, 1.15 + 0.5 * dice(n + 4), GREEN[Math.floor(dice(n + 5) * GREEN.length)], alps.land(x, z) + alps.buried(x, z) - 0.45]); } }
+        for (let r = 0; r < 8; r++) { const e = 0.785 + r * 0.037, m = Math.round(PI * 2 * 122 * e / 4.3); for (let i = 0; i < m; i++) { const n = r * 977 + i * 13 + 5000, a = (i + 0.7 * dice(n) + r * 0.5) / m * 2 * PI, q = e + (dice(n + 1) - 0.5) * 0.04, x = alps.CIRCLE.r * q * Math.cos(a), z = alps.CIRCLE.z + alps.CIRCLE.r * q * Math.sin(a), t = dice(n + 2); if (Math.abs(x) > 60 && Math.abs(z - 36) < 9 || dice(n + 3) > 0.86 ) continue; const k = t < 0.45 ? 'pine' : t < 0.88 ? 'round' : 'bush'; if (alps.near(x, z)[0] < 6.5 || alps.pond(x, z) < 2.1 || alps.VISIT.gates.some(g => Math.hypot(g.x - x, g.z - z) < 11) || alps.rill(x, z)[0] < 5) continue; spots[k][1].push([x, z, t * 40, 1.15 + 0.5 * dice(n + 4), GREEN[Math.floor(dice(n + 5) * GREEN.length)], alps.land(x, z) + alps.buried(x, z) - 0.45]); } }
         // 店前面兩側的矮樹叢：讓房子像長在山裡，不擋到店和門口
         [[-17.2, 10.3], [-18.3, 10.1], [-19.4, 10.2], [14, 9.1], [15.4, 9.0], [16.5, 9.1], [21, 9.2], [22.2, 9], [-31, 11.4], [-33, 11.3]].forEach(([x, z], i) => spots.bush[0].push([x, z, i * 1.9, 0.9 + 0.5 * dice(i + 70), GREEN[i % 6], Math.abs(x) < 27 && z < 9.4 ? 0.04 : alps.land(x, z) - 0.2]));
         // 土坡上兩排常綠樹、坡腳一排矮樹，把後面的車道遮起來；公園的樹：外圍高、裡面矮
@@ -257,32 +249,39 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const gardenLoop = [[-13.6,1.5],[-15,-3],[-19,-5],[-23.3,-4],[-24,0],[-22.5,2],[-17,2],[-13.6,1.5]];
     {
         const { C, way, a } = alps.VISIT, edge = (i, o) => [C[i].x - Math.sin(way[i]) * o, C[i].z + Math.cos(way[i]) * o], run = (o, i0 = 1, i1 = a + 2) => Array.from({ length: i1 - i0 + 1 }, (_, k) => edge(i0 + k, o));
-        const south = [[3, 39.5], [72.6, 39.5]], north = [[72.6, 32.5], [29.8, 32.5, 1.4], [29.8, 30.6], [32.1, 30.6], [32.1, 14.3], [23.5, 14.3], [23.5, 30.3], [25.6, 30.3], [25.6, 32.5, 1.4], [-3, 32.5], [-29.5, 32.5, 0.6], [-29.5, 27.2], [-23.8, 27.2], [-23.8, 11.8], [-41.2, 11.8], [-41.2, 30.7], [-35.5, 30.7], [-35.5, 32.5, 1.4]];
+        const south = [[3, 39.5], [99.6, 39.5]], north = [[99.6, 32.5], [29.8, 32.5, 1.4], [29.8, 30.6], [32.1, 30.6], [32.1, 14.3], [23.5, 14.3], [23.5, 30.3], [25.6, 30.3], [25.6, 32.5, 1.4], [-3, 32.5], [-29.5, 32.5, 0.6], [-29.5, 27.2], [-23.8, 27.2], [-23.8, 11.8], [-41.2, 11.8], [-41.2, 30.7], [-35.5, 30.7], [-35.5, 32.5, 1.4]];
         plate([...run(-3.5).reverse(), ...south, ...north, ...run(3.5)], 0.062, M.road);
         const N = rounded(north), cut = N.findIndex(p => p[0] === -3), kerb = l => ribbon(l, 0.09, 0.135, M.curb);   // 斑馬線兩頭不放路緣，輪椅和嬰兒車可以直接過
-        kerb([...run(-3.5).reverse(), [-2, 39.5]]); kerb([[2, 39.5], ...rounded(south)]); kerb([[72.6, 32.5], [42.5, 32.5]]); kerb([[32.7, 32.5], ...N.slice(1, cut), [2, 32.5]]); kerb([[-2, 32.5], ...N.slice(cut), [-43.6, 32.5]]); kerb([[-53.4, 32.5], ...run(3.5).filter(p => p[0] < -53.5)]);
-        for (const l of [[[-44.45, 26.3], [-44.45, 31.6], [-43.6, 32.6], [-53.4, 32.6], [-51.2, 32], [-49.3, 30.7], [-48.4, 29], [-48.15, 26.3]], [[33.55, 26.3], [33.55, 31.6], [32.7, 32.6], [42.5, 32.6], [40.3, 32], [38.4, 30.7], [37.5, 29], [37.25, 26.3]]]) { plate(l, 0.061, M.road); kerb(l.slice(0, 3)); kerb(l.slice(3)); }   // 員工通道和馬路相接的喇叭口
+        const OUTER = 84.3, INNER = 74.1, west = run(-3.5).filter(p => p[0] < -OUTER).reverse(), west2 = run(3.5).filter(p => p[0] < -OUTER);   // 環園車道穿過公路的地方，路緣斷開
+        kerb([...west, [-OUTER, 39.5]]); kerb([[-INNER, 39.5], [-2, 39.5]]); kerb([[2, 39.5], [INNER, 39.5]]); kerb([[OUTER, 39.5], [99.6, 39.5]]); kerb([[99.6, 32.5], [OUTER, 32.5]]); kerb([[INNER, 32.5], ...N.slice(1, cut), [2, 32.5]]); kerb([[-2, 32.5], ...N.slice(cut), [-INNER, 32.5]]); kerb([[-OUTER, 32.5], ...west2]);
+        for (const a of [-1, 1]) for (const b of [-1, 1]) { const at = (x, d) => [a * x, 36 + b * d], bend = Array.from({ length: 9 }, (_, i) => { const t = i / 16 * PI; return at(OUTER - 6.9 * Math.cos(t), 10.4 - 6.9 * Math.sin(t)); }), l = [at(76.8, 10.6), at(77.7, 3.5), ...bend.slice().reverse()]; plate(a * b > 0 ? l : l.slice().reverse(), 0.061, M.road); kerb(bend); }   // 四個角的喇叭口
+        // 環園車道：一整圈正圓，寬 3.7 公尺、兩側路緣；路口和店後面停靠格的地方路緣斷開
+        alps.SPUR.forEach((q, k) => { const pts = q.C.map(p => [p.x, p.z]), rim = (f, r) => pts.filter(f).map(([x, z]) => [x * r / alps.CIRCLE.lane, 36 + (z - 36) * r / alps.CIRCLE.lane]); ribbon(pts, 1.86, 0.06, M.road, 0.05); ribbon(rim(([, z]) => Math.abs(z - 36) > 10.6, 77.95), 0.1, 0.13, M.curb, 1.3); ribbon(rim(([x, z]) => k > 1 || Math.abs(x) > 21.6, 74.05), 0.1, 0.13, M.curb, 1.3); });
+        /* 12 點鐘：左邊停垃圾車、右邊停貨車、中間接地下停車場的坡道 */
+        { const R = alps.CIRCLE.lane, on = (x, r) => [x, 36 - Math.sqrt(r * r - x * x)], row2 = (a, b, r) => Array.from({ length: 13 }, (_, i) => on(a + (b - a) * i / 12, r)), side = s => [on(s * 21.6, R - 1.95), on(s * 17.6, R - 4.55), ...row2(s * 17, s * (s < 0 ? 0.4 : 6.1), R - 4.55).slice(0, 13), [RAMP + s * 2.05, -34], [RAMP + s * 1.87, -32.9], [RAMP + s * 1.87, -32.1]], A = side(-1), B = side(1);
+          plate([...A, ...B.slice().reverse(), ...row2(21.6, -21.6, R - 1.7)], 0.0625, M.road); const end = l => l.slice(-3); kerb([...A.slice(0, 2), ...row2(-17, -4.15, R - 4.55)]); kerb([...row2(-2.4, 0.4, R - 4.55), ...end(A)]); kerb([...B.slice(0, 2), ...row2(17, 7.55, R - 4.55)]); kerb([on(5.8, R - 4.55), ...end(B)]);   // 兩條步道的地方路緣放平，推車好走
+          for (const [a, b] of [[-26, 1.1], [5.4, 26]]) plate([...row2(a, b, R - 1.95), [b, -18.9], [a, -18.9]], 0.045, M.grass); }
         plate([[-29.5, 27.2], [-29.5, 32.5, 0.6], [25.6, 32.5, 1.4], [25.6, 30.3], [23.5, 30.3], [23.5, 26.9], [-23.8, 26.9], [-23.8, 27.2]], 0.1, M.walk);
         plate([[-5, 39.5], [29.5, 39.5], [29.5, 44.9, 1], [-5, 44.9, 1]], 0.1, M.walk);
         // 標線：白色一批、黃色一批
         const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], both = l => l.flatMap(q => [q, q.map(([x, z]) => [-x, 72 - z])]), strip = (o, w, i0, i1) => [...run(o - w, i0, i1), ...run(o + w, i0, i1).reverse()], row = (n, f) => Array.from({ length: n }, (_, i) => f(i));
         const arrow = (x, z, t) => [[-1.1, -0.07], [0.2, -0.07], [0.2, -0.3], [1.1, 0], [0.2, 0.3], [0.2, 0.07], [-1.1, 0.07]].map(([u, v]) => [x + u * Math.cos(t) - v * Math.sin(t), z + u * Math.sin(t) + v * Math.cos(t)]);
         decal([...row(9, i => box(-2, 2, 32.6 + i * 0.8, 33.0 + i * 0.8)),   // 斑馬線：白線寬 40 公分、間隔 40 公分
-            ...both([box(-5.5, -5.2, 36.25, 39.2), box(29.4, 72.4, 39.2, 39.3), box(8.5, 23.5, 36.45, 36.55), box(8.4, 8.5, 36.45, 39.3), box(23.5, 23.6, 36.45, 39.3), arrow(-9.5, 37.75, 0), arrow(-20, 37.75, 0), arrow(35, 37.75, 0)]).filter(q => !(q[0][0] < -29 && q.length === 4)),   // 停止線、公車停靠格 15 × 3 公尺、行進方向
-            box(-48.5, -44.6, 29.4, 29.8),   // 員工通道出口的停止線
-            strip(-3.25, 0.05, 1, a + 2), box(-43.6, -36, 32.7, 32.8), box(-73, -53.4, 32.7, 32.8), box(-37, -5.5, 39.2, 39.3), box(5.5, 24.2, 32.7, 32.8), box(31.2, 32.7, 32.7, 32.8), box(42.5, 72.4, 32.7, 32.8),
+            ...both([box(-5.5, -5.2, 36.25, 39.2), box(29.4, 73.9, 39.2, 39.3), box(84.5, 99.4, 39.2, 39.3), box(74.25, 77.8, 43.2, 43.6), box(8.5, 23.5, 36.45, 36.55), box(8.4, 8.5, 36.45, 39.3), box(23.5, 23.6, 36.45, 39.3), arrow(-9.5, 37.75, 0), arrow(-20, 37.75, 0), arrow(35, 37.75, 0)]).filter(q => !(q[0][0] < -29 && q[0][1] > 32 && q.length === 4)),   // 停止線、公車停靠格 15 × 3 公尺、行進方向
+            ...row(8, i => box(-80.6 + i * 0.82, -80.2 + i * 0.82, 30.4, 32.2)),   // 步道穿過環園車道的斑馬線
+            strip(-3.25, 0.05, 1, 19), strip(-3.25, 0.05, 26, a + 2), box(-73.9, -36, 32.7, 32.8), box(-99.4, -84.5, 32.7, 32.8), box(-37, -5.5, 39.2, 39.3), box(5.5, 24.2, 32.7, 32.8), box(31.2, 73.9, 32.7, 32.8), box(84.5, 99.4, 32.7, 32.8),
             ...row(7, i => box(-41.2, -35.5, 11.95 + i * 2.5, 12.05 + i * 2.5)), box(-41.2, -35.2, 30.4, 30.5), ...row(7, i => box(-29.5, -23.8, 11.95 + i * 2.5, 12.05 + i * 2.5)),   // 汽車格：每格 2.5 × 5.5 公尺
             box(-41.2, -35.2, 28.95, 29.05), box(-35.3, -35.2, 27, 30.5), ...row(14, i => { const x = -41.1 + i * 0.42; return [[x, 29.05], [x + 0.1, 29.05], [x + 0.42, 30.4], [x + 0.32, 30.4]]; }),   // 無障礙車位的下車區
             ...row(7, i => box(-34.9 + i * 0.8, -34.5 + i * 0.8, 27.4, 29.2)), arrow(-31, 25, -PI / 2), arrow(-31, 15, -PI / 2), arrow(-34, 22, PI / 2), arrow(-34, 31, PI / 2),
             ...row(16, i => box(23.55, 25.6, 14.95 + i, 15.03 + i)), box(25.55, 25.63, 14.95, 30.03), box(29.75, 32.05, 30.42, 30.5), box(29.75, 32.05, 28.12, 28.2), box(29.75, 29.83, 23.95, 30.5), ...row(5, i => box(29.75, 32.05, 23.95 + i, 24.03 + i)), arrow(28.6, 27, -PI / 2), arrow(26.7, 27, PI / 2)], 0.076);
-        decal([strip(-0.1, 0.05, 1, a + 2), strip(0.1, 0.05, 1, a + 2), ...[[-28.6, -5.2], [5.2, 24.8], [30.8, 72.4]].flatMap(([p, q]) => [box(p, q, 35.85, 35.95), box(p, q, 36.05, 36.15)]), ...row(4, i => box(-36.2 + i * 2, -35.2 + i * 2, 35.95, 36.05)), ...row(3, i => box(25.4 + i * 2, 26.4 + i * 2, 35.95, 36.05))], 0.077, '#f0b820');   // 雙黃線，停車場出入口是虛線
+        decal([strip(-0.1, 0.05, 1, 19), strip(0.1, 0.05, 1, 19), strip(-0.1, 0.05, 23, a + 2), strip(0.1, 0.05, 23, a + 2), ...[[-28.6, -5.2], [5.2, 24.8], [30.8, 73.2], [79.6, 99.4]].flatMap(([p, q]) => [box(p, q, 35.85, 35.95), box(p, q, 36.05, 36.15)]), ...row(4, i => box(-36.2 + i * 2, -35.2 + i * 2, 35.95, 36.05)), ...row(3, i => box(25.4 + i * 2, 26.4 + i * 2, 35.95, 36.05))], 0.077, '#f0b820');   // 雙黃線，停車場出入口是虛線
         decal(both([box(3.4, 28.7, 39.32, 39.42), box(-13, -5.6, 39.32, 39.4)]).concat([box(29.6, 39, 39.32, 39.4), box(-41, -36.9, 32.6, 32.68), box(11.7, 21.7, 32.58, 32.66)]), 0.078, '#d43636');   // 公車站前後、消防栓前後 5 公尺禁止臨停
         decal([25.75, 23.25].map(z => [[0.12, -0.6], [-0.3, 0.1], [-0.03, 0.1], [-0.12, 0.6], [0.3, -0.12], [0.03, -0.12]].map(([u, v]) => [-36.2 + v * 0.9, z + u * 0.9])), 0.078, '#2fb888');
         ribbon(smooth(gardenLoop), 0.78, 0.099, M.walk); ribbon(smooth([[-13.6,1.5],[-13.4,5.2],[-11.9,7.1]]),0.86,0.1,M.walk); plate(Array.from({ length: 40 }, (_, i) => [-13.6 + 1.95 * Math.cos(i / 20 * PI), 1.5 + 1.95 * Math.sin(i / 20 * PI)]), 0.103, M.walk);
         ribbon([[0,9.3],[0,17.5]],2.25,0.101,M.walk);
 
         ribbon(smooth([[-11.7, 7.4], ...alps.TRAIL.slice(1, 4), [-42.2, 10.6]], 0.75), 1.17, (x, z) => x > -27 ? 0.1 : Math.max(alps.foot(x, z) + 0.02, x > -30 ? 0.1 + (x + 27) * 0.02 : -9), M.walk, 0.6);
-        for (const way of [[[-41.4, 9.6], [-43.1, 13], [-43.1, 21.6], [-43.3, 23.1], [-44.3, 23.1]], [[-48.3, 23.1], [-49.4, 23.4], ...alps.TRAIL.slice(7, -1)]]) ribbon(smooth(way, 0.6), 0.85, (x, z) => Math.max(alps.foot(x, z) + 0.02, -9), M.walk, 0.6);   // 從山洞走進來的步道，中間斷開的地方是員工通道的斑馬線：一路接到店門口，不再是一塊一塊
+        for (const way of [[[-41.4, 9.6], [-43.1, 13], [-43.1, 24], [-44.2, 28.4], [-47.5, 30.9], [-52, 31.3], [-74, 31.3]], [[-80.8, 31.3], ...alps.TRAIL.slice(10, -1)]]) ribbon(smooth(way, 0.6), 0.85, (x, z) => Math.max(alps.foot(x, z) + 0.02, -9), M.walk, 0.6);   // 從山洞走進來的步道，中間斷開的地方是環園車道的斑馬線：一路接到店門口，不再是一塊一塊
         ribbon([[-19.1,6.3],[-19.1,7.45]],0.83,0.104,M.walk);
         plate([[-20.6, 3.8, 0.4], [-17.6, 3.8, 0.4], [-17.6, 6.6], [-20.6, 6.6]], 0.101, M.walk);
     }
@@ -295,14 +294,14 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         plate(Array.from({ length: 72 }, (_, i) => pool(i / 36 * PI, 1.1)), 0.052, new T.MeshStandardMaterial({ color: '#b9bdb8', roughness: 1 })); plate(Array.from({ length: 72 }, (_, i) => pool(i / 36 * PI)), 0.066, alps.flow(new T.MeshStandardMaterial({ color: '#2ac4e2', roughness: 0.15, metalness: 0.1, emissive: '#1e8eb0', emissiveIntensity: 0.14 }), 'pool'));
     }
     /* 後面的土坡：擋在停車場、公園和進貨車道中間，上面種滿樹（擁有者 2026-12-26：不能看到後面的產業道路） */
-    const rearZ = (s, x) => { const l = alps.SPUR[s < 0 ? 0 : 1].C, i = Math.max(1, l.findIndex(p => Math.abs(p.x) > x)), a = l[i - 1], b = l[i]; return x < 17 ? -14.6 : a.z + (b.z - a.z) * (x - Math.abs(a.x)) / (Math.abs(b.x) - Math.abs(a.x)); };
+    const rearZ = () => -18.5;
     const bank = (s, x, v) => { const z0 = -10.1, z1 = Math.min(-12.1, rearZ(s, x) + 3), z = z0 + (z1 - z0) * v, e = t => t * t * (3 - 2 * t), up = e(Math.min(1, (x - 15.6) / 4)) * e(Math.max(0, Math.min(1, (31 - x) / 5))); return [s * x, (x < 27 ? 0.02 : alps.land(s * x, z) - 0.42) + 2.1 * up * Math.sin(PI * v) ** 0.8, z]; };
     for (const s of [-1, 1]) { const pos = [], idx = [], A = 40, B = 8; for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) pos.push(...bank(s, 15.6 + i / A * 15.2, j / B)); for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = i * (B + 1) + j, b = a + B + 1; idx.push(...(s > 0 ? [a, b, a + 1, a + 1, b, b + 1] : [a, a + 1, b, b, a + 1, b + 1])); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, M.grass); m.receiveShadow = m.castShadow = true; scene.add(m); free.push(g); }
     /* 樹籬、店門口的白花、公園的桌椅和遮陽傘：白桌、黑腳、白傘 */
     {
         const all = (geo, mat, list, shade = true) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach(([x, y, z, a = 1, b = 1, c = 1], i) => { o.position.set(x, y, z); o.scale.set(a, b, c); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.castShadow = shade; m.receiveShadow = true; m.userData.shadow = shade; scene.add(m); free.push(m); };
         const paint = (color, roughness = 0.6) => new T.MeshStandardMaterial({ color, roughness }), green = paint('#40a858', 1), white = paint('#f7f8f8'), ink = paint('#1d1d1f', 0.5), cube = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-        all(cube, green, [[-12.6, 0.03, -25.8, 9.2, 0.9, 0.6], [4.6, 0.03, -26.2, 25.2, 0.7, 0.7], [0.2, 0.03, -20.55, 16.4, 0.55, 0.6], [-7, 0.09, 9.08, 7.6, 0.4, 0.42], [7, 0.09, 9.08, 7.6, 0.4, 0.42], [-21, 0.03, 40.5, 30, 0.5, 0.6], [34.2, 0.03, 40.6, 6, 0.5, 0.6], [-41.9, 0.03, 21, 0.5, 0.55, 18.6], [-32.5, 0.03, 11.35, 17.2, 0.55, 0.45], [32.8, 0.03, 22.4, 0.5, 0.55, 16.4], [27.8, 0.03, 13.8, 8.8, 0.55, 0.5], [12, 0.38, 31.2, 7, 0.32, 0.62], [20.4, 0.38, 31.2, 6, 0.32, 0.62]]);
+        all(cube, green, [[0.45, 0.03, -23.8, 0.55, 0.5, 16.6], [-8.9, 0.03, -14.7, 0.5, 0.5, 5.6], [9.0, 0.03, -14.7, 0.5, 0.5, 5.6], [-7, 0.09, 9.08, 7.6, 0.4, 0.42], [7, 0.09, 9.08, 7.6, 0.4, 0.42], [-21, 0.03, 40.5, 30, 0.5, 0.6], [34.2, 0.03, 40.6, 6, 0.5, 0.6], [-41.9, 0.03, 21, 0.5, 0.55, 18.6], [-32.5, 0.03, 11.35, 17.2, 0.55, 0.45], [32.8, 0.03, 22.4, 0.5, 0.55, 16.4], [27.8, 0.03, 13.8, 8.8, 0.55, 0.5], [12, 0.38, 31.2, 7, 0.32, 0.62], [20.4, 0.38, 31.2, 6, 0.32, 0.62]]);
         all(new T.SphereGeometry(0.055, 8, 6), white, Array.from({ length: 64 }, (_, i) => { const s = i % 2 ? 1 : -1; return [s * (3.4 + 7.2 * dice(i + 5)), 0.49 + 0.03 * dice(i), 8.92 + 0.32 * dice(i + 90)]; }), false);
         all(new T.CylinderGeometry(0.62, 0.62, 0.04, 28), white, TABLES.map(([x, z]) => [x, 0.88, z])); all(new T.CylinderGeometry(0.03, 0.03, 1, 8), ink, TABLES.flatMap(([x, z], i) => [[x, 0.5, z, 1, 0.8, 1], ...(i < 2 ? [[x, 1.7, z, 0.8, 1.7, 0.8]] : [])])); all(new T.CylinderGeometry(0.28, 0.3, 0.03, 20), ink, TABLES.map(([x, z]) => [x, 0.11, z]));
         all(new T.ConeGeometry(1.45, 0.42, 8), white, TABLES.slice(0, 2).map(([x, z]) => [x, 2.6, z])); /* 後面兩桌在樹蔭下，不撐傘 */ all(new T.CylinderGeometry(0.21, 0.21, 0.05, 20), white, TABLES.flatMap(([x, z]) => [-0.85, 0.85].map(s => [x + s, 0.47, z]))); all(new T.CylinderGeometry(0.025, 0.12, 0.42, 10), ink, TABLES.flatMap(([x, z]) => [-0.85, 0.85].map(s => [x + s, 0.3, z])));
@@ -357,37 +356,41 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         { const near = new T.Group(), lod = new T.LOD(); lod.addLevel(near, 0); lod.addLevel(new T.Object3D(), 150); scene.add(lod); const add = (...a) => near.add(put(...a)), rail = [], pane = [], line = (pts, y, gap = 2) => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], l = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(l / gap)), t = -Math.atan2(d - b, c - a); for (const [h, w] of [[1.06, 0.05], [0.08, 0.03]]) rail.push([(a + c) / 2, y + h, (b + d) / 2, l + 0.04, w, w, t]); pane.push([(a + c) / 2, y + 0.11, (b + d) / 2, l, 0.93, 0.012, t]); for (let k = i > 1 ? 1 : 0; k <= n; k++) rail.push([a + (c - a) * k / n, y, b + (d - b) * k / n, 0.05, 1.08, 0.05, t]); } };
           for (const s of [-1, 1]) { line([[s * 3.35, 27.12], [s * 23.3, 27.12]], 0.1); line([[s * 3.35, 17.1], [s * 7.2, 17.1]], 0.05); }
           line([[7.56, 13.6], [7.56, 19.32], [12.44, 19.32], [12.44, 13.6]], 0.13, 1.6);
-          line(Array.from({ length: 33 }, (_, i) => { const a = (52 + i * 76 / 32) * PI / 180; return [60.6 * Math.cos(a), 18 + 60.6 * Math.sin(a)]; }), 0.2, 9);   // 綠地步道靠近河的那一段
+          line(Array.from({ length: 33 }, (_, i) => { const a = (52 + i * 76 / 32) * PI / 180; return [84.4 * Math.cos(a), 36 + 84.4 * Math.sin(a)]; }), 0.2, 9);   // 綠地步道靠近河的那一段
           { const { C, way, a } = alps.VISIT; line([-3, -2, -1, 0, 1].map(i => a + i).map(i => [C[i].x - Math.sin(way[i]) * 3.72, C[i].z + Math.cos(way[i]) * 3.72]), 0.12); }   // 山洞口：人行道和車道中間
           add(cube, ink, rail); near.add(put(cube, glass, pane, false));   // 中間是玻璃：沒有橫桿可以踩著爬，也沒有大空隙
           const buoy = [[6.6, 27.3, 0], [-15.2, 27.3, 0], [12.3, 13.3, 0]], ring = new T.TorusGeometry(0.3, 0.07, 10, 28), band = fuse([0, 1, 2, 3].map(i => new T.TorusGeometry(0.3, 0.076, 10, 5, 0.42).rotateZ(i * PI / 2 + 0.58)));
           add(cube, white, buoy.map(([x, z]) => [x, 0.05, z, 0.07, 1.75, 0.07])); add(ring, tone('#e8542e', 0.5), buoy.map(([x, z]) => [x, 1.42, z + 0.09])); add(band, white, buoy.map(([x, z]) => [x, 1.42, z + 0.09]));
-          const lathe = new T.LatheGeometry([[0.17, 0], [0.17, 0.05], [0.1, 0.07], [0.1, 0.52], [0.14, 0.54], [0.14, 0.58], [0.1, 0.62], [0.06, 0.7], [0, 0.72]].map(p => new T.Vector2(...p)), 16), hyd = fuse([lathe, new T.CylinderGeometry(0.05, 0.05, 0.36, 10).rotateZ(PI / 2).translate(0, 0.42, 0), new T.CylinderGeometry(0.065, 0.065, 0.15, 10).rotateX(PI / 2).translate(0, 0.36, 0.12)]); add(hyd, tone('#d8343c', 0.45), [[16.7, 0.1, 31.8], [13.9, 0.05, -10.6]]);   // 消防栓：店前、店後各一
-          add(cube, tone('#474b50', 0.8), [...[-26, -18, -10, 10, 18, 46, 54].flatMap(x => [[x, 0.066, 32.98, 0.55, 0.012, 0.26], [-x, 0.066, 39.02, 0.55, 0.012, 0.26]]), [0, 0.056, -18.6, 33.6, 0.01, 0.13], [-32.5, 0.066, 11.95, 0.55, 0.012, 0.3], [27.8, 0.066, 14.45, 0.55, 0.012, 0.3]], false);   // 水溝蓋
-          for (const k of [0, 1]) { const x = k ? 54.5 : -55.6, z = k ? 40.6 : 29.7, r = k ? -PI / 2 : PI / 2; near.add(tint2(face(0.75, 1.55, (g, w, h) => { const u = w / 100; g.fillStyle = '#f7f8f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8232a'; g.beginPath(); g.arc(50 * u, 50 * u, 43 * u, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(50 * u, 50 * u, 32 * u, 0, 7); g.fill(); g.fillStyle = '#1d1d1f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${44 * u}px "League Spartan",sans-serif`; g.fillText('30', 50 * u, 53 * u); g.fillStyle = '#1e77c9'; g.fillRect(7 * u, 104 * u, 86 * u, 94 * u); g.fillStyle = '#ffffff'; g.font = `700 ${25 * u}px "Noto Sans TC",sans-serif`; ['前有隧道', '開頭燈', '注意行人'].forEach((t, i) => g.fillText(t, 50 * u, (123 + i * 29) * u, 80 * u)); }), x + (k ? -0.06 : 0.06), 2.15, z, 0, r)); add(cube, ink, [[x, 0, z, 0.08, 2.95, 0.08]]); } }
-        /* 員工通道出口離山洞近（另一個 AI 用土木角度複查的建議）：先停再開的標誌、對面一面反射鏡 */
+          const lathe = new T.LatheGeometry([[0.17, 0], [0.17, 0.05], [0.1, 0.07], [0.1, 0.52], [0.14, 0.54], [0.14, 0.58], [0.1, 0.62], [0.06, 0.7], [0, 0.72]].map(p => new T.Vector2(...p)), 16), hyd = fuse([lathe, new T.CylinderGeometry(0.05, 0.05, 0.36, 10).rotateZ(PI / 2).translate(0, 0.42, 0), new T.CylinderGeometry(0.065, 0.065, 0.15, 10).rotateX(PI / 2).translate(0, 0.36, 0.12)]); add(hyd, tone('#d8343c', 0.45), [[16.7, 0.1, 31.8], [8.5, 0.09, -12.4]]);   // 消防栓：店前、店後各一
+          add(cube, tone('#474b50', 0.8), [...[-26, -18, -10, 10, 18, 46, 54].flatMap(x => [[x, 0.066, 32.98, 0.55, 0.012, 0.26], [-x, 0.066, 39.02, 0.55, 0.012, 0.26]]), [-32.5, 0.066, 11.95, 0.55, 0.012, 0.3], [27.8, 0.066, 14.45, 0.55, 0.012, 0.3]], false);   // 水溝蓋
+          for (const k of [0, 1]) { const x = k ? 66 : -66, z = k ? 40.6 : 29.7, r = k ? -PI / 2 : PI / 2; near.add(tint2(face(0.75, 1.55, (g, w, h) => { const u = w / 100; g.fillStyle = '#f7f8f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8232a'; g.beginPath(); g.arc(50 * u, 50 * u, 43 * u, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(50 * u, 50 * u, 32 * u, 0, 7); g.fill(); g.fillStyle = '#1d1d1f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${44 * u}px "League Spartan",sans-serif`; g.fillText('30', 50 * u, 53 * u); g.fillStyle = '#1e77c9'; g.fillRect(7 * u, 104 * u, 86 * u, 94 * u); g.fillStyle = '#ffffff'; g.font = `700 ${25 * u}px "Noto Sans TC",sans-serif`; ['前有隧道', '開頭燈', '注意行人'].forEach((t, i) => g.fillText(t, 50 * u, (123 + i * 29) * u, 80 * u)); }), x + (k ? -0.06 : 0.06), 2.15, z, 0, r)); add(cube, ink, [[x, 0, z, 0.08, 2.95, 0.08]]); } }
+        /* 環園車道出口離山洞近（另一個 AI 用土木角度複查的建議）：先停再開的標誌、對面一面反射鏡 */
         { const near = new T.Group(), lod = new T.LOD(); lod.addLevel(near, 0); lod.addLevel(new T.Object3D(), 150); scene.add(lod); const add = (...a) => near.add(put(...a));
-          const stop = tint2(face(0.7, 0.7, (g, w, h) => { const oct = (r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) g.lineTo(w / 2 + r * w * Math.cos((i + 0.5) * PI / 4), h / 2 + r * w * Math.sin((i + 0.5) * PI / 4)); g.fill(); }; oct(0.53, '#ffffff'); oct(0.49, '#d8232a'); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${w * 0.56}px "Noto Sans TC",sans-serif`; g.fillText('停', w / 2, h * 0.53); }), -48.95, 2.35, 27.54, 0, PI); stop.geometry = new T.CircleGeometry(0.37, 8, PI / 8); near.add(stop);
-          add(cube, ink, [[-48.95, 0, 27.6, 0.07, 2.75, 0.07]]); add(cube, tone('#e8862e', 0.5), [[-46.3, 0, 40.7, 0.09, 2.5, 0.09]]);
-          add(new T.CylinderGeometry(0.46, 0.46, 0.07, 28).rotateX(PI / 2), tone('#e8862e', 0.5), [[-46.3, 2.75, 40.7]]); add(new T.SphereGeometry(0.9, 24, 8, 0, 2 * PI, 0, 0.48).rotateX(-PI / 2).translate(0, 0, 0.76), new T.MeshStandardMaterial({ color: '#d8e8f0', roughness: 0.15, emissive: '#9fc4d8', emissiveIntensity: 0.25 }), [[-46.3, 2.75, 40.69]]); }
+          const stop = tint2(face(0.7, 0.7, (g, w, h) => { const oct = (r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) g.lineTo(w / 2 + r * w * Math.cos((i + 0.5) * PI / 4), h / 2 + r * w * Math.sin((i + 0.5) * PI / 4)); g.fill(); }; oct(0.53, '#ffffff'); oct(0.49, '#d8232a'); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${w * 0.56}px "Noto Sans TC",sans-serif`; g.fillText('停', w / 2, h * 0.53); }), -79.2, 2.35, 27.54, 0, PI); stop.geometry = new T.CircleGeometry(0.37, 8, PI / 8); near.add(stop); const stop2 = stop.clone(); stop2.position.set(79.2, 2.35, 44.46); stop2.rotation.y = 0; near.add(stop2);
+          add(cube, ink, [[-79.2, 0, 27.6, 0.07, 2.75, 0.07], [79.2, 0, 44.4, 0.07, 2.75, 0.07]]); add(cube, tone('#e8862e', 0.5), [[-71.5, 0, 41, 0.09, 2.5, 0.09]]);
+          add(new T.CylinderGeometry(0.46, 0.46, 0.07, 28).rotateX(PI / 2), tone('#e8862e', 0.5), [[-71.5, 2.75, 41]]); add(new T.SphereGeometry(0.9, 24, 8, 0, 2 * PI, 0, 0.48).rotateX(-PI / 2).translate(0, 0, 0.76), new T.MeshStandardMaterial({ color: '#d8e8f0', roughness: 0.15, emissive: '#9fc4d8', emissiveIntensity: 0.25 }), [[-71.5, 2.75, 40.99]]); }
         /* 店後面：員工停車場的配件，和車庫改成的包裝出貨區＋冷藏庫（擁有者 2026-12-26） */
         { const slab = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.receiveShadow = true; scene.add(b); free.push(b.geometry); };
-          /* 往地下一樓的車道（擁有者 2026-12-27：後面的停車場刪掉、保留那塊地，停車場改到地下一樓）：寬 3.7 公尺、最陡 1 比 6、上下兩頭放緩；單車道，上下車由號誌輪流放行。
-             四周 1.1 公尺欄杆、上下各一道截水溝；右半段走在草地底下 */
-          slab(9.2, 1, 6.9, -12.6, -0.46, -22.2, M.walk); slab(25.2, 1, 2.6, 4.6, -0.455, -20.05, M.grass); slab(34.4, 1, 1.3, 0, -0.456, -25.92, M.grass); slab(8.2, 0.42, 3.9, 13.1, -0.165, -23.3, M.grass);
-          { const N = 44, pos = [], idx = []; for (let i = 0; i <= N; i++) { const x = -8.4 + i * 0.53; for (const z of [-25.17, -21.43]) pos.push(x, slope(x), z); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(pos.flatMap((v, i) => i % 3 === 0 ? [pos[i] / 0.75, pos[i + 2] / 0.75] : []), 2)); g.setIndex(idx); g.computeVertexNormals(); const e = new T.Mesh(g, M.road); e.receiveShadow = true; scene.add(e); free.push(g); }
-          const dim = tone('#d9dcdf', 0.85);
-          put(cube, dim, [[4.4, -4, -25.27, 25.4, 4.22, 0.2], [4.4, -4, -21.33, 25.4, 4.22, 0.2], [9, -0.36, -23.3, 0.2, 0.58, 3.8]]);
-          put(cube, new T.MeshBasicMaterial({ color: '#17181b' }), [[9.5, -4, -23.3, 0.1, 3.7, 3.84]], false);   // 車道口裡面：暗下去的地下段
-          put(cube, ink, [...[-25.27, -21.33].flatMap(z => [[0.4, 1.29, z, 17.3, 0.05, 0.05], [0.4, 0.74, z, 17.3, 0.025, 0.025], [0.4, 0.42, z, 17.3, 0.025, 0.025], ...Array.from({ length: 12 }, (_, i) => [-8.22 + i * 1.568, 0.22, z, 0.045, 1.1, 0.045])]), [9.03, 1.29, -23.3, 0.05, 0.05, 3.94], [9.03, 0.74, -23.3, 0.025, 0.025, 3.94], [9.03, 0.42, -23.3, 0.025, 0.025, 3.94],
-            [-8.25, 0.055, -23.3, 0.3, 0.012, 3.7], [8.6, slope(8.6) + 0.005, -23.3, 0.3, 0.03, 3.7], [-8.8, 0.05, -20.9, 0.09, 1.5, 0.09], [-8.8, 1.45, -20.9, 0.2, 0.5, 0.2]]);   // 欄杆、上下截水溝、入口號誌
-          put(cube, new T.MeshBasicMaterial({ color: '#35d07f' }), [[-8.91, 1.54, -20.9, 0.02, 0.12, 0.12]], false); put(cube, new T.MeshBasicMaterial({ color: '#5a2226' }), [[-8.91, 1.76, -20.9, 0.02, 0.12, 0.12]], false);
-          put(cube, new T.MeshBasicMaterial({ color: '#fff6e4' }), [[13, -0.42, -23.3, 7.6, 0.03, 0.1], [0.4, -0.1, -25.16, 16.6, 0.025, 0.012]], false);   // 地下段的燈、車道牆上一條細燈
-          tint2(face(3.4, 0.46, (g, w, h) => { g.fillStyle = '#1d1d1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${h * 0.56}px "Noto Sans TC",sans-serif`; g.fillText('B1 員工停車　限高 2.1 公尺', w / 2, h * 0.52); }, 1024), 8.89, -0.06, -23.3, 0, -PI / 2);
-          // 草地上：地下室的排風口、收在矮牆裡的垃圾暫存
-          put(cube, white, [[15.2, 0.04, -20.2, 1.5, 1.0, 1.1], [11.4, 0.05, -21.05, 4.3, 1.5, 0.12], [9.3, 0.05, -20.05, 0.12, 1.5, 1.9], [13.5, 0.05, -20.05, 0.12, 1.5, 1.9]]);
-          put(cube, ink, [...Array.from({ length: 6 }, (_, i) => [15.2, 0.2 + i * 0.12, -19.64, 1.24, 0.05, 0.02]), [11.4, 1.55, -21.05, 4.3, 0.05, 0.2], [9.3, 1.55, -20.05, 0.2, 0.05, 1.9], [13.5, 1.55, -20.05, 0.2, 0.05, 1.9]]);
-          put(cube, tone('#1d1d1f', 0.6), [[10.2, 0.05, -20.45, 0.8, 1.05, 0.8]]); put(cube, cyan, [[11.4, 0.05, -20.45, 0.8, 1.05, 0.8]]); put(cube, tone('#ff7eb3', 0.5), [[12.6, 0.05, -20.45, 0.8, 1.05, 0.8]]); put(cube, grey, [10.2, 11.4, 12.6].map(x => [x, 1.1, -20.45, 0.86, 0.08, 0.86]));   // 一般、回收、廚餘
+          /* 往地下一樓的車道（擁有者 2026-12-27：停車場從環園車道的 12 點鐘直直開進店後面）：寬 3.7 公尺、最陡 1 比 6、上下兩頭放緩；單車道，上下車由號誌輪流放行。
+             兩邊 1.1 公尺欄杆、上下各一道截水溝；最後 4.6 公尺走在店後面的平台底下，淨高 2.1 公尺以上 */
+          const L = RAMP - 1.95, R = RAMP + 1.95, END = -15.2;
+          slab(L + 9.3, 1.6, 4.8, (L - 9.3) / 2, -0.729, -12.8, M.curb); slab(9.3 - R, 1.6, 4.8, (R + 9.3) / 2, -0.729, -12.8, M.curb); slab(R - L, 0.3, 4.8, RAMP, -0.08, -12.8, M.curb);
+          { const N = 44, pos = [], idx = []; for (let i = 0; i <= N; i++) { const z = -32.3 + i * 0.5; for (const x of [RAMP + 1.87, RAMP - 1.87]) pos.push(x, slope(z) + 0.004, z); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(pos.flatMap((v, i) => i % 3 === 0 ? [pos[i] / 0.75, pos[i + 2] / 0.75] : []), 2)); g.setIndex(idx); g.computeVertexNormals(); const e = new T.Mesh(g, M.road); e.receiveShadow = true; scene.add(e); free.push(g); }
+          const dim = tone('#d9dcdf', 0.85), ZC = (END - 32.2) / 2, ZL = END + 32.2;
+          put(cube, dim, [L, R].map(x => [x, -4, -21.4, 0.2, 4.2, 21.6]));
+          put(cube, new T.MeshBasicMaterial({ color: '#17181b' }), [[RAMP, -4, -10.75, 3.84, 3.8, 0.1]], false);   // 車道口裡面：暗下去的地下段
+          put(cube, ink, [...[L, R].flatMap(x => [[x, 1.27, ZC, 0.05, 0.05, ZL], [x, 0.24, ZC, 0.03, 0.03, ZL], ...Array.from({ length: 12 }, (_, i) => [x, 0.2, -32.17 + i * ZL / 11, 0.045, 1.1, 0.045])]), [RAMP, 1.27, END - 0.03, 3.94, 0.05, 0.05], [RAMP, 0.28, END - 0.03, 3.94, 0.03, 0.03],
+            [RAMP, 0.058, -32.35, 3.7, 0.012, 0.3], [RAMP, slope(-16) + 0.005, -16, 3.7, 0.03, 0.3], [0.7, 0.05, -34.1, 0.09, 1.5, 0.09], [0.7, 1.45, -34.1, 0.2, 0.5, 0.2]]);   // 欄杆、上下截水溝、入口號誌
+          put(cube, glass, [...[L, R].map(x => [x, 0.27, ZC, 0.012, 1, ZL]), [RAMP, 0.31, END - 0.03, 3.86, 0.96, 0.012]], false);   // 欄杆中間是玻璃，沒有大空隙
+          put(cube, new T.MeshBasicMaterial({ color: '#35d07f' }), [[0.7, 1.54, -34.21, 0.12, 0.12, 0.02]], false); put(cube, new T.MeshBasicMaterial({ color: '#5a2226' }), [[0.7, 1.76, -34.21, 0.12, 0.12, 0.02]], false);
+          put(cube, new T.MeshBasicMaterial({ color: '#fff6e4' }), [[RAMP, -0.27, -13, 0.1, 0.03, 4], [L + 0.11, -0.1, ZC, 0.012, 0.025, ZL - 0.5], [R - 0.11, -0.1, ZC, 0.012, 0.025, ZL - 0.5]], false);   // 地下段的燈、車道牆上兩條細燈
+          slab(3.7, 0.4, 0.12, RAMP, 0.05, END - 0.08, new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.5 }));
+          tint2(face(3.4, 0.36, (g, w, h) => { g.fillStyle = '#1d1d1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${h * 0.56}px "Noto Sans TC",sans-serif`; g.fillText('B1 員工停車　限高 2.1 公尺', w / 2, h * 0.52); }, 1024), RAMP, 0.05, END - 0.15, 0, PI);
+          // 停靠格旁邊：收在矮牆裡的垃圾暫存（開口朝車道）；平台旁邊：地下室的排風口
+          put(cube, white, [[7.9, 0.09, -11.3, 1.5, 1.0, 1.0], [-13, 0.05, -30.4, 4.3, 1.5, 0.12], [-15.1, 0.05, -31.3, 0.12, 1.5, 1.9], [-10.9, 0.05, -31.3, 0.12, 1.5, 1.9]]);
+          put(cube, ink, [...Array.from({ length: 6 }, (_, i) => [7.9, 0.25 + i * 0.12, -11.81, 1.24, 0.05, 0.02]), [-13, 1.55, -30.4, 4.3, 0.05, 0.2], [-15.1, 1.55, -31.3, 0.2, 0.05, 1.9], [-10.9, 1.55, -31.3, 0.2, 0.05, 1.9]]);
+          put(cube, tone('#1d1d1f', 0.6), [[-14.2, 0.05, -31, 0.8, 1.05, 0.8]]); put(cube, cyan, [[-13, 0.05, -31, 0.8, 1.05, 0.8]]); put(cube, tone('#ff7eb3', 0.5), [[-11.8, 0.05, -31, 0.8, 1.05, 0.8]]); put(cube, grey, [-14.2, -13, -11.8].map(x => [x, 1.1, -31, 0.86, 0.08, 0.86]));   // 一般、回收、廚餘
+          put(cube, M.walk, [[-13, 0.02, -31.6, 4.4, 0.04, 2.6]], false);
           const inn = (...a) => stock.add(put(...a)), steel = tone('#c9cdd3', 0.35);
           inn(cube, white, [[-0.3, 0.11, -6.32, 2.75, 2.5, 2.75], [-1, 0.96, -8.95, 2.7, 0.06, 0.95], ...[0.4, 0.95, 1.5, 2.05].map(y => [2.45, y, -5.25, 2, 0.04, 0.55]), [4.65, 0.45, -7.5, 0.6, 0.04, 0.95], [4.65, 1, -7.5, 0.6, 0.04, 0.95], ...[-1, -0.7, -0.4].map(x => [x - 1, 1.02, -9.1, 0.22, 0.32, 0.13])]);   // 冷藏庫、包裝桌、層架、推車、紙袋
           inn(cube, steel, [[-0.3, 0.16, -7.72, 1, 2.1, 0.05], [-0.7, 2.61, -6.2, 1.1, 0.36, 0.8], [-0.65, 1.02, -8.9, 0.4, 0.06, 0.34]]);
@@ -541,7 +544,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const aisle = b => b.d < 0 ? -34.7 : -30.3, exitAt = b => [b.x + (b.d < 0 ? 1.9 : -1.9), b.z + 1.25];   // 下車的位置、走在通道的哪一邊
     function drivesOff(p) { const b = p.car, [dx, dz] = exitAt(b); p.todo.push(...[...WALK].reverse().slice(1, -1).map(([x, z]) => go(x, z)), { hold: () => !mover && (p.lotWalk = true) }, go(aisle(b), 28.3), go(aisle(b), dz), go(dx, dz), { run() { p.lotWalk = false; p.car = null; p.at = 'E1'; p.from = null; p.done = false; p.rest = true; if (p.kid) p.kid.rest = true; b.state = 'off'; } }); }
     /* 雙向公車（擁有者 2026-12-26：雙向都要有公車，站牌對面也要有一個）：d＝1 從左邊山洞開往右邊、停靠湖這側；d＝-1 反方向、停靠店這側。x 都用「往前開了多遠」算，另一邊轉 180 度就好 */
-    let busMesh = null; const STOP = 15.4, buses = [1, -1].map((d, i) => ({ d, i, state: 'idle', x: -76, v: 0, stay: 0, timer: i ? 34 : 12, dropped: false, wait: [], lamp: null })), S = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    let busMesh = null; const STOP = 15.4, buses = [1, -1].map((d, i) => ({ d, i, state: 'idle', x: -102, v: 0, stay: 0, timer: i ? 34 : 12, dropped: false, wait: [], lamp: null })), S = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     const roadZ = x => { const { C } = WAYIN; if (x > C[1].x) return 36; let i = 1; while (i < C.length - 2 && C[i + 1].x > x) i++; return C[i].z + (C[i + 1].z - C[i].z) * (C[i].x - x) / (C[i].x - C[i + 1].x); };
     const busAt = (b, x) => [b.d * x, roadZ(b.d * x) + b.d * (1.75 + 0.36 * (S(1, 12, x) - S(18, 29, x)))], hideBus = b => { obj.position.set(-900, -900, 0); obj.scale.setScalar(0.0001); obj.updateMatrix(); busMesh.set(b.i, obj.matrix); if (b.lamp) b.lamp.visible = false; };
     const passing = b => b.state === 'in' && b.x > -34 && b.x < 7;   // 公車正要通過斑馬線：要留夠長，走得慢的長輩踏出去時公車還煞得住
@@ -555,7 +558,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const crossing = guests.some(p => !p.rest && Math.abs(p.root.position.x) < 3.6 && Math.abs(p.root.position.z - 36) < 5.3);
         buses.forEach(b => {
             const west = b.d > 0;   // 從左邊山洞出來的那班
-            if (b.state === 'idle') { b.timer -= dt; if (b.timer <= 0 && (open || b.wait.length) && !(west && mover) && (west || !inFront())) { b.state = 'in'; b.x = -76; b.v = 6.5; b.dropped = false; } return; }
+            if (b.state === 'idle') { b.timer -= dt; if (b.timer <= 0 && (open || b.wait.length) && !(west && mover) && (west || !inFront())) { b.state = 'in'; b.x = -102; b.v = 6.5; b.dropped = false; } return; }
             if (b.state === 'in') {
                 const dist = STOP - b.x, stop = b.x < -10 && crossing;   // 有人在過馬路：停在停止線後面等
                 const want = Math.min(7.2, Math.max(0.4, dist * 0.48), stop ? Math.max(0, (-10.5 - b.x) * 0.8) : 9);
@@ -571,16 +574,16 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
                     }
                 }
                 if (b.stay <= 0 && (west || !mover && !outFront(0)) && (b.stay < -8 || !b.wait.some(q => q.todo.length === 2))) { b.state = 'out'; b.v = 0; }
-            } else { b.v = Math.min(8.5, b.v + 2.4 * dt); b.x += b.v * dt; if (b.x > 76) { b.state = 'idle'; b.timer = 40 + Math.random() * 16; hideBus(b); return; } }
+            } else { b.v = Math.min(8.5, b.v + 2.4 * dt); b.x += b.v * dt; if (b.x > 102) { b.state = 'idle'; b.timer = 40 + Math.random() * 16; hideBus(b); return; } }
             const [x, z] = busAt(b, b.x), A = busAt(b, b.x - 2.4), B = busAt(b, b.x + 2.4), turn = -Math.atan2(B[1] - A[1], B[0] - A[0]);
             obj.position.set(x, 0.07, z); obj.rotation.set(0, turn, 0); obj.scale.setScalar(1); obj.updateMatrix(); busMesh.set(b.i, obj.matrix); b.lamp.visible = !daylight; b.lamp.position.set(x, 0.07, z); b.lamp.rotation.y = turn;
         });
     }
     // 左邊山洞口那段路有公車時，停車場的車先不動
     /* 工作車（貨車、垃圾車、店員）走前面的馬路時，公車和客人的車讓它先走：inFront＝正從右邊山洞進來、outFront＝正要從左邊山洞出去，都提早幾秒算 */
-    const inFront = () => { const k = (clock + 18) % ROUND, j = ((clock + shift0) % WEEK + WEEK) % WEEK; return come.t >= 0 && come.t < START[1] + 22 || open && (k > ROUND - 6 || k < 8.5 || j > WEEK - 6 || j < 8.5); };
-    const outFront = early => { const k = (clock + 18) % ROUND - DOCK.in - DOCK.stay, j = ((clock + shift0) % WEEK + WEEK) % WEEK - HAUL.in - HAUL.stay; return away.t >= 0 && away.t < 999 || supply(clock).x < 300 && k > 8 - early && k < DOCK.out + 1 || refuse(clock).x < 300 && j > 8 - early && j < HAUL.out + 1; };
-    const crossBusy = () => [supply(clock).x, refuse(clock).x, ...fleet.map(c => c.px ?? 999)].some(x => x < -44 && x > -84);   // 左邊通道的斑馬線：有車快到了，走路的人先等
+    const inFront = () => { const k = (clock + 18) % ROUND, j = ((clock + shift0) % WEEK + WEEK) % WEEK; return come.t >= 0 && come.t < START[1] + 12 || open && (k > ROUND - 6 || k < 11.5 || j > WEEK - 6 || j < 11.5); };
+    const outFront = early => { const k = (clock + 18) % ROUND - DOCK.in - DOCK.stay, j = ((clock + shift0) % WEEK + WEEK) % WEEK - HAUL.in - HAUL.stay; return away.t >= 0 && away.t < 999 || supply(clock).x < 300 && k > 12 - early && k < DOCK.out + 1 || refuse(clock).x < 300 && j > 12 - early && j < HAUL.out + 1; };
+    const crossBusy = () => [supply(clock).x, refuse(clock).x, ...fleet.map(c => c.px ?? 999)].some(x => x < -76 && x > -121);   // 環園車道的斑馬線：有車快到了，走路的人先等
     const busy2 = () => buses.some(b => b.d > 0 ? b.state === 'in' && b.x < -22 : b.state === 'out');
     function visitors(dt) {
         if (still && stillOn !== open) { stillOn = open; still.forEach(s => s.g.count(open ? s.n : s.rest)); }
@@ -638,7 +641,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
             if (d > 4) { r.x = x; r.z = z; } else if (d > (p.moving ? 0.04 : 0.22)) { const v = Math.min(m.pace + d * 1.6, 2.2), k = Math.min(d, v * dt); r.x += dx / d * k; r.z += dz / d * k; pace = v; p.moving = true; face = m.pace && d < 0.4 ? m.yaw : Math.atan2(dx, dz); } else { p.moving = false; face = m.yaw; }
         } else while (!s || s.run) { if (s) { s.run(); p.todo.shift(); } else street(p); s = p.todo[0]; }
         const walk = (x, z, fast) => {
-            const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz); if (d < 0.06) return true; const kerbGap = Math.abs(r.z - 36); if (kerbGap > 3.6 && kerbGap < 4.3 && Math.abs(r.x) < 3.6 && dz * (36 - r.z) > 0 && buses.some(b => b.state === 'in' && b.x < 7 && (b.x > -10 || b.x > -19 && b.v > 3))) return false; if (Math.abs(r.z - 23) < 3.5 && Math.abs(r.x + 46.3) > 2.1 && Math.abs(r.x + 46.3) < 2.8 && dx * (r.x + 46.3) < 0 && crossBusy()) return false;   // 公車已經煞不住了：站在路邊等它過去；員工通道有車也一樣
+            const dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz); if (d < 0.06) return true; const kerbGap = Math.abs(r.z - 36); if (kerbGap > 3.6 && kerbGap < 4.3 && Math.abs(r.x) < 3.6 && dz * (36 - r.z) > 0 && buses.some(b => b.state === 'in' && b.x < 7 && (b.x > -10 || b.x > -19 && b.v > 3))) return false; if (Math.abs(r.z - 31.3) < 1.5 && Math.abs(r.x + 77.4) > 3.5 && Math.abs(r.x + 77.4) < 4.2 && dx * (r.x + 77.4) < 0 && crossBusy()) return false;   // 公車已經煞不住了：站在路邊等它過去；員工通道有車也一樣
             let v = fast ? Math.max(1.22, p.speed * 1.3) : p.speed;
             for (const q of guests) if (q !== p && q !== p.kid && !q.sitting && !q.rest) { const ax = q.root.position.x - r.x, az = q.root.position.z - r.z, f = (ax * dx + az * dz) / d; if (f > 0 && f < 0.85 && Math.abs(ax * dz - az * dx) / d < 0.3 && Math.cos(q.yaw - Math.atan2(dx, dz)) > 0.3) v = Math.min(v, q.pace * 0.9); }   // 前面有同方向的人就慢下來
             if (v < 0.05) { p.stuck = (p.stuck || 0) + dt; if (p.stuck > 3) v = p.speed; } else p.stuck = 0;   // 卡住太久就直接走
@@ -689,41 +692,43 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     }
     /* ── 進貨：貨車從右邊山洞進來、走員工通道繞到店後面、停在房子右後方的卸貨車位，再往前開走，沒有倒車。不停在車庫、逃生門、電梯和側門的正前方（擁有者 2026-12-25：停車庫前面會擋動線） ──
        送貨員（擁有者 2026-12-25）：抱著箱子搭電梯上二樓，放進走廊牆邊的金屬收納櫃，再搭電梯下來離開。秒數從車停好開始算；電梯的門和升降在 scene.js 的 ride()，照 LIFT 的秒數走 */
-    const DOCK = { in: 28, stay: 41, out: 28, gap: 8 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, LX = 6.68, LIFT = { up: 9.2, down: 26 }, PUT = 19.4;
-    const TRIP = [[[1, 8.4], [[14.3, -13.4], [14.3, -12.1], [LX, -12.1], [LX, -9.5]]], [[13.9, 18.6], [[LX, -9.5], [LX, -5.95], [1.03, -5.95], [1.03, -5.52]]], [[20.3, 25], [[1.03, -5.52], [1.03, -5.95], [LX, -5.95], [LX, -9.5]]], [[30.4, 37.8], [[LX, -9.5], [LX, -12.1], [14.3, -12.1], [14.3, -13.4]]]];
+    const DOCK = { in: 38, stay: 66, out: 38, gap: 8 }, ROUND = DOCK.in + DOCK.stay + DOCK.out + DOCK.gap, LX = 6.68, LIFT = { up: 21.8, down: 38.6 }, PUT = 32;
+    const TRIP = [[[1, 21], [[14.6, -35.5], [14.4, -33.6], [LX, -33.4], [LX, -9.5]]], [[26.5, 31.2], [[LX, -9.5], [LX, -5.95], [1.03, -5.95], [1.03, -5.52]]], [[32.9, 37.6], [[1.03, -5.52], [1.03, -5.95], [LX, -5.95], [LX, -9.5]]], [[43, 63], [[LX, -9.5], [LX, -33.4], [14.4, -33.6], [14.6, -35.5]]]];
     const SOON = /[?&]trash=1/.test(location.search), TURNS = SOON ? 0 : 2;   // 每三趟：兩趟貨車、一趟垃圾車，輪流來，不會同時在後面
     let trip = null, sent = true, told = false;
+    const bayAt = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 0.6) / 11)); return 3.15 * (1 - s * s * (3 - 2 * s)); };   // 靠邊停：離停靠格多遠時，往圓心那邊靠多少
+    // x＝離 12 點鐘多遠（右正左負），z＝往圓心那邊靠多少，turn＝車頭多轉一點
     function supply(t) {   // 貨車現在在哪裡
-        const turn = Math.floor((t + 18) / ROUND); if (turn !== trip) { trip = turn; sent = ((turn % 3) + 3) % 3 !== TURNS; } const k = !sent || (!open && turn > shut) || turn <= hush ? ROUND - 1 : calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : 120 * Math.pow(a, 1.9) - 120 * Math.pow(b, 1.9);
-        const at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -13.5 - 1.2 * s * s * (3 - 2 * s); }; return { x: x + 11, z: at(x), turn: -Math.atan2(at(x - 0.1) - at(x + 0.1), -0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
+        const turn = Math.floor((t + 18) / ROUND); if (turn !== trip) { trip = turn; sent = ((turn % 3) + 3) % 3 !== TURNS; } const k = !sent || (!open && turn > shut) || turn <= hush ? ROUND - 1 : calm ? DOCK.in + 5 : (t + 18) % ROUND, a = 1 - Math.min(1, k / DOCK.in), b = Math.max(0, (k - DOCK.in - DOCK.stay) / DOCK.out), x = k > ROUND - DOCK.gap ? 400 : 165 * Math.pow(a, 1.9) - 165 * Math.pow(b, 1.9);
+        return { x: x + 11.4, z: bayAt(x), turn: Math.atan2(bayAt(x - 0.1) - bayAt(x + 0.1), 0.2), stay: k - DOCK.in, busy: k > DOCK.in && k < DOCK.in + DOCK.stay, put: k > DOCK.in + PUT };
     }
     const porter = person({ shirt: '#3ccfd3', pants: '#1d1d1f', hair: '#2a2320' }), load = new T.Group(); porter.root.add(load); for (const [g, c, y] of [[G('Box', 0.5, 0.36, 0.4), '#c8a374', 1.12], [G('Box', 0.06, 0.364, 0.404), '#e6d6b8', 1.12]]) { const m = new T.Object3D(); m.position.set(0, y, 0.42); load.add(m); porter.parts.push({ m, geo: g, color: c }); }
     const spot = { y: 0.12, low: false };   // 電梯現在的高度、是不是在看一樓（二樓那段就不畫）
     function haul(t) {
-        const s = supply(t), k = s.stay, leg = TRIP.findIndex(([[a, b]]) => k >= a && k < b), show = s.busy && k > TRIP[0][0][0] && k < TRIP[3][0][1]; let x = LX, z = -9.5, dir = k < 20 ? 0 : PI, w = 0;
+        const s = supply(t), k = s.stay, leg = TRIP.findIndex(([[a, b]]) => k >= a && k < b), show = s.busy && k > TRIP[0][0][0] && k < TRIP[3][0][1]; let x = LX, z = -9.5, dir = k < PUT + 0.6 ? 0 : PI, w = 0;
         if (leg >= 0) {
             const [[a, b], way] = TRIP[leg], len = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1])); let left = (k - a) / (b - a) * len.reduce((m, n) => m + n), i = 0; while (i < len.length - 1 && left > len[i]) left -= len[i++];
             const [p, q] = [way[i], way[i + 1]], f = Math.min(1, left / len[i]); x = p[0] + (q[0] - p[0]) * f; z = p[1] + (q[1] - p[1]) * f; dir = Math.atan2(q[0] - p[0], q[1] - p[1]); w = calm ? 0 : Math.sin(t * 7.5);
         } else if (k >= TRIP[1][0][1] && k < TRIP[2][0][0]) { [x, z] = [1.03, -5.52]; dir = 0; }
-        const inside = Math.abs(x - LX) < 0.9 && z < -8.7 && z > -10.3, upper = k > LIFT.up && k < LIFT.down + 4.4, y = inside ? spot.y + 0.06 : upper ? 4.14 : z > -11.9 ? 0.1 : 0, bend = Math.max(0, 1 - Math.abs(k - PUT) / 0.7), full = k < PUT;
+        const inside = Math.abs(x - LX) < 0.9 && z < -8.7 && z > -10.3, upper = k > LIFT.up && k < LIFT.down + 4.4, y = inside ? spot.y + 0.06 : upper ? 4.14 : z > -15.1 ? 0.1 : 0.07, bend = Math.max(0, 1 - Math.abs(k - PUT) / 0.7), full = k < PUT;
         porter.root.scale.setScalar(show && !(spot.low && y > 0.5) ? 0.97 : 0.0001); load.scale.setScalar(full ? 1 : 0.0001); porter.root.position.set(x, y, z); porter.root.rotation.y = porter.turn = turnTo(porter.turn || dir, dir, 0.15);
         porter.body.rotation.x = bend * 0.35; porter.legs.forEach((l, n) => { l.hip.rotation.x = 0.42 * w * (n ? -1 : 1); l.knee.rotation.x = Math.max(0, n ? w : -w) * 0.5; }); porter.arms.forEach((l, n) => { l.sh.rotation.x = full ? -0.75 : 0.4 * w * (n ? 1 : -1); l.el.rotation.x = full ? -0.75 : -0.25; });
     }
 
     /* ── 垃圾車（擁有者 2026-12-26）：營業時定時來，停在左後方的車位，不擋逃生門、車庫和電梯；清潔員從逃生門進去、經過樓梯間到回收間的後門，提兩袋垃圾出來，丟進車尾再開走。
        兩趟送貨車來一趟垃圾車，兩台錯開。網址加 ?trash=1 可以馬上看 ── */
-    const HAUL = { in: 28, stay: 37, out: 28 }, WEEK = ROUND * 3, BAY = -12.8, FETCH = [[-15.4, -12.2], [-9, -12.2], [-3.88, -12.6], [-3.3, -12.2], [-3.3, -10], [-3.4, -8.75], [-4.73, -8.65], [-4.73, -7.1]], DUMP = [...[...FETCH].reverse().slice(0, -2), [-9.7, -12.2], [-9.7, -13.4]], walkLen = way => way.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - way[i][0], p[1] - way[i][1]), 0), STEPS = 1.45; const shift0 = 18 - TURNS * ROUND; let turnOn = -1;
+    const HAUL = { in: 38, stay: 60, out: 38 }, WEEK = ROUND * 3, BAY = -12.8, FETCH = [[-15.6, -34.4], [-15.2, -33.7], [-3.28, -33.9], [-3.28, -12.2], [-3.3, -10], [-3.4, -8.75], [-4.73, -8.65], [-4.73, -7.1]], DUMP = [...[...FETCH].reverse().slice(0, -2), [-9, -33.8], [-9, -35.7]], walkLen = way => way.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - way[i][0], p[1] - way[i][1]), 0), STEPS = 1.45; const shift0 = 18 - TURNS * ROUND; let turnOn = -1;
     function refuse(t) {
-        const u = t + shift0, c = Math.floor(u / WEEK), k = u - c * WEEK; if (calm) return { x: 400, z: -14.7, turn: 0, stay: -9, busy: false }; if ((k < 0.5 || SOON && turnOn < 0) && open && come.t < 0 && daylight) turnOn = c;
-        const a = 1 - Math.min(1, k / HAUL.in), b = Math.max(0, (k - HAUL.in - HAUL.stay) / HAUL.out), x = turnOn !== c || b > 1 ? 400 : 120 * Math.pow(a, 1.9) - 120 * Math.pow(b, 1.9), at = x => { const s = Math.max(0, Math.min(1, (Math.abs(x) - 1.5) / 11)); return -13.5 - 1.2 * s * s * (3 - 2 * s); };
-        return { x: x + BAY, z: at(x), turn: -Math.atan2(at(x - 0.1) - at(x + 0.1), -0.2), stay: k - HAUL.in, busy: turnOn === c && k > HAUL.in && k < HAUL.in + HAUL.stay };
+        const u = t + shift0, c = Math.floor(u / WEEK), k = u - c * WEEK; if (calm) return { x: 400, z: 0, turn: 0, stay: -9, busy: false }; if ((k < 0.5 || SOON && turnOn < 0) && open && come.t < 0 && daylight) turnOn = c;
+        const a = 1 - Math.min(1, k / HAUL.in), b = Math.max(0, (k - HAUL.in - HAUL.stay) / HAUL.out), x = turnOn !== c || b > 1 ? 400 : 165 * Math.pow(a, 1.9) - 165 * Math.pow(b, 1.9);
+        return { x: x + BAY, z: bayAt(x), turn: Math.atan2(bayAt(x - 0.1) - bayAt(x + 0.1), 0.2), stay: k - HAUL.in, busy: turnOn === c && k > HAUL.in && k < HAUL.in + HAUL.stay };
     }
     const cleaner = person({ shirt: '#d9e85a', sleeve: '#3a3f4b', pants: '#3a3f4b', hair: '#2a2320', cap: '#1d1d1f' }), sacks = cleaner.arms.map(l => { const g = new T.Group(); l.el.add(g); for (const [geo, y, w, h] of [[G('Sphere', 1, 16, 12), -0.56, 0.17, 0.21], [G('Sphere', 1, 10, 8), -0.35, 0.04, 0.05]]) { const m = new T.Object3D(); m.position.set(0, y, 0); m.scale.set(w, h, w); g.add(m); cleaner.parts.push({ m, geo, color: '#3b3e46' }); } return g; });
     function collect(t) {
         const s = refuse(t), k = s.stay, t1 = 1 + walkLen(FETCH) / STEPS, t2 = t1 + 2.5, t3 = t2 + walkLen(DUMP) / STEPS, t4 = t3 + 1.2, show = s.busy && k > 1 && k < t4 + 0.8 + 5.2 / STEPS; let x = 0, z = 0, dir = 0, w = 0, full = 0, toss = 0;
         cleaner.root.scale.setScalar(show ? 0.98 : 0.0001); if (!show) { cleaner.root.position.set(-10, 0, -12.5); return; }
-        if (k < t1) { [x, z, dir] = along(FETCH, (k - 1) * STEPS); w = 1; } else if (k < t2) { [x, z] = FETCH[FETCH.length - 1]; dir = -PI / 2; } else if (k < t3) { [x, z, dir] = along(DUMP, (k - t2) * STEPS); w = full = 1; } else if (k < t4) { [x, z] = DUMP[DUMP.length - 1]; dir = -PI / 2; toss = Math.min(1, (k - t3) / 0.7); full = +(toss < 0.95); } else { [x, z, dir] = along([[-9.7, -13.4], [-9.7, -12.2], [-14.2, -12.2]], Math.max(0, k - t4 - 0.2) * STEPS); w = 1; }
-        const r = cleaner.root.position, inn = z > -11.6, b = w * Math.sin(t * 8.5), [L, R] = cleaner.legs; r.set(x, (inn ? z > -8.2 ? 0.12 : 0.09 : 0) + Math.abs(b) * 0.02, z); cleaner.root.rotation.y = cleaner.turn = turnTo(cleaner.turn ?? dir, dir, 0.16);
+        if (k < t1) { [x, z, dir] = along(FETCH, (k - 1) * STEPS); w = 1; } else if (k < t2) { [x, z] = FETCH[FETCH.length - 1]; dir = -PI / 2; } else if (k < t3) { [x, z, dir] = along(DUMP, (k - t2) * STEPS); w = full = 1; } else if (k < t4) { [x, z] = DUMP[DUMP.length - 1]; dir = -PI / 2; toss = Math.min(1, (k - t3) / 0.7); full = +(toss < 0.95); } else { [x, z, dir] = along([[-9, -35.7], [-9, -33.8], [-15, -33.7]], Math.max(0, k - t4 - 0.2) * STEPS); w = 1; }
+        const r = cleaner.root.position, inn = z > -11.6, b = w * Math.sin(t * 8.5), [L, R] = cleaner.legs; r.set(x, (inn ? z > -8.2 ? 0.12 : 0.09 : z > -15.1 ? 0.1 : 0.07) + Math.abs(b) * 0.02, z); cleaner.root.rotation.y = cleaner.turn = turnTo(cleaner.turn ?? dir, dir, 0.16);
         L.hip.rotation.x = 0.42 * b; R.hip.rotation.x = -0.42 * b; L.knee.rotation.x = Math.max(0, -b) * 0.5; R.knee.rotation.x = Math.max(0, b) * 0.5; cleaner.body.rotation.x = k > t1 && k < t2 ? 0.35 : 0;
         cleaner.arms.forEach((l, i) => { l.sh.rotation.x = toss ? -1.25 * Math.sin(toss * PI / 2) : full ? 0 : k > t1 && k < t2 ? -0.8 : 0.4 * b * (i ? 1 : -1); l.sh.rotation.z = (i ? 1 : -1) * (full ? 0.2 : 0.08); l.el.rotation.x = full || toss ? 0 : -0.2; sacks[i].scale.setScalar(full ? 1 : 0.0001); });
     }
@@ -825,12 +830,13 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     let swing = 0;
     const shutter = new T.Mesh(new T.BoxGeometry(3.9, 2.5, 0.06).translate(0, -1.25, 0), new T.MeshStandardMaterial({ color: '#232427', roughness: 0.55 })); shutter.position.set(1.6, 2.6, -10.2); shutter.scale.y = 0.02; shutter.castShadow = shutter.receiveShadow = true; stock.add(shutter);   // 一整片平滑的霧黑門板，沒有橫條（擁有者 2026-12-27：後方重新設計）
     const roll = dt => { const s = shutter.scale; s.y += Math.max(-dt * 0.4, Math.min(dt * 0.4, (away.t === 999 && come.t < 0 && !open ? 1 : 0.02) - s.y)); };   // 出貨區的鐵捲門：店員都回家了才降下來
-    /* 車走的路：RZ＝地下車道的中線。出來：上坡 → 左彎、右彎接上林間道路；回來：林間道路 → 右邊迴轉 → 下坡 */
-    const RZ = -23.3, LANE = -15.9, BENDS = [[-9, -19.6], [-16.4, -19.6]], CR = 3.7;
+    /* 車走的路。出來：地下車道直直往上 → 左轉接環園車道 → 左邊山洞；回來：右邊山洞 → 環園車道 → 12 點鐘左轉 → 直直開下地下車道 */
+    const CR = 6.85, TOP = 36 - Math.sqrt(alps.CIRCLE.lane ** 2 - (CR - RAMP) ** 2), TOP2 = 36 - Math.sqrt(alps.CIRCLE.lane ** 2 - (CR + RAMP) ** 2);
     const track2 = pts => { const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { len: at[at.length - 1], at(s) { let i = 1; while (i < pts.length - 1 && at[i] < s) i++; const [p, q] = [pts[i - 1], pts[i]], f = (s - at[i - 1]) / (at[i] - at[i - 1]); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, Math.atan2(p[1] - q[1], q[0] - p[0])]; } }; };
     const bow2 = ([cx, cz], a, b) => Array.from({ length: 13 }, (_, i) => { const t = (a + (b - a) * i / 12) * PI / 180; return [cx + CR * Math.cos(t), cz + CR * Math.sin(t)]; });
-    const OUTWAY = track2([[14, RZ], ...bow2(BENDS[0], 270, 180), ...bow2(BENDS[1], 0, 90), [-17.5, LANE]]), INWAY = track2([[101, LANE], ...bow2(BENDS[0], 90, 270), [14, RZ]]);
-    const place = (c, [x, z, th], lampOn) => { const near2 = Math.abs(x) < 16.6; let there = true; if (near2) { const y = z < -21 ? slope(x) : 0.05, dy = z < -21 ? (slope(x + 0.6) - slope(x - 0.6)) / 1.2 : 0; c.g.position.set(x, y, z); c.g.rotation.set(0, th, Math.atan(dy) * Math.cos(th)); } else { c.g.rotation.set(0, th, 0); there = alps.ride(c.g, x, z, th, -1); } c.g.visible = there; c.px = there && z > -18 ? x : 999; c.lamp.visible = there && lampOn && !daylight; c.lamp.position.copy(c.g.position); c.lamp.rotation.copy(c.g.rotation); };
+    const OUTWAY = track2([[RAMP, -9], ...bow2([RAMP - CR, TOP + CR], 0, -90)]), INWAY = track2([...bow2([RAMP + CR, TOP2 + CR], -90, -180), [RAMP, -9]]), TURN = { out: RAMP - CR, in: RAMP + CR }, GOES = 154 - TURN.in;
+    // at＝坡道上的 [x, z, 方向]，或 u＝在環園車道上離 12 點鐘多遠
+    const place = (c, at, lampOn) => { let there = true; if (typeof at === 'number') there = alps.ride(c.g, at); else { const [x, z, th] = at, dy = (slope(z + 0.6) - slope(z - 0.6)) / 1.2; c.g.position.set(x, slope(z) + 0.01, z); c.g.rotation.order = 'YZX'; c.g.rotation.set(0, th, Math.atan(-dy * Math.sin(th))); } c.g.visible = there; c.px = there && typeof at === 'number' ? at : 999; c.lamp.visible = there && lampOn && !daylight; c.lamp.position.copy(c.g.position); c.lamp.rotation.copy(c.g.rotation); };
     const hide = c => { c.g.visible = c.lamp.visible = false; c.px = 999; }, READY = i => 19 + i * 12;
     const parked = i => come.t >= 0 ? come.t > START[i] + PARK : open || away.t === -1 || (away.t !== 999 && away.t < READY(i));   // 這台車現在停在地下一樓嗎
     function leave(dt) {
@@ -847,19 +853,19 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         // 車：從地下車道開上來，接林間道路離開；休旅車晚 12 秒，兩台不會擠在一起
         fleet.forEach((c, i) => {
             if (t < READY(i) || t === 999 || c.gone) return hide(c); const L = OUTWAY.len, want = c.s < L ? 2.6 : 6.5; c.v += Math.max(-3 * dt, Math.min(1.7 * dt, want - c.v)); c.s += c.v * dt;
-            place(c, c.s < L ? OUTWAY.at(c.s) : [-17.5 - (c.s - L), LANE, PI], true); if (c.s > L + 20 && !c.g.visible) c.gone = true;
+            place(c, c.s < L ? OUTWAY.at(c.s) : TURN.out - (c.s - L), true); if (c.s > L + 20 && !c.g.visible) c.gone = true;
         });
         if (t < 999 && t > 40 && fleet.length && fleet.every(c => c.gone)) away.t = 999;
     }
 
     /* 上班：車從右邊沿林間道路開來，迴轉開下地下一樓；兩個人搭同一趟電梯上來，女生在一樓出去，男生到二樓 */
-    const DRIVE = 17, PARK = DRIVE + (INWAY.len - 110) / 2.5, START = [0, 13], INN = [{ way: [[6.23, -9.5], [6.68, -8.2], [6.68, -4.35]] }, { way: [[7.13, -9.5], [6.68, -8.2], [6.68, -4.7]] }];
+    const DRIVE = 22, PARK = DRIVE + INWAY.len / 2.5, START = [0, 13], INN = [{ way: [[6.23, -9.5], [6.68, -8.2], [6.68, -4.35]] }, { way: [[7.13, -9.5], [6.68, -8.2], [6.68, -4.7]] }];
     come.call = START[1] + PARK + 5; INN[0].go = come.call + 4.5; come.lit = INN[0].go - 1.5; come.up = INN[0].go + 3.4; INN[1].go = come.off = come.up + 4.6; INN.forEach(q => { q.end = q.go + far(q.way) / PACE; }); come.done = INN[1].end; come.over = come.done + 0.8;
     function arrive(dt) {
         if (come.t < 0 || !away.ready || !fleet.length) return; if (come.t < 0.01 && buses[1].state === 'in' && buses[1].x < 33) return; come.t += dt; const t = come.t; let near = 0;
         fleet.forEach((c, i) => {
             const u = t - START[i]; if (u < 0 || u > PARK) return hide(c);
-            place(c, INWAY.at(u < DRIVE ? 110 * (1 - (1 - u / DRIVE)) + (10.4 - 110 / DRIVE) * u * (1 - u / DRIVE) : 110 + (u - DRIVE) * 2.5), true);
+            place(c, u < DRIVE ? TURN.in + GOES * (1 - u / DRIVE) - (10.4 - GOES / DRIVE) * u * (1 - u / DRIVE) : INWAY.at((u - DRIVE) * 2.5), true);
         });
         mate.forEach((p, i) => {
             const q = INN[i], r = p.root.position; let k = 0; if (t < come.call || t > q.end || spot.y < -2.6) { p.root.scale.setScalar(0.0001); return; } p.root.scale.setScalar(0.97);

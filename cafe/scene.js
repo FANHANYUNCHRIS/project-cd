@@ -506,7 +506,7 @@ function start() {
     const truck = new T.Group(), dust = new T.Group(); scene.add(truck, dust);
     /* 送貨車、垃圾車永遠看得到、大小永遠不變，就算擋到房子也不收起來（擁有者 2026-12-26：開到後門時會莫名其妙消失，兩台車都不能消失） */
     function drive(g, s) {
-        g.visible = town.alps.ride(g, s.x, s.z, s.turn, 1); if (Math.abs(s.x) <= town.alps.TURN) g.position.y = 0.05;   // 超過店的地界就沿著車道開上山路，全景也看得到
+        g.visible = town.alps.ride(g, s.x, s.z, s.turn);   // 沿著環園車道開，全景也看得到
     }
 
     /* 標籤 */
