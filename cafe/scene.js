@@ -423,6 +423,8 @@ function start() {
         const house = await model('outside'); if (stopped) return;
         // 舊版 outside 模型把 H 和圓環合在一起。只保留外圈三角形。
         house.traverse(mesh => {
+            // 停機坪底色不要取用舊 H 烘焙出的陰影。
+            if (mesh.isMesh && mesh.material.name === 'pad') mesh.material.aoMap = null;
             if (!mesh.isMesh || mesh.material.name !== 'pad_mark') return;
             mesh.material.color.set('#ff5079');
             const g = mesh.geometry, pos = g.attributes.position;
