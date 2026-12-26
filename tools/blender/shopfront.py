@@ -61,8 +61,7 @@ def shell(R, solid):
     if solid:
         R.box(12.3, 0.1, 8.3, 0, 0, 0, mWhite, bevel=0.03)
         R.box(12.1, SLAB - 0.05, 8.1, 0, 0.05, 0, mWall, bevel=0.02)
-        for z, w in ((-1.85, 3.1), (1.925, 3.25)):                       # 左面兩扇窗，位置跟咖啡廳一樣
-            R.box(0.05, 3.05, w, -6.06, 0.25, z, mGlassD, bevel=0.006)
+        R.box(0.05, 3.02, 7.86, -6.06, 0.24, 0, mGlassD, bevel=0.006)          # 左面跟右面一樣，一整片
     if solid:
         glazing(R, mGlassD)
         for s in (-1, 1):
@@ -101,7 +100,7 @@ def skin(R, top, side_top=None):
     def side(s):
         return lambda a, b, y0, y1: y1 > y0 and R.box(WALL, y1 - y0, b - a, s * 6.2, y0, (a + b) / 2, mWall, bevel=0)
     up, tall = [-3.5, 3.5, F2 + 0.88, F2 + 2.48], side_top or top
-    face(side(-1), -4.4, FRONT, [[-3.4, -0.3, 0.25, 3.3], [0.3, 3.55, 0.25, 3.3], up], tall)
+    face(side(-1), -4.4, FRONT, [[-3.93, 3.93, 0.24, 3.26], up], tall)
     face(side(1), -4.4, FRONT, [[-3.93, 3.93, 0.24, 3.26], up], tall)
     face(lambda a, b, y0, y1: y1 > y0 and R.box(b - a, y1 - y0, WALL, (a + b) / 2, y0, -4.2, mWall, bevel=0), -6.0, 6.0, [])
 
@@ -156,30 +155,37 @@ def roof_floor(R, z0, z1, w, y, mat):
     return block(R, [-w, a, b, w], [y, y + 0.02], [z0, c, d, z1], lambda x, _, z: not (a < x < b and z < d), mat)   # 開口後面到矮牆那一小條也不鋪，不然會看到一條細線
 
 
+WCWIN = (-5.6, -4.55, 1.3, 2.7)              # 洗手間外牆的長窗（後、前、下、上）
+BACKDOOR = (-3.63, -2.67, 2.25)               # 回收間通往樓梯間的後門（左、右、高）
+ESCAPE = (-2.31, -1.12, 2.26)                 # 一樓逃生門的洞（左、右、高）
+INSIDE = ((-5.45, -4.55), (-3.69, -2.79), 2.32)    # 店裡通往洗手間、回收區的兩個門洞
+
+
 def rear_hole(x, y):
     """背面那片牆的洞：停車的空地、二樓走廊的玻璃、電梯的直窗、樓梯間的大玻璃"""
     L, ceil = SHAFT[0] - SHAFT[1] / 2, ROOF - 0.4
-    return (TOWER < x < L and (y < F2 - 0.16 or F2 < y < ceil)) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil) or (GLASS[0] < x < LANDING and F2 - 0.16 < y < ceil)
+    return (TOWER < x < L and (y < F2 - 0.16 or F2 < y < ceil)) or (4.02 < x < 6.18 and y < ceil) or (GLASS[0] < x < GLASS[1] and y < ceil) or (GLASS[0] < x < LANDING and F2 - 0.16 < y < ceil) or (ESCAPE[0] < x < ESCAPE[1] and y < ESCAPE[2])
 
 
 def hull(R, mat, z1):
     """整棟的白色外殼：左右、後面、屋頂、四周矮牆、正面上緣，全部是同一塊（擁有者 2026-12-25：不要有縫隙）。z1＝做到多前面；-4.4 只做後半段（看二樓時用）"""
     L, front, deck, ceil = SHAFT[0] - SHAFT[1] / 2, 4.09 + DEPTH + 0.05, ROOF - 0.02, ROOF - 0.4
-    left = [(-3.4, -0.3, 0.25, 3.3), (0.3, 3.55, 0.25, 3.3), (-3.5, 3.5, F2 + 0.88, F2 + 2.48)]
-    right = [(-3.93, 3.93, 0.24, 3.26), (-3.5, 3.5, F2 + 0.88, F2 + 2.48)]
+    left = right = [(-3.93, 3.93, 0.24, 3.26), (-3.5, 3.5, F2 + 0.88, F2 + 2.48)]             # 左右一樣，中間沒有柱子（擁有者 2026-12-26）
     def solid(x, y, z):
         if y > deck:                                                                         # 四周矮牆
             return abs(x) > 6 or z < EDGE + 0.4 or z > front - WALL
         if z < EDGE + 0.2:
             return not rear_hole(x, y)
         if z < -4.4:
+            if x < -6.2 and WCWIN[0] < z < WCWIN[1] and WCWIN[2] < y < WCWIN[3]:
+                return False
             return abs(x) > 6.2 or (y > ceil and not (HATCH[0] < x < HATCH[1] and HATCH[2] < z < HATCH[3]))
         if abs(x) > 6:
             return not any(a < z < b and lo < y < hi for a, b, lo, hi in (left if x < 0 else right))
-        return y > F2 + 3.2 or z < -4.0
-    zs = [EDGE, EDGE + 0.2, EDGE + 0.4, HATCH[3], -4.4, -4.0, front - WALL, front] + [q for w in left + right for q in w[:2]]
-    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN] + [q for w in left + right for q in w[2:]]
-    return block(R, [-6.4, -6.2, -6, *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
+        return y > F2 + 3.2 or (z < -4.0 and not (y < INSIDE[2] and any(a < x < b for a, b in INSIDE[:2])))
+    zs = [EDGE, EDGE + 0.2, EDGE + 0.4, HATCH[3], -4.4, -4.0, front - WALL, front, WCWIN[0], WCWIN[1]] + [q for w in left + right for q in w[:2]]
+    ys = [0, F2 - 0.16, F2, ceil, F2 + 3.2, deck, CROWN, WCWIN[2], WCWIN[3], ESCAPE[2], INSIDE[2]] + [q for w in left + right for q in w[2:]]
+    return block(R, [-6.4, -6.2, -6, *INSIDE[0], *INSIDE[1], ESCAPE[0], ESCAPE[1], *GLASS, LANDING, HATCH[0], HATCH[1], TOWER, L, 4.02, 6, 6.18, 6.2, 6.4], ys, [z for z in zs if z <= z1], solid, mat)
 
 
 DOOR = 5.1                                   # 通往電梯的門，一二樓和電梯對齊同一個 x
@@ -199,35 +205,40 @@ def indoor(R, plain=False):
 
 def restroom(R):
     """洗手間裡面和兩間的空氣循環機（擁有者 2026-12-26：加小便斗、洗手台要鏡子、排合理的動線、兩間都要通風）。
-    直接寫放大後的位置：洗手間室內 x -7.09～-5.11、z -4.38～-7.95。三樣都靠外牆（左邊），水管一直線；右邊一條 1.4 公尺走道。
+    直接寫放大後的位置：洗手間室內 x -7.09～-5.11、z -4.38～-7.95。小便斗和馬桶靠外牆（左邊）；洗手台靠隔間牆（右邊），外牆那一段是透明窗，從外面只看得到有人在洗手（擁有者 2026-12-26：看得到裡面、看不到隱私）。
     門口先是洗手台和鏡子，中間小便斗加擋板，馬桶在最裡面、獨立一間有門，從店裡看不到。door_ 開頭的材質牆降下來時不會被切掉"""
     OPT['fix'] = True
     mW, mB, mS = M('door_white', '#f4f4f2', 0.4), M('door_dark', '#1d1d1f', 0.45), M('door_chrome', '#c9cdd3', 0.25, 0.9)
     mC, mMir, mPart = M('door_ceramic', '#ffffff', 0.18), M('door_mirror', '#d9e9ee', 0.1), M('wall', '#fbfbfa', 0.8)
     XW, Y = -7.09, 0.12
-    # 洗手台＋鏡子
-    R.box(0.48, 0.09, 1.0, XW + 0.24, Y + 0.72, -5.0, mW, bevel=0.012)
-    R.box(0.42, 0.4, 0.92, XW + 0.21, Y + 0.32, -5.0, mW, bevel=0.012)
-    R.cyl(0.17, 0.13, 0.1, XW + 0.26, Y + 0.81, -5.0, mC, seg=28)
-    R.box(0.026, 0.28, 0.026, XW + 0.06, Y + 0.8, -5.0, mB, bevel=0.004)                    # 水龍頭（彎管不吃 fix，所以用直的）
-    R.box(0.17, 0.022, 0.026, XW + 0.132, Y + 1.058, -5.0, mB, bevel=0.004)
-    R.box(0.02, 0.04, 0.02, XW + 0.205, Y + 1.02, -5.0, mB, bevel=0.003)
-    R.cyl(0.03, 0.03, 0.14, XW + 0.12, Y + 0.81, -4.66, M('door_pink', '#ff7eb3', 0.5), seg=16)
-    R.box(0.03, 0.95, 1.0, XW + 0.02, Y + 1.12, -5.0, mB, bevel=0.004)
-    R.box(0.012, 0.91, 0.96, XW + 0.041, Y + 1.14, -5.0, mMir, bevel=0)
+    # 洗手台＋鏡子：靠隔間牆，面向外牆的窗
+    XR, ZB = -5.1, -5.02
+    R.box(0.44, 0.09, 0.96, XR - 0.22, Y + 0.72, ZB, mW, bevel=0.012)
+    R.box(0.38, 0.4, 0.88, XR - 0.19, Y + 0.32, ZB, mW, bevel=0.012)
+    R.cyl(0.16, 0.12, 0.1, XR - 0.24, Y + 0.81, ZB, mC, seg=28)
+    R.box(0.026, 0.28, 0.026, XR - 0.05, Y + 0.8, ZB, mB, bevel=0.004)                      # 水龍頭（彎管不吃 fix，所以用直的）
+    R.box(0.16, 0.022, 0.026, XR - 0.117, Y + 1.058, ZB, mB, bevel=0.004)
+    R.box(0.02, 0.04, 0.02, XR - 0.185, Y + 1.02, ZB, mB, bevel=0.003)
+    R.cyl(0.03, 0.03, 0.14, XR - 0.12, Y + 0.81, ZB + 0.34, M('door_pink', '#ff7eb3', 0.5), seg=16)
+    R.box(0.03, 1.15, 0.96, XR - 0.02, Y + 1.12, ZB, mB, bevel=0.004)
+    R.box(0.012, 1.11, 0.92, XR - 0.041, Y + 1.14, ZB, mMir, bevel=0)
     for dz, w in ((0.12, 0.09), (-0.05, 0.03)):                                             # 鏡面的反光線
-        R.box(0.004, 0.72, w, XW + 0.049, Y + 1.24, -5.0 + dz, M('door_shine', '#ffffff', 0.2), bevel=0, rx=0.42)
+        R.box(0.004, 0.72, w, XR - 0.049, Y + 1.34, ZB + dz, M('door_shine', '#ffffff', 0.2), bevel=0, rx=0.42)
+    R.box(0.03, 0.025, 0.96, XR - 0.05, Y + 2.3, ZB, M('led_wc', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0), bevel=0)
+    # 裡面的牆和天花板：晚上跟走廊一起亮，窗裡才看得清楚
+    mLit = M('hall_wc', '#ffffff', 0.8)
+    R.box(0.006, 2.7, 1.2, XR - 0.003, Y, -5.0, mLit, bevel=0)
+    R.box(1.9, 0.01, 3.4, -6.1, 2.9, -6.2, mLit, bevel=0)
+    # 洗手區和裡面之間一片到頂的隔板，右邊留 1 公尺走道：站在窗外任何角度都看不到小便斗
+    R.box(1.0, 2.3, 0.05, XW + 0.5, Y, -5.56, mLit, bevel=0)
     # 小便斗：壁掛、感應沖水，兩邊有擋板
     R.box(0.05, 0.86, 0.38, XW + 0.025, Y + 0.38, -5.98, mC, bevel=0.012)
     R.box(0.3, 0.5, 0.36, XW + 0.17, Y + 0.38, -5.98, mC, bevel=0.07, seg=4)
     R.box(0.2, 0.012, 0.24, XW + 0.17, Y + 0.876, -5.98, M('door_bowl', '#b9c2c8', 0.3), bevel=0.004)
     R.box(0.012, 0.09, 0.13, XW + 0.055, Y + 1.08, -5.98, mB, bevel=0)
-    R.box(0.7, 1.05, 0.03, XW + 0.35, Y + 0.3, -5.6, mB, bevel=0.004)
     # 馬桶獨立一間：隔板、門（往外開，裡面有人昏倒也打得開）
     R.box(1.0, 2.1, 0.06, XW + 0.5, Y, -6.47, mPart, bevel=0)
     R.box(0.17, 2.1, 0.06, -5.195, Y, -6.47, mPart, bevel=0)
-    R.box(0.79, 1.95, 0.035, -5.69, Y + 0.05, -6.47, M('bdoor_white', '#f4f4f2', 0.4), bevel=0.004)
-    R.box(0.1, 0.02, 0.03, -5.4, Y + 0.7, -6.44, mB, bevel=0)
     R.box(0.17, 0.42, 0.4, XW + 0.1, Y + 0.36, -7.2, mC, bevel=0.03, seg=3)
     R.box(0.44, 0.36, 0.24, XW + 0.38, Y, -7.2, mC, bevel=0.06, seg=3)
     R.box(0.52, 0.07, 0.38, XW + 0.43, Y + 0.36, -7.2, mC, bevel=0.03, seg=3)
@@ -246,15 +257,19 @@ def washroom(R, inside):
     D, CZ, CX, W = -4.38 - Z, (Z - 4.38) / 2, (X0 + X1) / 2, X1 - X0
     if inside:
         R.box(0.2, H, D - 0.1, -4.1, 0, CZ + 0.05, mWall, bevel=0)                     # 隔間牆：不要碰到外牆的外表面，會閃
-    for x in (X0 + 0.1, X1 - 0.1):
-        R.box(0.2, H, D, x, 0, CZ, mWall, bevel=0)
-    R.box(W - 0.4, H, 0.2, CX, 0, Z + 0.1, mWall, bevel=0)
+    R.box(0.2, H, D, X1 - 0.1, 0, CZ, mWall, bevel=0)
+    sheet(R, 'x', X0 + 0.1, 0.2, (Z, WCWIN[0], WCWIN[1], -4.38), (0, WCWIN[2], WCWIN[3], H), lambda z, y: not (WCWIN[0] < z < WCWIN[1] and WCWIN[2] < y < WCWIN[3]), mWall)
+    sheet(R, 'z', Z + 0.1, 0.2, (X0 + 0.2, BACKDOOR[0], BACKDOOR[1], X1 - 0.2), (0, BACKDOOR[2], H), lambda x, y: not (BACKDOOR[0] < x < BACKDOOR[1] and y < BACKDOOR[2]), mWall)
     mSteel = M('steel', '#c9cdd3', 0.25, 0.9)
     R.box(2.0, 0.12, 1.5, -5.2, 0, -5.12, M('floor', '#ffffff', 0.6), bevel=0)
     R.box(1.86, 0.12, D - 0.2, -3.08, 0, CZ + 0.1, M('floor', '#ffffff', 0.6), bevel=0)      # 清潔回收間：三個分類桶、層架
+    OPT['fix'] = True
     for k, m in enumerate((mWhite, M('cyan', '#3ccfd3', 0.5), M('pink', '#ff7eb3', 0.5))):
-        R.box(0.42, 0.56, 0.4, -3.66 + k * 0.52, 0.12, -5.58, mWhite, bevel=0.03, seg=3)
-        R.box(0.44, 0.06, 0.42, -3.66 + k * 0.52, 0.68, -5.58, mBlack if k == 0 else m, bevel=0.015)
+        z = -5.45 - k * 0.6                                                     # 靠左牆一排，中間的走道從店裡直通後門（擁有者 2026-12-26：客人進來回收、垃圾從後門出去）
+        R.box(0.4, 0.86, 0.52, -4.69, 0.12, z, mWhite, bevel=0.03, seg=3)
+        R.box(0.42, 0.06, 0.54, -4.69, 0.98, z, mBlack if k == 0 else m, bevel=0.015)
+        R.box(0.012, 0.16, 0.3, -4.486, 0.76, z, mBlack, bevel=0.01)                  # 投入口
+    OPT['fix'] = False
     if inside:
         restroom(R)
 
@@ -340,15 +355,26 @@ def rear(R, top):
     framed(GLASS[0], LANDING, F2 - 0.16, CEIL, [g0, (g0 + g1) / 2, g1, LANDING - 0.035])
     mStair = M('hall', '#ffffff', 0.8)                                                       # 裡面的牆，晚上跟二樓走廊一起亮
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, HOUSE - 0.025, 2.96, CEIL, mStair, 0)
-    up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, -6.05, 0.1, 2.95, mStair, 0)
+    sheet(R, 'z', -6.05, 0.012, (-6.19, BACKDOOR[0], BACKDOOR[1], -1.11), (0.1, BACKDOOR[2], 2.95), lambda x, y: not (BACKDOOR[0] < x < BACKDOOR[1] and y < BACKDOOR[2]), mStair)
+    for x in BACKDOOR[:2]:                                                                    # 回收間的後門：垃圾從這裡經過樓梯間、從逃生門出去（擁有者 2026-12-26）。門片由網頁做，會開
+        up(0.06, 0.05, x, -6.07, 0.09, BACKDOOR[2], dBlack, 0)
+    flat(BACKDOOR[1] - BACKDOOR[0] + 0.06, 0.06, 0.05, (BACKDOOR[0] + BACKDOOR[1]) / 2, BACKDOOR[2], -6.07, dBlack, 0)
     flat(TOWER + 5.98, 0.02, HOUSE + 6.05, (TOWER - 6.4) / 2, 2.94, (HOUSE - 6.05) / 2, mDeck, 0)
-    for x in (-6.19, TOWER - 0.21):
-        up(0.01, HOUSE - PLANE - 0.06, x, (HOUSE + PLANE) / 2, 0.1, CEIL, mStair, 0)
-    up(1.34, 0.03, -1.62, EDGE - 0.005, 0.09, 2.3, mBlack, 0)                                   # 一樓逃生門：淨寬 1.24 公尺（建築技術規則第 90 條要 1.2 以上）
-    up(1.24, 0.03, -1.62, EDGE - 0.015, 0.09, 2.24, mWhite, 0)
-    up(0.3, 0.05, -1.22, EDGE - 0.04, 1.0, 1.04, mBlack, 0)
-    flat(0.05, 0.46, 1.2, -6.4, 2.35, -5.25, mBlack)                                      # 洗手間的高窗
-    flat(0.05, 0.38, 1.12, -6.412, 2.39, -5.25, mFrost, 0.004)
+    up(0.01, HOUSE - PLANE - 0.06, TOWER - 0.21, (HOUSE + PLANE) / 2, 0.1, CEIL, mStair, 0)
+    sheet(R, 'x', -6.19, 0.01, (PLANE + 0.03, -6.05, HOUSE - 0.03), (0.1, 2.95, CEIL), lambda z, y: y > 2.95 or z < -6.05, mStair)      # 一樓洗手間那段不做，不然會擋住窗
+    for x in (ESCAPE[0] + 0.02, ESCAPE[1] - 0.02):                                              # 一樓逃生門：淨寬 1.2 公尺（建築技術規則第 90 條）；門片由網頁做，會開
+        up(0.04, 0.24, x, EDGE + 0.1, 0.09, ESCAPE[2], mBlack, 0)
+    flat(ESCAPE[1] - ESCAPE[0] - 0.08, 0.04, 0.24, (ESCAPE[0] + ESCAPE[1]) / 2, ESCAPE[2] - 0.04, EDGE + 0.1, mBlack, 0)
+    # 洗手間的長窗（擁有者 2026-12-26：漂亮一點、看得到裡面、看不到隱私）：跟二樓側窗同一種細黑框。前段洗手台是透明玻璃，後段小便斗和馬桶是不透明的霧白玻璃
+    OPT['fix'] = True
+    (z0, z1, y0, y1), zm, xw = (WCWIN[0] - DEEP, WCWIN[1], WCWIN[2], WCWIN[3]), -5.56, -6.4 - WIDE
+    flat(0.02, y1 - y0, z1 - zm, xw + 0.1, y0, (z1 + zm) / 2, M('wc_glass', '#a9d0d8', 0.15, 0.0, alpha=0.2), 0)
+    flat(0.03, y1 - y0, zm - z0, xw + 0.06, y0, (z0 + zm) / 2, M('hall_frost', '#e3eef0', 0.55), 0)
+    for z in (z0 + 0.02, zm, z1 - 0.02):
+        flat(0.13, y1 - y0, 0.04, xw + 0.06, y0, z, mBlack, 0)
+    for y in (y0, y1 - 0.04):
+        flat(0.13, 0.04, z1 - z0 - 0.08, xw + 0.06, y, (z0 + z1) / 2, mBlack, 0)
+    OPT['fix'] = False
     flat(TOWER - RUN, 0.16, OUTER * -1 - 0.49 - 6.09 + 0.98, (RUN + TOWER) / 2 - 0.1, F2 - 0.14, (OUTER + INNER) / 2, mTread)      # 樓梯間裡的二樓平台
     roof_floor(R, EDGE + 0.01, HOUSE - 0.01, 6.39, TOP, M('shell_floor', '#dfe2e6', 0.9))
     flat(3.2, 0.03, 0.04, (HATCH[0] + HATCH[1]) / 2, TOP - 0.2, HATCH[3] - 0.02, mLed, 0)                      # 開口內側的燈，晚上看得到樓梯

@@ -81,9 +81,9 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         const posts = COURSE.flatMap(k => { const l = []; for (let i = 0; i < k.N; i += 8) { const p = k.C[i]; l.push([p.x - Math.sin(k.way[i]) * 3.4, p.y, p.z + Math.cos(k.way[i]) * 3.4]); } k.ends.forEach(p => { for (let a = 0; a < 3; a++) l.push([p.x + Math.sin(a * 2.1) * 9, p.y, p.z + Math.cos(a * 2.1) * 9]); }); return l; }); for (const i of [8, 16]) { const p = DRIVE.C[i]; posts.push([p.x + 0.4, p.y, p.z - 3.4]); }
         [[new T.CylinderGeometry(0.1, 0.13, 6, 5), pole], [new T.BoxGeometry(0.9, 0.3, 0.9), bulb]].forEach(([geo, m], t) => { const e = new T.InstancedMesh(geo, m, posts.length); posts.forEach(([x, y, z], i) => { obj.position.set(x, y + [2.8, 5.8][t], z); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1); obj.updateMatrix(); e.setMatrixAt(i, obj.matrix); }); e.frustumCulled = false; all.add(e); lamps.push(e); });
         // 每盞燈外面一圈暖光，遠遠看得出整條山路的樣子（擁有者 2026-12-26：晚上整座山要有路燈，現在有點暗）
-        const halo = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(posts.flatMap(([x, y, z]) => [x, y + 5.6, z]), 3)), new T.PointsMaterial({ map: glow.map, color: '#ffb85c', size: 17, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending, fog: false })); halo.frustumCulled = false; all.add(halo); lamps.push(halo);
+        const halo = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(posts.flatMap(([x, y, z]) => [x, y + 5.6, z]), 3)), new T.PointsMaterial({ map: glow.map, color: '#ffb85c', size: 24, transparent: true, opacity: 1, depthWrite: false, blending: T.AdditiveBlending, fog: false })); halo.frustumCulled = false; all.add(halo); lamps.push(halo);
         // 路燈照在路上的光：跟著路面一格一格由亮到暗，不會切到路面（兩側再往外淡掉）
-        const lp = [], lc = [], bright = i => { const a = i % 8, d = Math.min(a, 8 - a) / 4; return 0.07 + 0.2 * (1 - d * d * (3 - 2 * d)); };
+        const lp = [], lc = [], bright = i => { const a = i % 8, d = Math.min(a, 8 - a) / 4; return 0.13 + 0.34 * (1 - d * d * (3 - 2 * d)); };
         COURSE.forEach(k => { for (let i = 0; i < k.N - 1; i++) for (const [a, b, u, v] of [[-WIDE - 6, -WIDE, 0, 1], [-WIDE, WIDE, 1, 1], [WIDE, WIDE + 6, 1, 0]]) { const q = [0, 1].flatMap(e => { const j = Math.min(i + e, k.N - 1), p = k.C[j], s = -Math.sin(k.way[j]), t = Math.cos(k.way[j]), w = bright(i + e); return [[p.x + s * a, p.y + 0.14, p.z + t * a, w * u], [p.x + s * b, p.y + 0.14, p.z + t * b, w * v]]; }); for (const n of [0, 1, 2, 2, 1, 3]) { lp.push(q[n][0], q[n][1], q[n][2]); lc.push(q[n][3], q[n][3] * 0.72, q[n][3] * 0.42); } } });
         const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(lp, 3)); l.setAttribute('color', new T.Float32BufferAttribute(lc, 3)); const shine = new T.Mesh(l, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); shine.frustumCulled = false; all.add(shine); lamps.push(shine);
         puffs = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(TEAM.length * 2 * PUFF * 3), 3)), smoke); puffs.frustumCulled = false; all.add(puffs);
@@ -93,18 +93,25 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
     const TEAM = [[0, 0]], TURN = [0.17, 0.3, 0.62, 0.05], PUFF = 9, SIZE = 1.35, HUE = ['#f4f4f2', '#1d1d1f'].map(k => new T.Color(k));
     function cars(model) {
         const own = split(model); rally = [own[0], own[1]].map((m, k) => { const g = many(m, TEAM.length, { paint: 'paint', shadow: false }); TEAM.forEach((_, i) => g.color(i, HUE[(i * 2 + k) % HUE.length])); g.batch.forEach(b => { b.visible = false; }); return g; });
-        beams = TEAM.flatMap(() => [0, 1]).map(() => { const b = lights(2.15, 0.62, 0.68, 0.2); b.scale.setScalar(SIZE); return b; });
+        daily = own.slice(0, 3).map(m => { const g = many(m, 14, { paint: 'paint', shadow: false }); g.count(0); return g; }); beams = TEAM.flatMap(() => [0, 1]).map(() => { const b = lights(2.15, 0.62, 0.68, 0.2); b.scale.setScalar(SIZE); return b; });
     }
     const spot = {}; function where(k, t) {   // 跑了 t 秒會在哪裡
         t = (t % k.lap + k.lap) % k.lap; let a = 0, b = k.n; while (b - a > 1) { const m = (a + b) >> 1; if (k.time[m] <= t) a = m; else b = m; } const f = (t - k.time[a]) / (k.time[a + 1] - k.time[a]), p = k.P[a], q = k.P[(a + 1) % k.n], j = (a + 1) % k.n, d = Math.atan2(Math.sin(k.dir[j] - k.dir[a]), Math.cos(k.dir[j] - k.dir[a]));
         spot.x = p.x + (q.x - p.x) * f; spot.y = p.y + (q.y - p.y) * f; spot.z = p.z + (q.z - p.z) * f; spot.dir = k.dir[a] + d * f; spot.rise = Math.atan2(q.y - p.y, STEP); spot.bend = k.bend[a] + (k.bend[j] - k.bend[a]) * f; return spot;
     }
     const slide = b => Math.sign(b) * 0.75 * S(0.012, 0.055, Math.abs(b));
-    let on = false;
+    let on = false, daily = null;
     let trip = -1;
-    function show(v) { if (v && !on) { TEAM[0] = [0, 0, TURN[++trip % 4]]; } on = v; if (v && !ready) build(); all.visible = v; if (rally) rally.forEach(g => g.batch.forEach(b => { b.visible = v; })); if (!v) beams.forEach(b => { b.visible = false; }); }
-    function run(t, night, tint, dark = 0) {
-        if (!on) return; ground.color.copy(tint).multiplyScalar(1 + 2.4 * dark); leaf.color.copy(ground.color); tar.emissive.set('#4a5060'); tar.emissiveIntensity = night ? 0.45 : 0; lamps.forEach(m => { m.visible = night; }); if (!rally) return; if (!rally[0].batch[0].visible) show(true); let n = 0;
+    function show(v) { if (v && !on) { TEAM[0] = [0, 0, TURN[++trip % 4]]; } on = v; if (v && !ready) build(); all.visible = v; if (rally) rally.forEach(g => g.batch.forEach(b => { b.visible = v; })); if (!v) beams.forEach(b => { b.visible = false; }); if (!v && daily) daily.forEach(g => g.count(0)); }
+    /* 白天：一般車流，慢慢開，台數照這個時段（擁有者 2026-12-26：飆車只有晚上） */
+    const TINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#7a2f35'].map(k => new T.Color(k));
+    function usual(t, busy) {
+        const k = COURSE[0], each = [0, 0, 0], many = Math.round(12 * busy), slow = 0.5;
+        for (let i = 0; i < many; i++) { const w = where(k, t * slow + (i * 5 % 12 + 0.6 * dice(i)) / 12 * k.lap), g = i % 3, j = each[g]++; obj.position.set(w.x, w.y + 0.1, w.z); obj.rotation.set(0, -w.dir, w.rise); obj.scale.setScalar(SIZE); obj.updateMatrix(); daily[g].set(j, obj.matrix); daily[g].color(j, TINT[(i * 3) % TINT.length]); }
+        daily.forEach((g, i) => g.count(each[i]));
+    }
+    function run(t, night, tint, dark = 0, busy = 0.5) {
+        if (!on) return; ground.color.copy(tint).multiplyScalar(1 + 2.4 * dark); leaf.color.copy(ground.color); tar.emissive.set('#4a5060'); tar.emissiveIntensity = night ? 0.45 : 0; lamps.forEach(m => { m.visible = night; }); if (!rally) return; if (!rally[0].batch[0].visible) show(true); let n = 0; puffs.visible = night; rally.forEach(g => g.count(night ? TEAM.length : 0)); if (!night) { beams.forEach(b => { b.visible = false; }); return usual(t, busy); } daily.forEach(g => g.count(0));
         TEAM.forEach((e, i) => { if (e[2] !== undefined) { e[1] = e[2] - t / COURSE[e[0]].lap; e.length = 2; } const [c, from] = e, k = COURSE[c],   // 一打開就從看得清楚的那一段開始跑
                  base = t + from * k.lap, gap = 1 + 0.18 * Math.sin(t * 0.23 + i);
             for (const e of [0, 1]) {

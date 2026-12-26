@@ -7,7 +7,7 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
-from shopfront import glazing, SLAB, indoor, washroom, block, grow
+from shopfront import glazing, SLAB, indoor, washroom, block, sheet, grow, INSIDE
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -84,18 +84,14 @@ ROOT.box(12.0, 0.02, 8.0, 0, 0.1, 0, mFloor, bevel=0.004)
 
 # ── 後牆、左牆（右邊和前面打開，看得到店裡）──────────
 # 牆厚 40 公分（擁有者 2026-12-25：牆太薄、像空心）；室內那一面的位置不變，往外加厚
-R.box(12.72, 3.5, 0.4, 0, 0, -4.16, mWall, bevel=0.02)
+# 洗手間、回收區是真的門洞，走得進去（擁有者 2026-12-26）
+sheet(R, 'z', -4.16, 0.4, (-6.36, *INSIDE[0], *INSIDE[1], 6.36), (0, 2.2, 3.5), lambda x, y: y > 2.2 or not any(a < x < b for a, b in INSIDE[:2]), mWall)
+for a, b in INSIDE[:2]:
+    ROOT.box(b - a, 0.115, 0.42, (a + b) / 2, 0, -4.18, mFloor, bevel=0)
 R.box(12.78, 0.06, 0.46, 0, 3.5, -4.16, mWhite, bevel=0.01)
-# 左牆兩扇大窗
-R.box(0.4, 0.15, 8.1, -6.16, 0, 0, mWall, bevel=0.02)
-R.box(0.4, 0.3, 8.1, -6.16, 3.2, 0, mWall, bevel=0.02)
-for z, w in ((-3.75, 0.7), (0, 0.6), (3.8, 0.5)):
-    R.box(0.4, 3.1, w, -6.16, 0.12, z, mWall, bevel=0.01)
+# 左牆：一整片大玻璃，中間沒有柱子，跟右牆一樣（擁有者 2026-12-26：兩邊不一樣，以右邊為準）
 R.box(0.46, 0.06, 8.14, -6.16, 3.5, 0, mWhite, bevel=0.01)
-for z0 in (-1.85, 1.925):
-    w = 3.1 if z0 < 0 else 3.25
-    R.box(0.03, 3.05, w, -6.16, 0.15, z0, mWindow, bevel=0)
-    R.box(0.07, 3.05, 0.03, -6.16, 0.15, z0, mBlack, bevel=0.004)
+ROOT.box(0.03, SLAB - 0.12, 8.1, -6.16, 0.12, 0, M('pane', '#bfe3e8', 0.06, 0.0, alpha=0.26), bevel=0)
 # 左窗邊長椅
 R.box(0.55, 0.42, 5.4, -5.6, 0, 1.2, mWhite, bevel=0.02)
 for i in range(4):
@@ -160,8 +156,7 @@ kt.cyl(0.1, 0.135, 0.2, 0, 0.035, 0, mSteel, seg=28)
 kt.cyl(0.03, 0.03, 0.05, 0, 0.235, 0, mBlack, seg=14)
 kt.tube([(-0.11, 0.08, 0), (-0.2, 0.1, 0), (-0.19, 0.24, 0), (-0.27, 0.27, 0)], 0.013, mSteel)
 kt.tube([(0.1, 0.21, 0), (0.22, 0.2, 0), (0.22, 0.09, 0), (0.12, 0.07, 0)], 0.014, mBlack)
-for k in range(3):
-    R.cyl(0.06, 0.05, 0.08, -2.03, 0.98 + k * 0.06, -3.55, mCer, seg=20)
+# 檯面最左邊那疊杯子擁有者 2026-12-26 看了刪掉，不要加回來
 # 洗手槽和冰箱（擁有者 2026-12-25：一樓後面也要有）
 R.box(0.52, 0.02, 0.4, 2.75, 0.94, -3.6, mSteel, bevel=0)
 for w, d, x, z in ((0.02, 0.42, 2.496, -3.6), (0.02, 0.42, 3.004, -3.6), (0.54, 0.02, 2.75, -3.8), (0.54, 0.02, 2.75, -3.4)):
@@ -239,11 +234,9 @@ R.box(1.3, 2.5, 0.12, 5.31, 0, PZ, mWall, bevel=0)
 # 洗手間：店裡只看得到牆上的一扇門，房間蓋在後牆外面（擁有者 2026-12-25：不要凸出來）
 # 廚餘回收間也開一扇門（擁有者 2026-12-25：廁所跟廚餘間太隱密，看不出來）；兩扇門上面的大圖示牌、地上的字由網頁畫
 for x in (-5.0, -3.24):
-    for s in (-1, 1):
+    for s in (-1, 1):                                                       # 只有門框；洗手間的門片由網頁做（會開），回收區不裝門、一直開著
         R.box(0.06, 2.2, 0.1, x + s * 0.48, 0, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
     R.box(1.02, 0.06, 0.1, x, 2.2, -3.94, M('bdoor_black', '#1d1d1f', 0.45), bevel=0.006)
-    R.box(0.9, 2.19, 0.05, x, 0.01, -3.95, M('bdoor_white', '#f4f4f2', 0.4), bevel=0.006)
-    R.box(0.13, 0.025, 0.05, x + 0.32, 1.0, -3.91, M('bdoor_steel', '#c9cdd3', 0.25, 0.9), bevel=0.006)
 washroom(ROOT, True)
 for x in (-3.4, 4.05):                                                      # 緊急照明燈
     R.box(0.34, 0.12, 0.08, x, 3.0, -3.92, mWhite, bevel=0.012)
@@ -283,8 +276,9 @@ for y, h in ((0.1, 0.14), (3.26, SLAB - 3.26)):
     else:                                                               # 門口不留門檻
         for s in (-1, 1):
             ROOT.box(4.85, h, 0.3, s * 3.705, y, 4.08, mWall, bevel=0.01)
-    ROOT.box(0.4, h, 8.1, 6.16, y, 0, mWall, bevel=0.01)
-for x, z in ((-6.16, 4.02), (6.16, 4.02), (6.16, -4.15)):
+    for s in (-1, 1):
+        ROOT.box(0.4, h, 8.1, s * 6.16, y, 0, mWall, bevel=0.01)
+for x, z in ((-6.16, 4.02), (6.16, 4.02), (6.16, -4.15), (-6.16, -4.15)):
     ROOT.box(0.42, SLAB - 0.1, 0.42, x, 0.1, z, mWall, bevel=0.012)
 bake_and_export('Cafe', OUT, RES, SAMPLES, wall_z=-40)
 OPT['warp'] = None

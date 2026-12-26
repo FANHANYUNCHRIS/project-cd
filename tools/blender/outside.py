@@ -14,7 +14,7 @@ OUT, RES, SAMPLES = args()
 reset()
 PI = math.pi
 R = ROOT
-OPT['warp'] = grow(lambda z: -2.5, lambda z: 4.385)
+OPT['warp'] = grow(lambda z: -2.6, lambda z: 4.385)
 shell(R, False)
 mWall, mWhite, mFin, mGlass = M('wall', '#fbfbfa', 0.8), M('white', '#f4f4f2', 0.4), M('fin', '#1d1d1f', 0.45), M('glass_two', '#a9c8cf', 0.6, 0.0, alpha=0.26)
 
@@ -28,11 +28,11 @@ R.box(12.0, 3.0, 0.1, 0, F2 + 0.02, -3.95, mHall, bevel=0)
 for s in (-1, 1):
     sheet(R, 'x', s * 5.985, 0.02, (-3.9, -3.5, 3.5, 3.9), (F2 + 0.02, F2 + 0.88, F2 + 2.48, F2 + 3.02), lambda z, y: abs(z) > 3.5 or y < F2 + 0.88 or y > F2 + 2.48, mHall)
 n0 = len(PARTS)
-for w, h, d, x, y, z, m in ((1.3, 0.05, 2.7, 3.4, 0.86, 0, mWhite), (1.2, 0.05, 2.6, 0.7, 0.86, 0.3, mDark), (2.2, 0.05, 0.9, -4.0, 0.72, -3.2, mDark), (1.0, 0.5, 0.06, -4.0, 0.95, -3.4, mDark),
-                            (0.7, 1.7, 0.7, 0.3, 0, -3.4, mDark), (0.8, 1.9, 0.7, 3.66, 0, -3.5, mSeat), (0.5, 0.85, 3.0, -5.6, 0, 0.4, mWhite), (0.52, 0.03, 3.04, -5.6, 0.85, 0.4, mDark), (1.6, 0.9, 0.6, 2.0, 0, -3.5, mWhite),
+for w, h, d, x, y, z, m in ((1.3, 0.05, 2.7, 3.4, 0.86, 0, mWhite), (1.2, 0.05, 2.6, -0.5, 0.86, 0.6, mDark), (2.2, 0.05, 0.9, -4.0, 0.72, -3.2, mDark), (1.0, 0.5, 0.06, -4.0, 0.95, -3.4, mDark),
+                            (0.7, 1.7, 0.7, -0.52, 0, -3.4, mDark), (0.8, 1.9, 0.7, 3.66, 0, -3.5, mSeat), (0.5, 0.85, 3.0, -5.6, 0, 0.4, mWhite), (0.52, 0.03, 3.04, -5.6, 0.85, 0.4, mDark), (3.1, 0.9, 0.6, 1.62, 0, -3.5, mWhite),
                             (2.16, 0.66, 0.03, 2.55, 1.92, -3.88, mDark), (2.01, 0.66, 0.03, -4.0, 1.92, -3.88, mDark)):
     R.box(w, h, d, x, F2 + 0.02 + y, z, m, bevel=0.01)
-for x, z0 in ((3.4, 0), (0.7, 0.3)):                                          # 兩張工作台的腳
+for x, z0 in ((3.4, 0), (-0.5, 0.6)):                                          # 兩張工作台的腳
     for a in (-0.55, 0.55):
         for b in (-1.2, 1.2):
             R.box(0.05, 0.86, 0.05, x + a, F2 + 0.02, z0 + b, mDark, bevel=0)
@@ -88,8 +88,24 @@ R.box(1.28 * G, 0.012, 0.42 * G, 0, PAD + 0.03, PADZ, mMark, bevel=0)
 OPT['fix'] = False
 # 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
-R.box(5.6, 0.82, 1.86, 2.4, BACK, -6.96, mWhite, bevel=0.02)
-R.box(5.2, 0.02, 1.46, 2.4, BACK + 0.82, -6.96, mBlack, bevel=0)
+R.box(4.3, 0.82, 1.86, 3.05, BACK, -6.96, mWhite, bevel=0.02)
+R.box(3.9, 0.02, 1.46, 3.05, BACK + 0.82, -6.96, mBlack, bevel=0)
+# 煙囪（擁有者 2026-12-26：屋頂要有漂亮的煙囪、會冒煙、不能比四周的牆高）：白色底座上兩支亮面不鏽鋼圓管，一支烘豆機、一支烤箱；黑色頸圈、青色細環、浮起來的圓帽。
+# 最高 8.43，牆頂 8.52。煙由 cafe/scene.js 的 gears() 畫，機器在動才冒。位置在開口和設備箱中間，走上來的人過得去
+OPT['fix'] = True
+mPipe, mPipe2, mRing = M('chimney', '#9aa1a9', 0.32, 0.55), M('chimney_in', '#17181b', 0.9), M('cyan', '#3ccfd3', 0.5)
+R.box(1.42, 0.1, 0.72, -0.35, BACK, -9.06, mWhite, bevel=0.02)
+for x, r in ((-0.68, 0.2), (0.0, 0.2)):
+    R.cyl(r + 0.06, r + 0.06, 0.05, x, BACK + 0.1, -9.06, mBlack, seg=48, bevel=0.008)
+    R.cyl(r, r, 0.62, x, BACK + 0.14, -9.06, mPipe, seg=64, bevel=0.004)
+    R.cyl(r + 0.012, r + 0.012, 0.025, x, BACK + 0.6, -9.06, mRing, seg=64, bevel=0)
+    R.cyl(r - 0.03, r - 0.03, 0.17, x, BACK + 0.74, -9.06, mPipe2, seg=48, bevel=0)
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(a), BACK + 0.75, -9.06 + (r - 0.015) * math.sin(a), mBlack, seg=10, bevel=0)
+    R.cyl(r + 0.05, r + 0.05, 0.035, x, BACK + 0.92, -9.06, mBlack, seg=64, bevel=0.01)
+    R.cyl(r - 0.06, r + 0.03, 0.05, x, BACK + 0.955, -9.06, mBlack, seg=64, bevel=0.01)
+OPT['fix'] = False
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
 R.box(0.06, 0.012, d - c, a - 0.03, BACK, (c + d) / 2, mBlack, bevel=0)
