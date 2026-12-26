@@ -592,7 +592,7 @@ function start() {
         if (!drag) { const k = hit(e); return setOver(onLid() ? 'lid' : k); } if (e.pointerId !== drag.id) return;
         const dx = e.clientX - drag.x; if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
         if (drag.moved && drag.pan) { stage.style.cursor = 'move'; slideBy(e.clientX - drag.pan.x, e.clientY - drag.pan.y); drag.pan.x = e.clientX; drag.pan.y = e.clientY; return; }
-        if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used('turn'); }
+        if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 2; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used('turn'); }
     }; stage.addEventListener('pointermove', move, on);
     const lift2 = e => { if (!fingers.delete(e.pointerId) || !pinch) return false; if (!fingers.size) pinch = null; return true; };   // 兩指都放開才算結束，剩一指不會突然轉
     const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { panned = performance.now(); over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else { tapAt = 0; lastButton = -1; } return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && (d.tap || d.turn) && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
@@ -734,7 +734,7 @@ function start() {
         flown += dt; const k = calm ? 1 : 1 - Math.exp(-dt * (flown < 2 ? 3.4 * Math.min(1, 0.15 + flown / 0.4) : 5));   // 換樓層時慢慢起步，再平順停下
         now.p.lerp(goal.p, k); now.zoom *= Math.pow(goal.zoom * mag / now.zoom, k); // 依實際距離連續展開廣角，跨過全景分界時不跳焦。
         wideK = T.MathUtils.smoothstep(Math.log(now.zoom), Math.log(FAR), Math.log(Math.max(FAR + 0.01, PANORAMA / base)));
-        roomK += (+!!floor - roomK) * k; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; if (pano) { const o = Math.round((yawGoal - FACE) / (Math.PI * 2)) * Math.PI * 2 + FACE; yawGoal = Math.max(o - 1.1, Math.min(o + 1.1, yawGoal)); } yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
+        roomK += (+!!floor - roomK) * k; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
         tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.max(floor ? 0.06 : 0.09, Math.min(1.5, tilt + 0.06 * rear)); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear); eye.y -= 124 * wideK; eye.z += 260 * wideK;   // 外觀轉到背面：拉開一點，電梯和車都拍進來；鎖定最低仰角避免壓太低穿模
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
         // 店在山腰，後面的坡比較高：沒有上下拖的時候把鏡頭抬到坡上面；自己上下拖時不抬（擁有者 2026-12-26：在電腦背後上下拖沒反應），改成鏡頭靠近一點，停在坡、地面、二樓地板的前面，視角同時放寬
