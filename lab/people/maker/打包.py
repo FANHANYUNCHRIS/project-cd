@@ -10,5 +10,8 @@ for old, new in (("'../walk/girl8.webp?v=4'", data('../walk/girl8.webp', 'image/
                  ("'parts.png?v=1'", data('parts.png', 'image/png'))):
     assert h.count(old) == 1, old
     h = h.replace(old, "'" + new + "'")
+link = '<link rel="stylesheet" href="fonts.css?v=1">'
+assert h.count(link) == 1, link
+h = h.replace(link, '<style>' + open(os.path.join(H, 'fonts.css'), encoding='utf-8').read() + '</style>')
 open(sys.argv[1], 'w', encoding='utf-8').write(h)
 print('完成', sys.argv[1], round(len(h) / 1024), 'KB')
