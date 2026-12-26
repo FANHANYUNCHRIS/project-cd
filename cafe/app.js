@@ -3,7 +3,7 @@
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
   const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
-  const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [600, 400], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
+  const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [680, 0], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白
   const HOME = Object.keys(SIZE);
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
@@ -11,8 +11,11 @@
   /* 小卡：一次開一張，都在畫面正中間（擁有者 2026-12-26）。購物車和會員共用一張（裡面是正式官網） */
   const card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
   const usable = () => !!menu && (opened === 'policy' || opened === 'contact' || Site.member());
+  // 內容頁的高度照內容量：叉叉和置中都看 --ch
+  const fit = () => { const st = document.body.style; st.removeProperty('--ch'); if (opened && SIZE[opened] && !SIZE[opened][1]) st.setProperty('--ch', card(opened).offsetHeight + 'px'); };
+  addEventListener('resize', () => fit());
   function paint() {
-    HOME.forEach(k => { card(k).hidden = k !== opened; }); const [w, h] = SIZE[opened] || [520, 820]; document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', (opened === 'help' && innerWidth > 959 && innerWidth < 1340 ? 364 : h) + 'px');
+    HOME.forEach(k => { card(k).hidden = k !== opened; }); const [w, h] = SIZE[opened] || [520, 820]; document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', (opened === 'help' && innerWidth > 959 && innerWidth < 1340 ? 364 : h) + 'px'); fit();
     card('cart').classList.toggle('off', !SITE.includes(opened));
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === (b.closest('.menu') ? part(opened) : opened))));
     $('#close').hidden = !opened || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened); document.body.classList.toggle('has-site', SITE.includes(opened));
@@ -82,6 +85,7 @@
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
     $('#trio').innerHTML = m.flavors.map(f => `<img src="${f.img}" alt="">`).join('');
     $('#cards-goods').innerHTML = m.flavors.map((f, i) => `<li><button type="button" class="tile pic" data-open="product" data-pick="${i}"><img src="${f.img}" alt=""><b>${f.name}</b><span>${money(m.price)}／條</span></button></li>`).join('');
+    $('#cards-flavors').innerHTML = $('#cards-goods').innerHTML;
     const DRAW = ['<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 16.800v.1"/>', '<path d="M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>', '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>', '<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>', '<path d="M5 8h14v12H5zM4 4h16v4H4zM10 12h4"/>'];
     $('#cards-help').insertAdjacentHTML('beforeend', m.help.map(([t, more], i) => `<li><button type="button" class="tile" data-help="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[i] || DRAW[2]}</svg><b>${t}</b><span>${more}</span></button></li>`).join(''));
     const line = m.social.find(([t]) => /line/i.test(t)); if (line) { $('#line').href = line[1]; $('#line').hidden = false; }
@@ -95,7 +99,7 @@
   Site.onAdded = (name, n) => { if (!opened || (SITE.includes(opened) && Site.idle())) openPanel('product'); buy('done', `已加入購物車：${name} ${n} 條`); setQty(1); timer = setTimeout(() => buy(''), 1500); };
   Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); };
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
-  $('#cards-goods').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) window.cafePick(+b.dataset.pick); });
+  ['#cards-goods', '#cards-flavors'].forEach(s => $(s).addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) window.cafePick(+b.dataset.pick); }));
   $('#cards-help').addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) Site.help(+b.dataset.help); });
   $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); if (window.CafeScene) window.CafeScene.home(); });
   $('.flavors').addEventListener('change', e => choose(+e.target.value));
