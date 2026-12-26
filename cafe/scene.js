@@ -189,14 +189,13 @@ function start() {
     });
     const plate = (text, w, h, x, y, z, to, bg = '#1D1D1F', ink = '#ffffff') => sign(w, h, x, y, z, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, Math.min(H * 0.72, W * 0.92 / text.length)); c.fillText(text, W / 2, H * 0.54); }, to);
     plate('安全出口', 0.95, 0.27, 6, F2 + 2.82, -3.9, up, '#12834a'); plate('電梯・樓梯', 1.2, 0.26, 6, F2 + 2.4, -3.87, up);
-    // 洗手間、廚餘回收（擁有者 2026-12-25：太隱密、看不出來）：門上方一塊大圖示牌、門邊一塊伸出來的旗牌（從側面走過來也看得到）、牆降下來時地板上有圖示
+    // 洗手間、廚餘回收（擁有者 2026-12-25：太隱密、看不出來）：門上方一塊大圖示牌、牆降下來時地板上有圖示
     const icon = { wc(c, x, y, u) { [[-1, 0], [1, 1]].forEach(([s, skirt]) => { const a = x + s * u * 0.34; c.beginPath(); c.arc(a, y - u * 0.4, u * 0.115, 0, 7); c.fill(); c.beginPath(); if (skirt) { c.moveTo(a - u * 0.08, y - u * 0.25); c.lineTo(a + u * 0.08, y - u * 0.25); c.lineTo(a + u * 0.24, y + u * 0.2); c.lineTo(a - u * 0.24, y + u * 0.2); } else c.rect(a - u * 0.16, y - u * 0.25, u * 0.32, u * 0.45); c.fill(); [-1, 1].forEach(t => c.fillRect(a + t * u * 0.075 - u * 0.055, y + u * 0.18, u * 0.11, u * 0.32)); }); c.fillRect(x - u * 0.014, y - u * 0.5, u * 0.028, u); },
         bin(c, x, y, u) { c.beginPath(); c.moveTo(x - u * 0.3, y - u * 0.2); c.lineTo(x + u * 0.3, y - u * 0.2); c.lineTo(x + u * 0.23, y + u * 0.5); c.lineTo(x - u * 0.23, y + u * 0.5); c.fill(); c.fillRect(x - u * 0.37, y - u * 0.35, u * 0.74, u * 0.09); c.fillRect(x - u * 0.11, y - u * 0.45, u * 0.22, u * 0.1); } };
     const pic = (kind, text, w, h, x, y, z, ink = '#ffffff', bg = '#1D1D1F') => sign(w, h, x, y, z, (c, W, H) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } c.fillStyle = ink; const tall = H > W * 0.8; icon[kind](c, tall ? W / 2 : H * 0.62, tall ? H * 0.38 : H / 2, tall ? W * 0.56 : H * 0.68); if (text) { c.textAlign = tall ? 'center' : 'left'; c.textBaseline = 'middle'; if (tall) { font(c, 900, W * 0.92 / Math.max(4, text.length)); c.fillText(text, W / 2, H * 0.84); } else { font(c, 900, Math.min(H * 0.46, (W - H * 1.32) / text.length)); c.fillText(text, H * 1.16, H * 0.54); } } });
     pic('wc', '洗手間', 1.5, 0.46, -5.9, 2.56, -3.875); pic('bin', '回收區', 1.5, 0.46, -4.14, 2.56, -3.875);
     ['一般', '回收', '廚餘'].forEach((t, i) => { const m = plate(t, 0.46, 0.2, -4.885, 1.5, -5.45 - i * 0.6, low, ['#1D1D1F', '#3CCFD3', '#FF7EB3'][i], i ? '#1D1D1F' : '#ffffff'); m.rotation.y = Math.PI / 2; inner.push(m); });   // 三個分類桶上面的字
     inner.push(plate('出口', 0.6, 0.24, -4.05, 2.46, -7.92, low, '#12834a'), ...town.flaps.slice(0, 3).map(f => f.g));   // 回收間的後門通到逃生梯和逃生出口
-    [['wc', -6.62], ['bin', -3.42]].forEach(([k, x]) => { [-1, 1].forEach(s => { const p = pic(k, '', 0.42, 0.42, x + s * 0.026, 2.02, -3.65); p.rotation.y = s * Math.PI / 2; inner.push(p); }); const m = new T.Mesh(new T.BoxGeometry(0.05, 0.44, 0.52), new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.5 })); m.position.set(x, 2.02, -3.65); low.add(m); inner.push(m); });
     const floorTag = [['wc', '洗手間', -5.86], ['bin', '回收區', -4.03]].map(([k, t, x]) => { const m = pic(k, t, k === 'wc' ? 1.05 : 1.25, k === 'wc' ? 1.05 : 1.25, x, 0.14, k === 'wc' ? -5.25 : -5.35, '#1D1D1F', null); m.rotation.set(-Math.PI / 2, 0, Math.PI); m.visible = false; return m; });
     // 洗手間、廚餘間各一台落地的空氣循環機（擁有者 2026-12-26：保持通風）：下面進風、上面出風，管子從牆裡接到屋頂設備箱排出去；扇葉會轉
     const fans = [-5.27, -3.36].map(x => {
@@ -442,7 +441,7 @@ function start() {
     const truck = new T.Group(), dust = new T.Group(); scene.add(truck, dust);
     /* 送貨車、垃圾車永遠看得到、大小永遠不變，就算擋到房子也不收起來（擁有者 2026-12-26：開到後門時會莫名其妙消失，兩台車都不能消失） */
     function drive(g, s) {
-        g.position.set(s.x, 0, s.z); g.rotation.y = s.turn; g.visible = s.x > (pano ? -34 : -200) && s.x < (pano ? 27 : 200);
+        g.visible = town.alps.ride(g, s.x, s.z, s.turn, 1); if (Math.abs(s.x) <= 24) g.position.y = 0.05;   // 超過店的地界就沿著車道開上山路，全景也看得到
     }
 
     /* 標籤 */
@@ -460,8 +459,8 @@ function start() {
     /* 鏡頭 */
     let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
-    const WIDE = [190, 480, 640];   // 全景：最近、一開始、最遠幾公尺（擁有者 2026-12-26：店變成很小一點，整個畫面是山區）
-    const lean = () => pano ? 0.235 + 0.21 * (1 - Math.cos(0.66 + yaw)) : floor ? 0.53 : Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : Math.min(0.1, lean()), Math.min(1.45, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const WIDE = [190, 820, 1060];   // 全景：最近、一開始、最遠幾公尺（擁有者 2026-12-26：店變成很小一點，整個畫面是山區）
+    const lean = () => pano ? 0.215 + 0.23 * (1 - Math.cos(0.66 + yaw)) : floor ? 0.53 : Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : Math.min(0.1, lean()), Math.min(1.45, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -564,13 +563,13 @@ function start() {
     };
 
     let trees = []; const reach = () => { const r = floor ? 19 : 32; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); }; reach();
-    Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear'), model('suv'), model('trash'), ready[0] = facade()]).then(async ([cafe, v, tree, car, back, suv, bin]) => {
+    Promise.all([model('cafe'), model('van'), model('tree'), model('car'), model('rear'), model('suv'), model('trash'), ready[0] = facade(), town.alps.prep()]).then(async ([cafe, v, tree, car, back, suv, bin]) => {
         back.traverse(o => { if (o.isMesh) o.material.userData.back = true; }); lit(back); behind.add(back); back.traverse(o => { if (o.isMesh && o.material.name.startsWith('shell')) { o.visible = floor !== 0; hull.push(o); } if (o.isMesh && o.material.transparent) { o.material.roughness = 1; if (o.material.name.endsWith('pane')) { o.material.color.set('#e8f4f6'); o.material.opacity = 0.12; } } });   // 背面的玻璃不要映出路燈的亮點，看起來像一顆燈泡（擁有者 2026-12-25 截圖）
         if (stopped) return [cafe, v, tree, car, suv, bin].forEach(m => m.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.aoMap) o.material.aoMap.dispose(); o.material.dispose(); } }));
         lit(cafe); cafe.traverse(o => { if (o.isMesh && o.material.name === 'door_black') entry.push(o); }); low.add(cafe); dust.add(bin); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car, suv);
         [-1, 1].forEach(s => { sign(1.3, 0.26, -0.05, 0.5, s * 0.895, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, town.fleet[0].g).rotation.y = s > 0 ? 0 : Math.PI; });   // 女生那台跑車兩側的字
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
-        trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 17, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
+        trees = town.forest(tree, [[-14.5, 8.9], [14.5, 8.6], [19, 7], [24.5, 8.4], [-24, 9.6]].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady(); town.ready(); if (ask.has('leave') || ask.has('come')) yaw = yawGoal = FACE + Math.PI + 0.25;
         ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，不拖慢第一眼；沒載到就只是路上沒車
     }).catch(e => { console.error(e); fail(); });
@@ -615,8 +614,9 @@ function start() {
         posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         const top = floor === 1 ? 4 : 8.6, C = camera.position, still = camAt.distanceToSquared(C) < 1e-6 && camAt.f === floor + (pano ? 9 : 0); if (!still) { camAt.copy(C); camAt.f = floor + (pano ? 9 : 0); }   // 鏡頭沒動就不用重算
         trees.forEach(t => {   // 從鏡頭看過去，樹或路燈後面就是房子的話先收起來：任何角度、遠近都不能擋到店（擁有者 2026-12-26）
-            const r = t.r || 1.5, h = t.h || 5.4, l = Math.hypot(C.x - t.x, C.z - t.z) || 1, px = (C.z - t.z) / l * r, pz = -(C.x - t.x) / l * r; let block = still && t.block !== undefined ? t.block : pano && (Math.abs(t.x) > 25 || t.z < -19 || t.z > 9);
-            if (!still || t.block === undefined) for (let i = -1; i < 2 && !block; i++) for (let y = 0.2; y <= h; y += h / 3 - 0.07) if (behindIs(C, t.x + px * i, y, t.z + pz * i, top)) { block = true; break; }
+            const r = t.r || 1.5, h = t.h || 5.4, l = Math.hypot(C.x - t.x, C.z - t.z) || 1, px = (C.z - t.z) / l * r, pz = -(C.x - t.x) / l * r; let block = still && t.block !== undefined ? t.block : l < 9 && C.y < (t.y || 0) + h + 7;   // 鏡頭鑽進樹裡：這棵也收起來，不會切成一片一片
+           
+            if (!still || t.block === undefined) for (let i = -1; i < 2 && !block; i++) for (let y = 0.2; y <= h; y += h / 3 - 0.07) if (behindIs(C, t.x + px * i, (t.y || 0) + y, t.z + pz * i, top)) { block = true; break; }
             t.block = block; const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
         });
         const whole = !(floor && lower.back > 0.02); inner.forEach(o => { if (o.visible !== whole) { o.visible = whole; busy = true; } });
@@ -634,7 +634,9 @@ function start() {
         now.p.lerp(goal.p, k); now.zoom += (goal.zoom * mag - now.zoom) * k; now.shift += (goal.shift - now.shift) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
         tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.min(1.45, tilt + 0.06 * rear), d = base * now.zoom * (1 + 0.3 * rear); eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear);   // 外觀轉到背面：拉開一點，電梯和車都拍進來
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
-        camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = pano ? 2200 : 320; camera.fov = pano ? (W < H ? 76 : 54) : 22;   // 全景用廣角，遠方的山稜和天空才進得來
+        if (!pano) for (let i = 0; i < 6; i++) {   // 店在山腰，後面的坡比較高：鏡頭要在坡上面，看店的視線也不能被坡擋住
+            let up = 0; for (const f of [0.45, 0.6, 0.75, 0.88, 1]) { const u = d * f, x = eye.x + dir.x * u, z = eye.z + dir.z * u; up = Math.max(up, (town.alps.land(x, z) + 2.5 - eye.y - dir.y * u) / u); } if (up < 0.004) break; const p = Math.min(1.4, Math.asin(Math.min(0.98, dir.y)) + up); dir.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)); }
+        camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = 2600; camera.fov = pano ? (W < H ? 76 : 58) : 22;   // 全景用廣角，遠方的山稜和天空才進得來
 
         // 外觀：不管轉到哪一面、拉多遠，整棟房子都在導覽列的正下方、左右對齊畫面正中間（擁有者 2026-12-25）
         let ox = 0, oy = -34; if (!floor) { camera.clearViewOffset(); camera.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of BODY) { tmp.set(...p).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); } ox = (x0 + x1) / 4 * W; oy = -(y0 + y1) / 4 * H - 38; }
@@ -647,7 +649,7 @@ function start() {
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
         drive(truck, town.supply(clock)); drive(dust, town.refuse(clock));
-        scene.fog.near = pano ? d * (1.15 - 0.7 * mist) : d + 30 - 38 * mist; scene.fog.far = pano ? d * (3.9 - 2 * mist) : d + 210 - 185 * mist;
+        { const e = pano ? d : 0; scene.fog.near = e + 520 - (pano ? 330 : 500) * mist; scene.fog.far = e + 1500 - (pano ? 900 : 1330) * mist; town.alps.eye.value.set(camera.position.x, camera.position.y, camera.position.z, +!pano); }   // 外觀和全景看到的是同一片山，遠近一樣清楚
 
         pins.forEach(p => {
             if (p.b.hidden) return;
