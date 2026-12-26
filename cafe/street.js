@@ -27,6 +27,9 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     for(let i=0;i<=5;i++) parkingLine('line',16.8+i*2.5,16.89+i*2.5,-9,-3.9,0.076);
     for(let i=0;i<5;i++) parkingLine('line',17.23+i*2.5,18.9+i*2.5,-8.5,-8.41,0.076);
     for(let i=0;i<12;i++) parkingLine('line',16.6+i*1.12,17.32+i*1.12,-3.6,-3.51,0.076);
+    // 公車停靠區標線（台灣市區道路規範：寬 3m × 長 12m 專用白框，緊貼過橋對岸南側月台 x=3.6..15.6）
+    lay('line', 3.6, 15.6, 33.85, 33.95, 0.078); lay('line', 3.6, 15.6, 36.75, 36.85, 0.078);
+    lay('line', 3.6, 3.7, 33.85, 36.85, 0.078); lay('line', 15.5, 15.6, 33.85, 36.85, 0.078);
 
     lay('walk', -11.84, 11.84, 5.06, 9.34, 0.094); lay('walk', -8.34, 8.34, -11.74, 5.06, 0.094);
     for (const z of [-14.8, -12.25]) lay('line', 7.8, 14.2, z, z + 0.09, 0.062); for (const x of [7.8, 14.11]) lay('line', x, x + 0.09, -14.8, -12.16, 0.062);   // 卸貨車位
@@ -312,6 +315,29 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const face = (w, h, draw) => { const c = document.createElement('canvas'); c.width = 256; c.height = 256 * h / w; draw(c.getContext('2d'), c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: 0.9 })); scene.add(m); free.push(m.geometry, m.material, t); return m; };
         const chair = face(1.7, 1.7, (g, w) => { const k = w / 100; g.fillStyle = '#2ba7ab'; g.fillRect(0, 0, w, w); g.strokeStyle = g.fillStyle = '#ffffff'; g.lineWidth = 7 * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.arc(44 * k, 20 * k, 7 * k, 0, 7); g.fill(); g.beginPath(); g.moveTo(44 * k, 33 * k); g.lineTo(45 * k, 55 * k); g.lineTo(64 * k, 55 * k); g.lineTo(72 * k, 76 * k); g.lineTo(79 * k, 73 * k); g.stroke(); g.beginPath(); g.moveTo(45 * k, 42 * k); g.lineTo(60 * k, 42 * k); g.stroke(); g.beginPath(); g.arc(44 * k, 63 * k, 19 * k, -0.2, 4.1); g.stroke(); }); chair.rotation.x = -PI / 2; chair.position.set(-18.4, 0.08, 30.1); chair.receiveShadow = true;
         const mark = face(0.5, 0.8, (g, w, h) => { g.fillStyle = '#1d1d1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${w * 0.95}px "League Spartan",sans-serif`; g.fillText('P', w / 2, h * 0.5); }); mark.position.set(-36.3 - 0.052 * Math.SQRT1_2, 1.25, 39.7 + 0.052 * Math.SQRT1_2); mark.rotation.y = -PI / 4;
+        // 台灣停車場法規補齊：室外無障礙立牌（高 2.0m、40×40cm 藍底輪椅）、電動車綠框、轉角凸面反射鏡、斑馬線前減速丘
+        put(rod, ink, [[-18.4, 1.0, 27.05, 0.07, 2.0, 0.07], [-15.7, 1.15, 37.5, 0.07, 2.3, 0.07]]);
+        const adaSign = face(0.45, 0.45, (g, w) => { const k = w / 100; g.fillStyle = '#1e77c9'; g.fillRect(0, 0, w, w); g.strokeStyle = g.fillStyle = '#ffffff'; g.lineWidth = 7 * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.arc(44 * k, 20 * k, 7 * k, 0, 7); g.fill(); g.beginPath(); g.moveTo(44 * k, 33 * k); g.lineTo(45 * k, 55 * k); g.lineTo(64 * k, 55 * k); g.lineTo(72 * k, 76 * k); g.lineTo(79 * k, 73 * k); g.stroke(); g.beginPath(); g.moveTo(45 * k, 42 * k); g.lineTo(60 * k, 42 * k); g.stroke(); g.beginPath(); g.arc(44 * k, 63 * k, 19 * k, -0.2, 4.1); g.stroke(); }); adaSign.position.set(-18.4, 2.02, 27.11);
+        put(new T.CylinderGeometry(0.32, 0.32, 0.08, 16).rotateX(PI / 2), tone('#e86a24', 0.4), [[-15.7, 2.25, 37.5, 1, 1, 1, -PI / 4]]);
+        put(new T.CylinderGeometry(0.26, 0.26, 0.09, 16).rotateX(PI / 2), tone('#d8e2ec', 0.12), [[-15.7, 2.25, 37.52, 1, 1, 1, -PI / 4]]);
+        // 電動車充電位綠色識別邊線與斑馬線前黃黑減速丘
+        put(cube, tone('#2fb888', 0.8), [[-31.35, 0.078, 27.05, 5.0, 0.008, 0.10], [-33.85, 0.078, 29.55, 0.10, 0.008, 5.1], [-28.85, 0.078, 29.55, 0.10, 0.008, 5.1]], false);
+        for (let i = 0; i < 6; i++) put(cube, i % 2 ? tone('#e8b824', 0.7) : ink, [[-5.6, 0.072, 33.8 + i * 0.55, 0.34, 0.045, 0.54]]);
+        // 台灣公車月台與候車亭（過橋對岸南側 x=3.6..15.6, z=37.0..39.4；高 20cm＋西側 1:12 無障礙斜坡＋鮮黃導盲磚＋紅線＋極簡候車亭＋站牌）
+        put(cube, tone('#d8dce0', 0.85), [[9.6, 0.06, 38.2, 12.0, 0.20, 2.4]]);   // 20cm 高無障礙公車月台
+        { const ramp = new T.Mesh(new T.BoxGeometry(2.0, 0.20, 2.4), tone('#d8dce0', 0.85)); ramp.position.set(2.6, 0.06, 38.2); ramp.rotation.z = 0.095; ramp.receiveShadow = true; scene.add(ramp); free.push(ramp.geometry, ramp.material); }   // 1:12 無障礙斜坡銜接斑馬線
+        put(cube, tone('#d43636', 0.8), [[9.6, 0.078, 36.92, 14.2, 0.008, 0.12]], false);   // 禁止臨停紅線
+        put(cube, tone('#f0c420', 0.85), [[9.6, 0.264, 37.16, 11.8, 0.008, 0.30], [2.6, 0.17, 37.9, 1.8, 0.008, 0.28, 0, 0], [3.75, 0.264, 38.1, 0.30, 0.008, 1.8]], false);   // CNS 鮮黃色導盲磚與月台警示帶
+        const busMark = face(3.2, 1.2, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#f0c420'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#f0c420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${h * 0.56}px "League Spartan",sans-serif`; g.fillText('BUS', w / 2, h * 0.52); }); busMark.rotation.x = -PI / 2; busMark.position.set(9.6, 0.082, 35.35);
+        // 極簡現代候車亭（淨高 2.4m > 法規 2.1m，左側保留 >1.5×1.5m 輪椅迴轉區）
+        put(cube, ink, [[6.8, 0.26, 39.15, 0.10, 2.45, 0.10], [10.0, 0.26, 39.15, 0.10, 2.45, 0.10], [13.2, 0.26, 39.15, 0.10, 2.45, 0.10], [10.0, 2.70, 38.35, 6.8, 0.10, 1.95]]);   // 黑鋼柱與遮雨頂棚
+        put(cube, tone('#bfe3e8', 0.15), [[8.4, 0.42, 39.15, 3.05, 2.18, 0.03], [11.6, 0.42, 39.15, 3.05, 2.18, 0.03]], false);   // 玻璃背板
+        put(cube, cyan, [[10.0, 2.66, 37.42, 6.6, 0.035, 0.035]], false);   // 候車亭青色品牌細光條
+        put(cube, white, [[11.3, 0.68, 38.68, 2.7, 0.07, 0.46]]);   // 白色候車長椅（右側設施帶，左側空出輪椅區）
+        put(cube, ink, [[10.2, 0.26, 38.68, 0.07, 0.42, 0.40], [12.4, 0.26, 38.68, 0.07, 0.42, 0.40]]);
+        // 月台兩端安全護欄與公車站牌（Project.CD 站｜山林線）
+        put(cube, ink, [[15.3, 0.26, 37.45, 0.06, 0.88, 0.06], [15.3, 0.26, 38.95, 0.06, 0.88, 0.06], [15.3, 1.08, 38.2, 0.06, 0.06, 1.56], [4.5, 0.26, 37.35, 0.07, 2.25, 0.07]]);
+        const stopSign = face(0.68, 0.96, (g, w, h) => { g.fillStyle = '#1d1d1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#3ccfd3'; g.fillRect(0, 0, w, h * 0.2); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${w * 0.17}px sans-serif`; g.fillText('BUS', w / 2, h * 0.1); g.font = `700 ${w * 0.14}px sans-serif`; g.fillText('Project.CD', w / 2, h * 0.36); g.fillStyle = '#d8dce0'; g.fillRect(w * 0.14, h * 0.48, w * 0.72, h * 0.42); g.fillStyle = '#2f4566'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(w * 0.3, h * (0.56 + i * 0.09), 5, 0, 7); g.fill(); g.fillRect(w * 0.38, h * (0.54 + i * 0.09), w * 0.4, 6); } }); stopSign.position.set(4.5, 1.98, 37.30); stopSign.rotation.y = PI;
         // 步道的中途：一圈白色弧形椅、一條細長的水道
         { const r = new T.Shape(); r.absarc(0, 0, 1.9, PI * 0.68, PI * 1.32, false); r.absarc(0, 0, 1.5, PI * 1.32, PI * 0.68, true); const g = new T.ExtrudeGeometry(r, { depth: 0.1, bevelEnabled: false, curveSegments: 24 }).rotateX(-PI / 2); put(g, white, [[-13.6, 0.42, 1.5]]); const u = new T.Shape(); u.absarc(0, 0, 1.8, PI * 0.72, PI * 1.28, false); u.absarc(0, 0, 1.62, PI * 1.28, PI * 0.72, true); put(new T.ExtrudeGeometry(u, { depth: 0.33, bevelEnabled: false, curveSegments: 24 }).rotateX(-PI / 2), ink, [[-13.6, 0.1, 1.5]]); }
         put(cube, white, [[-10.6, 0.03, -1.6, 0.8, 0.16, 8.4]]); put(cube, tone('#4fb0c4', 0.3), [[-10.6, 0.186, -1.6, 0.6, 0.012, 8.2]], false);
@@ -391,6 +417,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const homeward = p.done || !open, n = p.at === 'E1' ? LINK.E1[0][0] : p.at === 'S' ? (p.stroll && open ? 'l0' : homeward ? 'A' : 'l0') : /^[lR]/.test(p.at) ? (p.stroll === false || !open ? LEAVE[p.at] : /^l/.test(p.at) ? near[0][0] : (pick(near) || LINK[p.at][0])[0]) : homeward || !near.length ? LEAVE[p.at] : near[0][0];
         const [x0, z0] = NODE[p.at], [x1, z1] = NODE[n], d = Math.hypot(x1 - x0, z1 - z0), side = p.side * (Math.abs(x1) > 11 || z1 > 11 ? 0.6 : 1), ox = -(z1 - z0) / d * side, oz = (x1 - x0) / d * side;
         if (p.car && n === 'A' && p.at === 'S') return drivesOff(p);
+        if (!p.car && p.done && n === 'A' && p.at === 'S' && busMesh && busWait.length < 3 && Math.random() < 0.65) return boardBus(p);
         p.todo.push(go(x1 + ox, z1 + oz)); p.from = p.at; p.at = n; if (n === 'A' && p.from === 'S') p.stroll = undefined;
         if (n === 'E1') p.todo.push({ run() { p.rest = true; if (p.kid) p.kid.rest = true; const q = balance(p); if (q) enter(q, 'E1'); } });
     }
@@ -457,9 +484,50 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     const seatCar = (bay, x, y, z, turn, size = 1) => { if (!rides || !rides[bay.i]) return; obj.rotation.set(0, turn, 0); obj.position.set(x, y, z); obj.scale.setScalar(size); obj.updateMatrix(); rides[bay.i].set(0, obj.matrix); };
     const settle = () => lot.forEach(b => { if (!mover || mover.bay !== b) seatCar(b, b.x, 0.07, 29.65, PI / 2, b.state ? 1 : 0.0001); });
     function drivesOff(p) { const b = p.car; p.todo.push(...[...walkFor(b.x)].reverse().slice(0, -1).map(([x, z]) => go(x, z)), { hold: () => !mover && (p.lotWalk = true) }, go(Math.sign(b.x)*14.9, 32.9), go(b.x - Math.sign(b.x)*1.25, 32.9), go(b.x - Math.sign(b.x)*1.25, 30.6), { run() { p.lotWalk = false; p.car = null; p.rest = true; if (p.kid) p.kid.rest = true; b.state = 'off'; } }); }
+    // 公車月台班次與客人搭公車上下車動畫（沿用 traffic2.glb 的低底盤市區公車，零額外模型負擔）
+    let busMesh = null, busLamp = null; const busWait = [], bus = { state: 'idle', x: -58, v: 0, stay: 0, timer: 14, dropped: false };
+    function boardBus(p) {
+        const idx = busWait.length; busWait.push(p); p.onBus = true;
+        p.todo.push(go(0, 10), go(0, 27), go(0, 35.2), go(2.2, 38.0), go(7.2 + idx * 1.45, 38.0), { hold: () => bus.state === 'dwell' }, go(9.6, 36.8), { run() { p.onBus = false; p.rest = true; if (p.kid) p.kid.rest = true; const i = busWait.indexOf(p); if (i >= 0) busWait.splice(i, 1); } });
+    }
+    function busService(dt) {
+        if (!busMesh || calm) return;
+        const hide = () => { obj.position.set(-900, -900, 0); obj.scale.setScalar(0.0001); obj.updateMatrix(); busMesh.set(0, obj.matrix); if (busLamp) busLamp.visible = false; };
+        if (bus.state === 'idle') {
+            hide(); bus.timer -= dt;
+            if (bus.timer <= 0 && open && !mover && !walking()) { bus.state = 'in'; bus.x = -56; bus.v = 6.5; bus.dropped = false; }
+            return;
+        }
+        const crossingBusy = guests.some(p => !p.rest && Math.abs(p.root.position.x) < 3.8 && Math.abs(p.root.position.z - 35.3) < 4.5);
+        if (bus.state === 'in') {
+            const stopX = 9.6, dist = stopX - bus.x;
+            const yieldCross = bus.x > -10 && bus.x < -4.2 && crossingBusy;
+            const want = yieldCross ? 0 : Math.min(7.2, Math.max(0.4, dist * 0.48));
+            bus.v += Math.max(-4.5 * dt, Math.min(2.2 * dt, want - bus.v)); bus.x += bus.v * dt;
+            if (dist < 0.08) { bus.x = stopX; bus.v = 0; bus.state = 'dwell'; bus.stay = 9.0; }
+        } else if (bus.state === 'dwell') {
+            bus.stay -= dt;
+            if (!bus.dropped && bus.stay < 7.5 && open) {
+                bus.dropped = true;
+                const q = balance(null);
+                if (q && q.rest) {
+                    enter(q, 'S'); q.done = false; q.todo.length = 0; q.root.position.set(10.0, 0.26, 37.3);
+                    if (q.kid) q.kid.root.position.set(10.4, 0.26, 37.6);
+                    q.todo.push(go(3.5, 38.0), go(0.4, 35.2), go(0, 27), go(0, 10), go(...NODE.S));
+                }
+            }
+            if (bus.stay <= 0) { bus.state = 'out'; bus.v = 0; }
+        } else if (bus.state === 'out') {
+            bus.v = Math.min(8.5, bus.v + 2.4 * dt); bus.x += bus.v * dt;
+            if (bus.x > 58) { bus.state = 'idle'; bus.timer = 32 + Math.random() * 14; hide(); return; }
+        }
+        obj.position.set(bus.x, 0.07, 35.35); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1.0); obj.updateMatrix();
+        busMesh.set(0, obj.matrix);
+        if (busLamp) { busLamp.visible = !daylight; busLamp.position.set(bus.x, 0.07, 35.35); busLamp.rotation.y = 0; }
+    }
     function visitors(dt) {
         if (calm || !rides) return; nextCar -= dt;
-        if (!mover && !walking()) {
+        if (!mover && !walking() && bus.state === 'idle') {
             const off = lot.find(b => b.state === 'off'), free = lot.filter(b => !b.state);
             if (off) mover = { bay: off, way: track(off, true), s: 0, v: 0, out: true };
             else if (nextCar < 0 && byCar()) { nextCar = 9 + Math.random() * 14; const q = balance(null); if (q && q.rest) { q.trip = true; const b = pick(free); b.state = 'come'; mover = { bay: b, way: track(b, false), s: 0, v: 5, who: q }; } }
@@ -687,8 +755,8 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
     // 每盞燈頭外面一圈光暈，遠遠就看得出燈是亮的（擁有者 2026-12-26：晚上路燈很不亮）；燈收起來時光暈跟著收
     const halos = (at, size) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(at.flat(), 3)); g.setAttribute('color', new T.Float32BufferAttribute(at.flatMap(() => [1, 1, 1]), 3)); const m = new T.Points(g, new T.PointsMaterial({ map: glow.map, color: '#ffc26e', size, transparent: true, opacity: 0, depthWrite: false, vertexColors: true, blending: T.AdditiveBlending, fog: false })); m.frustumCulled = false; m.visible = false; scene.add(m); free.push(m.geometry, m.material); return m; };
     const aura = halos(LAMPS.map(([x, z, r]) => [x + Math.sin(r) * 0.95, 4.4, z + Math.cos(r) * 0.95]), 3.2);
-    const real = [[8.5, 3.7, 7.6], [-8.5, 3.7, 7.6], [-0.5, 5.2, -15.1]].map(p => { const l = new T.PointLight('#ffd9a6', 0, 24, 1.4); l.position.set(...p); scene.add(l); return l; });
-    const dusk = n => { gloom = n; bulb.emissiveIntensity = 3 * n; glow.opacity = 0.85 * n; aura.material.opacity = 0.9 * n; aura.visible = n > 0.02; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 24 * n; }); daylight = n < 0.6; if (!told) { told = true; trip = null; } };   // n＝天有多黑
+    const real = [[8.5, 3.7, 7.6], [-8.5, 3.7, 7.6], [-0.5, 5.2, -15.1]].map(p => { const l = new T.PointLight('#ffd9a6', 0, 22, 1.5); l.position.set(...p); scene.add(l); return l; });
+    const dusk = n => { gloom = n; bulb.emissiveIntensity = 3 * n; glow.opacity = 0.85 * n; aura.material.opacity = 0.9 * n; aura.visible = n > 0.02; pools.visible = n > 0.02; real.forEach(l => { l.intensity = 12 * n; }); daylight = n < 0.6; if (!told) { told = true; trip = null; } };   // n＝天有多黑（柔和打亮門口不讓店過曝）
 
     /* ── 下班（擁有者 2026-12-25）：客人走光、關燈後，兩個店員從二樓走廊搭電梯下來，走側門進車庫，各自開車回家；男生開休旅車、女生開跑車。隔天開店車才會在。
        away.t＝從關店開始算的秒數：-1 還沒下班、999 已經回家了。網址加 ?leave=1 可以直接看這一段 */
@@ -768,7 +836,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         vertexShader: 'attribute float end; uniform float time, wind, hole; varying float show; void main(){ vec3 p = position; p.y = mod(p.y - time * 15.0, 16.0); p.x += p.y * wind; show = (hole > 0.5 && abs(p.x) < 7.35 && p.z > -11.5 && p.z < 5.7) ? 0.0 : 1.0; p.y += end * 0.55; p.x += end * 0.55 * wind; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform vec3 tint; uniform float strong; varying float show; void main(){ if (show < 0.99) discard; gl_FragColor = vec4(tint, strong); }' })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); collect(t); leave(dt); arrive(dt); recruit(dt); visitors(dt); shower(); world(t); door(dt); swingers(dt); roam(dt); birds(t); all.sync(); look.time.value = t; }
+    function update(t, dt) { clock = t; guests.forEach(p => act(p, dt)); serve(dt); haul(t); collect(t); leave(dt); arrive(dt); recruit(dt); visitors(dt); busService(dt); shower(); world(t); door(dt); swingers(dt); roam(dt); birds(t); all.sync(); look.time.value = t; }
     for (let i = 0; i < 400; i++) { clock += 0.1; guests.forEach(p => act(p, 0.1)); serve(0.1); }   dress(null);   // 先在背後走 40 秒，一打開就有人在店裡和路上
     return {
         M, HILL, ridge, forest, woods, lampposts, dusk, pets, birds: sky, supply, refuse, cleaner, dress, flaps, room, porter, spot, LIFT, worker, crowd, update, girl: baker, doors, guests, queue, start: clock,
@@ -787,6 +855,9 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
             [[-18.0, 4.75, PI * 0.52, '#d5d9df'], [-17.35, 4.75, PI * 0.48, '#f4f5f6']].forEach(([x, z, ry, c], i) => {
                 obj.position.set(x, 0.1, z); obj.rotation.set(0, ry, 0); obj.scale.setScalar(1); obj.updateMatrix(); sc.set(i, obj.matrix); sc.color(i, new T.Color(c));
             });
+            // 公車月台班次用低底盤市區公車（own2[6]，白青清爽塗裝）
+            busMesh = many(own2[6], 1, { paint: 'paint' }); busMesh.color(0, new T.Color('#eef2f5')); busLamp = lights(4.6, 0.8, 0.7, 0.11);
+            obj.position.set(-900, -900, 0); obj.scale.setScalar(0.0001); obj.updateMatrix(); busMesh.set(0, obj.matrix);
             settle();
         }, lot, get mover() { return mover; }, OUT,
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
