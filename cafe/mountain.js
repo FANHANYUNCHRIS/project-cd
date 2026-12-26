@@ -439,8 +439,8 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
         const gap = 2.5 * Math.sin(g * 0.075 + 0.2 + c * 2.1) * S(1, 12, g); heat.e = e; heat.gap = gap; heat.near = S(1.9, 1.2, Math.abs(gap)); heat.t0 = T0 + Math.max(0, run + gap / 2); heat.t1 = T0 + Math.max(0, run - gap / 2); heat.off = run > LONG + 5; return heat;
     }
     function show(v) { if (v && !on) zero = null; on = v; if (v && !ready) return; all.visible = v; if (rally) rally.forEach(g => g.batch.forEach(b => { b.visible = v; })); if (!v) beams.forEach(b => { b.visible = false; }); if (!v && daily) daily.forEach(g => g.count(0)); if (!v && daily2) daily2.forEach(g => g.count(0)); }
-    /* 白天：一般車流，慢慢開，台數照這個時段（擁有者 2026-12-26：飆車只有晚上） */
-    const TINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#7a2f35'].map(k => new T.Color(k));
+    /* 白天：一般車流，慢慢開，台數照這個時段（擁有者 2026-12-26：飆車只有晚上）；台灣現實常見 11 種收斂車色 */
+    const TINT = ['#f4f5f6', '#1d1d1f', '#d5d9df', '#8e939b', '#3a3f48', '#2f4566', '#7a2f35', '#c8bfa8', '#7d848a', '#2d4a3e', '#594b42'].map(k => new T.Color(k));
     // 白天多幾種車：公車、貨車、廂型車、機車，都是簡單的方塊造型
     function fleet() {
         const box = (l, h, w, x, y, z, k) => { const q = new T.BoxGeometry(l, h, w).translate(x, y + h / 2, z).toNonIndexed(), c = new T.Color(k); q.setAttribute('color', new T.Float32BufferAttribute(new Array(q.attributes.position.count).fill([c.r, c.g, c.b]).flat(), 3)); return q; }, wheel = (...xs) => xs.flatMap(x => [-1, 1].map(s => box(0.7, 0.7, 0.24, x, 0, s * 0.86, '#17181a'))), W = '#ffffff', D = '#1b1f24', join = l => { const g = new T.BufferGeometry(); for (const n of ['position', 'normal', 'color']) g.setAttribute(n, new T.Float32BufferAttribute(l.flatMap(q => [...q.attributes[n].array]), 3)); return g; };

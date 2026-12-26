@@ -454,7 +454,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         const crossing = j > 0 ? d[j-1] - l[j-1][0] : Infinity;
         return { l, d, crossing, len: d[d.length - 1], back: out ? d[10] : 0 };
     };
-    const seatCar = (bay, x, y, z, turn, size = 1) => { if (!rides) return; obj.rotation.set(0, turn, 0); obj.position.set(x, y, z); obj.scale.setScalar(size); obj.updateMatrix(); rides[bay.i % 3].set(Math.floor(bay.i / 3), obj.matrix); };
+    const seatCar = (bay, x, y, z, turn, size = 1) => { if (!rides || !rides[bay.i]) return; obj.rotation.set(0, turn, 0); obj.position.set(x, y, z); obj.scale.setScalar(size); obj.updateMatrix(); rides[bay.i].set(0, obj.matrix); };
     const settle = () => lot.forEach(b => { if (!mover || mover.bay !== b) seatCar(b, b.x, 0.07, 29.65, PI / 2, b.state ? 1 : 0.0001); });
     function drivesOff(p) { const b = p.car; p.todo.push(...[...walkFor(b.x)].reverse().slice(0, -1).map(([x, z]) => go(x, z)), { hold: () => !mover && (p.lotWalk = true) }, go(Math.sign(b.x)*14.9, 32.9), go(b.x - Math.sign(b.x)*1.25, 32.9), go(b.x - Math.sign(b.x)*1.25, 30.6), { run() { p.lotWalk = false; p.car = null; p.rest = true; if (p.kid) p.kid.rest = true; b.state = 'off'; } }); }
     function visitors(dt) {
@@ -776,8 +776,19 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         garage(sport, suv) { [[sport, 2.67, -8.85, 2.2, 0.62, 0.62], [suv, 0, -8.7, 2.36, 0.66, 0.79]].forEach(([m, x, z, nose, wide, y]) => { const g = new T.Group(); g.add(m); g.position.set(x, 0.1, z); g.rotation.y = PI / 2; scene.add(g); m.traverse(o => { if (o.isMesh) o.castShadow = !o.material.transparent; }); fleet.push({ g, x, z, s: 0, v: 0, lamp: lights(nose, wide, y, 0.075) }); }); side.visible = true; leave(0); },
         fleet, side, away, come, alps, bagSide: () => new T.Mesh(label, logo), ready() { away.ready = true; }, crowdMix: () => guests.filter(p => !p.parent && !p.rest).reduce((m, p) => (m[p.role]++, m), { w: 0, s: 0, g: 0 }),
         drive(model) {
-            const own = alps.cars(model), TINT = ['#e3e6ea', '#7d838c', '#3b4350', '#b9bec6', '#59616e']; rides = [0, 1, 2].map(k => { const g = many(own[k], k < 2 ? 2 : 1, { paint: 'paint' }); g.batch.forEach(m => m.computeBoundingSphere && 0); return g; }); lot.forEach(b => rides[b.i % 3].color(Math.floor(b.i / 3), new T.Color(TINT[b.i]))); beam = lights(2.15, 0.62, 0.68, 0.075); settle();
-        }, drive2(model) { alps.cars2(model); }, lot, get mover() { return mover; }, OUT,
+            const own = alps.cars(model), TINT = ['#f4f5f6', '#2f4566', '#7d848a', '#7a2f35', '#2d4a3e'];
+            rides = [0, 1, 2, 0, 1].map((k, i) => { const g = many(own[k], 1, { paint: 'paint' }); g.color(0, new T.Color(TINT[i])); return g; });
+            beam = lights(2.15, 0.62, 0.68, 0.075); settle();
+        }, drive2(model) {
+            const own2 = alps.cars2(model), TINT = ['#f4f5f6', '#2f4566', '#7d848a', '#7a2f35', '#2d4a3e'];
+            if (rides) [[1, 2], [3, 3], [4, 4]].forEach(([slot, k]) => { rides[slot].count(0); const g = many(own2[k], 1, { paint: 'paint' }); g.color(0, new T.Color(TINT[slot])); rides[slot] = g; });
+            // 單車架旁停 2 台白牌速克達（台灣街頭常見）
+            const sc = many(own2[0], 2, { paint: 'paint' });
+            [[-18.0, 4.75, PI * 0.52, '#d5d9df'], [-17.35, 4.75, PI * 0.48, '#f4f5f6']].forEach(([x, z, ry, c], i) => {
+                obj.position.set(x, 0.1, z); obj.rotation.set(0, ry, 0); obj.scale.setScalar(1); obj.updateMatrix(); sc.set(i, obj.matrix); sc.color(i, new T.Color(c));
+            });
+            settle();
+        }, lot, get mover() { return mover; }, OUT,
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         hours, closed: () => !open && empty(),
