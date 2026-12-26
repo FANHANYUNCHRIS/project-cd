@@ -13,14 +13,14 @@ window.cafeBasement = function (T, font) {
     const label = (text, bg, ink) => (g, w, h) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 700, h * 0.6); g.fillText(text, w / 2, h * 0.53, w * 0.92); };
 
     // 地板、車道、車格線
-    put(M.base, [[0, -0.5, ZM, 2 * X + 0.5, 0.48, Z1 - Z0 + 0.5]]); put(M.floor, [[0, -0.02, ZM, 2 * X, 0.02, Z1 - Z0]], scene, false); put(M.lane, [[0, 0, -3.3, 2 * X, 0.006, 6]], scene, false);
+    put(M.base, [[0, -0.5, ZM, 2 * X + 0.5, 0.48, Z1 - Z0 + 0.5]]); put(M.floor, [[0, -0.02, ZM, 2 * X, 0.02, Z1 - Z0]], scene, false); put(M.lane, [[0, 0, -3.3, 2 * X, 0.02, 6]], scene, false);
     const BAY = [-6.35, -3.85, -0.85, 1.65, 4.65], edges = [-7.6, -5.1, -2.6, -2.1, 0.4, 2.9, 3.4, 5.9, 7.4];
-    put(M.line, [...edges.map(x => [x, 0.004, 2.55, 0.1, 0.008, 5.5]), ...Array.from({ length: 6 }, (_, i) => [6.65, 0.004, 0.3 + i * 0.85, 1.4, 0.008, 0.1]), ...Array.from({ length: 5 }, (_, i) => [5.62 + i * 0.52, 0.007, -7.35, 0.28, 0.008, 1.9])], scene, false);   // 最右邊那格旁邊留 1.5 公尺上下車、走到電梯的斑馬線
-    BAY.forEach((x, i) => sign(0.7, 0.7, x, 0.014, -0.75, 0, scene, label(String(i + 1), null, '#ffffff'), true));
-    for (const [x, r, z] of [[2.6, PI, -4.7], [-4.4, PI, -4.7], [2.6, 0, -1.9], [-4.4, 0, -1.9]]) sign(1.9, 0.62, x, 0.014, z, r, scene, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, h * 0.4, w * 0.66, h * 0.2); g.beginPath(); g.moveTo(w * 0.62, h * 0.08); g.lineTo(w, h * 0.5); g.lineTo(w * 0.62, h * 0.92); g.fill(); }, true);
+    put(M.line, [...edges.map(x => [x, 0.004, 2.55, 0.1, 0.03, 5.5]), ...Array.from({ length: 6 }, (_, i) => [6.65, 0.004, 0.3 + i * 0.85, 1.4, 0.03, 0.1]), ...Array.from({ length: 5 }, (_, i) => [5.62 + i * 0.52, 0.007, -7.35, 0.28, 0.03, 1.9])], scene, false);   // 最右邊那格旁邊留 1.5 公尺上下車、走到電梯的斑馬線
+    BAY.forEach((x, i) => sign(0.7, 0.7, x, 0.045, -0.75, 0, scene, label(String(i + 1), null, '#ffffff'), true));
+    for (const [x, r, z] of [[2.6, PI, -4.7], [-4.4, PI, -4.7], [2.6, 0, -1.9], [-4.4, 0, -1.9]]) sign(1.9, 0.62, x, 0.045, z, r, scene, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, h * 0.4, w * 0.66, h * 0.2); g.beginPath(); g.moveTo(w * 0.62, h * 0.08); g.lineTo(w, h * 0.5); g.lineTo(w * 0.62, h * 0.92); g.fill(); }, true);
     // 柱子：在車格之間，下半截黑色防撞
     const posts = [-2.35, 3.15].flatMap(x => [4.95, -0.55, -6.75].map(z => [x, z])); put(M.wall, posts.map(([x, z]) => [x, 0, z, 0.48, H, 0.48])); put(M.ink, posts.map(([x, z]) => [x, 0, z, 0.5, 0.9, 0.5]));
-    put(M.ink, [...BAY.map(x => [x, 0, 4.75, 1.7, 0.11, 0.15]), [7.72, 0.006, -3.2, 0.24, 0.012, 4.2], [0, 0.006, -6.42, 15.4, 0.008, 0.14]], scene, false);   // 擋輪條、車道口的截水溝、後面的排水溝
+    put(M.ink, [...BAY.map(x => [x, 0, 4.75, 1.7, 0.11, 0.15]), [7.72, 0.006, -3.2, 0.24, 0.05, 4.2], [0, 0.006, -6.42, 15.4, 0.03, 0.14]], scene, false);   // 擋輪條、車道口的截水溝、後面的排水溝
     // 四面牆：靠鏡頭的那兩面收起來，只留一截矮牆
     const wall = {}, stub = {}; for (const k of 'NSLR') { wall[k] = new T.Group(); stub[k] = new T.Group(); scene.add(wall[k], stub[k]); }
     const T0 = 0.25, long = Z1 - Z0 + 2 * T0, MOUTH = [-5.3, -1.1];
@@ -32,12 +32,14 @@ window.cafeBasement = function (T, font) {
     sign(1.9, 0.3, X - 0.03, 2.7, -3.2, -PI / 2, wall.R, label('車道出口　限高 2.1 公尺', '#1d1d1f', '#ffffff'));
     put(M.ramp, [[9.7, -0.02, -3.2, 3.2, 0.02, 4.2]], scene, false); put(M.wall, [[9.7, 0, MOUTH[0] - 0.12, 3.2, 0.9, 0.24], [9.7, 0, MOUTH[1] + 0.12, 3.2, 0.9, 0.24]]);   // 出去以後接後面的坡道
     // 後面：安全梯、機房、電梯（位置對樓上）
-    put(M.wall, [[-5.2, 0, -9.05, 5.3, H, 2.5], [-0.6, 0, -9.35, 3.3, H, 1.9], [6.68, 0, -9.5, 2.44, H, 1.6]]);
-    put(M.ink, [[-3.85, 0, -7.79, 1.12, 2.2, 0.03], [-0.6, 0, -8.39, 1.3, 2.18, 0.03], [6.68, 0, -8.69, 1.62, 2.36, 0.04], [6.68, 0.05, -8.655, 0.012, 2.2, 0.02], [7.68, 1.0, -8.69, 0.12, 0.26, 0.03]]);
-    put(M.door, [[-3.85, 0.02, -7.775, 1.02, 2.12, 0.03], [-0.6, 0.02, -8.375, 1.2, 2.1, 0.03]]); put(M.steel, [[6.31, 0.04, -8.67, 0.72, 2.24, 0.03], [7.05, 0.04, -8.67, 0.72, 2.24, 0.03], [-3.5, 1, -7.74, 0.26, 0.03, 0.05], [-0.15, 1, -8.34, 0.2, 0.03, 0.05]]);
-    put(M.steel, [...Array.from({ length: 8 }, (_, i) => [-0.6, 0.3 + i * 0.09, -8.35, 0.9, 0.03, 0.02]), ...[-6.6, -5.3].flatMap(x => Array.from({ length: 7 }, (_, i) => [x, 2.1 + i * 0.09, -7.78, 0.9, 0.03, 0.03]))]);   // 機房的百葉、排風口（沒有會轉的風扇）
-    put(M.cyan, [[6.68, 2.4, -8.67, 1.62, 0.025, 0.03]], scene, false);
-    sign(0.95, 0.27, -3.85, 2.42, -7.77, 0, scene, label('安全梯', '#12834a', '#ffffff')); sign(0.7, 0.24, -0.6, 2.4, -8.37, 0, scene, label('機房', '#1d1d1f', '#ffffff')); sign(0.7, 0.26, 6.68, 2.62, -8.67, 0, scene, label('電梯', '#1d1d1f', '#ffffff'));
+    const rooms = new T.Group(), plan = new T.Group(); scene.add(rooms, plan);   // 從後面看的時候只留一截矮牆，才不會擋住車子
+    put(M.wall, [[-5.2, 0, -9.05, 5.3, 0.16, 2.5], [-0.6, 0, -9.35, 3.3, 0.16, 1.9], [6.68, 0, -9.5, 2.44, 0.16, 1.6]], plan);
+    put(M.wall, [[-5.2, 0, -9.05, 5.3, H, 2.5], [-0.6, 0, -9.35, 3.3, H, 1.9], [6.68, 0, -9.5, 2.44, H, 1.6]], rooms);
+    put(M.ink, [[-3.85, 0, -7.79, 1.12, 2.2, 0.03], [-0.6, 0, -8.39, 1.3, 2.18, 0.03], [6.68, 0, -8.69, 1.62, 2.36, 0.04], [6.68, 0.05, -8.655, 0.012, 2.2, 0.02], [7.68, 1.0, -8.69, 0.12, 0.26, 0.03]], rooms);
+    put(M.door, [[-3.85, 0.02, -7.775, 1.02, 2.12, 0.03], [-0.6, 0.02, -8.375, 1.2, 2.1, 0.03]], rooms); put(M.steel, [[6.31, 0.04, -8.67, 0.72, 2.24, 0.03], [7.05, 0.04, -8.67, 0.72, 2.24, 0.03], [-3.5, 1, -7.74, 0.26, 0.03, 0.05], [-0.15, 1, -8.34, 0.2, 0.03, 0.05]], rooms);
+    put(M.steel, [...Array.from({ length: 8 }, (_, i) => [-0.6, 0.3 + i * 0.09, -8.35, 0.9, 0.03, 0.02]), ...[-6.6, -5.3].flatMap(x => Array.from({ length: 7 }, (_, i) => [x, 2.1 + i * 0.09, -7.78, 0.9, 0.03, 0.03]))], rooms);   // 機房的百葉、排風口（沒有會轉的風扇）
+    put(M.cyan, [[6.68, 2.4, -8.67, 1.62, 0.025, 0.03]], rooms, false);
+    sign(0.95, 0.27, -3.85, 2.42, -7.77, 0, rooms, label('安全梯', '#12834a', '#ffffff')); sign(0.7, 0.24, -0.6, 2.4, -8.37, 0, rooms, label('機房', '#1d1d1f', '#ffffff')); sign(0.7, 0.26, 6.68, 2.62, -8.67, 0, rooms, label('電梯', '#1d1d1f', '#ffffff'));
     put(M.red, [[2.0, 0.55, -8.3, 0.17, 0.5, 0.17]]); put(M.wall, [[2.0, 0, -8.3, 0.3, 0.52, 0.3]]);   // 滅火器
     // 充電樁、一氧化碳偵測器
     const plug = [-5.1, 0.4].map(x => [x, 0.45, Z1 - 0.12, 0.34, 0.95, 0.2]); put(M.door, plug, wall.S); put(M.cyan, plug.map(([x, , z]) => [x, 1.25, z - 0.11, 0.2, 0.03, 0.01]), wall.S, false);
@@ -48,7 +50,7 @@ window.cafeBasement = function (T, font) {
         scene,
         // 兩個店員的車：跟路上那兩台同一個模型，開出去的時候這裡就空著
         park(models) { models.forEach((m, i) => { const g = new T.Group(); g.add(m.clone()); g.position.set([1.65, -3.85][i], 0.01, 2.45); g.rotation.y = PI / 2; scene.add(g); cars.push(g); }); },
-        update(a, parked) { const s = Math.sin(a), c = Math.cos(a), hide = { S: c > 0.12, N: c < -0.12, R: s > 0.12, L: s < -0.12 }; for (const k in hide) { wall[k].visible = !hide[k]; stub[k].visible = hide[k]; } cars.forEach((g, i) => { g.visible = parked(i); }); },
+        update(a, parked) { const s = Math.sin(a), c = Math.cos(a), hide = { S: c > 0.12, N: c < -0.12, R: s > 0.12, L: s < -0.12 }; for (const k in hide) { wall[k].visible = !hide[k]; stub[k].visible = hide[k]; } rooms.visible = !hide.N; plan.visible = hide.N; cars.forEach((g, i) => { g.visible = parked(i); }); },
         dispose() { scene.traverse(e => { if (e.geometry) e.geometry.dispose(); if (e.material) { if (e.material.map) e.material.map.dispose(); e.material.dispose(); } }); sun.shadow.map && sun.shadow.map.dispose(); }
     };
 };

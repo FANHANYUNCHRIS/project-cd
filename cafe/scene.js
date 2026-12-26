@@ -525,7 +525,7 @@ function start() {
     let floor = 0, pano = false; const FACE = -0.66, ready = {}, HOME = { look: [0.2, 1.05, 0.9], zoom: 1 }, TOP = { look: [0.2, F2 + 0.6, 0.9], zoom: 1.06 }, VIEW = [{ look: [0, 3.9, 0.8], zoom: innerWidth < innerHeight ? 1 : 1.22 }, HOME, TOP, null, { look: [0.1, 0.4, -2.4], zoom: 1.3 }], goal = { p: new T.Vector3(...VIEW[0].look), zoom: VIEW[0].zoom, shift: 0, drop: 0 }, now = { p: goal.p.clone(), zoom: goal.zoom * 1.12, shift: 0, drop: 0 };
     const eye = new T.Vector3(); let W = 1, H = 1, base = 40, yaw = FACE, yawGoal = FACE, mag = 1, tilt = 0.2, near2 = 1, wideK = 0, roomK = 0, flown = 9, rise = 0, reach3 = 40; const slip = new T.Vector3(), slid = new T.Vector3(), held = { f: 0, rear: 0, ox: 0, oy: 0 };   // rise＝右鍵上下拖，比平常的角度高多少低多少
     const PANORAMA = 780;   // 全景：最遠距離（公尺）（擁有者 2026-12-26 晚上用截圖指定最遠就到這裡）
-    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.43, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
+    const lean = () => floor ? 0.53 : T.MathUtils.lerp(Math.min(0.13, Math.asin(4.5 / (base * VIEW[0].zoom))), 0.43, wideK), face = () => floor ? 0 : FACE, climb = v => { rise = Math.max(pano ? lean() - 0.02 : floor === B1 ? 0.22 : floor ? -1.3 : -0.12, Math.min(1.5, lean() + v)) - lean(); };   // 外觀的鏡頭高度剛好跟屋頂上緣一樣高，正面才是一條乾淨的直線
         // mag＝滾輪放大縮小的倍數
     const NEAR = 0.3, EDGE = 1.35, FAR = 1.9;   // 最近、裡面和外觀的分界、最遠
     function size() {
@@ -735,13 +735,16 @@ function start() {
         now.p.lerp(goal.p, k); now.zoom *= Math.pow(goal.zoom * mag / now.zoom, k); // 依實際距離連續展開廣角，跨過全景分界時不跳焦。
         wideK = T.MathUtils.smoothstep(Math.log(now.zoom), Math.log(FAR), Math.log(Math.max(FAR + 0.01, PANORAMA / base)));
         roomK += (+!!floor - roomK) * k; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
-        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.max(floor ? 0.06 : 0.09, Math.min(1.5, tilt + 0.06 * rear)); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear); eye.y -= 124 * wideK; eye.z += 260 * wideK;   // 外觀轉到背面：拉開一點，電梯和車都拍進來；鎖定最低仰角避免壓太低穿模
+        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.max(floor === B1 ? 0.22 : floor ? 0.06 : 0.09, Math.min(1.5, tilt + 0.06 * rear)); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear); eye.y -= 124 * wideK; eye.z += 260 * wideK;   // 外觀轉到背面：拉開一點，電梯和車都拍進來；鎖定最低仰角避免壓太低穿模
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
         // 店在山腰，後面的坡比較高：沒有上下拖的時候把鏡頭抬到坡上面；自己上下拖時不抬（擁有者 2026-12-26：在電腦背後上下拖沒反應），改成鏡頭靠近一點，停在坡、地面、二樓地板的前面，視角同時放寬
         const lift = Math.max(0, 1 - Math.abs(rise) / 0.35), at = p => dir.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p));
-        if (wideK < 0.01) { let p = pitch; for (let i = 0; i < 6; i++) {
+        if (wideK < 0.01 && floor !== B1) { let p = pitch; for (let i = 0; i < 6; i++) {
             let up = 0; for (const f of [0.45, 0.6, 0.75, 0.88, 1]) { const u = d * f, x = eye.x + dir.x * u, z = eye.z + dir.z * u; up = Math.max(up, (town.alps.land(x, z) + 2.5 - eye.y - dir.y * u) / u); } if (up < 0.004) break; p = Math.min(1.4, Math.asin(Math.max(-1, Math.min(0.98, dir.y))) + up); at(p); }
             if (lift < 1) { at(pitch + (p - pitch) * lift); for (let u = 0.4; u < whole; u += 0.4) { const x = eye.x + dir.x * u, y = eye.y + dir.y * u, z = eye.z + dir.z * u, low2 = Math.max(town.alps.land(x, z) + (u > 14 ? 1.2 : 0.35), floor === 2 && Math.abs(x) < 8.1 && z > -10 && z < 5.7 ? F2 + 0.2 : -99); if (y < low2) { d = Math.max(floor ? 0.8 : 16, u - 0.4); break; } } } }
+        if (!floor && !pano && slid.lengthSq() > 0.01) {   // 移到停車場那邊再轉：鏡頭不能轉進房子裡，停在牆外，視角同時放寬
+            const inside = p => Math.abs(p.x) < 9.6 && p.z > -13.2 && p.z < 7.2 && p.y < 9.6; if (!inside(tmp.copy(eye).add(slid))) for (let u = 0.5; u < d; u += 0.5) if (inside(tmp.copy(eye).add(slid).addScaledVector(dir, u))) { d = Math.max(4, u - 0.5); break; }
+        }
         near2 += (d / whole - near2) * (d / whole < near2 ? Math.max(k, 0.3) : k); d = whole * near2;
         camera.position.copy(eye).addScaledVector(dir, d); camera.lookAt(eye); camera.far = 2600; camera.fov = T.MathUtils.lerp(Math.min(62, 360 / Math.PI * Math.atan(Math.tan(11 * Math.PI / 180) / near2)), W < H ? 76 : 58, wideK);   // 全景用廣角，遠方的山稜和天空才進得來
 
@@ -750,7 +753,12 @@ function start() {
         if (roomK < 0.995) { camera.clearViewOffset(); camera.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of BODY) { tmp.set(...p).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); } ox = (x0 + x1) / 4 * W * (1 - roomK); oy = T.MathUtils.lerp(-(y0 + y1) / 4 * H - 38, oy, roomK); }
         ox *= 1 - wideK; oy = T.MathUtils.lerp(oy, -20, wideK); ox = T.MathUtils.lerp(ox, held.ox, held.f); oy = T.MathUtils.lerp(oy, held.oy, held.f); if (free) held.f *= 1 - k; else if (held.f < 1) held.f = 1; if (free || !held.on) Object.assign(held, free && held.f > 0.01 ? {} : { rear, ox, oy }); held.on = !free;   // 移開以後就不再自動置中，不然一轉房子又會跑位；回正時慢慢接回來
         camera.near = pano ? Math.min(12, d * 0.2) : Math.max(1, Math.min(16, d * (floor ? 0.05 : 0.2)));   // 近的那一面推遠一點，遠處的路面才不會互相穿來穿去、一直閃
-        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); const minCamY = Math.max(1.35, town.alps.land(camera.position.x, camera.position.z) + 1.8); if (camera.position.y < minCamY) { camera.position.y = minCamY; camera.lookAt(eye.x + slid.x, eye.y + slid.y, eye.z + slid.z); } skyDome.position.copy(camera.position); camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
+        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); const minCamY = Math.max(1.35, floor === B1 ? 0 : town.alps.land(camera.position.x, camera.position.z) + 1.8); if (camera.position.y < minCamY) { camera.position.y = minCamY; camera.lookAt(eye.x + slid.x, eye.y + slid.y, eye.z + slid.z); } skyDome.position.copy(camera.position);
+        if (!floor && !pano) {   // 鏡頭離地面近的時候，近的那一面要跟著收回來，不然腳下的地面會被切掉、露出天空（擁有者 2026-12-27：在停車場旋轉會破土）
+            const half = camera.fov * Math.PI / 360, over = camera.position.y - Math.max(0, town.alps.land(camera.position.x, camera.position.z)), look = Math.max(0.05, Math.asin(Math.max(-1, Math.min(1, dir.y))) + half + Math.max(0, oy) / H * half * 2);
+            camera.near = Math.max(0.6, Math.min(camera.near, over * Math.cos(half) / Math.sin(Math.min(1.5, look)) * 0.6, free ? 99 : 1.5)); camera.updateProjectionMatrix();
+        }
+        camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
 
         ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); } if (!calm) tidy();
 
