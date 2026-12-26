@@ -2,8 +2,12 @@
 
 > Claude 與 GPT（Codex）輪流接手時看這份。只記目前狀態，舊內容做完就刪。開工先 `git pull`。
 
-## 正在做｜人物生成器（擁有者 12-26 指定由 Antigravity 做，Claude 檢查）
-- 規格在 `lab/people/maker/規格.md`。Antigravity 寫 `lab/people/maker/index.html`；Claude 測試、上傳。第一版只換顏色，擁有者看過再加髮型、衣服零件。
+## 人物生成器（擁有者 12-26 指定由 Antigravity 做，Claude 檢查；第一版完成，等擁有者試用）
+- 頁面 `lab/people/maker/`，規格在同資料夾 `規格.md`。Antigravity 寫介面；Claude 重做部位辨識（原本頭髮漏染、手指被染色、「原色」會走色）。
+- **桌面版**：擁有者要一個放桌面的網頁包，檔案是桌面的 `人物生成器.html`（圖片包在裡面、不用網路）。改了頁面後要重包：`python -X utf8 打包.py "桌面路徑/人物生成器.html"`。
+- 走路圖 `girl8.webp` 一換，就要重跑 `python -X utf8 算部位.py 檢查圖.png` 產生 `parts.png`，並把 `index.html` 和 `打包.py` 裡的 `?v=` 一起改。
+- 測過：桌面檔斷網用 Edge 打開、八個方向和走路、隨機／原色／自訂顏色、存圖（透明底）、存設定／讀設定、390×664 不用捲動。沒測：真的手機。已知：圍裙細帶放很大看有一點鋸齒。
+- **下一步**：第二版做六類切換（男女、年齡、身體與臉型、頭髮、眼睛、衣服），先畫 1 個身體＋2 個髮型＋2 套衣服試對位，對得準才大量畫。Antigravity 圖片額度約 12-26 17:20 恢復。
 
 ## 女店員走路圖（12-26 完成，等擁有者看）
 - Antigravity 畫站姿和走路（`lab/people/walk/src/八方向/k_*.png`），Claude 每個角度挑手腳正確的，用 `src/排新圖.py` 排成 `girl8.webp`。390×664 測過八個方向、三個動作都有切換；真的手機沒測。

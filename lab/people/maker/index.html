@@ -1,0 +1,1782 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>人物生成器</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --tray: #f5f5f7;
+    --tray-press: #e8e8ed;
+    --ink: #1d1d1f;
+    --ink-soft: #515154;
+    --line: rgba(29, 29, 31, 0.14);
+    --line-strong: rgba(29, 29, 31, 0.28);
+    --accent: #3ccfd3;
+    --accent-soft: rgba(60, 207, 211, 0.18);
+    --focus: #0e7c80;
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-10: 40px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro TC", "PingFang TC", "LINE Seed TW", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) var(--sp-4) max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  /* 頂部標題列 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-height: 44px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .pill-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--sp-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .pill-btn:hover {
+      background: var(--tray);
+    }
+  }
+
+  .pill-btn:active {
+    background: var(--tray-press);
+  }
+
+  /* 人物預覽區 */
+  .preview-card {
+    background: var(--tray);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+
+  .stage-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  #previewCanvas {
+    width: 144px;
+    height: 148px;
+    display: block;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  #previewCanvas:active {
+    cursor: grabbing;
+  }
+
+  .stage-hint {
+    display: none;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: var(--sp-2);
+  }
+
+  /* 八方向＋轉圈九宮格 */
+  .compass {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 44px);
+    gap: var(--sp-1);
+    flex-shrink: 0;
+  }
+
+  .dir-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .dir-btn:hover {
+      border-color: var(--line-strong);
+    }
+  }
+
+  .dir-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--ink);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+
+  .dir-btn.spin-btn {
+    background: rgba(29, 29, 31, 0.06);
+  }
+
+  .dir-btn.spin-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* 右側／下方控制面板 */
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+
+  /* 預留零件區（空的時候自動隱藏） */
+  .parts-area[hidden] {
+    display: none !important;
+  }
+
+  .parts-area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .part-group {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .part-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    flex: 1;
+  }
+
+  /* 換色分頁切換（蘋果分段控制風格） */
+  .color-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--sp-1);
+    background: var(--tray);
+    padding: var(--sp-1);
+    border-radius: var(--radius-md);
+  }
+
+  .seg-tab {
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .seg-tab[aria-selected="true"] {
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .tab-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(29, 29, 31, 0.22);
+    flex-shrink: 0;
+  }
+
+  /* 8 個色票 ＋ 自訂顏色（5 欄 × 2 列，每顆皆 >= 44px 高） */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--sp-2);
+  }
+
+  .swatch-btn {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(29, 29, 31, 0.18);
+    background: var(--swatch, #ffffff);
+    position: relative;
+    transition: transform 0.12s ease;
+  }
+
+  .swatch-btn[aria-pressed="true"] {
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+
+  .swatch-btn:active {
+    transform: scale(0.96);
+  }
+
+  .custom-color-wrap {
+    grid-column: span 2;
+    position: relative;
+    min-height: 44px;
+  }
+
+  .custom-color-label {
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 0 var(--sp-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--tray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .custom-color-wrap.is-custom .custom-color-label {
+    background: var(--accent-soft);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+  }
+
+  .custom-preview-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(29, 29, 31, 0.25);
+    flex-shrink: 0;
+  }
+
+  .custom-color-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: 0;
+  }
+
+  .custom-color-input:focus-visible + .custom-color-label {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* 名字與身分 */
+  .meta-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .field-label {
+    width: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+
+  .name-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 var(--sp-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--tray);
+    font-size: 16px;
+    color: var(--ink);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .name-input::placeholder {
+    color: #86868b;
+  }
+
+  .name-input:focus {
+    background: var(--bg);
+    border-color: var(--focus);
+    outline: none;
+  }
+
+  .role-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--sp-1);
+    background: var(--tray);
+    padding: var(--sp-1);
+    border-radius: var(--radius-md);
+  }
+
+  .role-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--sp-1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .role-btn[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 存圖、存設定、讀設定 */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: var(--sp-2);
+  }
+
+  .action-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--sp-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--tray);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    .action-btn:hover {
+      background: var(--tray-press);
+    }
+    .action-btn.primary:hover {
+      background: #33bfc3;
+    }
+  }
+
+  .action-btn:active {
+    transform: scale(0.98);
+  }
+
+  .action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* 狀態提示（不撐開版面） */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 20;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .error-banner {
+    background: var(--tray);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: var(--sp-3);
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .error-banner[hidden] {
+    display: none !important;
+  }
+
+  /* 電腦寬螢幕左右並排（單一斷點 1024px） */
+  @media (min-width: 1024px) {
+    html, body {
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      max-width: 980px;
+      padding: var(--sp-8) var(--sp-10);
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--sp-10);
+      row-gap: var(--sp-5);
+      align-items: start;
+    }
+
+    .topbar {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .title {
+      font-size: 28px;
+    }
+
+    .preview-card {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      flex-direction: column;
+      padding: var(--sp-6);
+      gap: var(--sp-5);
+      align-self: stretch;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: 240px;
+      height: 256px;
+    }
+
+    .stage-hint {
+      display: block;
+    }
+
+    .compass {
+      grid-template-columns: repeat(3, 68px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 6px;
+    }
+
+    .dir-btn {
+      font-size: 14px;
+    }
+
+    .controls-col {
+      grid-column: 2;
+      grid-row: 2;
+      gap: var(--sp-5);
+    }
+
+    .color-panel,
+    .meta-panel {
+      gap: var(--sp-3);
+    }
+
+    .role-btn {
+      font-size: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <h1 class="title">人物生成器</h1>
+    <div class="top-actions">
+      <button type="button" class="pill-btn" id="resetBtn">原色</button>
+      <button type="button" class="pill-btn" id="randomBtn">隨機</button>
+    </div>
+  </header>
+
+  <section class="preview-card" aria-label="人物預覽">
+    <div class="stage-wrap">
+      <canvas id="previewCanvas" width="240" height="256" aria-label="人物走路預覽畫面"></canvas>
+      <p class="stage-hint" id="stageStatus">面向下 · 原地走路</p>
+    </div>
+
+    <div class="compass" role="group" aria-label="觀看方向切換">
+      <button type="button" class="dir-btn" data-dir="5" aria-pressed="false">左上</button>
+      <button type="button" class="dir-btn" data-dir="4" aria-pressed="false">上</button>
+      <button type="button" class="dir-btn" data-dir="3" aria-pressed="false">右上</button>
+      <button type="button" class="dir-btn" data-dir="6" aria-pressed="false">左</button>
+      <button type="button" class="dir-btn spin-btn" id="spinBtn" aria-pressed="false">轉圈</button>
+      <button type="button" class="dir-btn" data-dir="2" aria-pressed="false">右</button>
+      <button type="button" class="dir-btn" data-dir="7" aria-pressed="false">左下</button>
+      <button type="button" class="dir-btn" data-dir="0" aria-pressed="true">下</button>
+      <button type="button" class="dir-btn" data-dir="1" aria-pressed="false">右下</button>
+    </div>
+  </section>
+
+  <div class="controls-col">
+    <div class="error-banner" id="errorBanner" hidden></div>
+
+    <!-- 預留零件清單容器：空分類不顯示 -->
+    <section class="parts-area" id="partsArea" aria-label="零件選擇" hidden></section>
+
+    <section class="color-panel" aria-label="顏色設定">
+      <div class="seg-bar" role="tablist" aria-label="換色部位">
+        <button type="button" class="seg-tab" role="tab" data-part="hair" aria-selected="true">
+          <span class="tab-dot" id="dot-hair"></span>頭髮
+        </button>
+        <button type="button" class="seg-tab" role="tab" data-part="apron" aria-selected="false">
+          <span class="tab-dot" id="dot-apron"></span>圍裙
+        </button>
+        <button type="button" class="seg-tab" role="tab" data-part="shirt" aria-selected="false">
+          <span class="tab-dot" id="dot-shirt"></span>襯衫
+        </button>
+        <button type="button" class="seg-tab" role="tab" data-part="pants" aria-selected="false">
+          <span class="tab-dot" id="dot-pants"></span>褲子
+        </button>
+      </div>
+
+      <div class="swatch-grid" id="swatchGrid" aria-label="色票與自訂顏色"></div>
+    </section>
+
+    <section class="meta-panel" aria-label="角色資料">
+      <div class="field-row">
+        <label class="field-label" for="nameInput">名字</label>
+        <input type="text" id="nameInput" class="name-input" maxlength="32" placeholder="輸入角色名字" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <span class="field-label" id="roleLabel">身分</span>
+        <div class="role-grid" role="group" aria-labelledby="roleLabel">
+          <button type="button" class="role-btn" data-role="主角" aria-pressed="false">主角</button>
+          <button type="button" class="role-btn" data-role="配角" aria-pressed="false">配角</button>
+          <button type="button" class="role-btn" data-role="路人" aria-pressed="false">路人</button>
+          <button type="button" class="role-btn" data-role="還沒決定" aria-pressed="true">還沒決定</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="action-row" aria-label="儲存與讀取">
+      <button type="button" class="action-btn primary" id="saveImgBtn">存圖</button>
+      <button type="button" class="action-btn" id="saveJsonBtn">存設定</button>
+      <button type="button" class="action-btn" id="loadJsonBtn">讀設定</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. 常數、預留零件清單（PARTS）與四部位色票
+     ========================================================= */
+  var BASE_IMAGE_SRC = '../walk/girl8.webp?v=4';
+  var PART_MAP_SRC = 'parts.png?v=1';
+  var STORAGE_KEY = 'cd-people-maker-v1';
+  var COLS = 8;
+  var ROWS = 3;
+  // 走路動畫順序：左腳(列1) → 站(列0) → 右腳(列2) → 站(列0)
+  var WALK_SEQUENCE = [1, 0, 2, 0];
+  var STEP_DURATION_MS = 155;
+  var SPIN_STEP_MS = 620;
+
+  var DIR_NAMES = ['下', '右下', '右', '右上', '上', '左上', '左', '左下'];
+  var ROLES = ['主角', '配角', '路人', '還沒決定'];
+
+  // 預留零件清單：空的分類不會顯示在畫面上；之後加入零件圖片即可自動顯示並依序疊圖
+  var PARTS = [
+    { key: 'hairStyle', label: '髮型', items: [] },
+    { key: 'clothes', label: '衣服', items: [] },
+    { key: 'hat', label: '帽子', items: [] },
+    { key: 'glasses', label: '眼鏡', items: [] }
+  ];
+
+  // 各部位 8 個色票（第 1 顆為底圖原本色調）
+  var PALETTES = {
+    hair: [
+      { hex: '#6e4e3c', name: '暖棕原色' },
+      { hex: '#232328', name: '自然黑' },
+      { hex: '#9e6b49', name: '蜜糖栗棕' },
+      { hex: '#d8b786', name: '亞麻奶茶' },
+      { hex: '#c8ccd4', name: '霧灰銀' },
+      { hex: '#7c383d', name: '深酒紅' },
+      { hex: '#344c6e', name: '午夜藍' },
+      { hex: '#c97c93', name: '乾燥玫瑰' }
+    ],
+    apron: [
+      { hex: '#e89aa4', name: '柔粉原色' },
+      { hex: '#3ccfd3', name: '品牌青' },
+      { hex: '#25262b', name: '曜石黑' },
+      { hex: '#f2ece1', name: '奶油杏' },
+      { hex: '#6f947c', name: '鼠尾草綠' },
+      { hex: '#b8845a', name: '焦糖駝' },
+      { hex: '#385278', name: '海軍藍' },
+      { hex: '#9d8ec4', name: '薰衣草紫' }
+    ],
+    shirt: [
+      { hex: '#f4ece1', name: '米白原色' },
+      { hex: '#f7f8fa', name: '純淨白' },
+      { hex: '#d9dde3', name: '淺霧灰' },
+      { hex: '#282a30', name: '曜石黑' },
+      { hex: '#cbe0f2', name: '淺天藍' },
+      { hex: '#f3d6dc', name: '淡櫻粉' },
+      { hex: '#f2e6c2', name: '奶油黃' },
+      { hex: '#3ccfd3', name: '品牌青' }
+    ],
+    pants: [
+      { hex: '#26262a', name: '炭黑原色' },
+      { hex: '#344d6e', name: '深丹寧藍' },
+      { hex: '#bfa482', name: '卡其駝' },
+      { hex: '#62666f', name: '鐵灰' },
+      { hex: '#52614d', name: '橄欖綠' },
+      { hex: '#4d3930', name: '深可可' },
+      { hex: '#e6dfd5', name: '米杏白' },
+      { hex: '#66333b', name: '深酒紅' }
+    ]
+  };
+
+  var DEFAULT_COLORS = {
+    hair: PALETTES.hair[0].hex,
+    apron: PALETTES.apron[0].hex,
+    shirt: PALETTES.shirt[0].hex,
+    pants: PALETTES.pants[0].hex
+  };
+
+  var PART_KEYS = ['hair', 'apron', 'shirt', 'pants'];
+  var PART_ID_NONE = 0;
+  var PART_ID_HAIR = 1;
+  var PART_ID_APRON = 2;
+  var PART_ID_SHIRT = 3;
+  var PART_ID_PANTS = 4;
+
+  /* =========================================================
+     2. 狀態管理與瀏覽器記憶
+     ========================================================= */
+  var state = {
+    name: '',
+    role: '還沒決定',
+    colors: {
+      hair: DEFAULT_COLORS.hair,
+      apron: DEFAULT_COLORS.apron,
+      shirt: DEFAULT_COLORS.shirt,
+      pants: DEFAULT_COLORS.pants
+    },
+    selectedParts: {},
+    activeTab: 'hair',
+    dir: 0,
+    spin: false
+  };
+
+  function normalizeHex(val) {
+    if (typeof val !== 'string') return null;
+    var s = val.trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(s)) return s;
+    if (/^#[0-9a-f]{3}$/.test(s)) {
+      return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    return null;
+  }
+
+  function loadSavedState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+
+      if (typeof parsed.name === 'string') {
+        state.name = parsed.name.slice(0, 32);
+      }
+      if (ROLES.indexOf(parsed.role) !== -1) {
+        state.role = parsed.role;
+      }
+      if (parsed.colors && typeof parsed.colors === 'object') {
+        PART_KEYS.forEach(function (k) {
+          var h = normalizeHex(parsed.colors[k]);
+          if (h) state.colors[k] = h;
+        });
+      }
+      if (parsed.parts && typeof parsed.parts === 'object') {
+        state.selectedParts = parsed.parts;
+      }
+      if (PART_KEYS.indexOf(parsed.activeTab) !== -1) {
+        state.activeTab = parsed.activeTab;
+      }
+      if (typeof parsed.dir === 'number' && parsed.dir >= 0 && parsed.dir < COLS) {
+        state.dir = Math.floor(parsed.dir);
+      }
+      if (typeof parsed.spin === 'boolean') {
+        state.spin = parsed.spin;
+      }
+    } catch (e) {
+      // 隱私模式或儲存空間受限時略過
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        name: state.name,
+        role: state.role,
+        colors: state.colors,
+        parts: state.selectedParts,
+        activeTab: state.activeTab,
+        dir: state.dir,
+        spin: state.spin
+      }));
+    } catch (e) {
+      // 略過儲存異常
+    }
+  }
+
+  /* =========================================================
+     3. 色彩轉換工具
+     ========================================================= */
+  function hexToRgb(hex) {
+    var h = normalizeHex(hex) || '#000000';
+    return [
+      parseInt(h.slice(1, 3), 16),
+      parseInt(h.slice(3, 5), 16),
+      parseInt(h.slice(5, 7), 16)
+    ];
+  }
+
+  function rgbToHsl(r, g, b) {
+    var rn = r / 255;
+    var gn = g / 255;
+    var bn = b / 255;
+    var max = rn > gn ? (rn > bn ? rn : bn) : (gn > bn ? gn : bn);
+    var min = rn < gn ? (rn < bn ? rn : bn) : (gn < bn ? gn : bn);
+    var l = (max + min) * 0.5;
+    var h = 0;
+    var s = 0;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) {
+        h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+      } else if (max === gn) {
+        h = ((bn - rn) / d + 2) / 6;
+      } else {
+        h = ((rn - gn) / d + 4) / 6;
+      }
+    }
+    return [h, s, l];
+  }
+
+  function hue2rgb(p, q, t) {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  }
+
+  function hslToRgb(h, s, l) {
+    var r, g, b;
+    if (s <= 0.0001) {
+      r = g = b = l;
+    } else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return [
+      Math.max(0, Math.min(255, Math.round(r * 255))),
+      Math.max(0, Math.min(255, Math.round(g * 255))),
+      Math.max(0, Math.min(255, Math.round(b * 255)))
+    ];
+  }
+
+  function signedHueDeg(r, g, b) {
+    var max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    var min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    var d = max - min;
+    if (d === 0) return 0;
+    if (max === r) return 60 * ((g - b) / d);
+    if (max === g) return 60 * (2 + (b - r) / d);
+    return 60 * (-2 + (r - g) / d);
+  }
+
+  function smoothstep(e0, e1, x) {
+    var t = (x - e0) / (e1 - e0);
+    if (t < 0) return 0;
+    if (t > 1) return 1;
+    return t * t * (3 - 2 * t);
+  }
+
+  /* =========================================================
+     4. 讀部位圖、量各部位明暗
+     ========================================================= */
+  var baseImg = null;
+  var sheetW = 0;
+  var sheetH = 0;
+  var cellW = 0;
+  var cellH = 0;
+  var canManipulatePixels = false;
+
+  // 原始像素備份與預先分析好的部位陣列
+  var origRgba = null;
+  var pixelPart = null;     // Uint8Array: 0=不換色, 1=頭髮, 2=圍裙, 3=襯衫, 4=褲子
+  var pixelLuma = null;     // Float32Array: 原始亮度 0..1
+  var pixelEdgeKeep = null; // Float32Array: 描線保留權重 0..1（供淺色褲子保留外輪廓線）
+
+  // 從實際載入的底圖動態量測各部位亮度分位數，避免寫死
+  var partStats = {
+    hair: { lo: 0.16, ref: 0.34, hi: 0.52 },
+    apron: { lo: 0.45, ref: 0.71, hi: 0.82 },
+    shirt: { lo: 0.68, ref: 0.91, hi: 0.96 },
+    pants: { lo: 0.10, ref: 0.15, hi: 0.23 }
+  };
+
+  // 離屏整張 8×3 畫布（用於即時預覽與存圖下載）
+  var workCanvas = document.createElement('canvas');
+  var workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+  var compositeCanvas = document.createElement('canvas');
+  var compositeCtx = compositeCanvas.getContext('2d');
+  var partImageCache = {};
+
+  function computePercentiles(values) {
+    if (!values.length) return null;
+    values.sort(function (a, b) { return a - b; });
+    var pick = function (p) {
+      var idx = Math.min(values.length - 1, Math.max(0, Math.floor(values.length * p)));
+      return values[idx];
+    };
+    return {
+      p10: pick(0.10),
+      p55: pick(0.55),
+      p62: pick(0.62),
+      p94: pick(0.94)
+    };
+  }
+
+  // 部位圖 parts.png 由 算部位.py 事先算好：灰階值 ÷ 60 ＝ 部位編號
+  function analyzeBaseSheet(partRgba) {
+    var total = sheetW * sheetH;
+    pixelPart = new Uint8Array(total);
+    pixelLuma = new Float32Array(total);
+    pixelEdgeKeep = new Float32Array(total);
+    var lumaBuckets = { hair: [], apron: [], shirt: [], pants: [] };
+    var minLuma = { hair: 0.16, apron: 0.32, shirt: 0.45, pants: 0 };
+
+    for (var p = 0; p < total; p++) {
+      var o = p * 4;
+      var luma = (0.299 * origRgba[o] + 0.587 * origRgba[o + 1] + 0.114 * origRgba[o + 2]) / 255;
+      var id = Math.round(partRgba[o] / 60);
+      pixelLuma[p] = luma;
+      pixelPart[p] = id;
+      if (id === PART_ID_NONE) continue;
+      if (id === PART_ID_PANTS) {
+        // 褲子最外圈保留深色描線，換成淺色褲也有邊線
+        var near = 0;
+        for (var dy = -2; dy <= 2; dy++) {
+          for (var dx = -2; dx <= 2; dx++) {
+            var q = p + dy * sheetW + dx;
+            if (q >= 0 && q < total && origRgba[q * 4 + 3] < 155) {
+              near = Math.max(near, Math.abs(dx) < 2 && Math.abs(dy) < 2 ? 0.80 : 0.32);
+            }
+          }
+        }
+        pixelEdgeKeep[p] = near;
+        if (near) continue;
+      }
+      var key = PART_KEYS[id - 1];
+      if (luma > minLuma[key]) lumaBuckets[key].push(luma);
+    }
+
+    // 依底圖實際像素分位數更新亮度基準
+    var hStat = computePercentiles(lumaBuckets.hair);
+    if (hStat) {
+      partStats.hair.lo = hStat.p10;
+      partStats.hair.ref = hStat.p55;
+      partStats.hair.hi = Math.max(hStat.p55 + 0.12, hStat.p94);
+    }
+    var aStat = computePercentiles(lumaBuckets.apron);
+    if (aStat) {
+      partStats.apron.lo = aStat.p10;
+      partStats.apron.ref = aStat.p62;
+      partStats.apron.hi = Math.max(aStat.p62 + 0.06, aStat.p94);
+    }
+    var sStat = computePercentiles(lumaBuckets.shirt);
+    if (sStat) {
+      partStats.shirt.lo = sStat.p10;
+      partStats.shirt.ref = sStat.p62;
+      partStats.shirt.hi = Math.max(sStat.p62 + 0.04, sStat.p94);
+    }
+    var pStat = computePercentiles(lumaBuckets.pants);
+    if (pStat) {
+      partStats.pants.lo = pStat.p10;
+      partStats.pants.ref = pStat.p55;
+      partStats.pants.hi = Math.max(pStat.p55 + 0.06, pStat.p94);
+    }
+  }
+
+  /* =========================================================
+     5. 即時換色與零件疊圖（保留原本明暗與手繪描線）
+     ========================================================= */
+  function mapHairLightness(yOrig, lTgt) {
+    var ref = partStats.hair.ref;
+    var hi = partStats.hair.hi;
+    var lShaded;
+    if (yOrig <= ref) {
+      var ratio = yOrig / Math.max(0.08, ref);
+      lShaded = lTgt * Math.pow(ratio, 0.96);
+    } else {
+      var tHi = Math.min(1.25, (yOrig - ref) / Math.max(0.10, hi - ref));
+      var hiDelta = Math.min(0.20, Math.max(0.13, 0.21 - Math.abs(lTgt - 0.42) * 0.12));
+      lShaded = Math.min(0.94, lTgt + tHi * hiDelta);
+    }
+    // 保留深色髮絲描線（只在目標比描線亮時壓暗，換黑髮時絕不反白）
+    if (yOrig < 0.22 && lShaded > 0.16) {
+      var tLine = smoothstep(0.11, 0.22, yOrig);
+      lShaded = 0.16 + tLine * (lShaded - 0.16);
+    }
+    return lShaded;
+  }
+
+  function mapClothLightness(yOrig, lTgt, ref, gamma, lineLo, lineHi) {
+    var lShaded;
+    if (yOrig <= ref) {
+      var ratio = yOrig / Math.max(0.10, ref);
+      lShaded = lTgt * Math.pow(ratio, gamma);
+    } else {
+      var tHi = Math.min(1.0, (yOrig - ref) / Math.max(0.06, 1 - ref));
+      var maxHi = Math.min(0.97, lTgt + Math.max(0.08, (0.96 - lTgt) * 0.45));
+      lShaded = lTgt + tHi * (maxHi - lTgt);
+    }
+    if (yOrig < lineHi && lShaded > 0.16) {
+      var tLine = smoothstep(lineLo, lineHi, yOrig);
+      lShaded = 0.16 + tLine * (lShaded - 0.16);
+    }
+    return lShaded;
+  }
+
+  function mapPantsLightness(yOrig, lTgt, edgeKeep) {
+    var lo = partStats.pants.lo;
+    var ref = partStats.pants.ref;
+    var hi = partStats.pants.hi;
+    var u;
+    if (yOrig >= ref) {
+      u = Math.min(1.25, (yOrig - ref) / Math.max(0.045, hi - ref));
+    } else {
+      u = -Math.min(1.25, (ref - yOrig) / Math.max(0.035, ref - lo));
+    }
+    var downSpan = Math.min(lTgt * 0.46, 0.04 + lTgt * 0.22);
+    var upSpan = Math.min(0.93 - lTgt, 0.06 + lTgt * 0.13);
+    var lShaded = u >= 0 ? lTgt + u * upSpan : lTgt + u * downSpan;
+
+    if (edgeKeep > 0 && lShaded > 0.16) {
+      lShaded = lShaded - edgeKeep * (lShaded - 0.15);
+    }
+    return Math.max(0.03, Math.min(0.95, lShaded));
+  }
+
+  function applyRecolor() {
+    if (!baseImg) return;
+
+    if (!canManipulatePixels) {
+      compositeCtx.clearRect(0, 0, sheetW, sheetH);
+      compositeCtx.drawImage(baseImg, 0, 0);
+      return;
+    }
+
+    var hairHsl = rgbToHsl.apply(null, hexToRgb(state.colors.hair));
+    var apronHsl = rgbToHsl.apply(null, hexToRgb(state.colors.apron));
+    var shirtHsl = rgbToHsl.apply(null, hexToRgb(state.colors.shirt));
+    var pantsHsl = rgbToHsl.apply(null, hexToRgb(state.colors.pants));
+
+    // 選「原色」的部位直接用原圖，一個像素都不動
+    var keepOriginal = [true].concat(PART_KEYS.map(function (k) {
+      return state.colors[k] === normalizeHex(DEFAULT_COLORS[k]);
+    }));
+
+    var outImg = workCtx.createImageData(sheetW, sheetH);
+    var dst = outImg.data;
+    var total = sheetW * sheetH;
+
+    // 建立 256 階亮度快速查表（讓拖拉自訂色盤也維持 60 格流暢度）
+    var hairLutR = new Uint8Array(256), hairLutG = new Uint8Array(256), hairLutB = new Uint8Array(256);
+    var apronLutR = new Uint8Array(256), apronLutG = new Uint8Array(256), apronLutB = new Uint8Array(256);
+    var shirtLutR = new Uint8Array(256), shirtLutG = new Uint8Array(256), shirtLutB = new Uint8Array(256);
+
+    for (var q = 0; q < 256; q++) {
+      var yNorm = q / 255;
+
+      var lh = mapHairLightness(yNorm, hairHsl[2]);
+      var sh = hairHsl[1] * (yNorm < partStats.hair.ref ? 1.06 : 0.96);
+      var rgbH = hslToRgb(hairHsl[0], Math.min(1, sh), lh);
+      hairLutR[q] = rgbH[0]; hairLutG[q] = rgbH[1]; hairLutB[q] = rgbH[2];
+
+      var la = mapClothLightness(yNorm, apronHsl[2], partStats.apron.ref, 1.10, 0.16, 0.30);
+      var sa = apronHsl[1] * (yNorm < partStats.apron.ref ? 1.06 : 0.98);
+      var rgbA = hslToRgb(apronHsl[0], Math.min(1, sa), la);
+      apronLutR[q] = rgbA[0]; apronLutG[q] = rgbA[1]; apronLutB[q] = rgbA[2];
+
+      var ls = mapClothLightness(yNorm, shirtHsl[2], partStats.shirt.ref, 1.15, 0.18, 0.34);
+      var ss = shirtHsl[1] * (yNorm < partStats.shirt.ref ? 1.05 : 1.0);
+      var rgbS = hslToRgb(shirtHsl[0], Math.min(1, ss), ls);
+      shirtLutR[q] = rgbS[0]; shirtLutG[q] = rgbS[1]; shirtLutB[q] = rgbS[2];
+    }
+
+    for (var i = 0; i < total; i++) {
+      var off = i * 4;
+      var part = pixelPart[i];
+      if (part === PART_ID_NONE || keepOriginal[part]) {
+        dst[off] = origRgba[off];
+        dst[off + 1] = origRgba[off + 1];
+        dst[off + 2] = origRgba[off + 2];
+        dst[off + 3] = origRgba[off + 3];
+        continue;
+      }
+
+      var lIdx = Math.max(0, Math.min(255, Math.round(pixelLuma[i] * 255)));
+      if (part === PART_ID_HAIR) {
+        dst[off] = hairLutR[lIdx];
+        dst[off + 1] = hairLutG[lIdx];
+        dst[off + 2] = hairLutB[lIdx];
+      } else if (part === PART_ID_APRON) {
+        dst[off] = apronLutR[lIdx];
+        dst[off + 1] = apronLutG[lIdx];
+        dst[off + 2] = apronLutB[lIdx];
+      } else if (part === PART_ID_SHIRT) {
+        dst[off] = shirtLutR[lIdx];
+        dst[off + 1] = shirtLutG[lIdx];
+        dst[off + 2] = shirtLutB[lIdx];
+      } else {
+        var ek = pixelEdgeKeep[i];
+        var lp = mapPantsLightness(pixelLuma[i], pantsHsl[2], ek);
+        var sp = pantsHsl[1] * (1 - ek * 0.55);
+        var rgbP = hslToRgb(pantsHsl[0], Math.min(1, sp), lp);
+        dst[off] = rgbP[0];
+        dst[off + 1] = rgbP[1];
+        dst[off + 2] = rgbP[2];
+      }
+      dst[off + 3] = origRgba[off + 3];
+    }
+
+    workCtx.putImageData(outImg, 0, 0);
+
+    // 合成最終 8×3 圖（底圖換色後，依序疊上已選的 PARTS 零件圖層）
+    compositeCtx.clearRect(0, 0, sheetW, sheetH);
+    compositeCtx.drawImage(workCanvas, 0, 0);
+
+    PARTS.forEach(function (cat) {
+      if (!Array.isArray(cat.items) || !cat.items.length) return;
+      var chosenId = state.selectedParts[cat.key];
+      if (!chosenId) return;
+      var found = null;
+      for (var k = 0; k < cat.items.length; k++) {
+        if (cat.items[k].id === chosenId) { found = cat.items[k]; break; }
+      }
+      if (found && found.src && partImageCache[found.src] && partImageCache[found.src].complete) {
+        compositeCtx.drawImage(partImageCache[found.src], 0, 0, sheetW, sheetH);
+      }
+    });
+  }
+
+  /* =========================================================
+     6. 介面元件與互動綁定
+     ========================================================= */
+  var previewCanvas = document.getElementById('previewCanvas');
+  var previewCtx = previewCanvas.getContext('2d');
+  var stageStatus = document.getElementById('stageStatus');
+  var swatchGrid = document.getElementById('swatchGrid');
+  var nameInput = document.getElementById('nameInput');
+  var spinBtn = document.getElementById('spinBtn');
+  var randomBtn = document.getElementById('randomBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var saveImgBtn = document.getElementById('saveImgBtn');
+  var saveJsonBtn = document.getElementById('saveJsonBtn');
+  var loadJsonBtn = document.getElementById('loadJsonBtn');
+  var jsonFileInput = document.getElementById('jsonFileInput');
+  var partsArea = document.getElementById('partsArea');
+  var errorBanner = document.getElementById('errorBanner');
+  var toastEl = document.getElementById('toast');
+
+  var toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('is-visible');
+    }, 2200);
+  }
+
+  function updateTabDots() {
+    PART_KEYS.forEach(function (k) {
+      var dot = document.getElementById('dot-' + k);
+      if (dot) dot.style.backgroundColor = state.colors[k];
+    });
+  }
+
+  function updateDirectionUI() {
+    var btns = document.querySelectorAll('.dir-btn[data-dir]');
+    for (var i = 0; i < btns.length; i++) {
+      var bDir = parseInt(btns[i].getAttribute('data-dir'), 10);
+      btns[i].setAttribute('aria-pressed', bDir === state.dir ? 'true' : 'false');
+    }
+    spinBtn.setAttribute('aria-pressed', state.spin ? 'true' : 'false');
+    var modeText = state.spin ? '自動轉圈中' : '原地走路';
+    stageStatus.textContent = '面向' + DIR_NAMES[state.dir] + ' · ' + modeText;
+  }
+
+  function updateRoleUI() {
+    var btns = document.querySelectorAll('.role-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var r = btns[i].getAttribute('data-role');
+      btns[i].setAttribute('aria-pressed', r === state.role ? 'true' : 'false');
+    }
+  }
+
+  function renderSwatches() {
+    var part = state.activeTab;
+    var list = PALETTES[part];
+    var currentHex = normalizeHex(state.colors[part]) || DEFAULT_COLORS[part];
+    var matchedPreset = false;
+
+    swatchGrid.textContent = '';
+
+    list.forEach(function (item) {
+      var hex = normalizeHex(item.hex);
+      var isSelected = hex === currentHex;
+      if (isSelected) matchedPreset = true;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-btn';
+      btn.style.setProperty('--swatch', hex);
+      btn.setAttribute('aria-label', item.name);
+      btn.setAttribute('title', item.name);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        state.colors[part] = hex;
+        updateTabDots();
+        renderSwatches();
+        applyRecolor();
+        saveState();
+      });
+      swatchGrid.appendChild(btn);
+    });
+
+    // 自訂顏色按鈕（跨兩欄，高 44px 以上）
+    var wrap = document.createElement('div');
+    wrap.className = 'custom-color-wrap' + (!matchedPreset ? ' is-custom' : '');
+
+    var colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.className = 'custom-color-input';
+    colorInput.value = currentHex;
+    colorInput.setAttribute('aria-label', '自訂顏色');
+
+    var labelDiv = document.createElement('div');
+    labelDiv.className = 'custom-color-label';
+
+    var dot = document.createElement('span');
+    dot.className = 'custom-preview-dot';
+    dot.style.backgroundColor = currentHex;
+
+    var txt = document.createElement('span');
+    txt.textContent = '自訂顏色';
+
+    labelDiv.appendChild(dot);
+    labelDiv.appendChild(txt);
+    wrap.appendChild(colorInput);
+    wrap.appendChild(labelDiv);
+
+    colorInput.addEventListener('input', function () {
+      var h = normalizeHex(colorInput.value);
+      if (!h) return;
+      state.colors[part] = h;
+      dot.style.backgroundColor = h;
+      updateTabDots();
+
+      // 即時更新色票選中狀態，不重建 input 以免打斷原生選色器視窗
+      var presetBtns = swatchGrid.querySelectorAll('.swatch-btn');
+      var anyHit = false;
+      for (var idx = 0; idx < list.length; idx++) {
+        var hit = normalizeHex(list[idx].hex) === h;
+        if (hit) anyHit = true;
+        if (presetBtns[idx]) presetBtns[idx].setAttribute('aria-pressed', hit ? 'true' : 'false');
+      }
+      if (anyHit) {
+        wrap.classList.remove('is-custom');
+      } else {
+        wrap.classList.add('is-custom');
+      }
+      applyRecolor();
+      saveState();
+    });
+
+    swatchGrid.appendChild(wrap);
+  }
+
+  function renderPartTabs() {
+    var tabs = document.querySelectorAll('.seg-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var p = tabs[i].getAttribute('data-part');
+      tabs[i].setAttribute('aria-selected', p === state.activeTab ? 'true' : 'false');
+    }
+  }
+
+  function renderOptionalPartsUI() {
+    var activeCats = PARTS.filter(function (cat) {
+      return Array.isArray(cat.items) && cat.items.length > 0;
+    });
+    if (!activeCats.length) {
+      partsArea.hidden = true;
+      partsArea.textContent = '';
+      return;
+    }
+
+    partsArea.hidden = false;
+    partsArea.textContent = '';
+
+    activeCats.forEach(function (cat) {
+      var row = document.createElement('div');
+      row.className = 'part-group';
+
+      var lbl = document.createElement('span');
+      lbl.className = 'field-label';
+      lbl.textContent = cat.label;
+      row.appendChild(lbl);
+
+      var opts = document.createElement('div');
+      opts.className = 'part-options';
+
+      cat.items.forEach(function (item) {
+        if (item.src && !partImageCache[item.src]) {
+          var pImg = new Image();
+          pImg.onload = function () { applyRecolor(); };
+          pImg.src = item.src;
+          partImageCache[item.src] = pImg;
+        }
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill-btn';
+        b.textContent = item.label;
+        var pressed = state.selectedParts[cat.key] === item.id;
+        b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          state.selectedParts[cat.key] = item.id;
+          renderOptionalPartsUI();
+          applyRecolor();
+          saveState();
+        });
+        opts.appendChild(b);
+      });
+
+      row.appendChild(opts);
+      partsArea.appendChild(row);
+    });
+  }
+
+  // 綁定分頁、方向、轉圈、隨機、原色、名字與身分
+  document.querySelectorAll('.seg-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var p = tab.getAttribute('data-part');
+      if (PART_KEYS.indexOf(p) === -1) return;
+      state.activeTab = p;
+      renderPartTabs();
+      renderSwatches();
+      saveState();
+    });
+  });
+
+  document.querySelectorAll('.dir-btn[data-dir]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.dir = parseInt(btn.getAttribute('data-dir'), 10) || 0;
+      state.spin = false;
+      updateDirectionUI();
+      saveState();
+    });
+  });
+
+  spinBtn.addEventListener('click', function () {
+    state.spin = !state.spin;
+    lastSpinTick = performance.now();
+    updateDirectionUI();
+    saveState();
+  });
+
+  // 預覽畫布支援左右滑動轉向
+  var dragStartX = null;
+  var dragStartDir = 0;
+  previewCanvas.addEventListener('pointerdown', function (e) {
+    dragStartX = e.clientX;
+    dragStartDir = state.dir;
+    if (previewCanvas.setPointerCapture) {
+      try { previewCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  previewCanvas.addEventListener('pointermove', function (e) {
+    if (dragStartX === null) return;
+    var dx = e.clientX - dragStartX;
+    if (Math.abs(dx) >= 18) {
+      var steps = Math.round(dx / 24);
+      var nextDir = ((dragStartDir - steps) % COLS + COLS) % COLS;
+      if (nextDir !== state.dir || state.spin) {
+        state.dir = nextDir;
+        state.spin = false;
+        updateDirectionUI();
+        saveState();
+      }
+    }
+  });
+  previewCanvas.addEventListener('pointerup', function () { dragStartX = null; });
+  previewCanvas.addEventListener('pointercancel', function () { dragStartX = null; });
+
+  randomBtn.addEventListener('click', function () {
+    var pickFrom = function (arr) {
+      return normalizeHex(arr[Math.floor(Math.random() * arr.length)].hex);
+    };
+    var prevSig = PART_KEYS.map(function (k) { return state.colors[k]; }).join(',');
+    var nextHair, nextApron, nextShirt, nextPants;
+    for (var tries = 0; tries < 8; tries++) {
+      nextHair = pickFrom(PALETTES.hair);
+      nextShirt = pickFrom(PALETTES.shirt);
+      nextApron = pickFrom(PALETTES.apron);
+      // 避免圍裙與襯衫抽到完全同色，確保層次清楚
+      if (nextApron === nextShirt) {
+        nextApron = normalizeHex(PALETTES.apron[(Math.floor(Math.random() * (PALETTES.apron.length - 1)) + 1) % PALETTES.apron.length].hex);
+      }
+      nextPants = pickFrom(PALETTES.pants);
+      if ([nextHair, nextApron, nextShirt, nextPants].join(',') !== prevSig) break;
+    }
+    state.colors.hair = nextHair;
+    state.colors.apron = nextApron;
+    state.colors.shirt = nextShirt;
+    state.colors.pants = nextPants;
+
+    updateTabDots();
+    renderSwatches();
+    applyRecolor();
+    saveState();
+    showToast('已隨機搭配顏色');
+  });
+
+  resetBtn.addEventListener('click', function () {
+    state.colors.hair = DEFAULT_COLORS.hair;
+    state.colors.apron = DEFAULT_COLORS.apron;
+    state.colors.shirt = DEFAULT_COLORS.shirt;
+    state.colors.pants = DEFAULT_COLORS.pants;
+    updateTabDots();
+    renderSwatches();
+    applyRecolor();
+    saveState();
+    showToast('已恢復原本配色');
+  });
+
+  nameInput.addEventListener('input', function () {
+    state.name = nameInput.value.slice(0, 32);
+    saveState();
+  });
+
+  document.querySelectorAll('.role-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var r = btn.getAttribute('data-role');
+      if (ROLES.indexOf(r) === -1) return;
+      state.role = r;
+      updateRoleUI();
+      saveState();
+    });
+  });
+
+  /* =========================================================
+     7. 存圖（整張 8×3 透明底圖）與存讀設定檔
+     ========================================================= */
+  function safeFileBaseName() {
+    var trimmed = (state.name || '').trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+    return trimmed || '小人物';
+  }
+
+  function triggerDownload(url, filename, revokeAfter) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (revokeAfter) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    }
+  }
+
+  saveImgBtn.addEventListener('click', function () {
+    if (!baseImg) {
+      showToast('底圖尚未載入完成');
+      return;
+    }
+    if (!canManipulatePixels) {
+      showToast('請用本機網頁伺服器開啟以儲存換色圖片');
+      return;
+    }
+    var filename = safeFileBaseName() + '.png';
+    if (compositeCanvas.toBlob) {
+      compositeCanvas.toBlob(function (blob) {
+        if (!blob) {
+          showToast('圖片匯出失敗');
+          return;
+        }
+        var url = URL.createObjectURL(blob);
+        triggerDownload(url, filename, true);
+        showToast('已下載整張人物圖');
+      }, 'image/png');
+    } else {
+      triggerDownload(compositeCanvas.toDataURL('image/png'), filename, false);
+      showToast('已下載整張人物圖');
+    }
+  });
+
+  saveJsonBtn.addEventListener('click', function () {
+    var payload = {
+      name: state.name.trim(),
+      role: state.role,
+      colors: {
+        hair: state.colors.hair,
+        apron: state.colors.apron,
+        shirt: state.colors.shirt,
+        pants: state.colors.pants
+      }
+    };
+    if (Object.keys(state.selectedParts).length > 0) {
+      payload.parts = state.selectedParts;
+    }
+    var jsonText = JSON.stringify(payload, null, 2);
+    var blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    triggerDownload(url, safeFileBaseName() + '_設定.json', true);
+    showToast('已下載設定檔');
+  });
+
+  loadJsonBtn.addEventListener('click', function () {
+    jsonFileInput.value = '';
+    jsonFileInput.click();
+  });
+
+  jsonFileInput.addEventListener('change', function () {
+    var file = jsonFileInput.files && jsonFileInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result || ''));
+        if (!data || typeof data !== 'object') {
+          showToast('設定檔內容無法辨識');
+          return;
+        }
+        if (typeof data.name === 'string') {
+          state.name = data.name.slice(0, 32);
+          nameInput.value = state.name;
+        }
+        if (ROLES.indexOf(data.role) !== -1) {
+          state.role = data.role;
+          updateRoleUI();
+        }
+        var cObj = data.colors && typeof data.colors === 'object' ? data.colors : data;
+        var changedColor = false;
+        PART_KEYS.forEach(function (k) {
+          var h = normalizeHex(cObj[k]);
+          if (h) {
+            state.colors[k] = h;
+            changedColor = true;
+          }
+        });
+        if (data.parts && typeof data.parts === 'object') {
+          state.selectedParts = data.parts;
+          renderOptionalPartsUI();
+        }
+        if (!changedColor && typeof data.name !== 'string' && ROLES.indexOf(data.role) === -1) {
+          showToast('設定檔缺少有效的顏色或角色資料');
+          return;
+        }
+        updateTabDots();
+        renderSwatches();
+        applyRecolor();
+        saveState();
+        showToast('已套用設定檔');
+      } catch (err) {
+        showToast('設定檔格式不正確');
+      }
+    };
+    reader.onerror = function () {
+      showToast('讀取檔案失敗');
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  /* =========================================================
+     8. 原地走路與自動轉圈預覽動畫迴圈
+     ========================================================= */
+  var lastSpinTick = performance.now();
+
+  function syncPreviewCanvasDpr() {
+    var rect = previewCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var targetW = Math.round(rect.width * dpr);
+    var targetH = Math.round(rect.height * dpr);
+    if (previewCanvas.width !== targetW || previewCanvas.height !== targetH) {
+      previewCanvas.width = targetW;
+      previewCanvas.height = targetH;
+    }
+  }
+
+  window.addEventListener('resize', syncPreviewCanvasDpr);
+
+  function renderFrame(now) {
+    requestAnimationFrame(renderFrame);
+    syncPreviewCanvasDpr();
+
+    var cw = previewCanvas.width;
+    var ch = previewCanvas.height;
+    previewCtx.clearRect(0, 0, cw, ch);
+
+    if (!baseImg || !cellW || !cellH) return;
+
+    if (state.spin && now - lastSpinTick >= SPIN_STEP_MS) {
+      var turns = Math.floor((now - lastSpinTick) / SPIN_STEP_MS);
+      state.dir = (state.dir + turns) % COLS;
+      lastSpinTick += turns * SPIN_STEP_MS;
+      updateDirectionUI();
+    }
+
+    var stepIndex = Math.floor(now / STEP_DURATION_MS) % WALK_SEQUENCE.length;
+    var rowIdx = WALK_SEQUENCE[stepIndex];
+    var colIdx = state.dir;
+
+    // 腳底淡接觸影（純色橢圓，不用漸層光暈）
+    var padY = ch * 0.03;
+    var availH = ch - padY * 2;
+    var availW = cw * 0.92;
+    var scale = Math.min(availW / cellW, availH / cellH);
+    var drawW = cellW * scale;
+    var drawH = cellH * scale;
+    var drawX = (cw - drawW) * 0.5;
+    // 走路踏步時極輕微的上下起伏，讓原地踏步更自然
+    var bob = (rowIdx !== 0 ? -ch * 0.008 : 0);
+    var drawY = (ch - drawH) * 0.5 + bob;
+
+    previewCtx.save();
+    previewCtx.fillStyle = 'rgba(29, 29, 31, 0.08)';
+    previewCtx.beginPath();
+    previewCtx.ellipse(
+      cw * 0.5,
+      drawY + drawH * 0.975 - bob,
+      drawW * 0.24,
+      Math.max(3, drawH * 0.028),
+      0,
+      0,
+      Math.PI * 2
+    );
+    previewCtx.fill();
+    previewCtx.restore();
+
+    previewCtx.imageSmoothingEnabled = true;
+    previewCtx.imageSmoothingQuality = 'high';
+    previewCtx.drawImage(
+      compositeCanvas,
+      colIdx * cellW,
+      rowIdx * cellH,
+      cellW,
+      cellH,
+      drawX,
+      drawY,
+      drawW,
+      drawH
+    );
+  }
+
+  /* =========================================================
+     9. 初始化與載入底圖
+     ========================================================= */
+  loadSavedState();
+  nameInput.value = state.name;
+  updateRoleUI();
+  renderPartTabs();
+  updateTabDots();
+  renderSwatches();
+  renderOptionalPartsUI();
+  updateDirectionUI();
+
+  var loader = new Image();
+  loader.onload = function () {
+    baseImg = loader;
+    sheetW = loader.naturalWidth;
+    sheetH = loader.naturalHeight;
+    cellW = Math.floor(sheetW / COLS);
+    cellH = Math.floor(sheetH / ROWS);
+
+    workCanvas.width = sheetW;
+    workCanvas.height = sheetH;
+    compositeCanvas.width = sheetW;
+    compositeCanvas.height = sheetH;
+
+    workCtx.clearRect(0, 0, sheetW, sheetH);
+    workCtx.drawImage(loader, 0, 0);
+
+    try {
+      var imgData = workCtx.getImageData(0, 0, sheetW, sheetH);
+      origRgba = new Uint8ClampedArray(imgData.data);
+      workCtx.clearRect(0, 0, sheetW, sheetH);
+      workCtx.drawImage(partMap, 0, 0);
+      analyzeBaseSheet(workCtx.getImageData(0, 0, sheetW, sheetH).data);
+      canManipulatePixels = true;
+    } catch (err) {
+      canManipulatePixels = false;
+      saveImgBtn.disabled = true;
+      errorBanner.hidden = false;
+      errorBanner.textContent = '目前以本機檔案直接開啟，瀏覽器安全限制會擋下像素換色與存圖；請改用本機網頁伺服器開啟本頁。';
+    }
+
+    applyRecolor();
+  };
+
+  var partMap = new Image();
+  partMap.onload = function () { loader.src = BASE_IMAGE_SRC; };
+
+  partMap.onerror = loader.onerror = function () {
+    saveImgBtn.disabled = true;
+    errorBanner.hidden = false;
+    errorBanner.textContent = '找不到人物底圖，請確認圖片檔案位置是否正確。';
+  };
+
+  partMap.src = PART_MAP_SRC;
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
