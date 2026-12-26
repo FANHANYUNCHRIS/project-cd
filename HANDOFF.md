@@ -14,7 +14,19 @@
 - 操作說明改到按鈕右邊。右鍵拖曳旋轉、滾輪按住拖曳平移、上下縮放、連按兩下滾輪回正。建築與全景之間不再跳至 205 公尺。Chrome 測試單按不回正、雙按回正、雙向跨全景及 1024 至 1920 六種桌機寬度，夜間與白天屋頂均已截圖。尚未實測真機、舊大樓及實驗頁。
 
 ## 正在做
-- Antigravity 12-26：`tools/blender/` 車輛設計與質感優化、補齊台灣常見車種（原則：擁有者要求不造成網頁卡頓為前提、增加質感與設計美觀；不碰 `cafe/` 與 `tools/cake/`，輸出先放暫存區，第一步先交新版轎車樣本給 Claude 檢查）。
+（目前無）
+
+## 2026-12-26 車輛質感升級與台灣新車種（Antigravity 完成腳本與暫存模型，待 Claude 檢查接線）
+- **擁有者原則**：不造成網頁卡頓為前提，檢查車子設計、增加質感與美觀；查台灣常見車種都要出現。
+- **已更新腳本（僅動 `tools/blender/`，未覆蓋 `cafe/models/`，未碰 `cafe/`）**：`carlib.py`、`street_cars.py`、`street_cars2.py`（新增）、`car.py`、`suv.py`、`trash.py`。
+- **材質規範（零效能成本提升質感）**：沿用 `paint`（`rough 0.18, metal 0.15`，不用 clearcoat）、`car_glass`（`#12161c, rough 0.06` 不透明）、`black`、`steel`（`rough 0.22, metal 0.82`）；新增 `tire`（消光橡膠 `rough 0.88`）、`gloss`（亮黑飾條／側裙／燈槽／B柱 `rough 0.15`）。待 Claude 接線時於 `cafe/scene.js` 針對車輛材質調高 `envMapIntensity`。
+- **實測面數與 `slim.py` 壓縮後體積（總和約 1.07 MB，低於原本 1.2 MB 與上限 1.4 MB）**：
+  - `traffic.glb`（舊 7 種升級，順序與 `GAP=2.8` 不變）：17,144 面（平均 2,449／上限 2,800）、**381.4 KB**（上限 400 KB）。
+  - `traffic2.glb`（台灣新 12 種，`GAP=3.2`）：18,000 面（平均 1,500）、**423.9 KB**（上限 450 KB）。順序：`0:scooter(白牌速克達,無騎士可停單車架旁)、1:moto(大型重機)、2:wagon(五門旅行車)、3:coupe(雙門跑車)、4:crew_pickup(雙廂皮卡)、5:box_truck(廂式大貨車)、6:city_bus(低底盤市區公車)、7:tour_bus(高頂遊覽車)、8:police(通用警車)、9:ambulance(通用救護車)、10:fire(通用消防車)、11:recycle(資源回收車)`；皆為原創通用造型、無品牌／機關字樣。
+  - `car.glb`（女生跑車）：4,988 面（原本約 16,000 面）、**102.0 KB**（上限 200 KB）。
+  - `suv.glb`（男生休旅車）：1,876 面、**54.1 KB**（原本 128 KB）。
+  - `trash.glb`（垃圾車）：1,752 面、**49.7 KB**（原本 130.8 KB）。
+- **已測／待做**：Sedan v3 已由 GPT（Codex）審圖通過；全批 10 張斜前／斜後預覽圖與暫存壓縮 GLB 在本機暫存區 `scratch/car_preview/`（`batch1`、`batch2`、`batch3`）。待 Claude 晚上 9 點恢復後複查並將模型正式輸出到 `cafe/models/`、接進 `scene.js`/`street.js`/`mountain.js`（並驗證 FPS 與 Draw Call）。
 
 ## GPT 複查補充
 - 三支咖啡廳 JS 的 node --check 通過。待驗證：白天已進店的貨車若留到天黑才離開，夜間比賽可能已經開始。mountain.js 的 taken() 只延長紅燈等待，無法阻止比賽途中有車上路。請測黃昏跨時段的路線重疊；目前僅靜態分析，尚未重現。**Claude 已重現並修好（cafe v=75、boot v=62）**：貨車或垃圾車還沒離開，比賽不起跑；實測停在店後時天黑，車還在就開跑 0 次。順便修了：晚上剛打開網頁會多派一台貨車、貨車離開後停在遠處山路沒收走。
