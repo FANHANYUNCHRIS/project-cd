@@ -1,52 +1,55 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
-  const money = n => 'NT$' + n.toLocaleString(), wide = matchMedia('(min-width:2200px)'), SITE = ['cart', 'account', 'policy'];
-  const PLACE = { product: 1, news: 1, brand: 1, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層；沒寫的留在原本那層
-  const HOME = ['product', 'news', 'brand', 'help', 'office', 'recipe', 'roast', 'blind', 'ship', 'service'];
+  const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
+  const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
+  const PART = { brand: 'about make store follow', news: 'flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
+  const SIZE = { brand: [1080, 270], news: [760, 250], goods: [960, 300], help: [1360, 250], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
+  const HOME = Object.keys(SIZE);
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
 
-  /* 小卡：一次開一張；超寬螢幕左邊固定放公告。產品和購物說明放在畫面正中間（擁有者 2026-12-26）。購物車和會員共用一張（裡面是正式官網） */
-  const docked = k => wide.matches && k === 'news', MID = ['product', 'help'], card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
-  const usable = () => !!menu && (opened === 'policy' || Site.member());
+  /* 小卡：一次開一張，都在畫面正中間（擁有者 2026-12-26）。購物車和會員共用一張（裡面是正式官網） */
+  const card = k => $('#p-' + (SITE.includes(k) ? 'site' : k));
+  const usable = () => !!menu && (opened === 'policy' || opened === 'contact' || Site.member());
   function paint() {
-    HOME.forEach(k => { const p = card(k); p.classList.toggle('dock', docked(k)); p.hidden = !(docked(k) || k === opened); });
+    HOME.forEach(k => { card(k).hidden = k !== opened; }); const [w, h] = SIZE[opened] || [520, 820]; document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', (opened === 'help' && innerWidth > 959 && innerWidth < 1340 ? 364 : h) + 'px');
     card('cart').classList.toggle('off', !SITE.includes(opened));
-    $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === opened)));
-    $('#close').hidden = !opened || docked(opened) || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened && !docked(opened)); document.body.classList.toggle('has-mid', MID.includes(opened));
+    $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === (b.closest('.menu') ? part(opened) : opened))));
+    $('#close').hidden = !opened || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened); document.body.classList.toggle('has-site', SITE.includes(opened));
   }
+  const enter = k => { if (k !== 'contact') return Site.open(k); const i = menu ? menu.help.findIndex(([t]) => t.includes('聯繫')) : -1; if (i >= 0) Site.help(i); return i >= 0; };   // 右上角的信封：直接開聯絡表單
   window.openPanel = (k, from, bySite) => {
     if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
     if (k === 'lift' || k === 'lift2') { const n = k === 'lift' ? 2 : 1; leave(n); return go(n); }   // 點電梯就換樓層
-    if (k === 'menu') k = 'product';
+    if (k === 'menu') k = 'goods';
     if (['girl', 'boy'].includes(k)) k = 'office';
     if (!k && !opened) return;
     const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
-    if (!bySite) { if (SITE.includes(k)) { if (!Site.open(k)) waiting = k; } else { waiting = null; Site.close(); } }
-    if (PLACE[k] && PLACE[k] !== want && !docked(k)) go(PLACE[k]); else look();
+    if (!bySite) { if (SITE.includes(k)) { if (!enter(k)) waiting = k; } else { waiting = null; Site.close(); } }
+    if (k in PLACE && PLACE[k] !== want) go(PLACE[k]); else look();
     if (SITE.includes(k)) { if (usable()) Site.focus(); else $('#site-wait').focus(); return; }
     if (k) $('#h-' + k).focus({ preventScroll: true }); else if (back) (back.getClientRects().length ? back : $(`[data-floor-to="${want}"]`)).focus({ preventScroll: true });   // 原本的按鈕在另一層就改回樓層按鈕
   };
   window.cafePaint = paint;
-  const look = () => { if (window.CafeScene) window.CafeScene.focus(opened, opened && innerWidth > 959 && !docked(opened) && !wide.matches && !MID.includes(opened) ? (card(opened).offsetWidth + 20) / 2 : 0); };
+  const look = () => { if (window.CafeScene) window.CafeScene.focus(opened); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
-  let want = +(/[?&]floor=([123])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  let want = +(/[?&]floor=([123])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null, slow = 0;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
   const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); $('#climb').textContent = n === 3 ? '正在切換全景' : n === 0 ? '正在切換外觀' : at() % 3 === 0 ? n === 2 ? '正在切換二樓' : '正在切換一樓' : n > at() ? '正在上樓' : '正在下樓';
+      const n = want; bar.classList.add('going'); clearTimeout(slow); slow = setTimeout(() => { $('#climb').textContent = n === 3 ? '正在切換全景' : n === 0 ? '正在切換建築' : at() % 3 === 0 ? n === 2 ? '正在切換2樓' : '正在切換1樓' : n > at() ? '正在上樓' : '正在下樓'; }, 500);   // 很快就到的不用寫字，才不會閃一下
       ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
-      if (!ok && want === n) { want = floor; if (PLACE[opened] && PLACE[opened] !== floor && !docked(opened)) openPanel(null); }
+      if (!ok && want === n) { want = floor; if (opened in PLACE && PLACE[opened] !== floor) openPanel(null); }
     }
     if (floor === 1 || floor === 2) inner = floor;
-    document.body.dataset.floor = floor; bar.classList.remove('going'); $('#climb').textContent = ok ? '' : '現在切換不了，請再試一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
+    document.body.dataset.floor = floor; bar.classList.remove('going'); clearTimeout(slow); $('#climb').textContent = ok ? '' : '現在切換不了，請再試一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();
   }
   window.cafeReady = () => { go(want); window.CafeScene.flavor(now || 0); };   // 立體畫面還沒好就先按了二樓：好了再補上樓
-  const leave = n => { if (PLACE[opened] && PLACE[opened] !== n && !docked(opened)) openPanel(null); };
+  const leave = n => { if (opened in PLACE && PLACE[opened] !== n) openPanel(null); };
   $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
   window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
   // 鍵盤：上下左右鍵轉、加減鍵遠近
@@ -60,7 +63,6 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openPanel(b.dataset.open === opened ? null : b.dataset.open, b); });
   $('#close').addEventListener('click', () => openPanel(null));
   addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(null); });
-  wide.addEventListener('change', paint);
 
   /* 產品：資料來自正式官網 */
   function show(i) {
@@ -74,27 +76,31 @@
   const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
   const broken = () => { $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
   Site.onData = m => {
-    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#help').innerHTML = '<li><p>說明讀不到，請重新整理，或打開下面的簡單版官網</p></li>'; $('#social').hidden = true; return; }
+    document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#cards-goods').innerHTML = '<li><p class="tile">商品讀不到，請重新整理再試一次</p></li>'; $('#social').hidden = true; return; }
     menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price);
     $('.flavors').insertAdjacentHTML('beforeend', m.flavors.map((f, i) => `<label><input type="radio" name="flavor" value="${i}"${i ? '' : ' checked'}>${f.name}</label>`).join(''));
     $('#serve').innerHTML = m.serve; $('#ing-note').textContent = m.ingNote; $('#nut-note').textContent = m.nutNote;
-    $('#help').innerHTML = m.help.map(([t, more], i) => `<li><button type="button" data-help="${i}"><b>${t}</b><span>${more}</span></button></li>`).join('');
+    $('#trio').innerHTML = m.flavors.map(f => `<img src="${f.img}" alt="">`).join('');
+    $('#cards-goods').innerHTML = m.flavors.map((f, i) => `<li><button type="button" class="tile pic" data-open="product" data-pick="${i}"><img src="${f.img}" alt=""><b>${f.name}</b><span>${money(m.price)}／條</span></button></li>`).join('');
+    const DRAW = ['<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 16.800v.1"/>', '<path d="M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>', '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>', '<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>', '<path d="M5 8h14v12H5zM4 4h16v4H4zM10 12h4"/>'];
+    $('#cards-help').insertAdjacentHTML('beforeend', m.help.map(([t, more], i) => `<li><button type="button" class="tile" data-help="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[i] || DRAW[2]}</svg><b>${t}</b><span>${more}</span></button></li>`).join(''));
     const line = m.social.find(([t]) => /line/i.test(t)); if (line) { $('#line').href = line[1]; $('#line').hidden = false; }
     $('#social').innerHTML = m.social.map(([t, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('');
     if (!Site.member()) broken(); paint(); show(0); setQty(1); $('#shop').hidden = false; window.cafeMenu = m; if (window.CafeScene) window.CafeScene.menu(m);
-    if (waiting) { const k = waiting; waiting = null; if (opened === k) Site.open(k); }
+    if (waiting) { const k = waiting; waiting = null; if (opened === k) enter(k); }
   };
-  Site.onState = k => { if (k) { buy(''); openPanel(k, null, true); } else if (opened === 'policy') openPanel('help', null, true); else if (SITE.includes(opened)) openPanel(null, null, true); };
-  Site.onBadge = (n, who) => { $('#badge').textContent = n; $('#badge').hidden = !n; $('#open-cart').setAttribute('aria-label', `購物車，${n} 條`); $('#open-account').setAttribute('aria-label', who); };
+  Site.onState = k => { if (k === 'policy' && opened === 'contact') return; if (k) { buy(''); openPanel(k, null, true); } else if (opened === 'policy') openPanel('help', null, true); else if (SITE.includes(opened)) openPanel(null, null, true); };
+  Site.onBadge = (n, who) => { $('#badge').textContent = n; $('#badge').hidden = !n; $('#open-cart').setAttribute('aria-label', `購物車，${n} 條`); $('#open-account').setAttribute('aria-label', who); $('#open-account').classList.toggle('logged', who === '會員專區');   // 登入後會員圓圈外面有一圈光（擁有者 2026-12-26）
+  };
   Site.onAdded = (name, n) => { if (!opened || (SITE.includes(opened) && Site.idle())) openPanel('product'); buy('done', `已加入購物車：${name} ${n} 條`); setQty(1); timer = setTimeout(() => buy(''), 1500); };
   Site.onEnd = () => { busy = false; if (!$('#add').classList.contains('done')) buy($('#oops').hidden ? '' : 'fail', $('#oops').textContent); };
   Site.onFail = text => { if (opened !== 'product') openPanel('product'); buy('fail', text); };
-  $('#help').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Site.help(+b.dataset.help); });
+  $('#cards-goods').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) window.cafePick(+b.dataset.pick); });
+  $('#cards-help').addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) Site.help(+b.dataset.help); });
   $('#home').addEventListener('click', e => { e.preventDefault(); openPanel(null); if (window.CafeScene) window.CafeScene.home(); });
   $('.flavors').addEventListener('change', e => choose(+e.target.value));
   $('.order .qty').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQty(qty + +b.dataset.step); });
   $('#add').addEventListener('click', () => { if (busy) return; if (!Site.member()) return openPanel('cart'); busy = true; buy('busy'); Site.add(now, qty); });
-  $('.sides').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#p-help').dataset.side = b.dataset.side; $$('.sides button').forEach(x => x.setAttribute('aria-pressed', x === b)); });   // 窄畫面放不下兩欄，分兩頁
   const tabs = $$('[role=tab]'), pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
   tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; pick(n); n.focus(); } }); });
 
@@ -117,9 +123,9 @@
     pill.addEventListener('click', () => open(box.hidden)); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.cafeMonth = +b.dataset.month; sky(); if (!window.cafeMonth) { open(false); pill.focus(); } });
     addEventListener('pointerdown', e => { if (!box.hidden && e.button === 0 && !e.target.closest('#months,#sky')) open(false); }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); pill.focus(); } }); }
   // 操作小技巧（擁有者 2026-12-26）：第一次來自動打開，用過兩種操作、或按叉叉就收起來；旁邊的「操作」隨時可以再打開
-  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; ask.hidden = v; ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
-    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } tips.hidden = seen; ask.hidden = !seen; let first = 0; const did = new Set();
-    ask.addEventListener('click', () => { first = -1; show(true); }); $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
+  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
+    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } tips.hidden = seen; ask.setAttribute('aria-expanded', !seen); let first = 0; const did = new Set();
+    ask.addEventListener('click', () => { first = -1; show(tips.hidden); }); $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
     window.cafeTips = kind => { if (tips.hidden || first < 0) return; did.add(kind); if (!first) first = performance.now(); else if (did.size > 1 && performance.now() - first > 9000) show(false); }; }
   // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog
   const TRY = { clear: ['晴', 0.05, 0, 0], cloudy: ['多雲', 0.5, 0, 0], overcast: ['陰', 1, 0, 0], rain: ['小雨', 1, 0.25, 0.1], heavy: ['大雨', 1, 0.9, 0.3], fog: ['霧', 0.8, 0, 1] }[new URLSearchParams(location.search).get('wx')];
@@ -149,5 +155,5 @@
   sky(); weather(); setTimeout(() => { sky(); setInterval(sky, 60000); }, 60050 - Date.now() % 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
   themeLabel(); paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
   setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);   // 立體畫面 12 秒還沒好就先放照片，好了再換回來
-  const from = { '#products': 'product', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結
+  const from = { '#products': 'goods', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結
 })();

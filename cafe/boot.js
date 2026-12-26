@@ -37,16 +37,20 @@
   var mine = +((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1], touched = false; ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { addEventListener(k, function () { touched = true; }, { once: true, passive: true }); });
   if (mine && location.protocol === 'https:') fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (t) { var n = +(t.match(/boot\.js\?v=(\d+)/) || [])[1]; if (n > mine && !touched && sessionStorage.getItem('cafe-new') !== String(n)) { sessionStorage.setItem('cafe-new', n); location.reload(); } }).catch(function () {});
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
+  // 四個主選單各一組卡片（擁有者 2026-12-26）：上面一條標題，下面幾張卡，點卡片才打開內容；全部在畫面正中間
+  var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }, back = function (k, t) { return '<button type="button" class="back" data-open="' + k + '">' + icon('<path d="M15 6l-6 6 6 6"/>') + t + '</button>'; };
+  var tile = function (k, d, t, s) { return '<li><button type="button" class="tile" data-open="' + k + '">' + icon(d) + '<b>' + t + '</b><span>' + s + '</span></button></li>'; };
+  var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/unicorn-logo-256.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=79">
-<link rel="stylesheet" href="cafe/style.css?v=79">
-<script src="cafe/site.js?v=79" defer><\/script>
-<script src="cafe/app.js?v=79" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=80">
+<link rel="stylesheet" href="cafe/style.css?v=80">
+<script src="cafe/site.js?v=80" defer><\/script>
+<script src="cafe/app.js?v=80" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=forest1" defer><\/script>
-<script src="cafe/street.js?v=79" defer><\/script>
-<script src="cafe/scene.js?v=forest1" defer><\/script>
+<script src="cafe/mountain.js?v=garden1" defer><\/script>
+<script src="cafe/street.js?v=garden1" defer><\/script>
+<script src="cafe/scene.js?v=garden1" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -54,11 +58,11 @@
 <header class="top">
   <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><button type="button" class="sky" id="sky" aria-expanded="false" aria-controls="months" hidden><span id="day"></span><span id="air"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <a class="to-phone" href="./">手機網站</a>
-  <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="help">購物說明</button></nav>
+  <nav class="menu" aria-label="主選單"><button type="button" data-open="brand">品牌</button><button type="button" data-open="news">公告</button><button type="button" data-open="goods">產品</button><button type="button" data-open="help">須知</button></nav>
   <div class="tools">
-    <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
-    <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
-    <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
+    <button type="button" class="tool" data-open="contact" id="open-contact" aria-label="與我聯絡" title="與我聯絡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.500h-17zM4 7l8 6 8-6"/></svg></button>
+    <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員" title="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+    <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
   </div>
 </header>
 <div class="months" id="months" role="group" aria-label="模擬一到十二月的山景和天氣" hidden><b>看看別的季節</b>
@@ -70,16 +74,21 @@
 <p class="demo" id="demo" hidden>示範模式，會員和訂單都是假的</p>
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
-<p class="online"><b>線上虛擬咖啡甜點店</b>沒有實體門市，做好寄到超商</p>
+<p class="online"><img src="images/unicorn-logo-256.png" alt="" width="44" height="44"><span><b>線上虛擬咖啡甜點店</b>沒有實體門市</span></p>
 <section class="tips" id="tips" aria-label="操作小技巧" hidden><b>操作小技巧</b><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <ul><li><b>右鍵拖</b>旋轉</li><li><b>滾輪拖</b>移動</li><li><b>滾輪</b>縮放</li><li><b>點兩下</b>置中</li></ul></section>
-<button type="button" class="ask" id="tips-open" aria-label="操作小技巧" aria-controls="tips" aria-expanded="false">操作</button>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
+  <ul><li><b>按住拖</b>旋轉</li><li><b>滾輪拖</b>移動</li><li><b>滾輪</b>縮放</li><li><b>點兩下</b>置中</li></ul></section>
+<div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
+<button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
-<section class="panel mid" id="p-product" aria-labelledby="h-product" hidden>
-  <div class="side"><div class="who"><img src="images/unicorn-logo-256.png" alt="" width="64" height="64"><p><b>Project.CD</b><span>一個人在家手作的甜點</span></p></div>
+${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '做法', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
+${deck('news', '公告', '最新消息都在這裡', '<li><button type="button" class="tile first" data-open="flavors"><span class="trio" id="trio"></span><time datetime="2026-12-23">2026.12.23</time><b>磅蛋糕三種口味</b><span>原味、巧克力、檸檬，一整條不切片</span></button></li>')}
+${deck('goods', '產品', '選一個口味', '')}
+${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>', '超商取貨', '7-11、全家，運費 60 元'))}
+<section class="panel" id="p-product" aria-labelledby="h-product" hidden>
+  <div class="side"><div class="who"><img src="images/unicorn-logo-256.png" alt="" width="64" height="64"><p><b>Project.CD</b><span>一個人在家手作的甜點</span></p>${back('goods', '產品')}</div>
   <div class="shot"><img id="shot" alt=""><small>示意圖</small></div></div>
   <div class="info">
   <header><h1 id="h-product" tabindex="-1">磅蛋糕</h1><p class="price"><span id="price"></span><small>／條</small></p></header>
@@ -101,18 +110,42 @@
   </div>
 </section>
 
-<section class="panel" id="p-news" aria-labelledby="h-news" hidden>
-  <header><h2 id="h-news" tabindex="-1">公告</h2><time datetime="2026-12-23">2026.12.23</time></header>
-  <h3>磅蛋糕三種口味</h3>
+<section class="panel" id="p-flavors" aria-labelledby="h-flavors" hidden>
+  ${back('news', '公告')}<header><h2 id="h-flavors" tabindex="-1">磅蛋糕三種口味</h2></header>
   <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
   <p>現在有原味、巧克力、檸檬三種，都是一整條，不切片。</p>
-  <button type="button" class="main-btn" data-open="product">看甜點</button>
+  <button type="button" class="main-btn" data-open="goods">看甜點</button>
 </section>
 
-<section class="panel" id="p-brand" aria-labelledby="h-brand" hidden>
-  <header><h2 id="h-brand" tabindex="-1">極致是算出來的。</h2></header>
+<section class="panel" id="p-about" aria-labelledby="h-about" hidden>
+  ${back('brand', '品牌')}<header><h2 id="h-about" tabindex="-1">極致是算出來的。</h2></header>
   <p>我們是一人在家手作，沒有實體門市。每一款甜點，都以十輪盲測為目標。</p>
+  <dl class="tiles"><div><dt>C</dt><dd>咖啡</dd></div><div><dt>D</dt><dd>甜點</dd></div></dl>
+  <button type="button" class="main-btn" data-open="make">看做法</button>
+</section>
+
+<section class="panel" id="p-make" aria-labelledby="h-make" hidden>
+  ${back('brand', '品牌')}<header><h2 id="h-make" tabindex="-1">做法</h2></header>
   <dl class="tiles"><div class="wide"><dt>配方</dt><dd>不寫「適量」，只寫數字。</dd></div><div class="wide"><dt>溫度</dt><dd>每一爐，都記下來。</dd></div><div class="wide"><dt>盲測</dt><dd>十輪。沒過，就不賣。</dd></div></dl>
+</section>
+
+<section class="panel" id="p-store" aria-labelledby="h-store" hidden>
+  ${back('brand', '品牌')}<header><h2 id="h-store" tabindex="-1">線上店</h2></header>
+  <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
+  <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去二樓</b><span>看辦公室</span></button></div>
+  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
+  <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
+</section>
+
+<section class="panel" id="p-follow" aria-labelledby="h-follow" hidden>
+  ${back('brand', '品牌')}<header><h2 id="h-follow" tabindex="-1">追蹤我們</h2></header>
+  <p>LINE 可以直接問問題。</p>
+  <ul id="social"></ul>
+</section>
+
+<section class="panel" id="p-pickup" aria-labelledby="h-pickup" hidden>
+  ${back('help', '須知')}<header><h2 id="h-pickup" tabindex="-1">超商取貨</h2></header>
+  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl>
 </section>
 
 <section class="panel" id="p-office" aria-labelledby="h-office" hidden>
@@ -144,25 +177,14 @@
 <section class="panel" id="p-ship" aria-labelledby="h-ship" hidden>
   <header><h2 id="h-ship" tabindex="-1">出貨</h2></header>
   <ol class="steps"><li><b>下單</b><span>選口味、數量和取貨日</span></li><li><b>匯款</b><span>48 小時內，留帳號末五碼</span></li><li><b>製作</b><span>對完帳才開始做</span></li><li><b>寄出</b><span>用 LINE 通知，到超商拿</span></li></ol>
-  <button type="button" class="main-btn" data-open="help">看超商取貨</button>
+  <button type="button" class="main-btn" data-open="pickup">看超商取貨</button>
 </section>
 
 <section class="panel" id="p-service" aria-labelledby="h-service" hidden>
   <header><h2 id="h-service" tabindex="-1">客服</h2></header>
   <p>訂購、出貨、禮盒或公司訂購，都可以用 LINE 問。</p>
   <a class="main-btn" id="line" target="_blank" rel="noopener noreferrer" hidden>用 LINE 問問題</a>
-  <button type="button" class="soft-btn" data-open="help">看購物說明</button>
-</section>
-
-<section class="panel mid" id="p-help" aria-labelledby="h-help" data-side="pick" hidden>
-  <header><h2 id="h-help" tabindex="-1">購物說明</h2></header>
-  <div class="tabs sides" role="group" aria-label="購物說明分兩頁"><button type="button" data-side="pick" aria-pressed="true">超商取貨</button><button type="button" data-side="ask" aria-pressed="false">其他說明</button></div>
-  <div class="cols"><div class="pick"><h3>超商取貨</h3>
-  <dl class="tiles"><div><dt>在哪裡拿</dt><dd>7-11 或全家</dd></div><div><dt>運費</dt><dd>每筆 60 元</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div><div><dt>不能選</dt><dd>星期一</dd></div><div class="wide"><dt>出貨通知</dt><dd>出貨前用 LINE 通知你</dd></div><div class="wide"><dt>離島</dt><dd>請先聯絡我們，運費另外算</dd></div></dl></div>
-  <div class="ask-list"><h3>買之前先看看</h3><ul id="help"></ul></div></div>
-  <ul id="social" aria-label="追蹤我們"></ul>
-  <p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
-  <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a>
+  <button type="button" class="soft-btn" data-open="help">看須知</button>
 </section>
 
 <section class="panel site off" id="p-site" aria-label="購物車、會員與說明"><div id="site-wait" tabindex="-1" role="status"><p id="site-text">正在讀取</p><a class="main-btn" id="site-link" href="./?m=1" hidden>打開簡單版官網</a></div><iframe id="site" title="購物車、會員與說明"></iframe></section>
