@@ -15,10 +15,12 @@
   setTimeout(function () { if (!window.cafeStarted) location.replace('./?m=1'); }, 15000);
   /* 天色照台北現在的時間：算太陽在哪裡（alt 高度、az 方位，單位是度）。客人在哪裡看都一樣，不用問位置。
      按月亮可以暫時換成白天或晚上（只記到關掉分頁）。測試：?at=18.2 指定台北幾點、?day=1 指定星期幾（0 是星期日） */
+  window.cafeMonth = /^([1-9]|1[0-2])$/.test(q.get('month')) ? +q.get('month') : 0;   // 0＝照真的日期；1～12＝模擬那個月
   window.cafeSky = function () {
     var pick = null, at = parseFloat(q.get('at')), now = Date.now(), R = Math.PI / 180; try { pick = sessionStorage.getItem('cafe-sky'); } catch (e) {}
     if (at >= 0 && at < 24) now = Math.floor((now + 288e5) / 864e5) * 864e5 - 288e5 + at * 36e5;
     if (/^[0-6]$/.test(q.get('day'))) now += ((+q.get('day') - new Date(now + 288e5).getUTCDay() + 7) % 7) * 864e5;
+    if (window.cafeMonth) { var y = new Date(now + 288e5); y.setUTCMonth(window.cafeMonth - 1, Math.min(28, y.getUTCDate())); now = +y - 288e5; }   // 模擬別的月份：同一個時間，太陽高低和天黑時間照那個月算
     var d = (now - 946728e6) / 864e5, g = (357.529 + 0.98560028 * d) * R, L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R;
     var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), H = ((18.697374558 + 24.06570982441908 * d) * 15 + 121.56) * R - ra, lat = 25.04 * R;
     var alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / R, az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H)) / R, real = alt < -1;
@@ -37,20 +39,20 @@
   var r = document.documentElement; r.dataset.theme = r.style.colorScheme = window.cafeSky().dark ? 'dark' : 'light';
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=75">
-<link rel="stylesheet" href="cafe/style.css?v=75">
-<script src="cafe/site.js?v=75" defer><\/script>
-<script src="cafe/app.js?v=75" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=76">
+<link rel="stylesheet" href="cafe/style.css?v=76">
+<script src="cafe/site.js?v=76" defer><\/script>
+<script src="cafe/app.js?v=76" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=75" defer><\/script>
-<script src="cafe/street.js?v=75" defer><\/script>
-<script src="cafe/scene.js?v=75" defer><\/script>
+<script src="cafe/mountain.js?v=76" defer><\/script>
+<script src="cafe/street.js?v=76" defer><\/script>
+<script src="cafe/scene.js?v=76" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
-  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><p class="sky" id="sky" hidden><span id="day"></span><span id="air"></span></p>
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><button type="button" class="sky" id="sky" aria-expanded="false" aria-controls="months" hidden><span id="day"></span><span id="air"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <a class="to-phone" href="./">手機網站</a>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="product">產品</button><button type="button" data-open="news">公告</button><button type="button" data-open="brand">品牌</button><button type="button" data-open="pickup">超商取貨</button><button type="button" data-open="help">購物說明</button></nav>
   <div class="tools">
@@ -59,11 +61,20 @@
     <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
   </div>
 </header>
+<div class="months" id="months" role="group" aria-label="模擬一到十二月的山景和天氣" hidden><b>看看別的季節</b>
+  <p>春</p><button type="button" data-month="3">3月</button><button type="button" data-month="4">4月</button><button type="button" data-month="5">5月</button>
+  <p>夏</p><button type="button" data-month="6">6月</button><button type="button" data-month="7">7月</button><button type="button" data-month="8">8月</button>
+  <p>秋</p><button type="button" data-month="9">9月</button><button type="button" data-month="10">10月</button><button type="button" data-month="11">11月</button>
+  <p>冬</p><button type="button" data-month="12">12月</button><button type="button" data-month="1">1月</button><button type="button" data-month="2">2月</button>
+  <button type="button" class="now" data-month="0">回到現在</button></div>
 <p class="demo" id="demo" hidden>示範模式，會員和訂單都是假的</p>
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><b>線上虛擬咖啡甜點店</b>沒有實體門市，做好寄到超商</p>
-<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-pc">滾輪拉遠拉近、按住可以移動、點兩下回正中，按住右鍵轉</span><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
+<section class="tips" id="tips" aria-label="操作小技巧" hidden><b>操作小技巧</b><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <ul><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path class="on" d="M13 3v10h7v-2a8 8 0 0 0-7-8z"/></svg><span><b>按住右鍵拖</b>轉一圈看</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><rect class="on" x="10" y="7" width="4" height="9" rx="2"/></svg><span><b>按住滾輪拖</b>移動畫面</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path d="M12 6v11M9 9l3-3 3 3M9 14l3 3 3-3"/></svg><span><b>轉動滾輪</b>拉近拉遠</span></li><li><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="3" y="2" width="18" height="28" rx="9"/><path class="on" d="M11 3v10H4v-2a8 8 0 0 1 7-8z"/></svg><span><b>空白處點兩下</b>回到正中間</span></li></ul></section>
+<button type="button" class="ask" id="tips-open" aria-label="操作小技巧" aria-controls="tips" aria-expanded="false">操作</button>
+<div class="floors" id="floors" role="group" aria-label="樓層"><button type="button" data-floor-to="0" aria-pressed="true">外觀</button><button type="button" data-floor-to="1" aria-pressed="false">一樓<span>咖啡廳</span></button><button type="button" data-floor-to="2" aria-pressed="false">二樓<span>辦公室</span></button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>

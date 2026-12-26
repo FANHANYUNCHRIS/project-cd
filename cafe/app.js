@@ -100,16 +100,26 @@
   /* 白天／晚上：照台北現在的天色；按月亮可以暫時換，再按一次回到現在 */
   const themeLabel = () => $('#theme').setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切換白天' : '切換晚上');
   let air = null;
+  // 台北各月平常的天氣（氣溫照氣象署 1991～2020 年的月平均，再加一點白天的溫度）；只用在「看看別的季節」，畫面會寫「模擬」
+  const YEAR = [['陰', 0.9, 0, 0.15, 4, 17], ['小雨', 1, 0.2, 0.25, 4, 18], ['多雲', 0.5, 0, 0.1, 3, 20], ['霧', 0.6, 0, 0.6, 2, 24], ['小雨', 1, 0.3, 0.15, 2, 27], ['大雨', 1, 0.85, 0.2, 5, 29], ['晴', 0.1, 0, 0, 3, 33], ['大雨', 0.9, 1, 0.1, 7, 31], ['多雲', 0.45, 0, 0, 8, 30], ['晴', 0.1, 0, 0, 4, 26], ['晴', 0.25, 0, 0, 4, 23], ['陰', 0.8, 0, 0.1, 5, 19]].map(([kind, cloud, rain, fog, wind, temp]) => ({ kind, cloud, rain, fog, wind, temp }));
   function sky() {
     const s = window.cafeSky(), r = document.documentElement, t = s.dark ? 'dark' : 'light', bar = $('meta[name="theme-color"]');
     if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
-    window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; const w = window.cafeWeather;   // 超過三小時的觀測不用
+    window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; if (window.cafeMonth && !TRY) window.cafeWeather = YEAR[window.cafeMonth - 1]; const w = window.cafeWeather, far = window.cafeMonth;   // 超過三小時的觀測不用
     const g = new Date(s.now + 288e5), two = n => String(n).padStart(2, '0');   // 台北的年月日、星期、時間、天氣、溫度（擁有者 2026-12-25）；按月亮換白天晚上時也要看得到
-    $('#day').textContent = `${g.getUTCFullYear()}年${g.getUTCMonth() + 1}月${g.getUTCDate()}日 週${'日一二三四五六'[g.getUTCDay()]}`; $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
-    $('#sky').hidden = false; $('#source').hidden = !w; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
+    $('#day').textContent = far ? `模擬 ${far}月・${'冬冬春春春夏夏夏秋秋秋冬'[far - 1]}天` : `${g.getUTCFullYear()}年${g.getUTCMonth() + 1}月${g.getUTCDate()}日 週${'日一二三四五六'[g.getUTCDay()]}`; $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
+    $('#sky').hidden = false; $('#source').hidden = !w || !!far; $$('#months button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.month === far)); if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
+  { const box = $('#months'), pill = $('#sky'), open = v => { box.hidden = !v; pill.setAttribute('aria-expanded', v); };
+    pill.addEventListener('click', () => open(box.hidden)); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.cafeMonth = +b.dataset.month; sky(); if (!window.cafeMonth) { open(false); pill.focus(); } });
+    addEventListener('pointerdown', e => { if (!box.hidden && e.button === 0 && !e.target.closest('#months,#sky')) open(false); }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); pill.focus(); } }); }
+  // 操作小技巧（擁有者 2026-12-26）：第一次來自動打開，用過兩種操作、或按叉叉就收起來；旁邊的「操作」隨時可以再打開
+  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; ask.hidden = v; ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
+    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } tips.hidden = seen; ask.hidden = !seen; let first = 0; const did = new Set();
+    ask.addEventListener('click', () => { first = -1; show(true); }); $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
+    window.cafeTips = kind => { if (tips.hidden || first < 0) return; did.add(kind); if (!first) first = performance.now(); else if (did.size > 1 && performance.now() - first > 9000) show(false); }; }
   // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog
   const TRY = { clear: ['晴', 0.05, 0, 0], cloudy: ['多雲', 0.5, 0, 0], overcast: ['陰', 1, 0, 0], rain: ['小雨', 1, 0.25, 0.1], heavy: ['大雨', 1, 0.9, 0.3], fog: ['霧', 0.8, 0, 1] }[new URLSearchParams(location.search).get('wx')];
   const num = (v, lo, hi) => Math.max(lo, Math.min(hi, +v || 0));

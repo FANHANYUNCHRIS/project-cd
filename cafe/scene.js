@@ -342,10 +342,10 @@ function start() {
             vertexShader: 'attribute vec3 aim, seed; uniform float t, tall; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float far = seed.z > 0.5 && seed.z < 1.5 ? 1.0 : 0.0, u = fract(seed.x + t * mix(0.3, 0.17, far)), pull = smoothstep(0.45, 1.0, u); vec3 p = mix(position, aim, vec3(pull, u, pull)); p.x += sin(t * 0.7 + seed.y * 6.28 + u * 5.0) * 0.05 * (1.0 - pull); p.z += 0.12 * sin(u * 3.1416) * (1.0 - far);\nfloat on = seed.z < 0.5 ? amount.x : seed.z < 1.5 ? amount.y : amount.z; a = on * smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.72, 1.0, u)); turn = seed.y * 6.28 + t * 0.25;\nfloat size = mix(0.18, mix(0.42, 0.34, far), smoothstep(0.0, 0.6, u)) * (1.0 - 0.55 * pull); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = size * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
         const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
-        // 屋頂兩支煙囪的煙：左邊烘豆機、右邊烤箱，機器在動才有；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
-        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 44; i++) { fp.push(i % 2 ? 2.43 : 1.75, 8.34, -10.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 22, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
-        const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: fog.uniforms.amount, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
-            vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.42, u); p.y += 2.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.34, 1.25, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
+        // 屋頂兩支煙囪的煙：左邊烘豆機、右邊烤箱；營業時一直有，機器在動時更濃（擁有者 2026-12-26：代表很認真在工作），休息後才停；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
+        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? 2.43 : 1.75, 8.34, -10.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
+        const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: { value: new T.Vector3() }, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
+            vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.55, u); p.y += 3.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.42, 1.8, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: fog.fragmentShader.replace('varying float a;', 'uniform vec3 tint; varying float a;').replace('vec4(0.63, 0.65, 0.68, a * edge * 0.62)', 'vec4(tint, a * edge * 0.7)') });
         const plume = new T.Points(flue, vapor); plume.frustumCulled = false; plume.onBeforeRender = smoke.onBeforeRender; plume.visible = false; out.add(plume);
         const fire = []; up.traverse(m => { if (m.isMesh && /^oven_(glow|lamp)$/.test(m.material.name) && !fire.includes(m.material)) fire.push(m.material); });
@@ -362,7 +362,7 @@ function start() {
             if (now.oven && !was.oven) load(); if (!now.oven && was.oven) later(5 + Math.random() * 8, () => { if (was.oven || Math.random() < 0.25) return; some(/^oven/, 0); some(/^shelf/, 0.75); });
             if (now.mix && !was.mix) dough.scale.setScalar(1); if (!now.mix && was.mix) later(8, () => { if (!was.mix && Math.random() < 0.6) dough.scale.setScalar(0.0001); }); Object.assign(was, now);
         }, load = () => { const sure = Math.floor(Math.random() * 3); for (let n = 0; n < 3; n++) { const on = n === sure || Math.random() < 0.55, miss = Math.random() < 0.4 ? Math.floor(Math.random() * 4) : -1; for (let k = 0; k < 4; k++) stock('oven' + n + '.' + k, on && k !== miss); } };
-        const ease = (k, to, dt, s) => { gearNow[k] += Math.max(-dt / s, Math.min(dt / s, to - gearNow[k])); const v = gearNow[k]; return v * v * (3 - 2 * v); }; let spin = 0;
+        const ease = (k, to, dt, s) => { gearNow[k] += Math.max(-dt / s, Math.min(dt / s, to - gearNow[k])); const v = gearNow[k]; return v * v * (3 - 2 * v); }; let spin = 0, puffing = town.closed() ? 0 : 0.8;
         gear = (t, dt) => {
             const list = TURNS[shift] || {}, runs = (k, late = 0) => +(list[k] || []).some(([a, b], i) => ((t - a - late) % 90 + 90) % 90 < b - a && dice(Math.floor((t - a - late) / 90) * 7 + i * 3 + k.length + chance) > skip[k]), quiet = shift === 'rest' ? 0.5 : 1;
             const mixing = ease('mix', runs('mix'), dt, 1.6 * quiet), roasting = ease('roast', runs('roast'), dt, 2.5 * quiet), cooling = ease('cool', runs('roast', 14), dt, 2.5 * quiet), baking = ease('oven', runs('oven'), dt, 3.5 * quiet);
@@ -370,7 +370,7 @@ function start() {
             if (roasting) { drum = (drum + dt * 0.42 * roasting) % 1; tumble(); }
             if (cooling) { arms.rotation.y -= dt * 1.7 * cooling; rings[0].rotation.y -= dt * 0.75 * cooling; rings[1].rotation.y -= dt * 0.5 * cooling; }
             if (mixing) { spin += dt * mixing; orbit.rotation.y = spin * 3.2; hook.rotation.y = -spin * 7.4; dough.rotation.y = spin * 1.5; dough.scale.set(1 + 0.03 * Math.sin(spin * 3.2), 1 + 0.07 * Math.sin(spin * 6.4), 1 - 0.03 * Math.sin(spin * 3.2)); }
-            fog.uniforms.t.value = (fog.uniforms.t.value + dt) % 25132.7; fog.uniforms.amount.value.set(roasting, cooling, baking); smoke.visible = plume.visible = roasting + cooling + baking > 0.002;
+            fog.uniforms.t.value = (fog.uniforms.t.value + dt) % 25132.7; fog.uniforms.amount.value.set(roasting, cooling, baking); smoke.visible = roasting + cooling + baking > 0.002; puffing += ((town.closed() ? 0 : 0.8) - puffing) * Math.min(1, dt * 0.6); vapor.uniforms.amount.value.set(Math.max(puffing, roasting), 0, Math.max(puffing, baking)); plume.visible = puffing > 0.01 || roasting + baking > 0.002;
             if (shift === 'prep' || shift === 'bake') fire.forEach(m => { m.emissiveIntensity = 0.45 + 1.05 * baking; });
         };
         if (ask.has('stats')) town.gear = { now: gearNow, TURNS };
@@ -424,6 +424,7 @@ function start() {
     const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0;
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
+        town.alps.month(new Date(s.now + 288e5).getUTCMonth());
         hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
@@ -432,7 +433,7 @@ function start() {
         if (pad) pad.emissiveIntensity = 0.15 + 1.1 * (1 - d);   // 停機坪外圈的青色光，天黑才亮
         hall.forEach(m => { m.emissive.set('#fff1dd').multiply(m.color); m.emissiveIntensity = m.userData.cargo ? 0.18 + 0.62 * (1 - d) * back : m.userData.two ? (0.16 + 0.44 * (1 - d)) * on : (m.name === 'hall' ? 0.55 : 0.4) * (1 - d) * back; });   // 二樓後面走廊的燈：兩個店員開車離開後才關
         lamps.forEach(l => { l.intensity = (15 * (1 - d) + 2.5 * wetness * d) * on; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); if (m.userData.two && seen) { m.opacity = 0.1; m.emissiveIntensity = 0.02 + 0.03 * d + 0.04 * (1 - d) * on; } else m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d) * on; });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
-        const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#34363c', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#8a8a94', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
+        const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#50545e', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#b9bdc9', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
         chimney.tint.copy(mix('#8b909c', '#f3f5f7', d)); chimney.wind.value = 0.35 + Math.min(w.wind || 0, 12) * 0.12; town.dress(ask.has('temp') ? +ask.get('temp') : w.temp ?? null); change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
@@ -486,15 +487,15 @@ function start() {
     let drag = null, over = null;
     let aimed = false;
     const setOver = k => { if (k === over) return; over = k; stage.style.cursor = k ? 'pointer' : ''; pins.forEach(p => p.b.classList.toggle('is-over', p.k === k)); };
-    const used = () => { document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
+    const used = kind => { if (window.cafeTips) window.cafeTips(kind); document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
     // 左鍵：點。右鍵按住（Mac 是 control＋按住；觸控螢幕是手指拖）：轉
     const turns = e => e.button === 2 || (e.button === 0 && (e.ctrlKey || e.pointerType === 'touch'));
     // 滾輪按住（手機是兩指）：移動畫面；滾輪點兩下（手機是空白處點兩下）：整個回到一開始的畫面：位置、角度、遠近（擁有者 2026-12-26：中鍵點兩下置中沒反應——原本只移位置，轉過、拉過就看不出來；兩下也要按得很快、手不能滑）。
     // slip＝鏡頭在空間裡移了多少公尺。移的是鏡頭自己，所以移完再轉，是繞著畫面正中間看的東西轉，不會飛出去（擁有者 2026-12-26：有些地方很難轉）
     const slideX = new T.Vector3(), slideY = new T.Vector3(), slideBy = (dx, dy) => {
         const m = 2 * Math.tan(camera.fov * Math.PI / 360) * reach3 / H, far = pano ? 320 : floor ? 9 : 22; slideX.setFromMatrixColumn(camera.matrixWorld, 0); slideY.setFromMatrixColumn(camera.matrixWorld, 1);
-        slip.addScaledVector(slideX, -dx * m).addScaledVector(slideY, dy * m).clampLength(0, far); used();
-    }, centre = () => { slip.set(0, 0, 0); mag = 1; window.CafeScene.front(); used(); };
+        slip.addScaledVector(slideX, -dx * m).addScaledVector(slideY, dy * m).clampLength(0, far); used('move');
+    }, centre = () => { slip.set(0, 0, 0); mag = 1; window.CafeScene.front(); used('centre'); };
     let tapAt = 0; const twice = e => { const t = performance.now(), yes = t - tapAt < 700; tapAt = yes ? 0 : t; if (yes) centre(); return yes; };
     const fingers = new Map(); let pinch = null; const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
     const down = e => {
@@ -511,10 +512,10 @@ function start() {
         if (!drag) { const k = hit(e); return setOver(onLid() ? 'lid' : k); } if (e.pointerId !== drag.id) return;
         const dx = e.clientX - drag.x; if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
         if (drag.moved && drag.pan) { stage.style.cursor = 'move'; slideBy(e.clientX - drag.pan.x, e.clientY - drag.pan.y); drag.pan.x = e.clientX; drag.pan.y = e.clientY; return; }
-        if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used(); }
+        if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used('turn'); }
     }; stage.addEventListener('pointermove', move, on);
     const lift2 = e => { if (!fingers.delete(e.pointerId) || !pinch) return false; if (!fingers.size) pinch = null; return true; };   // 兩指都放開才算結束，剩一指不會突然轉
-    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else tapAt = 0; return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (e.pointerType === 'touch' && d && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
+    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else tapAt = 0; return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && d.tap | d.turn && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
     stage.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); if (!fingers.size) pinch = null; drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 滑鼠在導覽列、按鈕、卡片、說明牌上面時，右鍵一樣能轉、滾輪按住一樣能移動（擁有者 2026-12-26：任何地方都要可以）。打字的格子除外，要留給貼上
@@ -532,7 +533,7 @@ function start() {
     // 遠近：裡面拉到底就到外面，外面拉近就回到剛剛那層
     let moving = false;
     function magnify(f) {
-        if (moving) return; used(); const z = goal.zoom * mag * f;
+        if (moving) return; used('zoom'); const z = goal.zoom * mag * f;
         if (floor && z > EDGE) return window.cafeGo(0); if (!floor && !pano && z < 0.8) return window.cafeGo(-1);
         if (pano) { if (z * base < WIDE[0]) return window.cafeGo(0); mag = Math.min(WIDE[2], z * base) / base / goal.zoom; return; } mag = Math.max(NEAR, Math.min(floor ? EDGE : FAR, z)) / goal.zoom;
     }
@@ -547,7 +548,7 @@ function start() {
         },
         front() { rise = 0; yawGoal = Math.round((yaw - face()) / (Math.PI * 2)) * Math.PI * 2 + face(); },
         home: centre,
-        turn(a, b = 0) { yawGoal += a; if (b) climb(rise + b); used(); }, magnify,
+        turn(a, b = 0) { yawGoal += a; if (b) climb(rise + b); used('turn'); }, magnify,
         at: () => pano ? 3 : floor,   // 3＝全景
         // 換樓層：第一次去才下載；下載時還留在原本那層，好了才換。回傳 false＝沒下載到
         async floor(to, wheel) {
@@ -569,7 +570,7 @@ function start() {
         lit(cafe); cafe.traverse(o => { if (o.isMesh && o.material.name === 'door_black') entry.push(o); }); low.add(cafe); dust.add(bin); truck.add(v); [-1, 1].forEach(s => { const n = sign(1.9, 0.46, -0.45, 1.3, s * 0.757, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, truck); if (s < 0) n.rotation.y = Math.PI; }); town.garage(car, suv);
         [-1, 1].forEach(s => { sign(1.3, 0.26, -0.05, 0.5, s * 0.895, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, h * 0.7); c.fillText('Project.CD', w / 2, h * 0.5); }, town.fleet[0].g).rotation.y = s > 0 ? 0 : Math.PI; });   // 女生那台跑車兩側的字
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
-        trees = town.forest(tree, [[-14.5, 8.9], [14.5, 8.6], [19, 7], [24.5, 8.4], [-24, 9.6]].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
+        trees = town.forest(tree, [[-13.4, 9.2], [13.4, 9.2], [20, -0.5], [25.6, 8.4], [-24, 9.8]].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady(); town.ready(); if (ask.has('leave') || ask.has('come')) yaw = yawGoal = FACE + Math.PI + 0.25;
         ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，不拖慢第一眼；沒載到就只是路上沒車
     }).catch(e => { console.error(e); fail(); });
@@ -614,7 +615,7 @@ function start() {
         posts.forEach(({ a, b, m }) => { const y0 = floor === 2 ? F2 - 0.02 : 0.02, y1 = Math.min(floor === 2 ? F2 + 3.3 : 3.7, Math.max(CUT[a].value, CUT[b].value) + 0.031); m.visible = !!floor; m.scale.y = y1 - y0; m.position.y = (y0 + y1) / 2; });
         const top = floor === 1 ? 4 : 8.6, C = camera.position, still = camAt.distanceToSquared(C) < 1e-6 && camAt.f === floor + (pano ? 9 : 0); if (!still) { camAt.copy(C); camAt.f = floor + (pano ? 9 : 0); }   // 鏡頭沒動就不用重算
         trees.forEach(t => {   // 從鏡頭看過去，樹或路燈後面就是房子的話先收起來：任何角度、遠近都不能擋到店（擁有者 2026-12-26）
-            const r = t.r || 1.5, h = t.h || 5.4, l = Math.hypot(C.x - t.x, C.z - t.z) || 1, px = (C.z - t.z) / l * r, pz = -(C.x - t.x) / l * r; let block = still && t.block !== undefined ? t.block : l < 9 && C.y < (t.y || 0) + h + 7;   // 鏡頭鑽進樹裡：這棵也收起來，不會切成一片一片
+            const r = t.r || 1.5, h = t.h || 5.4, l = Math.hypot(C.x - t.x, C.z - t.z) || 1, px = (C.z - t.z) / l * r, pz = -(C.x - t.x) / l * r; let block = still && t.block !== undefined ? t.block : l < Math.max(9, camera.near + 4.5) && C.y < (t.y || 0) + h + 7;   // 鏡頭鑽進樹裡：這棵也收起來，不會切成一片一片
            
             if (!still || t.block === undefined) for (let i = -1; i < 2 && !block; i++) for (let y = 0.2; y <= h; y += h / 3 - 0.07) if (behindIs(C, t.x + px * i, (t.y || 0) + y, t.z + pz * i, top)) { block = true; break; }
             t.block = block; const v = step(t.now, block ? 0 : 1); if (v !== t.now) t.set(v);
@@ -624,9 +625,10 @@ function start() {
         if (busy) renderer.shadowMap.needsUpdate = true;
     }
     const BODY = [-7.35, 7.35].flatMap(x => [[x, 0.1, 5], [x, 8.52, 5.56], [x, 0.1, -11.4], [x, 8.52, -11.4]]);   // 房子的外框：一個完整的長方形
+    let touched = performance.now(); ['pointermove', 'pointerdown', 'wheel', 'keydown'].forEach(k => addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true, signal: off.signal }));
     let last = performance.now(); const dir = new T.Vector3(), tmp = new T.Vector3();
     function frame(ms) {
-        if (stopped) return; requestAnimationFrame(frame);
+        if (stopped) return; requestAnimationFrame(frame); if (ms - touched > 3000 && ms - last < 14) return;   // 沒有人在操作：高更新率的螢幕也只畫每秒 60 張左右，省電、風扇不會狂轉
         measure((ms - last) / 1000); if (stopped) return;
         const begin = performance.now(), every = LEVEL[level].every; if (every > 1 && ++tick % every === 0) renderer.shadowMap.needsUpdate = true;
         const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (!calm) clock += dt;
