@@ -464,6 +464,13 @@ function start() {
 
     /* 光線：太陽的位置照台北現在的時間算（boot.js 的 cafeSky），雲、雨、霧照氣象署的觀測（app.js 的 cafeWeather） */
     const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0, daylightHaze = 0;
+    // 日系動畫感天空漸層穹頂（1 個 Draw Call，頭頂深湛藍→中段天青／黃昏紫紅→地平柔亮光暈＋太陽微光，陰雨自動融合）
+    const skyU = { top: { value: new T.Color('#1e6fd9') }, mid: { value: new T.Color('#5ebbf8') }, bot: { value: new T.Color('#d6f0ff') }, sun: { value: new T.Vector3(0.4, 0.5, -0.6) }, glow: { value: new T.Color('#fff5dc') }, glare: { value: 0.45 } };
+    const skyDome = new T.Mesh(new T.SphereGeometry(2250, 24, 14), new T.ShaderMaterial({
+        side: T.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+        vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 top, mid, bot, sun, glow; uniform float glare; varying vec3 vDir; void main(){ float h = clamp(vDir.y, 0.0, 1.0); vec3 c = mix(bot, mid, smoothstep(0.0, 0.24, h)); c = mix(c, top, smoothstep(0.18, 0.78, h)); float s = max(0.0, dot(normalize(vDir), normalize(sun))); c += glow * (pow(s, 7.0) * 0.28 + pow(s, 64.0) * 0.55) * glare; gl_FragColor = vec4(c, 1.0); }'
+    })); skyDome.frustumCulled = false; skyDome.renderOrder = -10; scene.add(skyDome);
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
         town.alps.month(new Date(s.now + 288e5).getUTCMonth());
@@ -478,8 +485,19 @@ function start() {
         const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#50545e', '#a7a8a5', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#b9bdc9', '#d8d6ce', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); // 沿用原有霧與背景，天氣更新時才算晴空偏色。夜雨、濃霧維持原色。
         daylightHaze = d * (1 - w.cloud) * (1 - wetness) * (1 - w.fog) * (1 - gold);
-        scene.fog.color.copy(sky).lerp(new T.Color('#9cdafa'), daylightHaze);
-        scene.background.copy(sky).lerp(new T.Color('#64c5fc'), daylightHaze); mist = w.fog;
+        scene.fog.color.copy(sky).lerp(new T.Color('#a4dcfa'), daylightHaze).lerp(new T.Color('#ffb58a'), gold * 0.55);
+        scene.background.copy(sky).lerp(new T.Color('#4eb4f5'), daylightHaze); mist = w.fog;
+        // 同步更新日系動畫三段天空漸層（晴空鈷藍、黃昏魔幻紫紅金橘、夜晚深邃星海）
+        const clearK = (1 - w.cloud * 0.82) * (1 - wetness * 0.85) * (1 - w.fog * 0.9);
+        const topClear = mix('#070d1f', '#1c6bd6', e).lerp(new T.Color('#2c255e'), gold * 0.85);
+        const midClear = mix('#101d3a', '#5ebbf8', e).lerp(new T.Color('#b85a82'), gold * 0.88);
+        const botClear = mix('#1b2c48', '#d6f0ff', e).lerp(new T.Color('#ff9d5c'), gold * 0.92);
+        skyU.top.value.copy(sky).lerp(topClear, 0.35 + 0.65 * clearK);
+        skyU.mid.value.copy(sky).lerp(midClear, 0.35 + 0.65 * clearK);
+        skyU.bot.value.copy(scene.fog.color).lerp(botClear, 0.45 * clearK);
+        skyU.sun.value.copy(sun.position).normalize();
+        skyU.glow.value.copy(mix('#fff6e0', '#ffaa5e', gold * 0.9));
+        skyU.glare.value = (0.35 + 0.65 * gold) * d * clearK;
         chimney.tint.copy(mix('#ffffff', '#f3f5f7', d)); chimney.wind.value = 0.35 + Math.min(w.wind || 0, 12) * 0.12; town.dress(ask.has('temp') ? +ask.get('temp') : w.temp ?? null); change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
 
@@ -727,7 +745,7 @@ function start() {
         if (roomK < 0.995) { camera.clearViewOffset(); camera.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of BODY) { tmp.set(...p).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); } ox = (x0 + x1) / 4 * W * (1 - roomK); oy = T.MathUtils.lerp(-(y0 + y1) / 4 * H - 38, oy, roomK); }
         ox = T.MathUtils.lerp(ox, held.ox, held.f); oy = T.MathUtils.lerp(oy, held.oy, held.f); if (free) held.f *= 1 - k; else if (held.f < 1) held.f = 1; if (free || !held.on) Object.assign(held, free && held.f > 0.01 ? {} : { rear, ox, oy }); held.on = !free;   // 移開以後就不再自動置中，不然一轉房子又會跑位；回正時慢慢接回來
         camera.near = pano ? Math.min(12, d * 0.2) : Math.max(1, Math.min(16, d * (floor ? 0.05 : 0.2)));   // 近的那一面推遠一點，遠處的路面才不會互相穿來穿去、一直閃
-        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); const minCamY = Math.max(1.35, town.alps.land(camera.position.x, camera.position.z) + 1.8); if (camera.position.y < minCamY) { camera.position.y = minCamY; camera.lookAt(eye.x + slid.x, eye.y + slid.y, eye.z + slid.z); } camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
+        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); const minCamY = Math.max(1.35, town.alps.land(camera.position.x, camera.position.z) + 1.8); if (camera.position.y < minCamY) { camera.position.y = minCamY; camera.lookAt(eye.x + slid.x, eye.y + slid.y, eye.z + slid.z); } skyDome.position.copy(camera.position); camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
 
         ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); } if (!calm) tidy();
 
