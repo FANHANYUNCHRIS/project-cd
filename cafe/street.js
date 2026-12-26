@@ -326,11 +326,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         smooth([[12.4, 7.4], ...ENTRY], 0.75).forEach(([x, z], i, l) => { if (!i || i > l.length - 4) return; const [p, q] = l[i - 1], d = Math.hypot(x - p, z - q), s = i % 2 ? 1 : -1; grow(x - (z - q) / d * 1.25 * s, z + (x - p) / d * 1.25 * s, i + 90); });
         smooth(gardenLoop, 0.55).forEach(([x, z], i, l) => { if (i < 2 || i > l.length - 4) return; const [p, q] = l[i - 1], d = Math.hypot(x - p, z - q), s = i % 2 ? 1 : -1, o = Math.abs(z - 1.5) < 2.3 ? 2.35 : 1.4, a = x - (z - q) / d * o * s, b = z + (x - p) / d * o * s; if (a > -15.5) grow(a, b, i + 120); });
         for (let i = 0; i < 26; i++) grow(-32.4 + i * 0.6, 39.75 + 0.3 * dice(i), i + 160); for (let i = 0; i < 14; i++) { grow(9.2 + i * 0.5, -9.4, i + 190); grow(-9.2 - i * 0.5, -9.4, i + 210); }
-        // 紫藤與池畔花葉沿用既有實例，不為每朵花建立獨立物件。
-        for(let i=0;i<80;i++){
-            const x=-13.25+5.4*dice(i+9),z=12.75+(i%2?1:-1)*(1.15+0.32*dice(i+60));
-            W.push([x,2.74-0.22*dice(i+77),z,0.17,0.32+0.41*dice(i+10),0.18,0,0,['#cbb1fa','#a783db','#efddff'][i%3]]);
-        }
+        // 池畔花葉沿用既有實例（紫藤花串已依擁有者 2026-12-26 要求隨花架一併刪除）
         for(let i=0;i<44;i++){
             const a=i*2.4,r=0.8+1.28*dice(55+i),x=20.4+r*Math.cos(a),z=-0.9+r*Math.sin(a);
             W.push([x,0.085,z,0.18,0.024,0.15,a,0,'#548c60']);
