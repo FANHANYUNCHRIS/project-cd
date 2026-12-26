@@ -17,6 +17,7 @@ CROWN = ROOF - 0.02 + 1.12   # 整棟的最高處：平屋頂四周 1.1 公尺�
 # 整棟放大（擁有者 2026-12-25：車頭凸出來、車庫要停兩台車）：左右各加寬 WIDE、後面加深 DEEP；高度、家具、門的大小不變，只有牆、地板、櫃台在切線的地方拉長。
 # 下面所有尺寸都還是放大前的數字，烘焙前才由 grow() 一次搬過去；網頁（scene.js、street.js）寫的是放大後的位置
 WIDE, DEEP = 0.9, 2.1
+AISLE = 1.0       # 車庫再往後加深（擁有者 2026-12-26：車庫要大一點、側門不能被車擋到）：車往外停，車尾和牆之間留一條走道，正對側門。洗手間和回收間不動，樓梯、電梯、外牆一起往後搬
 
 
 def grow(left, right):
@@ -25,7 +26,8 @@ def grow(left, right):
         rear = z < -4.3
         a, b = (-0.7, 3.7) if rear else (left(z), right(z))
         cut = -5.95 if y > 7.3 else -4.6 if x < -0.7 else -6.2
-        return x - WIDE if x < a else x + WIDE if x > b else x, y, z - DEEP if z < cut else z
+        far = AISLE if z < (cut if cut < -5 else -6.06) else 0          # 左半邊：洗手間（後牆 -6.03）不動，後面的樓梯才搬
+        return x - WIDE if x < a else x + WIDE if x > b else x, y, z - DEEP - far if z < cut else z
     return f
 
 
@@ -356,9 +358,11 @@ def rear(R, top):
     mStair = M('hall', '#ffffff', 0.8)                                                       # 裡面的牆，晚上跟二樓走廊一起亮
     up(TOWER + 5.98, 0.01, (TOWER - 6.4) / 2, HOUSE - 0.025, 2.96, CEIL, mStair, 0)
     sheet(R, 'z', -6.05, 0.012, (-6.19, BACKDOOR[0], BACKDOOR[1], -1.11), (0.1, BACKDOOR[2], 2.95), lambda x, y: not (BACKDOOR[0] < x < BACKDOOR[1] and y < BACKDOOR[2]), mStair)
-    for x in BACKDOOR[:2]:                                                                    # 回收間的後門：垃圾從這裡經過樓梯間、從逃生門出去（擁有者 2026-12-26）。門片由網頁做，會開
-        up(0.06, 0.05, x, -6.07, 0.09, BACKDOOR[2], dBlack, 0)
-    flat(BACKDOOR[1] - BACKDOOR[0] + 0.06, 0.06, 0.05, (BACKDOOR[0] + BACKDOOR[1]) / 2, BACKDOOR[2], -6.07, dBlack, 0)
+    OPT['fix'] = True
+    for x in (BACKDOOR[0] - WIDE, BACKDOOR[1] - WIDE):                                                                    # 回收間的後門：垃圾從這裡經過樓梯間、從逃生門出去（擁有者 2026-12-26）。門片由網頁做，會開
+        up(0.06, 0.05, x, -6.07 - DEEP, 0.09, BACKDOOR[2], dBlack, 0)
+    flat(BACKDOOR[1] - BACKDOOR[0] + 0.06, 0.06, 0.05, (BACKDOOR[0] + BACKDOOR[1]) / 2 - WIDE, BACKDOOR[2], -6.07 - DEEP, dBlack, 0)
+    OPT['fix'] = False
     flat(TOWER + 5.98, 0.02, HOUSE + 6.05, (TOWER - 6.4) / 2, 2.94, (HOUSE - 6.05) / 2, mDeck, 0)
     up(0.01, HOUSE - PLANE - 0.06, TOWER - 0.21, (HOUSE + PLANE) / 2, 0.1, CEIL, mStair, 0)
     sheet(R, 'x', -6.19, 0.01, (PLANE + 0.03, -6.05, HOUSE - 0.03), (0.1, 2.95, CEIL), lambda z, y: y > 2.95 or z < -6.05, mStair)      # 一樓洗手間那段不做，不然會擋住窗

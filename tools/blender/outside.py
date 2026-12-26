@@ -94,17 +94,17 @@ R.box(3.9, 0.02, 1.46, 3.05, BACK + 0.82, -6.96, mBlack, bevel=0)
 # 最高 8.43，牆頂 8.52。煙由 cafe/scene.js 的 gears() 畫，機器在動才冒。位置在開口和設備箱中間，走上來的人過得去
 OPT['fix'] = True
 mPipe, mPipe2, mRing = M('chimney', '#9aa1a9', 0.32, 0.55), M('chimney_in', '#17181b', 0.9), M('cyan', '#3ccfd3', 0.5)
-R.box(1.42, 0.1, 0.72, -0.35, BACK, -9.06, mWhite, bevel=0.02)
+R.box(1.42, 0.1, 0.72, -0.35, BACK, -10.06, mWhite, bevel=0.02)
 for x, r in ((-0.68, 0.2), (0.0, 0.2)):
-    R.cyl(r + 0.06, r + 0.06, 0.05, x, BACK + 0.1, -9.06, mBlack, seg=48, bevel=0.008)
-    R.cyl(r, r, 0.62, x, BACK + 0.14, -9.06, mPipe, seg=64, bevel=0.004)
-    R.cyl(r + 0.012, r + 0.012, 0.025, x, BACK + 0.6, -9.06, mRing, seg=64, bevel=0)
-    R.cyl(r - 0.03, r - 0.03, 0.17, x, BACK + 0.74, -9.06, mPipe2, seg=48, bevel=0)
+    R.cyl(r + 0.06, r + 0.06, 0.05, x, BACK + 0.1, -10.06, mBlack, seg=48, bevel=0.008)
+    R.cyl(r, r, 0.62, x, BACK + 0.14, -10.06, mPipe, seg=64, bevel=0.004)
+    R.cyl(r + 0.012, r + 0.012, 0.025, x, BACK + 0.6, -10.06, mRing, seg=64, bevel=0)
+    R.cyl(r - 0.03, r - 0.03, 0.17, x, BACK + 0.74, -10.06, mPipe2, seg=48, bevel=0)
     for k in range(4):
         a = k * PI / 2 + PI / 4
-        R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(a), BACK + 0.75, -9.06 + (r - 0.015) * math.sin(a), mBlack, seg=10, bevel=0)
-    R.cyl(r + 0.05, r + 0.05, 0.035, x, BACK + 0.92, -9.06, mBlack, seg=64, bevel=0.01)
-    R.cyl(r - 0.06, r + 0.03, 0.05, x, BACK + 0.955, -9.06, mBlack, seg=64, bevel=0.01)
+        R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(a), BACK + 0.75, -10.06 + (r - 0.015) * math.sin(a), mBlack, seg=10, bevel=0)
+    R.cyl(r + 0.05, r + 0.05, 0.035, x, BACK + 0.92, -10.06, mBlack, seg=64, bevel=0.01)
+    R.cyl(r - 0.06, r + 0.03, 0.05, x, BACK + 0.955, -10.06, mBlack, seg=64, bevel=0.01)
 OPT['fix'] = False
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
