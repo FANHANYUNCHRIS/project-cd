@@ -335,11 +335,11 @@ function start() {
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
         if (!stopped) { up.add(room); gears(); shift = ''; change(); peek(); light(); }
     }
-    /* 從外面看得到二樓裡面（擁有者 2026-12-25）：真的二樓放進外觀，牆和地板用外觀那一份的；最慢的電腦（畫質 3）才用簡單的替身 */
+    /* 從外面看得到二樓裡面（擁有者 2026-12-25）：真的二樓放進外觀，牆和地板用外觀那一份的。不管畫質多低都放真的，簡單的替身一律不顯示（擁有者 2026-12-26 截圖：替身的椅子只剩一片板子，很怪） */
     let seen = false;
     function peek() {
-        const was = seen; seen = !!team.length && up.children.length > 0 && !!tagged.sh.length && level < 3; const outside = floor === 0;
-        up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = !seen; }); up.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; }); if (was !== seen && !stopped) light();
+        const was = seen; seen = !!team.length && up.children.length > 0 && !!tagged.sh.length; const outside = floor === 0;
+        up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = false; }); up.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; }); if (was !== seen && !stopped) light();
     }
     const boards = () => {
         [[-4.9, 1.95, '辦公區', '回訊息、文書'], [2.55, 2.1, '烘豆・甜點區', '']].forEach(([x, w, a, b], i) => { const m = sign(w, 0.6, x, F2 + 2.27,   /* 這個高度從外面的玻璃看進來也看得到整塊 */ -3.88, (c, w, h) => {
@@ -526,7 +526,7 @@ function start() {
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [...side(s => [[s * 5.3, 8.75], [s * 17, 8.8], [s * 12.6, 19.2], [s * 3.6, 19.2], ...row(5, i => [s * (19.5 + i * 6), 8.8]), ...row(5, i => [s * (19.5 + i * 6), 19.2]), [s * 24, 26], [s * 33, 29], [s * 3.5, 27]])].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady(); town.ready(); if (ask.has('leave') || ask.has('come')) yaw = yawGoal = FACE + Math.PI + 0.25;
-        model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); } }).catch(e => console.error(e));   // 路上的車開店後才載，不拖慢第一眼；沒載到就只是路上沒車
+        ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，不拖慢第一眼；沒載到就只是路上沒車
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
