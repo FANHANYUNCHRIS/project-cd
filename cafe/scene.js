@@ -421,7 +421,7 @@ function start() {
     let pad = null; const hull = [], hall = [cab.children[2].material, cab.children[6].material, ...cargo.children.map(m => m.material)], glass = [], lit = o => { o.traverse(m => { if (m.isMesh && /^led/.test(m.material.name) && !leds.includes(m.material)) { m.material.userData.on = m.material.emissiveIntensity; leds.push(m.material); } if (m.isMesh && m.material.name === 'pad_light') pad = m.material; if (m.isMesh && /^hall|^deck/.test(m.material.name)) { hall.push(m.material); if (o.userData.house) { m.receiveShadow = false; m.material.aoMapIntensity = 0.35; m.material.userData.two = true; } } if (m.isMesh && /^glass_(dark|two)/.test(m.material.name)) { m.material.color.set('#a9c8cf'); glass.push(m.material); m.material.userData.two = m.material.name === 'glass_two'; } }); light(); };
 
     /* 光線：太陽的位置照台北現在的時間算（boot.js 的 cafeSky），雲、雨、霧照氣象署的觀測（app.js 的 cafeWeather） */
-    const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0;
+    const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0, daylightHaze = 0;
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
         town.alps.month(new Date(s.now + 288e5).getUTCMonth());
@@ -434,7 +434,10 @@ function start() {
         hall.forEach(m => { m.emissive.set('#fff1dd').multiply(m.color); m.emissiveIntensity = m.userData.cargo ? 0.18 + 0.62 * (1 - d) * back : m.userData.two ? (0.16 + 0.44 * (1 - d)) * on : (m.name === 'hall' ? 0.55 : 0.4) * (1 - d) * back; });   // 二樓後面走廊的燈：兩個店員開車離開後才關
         lamps.forEach(l => { l.intensity = (15 * (1 - d) + 2.5 * wetness * d) * on; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); if (m.userData.two && seen) { m.opacity = 0.1; m.emissiveIntensity = 0.02 + 0.03 * d + 0.04 * (1 - d) * on; } else m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d) * on; });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
         const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#50545e', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#b9bdc9', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
-        const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); scene.fog.color.copy(sky); scene.background.copy(sky); mist = w.fog;
+        const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); // 沿用原有霧與背景，天氣更新時才算晴空偏色。夜雨、濃霧維持原色。
+        daylightHaze = d * (1 - w.cloud) * (1 - wetness) * (1 - w.fog) * (1 - gold);
+        scene.fog.color.copy(sky).lerp(new T.Color('#9cdafa'), daylightHaze);
+        scene.background.copy(sky).lerp(new T.Color('#64c5fc'), daylightHaze); mist = w.fog;
         chimney.tint.copy(mix('#8b909c', '#f3f5f7', d)); chimney.wind.value = 0.35 + Math.min(w.wind || 0, 12) * 0.12; town.dress(ask.has('temp') ? +ask.get('temp') : w.temp ?? null); change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
 
@@ -652,7 +655,7 @@ function start() {
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
         drive(truck, town.supply(clock)); drive(dust, town.refuse(clock));
-        { const e = pano ? d : 0; scene.fog.near = e + 520 - (pano ? 330 : 500) * mist; scene.fog.far = e + 1500 - (pano ? 900 : 1330) * mist; town.alps.eye.value.set(camera.position.x, camera.position.y, camera.position.z, +!pano); }   // 外觀和全景看到的是同一片山，遠近一樣清楚
+        { const e = pano ? d : 0; scene.fog.near = e + 520 - (pano ? 440 * daylightHaze : 0) - (pano ? 330 : 500) * mist; scene.fog.far = e + 1500 - (pano ? 900 : 1330) * mist; town.alps.eye.value.set(camera.position.x, camera.position.y, camera.position.z, +!pano); }   // 外觀和全景看到的是同一片山，遠近一樣清楚
 
         pins.forEach(p => {
             if (p.b.hidden) return;
