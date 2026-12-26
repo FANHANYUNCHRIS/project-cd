@@ -16,17 +16,20 @@
 ## 正在做
 （目前無）
 
-## 2026-12-26 車輛質感升級與台灣新車種（Antigravity 完成腳本與暫存模型，待 Claude 檢查接線）
+## 2026-12-26 車輛質感升級與台灣新車種（Antigravity 已更新正式模型並接線，版號 `cdcar1`）
 - **擁有者原則**：不造成網頁卡頓為前提，檢查車子設計、增加質感與美觀；查台灣常見車種都要出現。
-- **已更新腳本（僅動 `tools/blender/`，未覆蓋 `cafe/models/`，未碰 `cafe/`）**：`carlib.py`、`street_cars.py`、`street_cars2.py`（新增）、`car.py`、`suv.py`、`trash.py`。
-- **材質規範（零效能成本提升質感）**：沿用 `paint`（`rough 0.18, metal 0.15`，不用 clearcoat）、`car_glass`（`#12161c, rough 0.06` 不透明）、`black`、`steel`（`rough 0.22, metal 0.82`）；新增 `tire`（消光橡膠 `rough 0.88`）、`gloss`（亮黑飾條／側裙／燈槽／B柱 `rough 0.15`）。待 Claude 接線時於 `cafe/scene.js` 針對車輛材質調高 `envMapIntensity`。
-- **實測面數與 `slim.py` 壓縮後體積（總和約 1.07 MB，低於原本 1.2 MB 與上限 1.4 MB）**：
-  - `traffic.glb`（舊 7 種升級，順序與 `GAP=2.8` 不變）：17,144 面（平均 2,449／上限 2,800）、**381.4 KB**（上限 400 KB）。
-  - `traffic2.glb`（台灣新 12 種，`GAP=3.2`）：18,000 面（平均 1,500）、**423.9 KB**（上限 450 KB）。順序：`0:scooter(白牌速克達,無騎士可停單車架旁)、1:moto(大型重機)、2:wagon(五門旅行車)、3:coupe(雙門跑車)、4:crew_pickup(雙廂皮卡)、5:box_truck(廂式大貨車)、6:city_bus(低底盤市區公車)、7:tour_bus(高頂遊覽車)、8:police(通用警車)、9:ambulance(通用救護車)、10:fire(通用消防車)、11:recycle(資源回收車)`；皆為原創通用造型、無品牌／機關字樣。
-  - `car.glb`（女生跑車）：4,988 面（原本約 16,000 面）、**102.0 KB**（上限 200 KB）。
-  - `suv.glb`（男生休旅車）：1,876 面、**54.1 KB**（原本 128 KB）。
-  - `trash.glb`（垃圾車）：1,752 面、**49.7 KB**（原本 130.8 KB）。
-- **已測／待做**：Sedan v3 已由 GPT（Codex）審圖通過；全批 10 張斜前／斜後預覽圖與暫存壓縮 GLB 在本機暫存區 `scratch/car_preview/`（`batch1`、`batch2`、`batch3`）。待 Claude 晚上 9 點恢復後複查並將模型正式輸出到 `cafe/models/`、接進 `scene.js`/`street.js`/`mountain.js`（並驗證 FPS 與 Draw Call）。
+- **已更新正式模型（`cafe/models/`，模型版號 `48`，已跑 `slim.py` 與轉 `-ao.webp`）**：
+  - `traffic.glb`（舊 7 種升級，順序與 `GAP=2.8` 不變）：17,144 面（平均 2,449）、**381.4 KB**（ao 219.3 KB）。
+  - `traffic2.glb`（台灣新 12 種，`GAP=3.2`，空檔載入不拖慢開店）：18,000 面（平均 1,500）、**423.9 KB**（ao 60.7 KB）。順序：`0:scooter(白牌速克達)、1:moto(大型重機)、2:wagon(五門旅行車)、3:coupe(雙門跑車)、4:crew_pickup(雙廂皮卡)、5:box_truck(廂式大貨車)、6:city_bus(低底盤市區公車)、7:tour_bus(高頂遊覽車)、8:police(通用警車)、9:ambulance(通用救護車)、10:fire(通用消防車)、11:recycle(資源回收車)`；原創通用造型、無品牌／機關字樣。
+  - `car.glb`（女生跑車）：4,988 面（原本約 16,000 面）、**102.0 KB**（ao 125.9 KB）。
+  - `suv.glb`（男生休旅車）：1,876 面、**54.1 KB**（ao 102.5 KB）。
+  - `trash.glb`（垃圾車）：1,752 面、**49.7 KB**（ao 78.7 KB）。
+  - 全部車輛 GLB 合計約 **1.07 MB**（低於原本 1.2 MB 與上限 1.4 MB）。
+- **已接線（`cafe/scene.js`、`street.js`、`mountain.js`、`boot.js`、`index.html`）**：
+  - `scene.js` 僅針對車輛模型材質（`car_glass` 1.15、`paint`/`suv_body` 0.85、`gloss` 0.75）調高環境反射，不影響整間店；`traffic` 載完後背景載入 `traffic2`。
+  - `street.js` 的 `split(model, count, gap)` 泛化支援 `traffic2`（12 台、間距 3.2m）。
+  - `mountain.js` 白天山路改由舊 7 種＋新 12 種共 19 種真模型輪流上路（取代舊方塊 `fleet()`），總台數維持最多 32 台不增加，計程車固定黃色，特種車（警／救護／消防／回收）同時最多 1 台；順便於白天重設 `zero = null` 防跨日夜賽重疊。
+- **測過／沒測**：Sedan v3 經 GPT 審圖通過；全批 10 張斜前／斜後預覽圖已逐張檢查；`scene.js`、`street.js`、`mountain.js`、`boot.js` 的 `node --check` 全數通過。**還沒測**：實機瀏覽器畫面、Chrome FPS／繪製次數前後對照與真的手機。
 
 ## GPT 複查補充
 - 三支咖啡廳 JS 的 node --check 通過。待驗證：白天已進店的貨車若留到天黑才離開，夜間比賽可能已經開始。mountain.js 的 taken() 只延長紅燈等待，無法阻止比賽途中有車上路。請測黃昏跨時段的路線重疊；目前僅靜態分析，尚未重現。**Claude 已重現並修好（cafe v=75、boot v=62）**：貨車或垃圾車還沒離開，比賽不起跑；實測停在店後時天黑，車還在就開跑 0 次。順便修了：晚上剛打開網頁會多派一台貨車、貨車離開後停在遠處山路沒收走。

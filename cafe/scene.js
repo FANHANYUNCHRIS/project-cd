@@ -155,12 +155,15 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const version = name === 'office' ? 47 : 46;
+        const version = name === 'office' ? 47 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2') ? 48 : 46;
         const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
+        const carModel = name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2' || name === 'van';
         root.traverse(o => {
             if (!o.isMesh) return;
-            const m = o.material; if (!m.transparent) m.aoMap = ao; m.envMap = studioEnv(); m.envMapIntensity = m.metalness > 0.5 ? 1 : 0.3; m.needsUpdate = true;
+            const m = o.material; if (!m.transparent) m.aoMap = ao; m.envMap = studioEnv();
+            m.envMapIntensity = carModel ? (m.name === 'car_glass' ? 1.15 : m.name === 'paint' || m.name === 'suv_body' ? 0.85 : m.name === 'gloss' ? 0.75 : m.metalness > 0.5 ? 1 : 0.35) : (m.metalness > 0.5 ? 1 : 0.3);
+            m.needsUpdate = true;
             if ((name === 'cafe' || name === 'office' || name === 'rear') && !m.name.startsWith('door_')) { sliced(m); o.customDepthMaterial = sliceShadow; }
             if (m.name.startsWith('bdoor_')) inner.push(o);
             o.castShadow = !m.transparent; o.receiveShadow = true;
@@ -641,7 +644,7 @@ function start() {
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [[-13.4, 9.2], [13.4, 9.2], [18.6, 8.9], [25.6, 8.4], [-24, 9.8]].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady(); town.ready(); if (ask.has('leave') || ask.has('come')) yaw = yawGoal = FACE + Math.PI + 0.25;
-        ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，不拖慢第一眼；沒載到就只是路上沒車
+        ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); return model('traffic2'); } }).then(m => { if (m && !stopped) { town.drive2(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，traffic2 空檔再載，不拖慢第一眼
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */

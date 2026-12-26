@@ -399,8 +399,13 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
        只取「山道比賽」的氣氛，山名、車款、車隊、角色、音樂都不用別人的 */
     const TEAM = [0], DOWN = (x, z) => { const k = COURSE[0]; let b = k.n - 1; for (let i = Math.round(k.n * 0.5); i < k.n; i++) if (Math.hypot(k.P[i].x - x, k.P[i].z - z) < Math.hypot(k.P[b].x - x, k.P[b].z - z)) b = i; return b; }, K0 = COURSE[0], LINE = DOWN(K0.C[K0.N - 9].x, K0.C[K0.N - 9].z), GOAL = DOWN(K0.C[12].x, K0.C[12].z), T0 = K0.time[LINE], LONG = K0.time[GOAL] - T0, HOLD = 6, REST = 6, ROUND = HOLD + LONG + 1.5 + REST, SEEN = [[-142, -290], [-210, -174], [170, -44], [-165, 150]].map(([x, z]) => K0.time[DOWN(x, z)] - T0 + HOLD), PUFF = 9, STEAM = 20, TAIL = 18, SIZE = 1.35, FAST = 1.2, HUE = ['#f4f4f2', '#1d1d1f'].map(k => new T.Color(k));
     function cars(model) {
-        const own = split(model); rally = [own[0], own[1]].map((m, k) => { const g = many(m, TEAM.length, { paint: 'paint', shadow: false }); TEAM.forEach((_, i) => g.color(i, HUE[(i * 2 + k) % HUE.length])); g.batch.forEach(b => { b.visible = false; }); return g; });
-        daily = own.slice(0, 3).map(m => { const g = many(m, 14, { paint: 'paint', shadow: false }); g.count(0); return g; }); beams = TEAM.flatMap(() => [0, 1]).map(() => { const b = lights(2.15, 0.62, 0.68, 0.2); b.scale.setScalar(FAST); return b; }); return own;
+        const own = split(model, 7, 2.8); rally = [own[0], own[1]].map((m, k) => { const g = many(m, TEAM.length, { paint: 'paint', shadow: false }); TEAM.forEach((_, i) => g.color(i, HUE[(i * 2 + k) % HUE.length])); g.batch.forEach(b => { b.visible = false; }); return g; });
+        daily = own.map((m, i) => { const g = many(m, i < 3 ? 14 : 6, { paint: 'paint', shadow: false }); g.count(0); return g; }); beams = TEAM.flatMap(() => [0, 1]).map(() => { const b = lights(2.15, 0.62, 0.68, 0.2); b.scale.setScalar(FAST); return b; }); return own;
+    }
+    let daily2 = null;
+    function cars2(model) {
+        const own2 = split(model, 12, 3.2);
+        daily2 = own2.map((m, i) => { const g = many(m, i >= 8 ? 2 : i < 2 ? 8 : 5, { paint: 'paint', shadow: false }); g.count(0); return g; }); return own2;
     }
     const WHITE = new T.Color('#ffd9d2'), spot = {}; function where(k, t) {   // 跑了 t 秒會在哪裡
         t = (t % k.lap + k.lap) % k.lap; let a = 0, b = k.n; while (b - a > 1) { const m = (a + b) >> 1; if (k.time[m] <= t) a = m; else b = m; } const f = (t - k.time[a]) / (k.time[a + 1] - k.time[a]), p = k.P[a], q = k.P[(a + 1) % k.n], j = (a + 1) % k.n, d = Math.atan2(Math.sin(k.dir[j] - k.dir[a]), Math.cos(k.dir[j] - k.dir[a]));
@@ -413,7 +418,7 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
         const dt = Math.max(0, Math.min(1, t - before)); before = t; wait = used ? 1.5 : Math.max(0, wait - dt); used = false; if (zero === null) zero = wait ? t : t - SEEN[++trip % SEEN.length]; if (wait && (t - zero) % ROUND < HOLD) zero = Math.min(t, zero + dt); const u = t - zero, c = Math.floor(u / ROUND), e = u - c * ROUND - HOLD, g = Math.max(0, e), run = g < 3 ? g * g / 6 : g - 1.5;
         const gap = 2.5 * Math.sin(g * 0.075 + 0.2 + c * 2.1) * S(1, 12, g); heat.e = e; heat.gap = gap; heat.near = S(1.9, 1.2, Math.abs(gap)); heat.t0 = T0 + Math.max(0, run + gap / 2); heat.t1 = T0 + Math.max(0, run - gap / 2); heat.off = run > LONG + 5; return heat;
     }
-    function show(v) { if (v && !on) zero = null; on = v; if (v && !ready) return; all.visible = v; if (rally) rally.forEach(g => g.batch.forEach(b => { b.visible = v; })); if (!v) beams.forEach(b => { b.visible = false; }); if (!v && daily) daily.forEach(g => g.count(0)); }
+    function show(v) { if (v && !on) zero = null; on = v; if (v && !ready) return; all.visible = v; if (rally) rally.forEach(g => g.batch.forEach(b => { b.visible = v; })); if (!v) beams.forEach(b => { b.visible = false; }); if (!v && daily) daily.forEach(g => g.count(0)); if (!v && daily2) daily2.forEach(g => g.count(0)); }
     /* 白天：一般車流，慢慢開，台數照這個時段（擁有者 2026-12-26：飆車只有晚上） */
     const TINT = ['#ffffff', '#1d1d1f', '#8e939b', '#d5d9df', '#3a3f48', '#2f4566', '#7a2f35'].map(k => new T.Color(k));
     // 白天多幾種車：公車、貨車、廂型車、機車，都是簡單的方塊造型
@@ -421,13 +426,25 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
         const box = (l, h, w, x, y, z, k) => { const q = new T.BoxGeometry(l, h, w).translate(x, y + h / 2, z).toNonIndexed(), c = new T.Color(k); q.setAttribute('color', new T.Float32BufferAttribute(new Array(q.attributes.position.count).fill([c.r, c.g, c.b]).flat(), 3)); return q; }, wheel = (...xs) => xs.flatMap(x => [-1, 1].map(s => box(0.7, 0.7, 0.24, x, 0, s * 0.86, '#17181a'))), W = '#ffffff', D = '#1b1f24', join = l => { const g = new T.BufferGeometry(); for (const n of ['position', 'normal', 'color']) g.setAttribute(n, new T.Float32BufferAttribute(l.flatMap(q => [...q.attributes[n].array]), 3)); return g; };
         return [[box(8.4, 2.3, 2, 0, 0.4, 0, W), box(8.5, 0.8, 2.04, 0, 1.5, 0, D), ...wheel(-2.7, 2.7)], [box(1.6, 1.8, 1.9, 2.3, 0.4, 0, W), box(0.9, 0.6, 1.94, 2.7, 1.4, 0, D), box(4, 2.1, 2, -0.7, 0.55, 0, '#e9ebed'), ...wheel(-1.7, 2.1)], [box(4.4, 1.55, 1.8, 0, 0.35, 0, W), box(4, 0.55, 1.84, 0.1, 1.15, 0, D), ...wheel(-1.4, 1.4)], [box(1.7, 0.5, 0.36, 0, 0.45, 0, W), box(0.5, 0.85, 0.5, -0.15, 0.9, 0, '#4b535c'), box(0.36, 0.36, 0.36, -0.1, 1.75, 0, W), box(0.6, 0.6, 0.14, -0.7, 0, 0, '#17181a'), box(0.6, 0.6, 0.14, 0.7, 0, 0, '#17181a')]].map(l => { const m = new T.InstancedMesh(join(l), tar, 8); m.frustumCulled = false; m.count = 0; for (let i = 0; i < 8; i++) m.setColorAt(i, TINT[0]); all.add(m); return m; });
     }
-    const BIG = ['#f0f2f4', '#c9ced4', '#a3abb5'].map(k => new T.Color(k));   // 公車、貨車這種大車用淺色，才不會一大塊黑的很搶眼
+    const BIG = ['#f0f2f4', '#c9ced4', '#a3abb5'].map(k => new T.Color(k)), TAXI = new T.Color('#e5b82e');   // 大車用淺色、計程車用黃色
     function usual(t, busy) {
-        if (!extra.length) extra = fleet(); const k = COURSE[0], each = [0, 0, 0, 0, 0, 0, 0], n = Math.round(32 * busy), slow = 0.5, KIND = [0, 1, 3, 2, 5, 0, 6, 1, 4, 2, 5];
-        const put = (g, tint) => { const j = each[g]++; obj.updateMatrix(); if (g < 3) { daily[g].set(j, obj.matrix); daily[g].color(j, tint); } else { extra[g - 3].setMatrixAt(j, obj.matrix); extra[g - 3].setColorAt(j, tint); } };
-        for (let i = 0; i < n; i++) { const w = where(k, t * slow + (i * 7 % 32 + 0.4 * dice(i)) / 32 * k.lap), g = KIND[i % 11]; if (each[g] > (g < 3 ? 9 : 7)) continue; obj.position.set(w.x, w.y + 0.1, w.z); obj.rotation.set(0, -w.dir, w.rise); obj.scale.setScalar(g < 3 ? SIZE : 1.2); put(g, g < 3 ? TINT[(i * 3) % TINT.length] : BIG[i % 3]); }
-        parked.forEach(([x, y, z, a], i) => { obj.position.set(x, y, z); obj.rotation.set(0, a, 0); obj.scale.setScalar(SIZE); put(i % 3, TINT[i * 2 % 7]); });
-        daily.forEach((g, i) => g.count(each[i])); extra.forEach((m, i) => { m.count = each[i + 3]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
+        const k = COURSE[0], n = Math.round(32 * busy), slow = 0.5, each = new Array(7).fill(0), each2 = new Array(12).fill(0);
+        const put1 = (g, tint) => { const cap = g < 3 ? 13 : 5; if (each[g] > cap) return; const j = each[g]++; obj.updateMatrix(); daily[g].set(j, obj.matrix); daily[g].color(j, g === 6 ? TAXI : tint); };
+        const put2 = (g, tint) => { const cap = g >= 8 ? 0 : g < 2 ? 7 : 4; if (each2[g] > cap) return; const j = each2[g]++; obj.updateMatrix(); daily2[g].set(j, obj.matrix); daily2[g].color(j, tint); };
+        // 山路白天：舊 7 種＋台灣新 12 種真模型輪流上路，總台數維持最多 32 台不增加；特種車（警車/救護/消防/回收）同時最多 1 台
+        const MIX = [0, 7, 1, 2, 9, 6, 8, 3, 10, 4, 11, 0, 7, 5, 12, 1, 13, 2, 14, 7, 8, 3, 9, 6];
+        const spec = 15 + (Math.floor(t / 140) % 4);
+        for (let i = 0; i < n; i++) {
+            const w = where(k, t * slow + (i * 7 % 32 + 0.4 * dice(i)) / 32 * k.lap);
+            let idx = (daily2 && i === 11) ? spec : MIX[i % MIX.length];
+            if (!daily2 && idx >= 7) idx = idx % 7;
+            obj.position.set(w.x, w.y + 0.1, w.z); obj.rotation.set(0, -w.dir, w.rise);
+            if (idx < 7) { obj.scale.setScalar(idx === 5 ? 1.15 : SIZE); put1(idx, idx >= 4 && idx !== 6 ? BIG[i % 3] : TINT[(i * 3) % TINT.length]); }
+            else { const j = idx - 7; obj.scale.setScalar(j < 2 ? 1.45 : j >= 5 && j <= 7 ? 1.12 : SIZE); put2(j, j >= 5 && j <= 7 ? BIG[i % 3] : TINT[(i * 3) % TINT.length]); }
+        }
+        parked.forEach(([x, y, z, a], i) => { obj.position.set(x, y, z); obj.rotation.set(0, a, 0); obj.scale.setScalar(SIZE); put1(i % 3, TINT[i * 2 % 7]); });
+        daily.forEach((g, i) => g.count(each[i])); if (daily2) daily2.forEach((g, i) => g.count(each2[i]));
+        if (extra.length) extra.forEach(m => { m.count = 0; });
     }
     function idle(t) {   // 纜車來回走、溫泉冒煙
         const n = ROPE.length - 1; for (let i = 0; i < 8; i++) { const u = ((t * 0.011 + i / 8) % 1 + 1) % 1, back = u > 0.5, v = (back ? 2 - 2 * u : 2 * u) * n, a = Math.min(n - 1, Math.floor(v)), f = v - a, p = ROPE[a], q = ROPE[a + 1]; obj.position.set(p.x + (q.x - p.x) * f + (back ? 2.8 : -2.8), p.y + (q.y - p.y) * f - 9.6 * f * (1 - f), p.z + (q.z - p.z) * f); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1.25); obj.updateMatrix(); cabins.setMatrixAt(i, obj.matrix); } cabins.instanceMatrix.needsUpdate = true; obj.scale.setScalar(1); sails.at.forEach(([x, y, z], i) => { obj.position.set(x, y, z); obj.rotation.set(0, 0, -t * 0.5 - i * 1.3); obj.updateMatrix(); sails.setMatrixAt(i, obj.matrix); }); sails.instanceMatrix.needsUpdate = true; for (let i = 0; i < 11; i++) { const a = t * 0.12 + i * 0.13 + (i > 6 ? 2.6 : 0), R = 34 + 5 * (i % 3); obj.position.set(POND.x + Math.cos(a) * R, POND.y + 15 + 3 * Math.sin(a * 2 + i), POND.z + 6 + Math.sin(a) * R * 0.6); obj.rotation.set(0, -a - PI / 2, 0); obj.scale.set(1, Math.sin(t * 7 + i * 1.7), 1); obj.updateMatrix(); birds.setMatrixAt(i, obj.matrix); } birds.instanceMatrix.needsUpdate = true; obj.scale.setScalar(1);
@@ -435,7 +452,7 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
     }
     const STEAMY = [0, 1, 2, 3].map(i => { const p = INNS[i * 2 % INNS.length]; return land(p[0], p[1]); });
     function run(t, night, tint, dark = 0, busy = 0.5) {
-        if (!on) return; idle(calm ? 0 : t); ground.color.copy(tint).multiplyScalar(1 + 2.4 * dark); leaf.color.copy(ground.color); tar.emissive.set('#4a5060'); tar.emissiveIntensity = night ? 0.45 : 0; lamps.forEach(m => { m.visible = night; }); mouth.material.color.set(night ? '#d99a4e' : '#15181b'); stream.material.color.copy(tint).multiplyScalar(1 + 1.2 * dark); stream.material.emissive.set('#3f8794'); stream.material.emissiveIntensity = night ? 0.32 : 0; petal.color.copy(night ? WHITE : tint); petal.emissiveIntensity = night ? 0.25 : 0; town.ground.color.copy(tint).multiplyScalar(1 + 1.2 * dark); town.ground.emissiveIntensity = night ? 1.9 : 0; town.house.color.copy(town.ground.color); town.night.value = night ? 1 : 0; birds.visible = !night && eye.value.w < 0.5; if (!rally) return; if (!rally[0].batch[0].visible) show(true); let n = 0; puffs.visible = trail.visible = ember.visible = flag.visible = spark.visible = fans.visible = night; rally.forEach(g => g.count(night ? TEAM.length : 0)); if (!night) { beams.forEach(b => { b.visible = false; }); return usual(t, busy); } daily.forEach(g => g.count(0)); extra.forEach(m => { m.count = 0; });
+        if (!on) return; idle(calm ? 0 : t); ground.color.copy(tint).multiplyScalar(1 + 2.4 * dark); leaf.color.copy(ground.color); tar.emissive.set('#4a5060'); tar.emissiveIntensity = night ? 0.45 : 0; lamps.forEach(m => { m.visible = night; }); mouth.material.color.set(night ? '#d99a4e' : '#15181b'); stream.material.color.copy(tint).multiplyScalar(1 + 1.2 * dark); stream.material.emissive.set('#3f8794'); stream.material.emissiveIntensity = night ? 0.32 : 0; petal.color.copy(night ? WHITE : tint); petal.emissiveIntensity = night ? 0.25 : 0; town.ground.color.copy(tint).multiplyScalar(1 + 1.2 * dark); town.ground.emissiveIntensity = night ? 1.9 : 0; town.house.color.copy(town.ground.color); town.night.value = night ? 1 : 0; birds.visible = !night && eye.value.w < 0.5; if (!rally) return; if (!rally[0].batch[0].visible) show(true); let n = 0; puffs.visible = trail.visible = ember.visible = flag.visible = spark.visible = fans.visible = night; rally.forEach(g => g.count(night ? TEAM.length : 0)); if (!night) { zero = null; beams.forEach(b => { b.visible = false; }); return usual(t, busy); } daily.forEach(g => g.count(0)); if (daily2) daily2.forEach(g => g.count(0)); extra.forEach(m => { m.count = 0; });
         const h = race(t), k = K0, red = h.e < 0, tp = trail.geometry.attributes.position; flag.material.color.set(red ? '#ff4a3d' : h.e < 6 ? '#4dff9a' : '#5a5f68'); spark.material.color.copy(flag.material.color); spark.visible = h.e < 6; let v = 0;
         for (const e of [0, 1]) {
             const mine = e ? h.t1 : h.t0, w = where(k, mine), side = e ? -2.75 * h.near : 0.1 * h.near, turn = red ? 0 : slide(w.bend) * S(0, 4, h.e) * (1 - h.near), sx = -Math.sin(w.dir), sz = Math.cos(w.dir);
@@ -446,5 +463,5 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
         { const q = ember.geometry.attributes.position, v = eye.value; ember.material.size = Math.max(3, Math.min(74, (Math.hypot(q.getX(0) - v.x, q.getY(0) - v.y, q.getZ(0) - v.z) - 40) * 0.11)); }   // 遠看紅點大一點才找得到，近看就縮小，不會把車染紅
         tp.needsUpdate = ember.geometry.attributes.position.needsUpdate = true; puffs.geometry.attributes.position.needsUpdate = true; smoke.opacity = night ? 0.3 : 0.75;
     }
-    return { show, run, prep, ride, taken, clear, season, month, foot, pond, near, rill, yard, eye, shore, TURN, SPUR, TRAIL, VISIT, LOT, lot, RIDE, POND, get ready() { return ready; }, cars, COURSE, land, where, race, ROUND, get fans() { return fans; }, get on() { return on; } };
+    return { show, run, prep, ride, taken, clear, season, month, foot, pond, near, rill, yard, eye, shore, TURN, SPUR, TRAIL, VISIT, LOT, lot, RIDE, POND, get ready() { return ready; }, cars, cars2, COURSE, land, where, race, ROUND, get fans() { return fans; }, get on() { return on; } };
 };

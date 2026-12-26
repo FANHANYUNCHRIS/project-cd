@@ -159,14 +159,15 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         for (const s of [-1, 1]) for (const [x, c] of [[nose, '#fff6e0'], [-nose, '#ff3b3b']]) { const m = new T.Mesh(G('Sphere', 1, 10, 8), dot(c)); m.scale.set(size * 0.5, size, size * 1.9); m.position.set(x, y, s * wide); g.add(m); }
         g.visible = false; scene.add(g); return g;
     }
-    // 七種車放在同一個模型檔，左右隔 2.8 公尺：照位置拆成七台，各自移到中間
-    function split(model) {
-        model.updateMatrixWorld(true); return Array.from({ length: 7 }, (_, k) => {
+    // 多種車放在同一個模型檔，左右隔 gap 公尺：照位置拆成 count 台，各自移到中間
+    function split(model, count = 7, gap = 2.8) {
+        const mid = (count - 1) / 2;
+        model.updateMatrixWorld(true); return Array.from({ length: count }, (_, k) => {
             const out = new T.Group(); model.traverse(o => {
                 if (!o.isMesh) return; const src = o.geometry.clone().applyMatrix4(o.matrixWorld), P = src.attributes.position, idx = src.index.array, map = new Map(), ids = [], from = [];
-                for (let i = 0; i < idx.length; i += 3) if (Math.round((P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / 8.4) + 3 === k) for (let j = i; j < i + 3; j++) { if (!map.has(idx[j])) { map.set(idx[j], from.length); from.push(idx[j]); } ids.push(map.get(idx[j])); }
+                for (let i = 0; i < idx.length; i += 3) if (Math.round((P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / (3 * gap) + mid) === k) for (let j = i; j < i + 3; j++) { if (!map.has(idx[j])) { map.set(idx[j], from.length); from.push(idx[j]); } ids.push(map.get(idx[j])); }
                 if (!ids.length) return; const g = new T.BufferGeometry(); for (const [n, a] of Object.entries(src.attributes)) { const A = new Float32Array(from.length * a.itemSize); from.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) A[i * a.itemSize + c] = a.getComponent(v, c); }); g.setAttribute(n, new T.BufferAttribute(A, a.itemSize)); }
-                g.setIndex(ids); g.translate(0, 0, (3 - k) * 2.8); src.dispose(); out.add(new T.Mesh(g, o.material));
+                g.setIndex(ids); g.translate(0, 0, (mid - k) * gap); src.dispose(); out.add(new T.Mesh(g, o.material));
             }); return out;
         });
     }
@@ -727,7 +728,7 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         fleet, side, away, come, alps, bagSide: () => new T.Mesh(label, logo), ready() { away.ready = true; }, crowdMix: () => guests.filter(p => !p.parent && !p.rest).reduce((m, p) => (m[p.role]++, m), { w: 0, s: 0, g: 0 }),
         drive(model) {
             const own = alps.cars(model), TINT = ['#e3e6ea', '#7d838c', '#3b4350', '#b9bec6', '#59616e']; rides = [0, 1, 2].map(k => { const g = many(own[k], k < 2 ? 2 : 1, { paint: 'paint' }); g.batch.forEach(m => m.computeBoundingSphere && 0); return g; }); lot.forEach(b => rides[b.i % 3].color(Math.floor(b.i / 3), new T.Color(TINT[b.i]))); beam = lights(2.15, 0.62, 0.68, 0.075); settle();
-        }, lot, get mover() { return mover; }, OUT,
+        }, drive2(model) { alps.cars2(model); }, lot, get mover() { return mover; }, OUT,
         shadows(on) { all.group.forEach(m => { m.castShadow = on; }); doors.forEach(({ g }) => g.children.forEach(m => { m.castShadow = on && m.material !== pane; })); free.forEach(m => { if (m.userData.shadow !== undefined) m.castShadow = on && m.userData.shadow; }); },
         weather(amount, wind, night, level) { wet = amount; rain.visible = amount > 0; drop.setDrawRange(0, Math.round(DROPS * Math.min(1, 0.25 + amount) * (level > 1 ? 0.4 : 1)) * 2); look.wind.value = 0.03 + Math.min(wind, 14) * 0.012; look.tint.value.set(night ? '#aab8cc' : '#7f8fa6'); look.strong.value = night ? 0.4 : 0.55; if (calm) look.time.value = 1; },
         hours, closed: () => !open && empty(),
