@@ -3,7 +3,7 @@
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
   const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
-  const SIZE = { brand: [1080, 270], news: [1000, 264], christmas: [600, 400], goods: [960, 300], help: [1360, 250], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
+  const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [600, 400], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
   const HOME = Object.keys(SIZE);
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
