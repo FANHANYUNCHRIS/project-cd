@@ -1,10 +1,11 @@
 # 台灣道路常見新車種（擁有者 2026-12-26：查台灣有哪些車種都要出現，不造成網頁卡頓為前提，增加質感與美觀）。
-# 12 種排成一列，間距 GAP=3.2 公尺，輸出 traffic2.glb（與舊 traffic.glb 分開，不影響原本 7 種拆車）。
+# 15 種排成一列，間距 GAP=3.2 公尺，輸出 traffic2.glb（與舊 traffic.glb 分開，不影響原本 7 種拆車）。
 # 全部為原創通用造型，不放任何真實品牌、機關徽章、字樣或可讀車牌；配色收斂不花花綠綠。
-# 順序（index 0..11）：
-#   0:scooter(白牌速克達)  1:moto(大型重機)     2:wagon(五門旅行車)   3:coupe(雙門跑車)
-#   4:crew_pickup(雙廂皮卡) 5:box_truck(廂式貨車) 6:city_bus(低底盤公車) 7:tour_bus(高頂遊覽車)
-#   8:police(通用警車)     9:ambulance(通用救護車) 10:fire(通用消防車)   11:recycle(資源回收車)
+# 順序（index 0..14）：
+#   0:scooter(白牌速克達)   1:moto(大型重機)        2:wagon(五門旅行車)   3:coupe(雙門跑車)
+#   4:crew_pickup(雙廂皮卡) 5:box_truck(廂式貨車)   6:city_bus(低底盤公車) 7:tour_bus(高頂遊覽車)
+#   8:police(通用警車)      9:ambulance(通用救護車) 10:fire(通用消防車)   11:recycle(資源回收車)
+#   12:dump_truck(砂石車)   13:mixer(水泥預拌車)    14:school_van(幼童專用車)
 # 重建：
 #   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/street_cars2.py -- cafe/models 512 48
 import os, sys
@@ -33,6 +34,7 @@ mTail   = M('tail', '#e02d36', rough=0.3, emit='#e02d36', emit_strength=0.85)
 mWhite  = M('spec_white', '#eef0f2', rough=0.20, metal=0.12)
 mRed    = M('spec_red', '#a82c2c', rough=0.24, metal=0.15)
 mBlue   = M('spec_blue', '#2d5c8a', rough=0.25, metal=0.15)
+mYellow = M('spec_yellow', '#d9ae38', rough=0.24, metal=0.12)
 mBeaconR = M('beacon_r', '#d93838', rough=0.25, emit='#d93838', emit_strength=0.7)
 mBeaconB = M('beacon_b', '#3878d9', rough=0.25, emit='#3878d9', emit_strength=0.7)
 
@@ -337,7 +339,63 @@ def recycle(F):
     wheels(F, (1.42, -1.32), 0.34, 0.76)
 
 
-KINDS = [scooter, moto, wagon, coupe, crew_pickup, box_truck, city_bus, tour_bus, police, ambulance, fire, recycle]
+# 12. 砂石車（重型工程傾卸貨車，金屬灰貨斗＋防捲護欄）
+def dump_truck(F):
+    F.box(6.4, 0.24, 1.56, -0.1, 0.48, 0, mBlack, bevel=0)
+    F.box(1.65, 1.78, 2.02, 2.30, 0.54, 0, mBlue, bevel=0.08)                 # 深藍平頭重車駕駛室
+    F.box(0.05, 0.72, 1.74, 3.12, 1.36, 0, mGlass, bevel=0)
+    F.box(0.06, 0.16, 1.56, 3.13, 0.78, 0, mGloss, bevel=0)
+    F.box(4.35, 1.52, 2.08, -0.92, 0.76, 0, mSteel, bevel=0.04)               # 鋼製傾卸貨斗
+    F.box(3.95, 0.35, 1.76, -0.92, 2.18, 0, mBlack, bevel=0)                  # 斗內砂石堆（深灰）
+    for s in (-1, 1):
+        F.box(0.78, 0.56, 0.025, 2.38, 1.40, s * 1.012, mGlass, bevel=0)
+        for x in (-2.5, -1.5, -0.5, 0.5):                                     # 貨斗加強肋
+            F.box(0.10, 1.46, 0.05, x, 0.78, s * 1.05, mGloss, bevel=0)
+        F.box(0.06, 0.14, 0.32, 3.13, 0.78, s * 0.72, mLed, bevel=0)
+        F.box(0.05, 0.22, 0.16, -3.11, 0.84, s * 0.82, mTail, bevel=0)
+        F.box(0.10, 0.28, 0.10, 2.86, 1.50, s * 1.11, mGloss, bevel=0)
+        F.box(1.80, 0.08, 0.04, 0.35, 0.48, s * 0.98, mSteel, bevel=0)
+    F.box(0.08, 0.18, 1.94, 3.13, 0.50, 0, mGloss, bevel=0)
+    wheels(F, (2.15, -1.35, -2.35), 0.46, 0.90, wide=0.26, spokes=4)
+
+
+# 13. 水泥預拌車（傾斜滾筒攪拌槽＋後方卸料槽）
+def mixer(F):
+    F.box(6.4, 0.24, 1.56, -0.1, 0.48, 0, mBlack, bevel=0)
+    F.box(1.62, 1.74, 1.98, 2.30, 0.54, 0, mWhite, bevel=0.08)                # 白色車頭
+    F.box(0.05, 0.72, 1.70, 3.11, 1.36, 0, mGlass, bevel=0)
+    F.box(0.06, 0.16, 1.52, 3.12, 0.78, 0, mGloss, bevel=0)
+    # 傾斜圓柱＋錐形水泥攪拌滾筒（低面 seg=12）
+    F.cyl(0.86, 0.68, 2.85, -0.55, 1.65, 0, mWhite, seg=12, bevel=0, rz=PI / 2 - 0.22)
+    F.cyl(0.68, 0.40, 0.95, -2.25, 1.98, 0, mWhite, seg=12, bevel=0, rz=PI / 2 - 0.22)
+    F.cyl(0.88, 0.88, 0.18, -0.55, 1.65, 0, mBlue, seg=12, bevel=0, rz=PI / 2 - 0.22)  # 滾筒飾環
+    F.box(0.95, 0.16, 0.36, -2.85, 1.40, 0, mSteel, bevel=0, rz=0.45)         # 後方卸料滑槽
+    for s in (-1, 1):
+        F.box(0.76, 0.56, 0.025, 2.36, 1.40, s * 0.992, mGlass, bevel=0)
+        F.box(0.06, 0.14, 0.30, 3.12, 0.78, s * 0.70, mLed, bevel=0)
+        F.box(0.05, 0.22, 0.14, -3.10, 0.76, s * 0.80, mTail, bevel=0)
+        F.box(0.10, 0.28, 0.10, 2.84, 1.50, s * 1.09, mGloss, bevel=0)
+    F.box(0.08, 0.18, 1.90, 3.12, 0.50, 0, mGloss, bevel=0)
+    wheels(F, (2.15, -1.35, -2.35), 0.46, 0.88, wide=0.26, spokes=4)
+
+
+# 14. 幼童專用車（台灣經典黃身紅條小巴，收斂色調無文字）
+def school_van(F):
+    F.box(4.75, 1.62, 1.84, -0.05, 0.34, 0, mYellow, bevel=0.10)
+    F.box(4.68, 0.16, 1.82, -0.05, 0.28, 0, mGloss, bevel=0)
+    F.box(0.05, 0.70, 1.58, 2.32, 1.16, 0, mGlass, bevel=0)
+    for s in (-1, 1):
+        F.box(0.92, 0.58, 0.025, 1.64, 1.22, s * 0.922, mGlass, bevel=0)
+        F.box(2.60, 0.56, 0.025, -0.45, 1.24, s * 0.922, mGlass, bevel=0)
+        F.box(4.52, 0.16, 0.02, -0.05, 0.92, s * 0.924, mRed, bevel=0)        # 經典紅腰帶
+        F.box(0.06, 0.13, 0.30, 2.33, 0.68, s * 0.62, mLed, bevel=0)
+        F.box(0.06, 0.30, 0.14, -2.43, 0.82, s * 0.74, mTail, bevel=0)
+        F.box(0.10, 0.20, 0.11, 2.04, 1.22, s * 1.00, mGloss, bevel=0)
+    F.box(0.05, 0.16, 1.72, -2.43, 0.92, 0, mRed, bevel=0)
+    wheels(F, (1.42, -1.42), 0.35, 0.80, spokes=4)
+
+
+KINDS = [scooter, moto, wagon, coupe, crew_pickup, box_truck, city_bus, tour_bus, police, ambulance, fire, recycle, dump_truck, mixer, school_van]
 for i, make in enumerate(KINDS):
     make(ROOT.at(0, 0, (i - (len(KINDS) - 1) / 2) * GAP))
 bake_and_export('Traffic2', OUT, RES, SAMPLES, wall_z=-40)

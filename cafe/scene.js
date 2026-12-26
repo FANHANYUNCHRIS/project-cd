@@ -155,7 +155,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const version = name === 'office' ? 47 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2') ? 48 : 46;
+        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : name === 'office' ? 47 : 46;
         const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         const carModel = name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2' || name === 'van';
@@ -712,7 +712,7 @@ function start() {
         now.p.lerp(goal.p, k); now.zoom *= Math.pow(goal.zoom * mag / now.zoom, k); // 依實際距離連續展開廣角，跨過全景分界時不跳焦。
         wideK = T.MathUtils.smoothstep(Math.log(now.zoom), Math.log(FAR), Math.log(Math.max(FAR + 0.01, PANORAMA / base)));
         roomK += (+!!floor - roomK) * k; now.shift += (goal.shift - now.shift) * k; now.drop += (goal.drop - now.drop) * k; yaw += (yawGoal - yaw) * k; slid.lerp(slip, Math.min(1, k * 3)); walls(calm ? 1 : k);
-        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.min(1.5, tilt + 0.06 * rear); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear);   // 外觀轉到背面：拉開一點，電梯和車都拍進來
+        tilt += (lean() + rise - tilt) * k; const a = 0.66 + yaw, free = !slip.lengthSq(), rear = T.MathUtils.lerp(floor || pano ? 0 : Math.max(0, -Math.cos(a)), held.rear, held.f), pitch = Math.max(floor ? 0.06 : 0.09, Math.min(1.5, tilt + 0.06 * rear)); let d = base * now.zoom * (1 + 0.3 * rear); const whole = d; eye.set(now.p.x, now.p.y + 0.3 * rear, now.p.z - 3.5 * rear);   // 外觀轉到背面：拉開一點，電梯和車都拍進來；鎖定最低仰角避免壓太低穿模
         dir.set(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch));
         // 店在山腰，後面的坡比較高：沒有上下拖的時候把鏡頭抬到坡上面；自己上下拖時不抬（擁有者 2026-12-26：在電腦背後上下拖沒反應），改成鏡頭靠近一點，停在坡、地面、二樓地板的前面，視角同時放寬
         const lift = Math.max(0, 1 - Math.abs(rise) / 0.35), at = p => dir.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p));
@@ -727,7 +727,7 @@ function start() {
         if (roomK < 0.995) { camera.clearViewOffset(); camera.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of BODY) { tmp.set(...p).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); } ox = (x0 + x1) / 4 * W * (1 - roomK); oy = T.MathUtils.lerp(-(y0 + y1) / 4 * H - 38, oy, roomK); }
         ox = T.MathUtils.lerp(ox, held.ox, held.f); oy = T.MathUtils.lerp(oy, held.oy, held.f); if (free) held.f *= 1 - k; else if (held.f < 1) held.f = 1; if (free || !held.on) Object.assign(held, free && held.f > 0.01 ? {} : { rear, ox, oy }); held.on = !free;   // 移開以後就不再自動置中，不然一轉房子又會跑位；回正時慢慢接回來
         camera.near = pano ? Math.min(12, d * 0.2) : Math.max(1, Math.min(16, d * (floor ? 0.05 : 0.2)));   // 近的那一面推遠一點，遠處的路面才不會互相穿來穿去、一直閃
-        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); camera.position.y = Math.max(0.5, camera.position.y); camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
+        camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); const minCamY = Math.max(1.35, town.alps.land(camera.position.x, camera.position.z) + 1.8); if (camera.position.y < minCamY) { camera.position.y = minCamY; camera.lookAt(eye.x + slid.x, eye.y + slid.y, eye.z + slid.z); } camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
 
         ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); } if (!calm) tidy();
 
