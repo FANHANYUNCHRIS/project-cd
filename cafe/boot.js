@@ -50,7 +50,7 @@
 <script src="cafe/app.js?v=82" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
 <script src="cafe/mountain.js?v=82" defer><\/script>
-<script src="cafe/street.js?v=82" defer><\/script>
+<script src="cafe/street.js?v=83" defer><\/script>
 <script src="cafe/scene.js?v=82" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
