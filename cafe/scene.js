@@ -373,7 +373,11 @@ function start() {
             if (roasting) { drum = (drum + dt * 0.42 * roasting) % 1; tumble(); }
             if (cooling) { arms.rotation.y -= dt * 1.7 * cooling; rings[0].rotation.y -= dt * 0.75 * cooling; rings[1].rotation.y -= dt * 0.5 * cooling; }
             if (mixing) { spin += dt * mixing; orbit.rotation.y = spin * 3.2; hook.rotation.y = -spin * 7.4; dough.rotation.y = spin * 1.5; dough.scale.set(1 + 0.03 * Math.sin(spin * 3.2), 1 + 0.07 * Math.sin(spin * 6.4), 1 - 0.03 * Math.sin(spin * 3.2)); }
-            fog.uniforms.t.value = (fog.uniforms.t.value + dt) % 25132.7; fog.uniforms.amount.value.set(roasting, cooling, baking); smoke.visible = roasting + cooling + baking > 0.002; puffing += ((town.closed() ? 0 : 0.8) - puffing) * Math.min(1, dt * 0.6); vapor.uniforms.amount.value.set(Math.max(puffing, roasting), 0, Math.max(puffing, baking)); plume.visible = puffing > 0.01 || roasting + baking > 0.002;
+            fog.uniforms.t.value = (fog.uniforms.t.value + dt) % 25132.7; fog.uniforms.amount.value.set(roasting, cooling, baking); smoke.visible = roasting + cooling + baking > 0.002; puffing += ((town.closed() ? 0 : 0.8) - puffing) * Math.min(1, dt * 0.6);
+            // 首頁正面保持無煙，轉到側後方或拉至遠景才逐漸出現。
+            const showFlue = Math.max(T.MathUtils.smoothstep(1 - Math.cos(yaw - FACE), 0.38, 1.15), T.MathUtils.smoothstep(wideK, 0.22, 0.62));
+            vapor.uniforms.amount.value.set(showFlue * Math.max(puffing, roasting), 0, showFlue * Math.max(puffing, baking));
+            plume.visible = showFlue > 0.001 && (puffing > 0.01 || roasting + baking > 0.002);
             if (shift === 'prep' || shift === 'bake') fire.forEach(m => { m.emissiveIntensity = 0.45 + 1.05 * baking; });
         };
         if (ask.has('stats')) town.gear = { now: gearNow, TURNS };
@@ -471,7 +475,7 @@ function start() {
         if (pad) pad.emissiveIntensity = 0.15 + 1.1 * (1 - d);   // 停機坪外圈的青色光，天黑才亮
         hall.forEach(m => { m.emissive.set('#fff1dd').multiply(m.color); m.emissiveIntensity = m.userData.cargo ? 0.18 + 0.62 * (1 - d) * back : m.userData.two ? (0.16 + 0.44 * (1 - d)) * on : (m.name === 'hall' ? 0.55 : 0.4) * (1 - d) * back; });   // 二樓後面走廊的燈：兩個店員開車離開後才關
         lamps.forEach(l => { l.intensity = (15 * (1 - d) + 2.5 * wetness * d) * on; }); glass.forEach(m => { m.emissive.copy(d > 0.5 ? mix('#f4f4f2', '#a4c8cf', d * 2 - 1) : mix('#ffe9c8', '#f4f4f2', d * 2)); if (m.userData.two && seen) { m.opacity = 0.1; m.emissiveIntensity = 0.02 + 0.03 * d + 0.04 * (1 - d) * on; } else m.emissiveIntensity = 0.12 + 0.12 * gray * d + 0.76 * (1 - d) * on; });   // 白天淺藍、晚上暖白。底色不能深，傍晚中間經過白色，不然會混成土色或綠色
-        const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#50545e', '#8b9099', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#b9bdc9', '#e6e9ee', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
+        const dim = 1 - 0.28 * wetness; town.M.road.color.copy(mix('#50545e', '#a7a8a5', d)).multiplyScalar(dim); town.M.road.roughness = 1 - 0.6 * wetness; town.M.walk.color.copy(mix('#b9bdc9', '#d8d6ce', d)).multiplyScalar(dim); town.M.curb.color.copy(mix('#9a9aa4', '#c2c7d0', d)); town.M.grass.color.copy(mix('#1b271e', '#a3c795', d)).multiplyScalar(dim); town.HILL.color.copy(mix('#93adb8', '#ffffff', d)).multiplyScalar(dim);
         const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); // 沿用原有霧與背景，天氣更新時才算晴空偏色。夜雨、濃霧維持原色。
         daylightHaze = d * (1 - w.cloud) * (1 - wetness) * (1 - w.fog) * (1 - gold);
         scene.fog.color.copy(sky).lerp(new T.Color('#9cdafa'), daylightHaze);

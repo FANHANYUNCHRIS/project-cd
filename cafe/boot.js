@@ -45,13 +45,13 @@
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts-cafe.css?v=80">
-<link rel="stylesheet" href="cafe/style.css?v=cdpad4">
+<link rel="stylesheet" href="cafe/style.css?v=park2">
 <script src="cafe/site.js?v=80" defer><\/script>
-<script src="cafe/app.js?v=cdpad4" defer><\/script>
+<script src="cafe/app.js?v=park2" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=cdcar1" defer><\/script>
-<script src="cafe/street.js?v=cdcar1" defer><\/script>
-<script src="cafe/scene.js?v=cdcar1" defer><\/script>
+<script src="cafe/mountain.js?v=park2" defer><\/script>
+<script src="cafe/street.js?v=park2" defer><\/script>
+<script src="cafe/scene.js?v=park2" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
