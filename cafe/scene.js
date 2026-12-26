@@ -156,7 +156,7 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=45'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=45')]);
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=46'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=46')]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -259,9 +259,43 @@ function start() {
         pack: { word: '晚上包裝', steps: [SIDE, [1.8, -1.9], TABLE, [1.8, -1.75], [-1.75, -1.75], ...DESK, [-1.75, -1.75], [1.8, -1.75]] },
         rest: { word: '收工休息', steps: [...DESK.map(p => p[4] ? [p[0], p[1], 40, p[3], p[4]] : p), [-1.75, -1.75], BREW, [-1.75, -1.75]] }
     };
+    /* 桌上、架上、烤箱裡、豆槽裡的東西隨時會變（擁有者 2026-12-26：看起來整個都滿的，沒有變化很無聊）：店員走到哪裡做完事，那裡的東西才會多一點或少一點；烤箱、烘豆機照機器的步驟進料、出料。
+       不多載模型、不多畫一次：同一塊模型裡哪些三角形要畫，換的時候才重排一次索引 */
+    const slotOf = (x, y, z) => {
+        const n = (v, a, step, count) => { const i = Math.round((v - a) / step); return i >= 0 && i < count && Math.abs(v - a - i * step) <= step / 2 + 0.01 ? i : -1; }; let i, j;
+        if (y < 3) { if (z < -3.2 && y > 1.3 && Math.abs(x + 0.48) < 0.2) return 'grind'; if (z < -3.2 && (i = n(x, 0.66, 0.36, 3)) >= 0) return 'drip' + i; return ''; }
+        const u = y - F2;
+        if (z < -3.3 && x > 1.05 && x < 2.1 && u > 0.9 && u < 1.3) return 'cool' + n(x, 1.2, 0.25, 4);
+        if (z < -3 && x > -1.1 && x < 0.1) return u < 0.9 ? 'shelf' + (u > 0.5 ? 4 : 0) + '.' + (x < -0.745 ? 0 : x < -0.52 ? 1 : x < -0.295 ? 2 : 3) : u > 1.1 && u < 1.62 ? 'oven' + Math.max(0, Math.min(2, Math.floor((u - 1.13) / 0.16))) + '.' + n(x, -0.87, 0.16, 4) : '';
+        if (Math.abs(x + 1.92) < 0.42) return z < -3 && u > 1.5 ? 'hopper' : z > -3.05 && z < -2.2 ? 'tray' : '';
+        if (x > -1.15 && x < 0.15 && u > 0.88) { if (z > 1.35 && (i = n(x, -0.95, 0.3, 4)) >= 0) return 'bag' + (z > 1.78 ? 1 : 0) + '.' + i; if (z > 0.42 && z < 1.12 && (i = n(x, -0.86, 0.36, 3)) >= 0) return 'cup' + (z > 0.78 ? 1 : 0) + '.' + i; }
+        if (z > 1.3 && (i = n(x, 2.95, 0.45, 3)) >= 0) return 'plate' + i;
+        if (x > 6 && z > 0.2 && z < 1.1 && (j = n(u, 0.33, 0.3, 4)) >= 0) return 'rack' + j + '.' + (x > 6.42 ? 1 : 0);
+        return '';
+    };
+    const goods = { list: [], names: new Set(), gone: new Set(), stale: false };
+    function sortGoods(root) {   // 記下每個三角形屬於哪一樣東西
+        root.updateMatrixWorld(true); const v = new T.Vector3();
+        root.traverse(o => { if (!o.isMesh || !o.geometry.index || !(tagged.day.includes(o) || /^loaf_/.test(o.material.name))) return; const P = o.geometry.attributes.position, full = o.geometry.index.array.slice(), ids = []; let any = false;
+            for (let i = 0; i < full.length; i += 3) { let x = 0, y = 0, z = 0; for (let j = 0; j < 3; j++) { v.fromBufferAttribute(P, full[i + j]).applyMatrix4(o.matrixWorld); x += v.x / 3; y += v.y / 3; z += v.z / 3; } let k = slotOf(x, y, z); if (k.includes('-')) k = ''; ids.push(k); if (k) { goods.names.add(k); any = true; } }
+            if (any) goods.list.push({ o, full, ids }); });
+    }
+    const stock = (k, on) => { if (goods.names.has(k) && goods.gone.has(k) === on) { goods.gone[on ? 'delete' : 'add'](k); goods.stale = true; } }, some = (re, p) => { for (const k of goods.names) if (re.test(k)) stock(k, Math.random() < p); };
+    const swap = (re, n) => { const l = [...goods.names].filter(k => re.test(k)); for (let i = 0; i < n && l.length; i++) { const k = l[Math.floor(Math.random() * l.length)]; stock(k, goods.gone.has(k)); } };
+    function lay() {   // 有東西變了才重排
+        if (!goods.stale) return; goods.stale = false;
+        goods.list.forEach(({ o, full, ids }) => { const I = o.geometry.index, a = I.array; let n = 0; for (let i = 0; i < ids.length; i++) if (!goods.gone.has(ids[i])) for (let j = 0; j < 3; j++) a[n++] = full[i * 3 + j]; o.geometry.setDrawRange(0, n); I.needsUpdate = true; }); renderer.shadowMap.needsUpdate = true;
+    }
+    const mixUp = (g, all) => { const l = g && g.userData.items; if (!l || !l.length) return; const pickOne = o => { o.visible = all ? Math.random() < 0.74 : !o.visible; const c = o.userData.loaf; if (c && o.visible) c(Math.floor(Math.random() * 3)); }; if (all) l.forEach(pickOne); else for (let i = 0; i < 2; i++) pickOne(l[Math.floor(Math.random() * l.length)]); const few = l.filter(o => !o.visible); while (l.length - few.length < Math.min(4, l.length)) few.pop().visible = true; renderer.shadowMap.needsUpdate = true; };
+    function handled(x, z) {   // 店員剛在這裡做完一件事
+        if (x > 1.9) { mixUp(bench[shift]); if (z > 0) { swap(/^rack/, 2); swap(/^plate/, 1); } } else if (x > -1 && z < -2) { swap(/^shelf/, 2); swap(/^cool/, 1); } else if (x < -1 && z < -2) stock('hopper', true); else if (x > -1 && x < 0) { swap(/^cup/, 2); swap(/^bag/, 1); }
+    }
+    let stopWas = 0, sipWas = -1;
+    function tidy() { const p = team[0]; if (p && p.i !== stopWas) { const s = crewPlan[stopWas]; stopWas = p.i; if (s && s[2] && s[4] === 'make' || s && s[4] === 'taste') handled(s[0], s[1]); } const sip = Math.floor(clock / 18); if (sip !== sipWas) { if (sipWas >= 0) { if (Math.random() < 0.5) swap(/^drip/, 1); if (Math.random() < 0.3) stock('grind', goods.gone.has('grind')); } sipWas = sip; } lay(); }   // 一樓：女生去煮咖啡的時候，手沖架和磨豆機的豆子會變
+    function restock() { some(/^cool/, 0.6); some(/^shelf/, 0.55); some(/^bag/, 0.65); some(/^cup/, 0.7); some(/^plate/, 0.7); some(/^rack/, shift === 'prep' ? 0.35 : 0.7); some(/^oven/, 0); stock('hopper', Math.random() < 0.7); stock('tray', false); Object.values(bench).forEach(g => mixUp(g, true)); stopWas = 0; }
     const phase = () => { const h = ((window.cafeSky().now + 288e5) % 864e5) / 36e5; return !window.cafeOpen() ? 'rest' : h < 12 ? 'prep' : h < 18 ? 'bake' : 'pack'; };
     function change() {
-        const n = phase(); if (n === shift || !team.length) return; shift = n; Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
+        const n = phase(); if (n === shift || !team.length) return; shift = n; restock(); Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
         crewPlan.splice(0, crewPlan.length, ...SHIFT[n].steps); const p = team[0], s = crewPlan[0]; p.i = 0; p.left = s[2] || 0; p.yaw = s[3] || 0; p.sitting = 0; p.root.position.set(s[0], F2, s[1]);
         up.traverse(o => { const m = o.isMesh && o.material.name; if (m === 'loaf_hot' || m === 'loaf_dark') o.visible = n === 'bake' || n === 'prep'; if (m === 'oven_glow' || m === 'oven_lamp') o.material.emissiveIntensity = n === 'bake' || n === 'prep' ? 0.45 : 0; if (m === 'oven_glow') o.material.color.set(n === 'rest' ? '#3a3d42' : '#7a3c16'); });   // 打烊：爐內乾淨、沒開火
         if (area) area.userData.redraw(); renderer.shadowMap.needsUpdate = true;
@@ -270,14 +304,15 @@ function start() {
         const mat = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), WHITE = mat('#fafafa', 0.5), STEEL = mat('#d3d6da', 0.35, 0.15), DEEP = mat('#a9adb3', 0.5), CYAN = mat('#3ccfd3'), PINK = mat('#ff7eb3'), DARK = mat('#1d1d1f'), BATTER = mat('#ffe3a1'), EGG = mat('#f3dfcc'), CRUST = ['#d68a3c', '#5a3423', '#efc43f'].map(c => mat(c)), INNER = ['#ffdc83', '#a26e4c', '#fff0a0'].map(c => mat(c));
         const out = new T.Shape(); out.moveTo(-0.09, 0.01); out.lineTo(0.09, 0.01); out.lineTo(0.095, 0.12); out.absarc(0, 0.12, 0.095, 0, PI); out.lineTo(-0.09, 0.01); const bread = new T.ExtrudeGeometry(out, { depth: 0.38, bevelSize: 0.01, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 14 }); bread.translate(0, 0, -0.19);
         const put = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, box = (g, w, h, d, m, x, y, z) => put(g, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z), pot = (g, r0, r1, h, m, x, y, z) => put(g, new T.CylinderGeometry(r0, r1, h, 32), m, x, y + h / 2, z);
-        const loaf = (g, k, x, y, z) => { put(g, bread, CRUST[k], x, y, z); box(g, 0.03, 0.014, 0.28, INNER[k], x, y + 0.218, z); }, bowl = (g, r, m, fill, x, y, z) => { pot(g, r, r * 0.6, r * 0.85, m, x, y, z); if (fill) pot(g, r * 0.88, r * 0.88, 0.01, fill, x, y + r * 0.85 - 0.004, z); };
+        const item = (g, f) => { const s = new T.Group(); g.add(s); (g.userData.items ??= []).push(s); return f(s); };   // 會被拿走、放回來的一樣東西
+        const loaf = (to, k, x, y, z) => item(to, g => { const a = put(g, bread, CRUST[k], x, y, z), b = box(g, 0.03, 0.014, 0.28, INNER[k], x, y + 0.218, z); g.userData.loaf = i => { a.material = CRUST[i]; b.material = INNER[i]; }; }), bowl = (to, r, m, fill, x, y, z) => item(to, g => { pot(g, r, r * 0.6, r * 0.85, m, x, y, z); if (fill) pot(g, r * 0.88, r * 0.88, 0.01, fill, x, y + r * 0.85 - 0.004, z); });
         const handle = new T.TorusGeometry(0.07, 0.015, 10, 24, PI);   // 手提袋：白紙袋、黑提把
-        const mold = (g, x, z) => { box(g, 0.25, 0.015, 0.52, DEEP, x, 0, z); [-0.119, 0.119].forEach(d => box(g, 0.012, 0.15, 0.52, STEEL, x + d, 0, z)); [-0.254, 0.254].forEach(d => box(g, 0.25, 0.15, 0.012, STEEL, x, 0, z + d)); };   // 空的長條模
+        const mold = (to, x, z) => item(to, g => { box(g, 0.25, 0.015, 0.52, DEEP, x, 0, z); [-0.119, 0.119].forEach(d => box(g, 0.012, 0.15, 0.52, STEEL, x + d, 0, z)); [-0.254, 0.254].forEach(d => box(g, 0.25, 0.15, 0.012, STEEL, x, 0, z + d)); });   // 空的長條模
         const make = f => { const g = new T.Group(); g.position.set(3.4, F2 + 0.9, 0.7); g.visible = false; f(g); up.add(g); return g; };
         bench = {
-            prep: make(g => { [WHITE, CYAN].forEach((m, i) => box(g, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45)); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; box(g, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(g, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = put(g, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14); e.scale.y = 1.25; } }),
+            prep: make(g => { [WHITE, CYAN].forEach((m, i) => item(g, s => box(s, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45))); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; item(g, s => { box(s, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(s, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = item(g, s => put(s, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14)); e.scale.y = 1.25; } }),
             bake: make(g => { for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }),
-            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); box(g, 0.32, 0.34, 0.17, WHITE, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, DARK, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); [[0.0865, 0], [-0.0865, PI]].forEach(([d, y]) => { const q = town.bagSide(); q.position.set(x, 0.17, 0.08 + d); q.rotation.y = y; g.add(q); }); } }),
+            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); item(g, g => { box(g, 0.32, 0.34, 0.17, WHITE, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, DARK, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); [[0.0865, 0], [-0.0865, PI]].forEach(([d, y]) => { const q = town.bagSide(); q.position.set(x, 0.17, 0.08 + d); q.rotation.y = y; g.add(q); }); }); } }),
             rest: make(() => {})   // 打烊：桌面清空（擁有者 2026-12-25）
         };
     }
@@ -309,16 +344,30 @@ function start() {
             fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
         const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
         // 屋頂兩支煙囪的煙：左邊烘豆機、右邊烤箱，機器在動才有；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
-        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 44; i++) { fp.push(i % 2 ? 0 : -0.68, 8.34, -10.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 22, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
+        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 44; i++) { fp.push(i % 2 ? 2.43 : 1.75, 8.34, -10.06); fs.push(((i >> 1) + 0.5 * dice(i)) / 22, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
         const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: fog.uniforms.amount, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
             vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.42, u); p.y += 2.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.34, 1.25, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: fog.fragmentShader.replace('varying float a;', 'uniform vec3 tint; varying float a;').replace('vec4(0.63, 0.65, 0.68, a * edge * 0.62)', 'vec4(tint, a * edge * 0.7)') });
         const plume = new T.Points(flue, vapor); plume.frustumCulled = false; plume.onBeforeRender = smoke.onBeforeRender; plume.visible = false; out.add(plume);
         const fire = []; up.traverse(m => { if (m.isMesh && /^oven_(glow|lamp)$/.test(m.material.name) && !fire.includes(m.material)) fire.push(m.material); });
+        const chance = Math.random() * 1000, skip = { mix: 0.2, roast: 0.25, oven: 0.15 }, was = { roast: 0, cool: 0, oven: 0, mix: 0 }, wait = [], later = (s, f) => wait.push([s, f]); let started = false;
+        const full = (m, on) => { m.userData.n ??= m.count; m.count = on ? m.userData.n : 0; }, tray_ = [...rings[0].children, ...rings[1].children];
+        const follow = (runs, dt) => {   // 豆子和蛋糕照步驟走：豆槽 → 滾筒 → 冷卻盤 → 收走；生的進爐 → 出爐放到下面的架上
+            for (let i = wait.length - 1; i >= 0; i--) if ((wait[i][0] -= dt) <= 0) wait.splice(i, 1)[0][1]();
+            const now = { roast: runs('roast'), cool: runs('roast', 14), oven: runs('oven'), mix: runs('mix') }, first = !started; started = true;
+            if (first) { full(window_, now.roast); tray_.forEach(m => full(m, now.cool)); stock('tray', !!now.cool); dough.scale.setScalar(now.mix || Math.random() < 0.5 ? 1 : 0.0001); if (now.oven) load(); }
+            if (now.roast && !was.roast) { full(window_, 1); later(2.5, () => stock('hopper', false)); }
+            if (!now.roast && was.roast) later(2, () => { if (!was.roast) full(window_, 0); });
+            if (now.cool && !was.cool) { tray_.forEach(m => full(m, 1)); stock('tray', true); }
+            if (!now.cool && was.cool) { later(9 + Math.random() * 12, () => { if (!was.cool && Math.random() < 0.8) { tray_.forEach(m => full(m, 0)); stock('tray', false); swap(/^bag/, 1); } }); later(8, () => stock('hopper', Math.random() < 0.8)); }
+            if (now.oven && !was.oven) load(); if (!now.oven && was.oven) later(5 + Math.random() * 8, () => { if (was.oven || Math.random() < 0.25) return; some(/^oven/, 0); some(/^shelf/, 0.75); });
+            if (now.mix && !was.mix) dough.scale.setScalar(1); if (!now.mix && was.mix) later(8, () => { if (!was.mix && Math.random() < 0.6) dough.scale.setScalar(0.0001); }); Object.assign(was, now);
+        }, load = () => { const sure = Math.floor(Math.random() * 3); for (let n = 0; n < 3; n++) { const on = n === sure || Math.random() < 0.55, miss = Math.random() < 0.4 ? Math.floor(Math.random() * 4) : -1; for (let k = 0; k < 4; k++) stock('oven' + n + '.' + k, on && k !== miss); } };
         const ease = (k, to, dt, s) => { gearNow[k] += Math.max(-dt / s, Math.min(dt / s, to - gearNow[k])); const v = gearNow[k]; return v * v * (3 - 2 * v); }; let spin = 0;
         gear = (t, dt) => {
-            const list = TURNS[shift] || {}, runs = (k, late = 0) => +(list[k] || []).some(([a, b]) => ((t - a - late) % 90 + 90) % 90 < b - a), quiet = shift === 'rest' ? 0.5 : 1;
+            const list = TURNS[shift] || {}, runs = (k, late = 0) => +(list[k] || []).some(([a, b], i) => ((t - a - late) % 90 + 90) % 90 < b - a && dice(Math.floor((t - a - late) / 90) * 7 + i * 3 + k.length + chance) > skip[k]), quiet = shift === 'rest' ? 0.5 : 1;
             const mixing = ease('mix', runs('mix'), dt, 1.6 * quiet), roasting = ease('roast', runs('roast'), dt, 2.5 * quiet), cooling = ease('cool', runs('roast', 14), dt, 2.5 * quiet), baking = ease('oven', runs('oven'), dt, 3.5 * quiet);
+            follow(runs, dt);
             if (roasting) { drum = (drum + dt * 0.42 * roasting) % 1; tumble(); }
             if (cooling) { arms.rotation.y -= dt * 1.7 * cooling; rings[0].rotation.y -= dt * 0.75 * cooling; rings[1].rotation.y -= dt * 0.5 * cooling; }
             if (mixing) { spin += dt * mixing; orbit.rotation.y = spin * 3.2; hook.rotation.y = -spin * 7.4; dough.rotation.y = spin * 1.5; dough.scale.set(1 + 0.03 * Math.sin(spin * 3.2), 1 + 0.07 * Math.sin(spin * 6.4), 1 - 0.03 * Math.sin(spin * 3.2)); }
@@ -330,7 +379,7 @@ function start() {
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
         const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝收工休息，極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
-        lit(room); boards(); benches();
+        lit(room); boards(); benches(); room.updateMatrixWorld(true); sortGoods(room);
         crewPlan.push(...SHIFT[phase()].steps); team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, crewPlan)];
         staff = town.crowd(team, up); up.children.forEach(cast); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
         if (!stopped) { up.add(room); gears(); shift = ''; change(); peek(); light(); }
@@ -391,12 +440,9 @@ function start() {
 
     /* 送貨車：只在後面進貨（前面那台擁有者 2026-12-25 刪掉了）。開進來、停好、再開走的時間在 street.js 的 supply() */
     const truck = new T.Group(), dust = new T.Group(); scene.add(truck, dust);
-    /* 送貨車、垃圾車擋到房子時慢慢變透明，大小永遠不變（擁有者 2026-12-26：轉到四個角的時候貨車會變很小） */
-    function drive(g, s, k, long) {
-        g.position.set(s.x, 0, s.z); g.rotation.y = s.turn; let hit = false; const fx = Math.cos(s.turn), fz = -Math.sin(s.turn);
-        if (!pano) for (const i of [-long, 0, long]) for (const y of [0.3, 1.4, 2.2]) for (const w of [-1, 1]) hit = hit || behindIs(camera.position, s.x + fx * i + fz * w, y, s.z + fz * i - fx * w, 8.6);
-        const v = g.userData.v ?? 1, to = hit ? 0 : 1; if (v !== to) { const n = g.userData.v = Math.abs(to - v) < 0.02 ? to : v + (to - v) * k; g.traverse(o => { if (o.isMesh) { const m = o.material; m.userData.clear ??= m.transparent; m.userData.full ??= m.opacity; const t = m.userData.clear || n < 1; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = n * m.userData.full; } }); renderer.shadowMap.needsUpdate = true; }
-        g.visible = (g.userData.v ?? 1) > 0.02 && Math.abs(s.x) < (pano ? 27 : 200);
+    /* 送貨車、垃圾車永遠看得到、大小永遠不變，就算擋到房子也不收起來（擁有者 2026-12-26：開到後門時會莫名其妙消失，兩台車都不能消失） */
+    function drive(g, s) {
+        g.position.set(s.x, 0, s.z); g.rotation.y = s.turn; g.visible = s.x > (pano ? -34 : -200) && s.x < (pano ? 27 : 200);
     }
 
     /* 標籤 */
@@ -444,17 +490,17 @@ function start() {
     const used = () => { document.body.classList.add('knows'); try { localStorage.setItem('cafe-knows', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
     // 左鍵：點。右鍵按住（Mac 是 control＋按住；觸控螢幕是手指拖）：轉
     const turns = e => e.button === 2 || (e.button === 0 && (e.ctrlKey || e.pointerType === 'touch'));
-    // 滾輪按住（手機是兩指）：移動畫面；滾輪點兩下（手機是空白處點兩下）：把畫面移回正中間，角度和遠近不變。
+    // 滾輪按住（手機是兩指）：移動畫面；滾輪點兩下（手機是空白處點兩下）：整個回到一開始的畫面：位置、角度、遠近（擁有者 2026-12-26：中鍵點兩下置中沒反應——原本只移位置，轉過、拉過就看不出來；兩下也要按得很快、手不能滑）。
     // slip＝鏡頭在空間裡移了多少公尺。移的是鏡頭自己，所以移完再轉，是繞著畫面正中間看的東西轉，不會飛出去（擁有者 2026-12-26：有些地方很難轉）
     const slideX = new T.Vector3(), slideY = new T.Vector3(), slideBy = (dx, dy) => {
         const m = 2 * Math.tan(camera.fov * Math.PI / 360) * reach3 / H, far = pano ? 320 : floor ? 9 : 22; slideX.setFromMatrixColumn(camera.matrixWorld, 0); slideY.setFromMatrixColumn(camera.matrixWorld, 1);
         slip.addScaledVector(slideX, -dx * m).addScaledVector(slideY, dy * m).clampLength(0, far); used();
-    }, centre = () => { slip.set(0, 0, 0); used(); };
-    let tapAt = 0; const twice = e => { const t = performance.now(), yes = t - tapAt < 420; tapAt = yes ? 0 : t; if (yes) centre(); return yes; };
+    }, centre = () => { slip.set(0, 0, 0); mag = 1; window.CafeScene.front(); used(); };
+    let tapAt = 0; const twice = e => { const t = performance.now(), yes = t - tapAt < 700; tapAt = yes ? 0 : t; if (yes) centre(); return yes; };
     const fingers = new Map(); let pinch = null; const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
     const down = e => {
         if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; pinch = pair(); stage.setPointerCapture(e.pointerId); return; } }
-        if (e.pointerType === 'mouse') { drag = null; fingers.clear(); pinch = null; } if (drag || pinch || e.button > 2) return; if (e.currentTarget === pinsEl && !turns(e) && e.button !== 1) return; if (e.button === 1) e.preventDefault(); const pin = e.target.closest('.pin'); drag = { pin: pin && pin.dataset.open, id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawGoal, rise, turn: turns(e), pan: e.button === 1 && { x: e.clientX, y: e.clientY }, tap: e.button === 0 && !e.ctrlKey, moved: false, far: !!e.far }; if (!e.far) stage.setPointerCapture(e.pointerId); };
+        if (e.pointerType === 'mouse') { drag = null; fingers.clear(); pinch = null; } if (drag || pinch || e.button > 2) return; if (e.currentTarget === pinsEl && !turns(e) && e.button !== 1) return; if (e.button === 1) e.preventDefault(); const pin = e.target.closest('.pin'); drag = { pin: pin && pin.dataset.open, id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawGoal, rise, turn: turns(e), pan: e.button === 1 && { x: e.clientX, y: e.clientY }, tap: e.button === 0 && !e.ctrlKey, moved: false, since: performance.now(), far: !!e.far }; if (!e.far) stage.setPointerCapture(e.pointerId); };
     [stage, pinsEl].forEach(el => {
         el.addEventListener('pointerdown', down, on); ['mousedown', 'auxclick'].forEach(k => el.addEventListener(k, e => { if (e.button === 1) e.preventDefault(); }, on)); el.addEventListener('contextmenu', e => e.preventDefault(), on);
         el.addEventListener('wheel', wheel, { passive: false, signal: off.signal });
@@ -469,7 +515,7 @@ function start() {
         if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 1.6; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used(); }
     }; stage.addEventListener('pointermove', move, on);
     const lift2 = e => { if (!fingers.delete(e.pointerId) || !pinch) return false; if (!fingers.size) pinch = null; return true; };   // 兩指都放開才算結束，剩一指不會突然轉
-    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { over = undefined; setOver(hit(e)); if (!d.moved) twice(e); return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (e.pointerType === 'touch' && d && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
+    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else tapAt = 0; return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (e.pointerType === 'touch' && d && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
     stage.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); if (!fingers.size) pinch = null; drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 滑鼠在導覽列、按鈕、卡片、說明牌上面時，右鍵一樣能轉、滾輪按住一樣能移動（擁有者 2026-12-26：任何地方都要可以）。打字的格子除外，要留給貼上
@@ -597,10 +643,10 @@ function start() {
         camera.setViewOffset(W, H, now.shift + ox, oy, W, H); reach3 = d; camera.position.add(slid); camera.position.y = Math.max(0.5, camera.position.y); camera.updateMatrixWorld(); town.ridge.value.set(pano ? 0 : Math.sin(a), pano ? 0 : Math.cos(a));
 
         if (floor === 1 && !calm) fans.forEach(f => { f.rotation.z -= dt * 7; });
-        ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); }
+        ride(calm ? 0 : dt); town.update(clock, calm ? 0 : dt); if (up.visible && staff) { team.forEach(p => p.work(calm ? 0 : dt)); staff.sync(); if (gear && !calm) gear(clock, dt); } if (!calm) tidy();
 
         boxes.forEach(b => { const p = crewOf[b.k] && crewOf[b.k](); if (p) b.box.setFromCenterAndSize(tmp.copy(p.root.position).add(dir.set(0, 0.95, 0)), dir.set(0.8, 1.9, 0.8)); });
-        drive(truck, town.supply(clock), k, 2.6); drive(dust, town.refuse(clock), k, 2.4);
+        drive(truck, town.supply(clock)); drive(dust, town.refuse(clock));
         scene.fog.near = pano ? d * (1.15 - 0.7 * mist) : d + 30 - 38 * mist; scene.fog.far = pano ? d * (3.9 - 2 * mist) : d + 210 - 185 * mist;
 
         pins.forEach(p => {

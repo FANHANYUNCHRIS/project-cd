@@ -227,10 +227,9 @@ def restroom(R):
     for dz, w in ((0.12, 0.09), (-0.05, 0.03)):                                             # 鏡面的反光線
         R.box(0.004, 0.72, w, XR - 0.049, Y + 1.34, ZB + dz, M('door_shine', '#ffffff', 0.2), bevel=0, rx=0.42)
     R.box(0.03, 0.025, 0.96, XR - 0.05, Y + 2.3, ZB, M('led_wc', '#fff3dc', 0.5, emit='#ffe7c0', emit_strength=1.0), bevel=0)
-    # 裡面的牆和天花板：晚上跟走廊一起亮，窗裡才看得清楚
+    # 裡面的牆：晚上跟走廊一起亮，窗裡才看得清楚。不做天花板，看一樓時才看得到裡面（擁有者 2026-12-26）
     mLit = M('hall_wc', '#ffffff', 0.8)
     R.box(0.006, 2.7, 1.2, XR - 0.003, Y, -5.0, mLit, bevel=0)
-    R.box(1.9, 0.01, 3.4, -6.1, 2.9, -6.2, mLit, bevel=0)
     # 洗手區和裡面之間一片到頂的隔板，右邊留 1 公尺走道：站在窗外任何角度都看不到小便斗
     R.box(1.0, 2.3, 0.05, XW + 0.5, Y, -5.56, mLit, bevel=0)
     # 小便斗：壁掛、感應沖水，兩邊有擋板
@@ -280,7 +279,7 @@ def washroom(R, inside):
 GAL = -6.6                                   # 二樓後走廊的外緣；走廊從牆 -4.4 到這裡，寬 2.2 公尺
 PLANE, EDGE = -8.16, -8.3                    # 背面玻璃的面、白牆的外緣：整個背面切齊成一個方盒（擁有者 2026-12-25：後面太複雜，要簡單）
 SHAFT = (DOOR, 2.3)                          # 電梯的中心 x、寬；深度是 GAL 往後 1.6
-TURN, LAND, RUN = 2.11, -4.9, -2.0           # 樓梯：一樓半的平台高度、平台的右緣、樓梯口
+TURN, LAND, RUN, FOOT = 2.11, -5.18, -2.0, -2.54   # 樓梯：一樓半的平台高度、平台的右緣、二樓以上的樓梯口、一樓的樓梯口。一樓那段往左收（每階深 24 公分，直通樓梯的下限），右邊留 1.4 公尺的直通走道：回收間後門 → 逃生門，樓梯不擋路（擁有者 2026-12-26）
 OUTER, INNER, STEP = -7.6, -6.58, 2.9 / 11    # 樓梯外側、內側兩段的中線（收在白牆裡，洗手間在它和房子中間）；每階深 26.4 公分
 TOWER = -0.9                                 # 樓梯間右邊那面牆的外緣
 HATCH = (-5.4, RUN, EDGE + 0.4, INNER + 0.49)  # 屋頂地板的開口（左、右、後、前）：逃生梯從這裡走上停機坪，跟地板齊平、不加高（擁有者 2026-12-25）
@@ -379,7 +378,7 @@ def rear(R, top):
     for y in (y0, y1 - 0.04):
         flat(0.13, 0.04, z1 - z0 - 0.08, xw + 0.06, y, (z0 + z1) / 2, mBlack, 0)
     OPT['fix'] = False
-    flat(TOWER - RUN, 0.16, OUTER * -1 - 0.49 - 6.09 + 0.98, (RUN + TOWER) / 2 - 0.1, F2 - 0.14, (OUTER + INNER) / 2, mTread)      # 樓梯間裡的二樓平台
+    flat(TOWER - FOOT, 0.16, OUTER * -1 - 0.49 - 6.09 + 0.98, (FOOT + TOWER) / 2 - 0.1, F2 - 0.14, (OUTER + INNER) / 2, mTread)      # 樓梯間裡的二樓平台
     roof_floor(R, EDGE + 0.01, HOUSE - 0.01, 6.39, TOP, M('shell_floor', '#dfe2e6', 0.9))
     flat(3.2, 0.03, 0.04, (HATCH[0] + HATCH[1]) / 2, TOP - 0.2, HATCH[3] - 0.02, mLed, 0)                      # 開口內側的燈，晚上看得到樓梯
     # 屋頂上的設備箱和維修口在 outside.py：放這裡的話，看二樓時會留下一塊黑影
@@ -452,7 +451,7 @@ def rear(R, top):
     low = (mTread, mBlack, mPane)
     high = (M('bdoor_tread', '#8e939b', 0.7), M('bdoor_rail', '#1d1d1f', 0.45), M('bdoor_pane', '#bfe3e8', 0.06, 0.0, alpha=0.26))   # 二樓以上那兩段：看二樓時牆會切開，bdoor_ 開頭的整段收起來
     x2, half = RUN - 9 * STEP, (F2 + TOP) / 2 + 0.02
-    for z, x0, x1, y0, y1, n in ((OUTER, RUN, LAND, 0.09, TURN, 11), (INNER, LAND, RUN, TURN, F2 + 0.02, 11), (OUTER, RUN, x2, F2 + 0.02, half, 9), (INNER, x2, RUN, half, TOP + 0.02, 9)):
+    for z, x0, x1, y0, y1, n in ((OUTER, FOOT, LAND, 0.09, TURN, 11), (INNER, LAND, FOOT, TURN, F2 + 0.02, 11), (OUTER, RUN, x2, F2 + 0.02, half, 9), (INNER, x2, RUN, half, TOP + 0.02, 9)):
         rise, go = (y1 - y0) / n, (x1 - x0) / n
         tread, rail, pane = low if y0 < F2 else high
         for k in range(n):

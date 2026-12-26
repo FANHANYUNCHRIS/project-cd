@@ -86,16 +86,14 @@ for x in (-0.85, 0.85):
     R.box(0.42 * G, 0.012, 2.7 * G, x * G, PAD + 0.03, PADZ, mMark, bevel=0)
 R.box(1.28 * G, 0.012, 0.42 * G, 0, PAD + 0.03, PADZ, mMark, bevel=0)
 OPT['fix'] = False
-# 屋頂後面：設備箱（冷氣、水塔、排煙管都在裡面）；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
+# 屋頂後面：右邊是設備平台；左後方是逃生梯走上來的開口，平常蓋著一片薄金屬板，有人上來才掀開（蓋子在 cafe/scene.js 的 lid，擁有者 2026-12-25）。後半段屋頂是 rear.py 的，地面高 7.42
 BACK, mBlack = 7.42, M('black', '#1d1d1f', 0.45)
-R.box(4.3, 0.82, 1.86, 3.05, BACK, -6.96, mWhite, bevel=0.02)
-R.box(3.9, 0.02, 1.46, 3.05, BACK + 0.82, -6.96, mBlack, bevel=0)
-# 煙囪（擁有者 2026-12-26：屋頂要有漂亮的煙囪、會冒煙、不能比四周的牆高）：白色底座上兩支亮面不鏽鋼圓管，一支烘豆機、一支烤箱；黑色頸圈、青色細環、浮起來的圓帽。
-# 最高 8.43，牆頂 8.52。煙由 cafe/scene.js 的 gears() 畫，機器在動才冒。位置在開口和設備箱中間，走上來的人過得去
+# 一座白色平台，靠右邊、離左邊的樓梯出口 4 公尺以上（擁有者 2026-12-26：煙囪原本在出口正前方，動線很怪）：左端兩支排煙管，右端是空調主機。
+# 排煙管（擁有者 2026-12-26：屋頂要有漂亮的煙囪、會冒煙、不能比四周的牆高）：亮面不鏽鋼圓管，一支烘豆機、一支烤箱。最高 8.43，牆頂 8.52。煙由 cafe/scene.js 的 gears() 畫，機器在動才冒
 OPT['fix'] = True
 mPipe, mPipe2, mRing = M('chimney', '#9aa1a9', 0.32, 0.55), M('chimney_in', '#17181b', 0.9), M('cyan', '#3ccfd3', 0.5)
-R.box(1.42, 0.1, 0.72, -0.35, BACK, -10.06, mWhite, bevel=0.02)
-for x, r in ((-0.68, 0.2), (0.0, 0.2)):
+R.box(5.5, 0.1, 1.86, 3.95, BACK, -10.06, mWhite, bevel=0.02)
+for x, r in ((1.75, 0.2), (2.43, 0.2)):
     R.cyl(r + 0.06, r + 0.06, 0.05, x, BACK + 0.1, -10.06, mBlack, seg=48, bevel=0.008)
     R.cyl(r, r, 0.62, x, BACK + 0.14, -10.06, mPipe, seg=64, bevel=0.004)
     R.cyl(r + 0.012, r + 0.012, 0.025, x, BACK + 0.6, -10.06, mRing, seg=64, bevel=0)
@@ -105,6 +103,18 @@ for x, r in ((-0.68, 0.2), (0.0, 0.2)):
         R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(a), BACK + 0.75, -10.06 + (r - 0.015) * math.sin(a), mBlack, seg=10, bevel=0)
     R.cyl(r + 0.05, r + 0.05, 0.035, x, BACK + 0.92, -10.06, mBlack, seg=64, bevel=0.01)
     R.cyl(r - 0.06, r + 0.03, 0.05, x, BACK + 0.955, -10.06, mBlack, seg=64, bevel=0.01)
+# 空調主機：白色機身，上面兩個圓形風扇（原本是一整片黑，擁有者 2026-12-26 看不出是什麼）
+R.box(3.3, 0.72, 1.7, 4.97, BACK + 0.1, -10.06, mWhite, bevel=0.04)
+mFan, mGrill = M('fan', '#3a3d42', 0.6), M('steel', '#c9cdd3', 0.35, 0.4)
+for x in (4.17, 5.77):
+    R.cyl(0.66, 0.66, 0.03, x, BACK + 0.82, -10.06, mGrill, seg=64, bevel=0.006)
+    R.cyl(0.6, 0.6, 0.012, x, BACK + 0.846, -10.06, mFan, seg=64, bevel=0)
+    for k in range(5):
+        a = k * PI * 0.4 + 0.3
+        R.box(0.44, 0.012, 0.2, x + 0.31 * math.cos(a), BACK + 0.858, -10.06 - 0.31 * math.sin(a), mGrill, bevel=0.004, ry=a)
+    R.cyl(0.13, 0.13, 0.03, x, BACK + 0.856, -10.06, mWhite, seg=32, bevel=0.006)
+for k in range(5):                                                        # 前面的進風縫
+    R.box(2.9, 0.03, 0.012, 4.97, BACK + 0.26 + k * 0.1, -9.206, mFan, bevel=0)
 OPT['fix'] = False
 a, b, c, d = HATCH
 R.box(b - a + 0.06, 0.012, 0.06, (a + b) / 2 - 0.03, BACK, d + 0.03, mBlack, bevel=0)
