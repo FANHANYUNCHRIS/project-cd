@@ -1,9 +1,9 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
-  const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
-  const PART = { brand: 'about make store follow', news: 'flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
-  const SIZE = { brand: [1080, 270], news: [760, 250], goods: [960, 300], help: [1360, 250], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
+  const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
+  const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
+  const SIZE = { brand: [1080, 270], news: [1000, 264], christmas: [600, 400], goods: [960, 300], help: [1360, 250], product: [960, 620], about: [600, 440], make: [600, 440], store: [600, 440], follow: [600, 340], pickup: [640, 480], flavors: [600, 420], office: [600, 400], recipe: [560, 340], roast: [560, 320], blind: [560, 340], ship: [600, 560], service: [560, 340] };   // 每張卡的寬和高，都放在畫面正中間
   const HOME = Object.keys(SIZE);
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
@@ -115,16 +115,13 @@
     window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; if (window.cafeMonth && !TRY) window.cafeWeather = YEAR[window.cafeMonth - 1]; const w = window.cafeWeather, far = window.cafeMonth;   // 超過三小時的觀測不用
     const g = new Date(s.now + 288e5), two = n => String(n).padStart(2, '0');   // 台北的年月日、星期、時間、天氣、溫度（擁有者 2026-12-25）；按月亮換白天晚上時也要看得到
     $('#day').textContent = far ? `模擬 ${far}月・${'冬冬春春春夏夏夏秋秋秋冬'[far - 1]}天` : `${g.getUTCFullYear()}年${g.getUTCMonth() + 1}月${g.getUTCDate()}日 週${'日一二三四五六'[g.getUTCDay()]}`; $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
-    $('#sky').hidden = false; $('#source').hidden = !w || !!far; $$('#months button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.month === far)); if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
+    $('#sky').hidden = false; $('#source').hidden = !w || !!far; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
     if (window.CafeScene) window.CafeScene.light();
   }
   $('#theme').addEventListener('click', () => { const s = window.cafeSky(), to = s.dark ? 'day' : 'night'; try { sessionStorage.setItem('cafe-sky', to); } catch (e) { /* 不能存就不換 */ } sky(); });
-  { const box = $('#months'), pill = $('#sky'), open = v => { box.hidden = !v; pill.setAttribute('aria-expanded', v); };
-    pill.addEventListener('click', () => open(box.hidden)); box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.cafeMonth = +b.dataset.month; sky(); if (!window.cafeMonth) { open(false); pill.focus(); } });
-    addEventListener('pointerdown', e => { if (!box.hidden && e.button === 0 && !e.target.closest('#months,#sky')) open(false); }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); pill.focus(); } }); }
   // 操作小技巧（擁有者 2026-12-26）：第一次來自動打開，用過兩種操作、或按叉叉就收起來；旁邊的「操作」隨時可以再打開
-  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
-    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } tips.hidden = seen; ask.setAttribute('aria-expanded', !seen); let first = 0; const did = new Set();
+  { const tips = $('#tips'), ask = $('#tips-open'), show = v => { tips.hidden = !v; if (!v) ask.classList.remove('guide'); ask.setAttribute('aria-expanded', v); if (!v) try { localStorage.setItem('cafe-tips', '1'); } catch (e) { /* 不能存就下次再提示 */ } };
+    let seen = false; try { seen = !!localStorage.getItem('cafe-tips'); } catch (e) { /* 讀不到就照樣提示 */ } ask.classList.toggle('guide', !seen); tips.hidden = seen; ask.setAttribute('aria-expanded', !seen); let first = 0; const did = new Set();
     ask.addEventListener('click', () => { first = -1; show(tips.hidden); }); $('#tips-close').addEventListener('click', () => { show(false); ask.focus(); });
     window.cafeTips = kind => { if (tips.hidden || first < 0) return; did.add(kind); if (!first) first = performance.now(); else if (did.size > 1 && performance.now() - first > 9000) show(false); }; }
   // 天氣：GitHub 排程每 15 分鐘整理一次（tools/weather.mjs），放在 weather 分支。讀不到就只照時間。測試：?wx=clear、cloudy、overcast、rain、heavy、fog

@@ -40,23 +40,24 @@
   // 四個主選單各一組卡片（擁有者 2026-12-26）：上面一條標題，下面幾張卡，點卡片才打開內容；全部在畫面正中間
   var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }, back = function (k, t) { return '<button type="button" class="back" data-open="' + k + '">' + icon('<path d="M15 6l-6 6 6 6"/>') + t + '</button>'; };
   var tile = function (k, d, t, s) { return '<li><button type="button" class="tile" data-open="' + k + '">' + icon(d) + '<b>' + t + '</b><span>' + s + '</span></button></li>'; };
+  var tree = '<svg viewBox="0 0 80 88" aria-hidden="true"><path d="M40 18 24 39h8L18 56h9L12 74h56L53 56h9L48 39h8Z" fill="#25624d" stroke="none"/><path d="M40 74v9" stroke="currentColor" stroke-width="4"/><path d="M40 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#d6a349" stroke="none"/><path d="M29 44q13 4 22-7M25 59q14 5 30-8" stroke="#f4d18c" stroke-width="2"/><g fill="#fff" stroke="none"><circle cx="38" cy="33" r="2.5"/><circle cx="45" cy="50" r="2.5"/><circle cx="31" cy="66" r="2.5"/><circle cx="53" cy="65" r="2.5"/></g></svg>';
   var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/unicorn-logo-256.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts-cafe.css?v=80">
-<link rel="stylesheet" href="cafe/style.css?v=80">
+<link rel="stylesheet" href="cafe/style.css?v=garden2">
 <script src="cafe/site.js?v=80" defer><\/script>
-<script src="cafe/app.js?v=80" defer><\/script>
+<script src="cafe/app.js?v=garden2" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=garden1" defer><\/script>
-<script src="cafe/street.js?v=garden1" defer><\/script>
-<script src="cafe/scene.js?v=garden1" defer><\/script>
+<script src="cafe/mountain.js?v=garden2" defer><\/script>
+<script src="cafe/street.js?v=garden2" defer><\/script>
+<script src="cafe/scene.js?v=garden2" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
-  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><button type="button" class="sky" id="sky" aria-expanded="false" aria-controls="months" hidden><span id="day"></span><span id="air"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/unicorn-logo-256.png" alt="" width="40" height="40"><span>Project.CD</span></a><div class="sky" id="sky" hidden><span id="day"></span><span id="air"></span></div>
   <a class="to-phone" href="./">手機網站</a>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="brand">品牌</button><button type="button" data-open="news">公告</button><button type="button" data-open="goods">產品</button><button type="button" data-open="help">須知</button></nav>
   <div class="tools">
@@ -65,18 +66,12 @@
     <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
   </div>
 </header>
-<div class="months" id="months" role="group" aria-label="模擬一到十二月的山景和天氣" hidden><b>看看別的季節</b>
-  <p>春</p><button type="button" data-month="3">3月</button><button type="button" data-month="4">4月</button><button type="button" data-month="5">5月</button>
-  <p>夏</p><button type="button" data-month="6">6月</button><button type="button" data-month="7">7月</button><button type="button" data-month="8">8月</button>
-  <p>秋</p><button type="button" data-month="9">9月</button><button type="button" data-month="10">10月</button><button type="button" data-month="11">11月</button>
-  <p>冬</p><button type="button" data-month="12">12月</button><button type="button" data-month="1">1月</button><button type="button" data-month="2">2月</button>
-  <button type="button" class="now" data-month="0">回到現在</button></div>
 <p class="demo" id="demo" hidden>示範模式，會員和訂單都是假的</p>
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><img src="images/unicorn-logo-256.png" alt="" width="44" height="44"><span><b>線上虛擬咖啡甜點店</b>沒有實體門市</span></p>
 <section class="tips" id="tips" aria-label="操作小技巧" hidden><b>操作小技巧</b><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <ul><li><b>按住拖</b>旋轉</li><li><b>滾輪拖</b>移動</li><li><b>滾輪</b>縮放</li><li><b>點兩下</b>置中</li></ul></section>
+  <ul><li><b>旋轉</b>按住滑鼠左鍵拖曳</li><li><b>平移</b>按住滾輪拖曳</li><li><b>縮放</b>上下滾動滾輪</li><li><b>回正</b>點兩下空白處</li></ul></section>
 <div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
 <button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button></div>
@@ -84,7 +79,7 @@
 
 <main>
 ${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '做法', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
-${deck('news', '公告', '最新消息都在這裡', '<li><button type="button" class="tile first" data-open="flavors"><span class="trio" id="trio"></span><time datetime="2026-12-23">2026.12.23</time><b>磅蛋糕三種口味</b><span>原味、巧克力、檸檬，一整條不切片</span></button></li>')}
+${deck('news', '公告', '最新消息都在這裡', '<li><button type="button" class="tile first" data-open="christmas"><span class="trio">' + tree + '</span><time datetime="2026-12-25">2026.12.25</time><b>祝大家聖誕節快樂</b><span>來自 Project.CD 的冬日祝福</span></button></li><li><button type="button" class="tile first" data-open="flavors"><span class="trio" id="trio"></span><time datetime="2026-12-23">2026.12.23</time><b>磅蛋糕三種口味</b><span>原味、巧克力、檸檬，一整條不切片</span></button></li>')}
 ${deck('goods', '產品', '選一個口味', '')}
 ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>', '超商取貨', '7-11、全家，運費 60 元'))}
 <section class="panel" id="p-product" aria-labelledby="h-product" hidden>
@@ -110,6 +105,12 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
   </div>
 </section>
 
+<section class="panel" id="p-christmas" aria-labelledby="h-christmas" hidden>
+  ${back('news', '公告')}<header><h2 id="h-christmas" tabindex="-1">祝大家聖誕節快樂</h2>${tree}</header>
+  <p>今天，想把第一片蛋糕留給你。</p>
+  <p>謝謝你來山裡的小店坐坐。願這個冬天，你有一杯暖手的咖啡，也有個能一起分蛋糕的人。</p>
+  <p>Project.CD 敬上</p>
+</section>
 <section class="panel" id="p-flavors" aria-labelledby="h-flavors" hidden>
   ${back('news', '公告')}<header><h2 id="h-flavors" tabindex="-1">磅蛋糕三種口味</h2></header>
   <p>這次的主角是發酵奶油和杏仁粉。我們想讓第一口聞得到奶油香，嚥下後還留一點蜂蜜的甜。</p>
