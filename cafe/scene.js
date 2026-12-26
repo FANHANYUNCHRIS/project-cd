@@ -211,6 +211,7 @@ function start() {
     const CASE = i => 2.85 + (i - 1) * 1.07, mark = new T.Mesh(new T.BoxGeometry(0.86, 0.028, 0.016), new T.MeshBasicMaterial({ color: '#3CCFD3' })); mark.position.set(CASE(0), 1.115, -0.811); low.add(mark);
     const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝背面整組（電梯、樓梯）；看一樓時二樓是切掉的，所以整組收起來，才不會懸空
     [['電梯', 0.72, 6, 2.85, -11.31, 0.28, '#fbfbfa', '#1D1D1F'], ['逃生出口', 0.86, -2.61, 2.56, -11.415, 0.34, '#12834a']].forEach(([s, w, x, y, z, h, bg, ink]) => { plate(s, w, h, x, y, z, tags, bg, ink).rotation.y = Math.PI; });
+    plate('出貨區', 0.95, 0.3, 1.5, 3.72, -11.5, tags, '#fbfbfa', '#1D1D1F').rotation.y = Math.PI;   // 原本的車庫
     plate('出口', 0.6, 0.28, 4.865, 2.62, -5.4, tags, '#12834a').rotation.y = Math.PI / 2; plate('出口', 0.6, 0.28, 4.735, 2.62, -5.4, tags, '#12834a').rotation.y = -Math.PI / 2; plate('電梯', 0.72, 0.28, 6, 2.62, -9.67, tags, '#fbfbfa', '#1D1D1F');   // 電梯前的安全出口：裡外各一塊
     plate('逃生出口', 0.86, 0.3, -1.77, F2 + 2.42, -10.0, tags, '#12834a').rotation.y = Math.PI / 2; plate('逃生出口', 0.86, 0.3, -2.035, F2 + 2.42, -10.0, tags, '#12834a').rotation.y = -Math.PI / 2;   // 二樓走廊接逃生梯的門：兩側各一塊
 
@@ -248,7 +249,7 @@ function start() {
         if (early || going || lift.goods) lift.at = top;   // 最後停在哪層就留在哪層，不會自己跑
         gates.forEach(g => { const want = early ? +(here && g.i === top && (g.n === 0 ? C.t > C.call && C.t < C.up - 0.9 : g.n === 1 && C.t > C.up && C.t < C.done)) : here && g.i === top && going ? +(g.n !== 2 && (home < 7 || (home > 9 && home < 15.5))) : here && (lift.goods || lift.hold) && g.i === top && !(lift.goods && (Math.abs(k - rise + 0.35) < 0.36 || Math.abs(k - sink + 0.35) < 0.36)) ? 1 : 0; g.open += Math.max(-dt * 1.8, Math.min(dt * 1.8, want - g.open)); g.pair.forEach(({ g: m, s }) => { m.scale.x = 1 - g.open * 0.86; m.position.x = LX + s * (0.53 + g.open * 0.45); }); });
         if (!here && gates.every(g => g.open < 0.02)) { const d = to - lift.y; lift.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.8, 0.2 + Math.abs(d) * 2.4)); if (Math.abs(to - lift.y) < 0.008) lift.y = to; }   // 要比上面 here 的 0.005 大，不然會停在差一點點的地方卡住
-        roof.constant = CUT.rear.value; behind.visible = floor !== 1; town.side.visible = town.flaps[2].g.visible = floor !== 1 && town.fleet.length > 0; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1;
+        roof.constant = CUT.rear.value; behind.visible = floor !== 1; town.stock.visible = town.side.visible = town.flaps[2].g.visible = floor !== 1 && town.fleet.length > 0; tags.visible = roof.constant > 4.5; cab.position.y = lift.y; cargo.visible = s.put; town.spot.y = lift.y; town.spot.low = floor === 1;
     }
 
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */
