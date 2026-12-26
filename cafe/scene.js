@@ -21,7 +21,7 @@ const SPOT = {
     blind: { floor: 2, label: '盲測', at: [3.4, F2 + 1.4, 1.7], box: [3.4, F2 + 0.65, 1.65, 1.5, 1.3, 1.6], look: [3.4, F2 + 0.8, 1.5], zoom: 0.46 },
     product: { label: '甜點', at: [2.85, 2.0, -0.95], box: [2.85, 1.2, -1.15, 3.6, 2.0, 0.9], look: [2.6, 1.1, -0.8], zoom: 0.5 },
     menu: { label: '菜單', at: [0.1, 3.2, -3.85], box: [0.1, 2.6, -3.9, 3.5, 1.3, 0.3], look: [0.1, 1.9, -3], zoom: 0.5 },
-    news: { hide: true, floor: 2, drop: 0.27, look: [-1.3, F2 + 0.9, -2.2], zoom: 0.6 }, flavors: { hide: true, floor: 2, drop: 0.27, look: [-1.3, F2 + 0.9, -2.2], zoom: 0.6 },   // 公告對準烘豆區、須知對準辦公桌的電腦、產品對準蛋糕櫃、品牌是一開始的外觀（擁有者 2026-12-26）
+    news: { hide: true, floor: 2, drop: 0.27, look: [-1.3, F2 + 0.9, -2.2], zoom: 0.6 }, christmas: { hide: true, floor: 2, drop: 0.27, look: [-1.3, F2 + 0.9, -2.2], zoom: 0.6 }, flavors: { hide: true, floor: 2, drop: 0.27, look: [-1.3, F2 + 0.9, -2.2], zoom: 0.6 },   // 公告對準烘豆區、須知對準辦公桌的電腦、產品對準蛋糕櫃、品牌是一開始的外觀（擁有者 2026-12-26）
     goods: { hide: true, drop: 0.27, look: [2.6, 1.1, -0.8], zoom: 0.5 },
     cart: { label: '結帳', at: [0, 1.85, -1.1], box: [0, 0.95, -1.1, 1.9, 1.9, 0.9], look: [0.1, 1.2, -1], zoom: 0.48 },
     lift: { label: '搭電梯上二樓', at: [6, 2.7, -3.8], box: [6, 1.4, -3.9, 1.4, 2.6, 0.4], look: [5.9, 1.5, -3], zoom: 0.5 },
@@ -155,7 +155,8 @@ function start() {
     const sliceShadow = sliced(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 
     async function model(name) {
-        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=46'), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=46')]);
+        const version = name === 'office' ? 47 : 46;
+        const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         root.traverse(o => {
             if (!o.isMesh) return;
@@ -268,7 +269,7 @@ function start() {
         if (Math.abs(x + 1.92) < 0.42) return z < -3 && u > 1.5 ? 'hopper' : z > -3.05 && z < -2.2 ? 'tray' : '';
         if (x > -1.15 && x < 0.15 && u > 0.88) { if (z > 1.35 && (i = n(x, -0.95, 0.3, 4)) >= 0) return 'bag' + (z > 1.78 ? 1 : 0) + '.' + i; if (z > 0.42 && z < 1.12 && (i = n(x, -0.86, 0.36, 3)) >= 0) return 'cup' + (z > 0.78 ? 1 : 0) + '.' + i; }
         if (z > 1.3 && (i = n(x, 2.95, 0.45, 3)) >= 0) return 'plate' + i;
-        if (x > 6 && z > 0.2 && z < 1.1 && (j = n(u, 0.33, 0.3, 4)) >= 0) return 'rack' + j + '.' + (x > 6.42 ? 1 : 0);
+        if (x > 3.30 && x < 4.02 && z > -3.86 && z < -3.06 && (j = n(u, 0.33, 0.3, 4)) >= 0) return 'rack' + j + '.' + (x > 3.66 ? 1 : 0);
         return '';
     };
     const goods = { list: [], names: new Set(), gone: new Set(), stale: false };
@@ -375,7 +376,7 @@ function start() {
         if (ask.has('stats')) town.gear = { now: gearNow, TURNS };
     }
     async function furnish() {   // 第一次上二樓才做：下載模型、畫牌子、建人物
-        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區回訊息、文書早上備料下午出爐晚上包裝收工休息，極致是算出來的。').catch(() => {}))]);
+        const [room] = await Promise.all([model('office'), ...['900', '700'].map(w => document.fonts.load(w + ' 40px "CD Sans TC"', '辦公烘豆・甜點區倉庫乾貨冷藏凍清潔上鎖回訊息、文書早上備料下午出爐晚上包裝收工休息，極致是算出來的。').catch(() => {}))]);
         if (stopped) return;
         lit(room); boards(); benches(); room.updateMatrixWorld(true); sortGoods(room);
         crewPlan.push(...SHIFT[phase()].steps); team = [town.worker({ shirt: '#1d1d1f', apron: '#3ccfd3', pants: '#3a3f4b', hat: 'chef' }, 0.97, F2, crewPlan)];
@@ -389,9 +390,25 @@ function start() {
         up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = false; }); up.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; }); if (was !== seen && !stopped) light();
     }
     const boards = () => {
-        [[-4.9, 1.95, '辦公區', '回訊息、文書'], [2.55, 2.1, '烘豆・甜點區', '']].forEach(([x, w, a, b], i) => { const m = sign(w, 0.6, x, F2 + 2.27,   /* 這個高度從外面的玻璃看進來也看得到整塊 */ -3.88, (c, w, h) => {
+        [[-4.9, 1.95, '辦公・休息區', '回訊息、文書'], [2.55, 2.1, '烘豆・甜點區', '']].forEach(([x, w, a, b], i) => { const m = sign(w, 0.6, x, F2 + 2.27,   /* 這個高度從外面的玻璃看進來也看得到整塊 */ -3.88, (c, w, h) => {
             const u = h / 315; c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.fillStyle = ['#3CCFD3', '#FF7EB3'][i]; c.fillRect(56 * u, 60 * u, 14 * u, h - 120 * u); c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; font(c, 900, 118 * u); c.fillText(a, 104 * u, h * 0.38); font(c, 700, 55 * u); c.fillText(b || SHIFT[shift || phase()].word + '，極致是算出來的。', 108 * u, h * 0.75);
         }, up); if (i) area = m; });
+        // 倉庫四個標牌共用一張材質。沿右側牆朝向走道，鏡頭從窗外看進來時隱藏背面。
+        const labels = [['乾貨', -0.76, 6.055, 1.84], ['冷藏', 0.38, 6.0, 1.86], ['冷凍', 1.29, 6.0, 1.86], ['清潔・上鎖', 3.03, 6.045, 1.55]];
+        const tags = sign(4.8, 0.18, 0, 0, 0, (c, w, h) => {
+            c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 25);
+            labels.forEach(([name], i) => { const x = w * (i + 0.5) / 4; c.fillStyle = '#1d1d1f'; c.fillRect(x - 105, 0, 210, h); c.fillStyle = '#ffffff'; c.fillText(name, x, h / 2); });
+        }, up);
+        const points = [], uv = [], indices = [];
+        labels.forEach(([, z, x, y], i) => {
+            for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+                points.push(x, F2 + 0.02 + y + (b - 0.5) * 0.13, z + (a - 0.5) * 0.72 - (i === 1 || i === 2 ? 0.09 : 0));
+                uv.push((i + a) / 4, b);
+            }
+            indices.push(...[0, 1, 2, 2, 1, 3].map(j => i * 4 + j));
+        });
+        tags.geometry.dispose();
+        tags.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(points, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setIndex(indices);
         // 曲面螢幕的畫面：彎的弧度跟 office.py 一樣
         const c = document.createElement('canvas'); c.width = 1024; c.height = 360; const g = c.getContext('2d'); g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, 1024, 360); g.fillStyle = '#1D1D1F'; g.fillRect(0, 0, 1024, 26);
         [[24, 48, 250, 288], [298, 48, 430, 288], [752, 48, 248, 134], [752, 202, 248, 134]].forEach(r => { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(...r, 16); g.fill(); }); g.fillStyle = '#D2D2D7'; for (let i = 0; i < 6; i++) g.fillRect(48, 80 + i * 40, 200 - i * 37 % 70, 14);
@@ -437,7 +454,7 @@ function start() {
         daylightHaze = d * (1 - w.cloud) * (1 - wetness) * (1 - w.fog) * (1 - gold);
         scene.fog.color.copy(sky).lerp(new T.Color('#9cdafa'), daylightHaze);
         scene.background.copy(sky).lerp(new T.Color('#64c5fc'), daylightHaze); mist = w.fog;
-        chimney.tint.copy(mix('#8b909c', '#f3f5f7', d)); chimney.wind.value = 0.35 + Math.min(w.wind || 0, 12) * 0.12; town.dress(ask.has('temp') ? +ask.get('temp') : w.temp ?? null); change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
+        chimney.tint.copy(mix('#ffffff', '#f3f5f7', d)); chimney.wind.value = 0.35 + Math.min(w.wind || 0, 12) * 0.12; town.dress(ask.has('temp') ? +ask.get('temp') : w.temp ?? null); change(); town.dusk(1 - d); town.weather(w.rain, w.wind, d < 0.5, level); renderer.shadowMap.needsUpdate = true;
     }
 
     /* 送貨車：只在後面進貨（前面那台擁有者 2026-12-25 刪掉了）。開進來、停好、再開走的時間在 street.js 的 supply() */

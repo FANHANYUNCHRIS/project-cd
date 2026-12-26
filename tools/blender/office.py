@@ -1,6 +1,6 @@
-# 咖啡廳二樓（擁有者 2026-12-25）：辦公區、烘咖啡豆、做甜點三個區域；人物由網頁畫（cafe/street.js 的 worker）。
+# 咖啡廳二樓（擁有者 2026-12-25）：辦公與休息、咖啡甜點製作、開放倉庫；人物由網頁畫（cafe/street.js 的 worker）。
 #   靈感：斜上方看的辦公室、點人看他在做什麼。只學概念，模型全部自己畫。
-# 用法（輸出 office.glb＋office-ao.png，再用 Pillow 轉灰階 webp 後刪 png）：
+# 用法（輸出 office.glb＋office-ao.png，再用 Pillow 轉灰階 webp，glb 跑 slim.py）：
 #   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/office.py -- cafe/models 2048 64
 # 位置要對齊 cafe/scene.js 的 SPOT（二樓地板高度 4.12）。
 import math, os, sys
@@ -204,9 +204,9 @@ for n, m in enumerate((mBlack, mPink, mWhite)):
 p.box(0.3, 0.22, 0.26, 1.06, 0.66, -0.1, mBlack, bevel=0.025)        # 標籤機
 p.box(0.16, 0.012, 0.13, 1.06, 0.7, 0.09, mWhite, bevel=0.002)
 
-# ── 後面一整排（擁有者 2026-12-25）。由左到右：落地烘豆機、烤箱（放在層架上）、工作台（水槽、瀝水、攪拌機）、冰箱、門 ──
+# ── 後面一整排（擁有者 2026-12-25）。由左到右：落地烘豆機、烤箱（放在層架上）、工作台（水槽、瀝水、攪拌機）、出爐架、門 ──
 #   烘豆機是落地式、烤箱放在自己的架子上，都不能放在工作台上。會燙的放一起、上面有排煙罩、離門最遠；
-#   工作台把水槽放在熱的和插電的攪拌機中間；冰箱離熱源最遠、靠門方便進貨；走道淨空 1.2 公尺以上；滅火器在門邊。
+#   工作台把水槽放在熱的和插電的攪拌機中間；冰箱改放右側倉庫；走道淨空 1.2 公尺以上；滅火器在門邊。
 b = R.at(1.62, 0, -3.55)
 b.box(3.16, 0.86, 0.75, 0, 0, -0.045, mWhite, bevel=0.015)
 for w, dd, x, z in ((0.34, 0.77, -1.43, -0.035), (2.32, 0.77, 0.44, -0.035), (0.56, 0.19, -0.99, -0.325), (0.56, 0.12, -0.99, 0.29)):     # 檯面留洞放水槽
@@ -329,12 +329,58 @@ mx.ball(0.022, 0.175, 0.31, -0.148, mBlack, seg=16)
 R.box(0.34, 0.12, 0.08, 4.2, 2.95, -3.92, mWhite, bevel=0.012)                 # 緊急照明燈
 for s in (-1, 1):
     R.cyl(0.05, 0.05, 0.05, 4.2 + s * 0.1, 2.88, -3.88, mScreen, seg=16)
-f = R.at(3.66, 0, -3.5)                                                   # 冰箱
-f.box(0.8, 1.95, 0.74, 0, 0, 0, mAlu, bevel=0.025)
-f.box(0.76, 1.16, 0.02, 0, 0.74, 0.37, mAlu, bevel=0.008)
-f.box(0.76, 0.66, 0.02, 0, 0.05, 0.37, mAlu, bevel=0.008)
-f.box(0.03, 0.6, 0.04, -0.3, 0.86, 0.4, mBlack, bevel=0.008)
-f.box(0.03, 0.3, 0.04, -0.3, 0.32, 0.4, mBlack, bevel=0.008)
+# 辦公桌前方的員工休息角落，保留桌椅、文件櫃和通往工作區的路。
+OPT['fix'] = True
+lounge = R.at(-4.35, 0, 3.24, PI)
+lounge.box(2.22, 0.23, 0.80, 0, 0.10, 0, mDark, bevel=0.055)
+lounge.box(2.22, 0.64, 0.20, 0, 0.23, -0.34, mMesh, bevel=0.065)
+for side in (-1, 1):
+    lounge.box(0.14, 0.42, 0.79, side * 1.04, 0.16, 0, mMesh, bevel=0.05)
+    lounge.box(0.95, 0.14, 0.64, side * 0.48, 0.32, 0.08, mSack, bevel=0.045)
+    lounge.box(0.93, 0.43, 0.18, side * 0.48, 0.45, -0.16, mSack, bevel=0.055, rx=-0.15)
+lounge.box(0.35, 0.34, 0.14, -0.72, 0.45, 0.06, mCyan, bevel=0.05, rz=-0.24)
+lounge.cyl(0.18, 0.26, 0.39, 0, 0, 1.16, mDark, seg=18)
+lounge.cyl(0.38, 0.38, 0.04, 0, 0.39, 1.16, mWhite, seg=24)
+for dx in (-0.12, 0.12):
+    lounge.cyl(0.048, 0.037, 0.09, dx, 0.43, 1.16, mCer, seg=14)
+    lounge.cyl(0.041, 0.041, 0.005, dx, 0.52, 1.16, mBean, seg=14)
+
+# 右側開放倉庫，門前 z < -1.45 留空。櫃體最前緣 x=5.96，甜點桌到櫃前保留 1.86 公尺。
+store = R.at(6.39, 0, 0, -PI / 2)
+dry = store.at(-0.76, 0, 0)
+for x in (-0.59, 0.59):
+    for z in (-0.29, 0.29):
+        dry.box(0.04, 1.92, 0.04, x, 0, z, mDark, bevel=0)
+for level in range(5):
+    y = 0.18 + 0.42 * level
+    dry.box(1.22, 0.045, 0.62, 0, y, 0, mAlu, bevel=0)
+    if level < 4:
+        for j in range(2):
+            x = 0.53 * (j - 0.5)
+            dry.box(0.49, 0.27, 0.46, x, y + 0.045, 0, mBox, bevel=0.012, seg=1)
+            dry.box(0.50, 0.032, 0.47, x, y + 0.315, 0, mStem, bevel=0)
+            dry.box(0.20, 0.064, 0.008, x, y + 0.19, 0.23, mBlack, bevel=0)
+# 分開的冷藏、冷凍直立櫃，各附溫度顯示、紀錄卡與下方通風柵。
+for x, accent in ((0.38, mCyan), (1.29, mScreen)):
+    f = store.at(x, 0, 0)
+    f.box(0.78, 0.18, 0.63, 0, 0, 0, mDark, bevel=0)
+    f.box(0.84, 1.82, 0.70, 0, 0.17, 0, mAlu, bevel=0.02)
+    f.box(0.81, 1.51, 0.045, 0, 0.24, 0.36, mWhite, bevel=0.01)
+    f.box(0.035, 0.68, 0.045, -0.32, 0.77, 0.40, mBlack)
+    f.box(0.75, 0.15, 0.03, 0, 1.79, 0.36, mDark, bevel=0)
+    f.box(0.16, 0.06, 0.012, 0.21, 1.83, 0.38, accent, bevel=0)
+    f.box(0.20, 0.27, 0.01, 0.17, 1.20, 0.386, mSack, bevel=0)
+    for i in range(4):
+        f.box(0.14, 0.014, 0.006, 0.17, 1.25 + i * 0.05, 0.393, mStem, bevel=0)
+        f.box(0.70, 0.009, 0.015, 0, 0.04 + i * 0.03, 0.32, mAlu, bevel=0)
+# 清潔用品獨立封閉櫃，實心隔板與鎖具，與食品櫃間保留空隙。
+locker = store.at(3.03, 0, 0)
+locker.box(0.68, 1.87, 0.60, 0, 0, 0, mDark, bevel=0.015)
+locker.box(0.62, 1.75, 0.04, 0, 0.06, 0.31, mStem)
+locker.box(0.035, 0.30, 0.05, -0.21, 0.78, 0.35, mBlack)
+locker.cyl(0.036, 0.036, 0.026, -0.21, 1.14, 0.34, mSteel, rx=PI / 2, seg=12)
+locker.box(0.012, 0.032, 0.01, -0.21, 1.135, 0.355, mBlack, bevel=0)
+OPT['fix'] = False
 fe = R.at(4.24, 0, -3.84)                                                 # 滅火器
 mRed = M('red', '#d8343c', 0.4)
 fe.cyl(0.075, 0.075, 0.42, 0, 0.3, 0, mRed, seg=20, bevel=0.02)
@@ -396,7 +442,7 @@ tag(n0, 'day_')
 for k in range(3):                                                       # 桌下：盆子和烤模
     d.cyl(0.26, 0.17, 0.2, -0.25, 0.24, -1.1 + k * 0.7, mAlu, seg=30, bevel=0.01)
     d.box(0.3, 0.16, 0.5, 0.32, 0.24, -1.1 + k * 0.7, mSteel, bevel=0.015)
-k0 = R.at(5.52, 0, 0.65)                                              # 出爐架：六層烤盤
+k0 = R.at(3.66, 0, -3.46)                                              # 出爐架：六層烤盤
 for x in (-0.3, 0.3):
     for z in (-0.36, 0.36):
         k0.box(0.035, 1.5, 0.035, x, 0.06, z, mSteel, bevel=0.005)
@@ -409,7 +455,7 @@ for n in range(5):
             cake(k0, -0.15 + j * 0.3, 0.245 + n * 0.3, 0, (n + j) % 3, 0.95)
             tag(n0, 'day_')
 
-for x, z, k in ((-5.4, 3.25, 0.9), (5.4, 3.3, 0.85)):
+for x, z, k in ((-5.4, 3.25, 0.9), (5.4, 2.26, 0.60)):
     plant(x, z, k)
 OPT['fix'] = True
 plant(-2.94, 0.2, 0.75)
