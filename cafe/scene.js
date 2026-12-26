@@ -211,7 +211,7 @@ function start() {
     // 甜點櫃：三格對應三種口味；選到哪一種，櫃子前緣就亮一條青色
     const CASE = i => 2.85 + (i - 1) * 1.07, mark = new T.Mesh(new T.BoxGeometry(0.86, 0.028, 0.016), new T.MeshBasicMaterial({ color: '#3CCFD3' })); mark.position.set(CASE(0), 1.115, -0.811); low.add(mark);
     const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝背面整組（電梯、樓梯）；看一樓時二樓是切掉的，所以整組收起來，才不會懸空
-    [['電梯', 0.72, 6.68, 2.72, -11.66, 0.18, '#1d1d1f', '#ffffff'], ['出貨區', 0.8, 1.6, 2.72, -11.66, 0.18, '#1d1d1f', '#ffffff'], ['逃生出口', 0.9, -3.29, 2.72, -11.66, 0.19, '#12834a']].forEach(([s, w, x, y, z, h, bg, ink]) => { plate(s, w, h, x, y, z, tags, bg, ink).rotation.y = Math.PI; });
+    [['電梯', 0.95, 6.68, 2.8, -11.67, 0.36, '#1d1d1f', '#ffffff'], ['出貨區', 1.3, 1.6, 2.8, -11.67, 0.36, '#1d1d1f', '#ffffff'], ['逃生出口', 1.6, -3.29, 2.8, -11.67, 0.36, '#12834a']].forEach(([s, w, x, y, z, h, bg, ink]) => { plate(s, w, h, x, y, z, tags, bg, ink).rotation.y = Math.PI; });
     plate('出口', 0.6, 0.28, 5.545, 2.62, -5.4, tags, '#12834a').rotation.y = Math.PI / 2; plate('出口', 0.6, 0.28, 5.415, 2.62, -5.4, tags, '#12834a').rotation.y = -Math.PI / 2; plate('電梯', 0.72, 0.28, 6.68, 2.62, -8.67, tags, '#fbfbfa', '#1D1D1F');   // 電梯前的安全出口：裡外各一塊
     plate('逃生出口', 0.86, 0.3, -2.45, F2 + 2.42, -9.0, tags, '#12834a').rotation.y = Math.PI / 2; plate('逃生出口', 0.86, 0.3, -2.715, F2 + 2.42, -9.0, tags, '#12834a').rotation.y = -Math.PI / 2;   // 二樓走廊接逃生梯的門：兩側各一塊
 

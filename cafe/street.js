@@ -374,11 +374,11 @@ window.cafeStreet = ({ T, scene, low, calm, small }) => {
         { const slab = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.receiveShadow = true; scene.add(b); free.push(b.geometry); };
           /* 往地下一樓的車道（擁有者 2026-12-27：後面的停車場刪掉、保留那塊地，停車場改到地下一樓）：寬 3.7 公尺、最陡 1 比 6、上下兩頭放緩；單車道，上下車由號誌輪流放行。
              四周 1.1 公尺欄杆、上下各一道截水溝；右半段走在草地底下 */
-          slab(9.2, 1, 6.9, -12.6, -0.46, -22.2, M.walk); slab(25.2, 1, 2.6, 4.6, -0.455, -20.05, M.grass); slab(34.4, 1, 3, 0, -0.456, -26.75, M.grass); slab(8.2, 0.42, 3.9, 13.1, -0.165, -23.3, M.grass);
+          slab(9.2, 1, 6.9, -12.6, -0.46, -22.2, M.walk); slab(25.2, 1, 2.6, 4.6, -0.455, -20.05, M.grass); slab(34.4, 1, 1.3, 0, -0.456, -25.92, M.grass); slab(8.2, 0.42, 3.9, 13.1, -0.165, -23.3, M.grass);
           { const N = 44, pos = [], idx = []; for (let i = 0; i <= N; i++) { const x = -8.4 + i * 0.53; for (const z of [-25.17, -21.43]) pos.push(x, slope(x), z); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(pos.flatMap((v, i) => i % 3 === 0 ? [pos[i] / 0.75, pos[i + 2] / 0.75] : []), 2)); g.setIndex(idx); g.computeVertexNormals(); const e = new T.Mesh(g, M.road); e.receiveShadow = true; scene.add(e); free.push(g); }
           const dim = tone('#d9dcdf', 0.85);
           put(cube, dim, [[4.4, -4, -25.27, 25.4, 4.22, 0.2], [4.4, -4, -21.33, 25.4, 4.22, 0.2], [9, -0.36, -23.3, 0.2, 0.58, 3.8]]);
-          put(cube, tone('#2b2d31', 0.9), [[16.9, -4, -23.3, 0.2, 4, 3.8]]);
+          put(cube, new T.MeshBasicMaterial({ color: '#17181b' }), [[9.5, -4, -23.3, 0.1, 3.7, 3.84]], false);   // 車道口裡面：暗下去的地下段
           put(cube, ink, [...[-25.27, -21.33].flatMap(z => [[0.4, 1.29, z, 17.3, 0.05, 0.05], [0.4, 0.74, z, 17.3, 0.025, 0.025], [0.4, 0.42, z, 17.3, 0.025, 0.025], ...Array.from({ length: 12 }, (_, i) => [-8.22 + i * 1.568, 0.22, z, 0.045, 1.1, 0.045])]), [9.03, 1.29, -23.3, 0.05, 0.05, 3.94], [9.03, 0.74, -23.3, 0.025, 0.025, 3.94], [9.03, 0.42, -23.3, 0.025, 0.025, 3.94],
             [-8.25, 0.055, -23.3, 0.3, 0.012, 3.7], [8.6, slope(8.6) + 0.005, -23.3, 0.3, 0.03, 3.7], [-8.8, 0.05, -20.9, 0.09, 1.5, 0.09], [-8.8, 1.45, -20.9, 0.2, 0.5, 0.2]]);   // 欄杆、上下截水溝、入口號誌
           put(cube, new T.MeshBasicMaterial({ color: '#35d07f' }), [[-8.91, 1.54, -20.9, 0.02, 0.12, 0.12]], false); put(cube, new T.MeshBasicMaterial({ color: '#5a2226' }), [[-8.91, 1.76, -20.9, 0.02, 0.12, 0.12]], false);
