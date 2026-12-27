@@ -21,17 +21,18 @@ const SPOT = {
     office: { floor: 5, label: '店裡的兩個角色', at: [4.6, F3 + 3.3, -4.1], box: [4.6, F3 + 2.83, -4.15, 2.6, 0.7, 0.3], look: [4.2, F3 + 1.9, -3.4], zoom: 0.52 },
     service: { floor: 5, label: '客服', at: [3.9, F3 + 1.75, -1.7], box: [3.9, F3 + 0.85, -1.6, 2, 1.7, 1.7], look: [3.9, F3 + 0.9, -1.6], zoom: 0.46 },
     ship: { floor: 5, label: '文件和出貨單', at: [5.4, F3 + 1.7, -3.7], box: [4.6, F3 + 0.75, -3.88, 3, 1.5, 0.7], look: [4.6, F3 + 0.9, -3.2], zoom: 0.5 },
-    product: { label: '甜點', at: [1.1, 1.75, -1.1], box: [1.1, 0.5, -1.35, 2.8, 0.55, 0.95], look: [1.0, 1.0, -1.1], zoom: 0.5 },
+    product: { label: '甜點', at: [0.28, 1.75, -1.1], box: [0.28, 0.5, -1.35, 2.76, 0.55, 0.8], look: [0.28, 1.0, -1.1], zoom: 0.5 },
     // 店裡滿滿的商品（擁有者 2026-12-28）：只有磅蛋糕真的有賣，其他點下去都寫「場景展示，目前沒有販售」
-    sweets: { label: '櫃子裡的甜點', at: [1.1, 1.6, -1.1], box: [1.1, 1.1, -1.35, 2.8, 0.62, 0.95], drop: 0.27, look: [1.1, 1.05, -1.1], zoom: 0.4 },
-    bread: { label: '麵包', at: [-6.5, 2.3, -3.7], box: [-6.5, 1.15, -3.9, 2, 2.1, 0.6], drop: 0.27, look: [-6.1, 1.2, -3.4], zoom: 0.44 },
-    gifts: { label: '蛋糕、餅乾、伴手禮', at: [-4.38, 2.3, -3.7], box: [-4.38, 1.15, -3.9, 2.12, 2.1, 0.6], drop: 0.27, look: [-4.5, 1.2, -3.4], zoom: 0.44 },
-    beans: { label: '咖啡豆、濾掛、杯子', at: [4.83, 1.4, -1.4], box: [4.83, 0.65, -1.5, 2.6, 1.2, 0.6], drop: 0.27, look: [4.8, 0.8, -1.3], zoom: 0.44 },
-    menu: { label: '菜單', at: [0, 3.95, -4.1], box: [0, 3.24, -4.15, 2.55, 1.3, 0.3], look: [0, 2.6, -3.4], zoom: 0.5 },
+    sweets: { label: '櫃子裡的甜點', at: [0.28, 1.6, -1.1], box: [0.28, 1.1, -1.35, 2.76, 0.62, 0.8], drop: 0.27, look: [0.28, 1.05, -1.1], zoom: 0.4 },
+    bread: { label: '麵包', at: [-6.5, 2.3, -3.7], box: [-6.5, 1.17, -3.95, 2, 2.1, 0.5], drop: 0.27, look: [-6.5, 1.2, -3.4], zoom: 0.44 },
+    gifts: { label: '蛋糕、餅乾、伴手禮', at: [-4.5, 2.3, -3.7], box: [-4.5, 1.17, -3.95, 2, 2.1, 0.5], also: [-3.65, 0.66, -2.3, 0.5, 1.08, 2.7], drop: 0.27, look: [-4.3, 1.1, -2.85], zoom: 0.44 },
+    beans: { label: '咖啡豆、濾掛、杯子', at: [-7.25, 1.4, -2.3], box: [-7.275, 0.66, -2.3, 0.45, 1.08, 2.7], drop: 0.27, look: [-6.85, 0.8, -2.3], zoom: 0.44 },
+    menu: { label: '菜單', at: [-0.45, 3.95, -4.1], box: [-0.45, 3.24, -4.15, 2.45, 1.14, 0.3], look: [-0.45, 2.6, -3.4], zoom: 0.5 },
     news: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 }, christmas: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 }, flavors: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 },   // 公告對準烘豆區、須知對準辦公桌的電腦、產品對準蛋糕櫃、品牌是一開始的外觀（擁有者 2026-12-26）
-    goods: { hide: true, drop: 0.27, look: [1.0, 1.0, -1.1], zoom: 0.5 },
-    cart: { label: '結帳', at: [-1.4, 1.8, -1.3], box: [-1.4, 0.95, -1.4, 2.1, 1.7, 0.9], look: [-1.3, 1.2, -1.2], zoom: 0.48 },
-    ...Object.fromEntries([['lift', 1, 0.12, '搭電梯上二樓'], ['lift2', 2, F2, '搭電梯上三樓'], ['lift3', 5, F3, '搭電梯下一樓']].map(([k, floor, y, label]) => [k, { floor, label, at: [-1.9, y + 3.5, -4.1], box: [-1.9, y + 1.3, -4.2, 1.2, 2.6, 0.5], look: [-1.9, y + 1.4, -3.4], zoom: 0.5 }])),
+    goods: { hide: true, drop: 0.27, look: [0.28, 1.0, -1.1], zoom: 0.5 },
+    cart: { label: '結帳', at: [-1.6, 1.8, -1.3], box: [-1.6, 0.95, -1.35, 1, 1.7, 0.8], look: [-1.6, 1.2, -1.2], zoom: 0.48 },
+    wc: { hide: true, label: '洗手間', box: [-4.37, 2.9, -4.17, 1.86, 0.46, 0.12], also: [-3.95, 1.22, -5.325, 0.2, 2.2, 0.95], look: [-3.35, 1.6, -4.65], zoom: 0.5 },
+    ...Object.fromEntries([['lift', 1, 0.12, '搭電梯上二樓'], ['lift2', 2, F2, '搭電梯上三樓'], ['lift3', 5, F3, '搭電梯下一樓']].map(([k, floor, y, label]) => [k, { floor, label, at: [floor === 1 ? -2.75 : -1.9, y + 3.5, -4.1], box: [floor === 1 ? -2.75 : -1.9, y + (floor === 1 ? 1.55 : 1.3), -4.2, 1.2, floor === 1 ? 3.1 : 2.6, 0.5], look: [floor === 1 ? -2.75 : -1.9, y + 1.4, -3.4], zoom: 0.5 }])),
     // 跟著店員走的標籤，點了都是打開「店裡的兩個角色」
     girl: { label: '櫃台與咖啡', at: [0, 2.25, 0], who: 1 }, boy: { floor: 2, label: '甜點與烘豆', at: [0, F2 + 2.2, 0], who: 1 },
     policy: { hide: true, look: [0, 1.2, -1.6], zoom: 0.5 }, help: { hide: true, floor: 5, drop: 0.27, look: [3.9, F3 + 0.95, -1.8], zoom: 0.5 }, pickup: { hide: true, floor: 5, drop: 0.27, look: [3.9, F3 + 0.95, -1.8], zoom: 0.5 },
@@ -63,7 +64,7 @@ function start() {
     scene.add(hemi, sun);
     const low = new T.Group(), up = new T.Group(), attic = new T.Group(), out = new T.Group(); up.visible = attic.visible = out.visible = false; scene.add(low, up, attic, out);   // 一樓、二樓、三樓、外觀，一次只畫一個
     const B1 = 4;   // 4＝地下一樓（擁有者 2026-12-27）；0 建築、1、2 樓層、3 全景、5 三樓
-    const LAMP = { 0: [[0, 4.2, 0], [0, 9, 0], [0, 13.8, 0]], 1: [[0.5, 3.2, -0.4], [-5.2, 3, 0], [5.2, 3, 0.4]], 2: [[0, F2 + 2.7, -1], [-4.6, F2 + 2.6, 0], [4.6, F2 + 2.6, 0]], 5: [[0, F3 + 2.7, -1], [-4.6, F3 + 2.6, 0], [4.6, F3 + 2.6, 0]] }, lamps = LAMP[1].map(p => { const l = new T.PointLight('#fff0dc', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
+    const LAMP = { 0: [[0, 4.2, 0], [0, 9, 0], [0, 13.8, 0]], 1: [[0.28, 3.2, -1.35], [-5.5, 3, -1], [5.5, 3, -1]], 2: [[0, F2 + 2.7, -1], [-4.6, F2 + 2.6, 0], [4.6, F2 + 2.6, 0]], 5: [[0, F3 + 2.7, -1], [-4.6, F3 + 2.6, 0], [4.6, F3 + 2.6, 0]] }, lamps = LAMP[1].map(p => { const l = new T.PointLight('#fff0dc', 0, 13, 1.6); l.position.set(...p); scene.add(l); return l; });
 
     // 街道、行人、車、客人、雨都在 street.js
     const town = window.cafeStreet({ T, scene, low, up, attic, calm, small: phone }); if (ask.has('stats')) window.cafeTown = town;   // 測試用
@@ -167,7 +168,7 @@ function start() {
     }
     /* 牆降下來以後的斷面：每層的牆照 cube.py、cafe.py、office.py、lounge.py 的位置，合成一片平的蓋子。R＝[左, 後, 右, 前]，D＝那個高度的門窗洞 [左, 右, 後, 前] */
     const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), capInk = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 });
-    const CORE = [[-7.6, -7.3, -1.0, -7.1], [-1.2, -10, -1.0, -7.1], [-1.0, -10, -0.8, -8.2], [1.4, -10, 1.6, -4.4], [-1.0, -8.4, 1.4, -8.2], [-7.6, -4.4, 7.6, -4.2], [-1.0, -7.1, -0.8, -4.4], [-0.8, -5.25, 1.4, -5.13], [-7.6, -10.4, 7.6, -10]], CORED = [[-2.35, -1.35, -7.3, -7.1], [-0.25, 0.85, -8.4, -8.2], [-1.0, -0.8, -6.6, -5.4], [-2.45, -1.35, -4.4, -4.2], [-7.2, -2.7, -10.4, -10], [-0.35, 0.95, -10.4, -10], [1.4, 1.6, -7.4, -6.0]];
+    const CORE = [[-7.6, -7.3, -1.0, -7.1], [-1.2, -10, -1.0, -7.1], [-1.0, -10, -0.8, -8.2], [1.4, -10, 1.6, -4.4], [-1.0, -8.4, 1.4, -8.2], [-7.6, -4.4, 7.6, -4.2], [-1.0, -7.1, -0.8, -4.4], [-0.8, -5.25, 1.4, -5.13], [-7.6, -10.4, 7.6, -10]], CORED = floor => [[-2.35, -1.35, -7.3, -7.1], [-0.25, 0.85, -8.4, -8.2], [-1.0, -0.8, -6.6, -5.4], floor === '1' ? [-3.35, -2.15, -4.4, -4.2] : [-2.45, -1.35, -4.4, -4.2], [-7.2, -2.7, -10.4, -10], [-0.35, 0.95, -10.4, -10], [1.4, 1.6, -7.4, -6.0]];
     const WALLS = {
         1: [[[-4.0, -7.1, -3.9, -4.4], [-3.9, -6.35, -2.7, -6.27], [-2.8, -7.1, -2.7, -6.27], [5.1, -10, 5.3, -4.4], [5.3, -5.85, 7.6, -5.75]], [[-4.0, -3.9, -5.8, -4.85], [-3.7, -3.0, -6.35, -6.27], [5.1, 5.3, -7.0, -6.0], [5.9, 6.9, -5.85, -5.75], [3.6, 4.6, -4.4, -4.2], [5.75, 6.75, -4.4, -4.2], [1.7, 2.5, -4.4, -4.2], [-2.45, -1.25, -10.4, -10], [2.1, 4.5, -10.4, -10], [5.9, 7.0, -10.4, -10]]],
         2: [[[-4.0, -7.1, -3.9, -4.4], [-2.8, -7.1, -2.7, -4.4], [4.9, -7.7, 7.6, -7.6], [4.9, -10, 5.0, -7.6]], [[-4.0, -3.9, -5.4, -4.5], [-2.8, -2.7, -5.4, -4.5], [-6.6, -5.5, -4.4, -4.2], [5.8, 6.7, -7.7, -7.6], [1.7, 2.5, -4.4, -4.2], [5.6, 7.0, -4.4, -4.2]]],
@@ -178,7 +179,7 @@ function start() {
         rects.forEach(([x0, z0, x1, z1]) => { const X = cutAt(x0, x1, holes.flatMap(h => [h[0], h[1]])), Z = cutAt(z0, z1, holes.flatMap(h => [h[2], h[3]])); for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) { const x = (X[i] + X[i + 1]) / 2, z = (Z[j] + Z[j + 1]) / 2; if (holes.some(h => x > h[0] && x < h[1] && z > h[2] && z < h[3])) continue; const n = pos.length / 3; pos.push(X[i], 0, Z[j], X[i + 1], 0, Z[j], X[i], 0, Z[j + 1], X[i + 1], 0, Z[j + 1]); idx.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); } });
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(pos.map((_, i) => +(i % 3 === 1)), 3)); g.setIndex(idx); const m = new T.Mesh(g, mat); m.receiveShadow = true; m.visible = false; scene.add(m); return m;
     };
-    const caps = { back: Object.fromEntries(Object.entries(WALLS).map(([f, [r, d]]) => [f, flat([...CORE, ...r], [...CORED, ...d], capMat)])), side: flat([[-8, -10.4, -7.6, 5.6]], [], capMat), right: flat([[7.6, -10.4, 8, 5.6]], [], capMat), front: { 1: flat([[-7.6, 4.02, -1.4, 4.12], [1.4, 4.02, 7.6, 4.12]], [], capInk), 2: flat([[-7.6, 4.02, 7.6, 4.12]], [], capInk) }, backL: flat([[-8, -10.4, -7.6, -4.195]], [], capMat), backR: flat([[7.6, -10.4, 8, -4.195]], [], capMat) };
+    const caps = { back: Object.fromEntries(Object.entries(WALLS).map(([f, [r, d]]) => [f, flat([...CORE, ...r], [...CORED(f), ...d], capMat)])), side: flat([[-8, -10.4, -7.6, 5.6]], [], capMat), right: flat([[7.6, -10.4, 8, 5.6]], [], capMat), front: { 1: flat([[-7.6, 4.02, -1.4, 4.12], [1.4, 4.02, 7.6, 4.12]], [], capInk), 2: flat([[-7.6, 4.02, 7.6, 4.12]], [], capInk) }, backL: flat([[-8, -10.4, -7.6, -4.195]], [], capMat), backR: flat([[7.6, -10.4, 8, -4.195]], [], capMat) };
     const ends = [['side', 'back', -7.6, -10.2, 0.01, 0.4], ['right', 'back', 7.6, -10.2, 0.01, 0.4], ['back', 'side', -7.8, -4.195, 0.4, 0.01], ['back', 'right', 7.8, -4.195, 0.4, 0.01]].map(([a, b, x, z, w, d]) => { const m = new T.Mesh(new T.BoxGeometry(w, 1, d), capMat); m.position.set(x, 0, z); m.receiveShadow = true; m.visible = false; scene.add(m); return { a, b, m }; });   // a 那面降得比 b 低時，b 露出來的牆頭
     const sliceShadow = Object.fromEntries(['cut_', 'hood_', 'stair_'].map(k => { const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); m.name = k; return [k.slice(0, 4), sliced(m)]; }));
 
@@ -219,13 +220,13 @@ function start() {
         });
     });
     const plate = (text, w, h, x, y, z, to, bg = '#1D1D1F', ink = '#ffffff') => sign(w, h, x, y, z, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 900, Math.min(H * 0.72, W * 0.92 / text.length)); c.fillText(text, W / 2, H * 0.54); }, to);
-    [[low, 0.12], [up, F2], [attic, F3]].forEach(([to, y]) => { plate('安全出口', 0.95, 0.27, -1.9, y + 2.92, -4.17, to, '#12834a'); plate('電梯・樓梯', 1.1, 0.24, -1.9, y + 2.55, -4.17, to); });
+    [[low, 0.12], [up, F2], [attic, F3]].forEach(([to, y]) => { const x = to === low ? -2.75 : -1.9; plate('安全出口', 0.95, 0.27, x, y + 2.92, -4.17, to, '#12834a'); plate('電梯・樓梯', 1.1, 0.24, x, y + 2.55, -4.17, to); });
     plate('防火門', 0.7, 0.2, 4.1, 2.52, -4.17, low); plate('防火門', 0.7, 0.2, 6.25, 2.52, -4.17, low);   // 後場和咖啡廳中間是防火牆（擁有者 2026-12-27）
     // 洗手間、廚餘回收（擁有者 2026-12-25：太隱密、看不出來）：門上方一塊大圖示牌、牆降下來時地板上有圖示
     const icon = { wc(c, x, y, u) { [[-1, 0], [1, 1]].forEach(([s, skirt]) => { const a = x + s * u * 0.34; c.beginPath(); c.arc(a, y - u * 0.4, u * 0.115, 0, 7); c.fill(); c.beginPath(); if (skirt) { c.moveTo(a - u * 0.08, y - u * 0.25); c.lineTo(a + u * 0.08, y - u * 0.25); c.lineTo(a + u * 0.24, y + u * 0.2); c.lineTo(a - u * 0.24, y + u * 0.2); } else c.rect(a - u * 0.16, y - u * 0.25, u * 0.32, u * 0.45); c.fill(); [-1, 1].forEach(t => c.fillRect(a + t * u * 0.075 - u * 0.055, y + u * 0.18, u * 0.11, u * 0.32)); }); c.fillRect(x - u * 0.014, y - u * 0.5, u * 0.028, u); },
         bin(c, x, y, u) { c.beginPath(); c.moveTo(x - u * 0.3, y - u * 0.2); c.lineTo(x + u * 0.3, y - u * 0.2); c.lineTo(x + u * 0.23, y + u * 0.5); c.lineTo(x - u * 0.23, y + u * 0.5); c.fill(); c.fillRect(x - u * 0.37, y - u * 0.35, u * 0.74, u * 0.09); c.fillRect(x - u * 0.11, y - u * 0.45, u * 0.22, u * 0.1); } };
     const pic = (kind, text, w, h, x, y, z, ink = '#ffffff', bg = '#1D1D1F') => sign(w, h, x, y, z, (c, W, H) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, H); } c.fillStyle = ink; const tall = H > W * 0.8; icon[kind](c, tall ? W / 2 : H * 0.62, tall ? H * 0.38 : H / 2, tall ? W * 0.56 : H * 0.68); if (text) { c.textAlign = tall ? 'center' : 'left'; c.textBaseline = 'middle'; if (tall) { font(c, 900, W * 0.92 / Math.max(4, text.length)); c.fillText(text, W / 2, H * 0.84); } else { font(c, 900, Math.min(H * 0.46, (W - H * 1.32) / text.length)); c.fillText(text, H * 1.16, H * 0.54); } } });
-    pic('wc', '無障礙洗手間', 1.5, 0.46, -3.75, 2.9, -4.17); sign(0.36, 0.46, -2.82, 2.9, -4.17, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = w * 0.1; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(w * 0.1, h / 2); c.lineTo(w * 0.8, h / 2); c.moveTo(w * 0.52, h * 0.28); c.lineTo(w * 0.8, h / 2); c.lineTo(w * 0.52, h * 0.72); c.stroke(); });   // 往右的箭頭：從右邊那扇走道門進去
+    pic('wc', '無障礙洗手間', 1.5, 0.46, -4.55, 2.9, -4.17); sign(0.36, 0.46, -3.62, 2.9, -4.17, (c, w, h) => { c.fillStyle = '#1D1D1F'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = w * 0.1; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(w * 0.1, h / 2); c.lineTo(w * 0.8, h / 2); c.moveTo(w * 0.52, h * 0.28); c.lineTo(w * 0.8, h / 2); c.lineTo(w * 0.52, h * 0.72); c.stroke(); });   // 往右的箭頭：從右邊那扇走道門進去
     ['一般', '回收', '廚餘'].forEach((t, i) => { plate(t, 0.42, 0.2, 6.972, 0.55, -7.69 + i * 0.72, low, ['#1D1D1F', '#3CCFD3', '#FF7EB3'][i], i ? '#1D1D1F' : '#ffffff').rotation.y = -Math.PI / 2; });   // 三個分類桶正面的字
     inner.push(...town.flaps.map(f => f.g), town.stock);   // 會開的門跟著後牆一起收
     const floorTag = [['wc', '洗手間', -5.4, -5.95], ['bin', '回收區', 6.25, -7.5]].map(([k, t, x, z]) => { const m = pic(k, t, 1.05, 1.05, x, 0.14, z, '#1D1D1F', null); m.rotation.set(-Math.PI / 2, 0, Math.PI); m.visible = false; return m; });
@@ -237,7 +238,7 @@ function start() {
         g.position.set(x, 0, z); g.rotation.y = turn; low.add(g);
     });
     // 甜點櫃：三格對應三種口味；選到哪一種，櫃子前緣就亮一條青色
-    const CASE = i => 1.1 + (i - 1) * 0.9, mark = new T.Mesh(new T.BoxGeometry(0.8, 0.028, 0.016), new T.MeshBasicMaterial({ color: '#3CCFD3' })); mark.position.set(CASE(0), 0.575, -1.0); low.add(mark);
+    const CASE = i => 0.28 + (i - 1) * 0.9, mark = new T.Mesh(new T.BoxGeometry(0.8, 0.028, 0.016), new T.MeshBasicMaterial({ color: '#3CCFD3' })); mark.position.set(CASE(0), 0.575, -0.95); low.add(mark);
     const behind = new T.Group(), tags = new T.Group(); scene.add(behind); behind.add(tags);   // behind＝電梯車廂、背面三塊牌子
     [['逃生出口', 1.3, -1.85, '#12834a', '#ffffff'], ['收貨出貨', 1.3, 3.3, '#1d1d1f', '#ffffff'], ['廚餘', 0.72, 6.45, '#1d1d1f', '#ffffff']].forEach(([s, w, x, bg, ink]) => { plate(s, w, 0.28, x, 2.77, -11.66, tags, bg, ink).rotation.y = Math.PI; });
 
@@ -257,10 +258,12 @@ function start() {
         put(lid.g, new T.BoxGeometry(3.3, 0.06, 1.4), plate, 1.65, 0.03, 0); put(lid.g, new T.BoxGeometry(0.03, 0.02, 0.5), dark, 3.12, 0.068, 0);   // 板子、把手
         lid.g.position.set(-5.65, 15.055, -7.925); out.add(lid.g);
         for (const z of [-0.45, 0.45]) put(out, new T.CylinderGeometry(0.04, 0.04, 0.3, 16).rotateX(Math.PI / 2), dark, -5.65, 15.09, -7.925 + z);   // 轉軸
-        for (const z of [-0.56, 0.56]) { const r = { z: -7.925 + z, tube: put(out, new T.CylinderGeometry(0.066, 0.066, 1.12, 20), dark, 0, 0, 0), rod: put(out, new T.CylinderGeometry(0.036, 0.036, 1.12, 16), chrome, 0, 0, 0) }; for (const o of [r.tube, r.rod]) put(o, new T.CylinderGeometry(0.075, 0.075, 0.13, 16).rotateX(Math.PI / 2), dark, 0, o === r.tube ? -0.56 : 0.56, 0); put(r.tube, new T.CylinderGeometry(0.074, 0.074, 0.08, 20), dark, 0, 0.53, 0); put(out, new T.BoxGeometry(0.24, 0.17, 0.15), dark, -3.55, 14.96, -7.925 + Math.sign(z) * 0.585); lid.rods.push(r); }   // 頂桿兩頭的粗接頭、筒口的一圈（擁有者 2026-12-26：做得粗壯一點）
+        for (const z of [-0.48, 0.48]) { const r = { z: -7.925 + z, tube: put(out, new T.CylinderGeometry(0.066, 0.066, 1.12, 20), dark, 0, 0, 0), rod: put(out, new T.CylinderGeometry(0.036, 0.036, 1.12, 16), chrome, 0, 0, 0) }; for (const o of [r.tube, r.rod]) put(o, new T.CylinderGeometry(0.075, 0.075, 0.13, 16).rotateX(Math.PI / 2), dark, 0, o === r.tube ? -0.56 : 0.56, 0); put(r.tube, new T.CylinderGeometry(0.074, 0.074, 0.08, 20), dark, 0, 0.53, 0); put(out, new T.BoxGeometry(0.24, 0.17, 0.24), dark, -3.55, 14.91, -7.925 + Math.sign(z) * 0.55); lid.rods.push(r); }   // 頂桿兩頭的粗接頭、筒口的一圈（擁有者 2026-12-26：做得粗壯一點）
     }
     function hoist(k) {   // 頂桿：粗的一節固定在開口邊，細的一節接在板子上，板子掀開就拉長
-        lid.k = k; const a = 0.98 * k * k * (3 - 2 * k), bx = -5.65 + 0.9 * Math.cos(a), by = 15.02 + 0.9 * Math.sin(a), ax = -5.65 + 2.1, ay = 15.01, d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, turn = Math.atan2(-ux, uy); lid.g.rotation.z = a;
+        lid.k = k; const a = 0.98 * k * k * (3 - 2 * k), bx = -5.65 + 0.9 * Math.cos(a) + 0.08 * Math.sin(a), by = 14.975 + 0.9 * Math.sin(a) + 0.08 * (1 - Math.cos(a)), ax = -5.65 + 2.1, ay = 14.965, d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, turn = Math.atan2(-ux, uy); lid.g.rotation.z = a;
+        // 扶手與玻璃沿用樓梯及陰影裁切，掀蓋時才逐漸露出屋面以上部分。
+        lid.limit = 15.02 + 1.2 * Math.sin(a) / Math.sin(0.98);
         lid.rods.forEach(({ z, tube, rod }) => { tube.position.set(ax + ux * 0.56, ay + uy * 0.56, z); rod.position.set(bx - ux * 0.56, by - uy * 0.56, z); tube.rotation.z = rod.rotation.z = turn; }); renderer.shadowMap.needsUpdate = true;
     }
     hoist(0);
@@ -268,7 +271,7 @@ function start() {
     function ride(dt) {
         if (roll !== shutTo) drape(Math.max(0, Math.min(1, roll + Math.sign(shutTo - roll) * dt / 2.2)));
         { const t = town.away.t, n = t === 999 ? (town.come.t > town.come.lit ? 'come' : 'gone') : t > 1 ? 'dark' : t === -1 ? 'open' : 'soon'; if (n !== stage2) { stage2 = n; light(); } }   // 關燈、車開走的那一刻馬上換光線
-        if (lid.t !== lid.want) { const d = lid.want - lid.t, step = calm ? 1 : dt / 1.6; lid.t = Math.abs(d) <= step ? lid.want : lid.t + Math.sign(d) * step; hoist(lid.t); }
+        if (lid.t !== lid.want) { const d = lid.want - lid.t, step = calm ? 1 : dt / 1.6; lid.t = Math.abs(d) <= step ? lid.want : lid.t + Math.sign(d) * step; hoist(lid.t); if (!floor) CUT.stair.value = lid.limit; }
         lift.hold = Math.max(0, lift.hold - dt); const home = town.away.t, going = home >= 0 && home < 20, C = town.come, early = C.t >= 0, top = early ? C.t > C.up ? 1 : C.t > C.call ? 0 : 3 : going ? home < 7.6 ? 2 : 3 : lift.at, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
         if (going && home < 0.4) lift.y = to;   // 下班時電梯已經在三樓等，人才不會比車廂早進去
         lift.at = top;   // 最後停在哪層就留在哪層，不會自己跑
@@ -375,7 +378,7 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
             fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
         const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
         // 屋頂兩支煙囪的煙：一支接烘豆機、一支接烤箱；營業時一直有，機器在動時更濃（擁有者 2026-12-26：代表很認真在工作），休息後才停；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
-        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? -0.1 : 0.7, 16.02, -4.88); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
+        const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? -0.4 : 0.4, 16.82, -7.925); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
         const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: { value: new T.Vector3() }, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
             vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.55, u); p.y += 3.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.42, 1.8, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: fog.fragmentShader.replace('varying float a;', 'uniform vec3 tint; varying float a;').replace('vec4(0.63, 0.65, 0.68, a * edge * 0.62)', 'vec4(tint, a * edge * 0.7)') });
@@ -456,11 +459,11 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
         const emblem = new T.TextureLoader().load('images/unicorn-logo-white.png');
         emblem.colorSpace = T.SRGBColorSpace;
         emblem.anisotropy = 4;
-        const crest = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), new T.MeshBasicMaterial({
+        const crest = new T.Mesh(new T.PlaneGeometry(4.295, 4.295), new T.MeshBasicMaterial({
             map: emblem, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
         }));
         crest.rotation.x = -Math.PI / 2;
-        crest.position.set(0, 15.092, 0.3);
+        crest.position.set(0, 15.092, -2.4);
         house.add(crest);
         sign(4.6, 0.52, 0, 3.45, 4.33, (c, w, h) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; font(c, 700, 88); c.fillText('Project.CD', w / 2, h * 0.5); }, out);   // 招牌只有品牌名，在大門正上方（擁有者 2026-12-25）
         house.userData.house = true; lit(house);
@@ -529,7 +532,8 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
         b.hidden = (s.floor ?? 1) !== 0; return { k, s, b, v: new T.Vector3(...s.at) };
     });
     const boxes = Object.entries(SPOT).filter(([, s]) => s.box && !s.quiet).map(([k, { box: b, floor: f = 1 }]) => ({ k, f, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }));
-    ['roast', 'recipe'].forEach(k => { const b = SPOT[k].also; boxes.push({ k, f: 2, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }); });   // 後面的工作台也可以點
+    ['roast', 'recipe', 'gifts', 'wc'].forEach(k => { const b = SPOT[k].also; boxes.push({ k, f: SPOT[k].floor || 1, box: new T.Box3().setFromCenterAndSize(new T.Vector3(b[0], b[1], b[2]), new T.Vector3(b[3], b[4], b[5])) }); });
+    boxes.push({ k: 'wc', f: 1, floorTag: true, box: new T.Box3().setFromCenterAndSize(new T.Vector3(-5.4, 0.14, -5.95), new T.Vector3(1.05, 0.04, 1.05)) });
     const crewOf = { girl: () => town.girl, boy: () => team[0] }; Object.keys(crewOf).forEach(k => boxes.push({ k, f: SPOT[k].floor || 1, box: new T.Box3() }));
 
     { const at = boxes.findIndex(b => b.k === 'product'), b = boxes[at].box; boxes.splice(at, 1, ...[0, 1, 2].map(i => ({ k: 'product', f: 1, pick: i, box: new T.Box3(new T.Vector3(i ? CASE(i) - 0.45 : b.min.x, b.min.y, b.min.z), new T.Vector3(i < 2 ? CASE(i) + 0.45 : b.max.x, b.max.y, b.max.z)) }))); }   // 甜點櫃分三格，點哪一格就是哪個口味
@@ -554,7 +558,7 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
     function hit(e) {
         const r = stage.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), camera);
         let best = null, d = 1e9; flavor = undefined;
-        boxes.forEach(b => { if (b.f === floor && !(lower.back > 0.5 && (b.k === 'news' || b.k === 'office')) && ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; flavor = b.pick; } } });
+        boxes.forEach(b => { if (b.f === floor && (!b.floorTag || floorTag[0].visible) && !(lower.back > 0.5 && (b.k === 'news' || b.k === 'office')) && ray.ray.intersectBox(b.box, hitP)) { const q = hitP.distanceTo(camera.position); if (q < d) { d = q; best = b.k; flavor = b.pick; } } });
         return best;
     }
     // 游標是不是指著屋頂的蓋子（中間沒有被牆擋住）；掀開後點開口也算。hit() 已經把 ray 對好
@@ -609,7 +613,7 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
         if (drag.moved && drag.turn) { stage.style.cursor = 'grabbing'; yawGoal = drag.yaw - dx / Math.min(W, 1600) * Math.PI * 2; climb(drag.rise + (e.clientY - drag.y) / H * 1.9); used('turn'); }
     }; stage.addEventListener('pointermove', move, on);
     const lift2 = e => { if (!fingers.delete(e.pointerId) || !pinch) return false; if (!fingers.size) pinch = null; return true; };   // 兩指都放開才算結束，剩一指不會突然轉
-    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { panned = performance.now(); over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else { tapAt = 0; lastButton = -1; } return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && (d.tap || d.turn) && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
+    const drop = e => { if (lift2(e)) return; const d = drag; if (d && e.pointerId !== d.id) return; drag = null; if (d && d.pan) { panned = performance.now(); over = undefined; setOver(hit(e)); if (!d.moved || (performance.now() - d.since < 350 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30)) twice(e); else { tapAt = 0; lastButton = -1; } return; } over = undefined; const k = hit(e), top = !(d && d.pin) && onLid(); setOver(top ? 'lid' : k); if (d && (d.tap || d.turn) && e.button === 0 && !d.moved && !top && !(d.pin || k) && twice(e)) return; if (d && d.tap && !d.moved && top) { lid.want = 1 - lid.want; used(); return; } if (d && d.tap && !d.moved) { const f = d.pin ? undefined : flavor; if (k === 'wc' && !d.pin) { window.openPanel(null); window.CafeScene.focus(k); return; } window.openPanel(d.pin || k); if (f !== undefined && window.cafePick) window.cafePick(f); } }; stage.addEventListener('pointerup', drop, on);
     stage.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); if (!fingers.size) pinch = null; drag = null; }, on);
     stage.addEventListener('pointerleave', () => setOver(null), on);
     // 滑鼠在導覽列、按鈕、卡片、說明牌上面時，右鍵一樣能轉、滾輪按住一樣能移動（擁有者 2026-12-26：任何地方都要可以）。打字的格子除外，要留給貼上
@@ -724,7 +728,7 @@ if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2);
             lower[n] = step(lower[n], floor && near[n] ? 1 : 0); const y1 = FULL[floor], h = floor && floor !== B1 ? y1 + (BASE[floor] + STUB[n] - y1) * lower[n] : 99;
             CUT[n].value = floor && lower[n] ? h : 99;
         }
-        const cutB = CUT.back.value, on2 = floor && floor !== B1; CUT.stair.value = floor ? Math.min(cutB, FULL[floor]) : 99;
+        const cutB = CUT.back.value, on2 = floor && floor !== B1; CUT.stair.value = floor ? Math.min(cutB, FULL[floor]) : lid.limit;
         const cap = (m, y, show) => { m.visible = !!show; m.position.y = y; };
         for (const f in caps.back) cap(caps.back[f], cutB, floor === +f && lower.back > 0); cap(caps.side, CUT.side.value, on2 && lower.side > 0); cap(caps.right, CUT.right.value, on2 && lower.right > 0);
         cap(caps.backL, cutB, on2 && lower.back > 0 && CUT.side.value > cutB + 0.01); cap(caps.backR, cutB, on2 && lower.back > 0 && CUT.right.value > cutB + 0.01); cap(caps.front[1], CUT.front.value, floor === 1 && lower.front > 0); cap(caps.front[2], CUT.front.value, on2 && floor !== 1 && lower.front > 0);

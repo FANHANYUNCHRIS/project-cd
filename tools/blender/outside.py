@@ -45,7 +45,7 @@ for y in (CEIL[1], CEIL[2], CEIL[3]):
 ROOFY = F[4]
 plate([(-7.6, -10, 7.6, 5.2)], [HATCH], ROOFY - 0.02, 0.02, M('roof_floor', '#dfe2e6', 0.9))
 mPad, mMark, mLight = M('pad', '#1d1d1f', 0.7), M('pad_mark', '#ff5079', 0.6), M('pad_light', '#3ccfd3', 0.4, emit='#3ccfd3', emit_strength=0.3)
-PADY, PADZ, SEG, G = ROOFY + 0.05, 0.3, 128, 1.12
+PADY, PADZ, SEG, G = ROOFY + 0.05, -2.4, 128, 3.7 / 4
 
 
 def flat_ring(r0, r1, mat):
@@ -70,33 +70,35 @@ def flat_ring(r0, r1, mat):
 R.cyl(4.0 * G, 4.0 * G, 0.045, 0, ROOFY, PADZ, mPad, seg=SEG, bevel=0)
 for r0, r1, m in ((0, 3.0, mPad), (3.0, 3.16, mMark), (3.16, 3.82, mPad), (3.82, 3.92, mLight), (3.92, 4.0, mPad)):
     flat_ring(r0 * G, r1 * G, m)
-# 煙囪：在管道間正上方，烘豆機和烤箱的煙從裡面直直上來；比四周的牆低，離樓梯開口 2 公尺以上
+# 煙囪與開口共用後排中心線，管口高出屋面 1.80 公尺；下方接管另行設計
 mPipe, mPipe2, mRing, mB = M('chimney', '#9aa1a9', 0.32, 0.55), M('chimney_in', '#17181b', 0.9), M('cyan', '#3ccfd3', 0.5), M('black', '#1d1d1f', 0.45)
-CZ = -4.88
-R.box(2.0, 0.1, 0.72, 0.3, ROOFY, CZ, mWhite, bevel=0.02)
-for x, r in ((-0.1, 0.2), (0.7, 0.2)):
+CZ = (HATCH[2] + HATCH[3]) / 2
+ACX = -(HATCH[0] + HATCH[1]) / 2
+MOUTH = ROOFY + 1.80
+R.box(2.0, 0.1, 0.72, 0, ROOFY, CZ, mWhite, bevel=0.02)
+for x, r in ((-0.4, 0.2), (0.4, 0.2)):
     R.cyl(r + 0.06, r + 0.06, 0.05, x, ROOFY + 0.1, CZ, mB, seg=48, bevel=0.008)
-    R.cyl(r, r, 0.62, x, ROOFY + 0.14, CZ, mPipe, seg=64, bevel=0.004)
-    R.cyl(r + 0.012, r + 0.012, 0.025, x, ROOFY + 0.6, CZ, mRing, seg=64, bevel=0)
-    R.cyl(r - 0.03, r - 0.03, 0.17, x, ROOFY + 0.74, CZ, mPipe2, seg=48, bevel=0)
+    R.cyl(r, r, MOUTH - ROOFY - 0.14, x, ROOFY + 0.14, CZ, mPipe, seg=64, bevel=0.004)
+    R.cyl(r + 0.012, r + 0.012, 0.025, x, MOUTH - 0.16, CZ, mRing, seg=64, bevel=0)
+    R.cyl(r - 0.03, r - 0.03, 0.17, x, MOUTH - 0.02, CZ, mPipe2, seg=48, bevel=0)
     for k in range(4):
         t = k * PI / 2 + PI / 4
-        R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(t), ROOFY + 0.75, CZ + (r - 0.015) * math.sin(t), mB, seg=10, bevel=0)
-    R.cyl(r + 0.05, r + 0.05, 0.035, x, ROOFY + 0.92, CZ, mB, seg=64, bevel=0.01)
-    R.cyl(r - 0.06, r + 0.03, 0.05, x, ROOFY + 0.955, CZ, mB, seg=64, bevel=0.01)
+        R.cyl(0.012, 0.012, 0.17, x + (r - 0.015) * math.cos(t), MOUTH - 0.01, CZ + (r - 0.015) * math.sin(t), mB, seg=10, bevel=0)
+    R.cyl(r + 0.05, r + 0.05, 0.035, x, MOUTH + 0.16, CZ, mB, seg=64, bevel=0.01)
+    R.cyl(r - 0.06, r + 0.03, 0.05, x, MOUTH + 0.195, CZ, mB, seg=64, bevel=0.01)
 # 空調主機：白色機身、兩個風扇蓋（不會轉），靠右後角
-R.box(3.3, 0.72, 1.7, 5.4, ROOFY + 0.1, -8.9, mWhite, bevel=0.04)
-R.box(3.5, 0.1, 1.9, 5.4, ROOFY, -8.9, mWhite, bevel=0.02)
+R.box(3.3, 0.72, 1.7, ACX, ROOFY + 0.1, CZ, mWhite, bevel=0.04)
+R.box(3.5, 0.1, 1.9, ACX, ROOFY, CZ, mWhite, bevel=0.02)
 mFan, mGrill = M('fan', '#3a3d42', 0.6), M('steel2', '#c9cdd3', 0.35, 0.4)
-for x in (4.6, 6.2):
-    R.cyl(0.66, 0.66, 0.03, x, ROOFY + 0.82, -8.9, mGrill, seg=64, bevel=0.006)
-    R.cyl(0.6, 0.6, 0.012, x, ROOFY + 0.846, -8.9, mFan, seg=64, bevel=0)
+for x in (ACX - 0.8, ACX + 0.8):
+    R.cyl(0.66, 0.66, 0.03, x, ROOFY + 0.82, CZ, mGrill, seg=64, bevel=0.006)
+    R.cyl(0.6, 0.6, 0.012, x, ROOFY + 0.846, CZ, mFan, seg=64, bevel=0)
     for k in range(5):
         t = k * PI * 0.4 + 0.3
-        R.box(0.44, 0.012, 0.2, x + 0.31 * math.cos(t), ROOFY + 0.858, -8.9 - 0.31 * math.sin(t), mGrill, bevel=0.004, ry=t)
-    R.cyl(0.13, 0.13, 0.03, x, ROOFY + 0.856, -8.9, mWhite, seg=32, bevel=0.006)
+        R.box(0.44, 0.012, 0.2, x + 0.31 * math.cos(t), ROOFY + 0.858, CZ - 0.31 * math.sin(t), mGrill, bevel=0.004, ry=t)
+    R.cyl(0.13, 0.13, 0.03, x, ROOFY + 0.856, CZ, mWhite, seg=32, bevel=0.006)
 for k in range(5):
-    R.box(2.9, 0.03, 0.012, 5.4, ROOFY + 0.26 + k * 0.1, -8.046, mFan, bevel=0)
+    R.box(2.9, 0.03, 0.012, ACX, ROOFY + 0.26 + k * 0.1, CZ + 0.854, mFan, bevel=0)
 a, b, c, d = HATCH                                                          # 開口的黑色收邊
 for w, dd, x, z in ((b - a + 0.12, 0.06, (a + b) / 2, d + 0.03), (b - a + 0.12, 0.06, (a + b) / 2, c - 0.03), (0.06, d - c, a - 0.03, (c + d) / 2), (0.06, d - c, b + 0.03, (c + d) / 2)):
     R.box(w, 0.014, dd, x, ROOFY, z, mB, bevel=0)

@@ -465,24 +465,30 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
     const LEAVE = {}; { const seen = ['E1']; LEAVE.E1 = null; for (const n of seen) for (const [m] of LINK[n]) if (!(m in LEAVE)) { LEAVE[m] = n; seen.push(m); } }   // 從任何地方回家要往哪走
     const SIDE = 0.45;   // 靠右走的距離
     // 位子：坐的地方、面向、從走道走進去的路
-    const SEAT = [...[-1.2, 0.1, 1.4, 2.7].map(z => [-1, z, -1]), [1, 0.25, 1], [1, 1.5, -1], [1, 2.75, -1]].flatMap(([s, z, d]) => { const first = s > 0 ? [[0.7, 1.5]] : [[-3.6, 0.2]]; return [{ x: s * 5.45, z, face: s * PI / 2, way: [...first, [s * 4.55, z + d * 0.6], [s * 5.35, z + d * 0.52]] }, { x: s * 7.2, z, face: -s * PI / 2, way: [...first, [s * 4.55, z + d * 0.65], [s * 6.7, z + d * 0.65]] }]; });
-    for (const x of [-4.2, -3.3, -2.4, 2.4, 3.3, 4.2]) SEAT.push({ x, z: 3.1, face: 0, bar: true, way: [[x < 0 ? -1.2 : 1.2, 1.6], [x, 2.35]] });   // 靠窗吧台，高腳椅。位置要對 cafe.py；全部 20 席
+    const SEAT = [-1, 1].flatMap(s => [0.25, 1.5, 2.75].flatMap(z => {
+        // 長椅從第一桌後方繞進去，沿桌緣與長椅之間的空隙走。
+        const gap = -0.4;
+        const way = [[s * 1.2, 1.5], [s * 4.65, 1.5]];
+        return [{ x: s * 5.45, z, face: s * PI / 2, way: [...way, [s * 4.65, z]] },
+            { x: s * 7.2, z, face: -s * PI / 2, way: [...way, [s * 4.65, gap], [s * 6.83, gap], [s * 6.83, z]] }];
+    }));
+    for (const x of [-4.2, -3.3, -2.4, 2.4, 3.3, 4.2]) SEAT.push({ x, z: 3.1, face: 0, bar: true, way: [[x < 0 ? -1.2 : 1.2, 1.6], [x, 2.35]] });   // 靠窗吧台，高腳椅。位置要對 cafe.py；全部 18 席
     const OUT = TABLES.flatMap(([x, z], n) => { const near = n < 2 ? z - 0.8 : z + 0.8, turn = [[5], [3, 2, 1], [5, 6, 7], [3, 2, 1, 0, 11]][n].map(k => RING[k]); return [-0.85, 0.85].map(o => ({ x: x + o, z, face: o < 0 ? PI / 2 : -PI / 2, way: [...ENTRY, ...turn, ...((n % 2 ? o > 0 : o < 0) ? [[x + (n % 2 ? -0.85 : 0.85), near]] : []), [x + o, near]] })); });   // 公園的八個位子：沿著池邊的步道走過去
     SEAT.concat(OUT).forEach(s => { s.who = null; });
-    const LINE = [-1.4, -0.45, 0.5, 1.45], queue = []; let clock = 15, wet = 0;
+    const LINE = [-0.4, 0.4, 1.2, 2], queue = []; let entering = 0, clock = 15, wet = 0;
     /* 營業與休息（擁有者 2026-12-25）：休息時沒有人再進店，裡面的客人吃完離開，店員下班，貨車不來；路上照常有人和車 */
     /* 上班（擁有者 2026-12-25）：營業時間一到，兩個店員先開車來、倒車停進店後面的停車場、走進店裡，才開燈開始營業。come.t＝從開始算的秒數，-1＝沒有在演。
        剛開門十分鐘內打開網頁也看得到；網址加 ?come=1 可以直接看 */
     const come = { t: -1, lit: 1e9, call: 0, up: 0, done: 0 }, fresh = !calm && window.cafeOpen() && (/[?&]come=1/.test(location.search) || (!/[?&](open|leave)=/.test(location.search) && window.cafeFresh && window.cafeFresh()));
     let open = window.cafeOpen() && !fresh, shut = -1, hush = -1; if (fresh) come.t = 0;
-    const empty = () => !queue.length && SEAT.every(s => !s.who) && !guests.some(({ rest, root: { position: r } }) => !rest && r.z < 5.2 && r.z > -8.2 && Math.abs(r.x) < 7.78);
+    const empty = () => !entering && !queue.length && SEAT.every(s => !s.who) && !guests.some(({ rest, root: { position: r } }) => !rest && r.z < 5.2 && r.z > -8.2 && Math.abs(r.x) < 7.78);
     function hours(v) { if (come.t >= 0) { if (!v) come.t = -1; return; } if (v === open) return; if (v && !calm && away.t === 999) { come.t = 0; return; } open = v; shut = Math.floor((clock + 18) / ROUND); if (!v) guests.forEach(p => p.todo.forEach(s => { if (s.seat) s.time = Math.min(s.time, 4); })); }
     const go = (x, z, fast) => ({ x, z, fast });
 
     const eager = () => Math.max(0.25, busy('shop'));   // 店裡現在有多熱門
     function street(p) {   // 決定下一段路：來的人都是為了這家店；吃完有人回家，有人先到湖邊散步
         const near = LINK[p.at].filter(([n]) => n !== p.from), inside = queue.length + SEAT.filter(s => s.who).length;
-        if (open && p.at === 'S' && queue.length < 4 && inside < 1 + Math.round(10 * eager()) && !p.done && Math.random() < 0.3 + 0.65 * eager()) return shop(p);
+        if (open && p.at === 'S' && queue.length + entering < LINE.length && inside < 1 + Math.round(10 * eager()) && !p.done && Math.random() < 0.3 + 0.65 * eager()) return shop(p);
         if (p.at === 'E1') p.done = false; else if (p.at === 'S' && p.stroll === undefined) p.stroll = Math.random() < 0.45; else if (p.at === 'l2') { p.done = true; p.stroll = false; }
         const homeward = p.done || !open, n = p.at === 'E1' ? LINK.E1[0][0] : p.at === 'S' ? (p.stroll && open ? 'l0' : homeward ? 'A' : 'l0') : /^l/.test(p.at) ? (p.stroll === false || !open ? LEAVE[p.at] : /^l/.test(p.at) ? near[0][0] : (pick(near) || LINK[p.at][0])[0]) : homeward || !near.length ? LEAVE[p.at] : near[0][0];
         const [x0, z0] = NODE[p.at], [x1, z1] = NODE[n], d = Math.hypot(x1 - x0, z1 - z0), side = p.side * (Math.abs(x1) > 11 || z1 > 11 ? 0.6 : 1), ox = -(z1 - z0) / d * side, oz = (x1 - x0) / d * side;
@@ -491,19 +497,26 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
         p.todo.push(go(x1 + ox, z1 + oz)); p.from = p.at; p.at = n; if (n === 'A' && p.from === 'S') p.stroll = undefined;
         if (n === 'E1') p.todo.push({ run() { p.rest = true; if (p.kid) p.kid.rest = true; const q = balance(p); if (q) enter(q, 'E1'); } });
     }
+    // 逛完才加入隊伍，確認空位與入隊在同一格完成。
+    const order = p => [go(-1.6, 2), { hold() { if (queue.length >= LINE.length) return false; entering--; queue.push(p); return true; } },
+        { line: true }, go(1.88, -0.4), { stand: 2, face: PI }];
     function shop(p) {
-        const nice = wet < 0.02 && !p.kid && Math.random() < 0.4 ? pick(OUT.filter(s => !s.who)) : null; if (nice) { nice.who = p; queue.push(p); const way = nice.way.map(([x, z]) => go(x, z)); p.act = null; p.turnAt = 0; return p.todo.push(go(SIDE, 6), go(SIDE, 3.2), go(1.5, 0.7), { line: true }, { run() { p.carry = true; } }, go(-1.4, 0.45), go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), ...way, { run() { p.carry = false; } }, { seat: nice, time: 45 + Math.random() * 60 }, { run() { nice.who = null; } }, ...[...way].reverse(), go(3, 7.2), { run() { p.at = 'S'; p.from = null; p.done = true; p.stroll = Math.random() < 0.3; } }); }   // 天氣好：買好拿到公園吃（擁有者 2026-12-26）
+        entering++;   // 預留排隊名額，逛完才入隊，避免多人同時回來溢出。
+        const nice = wet < 0.02 && !p.kid && Math.random() < 0.4 ? pick(OUT.filter(s => !s.who)) : null; if (nice) { nice.who = p; const way = nice.way.map(([x, z]) => go(x, z)); p.act = null; p.turnAt = 0; return p.todo.push(go(SIDE, 6), go(SIDE, 3.2), ...order(p), { run() { p.carry = true; } }, go(1.88, 0.75), go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), ...way, { run() { p.carry = false; } }, { seat: nice, time: 45 + Math.random() * 60 }, { run() { nice.who = null; } }, ...[...way].reverse(), go(3, 7.2), { run() { p.at = 'S'; p.from = null; p.done = true; p.stroll = Math.random() < 0.3; } }); }   // 天氣好：買好拿到公園吃（擁有者 2026-12-26）
         const seat = !p.kid && Math.random() < 0.6 ? pick(SEAT.filter(s => !s.who)) : null; if (seat) seat.who = p;
-        // 有些人先逛麵包牆或伴手禮牆，再去排隊（擁有者 2026-12-28：一樓要有滿滿的商品）
-        const look = Math.random() < 0.45 ? pick([-7, -6, -4.9, -3.9]) : 0; if (!look) queue.push(p);
-        p.todo.push(go(SIDE, 6), go(SIDE, 3.2), ...(look ? [go(-3.2, 0.6), go(Math.max(look, -4.6), -2.7), go(look, -2.95), { stand: 5 + Math.random() * 5, face: PI }, go(-3.4, -1.6), go(-3.2, 0.6), { run() { queue.push(p); } }] : []), go(1.5, 0.7), { line: true });
-        if (seat) sit(p, seat); else p.todo.push({ run() { p.carry = true; } }, go(-1.4, 0.45));
+        // 從正面進出，原路折返。帶小孩的家庭直接排隊，避免跟隨者切過架角。
+        const look = !p.kid && Math.random() < 0.45 && pick([[-6.5, -3.1, PI], [-4.5, -3.1, PI], [-6.5, -2.3, -PI / 2], [-4.45, -2.3, PI / 2]]);
+        const way = look ? [[0.45, 1.5], [-4.5, 1.5], [-4.5, -0.35], [-5.5, -0.35], [-5.5, -0.95], [-5.5, -2.3], [look[0], look[1]]] : [];
+        const route = way.map(([x, z]) => go(x, z));
+        p.todo.push(go(SIDE, 6), go(SIDE, 3.2), ...(look ? [...route, { stand: 5 + Math.random() * 5, face: look[2] }, ...route.slice(0, -1).reverse()] : []), ...order(p));
+        if (seat) sit(p, seat); else p.todo.push({ run() { p.carry = true; } }, go(1.88, 0.75));
         p.todo.push(go(-SIDE, 0.75), go(-SIDE, 3.2), go(-SIDE, 6), { run() { p.at = 'S'; p.from = null; p.done = true; p.stroll = Math.random() < 0.4; } });
     }
     /* 吃完離開，有些人順便上洗手間（盤子由店員收，客人不進後場）。一次只進一個人，有人就在外面等。路線要對 cube.py、cafe.py 的走道和洗手間 */
-    const room = { wc: null }, wait = { wc: [] }, SPOT = { wc: i => [-3.35 + i * 0.6, -5.85] }, take = (p, k) => ({ hall: k }), give = (p, k) => ({ run() { if (room[k] === p) room[k] = null; } });
-    const relieve = p => [go(-3.6, 0.6), go(-3, -1), go(-3, -3), go(-1.9, -3.4), go(-1.9, -5), take(p, 'wc'), go(-3.4, -5.32), go(-4.6, -5.35), go(-6.6, -5.75), go(-7.1, -6.1), { stand: 9, face: 0 }, go(-6.3, -5.2), { stand: 6, face: 0, wash: true }, go(-4.6, -5.35), go(-3.4, -5.32), give(p, 'wc'), go(-1.9, -5), go(-1.9, -3.4), go(-3, -3), go(-3, -1), go(-3.6, 0.3)];
-    function sit(p, seat) { const way = seat.way.map(([x, z]) => go(x, z)); p.act = null; p.turnAt = 0; p.todo.push(go(-1.4, 0.45), ...way, { seat, time: 50 + Math.random() * 60 }, { run() { seat.who = null; } }, ...[...way].reverse(), ...(Math.random() < 0.3 || /[?&]trash=1/.test(location.search) ? [...(seat.x > 0 ? [go(-1.9, 0.75)] : []), ...relieve(p)] : [])); }
+    const room = { wc: null }, wait = { wc: [] }, SPOT = { wc: i => [-2.75, -5.325 + i * 0.65] }, take = (p, k) => ({ hall: k }), give = (p, k) => ({ run() { if (room[k] === p) room[k] = null; } });
+    const relieve = p => [go(-2.75, 0.75), take(p, 'wc'), go(-3.95, -5.325), go(-4.6, -5.325), go(-6.6, -5.75), go(-7.1, -6.1),
+        { stand: 9, face: 0 }, go(-6.3, -5.25), { stand: 6, face: 0, wash: true }, go(-4.6, -5.325), go(-3.95, -5.325), go(-2.75, -5.325), give(p, 'wc'), go(-2.75, 0.75)];
+    function sit(p, seat) { const way = seat.way.map(([x, z]) => go(x, z)); p.act = null; p.turnAt = 0; p.todo.push(go(1.88, 0.75), ...way, { seat, time: 50 + Math.random() * 60 }, { run() { seat.who = null; } }, ...[...way].reverse(), ...(Math.random() < 0.3 || /[?&]trash=1/.test(location.search) ? relieve(p) : [])); }
 
     const SHIRT = ['#ffffff', '#1d1d1f', '#8e939b', '#3ccfd3', '#ff7eb3', '#46536b', '#e4e6ea', '#5c6470'], PANTS = ['#3a3f4b', '#1d1d1f', '#5d6a80', '#c9ccd2'], HAIR = ['#2a2320', '#1a1a1c', '#4a352a', '#6e4c35'], SKIN = ['#f0c8a4', '#e8b78f', '#f5d5b8', '#c98f68'], CAKE = ['#d68a3c', '#5a3423', '#efc43f'];
     // 客人（擁有者 2026-12-25：「客人男女各種年齡都有」）：長輩、中年、年輕人、學生、帶小孩的爸媽。size＝身高，speed＝走路快慢；小孩一定跟著大人
@@ -643,7 +656,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
     }
     const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, ease = (v, to, dt, s = 5) => calm ? to : v + (to - v) * Math.min(1, dt * s);
     function pose(p, v, a, b) {   // 四種樣子的手和頭；v＝每一種現在的程度 0～1，慢慢換
-        const small = k => Math.max(0.0001, k), to = (g, x, k) => { g.rotation.x += (x - g.rotation.x) * k; }, beat = clock + p.beat; p.phone.scale.setScalar(small(v.phone)); p.laptop.scale.setScalar(small(v.laptop)); p.book.scale.setScalar(small(v.book)); p.meal.position.x += (0.3 * Math.max(v.laptop, v.book) - p.meal.position.x) * (p.sitting > 0.5 ? 1 : 0);
+        const small = k => Math.max(0.0001, k), to = (g, x, k) => { g.rotation.x += (x - g.rotation.x) * k; }, beat = clock + p.beat; p.phone.scale.setScalar(small(v.phone)); p.laptop.scale.setScalar(small(v.laptop)); p.book.scale.setScalar(small(v.book));
         if (v.phone > 0.01) { to(b.sh, -0.85, v.phone); to(b.el, -1.15 + 0.05 * Math.sin(beat * 2.2), v.phone); to(a.sh, -0.6, v.phone); to(p.head, 0.36, v.phone); }
         if (v.laptop > 0.01) { const t = Math.sin(beat * 0.7) > -0.3 ? 0.05 : 0; to(a.sh, -0.72 + t * Math.sin(beat * 11), v.laptop); to(b.sh, -0.72 - t * Math.sin(beat * 13), v.laptop); to(a.el, -0.75, v.laptop); to(b.el, -0.75, v.laptop); to(p.head, 0.2, v.laptop); }
         if (v.book > 0.01) { const flip = Math.max(0, Math.sin(beat * 0.55) - 0.93) * 6; to(a.sh, -0.78, v.book); to(b.sh, -0.78 - flip, v.book); to(a.el, -0.95, v.book); to(b.el, -0.95 + flip, v.book); to(p.head, 0.34, v.book); }
@@ -654,7 +667,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
         if (p.rest) { p.root.scale.setScalar(0.0001); return; } p.root.scale.setScalar(p.tall);
         const r = p.root.position; let s = p.parent ? {} : p.todo[0], face = p.yaw, pace = 0, seat = 0;
         if (p.parent) {   // 小孩：在路上走大人旁邊，進店走大人後面
-            const m = p.parent, o = m.root.position, inn = o.z < 6.2 && Math.abs(o.x) < 6.9, b = inn ? 0.62 : 0.12, h = inn ? 0 : 0.52, x = o.x - Math.sin(m.yaw) * b + Math.cos(m.yaw) * h, z = o.z - Math.cos(m.yaw) * b - Math.sin(m.yaw) * h, dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz);
+            const m = p.parent, o = m.root.position, inn = o.z < 6.2 && Math.abs(o.x) < 6.9, b = inn ? 0.62 : 0.12, h = inn ? 0 : 0.52, x = o.x - Math.sin(m.yaw) * b + Math.cos(m.yaw) * h, z = inn ? Math.max(-0.55, o.z - Math.cos(m.yaw) * b) : o.z - Math.cos(m.yaw) * b - Math.sin(m.yaw) * h, dx = x - r.x, dz = z - r.z, d = Math.hypot(dx, dz);
             if (d > 4) { r.x = x; r.z = z; } else if (d > (p.moving ? 0.04 : 0.22)) { const v = Math.min(m.pace + d * 1.6, 2.2), k = Math.min(d, v * dt); r.x += dx / d * k; r.z += dz / d * k; pace = v; p.moving = true; face = m.pace && d < 0.4 ? m.yaw : Math.atan2(dx, dz); } else { p.moving = false; face = m.yaw; }
         } else while (!s || s.run) { if (s) { s.run(); p.todo.shift(); } else street(p); s = p.todo[0]; }
         const walk = (x, z, fast) => {
@@ -665,7 +678,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
             const m = Math.min(d, v * dt); r.x += dx / d * m; r.z += dz / d * m; face = Math.atan2(dx, dz); pace = v; return d - m < 0.06;
         };
         if (p.parent) { /* 已經走好了 */ } else if (s.x !== undefined) { if (walk(s.x, s.z, s.fast)) p.todo.shift(); }
-        else if (s.line) { const i = queue.indexOf(p); if (walk(LINE[i], -0.4)) { face = PI; if (!i) { p.pay = (p.pay || 0) + dt; if (p.pay > 6.5) { p.pay = 0; queue.shift(); p.todo.shift(); } } } }
+        else if (s.line) { const i = queue.indexOf(p); if (walk(-1.6, LINE[i])) { face = PI; if (!i) { p.pay = (p.pay || 0) + dt; if (p.pay > 6.5) { p.pay = 0; queue.shift(); p.todo.shift(); } } } }
         else if (s.seat) { if (walk(s.seat.x, s.seat.z)) { face = s.seat.face; seat = 1; pastime(p, s.seat, dt); s.time -= dt; if (s.time <= 0) p.todo.shift(); } }
         else if (s.hold) { if (s.hold()) p.todo.shift(); }
         else if (s.stand) { face = s.face; s.stand -= dt; if (s.stand <= 0) p.todo.shift(); }
@@ -676,17 +689,43 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
         L.hip.rotation.x = 0.45 * w * (1 - q) - PI / 2 * q; R.hip.rotation.x = -0.45 * w * (1 - q) - PI / 2 * q; L.knee.rotation.x = Math.max(0, -w) * 0.5 + PI / 2 * q; R.knee.rotation.x = Math.max(0, w) * 0.5 + PI / 2 * q;
         const wash = s && s.wash, inShop = r.z < 4.3 && r.z > -8.2 && Math.abs(r.x) < 7.78, out = r.z > 9.4 || Math.abs(r.x) > 11.9;
         if (out) { if (!p.step || Math.hypot(r.x - p.step[0], r.z - p.step[1]) > 0.3) p.step = [r.x, r.z, alps.foot(r.x, r.z) + 0.02]; } p.high = ease(p.high ?? 0.1, out ? (r.z < 9.4 && Math.abs(r.x) < 27 ? 0.12 : p.step[2]) : inShop ? 0.12 : 0.1, dt, 8); if (seat) p.stool = s.seat && s.seat.bar ? 0.27 : 0; r.y = p.high + Math.abs(w) * 0.025 + ((p.stool || 0) - 0.13) * q;
-        const sheltered = r.z < 5.6 && r.z > -8.2 && Math.abs(r.x) < 7.78; p.hold = ease(p.hold, p.carry ? 1 : 0, dt); p.open = ease(p.open, wet > 0.03 && !sheltered ? 1 : 0, dt, 4); p.plate = ease(p.plate, q > 0.9 || p.tray ? 1 : 0, dt, 6); p.serve = ease(p.serve || 0, p.tray && q < 0.1 ? 1 : 0, dt, 6); p.meal.position.set(0, 0.14 * p.serve, -0.2 * p.serve); p.meal.children[1].scale.setScalar(p.tray ? 0.0001 : 1);
+        const sheltered = r.z < 5.6 && r.z > -8.2 && Math.abs(r.x) < 7.78; p.hold = ease(p.hold, p.carry ? 1 : 0, dt); p.open = ease(p.open, wet > 0.03 && !sheltered ? 1 : 0, dt, 4); p.plate = ease(p.plate, q > 0.9 || p.tray ? 1 : 0, dt, 6); p.serve = ease(p.serve || 0, p.tray && q < 0.1 ? 1 : 0, dt, 6);
+        // 餐盤依桌面高度與人物比例定位。對坐的兩個人各偏左，讓盤子分開。
+        const tableSeat = seat && SEAT.includes(s.seat) && s.seat;
+        if (tableSeat) {
+            const depth = tableSeat.bar ? 0.6 : Math.abs(tableSeat.x) > 7 ? 0.84 : 0.6;
+            const top = tableSeat.bar ? 1.05 : 0.76;
+            p.meal.position.set((tableSeat.bar ? -0.08 : -0.2) / p.tall, (top - (p.stool - 0.13) * q) / p.tall - 0.905, depth / p.tall - 0.66);
+        } else p.meal.position.set(0, 0.14 * p.serve, -0.2 * p.serve);
+        p.meal.children[1].scale.setScalar(p.tray ? 0.0001 : 1);
         [[p.bag, p.hold], [p.umbrella, p.open], [p.meal, p.plate]].forEach(([g, v]) => g.scale.setScalar(Math.max(0.0001, v)));
         const do_ = p.act, idle = {}; if (do_) { for (const k in KEEP) idle[k] = do_[k] = ease(do_[k], q > 0.9 && do_.now === k ? 1 : 0, dt, 5); } const busyHand = do_ ? Math.max(idle.phone, idle.laptop, idle.book, idle.chat) : 0, bite = q * (1 - busyHand) * Math.max(0, Math.sin(p.beat + clock * 0.9)); a.sh.rotation.x = -0.4 * w * (1 - p.hold) - 0.55 * q; a.el.rotation.x = (pace ? -0.25 : 0) * (1 - p.hold) - 0.5 * q;
         b.sh.rotation.x = 0.4 * w * (1 - p.open) - 0.9 * p.open - q * (0.6 + bite * 0.5); b.el.rotation.x = -1.3 * p.open - q * (0.6 + bite * 1.2) - (s.line && !pace ? 0.5 : 0); p.head.rotation.x = q * (0.18 - bite * 0.12) + (s.line && !pace ? 0.15 : 0) - p.lean * 0.7; p.body.rotation.x = p.lean; if (p.root.userData.case) p.root.userData.case.scale.setScalar(q > 0.1 || p.open > 0.1 ? 0.0001 : 1); if (p.serve > 0.01 || wash) { const v = wash ? 1 : p.serve, m = wash ? Math.sin(clock * 7) * 0.08 : 0; a.sh.rotation.x += (-0.75 + m - a.sh.rotation.x) * v; b.sh.rotation.x += (-0.75 - m - b.sh.rotation.x) * v; a.el.rotation.x += (-0.6 - a.el.rotation.x) * v; b.el.rotation.x += (-0.6 - b.el.rotation.x) * v; if (wash) p.head.rotation.x = 0.25; } if (do_ && p.phone) pose(p, idle, a, b); if (p.cane) p.cane.scale.setScalar(p.serve > 0.05 || p.open > 0.1 || q > 0.1 ? 0.0001 : 1);
     }
 
-    /* 店員（擁有者 2026-12-25：一樓女生、二樓男生）。一樓櫃台的女生：有客人就先拿蛋糕、再去收銀台；沒客人就煮咖啡、整理蛋糕櫃 */
-    const baker = person({ shirt: '#ffffff', sleeve: '#ffffff', apron: '#ff7eb3', pants: '#1d1d1f', hair: '#3a2a22', long: true }); baker.root.scale.setScalar(0.97); baker.root.position.set(0, 0.12, -2.25); baker.yaw = 0; baker.beat = 0;
+    /* 店員（擁有者 2026-12-25：一樓女生、二樓男生）。一樓櫃台的女生：有客人就先收銀、再拿蛋糕；沒客人就煮咖啡、整理蛋糕櫃 */
+    const baker = person({ shirt: '#ffffff', sleeve: '#ffffff', apron: '#ff7eb3', pants: '#1d1d1f', hair: '#3a2a22', long: true }); baker.root.scale.setScalar(0.97); baker.root.position.set(0.28, 0.12, -2.2); baker.yaw = 0; baker.beat = 0;
+    // 洗碗往返共用折線。走完當前線段才換方向，臨時有人結帳也不斜穿矮牆。
+    const work = [[0.28, -2.2], [1.72, -2.2], [1.72, -3.6], [2.75, -3.6], [2.75, -3.2], [4.1, -3.2], [5.3, -2.25]];
+    const stations = { cake: work[0], till: [-1.6, -2.2], mix: [-0.88, -2.98], wash: work[6] };
+    let station = 'cake', step = 0, target = null;
     function serve(dt) {
-        baker.root.scale.setScalar(open || !empty() ? 0.97 : 0.0001); const r = baker.root.position, first = queue[0], waiting = first && first.todo[0].line && first.root.position.x < -1.05, [job, x, z] = waiting ? first.pay < 2.8 ? ['cake', 0.6, -2.25] : ['till', -1.4, -2.25] : clock % 72 > 52 ? ['wash', 5.3, -2.98] : clock % 18 < 9 ? ['mix', 0.1, -2.98] : ['cake', 1.2, -2.25], wet2 = job === 'wash', turn = wet2 ? r.x < 2.95 : r.x > 3.05;   // wash＝到後面洗杯盤；進出都先繞過洗碗區的左端
-        const via = (job === 'till' && r.z < -2.3) || (job === 'mix' && r.x < -0.3), dx = (turn ? 3 : via ? 0.1 : x) - r.x, dz = (turn ? -2.98 : via ? -2.22 : z) - r.z, d = Math.hypot(dx, dz), move = d > 0.05, m = Math.min(d, 1.5 * dt); if (move) { r.x += dx / d * m; r.z += dz / d * m; baker.beat += dt * 9; }
+        baker.root.scale.setScalar(open || !empty() ? 0.97 : 0.0001);
+        const r = baker.root.position, first = queue[0], waiting = first && first.pay > 0;
+        const job = waiting ? first.pay < 2.8 ? 'till' : 'cake' : clock % 72 > 52 ? 'wash' : clock % 18 < 9 ? 'mix' : 'cake';
+        if (!target && station !== job) {
+            if (step || job === 'wash' && station === 'cake') {
+                step += job === 'wash' ? 1 : -1;
+                station = step === 6 ? 'wash' : step ? 'aisle' : 'cake';
+                target = work[step];
+            } else {
+                station = station === 'cake' ? job : 'cake';
+                target = stations[station];
+            }
+        }
+        const dx = target ? target[0] - r.x : 0, dz = target ? target[1] - r.z : 0, d = Math.hypot(dx, dz), move = d > 0, m = Math.min(d, 1.5 * dt);
+        if (move) { r.x += dx / d * m; r.z += dz / d * m; baker.beat += dt * 9; }
+        if (m === d) target = null;
         baker.yaw = turnTo(baker.yaw, move ? Math.atan2(dx, dz) : job === 'mix' ? PI : 0, Math.min(1, dt * 8)); baker.root.rotation.y = baker.yaw;
         const w = move ? Math.sin(baker.beat) : 0, h = Math.sin(clock * 5), [A, B] = baker.arms, [L, R] = baker.legs; L.hip.rotation.x = 0.4 * w; R.hip.rotation.x = -0.4 * w; r.y = 0.12 + Math.abs(w) * 0.02;
         A.sh.rotation.x = move ? -0.4 * w : -0.75 + (job === 'mix' ? 0 : h * 0.08); B.sh.rotation.x = move ? 0.4 * w : -0.75 + (job === 'mix' ? h * 0.12 : -h * 0.08); A.el.rotation.x = B.el.rotation.x = move ? -0.25 : -0.65; baker.head.rotation.set(move ? 0 : 0.17, move ? 0 : Math.sin(clock) * 0.2, 0);
@@ -872,7 +911,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
     }
 
     /* 上班：車從右邊沿林間道路開來，迴轉開下地下一樓；兩個人搭同一趟電梯上來，女生在一樓出去，男生到二樓 */
-    const DRIVE = 22, PARK = DRIVE + INWAY.len / 2.5, START = [0, 13], INN = [{ way: [[0, -9.25], [0.2, -7.6], [1.5, -6.7], [3.6, -6.4], [4.1, -5.4], [4.1, -3]] }, { way: [[0.6, -9.25], [0.3, -7.6], [-0.9, -6], [-1.9, -5.6], [-2.75, -4.95], [-4, -4.95], [-6.05, -5.1], [-6.05, -3]] }];
+    const DRIVE = 22, PARK = DRIVE + INWAY.len / 2.5, START = [0, 13], INN = [{ way: [[0, -9.25], [0.3, -7.6], [0.3, -6.7], [3.6, -6.7], [4.1, -5.4], ...work.slice(0, 6).reverse()] }, { way: [[0.6, -9.25], [0.3, -7.6], [-0.9, -6], [-1.9, -5.6], [-2.75, -4.95], [-4, -4.95], [-6.05, -5.1], [-6.05, -3]] }];
     come.call = START[1] + PARK + 5; INN[0].go = come.call + 4.5; come.lit = INN[0].go - 1.5; come.up = INN[0].go + 3.4; INN[1].go = come.off = come.up + 5.6; INN.forEach(q => { q.end = q.go + far(q.way) / PACE; }); come.done = INN[1].end; come.over = come.done + 0.8;
     function arrive(dt) {
         if (come.t < 0 || !away.ready || !fleet.length) return; if (come.t < 0.01 && buses[1].state === 'in' && buses[1].x < 33) return; come.t += dt; const t = come.t;
@@ -881,7 +920,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
             place(c, u < DRIVE ? TURN.in + GOES * (1 - u / DRIVE) - (10.4 - GOES / DRIVE) * u * (1 - u / DRIVE) : INWAY.at((u - DRIVE) * 2.5), true);
         });
         mate.forEach((p, i) => {
-            const q = INN[i], r = p.root.position; let k = 0; if (t < come.call || t > q.end || spot.y < -2.6 || (t > q.go + 1 && i ? 5.62 : spot.y) > spot.top) { p.root.scale.setScalar(0.0001); return; } p.root.scale.setScalar(0.97);
+            const q = INN[i], r = p.root.position; let k = 0; if (t < come.call || t > q.end || spot.y < -2.6 || (t > q.go + 1 ? (i ? 5.62 : 0.12) : spot.y) > spot.top) { p.root.scale.setScalar(0.0001); return; } p.root.scale.setScalar(0.97);
             let [x, z, dir] = along(q.way, Math.max(0, t - q.go) * PACE); const move = +(t > q.go), y = z < -8.4 ? spot.y + 0.06 : i ? 5.62 : 0.12; if (!move) dir = 0;
             p.beat = (p.beat || 0) + dt * (move ? 9 : 0); const w = move ? Math.sin(p.beat) : 0, [L, R] = p.legs, [A, B] = p.arms; r.set(x, y + Math.abs(w) * 0.02, z); p.turn = turnTo(p.turn ?? dir, dir, Math.min(1, dt * 8)); p.root.rotation.y = p.turn;
             L.hip.rotation.x = 0.42 * w - k * 1.2; R.hip.rotation.x = -0.42 * w - k * 1.2; L.knee.rotation.x = Math.max(0, -w) * 0.5 + k; R.knee.rotation.x = Math.max(0, w) * 0.5 + k; A.sh.rotation.x = -0.4 * w; B.sh.rotation.x = 0.4 * w; A.el.rotation.x = B.el.rotation.x = -0.25; p.body.rotation.x = 0.3 * k;

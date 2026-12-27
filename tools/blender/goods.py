@@ -166,14 +166,14 @@ BIG, MID = big(1.22), big(1.08)
 
 
 def shelving(F, w, d, h, ys, side=None):
-    """靠牆的開放層架：白色背板、黑色細框、每層前緣下面藏一條燈"""
+    """開放層架：整片乾淨白色背板（不與黑框共面）、黑色細框、每層前緣下面藏一條燈"""
     F.box(w, h, 0.03, 0, 0, -d / 2 + 0.015, mWhite, bevel=0.004)
     for s in (-1, 1):
-        F.box(0.03, h, d, s * (w / 2 - 0.015), 0, 0, side or mBlack, bevel=0.004)
-    F.box(w, 0.04, d, 0, h - 0.04, 0, side or mBlack, bevel=0.004)
-    F.box(w - 0.06, ys[0] - 0.03, d - 0.05, 0, 0, -0.01, mWhite, bevel=0.004)
+        F.box(0.03, h - 0.04, d - 0.03, s * (w / 2 - 0.015), 0, 0.015, side or mBlack, bevel=0.004)
+    F.box(w, 0.04, d - 0.03, 0, h - 0.04, 0.015, side or mBlack, bevel=0.004)
+    F.box(w - 0.06, ys[0] - 0.03, d - 0.05, 0, 0, 0.005, mWhite, bevel=0.004)
     for i, y in enumerate(ys):
-        F.box(w - 0.06, 0.03, d - 0.02, 0, y - 0.03, 0, mStone, bevel=0.003)
+        F.box(w - 0.06, 0.03, d - 0.04, 0, y - 0.03, 0.01, mStone, bevel=0.003)
         top = ys[i + 1] - 0.03 if i + 1 < len(ys) else h - 0.04
         F.box(w - 0.1, 0.01, 0.025, 0, top - 0.011, d / 2 - 0.05, mLedG, bevel=0)
 
@@ -234,7 +234,7 @@ def bread_wall(F, w=2.0, d=0.5):
         F.box(w - 0.08, 0.13, 0.008, 0, y + 0.165, d / 2 - 0.02, mGlassC, bevel=0)
 
 
-def cake_wall(F, w=2.12, d=0.5):
+def cake_wall(F, w=2.0, d=0.5):
     """蛋糕、餅乾、伴手禮"""
     shelving(F, w, d, 2.1, YS)
     n0 = len(PARTS)
@@ -277,20 +277,60 @@ def cake_wall(F, w=2.12, d=0.5):
     tag(n0, 'day_')
 
 
-def coffee_shelf(F, w=2.55, d=0.35):
-    """咖啡豆、濾掛、杯子：1.1 公尺高的矮架，面對客人"""
-    ys = (0.1, 0.43, 0.76)
-    shelving(F, w, d, 1.1, ys)
+def coffee_shelf(F, w=2.7, d=0.45, h=1.08):
+    """商品區左側矮架（高 1.08 公尺）：放咖啡豆、濾掛、杯子，前後兩排擺滿"""
+    ys = (0.1, 0.42, 0.74)
+    shelving(F, w, d, h, ys)
     n0 = len(PARTS)
     W = w - 0.12
-    for i, x in enumerate(spread(12, W)):
-        bag(F, x, ys[1], 0.03, BAGS[i % 6], i)
-    for i, x in enumerate(spread(11, W)):
-        pack(F, x, ys[0], 0.02, (mWhite, mBlack)[i % 2], (mCyan, mPink, mBlack)[i % 3] if i % 2 == 0 else (mWhite, mCyan, mPink)[i % 3])
-    for i, x in enumerate(spread(6, W * 0.5)):
-        bag(F, x - W * 0.25, ys[2], 0.03, BAGS[(i + 2) % 6], i)
-    for i, x in enumerate(spread(4, W * 0.26)):
-        tin(F, x + W * 0.13, ys[2], 0.02, (mBlack, mWhite)[i % 2], (mCyan, mPink)[i % 2], r=0.05, h=0.14)
-    for i, x in enumerate(spread(4, W * 0.24)):
-        mug(F, x + W * 0.37, ys[2], 0.03, (mWhite, mBlack, mPink, mCyan)[i])
+    for rz, z in enumerate((-0.08, 0.08)):
+        for i, x in enumerate(spread(12, W)):
+            m = (mWhite, mBlack)[(i + rz) % 2]
+            b = (mCyan, mPink, mBlack)[(i + rz) % 3] if m is mWhite else (mWhite, mCyan, mPink)[(i + rz) % 3]
+            pack(F, x, ys[0], z, m, b)
+        for i, x in enumerate(spread(13, W)):
+            bag(F, x, ys[1], z, BAGS[(i + rz * 3) % 6], i + rz)
+        for i, x in enumerate(spread(6, W * 0.48)):
+            bag(F, x - W * 0.26, ys[2], z, BAGS[(i + 2 + rz * 2) % 6], i + rz)
+        for i, x in enumerate(spread(4, W * 0.24)):
+            tin(F, x + W * 0.12, ys[2], z, (mBlack, mWhite)[(i + rz) % 2], (mCyan, mPink)[(i + rz) % 2], r=0.05, h=0.14)
+        for i, x in enumerate(spread(4, W * 0.24)):
+            mug(F, x + W * 0.38, ys[2], z, (mWhite, mBlack, mPink, mCyan)[(i + rz * 2) % 4])
+    tag(n0, 'day_')
+
+
+def gift_shelf(F, w=2.7, d=0.5, h=1.08):
+    """商品區右側矮架（高 1.08 公尺、背面朝左走道是乾淨白色背板）：放餅乾、伴手禮、咖啡，擺滿"""
+    ys = (0.1, 0.42, 0.74)
+    shelving(F, w, d, h, ys)
+    n0 = len(PARTS)
+    W = w - 0.12
+    for k, x in enumerate(spread(5, W * 0.64)):
+        for j in range(2):
+            m = (mWhite, mBlack, mCyan, mPink)[(k + j) % 4]
+            b = (mCyan, mPink, mWhite, mBlack)[(k + j) % 4]
+            gift(F, x - W * 0.18, ys[0] + j * 0.09, 0.01, 0.27, 0.09, 0.26, m, b)
+    for rz, z in enumerate((-0.09, 0.09)):
+        for i, x in enumerate(spread(4, W * 0.32)):
+            m = (mBlack, mWhite)[(i + rz) % 2]
+            pack(F, x + W * 0.34, ys[0], z, m, (mCyan, mPink)[(i + rz) % 2])
+    for k, x in enumerate(spread(5, W * 0.36)):
+        tin(F, x - W * 0.32, ys[1], -0.12, (mBlack, mWhite, mCyan, mPink, mWhite)[k], (mCyan, mBlack, mWhite, mWhite, mPink)[k])
+        for j in range(2):
+            tin(F, x - W * 0.32, ys[1] + j * 0.076, 0.06, (mWhite, mBlack, mCyan, mWhite, mPink)[(k + j) % 5], (mBlack, mPink, mWhite, mCyan, mWhite)[(k + j) % 5])
+    for rz, z in enumerate((-0.09, 0.09)):
+        for k, x in enumerate(spread(6, W * 0.28)):
+            cookies(F, x + W * 0.02, ys[1], z, (mGold, mCocoa, mCrumb, mMatcha)[(k + rz) % 4])
+        for k, x in enumerate(spread(5, W * 0.32)):
+            jar(F, x + W * 0.34, ys[1], z, (mGold, mCocoa, mMatcha, mCrumb, mGold)[(k + rz) % 5], (mBlack, mWhite)[(k + rz) % 2])
+    for k, x in enumerate(spread(5, W * 0.42)):
+        m, b = (mCyan, mWhite, mBlack, mPink, mWhite)[k], (mWhite, mBlack, mCyan, mWhite, mPink)[k]
+        gift(F, x - W * 0.29, ys[2], 0.02, 0.18, 0.085, 0.18, m, b)
+        if k % 2 == 0:
+            gift(F, x - W * 0.29, ys[2] + 0.085, 0.02, 0.15, 0.07, 0.15, mWhite if m is not mWhite else mBlack, b if m is mWhite else m)
+    for rz, z in enumerate((-0.09, 0.09)):
+        for i, x in enumerate(spread(5, W * 0.34)):
+            bag(F, x + W * 0.11, ys[2], z, BAGS[(i + 1 + rz * 2) % 6], i + rz)
+        for i, x in enumerate(spread(3, W * 0.2)):
+            mug(F, x + W * 0.4, ys[2], z, (mWhite, mCyan, mPink, mBlack)[(i + rz) % 4])
     tag(n0, 'day_')
