@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shoplib import *
 from cube import *
 from fittings import *
+import goods as G
 
 OUT, RES, SAMPLES = args()
 reset()
@@ -116,9 +117,42 @@ block([-1.13, -0.62], [Y + 0.92, Y + 0.98], [-4.18, -2.59], lambda x, y, z: True
 R.box(2.18, 0.8, 0.02, -1.4, 0.05, -0.99, mDark, bevel=0.004)                  # 正面黑色面板
 R.box(2.8, 0.3, 0.02, 1.1, 0.05, -0.99, mDark, bevel=0.004)
 R.box(5.0, 0.02, 0.03, 0, 0.0, -0.985, mLed, bevel=0)
-R.box(4.05, CAB, 0.4, 5.555, 0, -1.8, mWhite, bevel=0.01)                       # 右邊矮櫃
-for k in range(5):
-    R.box(0.02, 0.3, 0.02, 3.95 + k * 0.8, 0.55, -2.01, mBlack, bevel=0.003)
+# 右邊矮櫃：x 6.2–6.95 是客人放髒杯盤的回收口，後面就是洗碗區
+R.box(2.67, CAB, 0.4, 4.865, 0, -1.8, mWhite, bevel=0.01)
+R.box(0.63, CAB, 0.4, 7.265, 0, -1.8, mWhite, bevel=0.01)
+R.box(0.75, 0.7, 0.4, 6.575, 0, -1.8, mWhite, bevel=0.006)
+R.box(0.75, 0.04, 0.4, 6.575, CAB - 0.04, -1.8, mWhite, bevel=0.004)
+R.box(0.75, 0.02, 0.41, 6.575, 0.7, -1.8, mSteel, bevel=0.003)
+R.box(0.42, 0.02, 0.3, 6.575, 0.72, -1.8, mBlack, bevel=0.004)
+G.coffee_shelf(R.at(4.825, 0, -1.405))                                          # 咖啡豆、濾掛、杯子
+R.box(0.05, CAB + 0.02, 0.75, 6.135, 0, -1.61, mBlack, bevel=0.006)              # 隔板：商品和髒盤分開
+# 洗碗區：髒的從右邊進、乾淨的從左邊出
+dl = R.at(0, 0, -2.335)
+bench(dl.at(3.87, 0, 0), 0.62, 0.62, 0.9, mSteel)                                # 乾淨餐具
+for k in range(3):
+    dl.box(0.17, 0.02, 0.4, 3.68 + k * 0.19, 0.9, 0, mCer, bevel=0.004)
+    for j in range(6):
+        dl.cyl(0.068, 0.05, 0.012, 3.68 + k * 0.19, 0.92 + j * 0.013, -0.1, mCer, seg=16, bevel=0)
+    for z in (0.05, 0.13):
+        dl.cyl(0.036, 0.032, 0.07, 3.68 + k * 0.19, 0.92, z, (mCer, mBlack)[k % 2], seg=14, bevel=0)
+dl.box(0.63, 0.86, 0.62, 4.515, 0, 0, mSteel, bevel=0.01)                           # 洗碗機
+dl.box(0.56, 0.62, 0.02, 4.515, 0.12, -0.315, M('fridge', '#e4e7ea', 0.3, 0.5), bevel=0.008)
+dl.box(0.44, 0.025, 0.035, 4.515, 0.66, -0.34, mBlack, bevel=0.006)
+dl.box(0.2, 0.05, 0.006, 4.515, 0.79, -0.313, mBlack, bevel=0)
+dl.box(0.64, 0.04, 0.63, 4.515, 0.86, 0, mSteel, bevel=0.004)
+dl.box(1.43, 0.82, 0.62, 5.565, 0, 0, mWhite, bevel=0.01)                            # 三槽：洗、沖、消毒
+dl.box(1.43, 0.08, 0.63, 5.565, 0.82, 0, mSteel, bevel=0.005)
+for k in range(3):
+    dl.box(0.38, 0.006, 0.4, 5.105 + k * 0.46, 0.9, -0.05, M('sink_in', '#8b9299', 0.4), bevel=0)
+    dl.box(0.44, 0.5, 0.015, 5.105 + k * 0.46, 0.2, -0.315, mWhite, bevel=0.004)
+for x in (5.335, 5.795):
+    dl.tube([(x, 0.9, 0.24), (x, 1.2, 0.24), (x, 1.25, 0.18), (x, 1.25, 0.04), (x, 1.18, 0.0)], 0.014, mBlack)
+bench(dl.at(6.92, 0, 0), 1.24, 0.62, 0.9, mSteel)                                  # 髒盤檯：刮廚餘的口和桶
+dl.cyl(0.13, 0.13, 0.008, 7.2, 0.9, -0.05, mBlack, seg=24, bevel=0)
+dl.cyl(0.17, 0.15, 0.5, 7.2, 0.24, -0.05, mDark, seg=24)
+dl.box(0.42, 0.05, 0.34, 6.6, 0.9, 0, mBlack, bevel=0.01)
+for k, x in enumerate((6.48, 6.6, 6.72)):
+    dl.cyl(0.036, 0.032, 0.07, x, 0.93, 0.06 - (k % 2) * 0.1, mCer, seg=14, bevel=0)
 for x, w in ((2.77, 0.5), (3.29, 0.5)):                                        # 員工矮門：白色雙開
     R.box(w, 0.86, 0.045, x, 0.12, -1.75, mWhite, bevel=0.01)
 for x in (2.96, 3.1):
@@ -126,7 +160,9 @@ for x in (2.96, 3.1):
 g = R.at(1.1, 0.44, CZ)                                                        # 甜點櫃：玻璃從膝蓋高到胸口，客人低頭就看得清楚
 GW = 2.76
 g.box(GW, 0.03, 0.78, 0, 0, 0, mWhite, bevel=0.006)
-g.box(GW - 0.06, 0.018, 0.56, 0, 0.44, -0.07, mCase, bevel=0)
+for y, d in ((0.315, 0.62), (0.59, 0.5)):                                         # 三層
+    g.box(GW - 0.06, 0.012, d, 0, y, -0.05, mCase, bevel=0)
+    g.box(GW - 0.06, 0.012, 0.008, 0, y, d / 2 - 0.05, mSteel, bevel=0)
 g.box(GW, 0.035, 0.8, 0, 0.86, 0, mWhite, bevel=0.008)
 g.box(GW - 0.1, 0.012, 0.04, 0, 0.845, 0.26, mLed, bevel=0)
 for sx in (-1, 1):
@@ -137,10 +173,10 @@ for sx in (-1, 1):
     g.box(0.012, 0.83, 0.74, sx * (GW / 2 - 0.012), 0.03, 0, mCase, bevel=0)
 
 
-def hero(F, x, y, z, kind):                                                # 一整條放大、橫著擺：從正面就看得出是哪一種
+def hero(F, x, y, z, kind):                                                # 一整條橫著擺：從正面就看得出是哪一種
     a, b = CAKES[kind]
-    F.box(0.8, 0.018, 0.42, x, y, z, mCer, bevel=0.006)
-    c = F.at(x, y + 0.018, z, PI / 2, 1.5)
+    F.box(0.8, 0.012, 0.56, x, y, 0, mCer, bevel=0.004)
+    c = F.at(x, y + 0.012, z, PI / 2, 1.12)
     c.loaf(a)
     if kind == 'plain':                                                    # 原味：頂端一道裂口
         c.ball(0.16, 0, 0.221, 0, b, sx=0.13, sy=0.06, seg=32)
@@ -158,10 +194,28 @@ n0 = len(PARTS)
 # 三種口味各佔三分之一（擁有者 2026-12-25：櫃台先放磅蛋糕）。左右順序跟網站的口味一樣，位置要對 cafe/scene.js 的 CASE
 for k, kind in enumerate(('plain', 'choco', 'lemon')):
     x = (k - 1) * 0.9
-    hero(g, x, 0.032, 0.05, kind)
-    g.box(0.8, 0.014, 0.3, x, 0.458, -0.05, mCer, bevel=0.004)
+    hero(g, x, 0.032, -0.1, kind)                                            # 最下層：磅蛋糕，前面是切片
     for n in range(3):
-        cut(g, x + (n - 1) * 0.25, 0.472, -0.05, kind)
+        cut(g, x + (n - 1) * 0.27, 0.044, 0.2, kind)
+    # 中層：切片蛋糕、蛋糕捲、整顆蛋糕；上層：水果塔、杯子甜點、泡芙（場景展示）
+    g.box(0.84, 0.01, 0.5, x, 0.327, -0.04, mCer, bevel=0.003)
+    g.box(0.84, 0.01, 0.4, x, 0.602, -0.04, mCer, bevel=0.003)
+    for n in range(5):
+        px = x + (n - 2) * 0.16
+        if k == 0:
+            G.slice_(g, px, 0.337, 0.09, G.mCream, G.mBerry, G.mBerry)
+            G.slice_(g, px, 0.337, -0.13, G.mCrumb, G.mCream, G.mBerry)
+        elif k == 1:
+            G.rollcake(g, px, 0.337, 0.06, (G.mGold, G.mCocoa, G.mMatcha)[n % 3], G.mCream)
+        elif n < 3:
+            G.whole(g, x + (n - 1) * 0.27, 0.337, 0.0, (G.mCream, G.mCocoa, G.mMatcha)[n], (G.mBerry, G.mCream, G.mCream)[n], 0.095)
+        for z in (0.05, -0.12):
+            if k == 0:
+                G.tart(g, px, 0.612, z, (G.mBerry, G.mMatcha)[n % 2])
+            elif k == 1:
+                G.cup(g, px, 0.612, z, (G.mCocoa, G.mCream, mPink)[(n + (z > 0)) % 3], (G.mCream, G.mCocoa, G.mCream)[(n + (z > 0)) % 3])
+            else:
+                G.cream_bun(g, px, 0.612, z)
 tag(n0, 'day_')                                                            # 打烊時蛋糕收起來
 
 c = R.at(-1.4, 0.98, CZ)                                                      # 收銀：兩片平板背對背，店員和客人各看一面
@@ -216,16 +270,19 @@ for k, m in enumerate((mCer, mCyan, mCer)):
     ps.cyl(0.095, 0.095, 0.008, x, 0.5, 0, M('beans', '#4a2f22', 0.7), seg=24, bevel=0)
     ps.cyl(0.1, 0.1, 0.05, x, 0.035, 0, M('coffee', '#3a2216', 0.3), seg=24, bevel=0)
     tag(n0, 'day_')
-# 小菜梯：只送甜點，不送廚餘（擁有者 2026-12-27）；旁邊是洗手槽
+# 小菜梯：只送甜點，不送廚餘（擁有者 2026-12-27）；旁邊是牛奶冰箱
 R.box(0.92, 0.94, 0.06, 2.1, 0.83, -4.185, dBlack, bevel=0.01)
 R.box(0.78, 0.39, 0.03, 2.1, 0.9, -4.15, dWhite, bevel=0.004)
 R.box(0.78, 0.39, 0.03, 2.1, 1.31, -4.15, dWhite, bevel=0.004)
 R.box(0.05, 0.1, 0.02, 2.62, 1.25, -4.17, dBlack, bevel=0.003)
-sink(R.at(3.07, 0, -3.88), 0.9)
-fridge(R.at(5.2, 0, -3.83), 0.8, 0.7)
+fridge(R.at(3.01, 0, -3.83), 0.78, 0.7)                                            # 牛奶冰箱靠近咖啡機
+sink(R.at(5.125, 0, -3.96), 0.75, 0.44)                                          # 專用洗手台
+# 左後方靠牆：麵包牆、蛋糕和伴手禮牆
+G.bread_wall(R.at(-6.5, 0, -3.9))
+G.cake_wall(R.at(-4.38, 0, -3.9))
 
 # ── 座位 20 席：左邊長椅四桌、右邊長椅三桌、正面兩側靠窗吧台各三個位子。位置要對 cafe/street.js 的 SEAT ──
-for s, zs in ((-1, (-2.6, -0.9, 0.8, 2.5)), (1, (-0.9, 0.8, 2.5))):
+for s, zs in ((-1, (-1.2, 0.1, 1.4, 2.7)), (1, (0.0, 1.3, 2.6))):
     a, b = zs[0] - 0.6, zs[-1] + 0.6
     R.box(0.55, 0.42, b - a, s * 7.275, 0, (a + b) / 2, mWhite, bevel=0.02)
     n = len(zs)

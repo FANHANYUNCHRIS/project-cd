@@ -14,14 +14,19 @@ const SPOT = {
     in2: { floor: 0, label: '二樓 製作區', at: [0, 8, 4.2], box: [0, 7.9, -2.4, 16, 4.6, 16], look: [0, 1, 0], zoom: 1 },
     in3: { floor: 0, label: '三樓 休息室・辦公室', at: [0, 12.7, 4.2], box: [0, 12.7, -2.4, 16, 4.8, 16], look: [0, 1, 0], zoom: 1 },
     // 二樓：烘豆、做甜點
-    roast: { floor: 2, label: '烘豆', at: [0.9, F2 + 2.05, -3.3], box: [0.9, F2 + 0.95, -3.4, 0.95, 1.9, 1.7], also: [-4.6, F2 + 0.65, 0.5, 1.5, 1.3, 3.8], look: [0.7, F2 + 1, -2.8], zoom: 0.56 },
-    recipe: { floor: 2, label: '配方', at: [0, F2 + 1.6, -0.6], box: [0, F2 + 0.65, -0.35, 1.5, 1.3, 2.1], also: [-3.3, F2 + 1, -3.8, 3.4, 2, 0.9], look: [0, F2 + 0.9, -1], zoom: 0.54 },
-    blind: { floor: 2, label: '盲測', at: [0, F2 + 1.4, 1.6], box: [0, F2 + 0.65, 1.6, 1.5, 1.3, 1.7], look: [0, F2 + 0.8, 1.4], zoom: 0.46 },
+    roast: { floor: 2, label: '烘豆', at: [-4.2, F2 + 2.05, -3.3], box: [-3.9, F2 + 0.95, -3.4, 1.9, 1.9, 1.7], also: [-4.6, F2 + 0.65, 0.5, 1.5, 1.3, 3.8], look: [-4, F2 + 1, -2.8], zoom: 0.56 },
+    recipe: { floor: 2, label: '配方', at: [4.6, F2 + 1.6, -0.6], box: [4.6, F2 + 0.65, 0.5, 1.5, 1.3, 3.8], also: [4.1, F2 + 1, -3.8, 2.9, 2, 0.9], look: [4.3, F2 + 0.9, -1.4], zoom: 0.54 },
+    blind: { floor: 2, label: '盲測', at: [0, F2 + 1.4, 1.6], box: [0, F2 + 0.65, 0.5, 1.5, 1.3, 3.8], look: [0, F2 + 0.8, 0.9], zoom: 0.46 },
     // 三樓：右邊辦公、左邊休息
     office: { floor: 5, label: '店裡的兩個角色', at: [4.6, F3 + 3.3, -4.1], box: [4.6, F3 + 2.83, -4.15, 2.6, 0.7, 0.3], look: [4.2, F3 + 1.9, -3.4], zoom: 0.52 },
     service: { floor: 5, label: '客服', at: [3.9, F3 + 1.75, -1.7], box: [3.9, F3 + 0.85, -1.6, 2, 1.7, 1.7], look: [3.9, F3 + 0.9, -1.6], zoom: 0.46 },
     ship: { floor: 5, label: '文件和出貨單', at: [5.4, F3 + 1.7, -3.7], box: [4.6, F3 + 0.75, -3.88, 3, 1.5, 0.7], look: [4.6, F3 + 0.9, -3.2], zoom: 0.5 },
-    product: { label: '甜點', at: [1.1, 1.75, -1.1], box: [1.1, 1.0, -1.35, 2.8, 1.5, 0.95], look: [1.0, 1.0, -1.1], zoom: 0.5 },
+    product: { label: '甜點', at: [1.1, 1.75, -1.1], box: [1.1, 0.5, -1.35, 2.8, 0.55, 0.95], look: [1.0, 1.0, -1.1], zoom: 0.5 },
+    // 店裡滿滿的商品（擁有者 2026-12-28）：只有磅蛋糕真的有賣，其他點下去都寫「場景展示，目前沒有販售」
+    sweets: { label: '櫃子裡的甜點', at: [1.1, 1.6, -1.1], box: [1.1, 1.1, -1.35, 2.8, 0.62, 0.95], look: [1.1, 1.05, -1.1], zoom: 0.4 },
+    bread: { label: '麵包', at: [-6.5, 2.3, -3.7], box: [-6.5, 1.15, -3.9, 2, 2.1, 0.6], look: [-6.1, 1.2, -3.4], zoom: 0.44 },
+    gifts: { label: '蛋糕、餅乾、伴手禮', at: [-4.38, 2.3, -3.7], box: [-4.38, 1.15, -3.9, 2.12, 2.1, 0.6], look: [-4.5, 1.2, -3.4], zoom: 0.44 },
+    beans: { label: '咖啡豆、濾掛、杯子', at: [4.83, 1.4, -1.4], box: [4.83, 0.65, -1.5, 2.6, 1.2, 0.6], look: [4.8, 0.8, -1.3], zoom: 0.44 },
     menu: { label: '菜單', at: [0, 3.95, -4.1], box: [0, 3.24, -4.15, 2.55, 1.3, 0.3], look: [0, 2.6, -3.4], zoom: 0.5 },
     news: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 }, christmas: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 }, flavors: { hide: true, floor: 2, drop: 0.27, look: [0, F2 + 0.9, -2.4], zoom: 0.6 },   // 公告對準烘豆區、須知對準辦公桌的電腦、產品對準蛋糕櫃、品牌是一開始的外觀（擁有者 2026-12-26）
     goods: { hide: true, drop: 0.27, look: [1.0, 1.0, -1.1], zoom: 0.5 },
@@ -142,13 +147,14 @@ function start() {
     // 牆的剖面：四面都有牆，靠近鏡頭的那幾面降下來，才看得到裡面。back 後、side 左、right 右、front 正面，數字是現在的高度（世界座標）
     const inner = [];   // 後牆上的門：後牆降下來時整扇收起來，不要被切一半（擁有者 2026-12-25）
     const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 }, stair: { value: 99 } }, STUB = { back: 0.96, side: 0.14, right: 0.14, front: 0.14 }, FULL = { 1: 5.2, 2: 9.9, 5: 14.6, 4: 3.75 }, BASE = { 1: 0.1, 2: F2, 5: F3 };
+    // 用 centroid：三角形邊緣的取樣點不會跑到牆外面；7.5999：窗洞側面最靠裡那 5 公釐也要一起切，窗框邊才不會留下白色虛線
     // 只切牆（cut_）、排煙罩（hood_）、樓梯（stair_）；一塊牆同時屬於兩面時，跟著比較低的那一面
     function sliced(m) {
-        const thin = m.name === 'cut_fin' || m.name === 'cut_pane', kind = m.name.slice(0, 4) + (thin ? 'x' : ''), rule = thin ? 'if (abs(vCut.z - 4.07) < 0.2) c = cutFront; else if (vCut.z < -9.0) c = cutBack; else c = vCut.x < 0.0 ? cutSide : cutRight;' : kind === 'stai' ? 'c = cutStair;' : kind === 'hood' ? 'c = cutBack;' : 'bool wallIn = abs(vCut.x) > 7.605 || (abs(vCut.x) > 7.595 && vCut.x * vOut < -1.0); if (wallIn) c = vCut.x < 0.0 ? cutSide : cutRight; else if (vCut.z > 3.9 && vCut.z < 4.3) c = cutFront; if (vCut.z < -4.195) c = min(c, cutBack);';
+        const thin = m.name === 'cut_fin' || m.name === 'cut_pane', kind = m.name.slice(0, 4) + (thin ? 'x' : ''), rule = thin ? 'if (abs(vCut.z - 4.07) < 0.2) c = cutFront; else if (vCut.z < -9.0) c = cutBack; else c = vCut.x < 0.0 ? cutSide : cutRight;' : kind === 'stai' ? 'c = cutStair;' : kind === 'hood' ? 'c = cutBack;' : 'bool wallIn = abs(vCut.x) > 7.605 || (abs(vCut.x) > 7.5999 && vCut.x * vOut < 1.0) || (abs(vCut.x) > 7.595 && vCut.x * vOut < -1.0); if (wallIn) c = vCut.x < 0.0 ? cutSide : cutRight; else if (vCut.z > 3.9 && vCut.z < 4.3) c = cutFront; if (vCut.z < -4.195) c = min(c, cutBack);';
         m.onBeforeCompile = sh => {
             sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side; sh.uniforms.cutRight = CUT.right; sh.uniforms.cutFront = CUT.front; sh.uniforms.cutStair = CUT.stair;
-            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; varying float vOut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz; vOut = (modelMatrix * vec4(normal, 0.0)).x;');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; varying float vOut; uniform float cutBack, cutSide, cutRight, cutFront, cutStair;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat c = 99.0; ' + rule + ' if (vCut.y > c) discard;').replace('#include <aomap_fragment>', T.ShaderChunk.aomap_fragment.replace('* aoMapIntensity + 1.0;', '* aoMapIntensity + 1.0; if (abs(abs(vCut.x) - 7.6) < 0.005 && (vCut.x * vOut > 1.0 || abs(vCut.z - 4.07) < 0.09)) ambientOcclusion = max(ambientOcclusion, 0.93);'));   // 牆降下來才露出來的接觸面，烘焙時是黑的，補亮
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\ncentroid varying vec3 vCut; centroid varying float vOut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz; vOut = (modelMatrix * vec4(normal, 0.0)).x;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\ncentroid varying vec3 vCut; centroid varying float vOut; uniform float cutBack, cutSide, cutRight, cutFront, cutStair;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat c = 99.0; ' + rule + ' if (vCut.y > c) discard;').replace('#include <aomap_fragment>', T.ShaderChunk.aomap_fragment.replace('* aoMapIntensity + 1.0;', '* aoMapIntensity + 1.0; if (abs(abs(vCut.x) - 7.6) < 0.005 && (vCut.x * vOut > 1.0 || abs(vCut.z - 4.07) < 0.09)) ambientOcclusion = max(ambientOcclusion, 0.93);'));   // 牆降下來才露出來的接觸面，烘焙時是黑的，補亮
         };
         m.customProgramCacheKey = () => 'cut-' + kind; return m;
     }
@@ -177,7 +183,7 @@ function start() {
     const sliceShadow = Object.fromEntries(['cut_', 'hood_', 'stair_'].map(k => { const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); m.name = k; return [k.slice(0, 4), sliced(m)]; }));
 
     async function model(name) {
-        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : ['cafe', 'office', 'lounge', 'outside'].includes(name) ? 54 : 46;
+        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : ['cafe', 'office', 'lounge', 'outside'].includes(name) ? 55 : 46;
         const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         const carModel = name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2' || name === 'van';
@@ -274,12 +280,12 @@ function start() {
     /* 二樓的店員：男生做甜點、烘豆（擁有者 2026-12-25）。角色是虛構的，「店裡的兩個角色」那張卡有寫實際是一個人在家做 */
     let team = [], staff = null, shift = '', area = null, crewPlan = [], bench = {};
     /* 二樓跟著台北時間換工作（擁有者 2026-12-25）：桌面上的東西、店員走的路線、烤箱亮不亮、牆上的字一起換 */
-    const PI = Math.PI, TABLE = [0, -1.75, 14, 0, 'make'], MIXER = [-3.25, -3.05, 9, PI, 'make'], OVEN = [-0.4, -3.1, 9, PI, 'make'], BY = [-1.1, -1.75], TASTE = [-1.1, 1.5, 8, PI / 2, 'taste'], SIDE = [-1.1, 0.1, 14, PI / 2, 'make'], NEAR2 = [1.7, -1.9], ROAST = [1.65, -2.95, 8, -PI / 2, 'make'], BREW = [-4.6, -1.75, 8, 0, 'make'], PACK = [4.6, -1.75, 12, 0, 'make'], END = [3.5, -1.75], PACKS = [3.5, 0.6, 10, PI / 2, 'make'];
+    const PI = Math.PI, TABLE = [0, -1.75, 14, 0, 'make'], MAKE = [4.6, -1.75, 14, 0, 'make'], MIXER = [4.75, -3.05, 9, PI, 'make'], OVEN = [3.32, -3.1, 9, PI, 'make'], RACK = [-0.33, -3.05, 7, PI, 'make'], CHILL = [0.95, -3.1, 5, PI, 'make'], COLD = [6.45, -1, 6, PI / 2, 'make'], TO = [6.45, -1.75], BY = [-1.1, -1.75], TASTE = [-1.1, 1.5, 8, PI / 2, 'taste'], SIDE = [-1.1, 0.1, 14, PI / 2, 'make'], NEAR2 = [-3.35, -1.8], ROAST = [-3.35, -2.9, 8, -PI / 2, 'make'], BREW = [-4.6, -1.75, 8, 0, 'make'], END = [1.1, -1.75], PACKS = [1.1, 0.6, 10, -PI / 2, 'make'];
     const SHIFT = {
-        prep: { word: '早上備料', steps: [TABLE, MIXER, TABLE, MIXER, NEAR2, ROAST, NEAR2, BREW] },
-        bake: { word: '下午出爐', steps: [OVEN, TABLE, BY, TASTE, BY, OVEN, BREW] },
-        pack: { word: '晚上包裝', steps: [BY, SIDE, BY, TABLE, PACK, END, PACKS, END, NEAR2, ROAST, NEAR2] },
-        rest: { word: '收工休息', steps: [TABLE, BREW] }
+        prep: { word: '早上備料', steps: [MAKE, MIXER, MAKE, TO, COLD, TO, MAKE, MIXER, NEAR2, ROAST, NEAR2, BREW] },
+        bake: { word: '下午出爐', steps: [OVEN, RACK, MAKE, BY, TASTE, BY, OVEN, BREW] },
+        pack: { word: '晚上包裝', steps: [BY, SIDE, BY, CHILL, TABLE, END, PACKS, END, NEAR2, ROAST, NEAR2] },
+        rest: { word: '收工休息', steps: [MAKE, BREW] }
     };
     /* 桌上、架上、烤箱裡、豆槽裡的東西隨時會變（擁有者 2026-12-26：看起來整個都滿的，沒有變化很無聊）：店員走到哪裡做完事，那裡的東西才會多一點或少一點；烤箱、烘豆機照機器的步驟進料、出料。
        不多載模型、不多畫一次：同一塊模型裡哪些三角形要畫，換的時候才重排一次索引 */
@@ -287,12 +293,11 @@ function start() {
         const n = (v, a, step, count) => { const i = Math.round((v - a) / step); return i >= 0 && i < count && Math.abs(v - a - i * step) <= step / 2 + 0.01 ? i : -1; }; let i, j;
         if (y < 5) { if (z < -3.5 && y > 1.3 && Math.abs(x - 0.8) < 0.2) return 'grind'; if (Math.abs(x + 0.875) < 0.2 && (i = n(-z, 3.1, 0.36, 3)) >= 0) return 'drip' + i; return ''; }
         const u = y - F2;
-        if (z < -3.3 && x > 3.85 && x < 5.05 && u > 0.9 && u < 1.3) return 'cool' + n(x, 4.03, 0.28, 4);
-        if (z < -3 && x > -1 && x < 0.2) return u < 0.9 ? 'shelf' + (u > 0.5 ? 4 : 0) + '.' + (x < -0.625 ? 0 : x < -0.4 ? 1 : x < -0.175 ? 2 : 3) : u > 1.1 && u < 1.62 ? 'oven' + Math.max(0, Math.min(2, Math.floor((u - 1.13) / 0.16))) + '.' + n(x, -0.75, 0.16, 4) : '';
-        if (Math.abs(x - 0.9) < 0.42) return z < -3.3 && u > 1.5 ? 'hopper' : z > -3.35 && z < -2.5 ? 'tray' : '';
+        if (z < -3 && x > 2.7 && x < 3.95) return u < 0.9 ? 'shelf' + (u > 0.5 ? 4 : 0) + '.' + (x < 3.095 ? 0 : x < 3.32 ? 1 : x < 3.545 ? 2 : 3) : u > 1.1 && u < 1.62 ? 'oven' + Math.max(0, Math.min(2, Math.floor((u - 1.13) / 0.16))) + '.' + n(x, 2.97, 0.16, 4) : '';
+        if (Math.abs(x + 4.2) < 0.42 && z < -2.5) return z < -3.3 && u > 1.5 ? 'hopper' : z > -3.35 ? 'tray' : '';
         if (x > -5.4 && x < -3.8 && u > 0.88) { if (z > 1.15 && (i = n(x, -5.05, 0.3, 4)) >= 0) return 'bag' + (z > 1.57 ? 1 : 0) + '.' + i; if (z > 0.22 && z < 0.92 && (i = n(x, -4.96, 0.36, 3)) >= 0) return 'cup' + (z > 0.58 ? 1 : 0) + '.' + i; }
         if (Math.abs(x) < 0.7 && z > 1.1 && (i = n(x, -0.45, 0.45, 3)) >= 0) return 'plate' + i;
-        if (x > 2.74 && x < 3.46 && z > -4.2 && z < -3.4 && (j = n(u, 0.33, 0.3, 4)) >= 0) return 'rack' + j + '.' + (x > 3.1 ? 1 : 0);
+        if (x > -1.04 && x < 0.38 && z > -4.2 && z < -3.4 && (j = n(u, 0.33, 0.3, 4)) >= 0) return 'rack' + j + '.' + (x > 0.02 ? 3 : x > -0.33 ? 2 : x > -0.68 ? 1 : 0);
         return '';
     };
     const goods = { list: [], names: new Set(), gone: new Set(), stale: false };
@@ -310,19 +315,19 @@ function start() {
     }
     const mixUp = (g, all) => { const l = g && g.userData.items; if (!l || !l.length) return; const pickOne = o => { o.visible = all ? Math.random() < 0.74 : !o.visible; const c = o.userData.loaf; if (c && o.visible) c(Math.floor(Math.random() * 3)); }; if (all) l.forEach(pickOne); else for (let i = 0; i < 2; i++) pickOne(l[Math.floor(Math.random() * l.length)]); const few = l.filter(o => !o.visible); while (l.length - few.length < Math.min(4, l.length)) few.pop().visible = true; renderer.shadowMap.needsUpdate = true; };
     function handled(x, z) {   // 店員剛在這裡做完一件事
-if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2); swap(/^bag/, 1); } else if (z < -2.9 && x > -1) { swap(/^shelf/, 2); swap(/^cool/, 1); } else { mixUp(bench[shift]); if (z > 0) swap(/^plate/, 1); }
+if (x < -3 && z < -2) stock('hopper', true); else if (x < -4) { swap(/^cup/, 2); swap(/^bag/, 1); } else if (z < -2.9) { if (x < 0.5) swap(/^rack/, 3); else if (x > 3 && x < 4) swap(/^shelf/, 2); } else { mixUp((bench[shift] || []).find(g => (g.position.x > 2) === x > 2)); if (z > 0) swap(/^plate/, 1); }
     }
     let stopWas = 0, sipWas = -1;
     function tidy() { const p = team[0]; if (p && p.i !== stopWas) { const s = crewPlan[stopWas]; stopWas = p.i; if (s && s[2] && s[4] === 'make' || s && s[4] === 'taste') handled(s[0], s[1]); } const sip = Math.floor(clock / 18); if (sip !== sipWas) { if (sipWas >= 0) { if (Math.random() < 0.5) swap(/^drip/, 1); if (Math.random() < 0.3) stock('grind', goods.gone.has('grind')); } sipWas = sip; } lay(); }   // 一樓：女生去煮咖啡的時候，手沖架和磨豆機的豆子會變
-    function restock() { some(/^cool/, 0.6); some(/^shelf/, 0.55); some(/^bag/, 0.65); some(/^cup/, 0.7); some(/^plate/, 0.7); some(/^rack/, shift === 'prep' ? 0.35 : 0.7); some(/^oven/, 0); stock('hopper', Math.random() < 0.7); stock('tray', false); Object.values(bench).forEach(g => mixUp(g, true)); stopWas = 0; }
+    function restock() { some(/^shelf/, 0.55); some(/^bag/, 0.65); some(/^cup/, 0.7); some(/^plate/, 0.7); some(/^rack/, shift === 'prep' ? 0.35 : 0.7); some(/^oven/, 0); stock('hopper', Math.random() < 0.7); stock('tray', false); Object.values(bench).flat().forEach(g => mixUp(g, true)); stopWas = 0; }
     const phase = () => { const h = ((window.cafeSky().now + 288e5) % 864e5) / 36e5; return !window.cafeOpen() ? 'rest' : h < 12 ? 'prep' : h < 18 ? 'bake' : 'pack'; };
     function change() {
-        const n = phase(); if (n === shift || !team.length) return; shift = n; restock(); Object.entries(bench).forEach(([k, g]) => { g.visible = k === n; });
+        const n = phase(); if (n === shift || !team.length) return; shift = n; restock(); Object.values(bench).flat().forEach(g => { g.visible = false; }); bench[n].forEach(g => { g.visible = true; });
         crewPlan.splice(0, crewPlan.length, ...SHIFT[n].steps); const p = team[0], s = crewPlan[0]; p.i = 0; p.left = s[2] || 0; p.yaw = s[3] || 0; p.sitting = 0; p.root.position.set(s[0], F2, s[1]);
         up.traverse(o => { const m = o.isMesh && o.material.name; if (m === 'loaf_hot' || m === 'loaf_dark') o.visible = n === 'bake' || n === 'prep'; if (m === 'oven_glow' || m === 'oven_lamp') o.material.emissiveIntensity = n === 'bake' || n === 'prep' ? 0.45 : 0; if (m === 'oven_glow') o.material.color.set(n === 'rest' ? '#3a3d42' : '#7a3c16'); });   // 打烊：爐內乾淨、沒開火
         if (area) area.userData.redraw(); renderer.shadowMap.needsUpdate = true;
     }
-    function benches() {   // 甜點桌上的四種樣子
+    function benches() {   // 右桌攪拌整型、中桌裝飾包裝，跟著時間換
         const mat = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), WHITE = mat('#fafafa', 0.5), STEEL = mat('#d3d6da', 0.35, 0.15), DEEP = mat('#a9adb3', 0.5), CYAN = mat('#3ccfd3'), PINK = mat('#ff7eb3'), DARK = mat('#1d1d1f'), BATTER = mat('#ffe3a1'), EGG = mat('#f3dfcc'), CRUST = ['#d68a3c', '#5a3423', '#efc43f'].map(c => mat(c)), INNER = ['#ffdc83', '#a26e4c', '#fff0a0'].map(c => mat(c));
         const out = new T.Shape(); out.moveTo(-0.09, 0.01); out.lineTo(0.09, 0.01); out.lineTo(0.095, 0.12); out.absarc(0, 0.12, 0.095, 0, PI); out.lineTo(-0.09, 0.01); const bread = new T.ExtrudeGeometry(out, { depth: 0.38, bevelSize: 0.01, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 14 }); bread.translate(0, 0, -0.19);
         const put = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, box = (g, w, h, d, m, x, y, z) => put(g, new T.BoxGeometry(w, h, d), m, x, y + h / 2, z), pot = (g, r0, r1, h, m, x, y, z) => put(g, new T.CylinderGeometry(r0, r1, h, 32), m, x, y + h / 2, z);
@@ -330,12 +335,16 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
         const loaf = (to, k, x, y, z) => item(to, g => { const a = put(g, bread, CRUST[k], x, y, z), b = box(g, 0.03, 0.014, 0.28, INNER[k], x, y + 0.218, z); g.userData.loaf = i => { a.material = CRUST[i]; b.material = INNER[i]; }; }), bowl = (to, r, m, fill, x, y, z) => item(to, g => { pot(g, r, r * 0.6, r * 0.85, m, x, y, z); if (fill) pot(g, r * 0.88, r * 0.88, 0.01, fill, x, y + r * 0.85 - 0.004, z); });
         const handle = new T.TorusGeometry(0.07, 0.015, 10, 24, PI);   // 手提袋：白紙袋、黑提把
         const mold = (to, x, z) => item(to, g => { box(g, 0.25, 0.015, 0.52, DEEP, x, 0, z); [-0.119, 0.119].forEach(d => box(g, 0.012, 0.15, 0.52, STEEL, x + d, 0, z)); [-0.254, 0.254].forEach(d => box(g, 0.25, 0.15, 0.012, STEEL, x, 0, z + d)); });   // 空的長條模
-        const make = f => { const g = new T.Group(); g.position.set(0, F2 + 0.9, 0.5); g.visible = false; f(g); up.add(g); return g; };
+        const make = (at, f) => { const g = new T.Group(); g.position.set(at, F2 + 0.9, 0.5); g.visible = false; f(g); up.add(g); return g; };
+        // 中桌白天：轉台上正在裝飾的蛋糕、還沒摺的紙盒、包好的盒子；右桌晚上：洗乾淨的烤模和盆子
+        const deco = make(0, g => { for (let k = 0; k < 2; k++) { const x = -0.34 + k * 0.68; pot(g, 0.09, 0.12, 0.05, DARK, x, 0, -1.4); pot(g, 0.21, 0.21, 0.018, WHITE, x, 0.05, -1.4); loaf(g, k + 1, x, 0.068, -1.4); } for (let k = 0; k < 4; k++) box(g, 0.44, 0.012, 0.34, k % 2 ? WHITE : STEEL, -0.36, k * 0.014, -0.78).rotation.y = 0.04 * k; pot(g, 0.07, 0.07, 0.05, CYAN, 0.12, 0, -0.78); pot(g, 0.07, 0.07, 0.05, PINK, 0.3, 0, -0.78); box(g, 0.24, 0.18, 0.2, DARK, 0.54, 0, -0.78);
+            for (let k = 0; k < 6; k++) item(g, s => { const x = -0.42 + (k % 3) * 0.42, z = -0.2 + (k > 2 ? 0.5 : 0); box(s, 0.3, 0.13, 0.4, WHITE, x, 0, z); box(s, 0.304, 0.133, 0.05, DARK, x, 0, z); }); });
+        const idle = make(4.6, g => { for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, -1.3); bowl(g, 0.23, WHITE, null, -0.35, 0, -0.45); bowl(g, 0.2, STEEL, null, 0.2, 0, -0.45); });
         bench = {
-            prep: make(g => { [WHITE, CYAN].forEach((m, i) => item(g, s => box(s, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45))); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; item(g, s => { box(s, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(s, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = item(g, s => put(s, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14)); e.scale.y = 1.25; } }),
-            bake: make(g => { for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }),
-            pack: make(g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); item(g, g => { box(g, 0.32, 0.34, 0.17, WHITE, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, DARK, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); [[0.0865, 0], [-0.0865, PI]].forEach(([d, y]) => { const q = town.bagSide(); q.position.set(x, 0.17, 0.08 + d); q.rotation.y = y; g.add(q); }); }); } }),
-            rest: make(() => {})   // 打烊：桌面清空（擁有者 2026-12-25）
+            prep: [make(4.6, g => { [WHITE, CYAN].forEach((m, i) => item(g, s => box(s, 0.24, 0.38, 0.17, m, -0.5 + i * 0.29, 0, -1.45))); box(g, 0.44, 0.06, 0.38, STEEL, 0.38, 0, -1.32); bowl(g, 0.23, WHITE, BATTER, 0.38, 0.06, -1.32); [BATTER, CRUST[1], INNER[2]].forEach((m, i) => { const x = -0.42 + i * 0.42; item(g, s => { box(s, 0.25, 0.16, 0.52, STEEL, x, 0, -0.62); box(s, 0.21, 0.008, 0.48, m, x, 0.157, -0.62); }); }); bowl(g, 0.2, STEEL, INNER[2], -0.4, 0, 0.12); box(g, 0.56, 0.03, 0.3, DARK, 0.26, 0, 0.12); for (let i = 0; i < 8; i++) { const e = item(g, s => put(s, new T.SphereGeometry(0.042, 16, 12), EGG, 0.08 + (i % 4) * 0.12, 0.07, 0.05 + (i >> 2) * 0.14)); e.scale.y = 1.25; } }), deco],
+            bake: [make(4.6, g => { for (let k = 0; k < 3; k++) mold(g, -0.42 + k * 0.42, 0.1); for (let r = 0; r < 2; r++) { box(g, 1.18, 0.02, 0.52, STEEL, 0, 0.03, -1.32 + r * 0.7); [-0.54, 0.54].forEach(x => box(g, 0.03, 0.03, 0.5, DARK, x, 0, -1.32 + r * 0.7)); for (let k = 0; k < 4; k++) loaf(g, (r + k) % 3, -0.42 + k * 0.28, 0.05, -1.32 + r * 0.7); } }), deco],
+            pack: [make(0, g => { for (let k = 0; k < 3; k++) { const x = -0.42 + k * 0.42; box(g, 0.34, 0.006, 0.52, WHITE, x, 0, -1.32); loaf(g, k, x, 0.006, -1.32); box(g, 0.32, 0.012, 0.54, WHITE, x, 0, -0.62); [-0.154, 0.154].forEach(d => box(g, 0.012, 0.13, 0.54, WHITE, x + d, 0, -0.62)); [-0.264, 0.264].forEach(d => box(g, 0.32, 0.13, 0.012, WHITE, x, 0, -0.62 + d)); loaf(g, (k + 1) % 3, x, 0.012, -0.62); item(g, g => { box(g, 0.32, 0.34, 0.17, WHITE, x, 0, 0.08); [-0.06, 0.06].forEach(d => { const h = put(g, handle, DARK, x, 0.34, 0.08 + d); h.scale.y = 1.35; }); [[0.0865, 0], [-0.0865, PI]].forEach(([d, y]) => { const q = town.bagSide(); q.position.set(x, 0.17, 0.08 + d); q.rotation.y = y; g.add(q); }); }); } }), idle],
+            rest: []   // 打烊：桌面清空（擁有者 2026-12-25）
         };
     }
     /* 會動的機器（擁有者 2026-12-26）：烘豆機窗裡的豆子翻滾、冷卻盤的攪拌臂帶著豆子轉、攪拌機的鉤子揉麵糰、烤箱和烘豆機冒煙往上被排煙罩吸走。
@@ -349,23 +358,23 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
         const at = (x, y, z, ry = 0, s = 1) => { const g = new T.Group(); g.position.set(x, F2 + y, z); g.rotation.y = ry; g.scale.setScalar(s); up.add(g); return g; }, put = (g, geo, m, x = 0, y = 0, z = 0) => { const e = new T.Mesh(geo, m); e.position.set(x, y, z); g.add(e); return e; }, ovoid = new T.SphereGeometry(1, 10, 8);
         const beans = (g, n, size, place) => { const m = new T.InstancedMesh(ovoid, BEAN, n); for (let i = 0; i < n; i++) { place(i); o.scale.set(size * 1.25, size * 0.72, size); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(['#7a4a2c', '#8a5633', '#6b3f25', '#94603a'][i % 4])); } m.frustumCulled = false; g.add(m); tagged.day.push(m); return m; };
         // 烘豆機：窗裡的豆子被滾筒帶上去再落下來
-        const roaster = at(0.9, 0, -3.72), N = 30, window_ = beans(roaster, N, 0.021, i => o.position.set(0, 1.06, 0.4)), low_ = -1.95, top_ = 0.75; let drum = 0;
+        const roaster = at(-4.2, 0, -3.72), N = 30, window_ = beans(roaster, N, 0.021, i => o.position.set(0, 1.06, 0.4)), low_ = -1.95, top_ = 0.75; let drum = 0;
         const tumble = () => { for (let i = 0; i < N; i++) { const u = (i / N + drum + dice(i) * 0.02) % 1, R = 0.118 - (i % 4) * 0.017; let x, y; if (u < 0.62) { const a = low_ + (top_ - low_) * u / 0.62; x = Math.cos(a) * R; y = Math.sin(a) * R; } else { const k = (u - 0.62) / 0.38; x = R * (Math.cos(top_) + (Math.cos(low_) - Math.cos(top_)) * k); y = R * (Math.sin(top_) + (Math.sin(low_) - Math.sin(top_)) * k * k); } o.position.set(x, 1.06 + y, 0.396 + (i % 3) * 0.006); o.rotation.set(0, 0, i + u * 6.283); o.scale.set(0.026, 0.016, 0.014); o.updateMatrix(); window_.setMatrixAt(i, o.matrix); } window_.instanceMatrix.needsUpdate = true; }; tumble();
-        const tray = at(0.9, 0.606, -2.92), rings = [[0.07, 0.2, 46], [0.21, 0.325, 110]].map(([a, b, n], k) => { const g = new T.Group(); tray.add(g); beans(g, n, 0.024, i => { const r = Math.sqrt(a * a + (b * b - a * a) * dice(i * 3 + k * 500)), w = i * 2.39996; o.position.set(Math.cos(w) * r, 0.004, Math.sin(w) * r); o.rotation.set(0, i * 1.7 + k, 0); }); return g; });
+        const tray = at(-4.2, 0.606, -2.92), rings = [[0.07, 0.2, 46], [0.21, 0.325, 110]].map(([a, b, n], k) => { const g = new T.Group(); tray.add(g); beans(g, n, 0.024, i => { const r = Math.sqrt(a * a + (b * b - a * a) * dice(i * 3 + k * 500)), w = i * 2.39996; o.position.set(Math.cos(w) * r, 0.004, Math.sin(w) * r); o.rotation.set(0, i * 1.7 + k, 0); }); return g; });
         const arms = new T.Group(); tray.add(arms); [0, PI / 2].forEach(a => { put(arms, new T.BoxGeometry(0.66, 0.022, 0.03), STEEL, 0, 0.036, 0).rotation.y = a; }); put(arms, new T.CylinderGeometry(0.045, 0.045, 0.03, 24), STEEL, 0, 0.075, 0);
         // 攪拌機：鉤子一邊自轉一邊繞圈，麵糰跟著慢慢翻
-        const mixer = at(-3.25, 0.91, -3.75, -0.6, 1.2), bowl = new T.Group(); bowl.position.set(0, 0.3, 0.1); mixer.add(bowl); put(bowl, new T.CylinderGeometry(0.146, 0.146, 0.004, 48), HOLE, 0, 0, 0);
+        const mixer = at(4.75, 0.91, -3.75, -0.6, 1.2), bowl = new T.Group(); bowl.position.set(0, 0.3, 0.1); mixer.add(bowl); put(bowl, new T.CylinderGeometry(0.146, 0.146, 0.004, 48), HOLE, 0, 0, 0);
         const lump = new T.SphereGeometry(0.128, 64, 24, 0, PI * 2, 0, PI / 2), P = lump.attributes.position, tint = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), f = Math.cos(3 * a + 26 * r) * Math.min(1, r / 0.03) * Math.min(1, (0.135 - r) / 0.03), k = 1 + 0.3 * f; c.set('#f2cf86').lerp(new T.Color('#fff0c4'), 0.5 + 0.5 * f); tint.push(c.r, c.g, c.b); P.setXYZ(i, x * (0.94 + 0.06 * Math.cos(2 * a)), y * 0.42 * k, z * (0.94 + 0.06 * Math.cos(2 * a))); } lump.setAttribute('color', new T.Float32BufferAttribute(tint, 3)); DOUGH.vertexColors = true; lump.computeVertexNormals(); const dough = put(bowl, lump, DOUGH, 0, 0.003, 0); tagged.day.push(dough);
         const orbit = new T.Group(), hook = new T.Group(); hook.position.x = 0.035; orbit.add(hook); bowl.add(orbit); class Coil extends T.Curve { getPoint(t, v = new T.Vector3()) { const a = t * 7, r = 0.05 * Math.sin(Math.min(1, t * 1.3) * PI * 0.72); return v.set(Math.cos(a) * r, 0.095 - t * 0.075, Math.sin(a) * r); } } put(hook, new T.TubeGeometry(new Coil(), 40, 0.011, 8), STEEL);
         // 煙：先往外冒，越靠近排煙罩越往裡收，到罩子底下就沒了
         const start = [], end = [], seed = [], puff = (n, from, spread, to, k) => { for (let i = 0; i < n; i++) { const q = seed.length; start.push(from[0] + (dice(q) - 0.5) * spread[0], from[1], from[2] + (dice(q + 1) - 0.5) * spread[1]); end.push(to[0] + (dice(q + 2) - 0.5) * 0.35, to[1], to[2]); seed.push((i + 0.5 * dice(q + 3)) / n, dice(q + 4), k); } };
-        puff(18, [0.9, 1.62, -3.38], [0.34, 0.1], [0.8, 2.33, -3.6], 0); puff(30, [0.9, 0.66, -2.92], [0.44, 0.44], [0.75, 2.33, -3.58], 1); puff(26, [-0.5, 1.7, -3.36], [0.62, 0.06], [-0.4, 2.33, -3.6], 2);
+        puff(18, [-4.2, 1.62, -3.38], [0.34, 0.1], [-4.2, 2.33, -3.6], 0); puff(30, [-4.2, 0.66, -2.92], [0.44, 0.44], [-4.2, 2.33, -3.58], 1); puff(26, [3.22, 1.7, -3.36], [0.62, 0.06], [3.32, 2.33, -3.6], 2);
         const cloud = new T.BufferGeometry(); [['position', start], ['aim', end], ['seed', seed]].forEach(([n, v]) => cloud.setAttribute(n, new T.Float32BufferAttribute(v, 3)));
         const fog = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, amount: { value: new T.Vector3() }, tall: { value: 900 } },
             vertexShader: 'attribute vec3 aim, seed; uniform float t, tall; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float far = seed.z > 0.5 && seed.z < 1.5 ? 1.0 : 0.0, u = fract(seed.x + t * mix(0.3, 0.17, far)), pull = smoothstep(0.45, 1.0, u); vec3 p = mix(position, aim, vec3(pull, u, pull)); p.x += sin(t * 0.7 + seed.y * 6.28 + u * 5.0) * 0.05 * (1.0 - pull); p.z += 0.12 * sin(u * 3.1416) * (1.0 - far);\nfloat on = seed.z < 0.5 ? amount.x : seed.z < 1.5 ? amount.y : amount.z; a = on * smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.72, 1.0, u)); turn = seed.y * 6.28 + t * 0.25;\nfloat size = mix(0.18, mix(0.42, 0.34, far), smoothstep(0.0, 0.6, u)) * (1.0 - 0.55 * pull); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = size * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
             fragmentShader: 'varying float a; varying float turn;\nvoid main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q), w = atan(q.y, q.x) + turn, edge = 1.0 - smoothstep(0.1, 1.0, r * (1.0 + 0.13 * sin(w * 3.0) + 0.08 * sin(w * 5.0 + 1.7))); if (a * edge < 0.004) discard; gl_FragColor = vec4(0.63, 0.65, 0.68, a * edge * 0.62); }' });
         const smoke = new T.Points(cloud, fog); smoke.position.y = F2; smoke.frustumCulled = false; const size = new T.Vector2(); smoke.onBeforeRender = r => { fog.uniforms.tall.value = r.getDrawingBufferSize(size).y; }; up.add(smoke); smoke.visible = false;
-        // 屋頂兩支煙囪的煙：右邊烘豆機、左邊烤箱；營業時一直有，機器在動時更濃（擁有者 2026-12-26：代表很認真在工作），休息後才停；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
+        // 屋頂兩支煙囪的煙：一支接烘豆機、一支接烤箱；營業時一直有，機器在動時更濃（擁有者 2026-12-26：代表很認真在工作），休息後才停；慢慢往上飄、變大、變淡，順著風一點點歪（擁有者 2026-12-26）
         const flue = new T.BufferGeometry(), fs = [], fp = []; for (let i = 0; i < 56; i++) { fp.push(i % 2 ? -0.1 : 0.7, 16.02, -4.88); fs.push(((i >> 1) + 0.5 * dice(i)) / 28, dice(i + 9), i % 2); } flue.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); flue.setAttribute('seed', new T.Float32BufferAttribute(fs, 3));
         const vapor = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: fog.uniforms.t, amount: { value: new T.Vector3() }, tall: fog.uniforms.tall, tint: { value: chimney.tint }, wind: chimney.wind },
             vertexShader: 'attribute vec3 seed; uniform float t, tall, wind; uniform vec3 amount; varying float a; varying float turn;\nvoid main(){ float u = fract(seed.x + t * 0.13), w = seed.y * 6.283; vec3 p = position; p += vec3(cos(w), 0.0, sin(w)) * mix(0.2, 0.55, u); p.y += 3.7 * u; p.x += wind * u * u + 0.16 * sin(t * 0.5 + u * 4.0) * u; p.z += 0.12 * cos(t * 0.4 + w) * u;\na = (seed.z < 0.5 ? max(amount.x, amount.y * 0.7) : amount.z) * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.35, 1.0, u)); turn = w + t * 0.2; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0); gl_PointSize = mix(0.42, 1.8, u) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w; }',
@@ -423,7 +432,7 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
         up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = false; }); attic.visible = floor === 5 || (outside && !!attic.userData.on); [up, attic].forEach(g => g.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; })); if (was !== seen && !stopped) light();
     }
     const boards = () => {
-        area = sign(2.5, 0.6, -4.6, F2 + 2.83, -4.13, (c, w, h) => {
+        area = sign(2.5, 0.6, 0.75, F2 + 2.83, -4.13, (c, w, h) => {
             const u = h / 246; c.fillStyle = '#FF7EB3'; c.fillRect(44 * u, 40 * u, 14 * u, h - 80 * u); c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; font(c, 900, 104 * u); c.fillText('咖啡甜點製作區', 92 * u, h * 0.36); font(c, 700, 50 * u); c.fillText(SHIFT[shift || phase()].word + '，極致是算出來的。', 96 * u, h * 0.76);
         }, up);
     }, wideScreen = () => {

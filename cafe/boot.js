@@ -44,15 +44,15 @@
   var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=103">
-<link rel="stylesheet" href="cafe/style.css?v=103">
-<script src="cafe/site.js?v=103" defer><\/script>
-<script src="cafe/app.js?v=103" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=104">
+<link rel="stylesheet" href="cafe/style.css?v=104">
+<script src="cafe/site.js?v=104" defer><\/script>
+<script src="cafe/app.js?v=104" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=103" defer><\/script>
-<script src="cafe/street.js?v=103" defer><\/script>
-<script src="cafe/basement.js?v=103" defer><\/script>
-<script src="cafe/scene.js?v=103" defer><\/script>
+<script src="cafe/mountain.js?v=104" defer><\/script>
+<script src="cafe/street.js?v=104" defer><\/script>
+<script src="cafe/basement.js?v=104" defer><\/script>
+<script src="cafe/scene.js?v=104" defer><\/script>
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -164,6 +164,12 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
   <p>畫出來的烘豆區。咖啡豆目前沒有販售，現在只賣磅蛋糕。</p>
   <div class="foot"><button type="button" class="main-btn" data-open="product">看甜點</button></div>
 </section>
+
+${[['sweets', '櫃子裡的甜點'], ['bread', '麵包'], ['gifts', '蛋糕、餅乾、伴手禮'], ['beans', '咖啡']].map(([k, t]) => `<section class="panel sheet" id="p-${k}" aria-labelledby="h-${k}" hidden>
+  <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-${k}" tabindex="-1">${t}</h2></header>
+  <p>場景展示，目前沒有販售。現在只賣磅蛋糕。</p>
+  <div class="foot"><button type="button" class="main-btn" data-open="product">看甜點</button></div>
+</section>`).join('\n\n')}
 
 <section class="panel sheet" id="p-blind" aria-labelledby="h-blind" hidden>
   <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-blind" tabindex="-1">盲測</h2></header>
