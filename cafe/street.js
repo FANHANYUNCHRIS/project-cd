@@ -465,7 +465,7 @@ window.cafeStreet = ({ T, scene, low, up, attic, calm, small }) => {
     const LEAVE = {}; { const seen = ['E1']; LEAVE.E1 = null; for (const n of seen) for (const [m] of LINK[n]) if (!(m in LEAVE)) { LEAVE[m] = n; seen.push(m); } }   // 從任何地方回家要往哪走
     const SIDE = 0.45;   // 靠右走的距離
     // 位子：坐的地方、面向、從走道走進去的路
-    const SEAT = [...[-1.2, 0.1, 1.4, 2.7].map(z => [-1, z, -1]), [1, 0, 1], [1, 1.3, -1], [1, 2.6, -1]].flatMap(([s, z, d]) => { const first = s > 0 ? [[0.7, 1.5]] : [[-3.6, 0.2]]; return [{ x: s * 5.45, z, face: s * PI / 2, way: [...first, [s * 4.55, z + d * 0.6], [s * 5.35, z + d * 0.52]] }, { x: s * 7.2, z, face: -s * PI / 2, way: [...first, [s * 4.55, z + d * 0.65], [s * 6.7, z + d * 0.65]] }]; });
+    const SEAT = [...[-1.2, 0.1, 1.4, 2.7].map(z => [-1, z, -1]), [1, 0.25, 1], [1, 1.5, -1], [1, 2.75, -1]].flatMap(([s, z, d]) => { const first = s > 0 ? [[0.7, 1.5]] : [[-3.6, 0.2]]; return [{ x: s * 5.45, z, face: s * PI / 2, way: [...first, [s * 4.55, z + d * 0.6], [s * 5.35, z + d * 0.52]] }, { x: s * 7.2, z, face: -s * PI / 2, way: [...first, [s * 4.55, z + d * 0.65], [s * 6.7, z + d * 0.65]] }]; });
     for (const x of [-4.2, -3.3, -2.4, 2.4, 3.3, 4.2]) SEAT.push({ x, z: 3.1, face: 0, bar: true, way: [[x < 0 ? -1.2 : 1.2, 1.6], [x, 2.35]] });   // 靠窗吧台，高腳椅。位置要對 cafe.py；全部 20 席
     const OUT = TABLES.flatMap(([x, z], n) => { const near = n < 2 ? z - 0.8 : z + 0.8, turn = [[5], [3, 2, 1], [5, 6, 7], [3, 2, 1, 0, 11]][n].map(k => RING[k]); return [-0.85, 0.85].map(o => ({ x: x + o, z, face: o < 0 ? PI / 2 : -PI / 2, way: [...ENTRY, ...turn, ...((n % 2 ? o > 0 : o < 0) ? [[x + (n % 2 ? -0.85 : 0.85), near]] : []), [x + o, near]] })); });   // 公園的八個位子：沿著池邊的步道走過去
     SEAT.concat(OUT).forEach(s => { s.who = null; });

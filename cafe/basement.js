@@ -19,6 +19,10 @@ window.cafeBasement = function (T, font) {
     put(M.line, [...[-7.55, -5.1, -2.65, 2.4, 4.9, 7.4].map(x => [x, 0.004, 2.45, 0.1, 0.03, 5.5]), ...[-2.05, 0.4, 1.86].map(x => [x, 0.004, 2.2, 0.1, 0.03, 6]), ...Array.from({ length: 7 }, (_, i) => [1.13, 0.004, -0.4 + i * 0.86, 1.4, 0.03, 0.1]), ...Array.from({ length: 7 }, (_, i) => [0.25, 0.007, -5.85 + i * 0.8, 1.3, 0.03, 0.4]), [5.6, 0.004, -8.75, 3.6, 0.03, 0.3]], scene, false);   // 車格、下車區、走到電梯的斑馬線、進來先停的停止線
     BAY.forEach((x, i) => sign(0.7, 0.7, x, 0.045, -0.75 - (i === 2 ? 0.45 : 0), 0, scene, label(String(i + 1), null, '#ffffff'), true));
     sign(1.7, 0.42, 5.6, 0.045, -8.2, 0, scene, label('停車再開', null, '#ffffff'), true); sign(1.5, 0.4, -0.85, 0.05, 0.2, 0, scene, label('無障礙車位', null, '#ffffff'), true);
+    sign(1.5, 1.5, -0.85, 0.046, 1.75, 0, scene, (g, w, h) => {   // 地上的輪椅圖案
+        const u = w / 100; g.fillStyle = '#1f6fc4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 5 * u; g.strokeRect(5 * u, 5 * u, 90 * u, 90 * u); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(42 * u, 21 * u, 7.5 * u, 0, 7); g.fill();
+        g.lineCap = g.lineJoin = 'round'; g.lineWidth = 7.5 * u; g.beginPath(); g.moveTo(43 * u, 34 * u); g.lineTo(46 * u, 57 * u); g.lineTo(65 * u, 57 * u); g.lineTo(73 * u, 77 * u); g.lineTo(80 * u, 75 * u); g.stroke(); g.beginPath(); g.moveTo(45 * u, 43 * u); g.lineTo(60 * u, 43 * u); g.stroke(); g.lineWidth = 6 * u; g.beginPath(); g.arc(46 * u, 64 * u, 20 * u, 0.35, 4.0); g.stroke();
+    }, true);
     for (const [x, r, z] of [[-1.6, PI, -4.7], [-5.4, PI, -4.7], [2.6, 0, -1.9], [-4.4, 0, -1.9], [6.5, PI / 2, -6.6], [4.7, -PI / 2, -6.6]]) sign(1.7, 0.56, x, 0.045, z, r, scene, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, h * 0.4, w * 0.66, h * 0.2); g.beginPath(); g.moveTo(w * 0.62, h * 0.08); g.lineTo(w, h * 0.5); g.lineTo(w * 0.62, h * 0.92); g.fill(); }, true);
     // 柱子：在車格之間，下半截黑色防撞
     const posts = [-2.35, 2.15].flatMap(x => [4.95, -0.55].map(z => [x, z])); put(M.wall, posts.map(([x, z]) => [x, 0, z, 0.48, H, 0.48])); put(M.ink, posts.map(([x, z]) => [x, 0, z, 0.5, 0.9, 0.5]));
