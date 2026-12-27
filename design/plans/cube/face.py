@@ -16,11 +16,12 @@ R(0,0,W,H,'#fff'); R(0,GY,W,6,'#c9cdd2')
 # 正面
 v=V(450); shell(v); FL=[0,5.5,10.2,14.9]
 for i,(a,b) in enumerate(((0,5.5),(5.5,10.2),(10.2,14.9))):
-    lo=a+(.1 if i==0 else .0); hi=b-.45
+    lo=a+(.1 if i==0 else .0); hi=b-.45 if i!=1 else b+.18
     v.r(-7.6,lo,7.6,hi,SH); v.r(-7.6,lo,7.6,hi-.18,GL)          # 內縮的玻璃，上緣一條陰影
     for x in(-5.07,-2.53,2.53,5.07): v.r(x-.03,lo,x+.03,hi-.18,BK)
-    if i:
-        v.r(-7.6,a,7.6,a+1.1,'#ffffff','#1d1d1f',1,'fill-opacity=".35"'); v.r(-7.6,a+1.06,7.6,a+1.12,BK); v.r(-7.6,hi-.05,7.6,hi,'#ffe9b8')
+    if i==2: v.r(-7.6,a-.12,7.6,a+.12,'#e9ebee',BK,1)
+    if i==1:
+        v.r(-7.6,a,7.6,a+1.1,'#ffffff','#1d1d1f',1,'fill-opacity=".35"'); v.r(-7.6,a+1.06,7.6,a+1.12,BK); v.r(-7.6,14.4,7.6,14.45,'#ffe9b8')
 v.r(-1.4,.1,1.4,2.95,BK); v.r(-1.25,.1,-.02,2.8,GL); v.r(.02,.1,1.25,2.8,GL); v.r(-7.6,4.99,7.6,5.05,'#ffe9b8')
 v.r(-2.6,3.35,2.6,4.35,BK); v.t(0,3.65,'Project.CD',30,'#fff',b=700)
 for a,b in((-7.3,-3.2),(3.2,7.3)): v.r(a,0,b,.42,'#fff','#1d1d1f',1.2); v.r(a+.08,.42,b-.08,.85,'#7fae8c')
@@ -43,5 +44,5 @@ v.r(-8,2.62,8,2.86,BK); v.r(-7.8,2.58,7.8,2.62,'#ffe9b8')
 for (x0,x1),f,t in((m(-2.45,-1.25),'#fff','逃生'),(m(2.1,4.5),'#e9ebee','進出貨'),(m(5.9,7.0),'#fff','廚餘')): v.r(x0,0,x1,2.4,f,BK,2.5); v.t((x0+x1)/2,1.3,t,16)
 v.man(-5.2,0,'#4a4e55') if 0 else None
 v.t(0,16.45,'背面（貨物、廚餘、逃生各走各的門）',24,b=700)
-T(40,H-22,'單位：公尺。設計示意圖，未經建築師簽證。1 樓大門往內縮，2、3 樓是內凹陽台，外框仍是完整正方形。',16,'#55585e',a='start')
+T(40,H-22,'單位：公尺。設計示意圖，未經建築師簽證。1 樓大門往內縮，2 樓是內凹陽台、上方挑高到 3 樓頂，外框仍是完整正方形。',16,'#55585e',a='start')
 open('plan2/4.svg','w',encoding='utf8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Microsoft JhengHei"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbeaf0"/><stop offset="1" stop-color="#b9cfd9"/></linearGradient></defs>'+''.join(o)+'</svg>')
