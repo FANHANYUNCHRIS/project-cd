@@ -52,7 +52,7 @@ svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 .menu button { height:44px; padding:0 22px; border-radius:22px; font-weight:700; transition:background .15s; } .menu button:hover,.menu [aria-expanded=true] { background:var(--cyan); color:#1D1D1F; } .menu:has(button:hover) button:not(:hover) { background:none; color:inherit; }
 .tools { justify-self:end; display:flex; gap:8px; }
 .tool { position:relative; display:grid; place-items:center; width:48px; height:48px; border:2px solid var(--edge); border-radius:50%; background:var(--bg); color:var(--text); transition:background .15s,box-shadow .3s; } .tool:hover,.tools [aria-expanded=true] { background:var(--cyan); color:#1D1D1F; }
-.tool.logged { box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--cyan),0 0 16px 6px var(--cyan); }   /* 登入中：外圈光 */
+.tool.logged { box-shadow:0 0 0 3px var(--bg),0 0 0 5px #b58a1f; }   /* 登入中：外圈一條實線，金色（擁有者 2026-12-28） */
 .tool b { position:absolute; top:-5px; right:-5px; min-width:21px; padding:0 5px; border-radius:11px; background:var(--pink); color:#1D1D1F; font-size:13px; line-height:21px; text-align:center; }
 
 /* 店裡的標籤：黑色膠囊，下面一個小尖角指著東西 */

@@ -63,8 +63,8 @@
   <nav class="menu" aria-label="主選單"><button type="button" data-open="brand">品牌</button><button type="button" data-open="news">公告</button><button type="button" data-open="goods">產品</button><button type="button" data-open="help">須知</button></nav>
   <div class="tools">
     <button type="button" class="tool" data-open="contact" id="open-contact" aria-label="與我聯絡" title="與我聯絡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12.500h-17zM4 7l8 6 8-6"/></svg></button>
-    <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員" title="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
     <button type="button" class="tool" data-open="cart" id="open-cart" aria-label="購物車，0 條" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><b id="badge" hidden>0</b></button>
+    <button type="button" class="tool" data-open="account" id="open-account" aria-label="會員" title="會員"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
   </div>
 </header>
 <p class="demo" id="demo" hidden>示範模式，會員和訂單都是假的</p>
