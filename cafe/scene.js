@@ -407,13 +407,13 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
         const [room] = await Promise.all([model('lounge'), document.fonts.load('900 40px "CD Sans TC"', '員工休息室辦公').catch(() => {})]); if (stopped) return;
         lit(room); [[-4.6, '員工休息室', '#FF7EB3'], [4.6, '辦公室', '#3CCFD3']].forEach(([x, a, k]) => sign(2.5, 0.56, x, F3 + 2.83, -4.13, (c, w, h) => { c.fillStyle = k; c.fillRect(w * 0.06, h * 0.2, w * 0.014, h * 0.6); c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; font(c, 900, h * 0.56); c.fillText(a, w * 0.12, h * 0.53); }, attic)); wideScreen();
         attic.children.forEach(cast); cast(room); if (renderer.compileAsync) await renderer.compileAsync(room, camera, scene);
-        if (!stopped) { attic.add(room); peek(); light(); }
+        if (!stopped) { attic.add(room); attic.userData.on = true; peek(); light(); }
     }
     /* 從外面看得到二樓裡面（擁有者 2026-12-25）：真的二樓放進外觀，牆和地板用外觀那一份的。不管畫質多低都放真的，簡單的替身一律不顯示（擁有者 2026-12-26 截圖：替身的椅子只剩一片板子，很怪） */
     let seen = false;
     function peek() {
         const was = seen; seen = !!team.length && up.children.length > 0 && !!tagged.sh.length; const outside = floor === 0;
-        up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = false; }); attic.visible = floor === 5 || outside; [up, attic].forEach(g => g.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; })); if (was !== seen && !stopped) light();
+        up.visible = floor === 2 || (outside && seen); tagged.sh.forEach(o => { o.visible = !outside; }); tagged.dm.forEach(o => { o.visible = false; }); attic.visible = floor === 5 || (outside && !!attic.userData.on); [up, attic].forEach(g => g.traverse(o => { if (o.isMesh) o.receiveShadow = !outside && !o.material.transparent; })); if (was !== seen && !stopped) light();
     }
     const boards = () => {
         area = sign(2.5, 0.6, -4.6, F2 + 2.83, -4.13, (c, w, h) => {
@@ -617,7 +617,7 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
     function magnify(f) {
         if (moving || performance.now() < hush) return; used('zoom'); const z = goal.zoom * mag * f;
         if (floor && z > EDGE) return window.cafeGo(0);
-        if (!floor && !pano && z < 1.35) return window.cafeGo(-1);
+        if (!floor && !pano && z < VIEW[0].zoom * 0.69) return window.cafeGo(-1);
         if (!floor && ((pano && z < FAR) || (!pano && z > FAR))) {
             mag = Math.min(z, PANORAMA / base) / goal.zoom;
             return window.cafeGo(pano ? 0 : 3);
@@ -668,7 +668,7 @@ if (x > 3) swap(/^rack/, 2); else if (x > 1) stock('hopper', true); else if (x <
         const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)), side = f => [-1, 1].flatMap(s => f(s));
         trees = town.forest(tree, [[-13.4, 9.2], [13.4, 9.2], [18.6, 8.9], [25.6, 8.4], [-24, 9.8]].map(([x, z], i) => [x, z, i * 1.7, 0.84 + (i * 7 % 5) * 0.05])).concat(town.woods(), town.lampposts());
         if (stopped) return; low.visible = out.visible = true; document.body.classList.remove('no-3d'); document.body.classList.add('ready'); openAt = performance.now(); setLevel(level); window.cafeReady(); town.ready(); if (ask.has('leave') || ask.has('come')) yaw = yawGoal = FACE + Math.PI + 0.25;
-        ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }).then(() => ready[5] = ready[5] || loft()).catch(e => { ready[5] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); return model('traffic2'); } }).then(m => { if (m && !stopped) { town.drive2(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，traffic2 空檔再載，不拖慢第一眼
+        ready[2] = ready[2] || furnish().catch(e => { ready[2] = null; console.error(e); }); ready[2].then(() => ready[5] = ready[5] || loft()).catch(e => { ready[5] = null; console.error(e); }); model('traffic').then(m => { if (!stopped) { town.drive(m); town.shadows(LEVEL[level].every > 0); return model('traffic2'); } }).then(m => { if (m && !stopped) { town.drive2(m); town.shadows(LEVEL[level].every > 0); } }).catch(e => console.error(e));   // 路上的車開店後才載，traffic2 空檔再載，不拖慢第一眼
     }).catch(e => { console.error(e); fail(); });
 
     /* 自動降畫質：每 45 格算一次平均，低於每秒 36 格就降一級；降了沒變快代表是螢幕或省電限制，退回去不再降 */
