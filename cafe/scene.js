@@ -144,13 +144,20 @@ function start() {
     const CUT = { back: { value: 99 }, side: { value: 99 }, right: { value: 99 }, front: { value: 99 }, stair: { value: 99 } }, STUB = { back: 0.96, side: 0.14, right: 0.14, front: 0.14 }, FULL = { 1: 5.2, 2: 9.9, 5: 14.6, 4: 3.75 }, BASE = { 1: 0.1, 2: F2, 5: F3 };
     // 只切牆（cut_）、排煙罩（hood_）、樓梯（stair_）；一塊牆同時屬於兩面時，跟著比較低的那一面
     function sliced(m) {
-        const kind = m.name.slice(0, 4), rule = kind === 'stai' ? 'c = cutStair;' : kind === 'hood' ? 'c = cutBack;' : 'if (vCut.x < -7.6) c = cutSide; else if (vCut.x > 7.6) c = cutRight; else if (vCut.z > 3.9 && vCut.z < 4.3) c = cutFront; if (vCut.z < -4.195) c = min(c, cutBack);';
+        const thin = m.name === 'cut_fin' || m.name === 'cut_pane', kind = m.name.slice(0, 4) + (thin ? 'x' : ''), rule = thin ? 'if (abs(vCut.z - 4.07) < 0.2) c = cutFront; else if (vCut.z < -9.0) c = cutBack; else c = vCut.x < 0.0 ? cutSide : cutRight;' : kind === 'stai' ? 'c = cutStair;' : kind === 'hood' ? 'c = cutBack;' : 'bool wallIn = abs(vCut.x) > 7.605 || (abs(vCut.x) > 7.595 && vCut.x * vOut < -1.0); if (wallIn) c = vCut.x < 0.0 ? cutSide : cutRight; else if (vCut.z > 3.9 && vCut.z < 4.3) c = cutFront; if (vCut.z < -4.195) c = min(c, cutBack);';
         m.onBeforeCompile = sh => {
             sh.uniforms.cutBack = CUT.back; sh.uniforms.cutSide = CUT.side; sh.uniforms.cutRight = CUT.right; sh.uniforms.cutFront = CUT.front; sh.uniforms.cutStair = CUT.stair;
-            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; uniform float cutBack, cutSide, cutRight, cutFront, cutStair;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat c = 99.0; ' + rule + ' if (vCut.y > c) discard;');
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; varying float vOut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut = (modelMatrix * vec4(transformed, 1.0)).xyz; vOut = (modelMatrix * vec4(normal, 0.0)).x;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut; varying float vOut; uniform float cutBack, cutSide, cutRight, cutFront, cutStair;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat c = 99.0; ' + rule + ' if (vCut.y > c) discard;').replace('#include <aomap_fragment>', T.ShaderChunk.aomap_fragment.replace('* aoMapIntensity + 1.0;', '* aoMapIntensity + 1.0; if (abs(abs(vCut.x) - 7.6) < 0.005 && (vCut.x * vOut > 1.0 || abs(vCut.z - 4.07) < 0.09)) ambientOcclusion = max(ambientOcclusion, 0.93);'));   // 牆降下來才露出來的接觸面，烘焙時是黑的，補亮
         };
         m.customProgramCacheKey = () => 'cut-' + kind; return m;
+    }
+    // 貼著牆的那一面（櫃子背後）：烘焙時整片是黑的，牆降下來就露出髒髒的斑點，一律補成乾淨的亮度
+    function backed(m) {
+        m.onBeforeCompile = sh => {
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt, vFace;').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vFace = (modelMatrix * vec4(normal, 0.0)).xyz;');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt, vFace;').replace('#include <aomap_fragment>', T.ShaderChunk.aomap_fragment.replace('* aoMapIntensity + 1.0;', '* aoMapIntensity + 1.0; if ((abs(vAt.x) > 7.3 && vAt.x * vFace.x > 3.0) || (vAt.z > -4.22 && vAt.z < -3.95 && vFace.z < -0.5) || (vAt.z > -4.65 && vAt.z < -4.38 && vFace.z > 0.5)) ambientOcclusion = 0.92; else if (abs(vFace.y) < 0.3) ambientOcclusion = max(ambientOcclusion, 0.72);'));
+        }; m.customProgramCacheKey = () => 'backed';
     }
     /* 牆降下來以後的斷面：每層的牆照 cube.py、cafe.py、office.py、lounge.py 的位置，合成一片平的蓋子。R＝[左, 後, 右, 前]，D＝那個高度的門窗洞 [左, 右, 後, 前] */
     const capMat = new T.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.8 }), capInk = new T.MeshStandardMaterial({ color: '#1d1d1f', roughness: 0.45 });
@@ -179,7 +186,7 @@ function start() {
             const m = o.material; if (!m.transparent) m.aoMap = ao; m.envMap = studioEnv();
             m.envMapIntensity = carModel ? (m.name === 'car_glass' ? 1.15 : m.name === 'paint' || m.name === 'suv_body' ? 0.85 : m.name === 'gloss' ? 0.75 : m.metalness > 0.5 ? 1 : 0.35) : (m.metalness > 0.5 ? 1 : 0.3);
             m.needsUpdate = true;
-            if (/^(cut|hood|stair)_/.test(m.name) && name !== 'outside') { sliced(m); o.customDepthMaterial = sliceShadow[m.name.slice(0, 4)]; }
+            if (/^(cut|hood|stair)_/.test(m.name) && name !== 'outside') { sliced(m); o.customDepthMaterial = sliceShadow[m.name.slice(0, 4)]; } else if (m.aoMap && /^(cafe|office|lounge)$/.test(name)) backed(m);
             if (m.name.startsWith('bdoor_')) inner.push(o);
             o.castShadow = !m.transparent; o.receiveShadow = true;
         });
