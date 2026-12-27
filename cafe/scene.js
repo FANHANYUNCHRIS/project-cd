@@ -257,6 +257,7 @@ function start() {
         { const t = town.away.t, n = t === 999 ? (town.come.t > town.come.lit ? 'come' : 'gone') : t > 1 ? 'dark' : t === -1 ? 'open' : 'soon'; if (n !== stage2) { stage2 = n; light(); } }   // 關燈、車開走的那一刻馬上換光線
         if (lid.t !== lid.want) { const d = lid.want - lid.t, step = calm ? 1 : dt / 1.6; lid.t = Math.abs(d) <= step ? lid.want : lid.t + Math.sign(d) * step; hoist(lid.t); }
         lift.hold = Math.max(0, lift.hold - dt); const home = town.away.t, going = home >= 0 && home < 20, C = town.come, early = C.t >= 0, top = early ? C.t > C.up ? 1 : C.t > C.call ? 0 : 3 : going ? home < 7.6 ? 2 : 3 : lift.at, to = stops[top], here = Math.abs(lift.y - to) < 0.005;
+        if (going && home < 0.4) lift.y = to;   // 下班時電梯已經在三樓等，人才不會比車廂早進去
         lift.at = top;   // 最後停在哪層就留在哪層，不會自己跑
         gates.forEach(g => { const want = here && g.i === top && (early ? g.i ? C.t > C.up && C.t < C.done : C.t > C.call && C.t < C.up - 0.9 : going ? home < 7 : lift.hold > 0) ? 1 : 0; g.open += Math.max(-dt * 1.8, Math.min(dt * 1.8, want - g.open)); g.pair.forEach(({ g: m, s }) => { m.scale.x = 1 - g.open * 0.86; m.position.x = LX + s * (0.275 + g.open * 0.235); }); });
         if (!here && gates.every(g => g.open < 0.02)) { const d = to - lift.y; lift.y += Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(1.8, 0.2 + Math.abs(d) * 2.4)); if (Math.abs(to - lift.y) < 0.008) lift.y = to; }   // 要比上面 here 的 0.005 大，不然會停在差一點點的地方卡住
