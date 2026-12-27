@@ -184,7 +184,7 @@ function start() {
     const sliceShadow = Object.fromEntries(['cut_', 'hood_', 'stair_'].map(k => { const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); m.name = k; return [k.slice(0, 4), sliced(m)]; }));
 
     async function model(name) {
-        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : ['cafe', 'office', 'lounge', 'outside'].includes(name) ? 55 : 46;
+        const version = name === 'traffic2' ? 49 : (name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic') ? 48 : ['cafe', 'office', 'lounge', 'outside'].includes(name) ? 56 : 46;
         const [root, ao] = await Promise.all([loadGLB('cafe/models/' + name + '.glb?v=' + version), new T.TextureLoader().loadAsync('cafe/models/' + name + '-ao.webp?v=' + version)]);
         ao.flipY = false; ao.colorSpace = T.NoColorSpace;
         const carModel = name === 'car' || name === 'suv' || name === 'trash' || name === 'traffic' || name === 'traffic2' || name === 'van';
