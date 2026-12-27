@@ -96,9 +96,9 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
        後山岩壁一道瀑布，溪水從路底下過去、繞過店的右邊流進湖裡，再從園子前緣落下去。湖面比店低，樹都不會擋到店 */
     const yard = (x, z) => Math.hypot(x / 110, (z - 41) / (z < 41 ? 53 : 80)), POND = { x: 0, z: 61, a: 30, b: 11, y: -0.1 }, wave = () => 1,   // 湖刪掉了（擁有者 2026-12-27），這裡變成一片綠地，步道還是繞著它走
          pond = (x, z) => { const u = (x - POND.x) / POND.a, v = (z - POND.z) / POND.b; return Math.hypot(u, v) * wave(Math.atan2(v, u)); }, shore = (t, k) => [POND.x + Math.cos(t) * POND.a * k / wave(t), POND.z + Math.sin(t) * POND.b * k / wave(t)];
-    /* 一路上的風景（擁有者 2026-12-26：有什麼場景、風景都要加進去）：只用真實山路常見的地形和建築種類——山頂湖和湖裡的鳥居、奇岩、紅磚拱橋、纜車、紅葉、小神社、觀景台、山下的溫泉小村；
+    /* 山路沿途的茶園、土地公廟、老水泥橋、纜車與溫泉村；
        位置和造型都是自己設計的，不照任何一座真的山，也不寫地名 */
-    const VIA = { a: [190, 394], b: [322, 384] }, KEEP = [[-290, 84, 22], [-460, 500, 14], [-432, 110, 16], [-560, 130, 62], [-600, 360, 84], [520, 330, 26]], MILL = [[-690, 60], [-745, 170], [-790, 290]];
+    const VIA = { a: [190, 394], b: [322, 384] }, KEEP = [[-106, 286, 12], [-176, 495, 26], [154, 488, 24], [-290, 84, 22], [-460, 500, 14], [-432, 110, 16], [-560, 130, 62], [-600, 360, 84], [520, 330, 26]], PYLONS = [[-690, 60], [-745, 170], [-790, 290]];
     /* 左上、右上兩片山林（擁有者 2026-12-26 晚上：沒有設計）：樹長滿、梯田茶園、點著燈的步道、林間小屋、山頂觀景台 */
     const corner = (x, z) => S(300, 430, Math.abs(x)), FARM = [[-70, 286, 26], [60, 392, 32]], LODGE = [[-140, 268], [150, 276], [-20, 398], [-160, 384], [330, 384], [-320, 262]];
     const plain = (x, z) => { const h = RING(x, z, raw(x, z)); return h + (0.32 - h) * S(96, 90, Math.hypot(x, z - CIRCLE.z)); };
@@ -185,7 +185,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         return m;
     }
     season(ground, 'ground'); season(leaf, 'leaf'); season(petal, 'petal');
-    let ember = null, trail = null, flag = null, spark = null, fans = null, mouth = null, stream = null, lamps = [], rally = null, beams = [], puffs = null, cabins = null, steam = null, sails = null, town = null, clouds = null, stars = null, breeze = null, mist = null, extra = [], parked = [];
+    let ember = null, trail = null, flag = null, spark = null, fans = null, mouth = null, stream = null, lamps = [], rally = null, beams = [], puffs = null, cabins = null, steam = null, town = null, clouds = null, stars = null, breeze = null, mist = null, extra = [], parked = [];
     function* build() {
         scene.add(all);
         const walk = [];   // 繞湖步道、涼亭、白鳥都拿掉了，道路下方是一整片綠地（擁有者 2026-12-27），不要加回來
@@ -200,8 +200,14 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         const N = g.attributes.normal, MEADOW = ['#8ce052', '#4cc958', '#2aa88c'].map(k => new T.Color(k)), WOOD = ['#229954', '#167d64', '#175e8a'].map(k => new T.Color(k)), wood = (x, z, y) => { const n = 0.6 * noise(x / 85 + 3, z / 85 + 9) + 0.4 * noise(x / 34, z / 34 + 17), r = Math.hypot(x, z - CIRCLE.z), e = 1 + (r - CIRCLE.r) / 100; return S(0.25, 0.37, n + (e < 2.2 ? 0.42 * S(0.74, 0.82, e) * S(2.2, 1.9, e) - (Math.abs(x) > 92 && e < 1.1 ? S(12, 8, Math.abs(z - 36)) : 0) : 0) + 0.16 * S(-60, 60, y) + 0.12 * S(300, 520, Math.hypot(x, z * 1.1)) + 0.13 * S(180, 300, Math.abs(x)) + 0.17 * corner(x, z) - 0.5 * Math.max(S(96, 74, r), S(1.12, 0.96, yard(x, z)))); };
         const paint = (out, x, y, z, m, shade) => { const t = S(-215, 0, y), u = S(5, 105, y); out.copy(MEADOW[0]).lerp(MEADOW[1], t).lerp(MEADOW[2], u); c2.copy(WOOD[0]).lerp(WOOD[1], t).lerp(WOOD[2], u); out.lerp(c2, m).multiplyScalar(shade); }, STONE = new T.Color('#58646e'), STONE2 = new T.Color('#787061'), MOSS = new T.Color('#357a4f'), LAWN = new T.Color('#74d468'), BLOOM = new T.Color('#b6e088'), SNOW = new T.Color('#f5f9fa'), SAND = new T.Color('#e2e6dc'), SOIL = new T.Color('#9c8562'), cliff = k => S(0.54, 0.30, N.getY(k));   // 僅真正懸崖（>57°）才露岩壁，一般陡坡維持鮮翠植披，避免大片死灰水泥坡
         const span = l => l.map((v, i) => { let a = i, b = i; while (a > 0 && (v - l[a] < 3 * D - 0.1 || i - a < 3 && l[a + 1] - l[a] > D)) a--; while (b < l.length - 1 && (l[b] - v < 3 * D - 0.1 || b - i < 3 && l[b] - l[b - 1] > D)) b++; return [a, b]; }), SX = span(X), SZ = span(Z), tone = (i, j) => { const k = i * J + j, [i0, i1] = SX[i], [j0, j1] = SZ[j], a = H[i0 * J + j], b = H[i1 * J + j], d = H[i * J + j0], e = H[i * J + j1], w = X[i1] - X[i0], hump = (H[k] - (a + b + d + e) / 4) / w; return Math.max(0.56, Math.min(1.28, 0.68 + 0.48 * Math.max(0, N.getX(k) * -0.55 + N.getY(k) * 0.62 + N.getZ(k) * 0.42) + 1.65 * hump)); }, shades = [];
+        // 店後兩側的箭竹坡，邊緣用地形雜訊打散，留出公路與園區。
+        const meadow = (x, z, y) => z < -82 && z > -208 && Math.abs(x) < 230 && y > -63
+            ? S(1.1, 0.62, Math.hypot((Math.abs(x) - 146) / 68, (z + 145) / 46) + 0.22 * noise(x / 16, z / 16)) * S(10, 19, LAY(1, x, z)) : 0;
         for (const [i, x] of X.entries()) { if (i % 6 === 0) yield; Z.forEach((z, j) => { const k = i * J + j, m = tone(i, j); shades.push(m); paint(c, x, H[k], z, wood(x, z, H[k]) * 0.9, m); c.lerp(c2.copy(SOIL).multiplyScalar(m), 0.24 * S(0.54, 0.76, 0.65 * noise(x / 17 + 40, z / 17) + 0.35 * noise(x / 6, z / 6 + 80)) * S(0.25, 0.7, wood(x, z, H[k])));   // 樹林底下露出的土和落葉
-             const ck = cliff(k); if (ck > 0.01) { const rk = noise(x / 18 + 12, z / 18 + H[k] / 12), rmk = noise(x / 7, z / 7 + 33); c.lerp(c2.copy(STONE).lerp(STONE2, rk).lerp(MOSS, 0.48 * rmk).multiplyScalar(m), 0.78 * ck * (1 - 0.5 * corner(x, z))); } const e = yard(x, z); if (e < 1.5) { const p = pond(x, z); c.lerp(c2.copy(LAWN).multiplyScalar(m), 0.55 * S(1.15, 0.8, e) * (1 - ck)); const n = noise(x / 9 + 70, z / 7 + 4), o = S(0.6, 0.72, n) * S(1.6, 1.8, p) * S(1.05, 0.9, e) * S(84, 90, Math.hypot(x, z - CIRCLE.z)) * (1 - ck) * S(16, 24, z); c.lerp(c2.copy(noise(x / 16 + 9, z / 16) > 0.5 ? BLOOM : SNOW).multiplyScalar(m), 0.6 * o);  } col.push(c.r, c.g, c.b); }); }
+             const ck = cliff(k); if (ck > 0.01) { const rk = noise(x / 18 + 12, z / 18 + H[k] / 12), rmk = noise(x / 7, z / 7 + 33); c.lerp(c2.copy(STONE).lerp(STONE2, rk).lerp(MOSS, 0.48 * rmk).multiplyScalar(m), 0.78 * ck * (1 - 0.5 * corner(x, z))); } const e = yard(x, z); if (e < 1.5) { const p = pond(x, z); c.lerp(c2.copy(LAWN).multiplyScalar(m), 0.55 * S(1.15, 0.8, e) * (1 - ck)); const n = noise(x / 9 + 70, z / 7 + 4), o = S(0.6, 0.72, n) * S(1.6, 1.8, p) * S(1.05, 0.9, e) * S(84, 90, Math.hypot(x, z - CIRCLE.z)) * (1 - ck) * S(16, 24, z); c.lerp(c2.copy(noise(x / 16 + 9, z / 16) > 0.5 ? BLOOM : SNOW).multiplyScalar(m), 0.6 * o);  }
+             const grass = meadow(x, z, H[k]);
+             if (grass) c.lerp(c2.set('#86bd58').multiplyScalar(m), grass * 0.88);
+             col.push(c.r, c.g, c.b); }); }
         g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const hill = new T.Mesh(g, ground); hill.frustumCulled = false; hill.receiveShadow = true; all.add(hill);
         { const cp = [], cc = [], ci = [], A = [-9, -7.5, -6, -4.5, -3, -2, -1, -0.4, 0.05, 0.1, 1.5, 3, 5, 7, 9.5, 12, 15, 18, 21, 24, 27, 30, 32], B = [-20, -18, -16, -14, -12.5, -11, -9.8, -8.6, -7.6, -7.3, -5, -2.5, 0, 2.5, 5, 7.3, 7.6, 8.6, 9.8, 11, 12.5, 14, 16, 18, 20];
             PORTAL.forEach(q => { const o = cp.length / 3; A.forEach(v => B.forEach(s => { const t = v > 3 ? 3 + (v - 3) * (q.far - 3) / 29 : v, x = q.x + q.dx * t - q.dz * s, z = q.z + q.dz * t + q.dx * s, up = cover(q, t, s, x, z), base = land(x, z) - 0.3; cp.push(x, t === 0.05 && Math.abs(s) < 7.5 ? q.y + 5.6 : up > 0.02 ? base + up - 0.4 * Math.max(0, 1 - up) : Math.min(base, q.y + 7) - 5, z); }));   // 0.05 那一排垂到門框後面，門框和山坡之間不留縫
@@ -211,9 +217,32 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
             cg.setAttribute('color', new T.Float32BufferAttribute(cc, 3)); const lid = new T.Mesh(cg, ground); lid.frustumCulled = false; lid.receiveShadow = true; all.add(lid); }
         // 樹：排得均勻、長成一片一片的樹林，中間留乾淨的草坡；顏色跟著所在的山坡走，遠看是整片柔順的綠，不會一點一點很碎（擁有者 2026-12-26：樹看起來很破爛）
         const spots = [[], []], find = (l, v) => { let a = 0, b = l.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (l[m] <= v) a = m; else b = m; } return v - l[a] < l[b] - v ? a : b; };
-        const plant = function* (x0, x1, z0, z1, gap, size, skip) { for (let x = x0, i = 0; x < x1; x += gap, i++, yield) for (let z = z0, j = 0; z < z1; z += gap, j++) { const q = i * 517 + j * 3.3 + gap, px = x + (dice(q) - 0.5) * gap * 0.8 + (j % 2) * gap * 0.5, pz = z + (dice(q + 1) - 0.5) * gap * 0.8; if (skip && skip(px, pz)) continue; const y = land(px, pz), m = wood(px, pz, y); const wild = corner(px, pz) > 0.6; if (m < 0.35 + 0.4 * dice(q + 2)) continue; if ((FARM.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 4) || LODGE.some(([a, b]) => Math.hypot(px - a, pz - b) < 10))) continue; const d = near(px, pz)[0]; if (pz > 550 && (inCity(px, pz) || inCity(px + 9, pz) || inCity(px - 9, pz) || inCity(px, pz + 9) || inCity(px, pz - 9) || Math.abs(px - CITY.x) < 24 && pz < 580) || pz > 540 && Math.abs(px - river(pz)) < 24 || d < 14 || cliff(find(X, px) * J + find(Z, pz)) > (wild ? 2 : 0.55) || below(px, pz, 12) < 1e8 || GATE.some(g => Math.hypot(g.x - px, g.z - pz) < 13) || BROOK.some(p => Math.abs(p.x - px) < 9 && Math.abs(p.z - pz) < 9) || Math.hypot(px, pz) < 64 || yard(px, pz) < 0.98 || (Math.abs(px) < 80 && pz > -15 && pz < 60) || rill(px, pz)[0] < 9 || COURSE[0].ends.some(p => Math.hypot(p.x - px, p.z - pz) < 14) || KEEP.some(([a, b, q]) => Math.hypot(px - a, pz - b) < q) || MILL.some(([a, b]) => Math.hypot(px - a, pz - b) < 14) || INNS.some(p => Math.hypot(p[0] - px, p[1] - pz) < 13) || px > 186 && px < 316 && Math.abs(pz - 133) < 15) continue;
-            spots[noise(px / 60 + 50, pz / 60) + 0.25 * (dice(q + 3) - 0.5) + 0.12 * S(0, 75, y) > 0.5 ? 0 : 1].push([px, y - 0.5, pz, size * (0.82 + 0.36 * dice(q + 4)) * (0.7 + 0.3 * S(0.35, 0.9, m)) * (0.6 + 0.4 * S(14, 40, d)), q, m, shades[find(X, px) * J + find(Z, pz)]]); } };
-        const inner = (x, z) => Math.abs(x) < 440 && z > -200 && z < 560, G = small ? 8.4 : 6.8; yield* plant(-440, 440, -200, 560, G, G / 5.2); yield* plant(-900, 900, -520, 700, G * 1.8, G / 2.9, inner); const mid = spots.map(l => l.length); yield* plant(-1800, 1800, -1300, 1200, G * 3.1, G / 3.4, (x, z) => Math.abs(x) < 900 && z > -520 && z < 700); const FAR = spots.flatMap((l, t) => l.splice(mid[t]));
+        // 只在已有兩種樹的分區換樹，避免多開繪製批次。闊葉每棵多六個三角形。
+        const forestCells = new Map(), changes = [];
+        let extraBroadleaf = 0;
+        const plant = function* (x0, x1, z0, z1, gap, size, skip) { for (let x = x0, i = 0; x < x1; x += gap, i++, yield) for (let z = z0, j = 0; z < z1; z += gap, j++) { const q = i * 517 + j * 3.3 + gap, px = x + (dice(q) - 0.5) * gap * 0.8 + (j % 2) * gap * 0.5, pz = z + (dice(q + 1) - 0.5) * gap * 0.8; if (skip && skip(px, pz)) continue; const y = land(px, pz), m = wood(px, pz, y); const wild = corner(px, pz) > 0.6; if (m < 0.35 + 0.4 * dice(q + 2)) continue; if ((FARM.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 4) || LODGE.some(([a, b]) => Math.hypot(px - a, pz - b) < 10))) continue; const d = near(px, pz)[0]; if (pz > 550 && (inCity(px, pz) || inCity(px + 9, pz) || inCity(px - 9, pz) || inCity(px, pz + 9) || inCity(px, pz - 9) || Math.abs(px - CITY.x) < 24 && pz < 580) || pz > 540 && Math.abs(px - river(pz)) < 24 || d < 14 || cliff(find(X, px) * J + find(Z, pz)) > (wild ? 2 : 0.55) || below(px, pz, 12) < 1e8 || GATE.some(g => Math.hypot(g.x - px, g.z - pz) < 13) || BROOK.some(p => Math.abs(p.x - px) < 9 && Math.abs(p.z - pz) < 9) || Math.hypot(px, pz) < 64 || yard(px, pz) < 0.98 || (Math.abs(px) < 80 && pz > -15 && pz < 60) || rill(px, pz)[0] < 9 || COURSE[0].ends.some(p => Math.hypot(p.x - px, p.z - pz) < 14) || KEEP.some(([a, b, q]) => Math.hypot(px - a, pz - b) < q) || PYLONS.some(([a, b]) => Math.hypot(px - a, pz - b) < 14) || INNS.some(p => Math.hypot(p[0] - px, p[1] - pz) < 13) || px > 186 && px < 316 && Math.abs(pz - 133) < 15) continue;
+            if (meadow(px, pz, y) > 0.25) continue;
+            // 只調主山林相，保留遠山與園區的配置。低處偏闊葉，中段偏柳杉。
+            const band = inner(px, pz) && Math.hypot(px, pz) > 150;
+            const chance = band ? 0.14 + 0.69 * S(-165, -113, y) : 0.5 + 0.12 * S(0, 75, y);
+            const value = noise(px / 60 + 50, pz / 60) + 0.25 * (dice(q + 3) - 0.5);
+            const old = value + 0.12 * S(0, 75, y) > 0.5 ? 0 : 1;
+            if (band) {
+                const cell = Math.floor(px / 300) * 10 + Math.floor(pz / 300);
+                forestCells.set(cell, (forestCells.get(cell) || 0) | (1 << old));
+                const next = value > 1 - chance ? 0 : 1;
+                if (next !== old) changes.push([cell, old, spots[old].length]);
+            }
+            spots[old].push([px, y - 0.5, pz, size * (0.82 + 0.36 * dice(q + 4)) * (0.7 + 0.3 * S(0.35, 0.9, m)) * (0.6 + 0.4 * S(14, 40, d)), q, m, shades[find(X, px) * J + find(Z, pz)]]); } };
+        const inner = (x, z) => Math.abs(x) < 440 && z > -200 && z < 560, G = small ? 8.4 : 6.8; yield* plant(-440, 440, -200, 560, G, G / 5.2);
+        for (const [cell, old, i] of changes) {
+            if (forestCells.get(cell) !== 3 || (!old && extraBroadleaf >= 2000)) continue;
+            spots[1-old].push(spots[old][i]);
+            spots[old][i] = null;
+            extraBroadleaf += old ? -1 : 1;
+        }
+        for (const t of [0,1]) spots[t] = spots[t].filter(Boolean);
+        yield* plant(-900, 900, -520, 700, G * 1.8, G / 2.9, inner); const mid = spots.map(l => l.length); yield* plant(-1800, 1800, -1300, 1200, G * 3.1, G / 3.4, (x, z) => Math.abs(x) < 900 && z > -520 && z < 700); const FAR = spots.flatMap((l, t) => l.splice(mid[t]));
         // 兩段林蔭路：山下一段高高的杉木夾道、湖下面一段圓樹搭成的綠色隧道
         K0.C.forEach((p, i) => { const cedar = p.x > 0 && p.x < 225 && p.z > 512 && p.z < 545, green = p.x > -110 && p.x < 112 && p.z > 236 && p.z < 252; if (i % 3 || !(cedar || green) || K0.kind[i]) return; for (const s of [-1, 1]) { const o = s * (cedar ? 8.6 : 6.6), x = p.x - Math.sin(K0.way[i]) * o, z = p.z + Math.cos(K0.way[i]) * o; if (near(x, z)[0] < 5.8 || GATE.some(g => Math.hypot(g.x - x, g.z - z) < 12) || BROOK.some(q => Math.hypot(q.x - x, q.z - z) < 9) || rill(x, z)[0] < 6 || INNS.some(q => Math.hypot(q[0] - x, q[1] - z) < 10)) continue; spots[cedar ? 0 : 1].push([x, land(x, z) - 0.5, z, (cedar ? 2 : 1.5) * (0.92 + 0.16 * dice(i + s)), i + s, 0.9, 1]); } });
         // 店後面的進貨車道（擁有者 2026-12-26：很隱密，一般人不會發現）：兩側種樹，但不蓋住路面，才看得出是一個正圓
@@ -221,7 +250,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         const profile = (l, n) => { const g = new T.LatheGeometry(l.map(([r, y]) => new T.Vector2(r, y)), n); const P = g.attributes.position, N = g.attributes.normal, k = []; for (let i = 0; i < P.count; i++) { const v = new T.Vector3(N.getX(i) * 0.55, Math.abs(N.getY(i)) * 0.5 + 0.8, N.getZ(i) * 0.55).normalize(); N.setXYZ(i, v.x, v.y, v.z); const h = Math.max(0, Math.min(1, P.getY(i) / l[l.length - 1][1])); // 日系動漫樹冠明暗：頂端陽光暖金嫩綠、底部清透青翠陰影
             k.push(0.48 + 0.72 * h * h, 0.74 + 0.42 * h, 1.02 - 0.34 * h); } g.setAttribute('color', new T.Float32BufferAttribute(k, 3)); return g; };
         const pine = profile([[1.55, 0.2], [2.03, 1.7], [1.22, 3.6], [0, 5.8]], 6), ball = profile([[1.45, 0.2], [2.55, 1.7], [2.05, 3.25], [0, 4.0]], 7); leaf.vertexColors = true; leaf.side = T.DoubleSide;
-        const zone = (l, cell) => { const g = new Map(); l.forEach(q => { const k = Math.floor(q[0] / cell) + ',' + Math.floor(q[2] / cell); if (!g.has(k)) g.set(k, []); g.get(k).push(q); }); return [...g.values()]; }; for (const [t, geo] of [pine, ball].entries()) for (const part of zone(spots[t], 300)) { yield; const m = new T.InstancedMesh(geo, leaf, part.length); for (const [n, [x, y, z, s, i, w, k]] of part.entries()) { const w1 = 0.84 + 0.32 * dice(i + 0.7); obj.position.set(x, y, z); obj.rotation.set(0.13 * (dice(i + 0.8) - 0.5), i, 0.13 * (dice(i + 0.9) - 0.5)); obj.scale.set(s * w1, s * (0.8 + dice(i + 0.2) * 0.5), s * (1.95 - w1) * 0.98); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, k * (1.02 + 0.14 * (dice(i + 0.4) - 0.5) + (t ? 0.07 : -0.03))); m.setColorAt(n, c); } m.computeBoundingSphere(); all.add(m); }
+        const zone = (l, cell) => { const g = new Map(); l.forEach(q => { const k = Math.floor(q[0] / cell) + ',' + Math.floor(q[2] / cell); if (!g.has(k)) g.set(k, []); g.get(k).push(q); }); return [...g.values()]; }; for (const [t, geo] of [pine, ball].entries()) for (const part of zone(spots[t], 300)) { yield; const m = new T.InstancedMesh(geo, leaf, part.length); for (const [n, [x, y, z, s, i, w, k]] of part.entries()) { const w1 = 0.84 + 0.32 * dice(i + 0.7); obj.position.set(x, y, z); obj.rotation.set(0.13 * (dice(i + 0.8) - 0.5), i, 0.13 * (dice(i + 0.9) - 0.5)); obj.scale.set(s * w1, s * (0.8 + dice(i + 0.2) * 0.5) * (!t && y > -145 && y < -45 && inner(x, z) && Math.hypot(x, z) > 150 ? 1.48 : 1), s * (1.95 - w1) * 0.98); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, k * (1.02 + 0.14 * (dice(i + 0.4) - 0.5) + (t ? 0.07 : -0.03))); m.setColorAt(n, c); } m.computeBoundingSphere(); all.add(m); }
         const merge = list => { const g = new T.BufferGeometry(), l = list.map(q => q.index ? q.toNonIndexed() : q); for (const n of ['position', 'normal', 'color']) g.setAttribute(n, new T.Float32BufferAttribute(l.flatMap(q => [...q.attributes[n].array]), 3)); return g; };
         yield;
         {   // 左右和後面的遠山：一叢五棵，省效能又看得出是樹林（擁有者 2026-12-26：這邊也要設計）
@@ -254,7 +283,10 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         const rp = [], rc = [], rn = [], strip = (k, i, a0, ya, b0, yb, tint) => { const q = [0, 1].flatMap(e => { const j = Math.min(i + e, k.N - 1), p = k.C[j], s = -Math.sin(k.way[j]), t = Math.cos(k.way[j]), g = k.grow ? k.grow[j] : 0, a = Math.abs(a0) > 2 ? a0 + Math.sign(a0) * g : a0, b = Math.abs(b0) > 2 ? b0 + Math.sign(b0) * g : b0; return [[p.x + s * a, p.y + ya, p.z + t * a], [p.x + s * b, p.y + yb, p.z + t * b]]; }); c.set(tint); for (const v of [0, 1, 2, 2, 1, 3]) { rp.push(...q[v]); rn.push(0, 1, 0); rc.push(c.r, c.g, c.b); } };
         yield;
         // 護欄：彎道兩側（橋上本來就有）
-        COURSE.forEach(k => { const curve = k.way.map((_, i) => { const a = k.way[Math.max(0, i - 3)], b = k.way[Math.min(k.N - 1, i + 3)]; return Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) / (6 * STEP); }); for (let i = 1; i < k.N - 2; i++) if (!k.kind[i] && !k.kind[i + 1] && Math.max(...curve.slice(Math.max(0, i - 5), i + 6)) > 0.018) for (const s of [-1, 1]) { strip(k, i, s * (WIDE + 0.45), 0.35, s * (WIDE + 0.45), 1.05, '#eef0f2'); strip(k, i, s * (WIDE + 0.45), 1.05, s * (WIDE + 0.62), 1.05, '#ffffff'); } });
+        const reflectors = [];
+        COURSE.forEach(k => { const curve = k.way.map((_, i) => { const a = k.way[Math.max(0, i - 3)], b = k.way[Math.min(k.N - 1, i + 3)]; return Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) / (6 * STEP); }); for (let i = 1; i < k.N - 2; i++) if (!k.kind[i] && !k.kind[i + 1] && Math.max(...curve.slice(Math.max(0, i - 5), i + 6)) > 0.018) for (const s of [-1, 1]) { strip(k, i, s * (WIDE + 0.45), 0.35, s * (WIDE + 0.45), 1.05, '#eef0f2'); strip(k, i, s * (WIDE + 0.45), 1.05, s * (WIDE + 0.62), 1.05, '#ffffff');
+            if (k === K0 && reflectors.length < 320 && i % 4 === 0 && Math.hypot(k.C[i].x, k.C[i].z) > 205) reflectors.push([i, s]);
+        } });
         // 起跑線、終點線：黑白方格
         for (const q of [LINE, GOAL]) { const p = K0.P[q], a = K0.dir[q], n = [-Math.sin(a), Math.cos(a)], u = [Math.cos(a), Math.sin(a)]; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { c.set((i + j) % 2 ? '#1d1d1f' : '#ffffff'); const o = -1.3 - 2.6 + i * 0.65, l = 3.4 + j * 0.65, at = (x, z) => [p.x + n[0] * (o + x) + u[0] * (l + z), p.y + 0.1, p.z + n[1] * (o + x) + u[1] * (l + z)]; for (const [x, z] of [[0, 0], [0, 0.65], [0.65, 0], [0.65, 0], [0, 0.65], [0.65, 0.65]]) { rp.push(...at(x, z)); rn.push(0, 1, 0); rc.push(c.r, c.g, c.b); } } }
         // 一個方塊：站在 (x, y, z)，沿著路的方向 long、高 h、橫的 w
@@ -361,8 +393,47 @@ for (const V of [VISIT, EAST]) for (let i = 0; i < V.N - 1; i++) { if (i < V.b -
         });
         yield;
         const gable = (x, y, z, a, long, h, w, tint) => { const u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], at = (l, t, s) => [x + u[0] * l + v[0] * s, y + t, z + u[1] * l + v[1] * s], m = w / 2, e = long / 2, k = Math.hypot(h, m); for (const s of [-1, 1]) quad([at(-e, 0, s * m), at(-e, h, 0), at(e, 0, s * m), at(e, h, 0)], [v[0] * s * h / k, m / k, v[1] * s * h / k], tint); for (const s of [-1, 1]) quad([at(s * (e - 0.5), 0, -m), at(s * (e - 0.5), h, 0), at(s * (e - 0.5), 0, m), at(s * (e - 0.5), h, 0)], [u[0] * s, 0, u[1] * s], '#e9e7e2'); };
-        const gate = (x, y, z, a, k) => { const n = [-Math.sin(a), Math.cos(a)], R = '#cf3f31'; for (const s of [-1, 1]) block(x + n[0] * s * 3 * k, y - 2, z + n[1] * s * 3 * k, a, 0.7 * k, 7 * k + 2, 0.7 * k, R); block(x, y + 5.2 * k, z, a, 0.5 * k, 0.55 * k, 7.6 * k, R); block(x, y + 6.8 * k, z, a, 0.8 * k, 0.6 * k, 9 * k, R); block(x, y + 7.4 * k, z, a, 1.1 * k, 0.3 * k, 9.8 * k, '#1d1d1f'); };
-        { const [x, z] = [-290, 84], y = land(x, z); block(x, y - 4, z, 0, 15, 4.6, 12, '#cfd3d0'); block(x, y + 0.6, z - 1, 0, 8.4, 4.4, 6.4, '#f2efe8'); block(x, y + 0.6, z + 2.4, 0, 2.6, 3.2, 0.4, '#7a2f2a'); gable(x, y + 5, z - 1, 0, 12, 4, 10.4, '#2b3034'); gate(x, y - 1, z + 14, -PI / 2, 1.1); }   // 小神社
+        // 圓潤的樹冠、爐身和雲團共用分圈曲面，直接寫入靜態批次。
+        const oval = (x, y, z, rx, ry, rz, color, n = 8) => {
+            const point = (i, j) => {
+                const a = i * 2 * PI / n, b = (j - 2) * PI / 4;
+                return [x + rx * Math.cos(a) * Math.cos(b), y + ry * Math.sin(b), z + rz * Math.sin(a) * Math.cos(b)];
+            };
+            for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) {
+                const a = (i + 0.5) * 2 * PI / n, b = (j - 1.5) * PI / 4;
+                quad([point(i,j), point(i,j+1), point(i+1,j), point(i+1,j+1)],
+                    [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)], color);
+            }
+        };
+        for (const [i, s] of reflectors) {
+            const p = K0.C[i], a = K0.way[i], d = s * (WIDE + 0.52 + K0.grow[i]);
+            block(p.x - Math.sin(a) * d, p.y + 1.03, p.z + Math.cos(a) * d, a, 0.09, 0.2, 0.17, '#ffc558');
+        }
+        {   // 土地公廟：石埕、紅瓦翹脊、神龕與香爐，老榕樹垂下氣根。
+            const x = -290, z = 84, y = land(x,z) + 0.8, red = '#a74230';
+            block(x,y-5,z,0,9,5,8,'#aaa99b');
+            block(x,y,z-0.6,0,4,2.7,3.2,'#dfd6bc');
+            block(x,y,z+1.03,0,2.2,2.3,0.12,'#472e24');
+            block(x,y+0.45,z+1.16,0,2,0.5,0.42,red);
+            block(x,y+2.22,z+1.12,0,1.4,0.38,0.15,'#b98941');
+            gable(x,y+2.7,z-0.3,0,5.6,1.18,4.8,red);
+            block(x,y+3.8,z-0.3,0,5.8,0.22,0.3,'#c05b39');
+            for (const s of [-1,1]) {
+                block(x+s*1.75,y,z+1.68,0,0.28,2.75,0.28,red);
+                block(x+s*2.8,y+3.94,z-0.3,0,0.32,0.42,0.3,red);
+                block(x+s*0.53,y+0.87,z+2.8,0,0.14,0.27,0.17,'#806039');
+            }
+            block(x,y,z+2.8,0,0.52,0.65,0.52,'#75634b');
+            oval(x,y+0.79,z+2.8,0.55,0.37,0.48,'#977342');
+            for (let i=-1;i<=1;i++) block(x+i*0.12,y+1,z+2.8,0,0.035,0.56,0.035,red);
+            const b = x-7, h = land(b,z);
+            block(b,h-2,z,0,1.9,9,1.7,'#625342');
+            for (let i=0;i<9;i++) {
+                const u=b+3.1*Math.cos(i*2.4), v=z+3*Math.sin(i*2.4);
+                oval(u,h+7+dice(i)*2,v,4,2.7,3.7,i%2?'#31754b':'#428751');
+                block(u,h-3,v,0,0.15,10,0.15,'#6c5c47');
+            }
+        }
         const pane = [], warm = (x, y, z, a, long, h, o) => { const u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]]; for (const s of [-1, 1]) { const q = [[-long / 2, 0], [-long / 2, h], [long / 2, 0], [long / 2, h]].map(([l, t]) => [x + u[0] * l + v[0] * s * o, y + t, z + u[1] * l + v[1] * s * o]); for (const i of [0, 1, 2, 2, 1, 3]) pane.push(...q[i]); quad(q, [v[0] * s, 0, v[1] * s], '#4b535c'); } };
         INNS.forEach(([x, z, a, i]) => { const y = land(x, z), two = i % 3 === 0, l = 11 + 3 * (i % 2), h = two ? 7.4 : 4.2; block(x, y - 5, z, a, l + 1, 5.4, 9, '#b9beba'); block(x, y + 0.4, z, a, l, h, 7.6, i % 2 ? '#f4f2ec' : '#e6e2d9'); gable(x, y + 0.4 + h, z, a, l + 2.4, 3.2, 10.6, i % 4 === 1 ? '#4a5560' : '#30353a'); warm(x, y + 1.6, z, a, l * 0.72, 1.7, 3.86); if (two) warm(x, y + 5, z, a, l * 0.72, 1.6, 3.86); });
         {   // 觀景台：在右邊轉彎的外側，白色平台和欄杆
@@ -371,15 +442,111 @@ for (const V of [VISIT, EAST]) for (let i = 0; i < V.N - 1; i++) { if (i < V.b -
             for (const [i, p] of ROPE.entries()) { const end = i === 0 || i === ROPE.length - 1, g = land(p.x, p.z); if (end) { block(p.x, g - 4, p.z, PI / 2, 14, p.y - g + 2.6, 9, '#f4f4f2'); block(p.x, p.y + 2.4, p.z, PI / 2, 17, 0.7, 12, '#1d1d1f'); } else { block(p.x, g - 3, p.z, PI / 2, 1, p.y - g + 3, 1, '#c3c9cf'); block(p.x, p.y, p.z, PI / 2, 0.8, 0.6, 7, '#c3c9cf'); } }
             for (let i = 0; i < ROPE.length - 1; i++) for (const o of [-2.8, 2.8]) for (let j = 0; j < 8; j++) { const at = t => { const a = ROPE[i], b = ROPE[i + 1]; return [a.x + (b.x - a.x) * t + o, a.y + (b.y - a.y) * t - 16 * t * (1 - t) * 0.6, a.z + (b.z - a.z) * t]; }, p = at(j / 8), q = at((j + 1) / 8); quad([p, [p[0], p[1] + 0.22, p[2]], q, [q[0], q[1] + 0.22, q[2]]], [1, 0, 0], '#2a2d31'); }
             const parts = [new T.BoxGeometry(3.4, 3.2, 4.4).translate(0, -4.6, 0), new T.BoxGeometry(0.24, 3.2, 0.24).translate(0, -1.6, 0), new T.BoxGeometry(3.5, 1.3, 4.5).translate(0, -4.3, 0)].map((q, i) => { q.setAttribute('color', new T.Float32BufferAttribute(new Array(q.attributes.position.count).fill(i ? [0.13, 0.15, 0.17] : [1, 1, 1]).flat(), 3)); return q; }); cabins = new T.InstancedMesh(merge(parts), tar, 8); cabins.frustumCulled = false; all.add(cabins); }
-        {   // 紅磚拱橋：跨過溪谷，橋上不走車
+        {   // 老水泥拱橋：保留原有跨距，橋腹較暗，頂部加舊式欄杆。
             const [ax, az] = VIA.a, [bx, bz] = VIA.b, L = Math.hypot(bx - ax, bz - az), y1 = Math.min(land(ax, az), land(bx, bz)) + 3, foot = Math.min(...BROOK.filter(p => Math.abs(p.z - 389) < 14).map(p => p.y)) - 3, H = y1 - foot, n = 6, w = L / n, sh = new T.Shape([[0, 0], [L, 0], [L, H], [0, H]].map(([x, y]) => new T.Vector2(x, y))); for (let i = 0; i < n; i++) { const m = (i + 0.5) * w, q = w * 0.37, t = H - 3.4 - q, h = new T.Path(); h.moveTo(m - q, 0.1); h.lineTo(m + q, 0.1); h.lineTo(m + q, t); h.absarc(m, t, q, 0, PI, false); h.lineTo(m - q, 0.1); sh.holes.push(h); }
-            const q = new T.ExtrudeGeometry(sh, { depth: 6, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, -3).toNonIndexed(), P = q.attributes.position, k = []; for (let i = 0; i < P.count; i++) { c.set(P.getY(i) > H - 0.1 ? '#c9a08e' : '#a9543f'); k.push(c.r, c.g, c.b); } q.setAttribute('color', new T.Float32BufferAttribute(k, 3)); const m = new T.Mesh(q, tar); m.position.set(ax, foot, az); m.rotation.y = -Math.atan2(bz - az, bx - ax); m.frustumCulled = false; all.add(m); }
+            const q = new T.ExtrudeGeometry(sh, { depth: 6, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, -3).toNonIndexed(), P = q.attributes.position, k = []; for (let i = 0; i < P.count; i++) { c.set(P.getY(i) > H - 0.1 ? '#bcbdb1' : P.getY(i) < H * 0.35 ? '#777e74' : '#999e93'); k.push(c.r, c.g, c.b); } q.setAttribute('color', new T.Float32BufferAttribute(k, 3)); const m = new T.Mesh(q, tar); m.position.set(ax, foot, az); m.rotation.y = -Math.atan2(bz - az, bx - ax); m.frustumCulled = false; all.add(m);
+            const a = Math.atan2(bz-az,bx-ax);
+            for (const s of [-2.7,2.7]) {
+                const x=ax-Math.sin(a)*s, z=az+Math.cos(a)*s;
+                block(x,y1+0.87,z,a,L,0.2,0.28,'#b8b9ae',0);
+                for (let i=0;i<=36;i++) block(x+i*L/36*Math.cos(a),y1,z+i*L/36*Math.sin(a),a,0.28,0.9,0.28,'#93998f');
+            }
+        }
         {   // 奇岩：左後方一排尖尖的岩峰
             const cone = new T.CylinderGeometry(0.16, 1, 1, 6, 3).translate(0, 0.5, 0), P = cone.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = 1 + 0.4 * (dice(Math.round(Math.atan2(P.getZ(i), P.getX(i)) * 3) + Math.round(y * 3) * 9) - 0.5); P.setX(i, P.getX(i) * k + 0.16 * Math.sin(y * 5)); P.setZ(i, P.getZ(i) * k); } cone.computeVertexNormals(); cone.setAttribute('color', new T.Float32BufferAttribute(new Array(P.count * 3).fill(1), 3)); const m = new T.InstancedMesh(cone, leaf, 34);
             for (let i = 0; i < 34; i++) { const u = dice(i + 21) * 2 - 1, x = -560 + u * 62, z = 130 + (dice(i + 55) - 0.5) * 44, h = (30 + 44 * dice(i + 88)) * (1 - 0.55 * u * u); obj.position.set(x, land(x, z) - 8, z); obj.rotation.set(0.12 * (dice(i) - 0.5), i * 2.1, 0.16 * (dice(i + 5) - 0.5)); obj.scale.set(7 + 6 * dice(i + 3), h, 7 + 6 * dice(i + 9)); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, c.set(['#9aa29f', '#8a928f', '#aab1ad'][i % 3])); } m.frustumCulled = false; all.add(m); }
-        /* 左右兩邊的遠山（擁有者 2026-12-26：這邊也要設計）：左邊山脊上五座白色風車、山頭一圈圈的茶園；右邊一道長瀑布、紅葉裡的五層塔、山頂的白色天文台 */
+        // 遠山稜線的高壓電塔與茶園
         const surf = (x, z) => { let i = find(X, x), j = find(Z, z); if (X[i] > x) i--; if (Z[j] > z) j--; const u = (x - X[i]) / (X[i + 1] - X[i]), v = (z - Z[j]) / (Z[j + 1] - Z[j]), a = H[i * J + j], b = H[i * J + J + j], d = H[i * J + j + 1], e = H[i * J + J + j + 1]; return u + v < 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v); };
-        { const hub = MILL.map(([x, z]) => { const y = surf(x, z); block(x, y - 6, z, 0, 4.4, 40, 4.4, '#eef0f2'); block(x, y + 30, z, 0, 3, 40, 3, '#f7f8f9'); block(x, y + 69, z + 1, PI / 2, 9, 4, 4, '#ffffff'); return [x, y + 71, z + 6.4]; }), blade = [0, 1, 2].map(i => { const q = new T.CylinderGeometry(0.5, 1.7, 36, 5).scale(1, 1, 0.35).translate(0, 18, 0).rotateZ(i * 2 * PI / 3); q.setAttribute('color', new T.Float32BufferAttribute(new Array(q.attributes.position.count * 3).fill(1), 3)); return q; }); sails = new T.InstancedMesh(merge(blade), tar, hub.length); sails.at = hub; sails.frustumCulled = false; all.add(sails); }
+        // 塔身四面交叉斜撐，電線的垂度只在建山時算一次。
+        const beam = (p,q,w,color) => {
+            for (const d of [[w,0,0],[0,0,w],[0,w,0]]) {
+                const shift = (v,s) => v.map((u,i) => u+s*d[i]);
+                quad([shift(p,-1),shift(p,1),shift(q,-1),shift(q,1)],[0,1,0],color);
+            }
+        };
+        const steel = '#788583';
+        PYLONS.forEach(([x,z],i) => {
+            const y=surf(x,z), cornerAt=(j,h) => {
+                const r=6-4.8*h/52;
+                return [x+(j%4<2?r:-r),y+h,z+((j+1)%4<2?r:-r)];
+            };
+            for (let j=0;j<4;j++) {
+                const [u,,v]=cornerAt(j,0);
+                beam([u,Math.min(y-1,surf(u,v)-1),v],cornerAt(j,0),0.32,steel);
+                for (let h=0;h<52;h+=6.5) {
+                    const a=cornerAt(j,h), b=cornerAt(j+1,h), c=cornerAt(j,h+6.5), d=cornerAt(j+1,h+6.5);
+                    beam(a,c,0.28,steel); beam(a,d,0.13,steel); beam(b,c,0.13,steel); beam(c,d,0.16,steel);
+                }
+            }
+            for (const h of [36,43,50]) {
+                const span=h===43?11:8;
+                block(x,y+h,z,0,2*span,0.55,0.7,steel);
+                for (const s of [-1,1]) {
+                    beam([x,y+h-4,z],[x+s*span,y+h,z],0.18,steel);
+                    block(x+s*span,y+h-2,z,0,0.4,2,0.4,'#485854');
+                    if (!i) continue;
+                    const [u,v]=PYLONS[i-1], dy=surf(u,v)-y;
+                    const wire=t=>[x+(u-x)*t+s*span,y+h-2+dy*t-24*t*(1-t),z+(v-z)*t];
+                    for(let j=0;j<10;j++) beam(wire(j/10),wire((j+1)/10),0.065,'#495655');
+                }
+            }
+        });
+        // 遠谷雲海只在後山，雲頂低於店面，實體曲面靠深度測試互相遮蔽。
+        for (const side of [-1,1]) for (let i=0;i<38;i++) {
+            const q=i+side*90, x=side*(210+490*dice(q)), z=-430-170*dice(q+0.3);
+            oval(x,-62+9*dice(q+0.4),z,70+50*dice(q+0.1),15+10*dice(q+0.5),68,'#e2efec',12);
+        }
+        // 山腳檳榔的折葉、竹叢與山頂箭竹都以地表三角網定位。
+        const leaves=(x,y,z,r,h,n,seed,palm)=>{
+            for(let j=0;j<n;j++) {
+                const a=seed+j*2*PI/n, u=Math.cos(a), v=Math.sin(a);
+                const tip=[x+r*u,y+(palm?-0.48:0.8)*h,z+r*v], w=r*0.19;
+                const mid=s=>[x+r*0.48*u+s*w*v,y+h*(palm?0.48:0.55),z+r*0.48*v-s*w*u];
+                quad([[x,y,z],mid(-1),mid(1),tip],[0,1,0],palm?'#30824c':j%2?'#7fb649':'#629d46');
+            }
+        };
+        for (const [cx,cz,palm] of [[-176,495,true],[154,488,false]]) {
+            for(let i=0;i<64;i++) {
+                const x=cx+(i%8-3.5)*4.6+dice(i), z=cz+(Math.floor(i/8)-3.5)*4+dice(i+0.5);
+                if (near(x,z)[0]<14 || below(x,z,14)<1e8 || INNS.some(([a,b])=>Math.hypot(x-a,z-b)<12)) continue;
+                for(let j=0;j<(palm?1:3);j++) {
+                    const u=x+j*0.64, v=z+Math.sin(j*4), y=surf(u,v), h=(palm?9:5)+5*dice(i+j*0.2);
+                    block(u,y-0.5,v,0,palm?0.29:0.14,h+0.5,palm?0.29:0.14,palm?'#999481':'#647e3e');
+                    leaves(u,y+h,v,palm?2.35:1.7,palm?1.6:2.6,7,i+j,palm);
+                    if(!palm) leaves(u,y+h-2,v,1.45,2.1,5,i,false);
+                }
+            }
+        }
+        for (let i=0;i<850;i++) {
+            const x=(i%2?1:-1)*(85+122*dice(i)), z=-101-90*dice(i+0.1), y=surf(x,z);
+            if(meadow(x,z,y)>0.3 && near(x,z)[0]>12) leaves(x,y-0.12,z,1.3,1.65,5,i,false);
+        }
+        {   // 茶園西側鐵皮農舍和開放式攤棚，鍋具、檯面與矮凳不掛招牌。
+            const x=-106,z=286,y=Math.max(...[-6,6].flatMap(u=>[-4,4].map(v=>surf(x+u,z+v))))+0.2;
+            block(x,y-9,z,0,14,9,9,'#929789');
+            block(x-2.5,y,z,0,7,3.7,6,'#d4d4bf');
+            gable(x-2.5,y+3.7,z,0,8,1.25,7,'#778d8c');
+            for(let i=-6;i<=1;i++) beam([x+i,y+5,z],[x+i,y+3.75,z+3.5],0.045,'#acb8ae');
+            block(x-4,y,z+3.03,0,2,2.75,0.12,'#545e59');
+            block(x-1,y+1.3,z+3.03,0,2,1.3,0.12,'#64747a');
+            for(const u of [2,6]) for(const v of [-2,2]) block(x+u,y,z+v,0,0.14,2.8,0.14,steel);
+            block(x+4,y+2.8,z,0,5.4,0.22,5.3,'#537b68');
+            block(x+4,y,z+1.6,0,4,1,0.8,'#a38a65');
+            for(const u of [3,5]) {
+                oval(x+u,y+1.2,z+1.6,0.39,0.31,0.36,'#c4cbc8');
+                block(x+u,y,z+3,0,0.46,0.5,0.46,'#94523a');
+            }
+        }
+        {   // 溪谷攔砂壩，兩翼嵌進岸坡，中間留低槽讓原水面穿過。
+            const i=BROOK.findIndex(p=>p.z>=423), p=BROOK[i], q=BROOK[i+1];
+            const a=Math.atan2(p.x-q.x,q.z-p.z);
+            block(p.x,p.y-3,p.z,a,18,3.65,2.4,'#828d86');
+            for(const s of [-1,1]) {
+                const x=p.x+s*5.7*Math.cos(a), z=p.z+s*5.7*Math.sin(a);
+                block(x,p.y-2,z,a,7,4.5,2.4,'#a5aca2');
+                block(x,p.y+2.5,z,a,7,0.23,2.65,'#c1c5b8');
+            }
+        }
         { const rows = []; for (let n = 0; n < 9; n++) { const R = 16 + n * 7.4, m = Math.round(2 * PI * R / 5.2); for (let i = 0; i < m; i++) { if (i % 17 === n % 5) continue; const a = i / m * 2 * PI, x = -600 + Math.cos(a) * R, z = 360 + Math.sin(a) * R; rows.push([x, surf(x, z), z, a]); } }
             // 山坡上的梯田茶園：一排一排沿著等高線走
             for (const [fx, fz, r] of FARM) { const gx = surf(fx + 12, fz) - surf(fx - 12, fz), gz = surf(fx, fz + 12) - surf(fx, fz - 12), g = Math.hypot(gx, gz) || 1, u = [-gz / g, gx / g], v = [gx / g, gz / g]; for (let s = -r; s <= r; s += 5.6) for (let t = -r; t <= r; t += 4) { if (Math.hypot(s, t) > r || Math.abs(t) < 2.4) continue; const w = s + 5 * Math.sin(t / 15 + fx), x = fx + u[0] * t + v[0] * w, z = fz + u[1] * t + v[1] * w; rows.push([x, surf(x, z), z, Math.atan2(u[1], u[0]) - PI / 2]); } } const q = new T.IcosahedronGeometry(1, 0); q.setAttribute('color', new T.Float32BufferAttribute(new Array(q.attributes.position.count * 3).fill(1), 3)); const m = new T.InstancedMesh(q, leaf, rows.length); rows.forEach(([x, y, z, a], i) => { obj.position.set(x, y + 0.5, z); obj.rotation.set(0, -a, 0); obj.scale.set(1.7, 1.9, 3.3); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, c.set(i % 3 ? '#3eb858' : '#64d462')); }); m.frustumCulled = false; all.add(m); const y = surf(-560, 40); block(-560, y - 2, 40, 0, 8, 5.6, 6.5, '#f4f2ec'); gable(-560, y + 3.6, 40, 0, 10.4, 3, 9, '#30353a'); }
@@ -435,6 +602,40 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
             // 避車彎：直線旁邊多一塊鋪面，讓慢車靠邊
             { const m = idx(180, 237), s = -up(m); for (let i = m - 7; i < m + 7; i++) { const w = j => 3 * Math.min(1, (7 - Math.abs(j - m)) / 3), a = w(i), b = w(i + 1), at = (e, d, y) => { const [x, z] = pos(i + e, d); return [x, k.C[i + e].y + y, z]; }; quad([at(0, s * WIDE, 0.03), at(0, s * (WIDE + a), 0.03), at(1, s * WIDE, 0.03), at(1, s * (WIDE + b), 0.03)], [0, 1, 0], '#747a83'); quad([at(0, s * (WIDE + a - 0.2), 0.05), at(0, s * (WIDE + a), 0.05), at(1, s * (WIDE + b - 0.2), 0.05), at(1, s * (WIDE + b), 0.05)], [0, 1, 0], '#ffffff'); quad([at(0, s * (WIDE + a), 0.03), at(0, s * (WIDE + a + 0.7), -0.6), at(1, s * (WIDE + b), 0.03), at(1, s * (WIDE + b + 0.7), -0.6)], [0, 1, 0], '#a19c8b'); } }
             { const m = idx(335, 318); bank(m - 11, m + 11, up(m), 4.4, '#8f9a94', '#c9d0cd'); }   // 落石網護坡
+            // 灰岩掛網沿用護坡斷面，在格梁間另拉交叉鋼索。
+            {
+                const m=idx(-114,228), s=up(m), h=6.4;
+                bank(m-9,m+9,s,h,'#929992','#606e68');
+                const anchor=(i,t)=>{
+                    const [x,z]=pos(i,s*(WIDE+1.7+0.4*(t+0.8)/(h+0.8)-0.09));
+                    return [x,k.C[i].y+t,z];
+                };
+                for(let i=m-6;i<m+6;i++) for(let j=0;j<5;j++) {
+                    const y=j*1.15;
+                    for(const d of [0,1]) beam(anchor(i,y+d*1.15),anchor(i+1,y+(1-d)*1.15),0.035,'#55625e');
+                }
+            }
+            // 牌面朝行車方向，避開洞口、橋與加寬路面。里程以白色刻度表示。
+            [[-342,151],[-173,204],[-58,242],[109,244],[380,233],[431,285],[381,319],[172,320],[-12,328],[-278,320],[-138,450],[314,461],[310,534],[157,525]].forEach(([u,v],j)=>{
+                const i=idx(u,v), p=k.C[i], a=k.way[i], s=-up(i);
+                if(k.kind.slice(i-3,i+4).some(Boolean) || Math.hypot(p.x,p.z)<210) return;
+                const [x,z]=pos(i,s*(WIDE+k.grow[i]+2.2)), y=p.y, warn=j%2===0;
+                block(x,y-1.6,z,a,0.11,warn?3.6:2.85,0.11,steel);
+                const at=(w,h,d)=>[x-Math.sin(a)*w+Math.cos(a)*d,y+h,z+Math.cos(a)*w+Math.sin(a)*d];
+                const n=[Math.cos(a),0,Math.sin(a)];
+                const rect=(l,r,b,t,d,color)=>quad([at(l,b,d),at(l,t,d),at(r,b,d),at(r,t,d)],n,color);
+                if(warn) {
+                    const triangle=(r,h,d,color)=>quad([at(-r,h,d),at(0,h+1.73*r,d),at(r,h,d),at(0,h+1.73*r,d)],n,color);
+                    triangle(0.69,1.85,0.09,'#a84232');
+                    triangle(0.53,1.94,0.11,'#ffcf45');
+                    rect(-0.055,0.055,2.24,2.61,0.13,'#262a26');
+                    rect(-0.055,0.055,2.06,2.17,0.13,'#262a26');
+                } else {
+                    rect(-0.43,0.43,1.16,1.88,0.09,'#f1f4e9');
+                    rect(-0.39,0.39,1.2,1.84,0.11,'#217454');
+                    for(const w of [-0.2,0,0.2]) rect(w-0.04,w+0.04,1.34,w?1.52:1.7,0.13,'#f7faf3');
+                }
+            });
             { const m = idx(-215, 326); const s = up(m); bank(m - 13, m + 13, s, 3.6, '#a4abb0', '#d9dde0'); for (let i = m - 12; i < m + 12; i++) { strip(k, i, -s * 4.3, -0.9, -s * 4.3, 1.5, '#a4abb0'); strip(k, i, -s * 4.8, -1.6, -s * 4.8, 1.5, '#b4babe'); strip(k, i, -s * 4.2, 1.5, -s * 4.9, 1.5, '#e4e7e8'); } for (const i of [m - 12, m + 12]) { const [x, z] = pos(i, -s * 4.55); block(x, k.C[i].y - 1.6, z, k.way[i], 0.5, 3.35, 0.8, '#e4e7e8'); } }   // 山壁夾道：靠山高牆、靠谷矮石牆，看起來最窄
             // 林蔭路：補過的路面、濕掉的深色塊、幾片落葉；都平貼路面
             { const m = idx(-50, 322), flat = (i, o, l, w, tint, y) => { const [x, z] = pos(i, o), a = k.way[i], u = [Math.cos(a) * l / 2, Math.sin(a) * l / 2], v = [-Math.sin(a) * w / 2, Math.cos(a) * w / 2], g = (k.C[i + 1].y - k.C[i - 1].y) / (2 * STEP) * l / 2, e = k.C[i].y + y; quad([[x - u[0] - v[0], e - g, z - u[1] - v[1]], [x - u[0] + v[0], e - g, z - u[1] + v[1]], [x + u[0] - v[0], e + g, z + u[1] - v[1]], [x + u[0] + v[0], e + g, z + u[1] + v[1]]], [0, 1, 0], tint); };
@@ -548,7 +749,7 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
     }
     function idle(t) {   // 纜車來回走、溫泉冒煙、山風流水時間同步
         timeU.value = t;
-        const n = ROPE.length - 1; for (let i = 0; i < 8; i++) { const u = ((t * 0.011 + i / 8) % 1 + 1) % 1, back = u > 0.5, v = (back ? 2 - 2 * u : 2 * u) * n, a = Math.min(n - 1, Math.floor(v)), f = v - a, p = ROPE[a], q = ROPE[a + 1]; obj.position.set(p.x + (q.x - p.x) * f + (back ? 2.8 : -2.8), p.y + (q.y - p.y) * f - 9.6 * f * (1 - f), p.z + (q.z - p.z) * f); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1.25); obj.updateMatrix(); cabins.setMatrixAt(i, obj.matrix); } cabins.instanceMatrix.needsUpdate = true; obj.scale.setScalar(1); sails.at.forEach(([x, y, z], i) => { obj.position.set(x, y, z); obj.rotation.set(0, 0, -t * 0.5 - i * 1.3); obj.updateMatrix(); sails.setMatrixAt(i, obj.matrix); }); sails.instanceMatrix.needsUpdate = true;  obj.scale.setScalar(1);
+        const n = ROPE.length - 1; for (let i = 0; i < 8; i++) { const u = ((t * 0.011 + i / 8) % 1 + 1) % 1, back = u > 0.5, v = (back ? 2 - 2 * u : 2 * u) * n, a = Math.min(n - 1, Math.floor(v)), f = v - a, p = ROPE[a], q = ROPE[a + 1]; obj.position.set(p.x + (q.x - p.x) * f + (back ? 2.8 : -2.8), p.y + (q.y - p.y) * f - 9.6 * f * (1 - f), p.z + (q.z - p.z) * f); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1.25); obj.updateMatrix(); cabins.setMatrixAt(i, obj.matrix); } cabins.instanceMatrix.needsUpdate = true; obj.scale.setScalar(1);
         if (clouds) { clouds.userData.at.forEach(([a, R, y, s, sp], i) => { const th = a + t * sp; obj.position.set(Math.cos(th) * R, y, Math.sin(th) * R - 160); obj.rotation.set(0, -th, 0); obj.scale.set(s * 1.6, s * 0.72, s); obj.updateMatrix(); clouds.setMatrixAt(i, obj.matrix); }); clouds.instanceMatrix.needsUpdate = true; }
         if (breeze) { const P = breeze.geometry.attributes.position, S0 = breeze.userData.seed, isNight = nightU.value > 0.5; for (let i = 0; i < S0.length; i++) { const [bx, by, bz, sp, ph, fx, fy, fz] = S0[i]; if (isNight) { P.setXYZ(i, fx + 2.4 * Math.sin(t * 0.65 * sp + ph), fy + 1.1 * Math.sin(t * 1.1 + ph * 1.7), fz + 2.4 * Math.cos(t * 0.55 * sp + ph)); } else { const dx = ((t * 2.6 * sp + bx + 180) % 360 + 360) % 360 - 180, dz = bz + 3.5 * Math.sin(t * 0.45 + ph), dy = by + 1.4 * Math.sin(t * 0.85 + ph * 1.7); P.setXYZ(i, dx, dy, dz); } } P.needsUpdate = true; }
         if (mist) { const P = mist.geometry.attributes.position, S0 = mist.userData.seed; for (let i = 0; i < S0.length; i++) { const [mx, my, mz, ph, h] = S0[i], u = (t * 0.24 + ph) % 1; P.setXYZ(i, mx + 2.6 * Math.sin(u * 4 + ph * 6), my + u * h, mz + 2.6 * u); } P.needsUpdate = true; }
