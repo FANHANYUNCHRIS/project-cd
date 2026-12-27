@@ -1,7 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
-  const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, help: 2, pickup: 2, recipe: 2, roast: 2, blind: 2, ship: 2, service: 2 };   // 小卡屬於哪一層（0＝外觀）；沒寫的留在原本那層
+  const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, help: 5, pickup: 5, recipe: 2, roast: 2, blind: 2, office: 5, ship: 5, service: 5 };   // 小卡屬於哪一層（0＝外觀、5＝三樓，3 是全景）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
   const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [680, 0], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白
   const HOME = Object.keys(SIZE);
@@ -22,8 +22,7 @@
   }
   const enter = k => { if (k !== 'contact') return Site.open(k); const i = menu ? menu.help.findIndex(([t]) => t.includes('聯繫')) : -1; if (i >= 0) Site.help(i); return i >= 0; };   // 右上角的信封：直接開聯絡表單
   window.openPanel = (k, from, bySite) => {
-    if (k === 'in1' || k === 'in2') { leave(+k[2]); return go(+k[2]); }   // 外觀上的「一樓」「二樓」
-    if (k === 'lift' || k === 'lift2') { const n = k === 'lift' ? 2 : 1; leave(n); return go(n); }   // 點電梯就換樓層
+    const to = { in1: 1, in2: 2, in3: 5, lift: 2, lift2: 5, lift3: 1 }[k]; if (to) { leave(to); return go(to); }   // 外觀上的「一樓」「二樓」「三樓」；點電梯就換樓層
     if (k === 'menu') k = 'goods';
     if (['girl', 'boy'].includes(k)) k = 'office';
     if (!k && !opened) return;
@@ -37,16 +36,16 @@
   const look = () => { if (window.CafeScene) window.CafeScene.focus(opened); };
 
   /* 上下樓：立體畫面換一層；沒有立體畫面就換照片，並用一排按鈕代替標籤 */
-  let want = +(/[?&]floor=([1234])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null, slow = 0;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
+  let want = +(/[?&]floor=([12345])(?:&|$)/.exec(location.search) || [0, 0])[1], trip = null, slow = 0;   // want＝最後想去的那層；一次只跑一趟，到了再看還要不要換
   const go = (n, byWheel) => { want = n; wheel = !!byWheel; return trip = trip || travel().finally(() => { trip = null; }); };
   async function travel() {
     const bar = $('#floors'), at = () => window.CafeScene ? window.CafeScene.at() : floor; let ok = true;
     while (floor !== want || at() !== want) {
-      const n = want; bar.classList.add('going'); clearTimeout(slow); slow = setTimeout(() => { $('#climb').textContent = n === 4 ? '正在到地下一樓' : n === 3 ? '正在切換全景' : n === 0 ? '正在切換建築' : at() % 3 === 0 || at() === 4 ? n === 2 ? '正在切換2樓' : '正在切換1樓' : n > at() ? '正在上樓' : '正在下樓'; }, 500);   // 很快就到的不用寫字，才不會閃一下
+      const n = want; bar.classList.add('going'); clearTimeout(slow); slow = setTimeout(() => { $('#climb').textContent = { 0: '正在切換建築', 1: '正在切換1樓', 2: '正在切換2樓', 3: '正在切換全景', 4: '正在到地下一樓', 5: '正在切換3樓' }[n]; }, 500);   // 很快就到的不用寫字，才不會閃一下
       ok = !window.CafeScene || await window.CafeScene.floor(n, wheel); floor = ok ? n : at();
       if (!ok && want === n) { want = floor; if (opened in PLACE && PLACE[opened] !== floor) openPanel(null); }
     }
-    if (floor === 1 || floor === 2) inner = floor;
+    if (floor === 1 || floor === 2 || floor === 5) inner = floor;
     document.body.dataset.floor = floor; bar.classList.remove('going'); clearTimeout(slow); $('#climb').textContent = ok ? '' : '現在切換不了，請再試一次'; if (!ok) setTimeout(() => { if (!trip) $('#climb').textContent = ''; }, 6000);
     $$('[data-floor-to]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.floorTo === floor)));
     paint(); look();

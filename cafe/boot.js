@@ -71,7 +71,7 @@
 <div id="pins" class="pins" aria-label="線上咖啡廳裡可以點的地方" role="group"></div>
 
 <p class="online"><img src="images/cd-logo-white.png" alt="" width="44" height="44"><span><b>線上虛擬咖啡甜點店</b>沒有實體門市</span></p>
-<div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="4" aria-pressed="false" aria-label="地下一樓停車場">B1</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
+<div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="4" aria-pressed="false" aria-label="地下一樓停車場">B1</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="5" aria-pressed="false">3樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
 <button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button>
 <section class="tips" id="tips" aria-label="滑鼠操作說明" hidden>
@@ -131,7 +131,7 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
 <section class="panel sheet" id="p-store" aria-labelledby="h-store" hidden>
   <header>${back('brand', '品牌')}<h2 id="h-store" tabindex="-1">線上店</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
-  <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去二樓</b><span>看辦公室</span></button></div>
+  <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去三樓</b><span>看辦公室</span></button></div>
   <div class="foot small"><p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a></div>
 </section>

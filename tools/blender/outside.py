@@ -30,7 +30,7 @@ for z in (a + 0.02, b - 0.02):
 for y in (c, d - 0.04):
     R.box(0.12, 0.04, b - a, -7.84, y, (a + b) / 2, mFinO, bevel=0)
 # 背面：一整條黑色雨庇，底下一條燈；三扇門的門框
-R.box(15.98, 0.2, 1.25, 0, 2.62, -11.02, mBlack, bevel=0.006)
+R.box(15.98, 0.3, 1.25, 0, 2.62, -11.02, mBlack, bevel=0.006)
 R.box(15.5, 0.014, 0.05, 0, 2.607, -11.35, mLed, bevel=0)
 for (x0, x1), h in ((ESCAPE, DOORH), (GOODS, GOODSH), (WASTE, DOORH)):
     for x in (x0 + 0.03, x1 - 0.03):
