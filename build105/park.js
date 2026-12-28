@@ -254,8 +254,8 @@ window.Park105 = function (T, k) {
     b.box('curb', LCX + 3.75, 0.0, -67.4, 0.30, 0.10, 9.8);
     // 坡道直線引道（Z:-57.7～-36.0，對準坡道洞口不侵入洞內）
     b.box('asphalt', RCX, -0.10, -46.85, 4.75, 0.10, 21.7);
-    b.box('lineW', -1.10, 0.01, -46.8, 0.22, 0.012, 21.0);
-    b.box('lineW', 3.35, 0.01, -46.8, 0.22, 0.012, 21.0);
+    b.box('lineW', -1.10, 0.01, -51.15, 0.22, 0.012, 12.3);
+    b.box('lineW', 3.35, 0.01, -51.15, 0.22, 0.012, 12.3);
     b.box('lineW', RCX, 0.01, -36.8, 4.15, 0.012, 0.35);
     // 坡道口紅綠號誌矮柱（Z=-36.6，高 1.05m < 1.2m）
     b.cyl('black', -1.65, 0.0, -36.6, 0.12, 1.05, 0.12, 12);
@@ -274,27 +274,24 @@ window.Park105 = function (T, k) {
     const LX = LCX - 13.6, RX = LCX + 13.6;
     b.box('asphalt', LX, -0.10, -37.15, 4.8, 0.10, 18.7);
     b.box('asphalt', RX, -0.10, -37.15, 4.8, 0.10, 18.7);
-    b.box('curb', LX + 2.55, 0.0, -37.15, 0.30, 0.10, 18.7);
-    b.box('curb', RX - 2.55, 0.0, -37.15, 0.30, 0.10, 18.7);
+    // 坡道兩側矮牆止於入口，後方橫向車道沿用引道中央鋪面。
+    for (const x of [-1.13, 3.38])
+        b.round('curb', x, 0, -27, 0.20, 1.05, 18, 0.10);
 
-    // 停車灣與迴轉道共用外緣，避免兩片瀝青交疊或留下草地尖角。
-    for (const [lane, side, edge] of [[LX, -1, -0.95], [RX, 1, 3.2]]) {
+    for (const [lane, side] of [[LX, -1], [RX, 1]]) {
         const outer = lane + side * 2.4, bay = lane + side * 6.5;
         const mid = [(outer + bay) / 2, -41.85];
         const entry = [...qBez([outer, -44.5], [outer, -43], mid, 6),
             ...qBez(mid, [bay, -40.7], [bay, -39.2], 6).slice(1)];
-        b.slab('asphalt', [...entry, [bay, -27.8], [outer, -27.8]], -0.10, 0.10);
-        const turn = offset => {
-            const x = bay + side * offset, z = -18 + offset;
-            return qBez([x, -24.8], [x, z], [edge, z], 20);
-        };
-        const outside = turn(0), inside = lane - side * 2.4;
-        b.slab('asphalt', [[bay, -27.8], ...outside,
-            ...qBez([edge, -21.6], [inside, -21.6], [inside, -27.8], 16)], -0.10, 0.11);
-        b.slab('curb', [...outside, ...turn(0.2).reverse()], 0, 0.10);
+        const inside = lane - side * 2.4, approach = RCX + side * 2.375;
+        // 卸貨灣末端各自迴轉，外緣以半圓接回橫向車道。
+        const r = 7.4, cx = bay - side * r, tip = cx - side * r;
+        const arc = Array.from({length: 33}, (_, i) => P(r, side * (90 - i * 180 / 32), cx, -24.8));
+        b.slab('asphalt', [...entry, ...arc,
+            ...qBez([tip, -24.8], [tip, -38], [approach, -38], 16).slice(1),
+            [approach, -45], [inside, -45], [inside, -27.8], [outer, -27.8]], -0.10, 0.10);
+        pArc('curb', r, r + 0.2, -90, 90, 0, 0.10, cx, -24.8);
     }
-    // 原蓋板止於 Z=-18，跨接面與兩側彎道均高出坡道牆頂 1 公分。
-    b.box('asphalt', RCX, -0.10, -19.8, 4.15, 0.11, 3.6);
     for (const [ux, sgn] of [[LX - 4.35, -1], [RX + 4.35, 1]]) {
         b.box('lineW', ux, 0.01, -39.0, 3.3, 0.012, 0.20);
         b.box('lineW', ux, 0.01, -25.0, 3.3, 0.012, 0.20);
@@ -1066,18 +1063,13 @@ window.Park105 = function (T, k) {
         c.box('steel', 0, 0, 0, 0.62, 0.86, 0.34);
     }, binSpots);
 
-    // 以兩段錐台保留樹冠輪廓，減少大量實例的面數。
-    const crown = (c, m, y, r, h) => {
-        c.cyl(m, 0, y - h, 0, r * 0.45, h, r, 8);
-        c.cyl(m, 0, y, 0, r, h, r * 0.38, 8);
-    };
     // 三種矮花灌木叢（共 4 批）
     many('shrub-green', c => {
-        crown(c, 'hedge', 0.42, 0.68, 0.46);
+        c.ball('hedge', 0, 0.42, 0, 0.68, 0.68);
         c.cyl('hedge', 0, 0.12, 0, 0.54, 0.38, 0.34, 10);
     }, shrubGreen);
     many('shrub-base', c => {
-        crown(c, 'leaf', 0.40, 0.64, 0.42);
+        c.ball('leaf', 0, 0.40, 0, 0.64, 0.66);
     }, [...shrubPink, ...shrubWhite]);
     many('shrub-flower-p', c => {
         c.box('flowerP', -0.24, 0.66, 0.18, 0.16, 0.12, 0.16, 0.4);
@@ -1093,11 +1085,11 @@ window.Park105 = function (T, k) {
     // 六種不同造型、大小、顏色的喬木（共用樹幹 1 批＋樹冠與果實 7 批＝共 8 批）
     many('tree-trunk', c => c.cyl('trunk', 0, 0, 0, 0.22, 2.1, 0.14, 8), allTrunks);
     many('tree-broad', c => {
-        crown(c, 'leaf', 3.9, 2.15, 1.89);
+        c.ball('leaf', 0, 3.9, 0, 2.15, 0.88);
         c.cyl('leaf', 0, 2.15, 0, 1.75, 0.9, 2.05, 12);
     }, treeBroad);
     many('tree-bright', c => {
-        crown(c, 'leaf2', 3.50, 1.85, 1.78);
+        c.ball('leaf2', 0, 3.50, 0, 1.85, 0.96);
         c.cyl('leaf2', 0, 4.35, 0, 1.05, 0.72, 0.35, 10);
     }, brightAndFruitCrowns);
     many('tree-conifer', c => {
@@ -1107,7 +1099,7 @@ window.Park105 = function (T, k) {
     }, treeConifer);
     many('tree-tier', c => {
         c.cyl('hedge', 0, 1.85, 0, 1.65, 0.72, 1.35, 12);
-        crown(c, 'hedge', 3.45, 1.32, 1.00);
+        c.ball('hedge', 0, 3.45, 0, 1.32, 0.76);
     }, treeTier);
     many('tree-coffee', c => {
         c.cyl('leaf3', 0, 0.62, 0, 1.05, 0.85, 0.82, 10);
