@@ -19,9 +19,9 @@ window.Inside105 = (T, k) => {
             add([m,r,h,top].join('/'),draw,x,z,y,0,1,draw);
         }
         function counter(x,z,w,d,h=.9,m='steel',r=0) {
-            box('matte',x,z,w-.09,d-.09,.09);
+            box('dark',x,z,w-.09,d-.09,.09,0,Math.min(r,(d-.1)/2,(w-.1)/2));
             box('white',x,z,w-.03,d-.03,h-.14,.09,r);
-            box(m,x,z,w,d,.05,h-.05,r);
+            box(m==='white'?'grey':m,x,z,w,d,.05,h-.05,r);
         }
         function sink(x,z,a=0,y=.9,s=1) {
             add('洗手盆', c=>{
@@ -49,8 +49,9 @@ window.Inside105 = (T, k) => {
         }
         function cupboard(x,z,w,d,a=0,h=1.9) {
             add('櫃'+[w,d,h],c=>{
-                c.box('dark',0,0,0,w-.02,h-.02,d-.04);
-                c.box('white',0,.04,d/2-.014,w-.035,h-.075,.028);
+                c.box('dark',0,0,0,w-.07,.09,d-.09);
+                c.box('grey',0,.09,0,w-.02,h-.09,d-.04);
+                c.box('white',0,.09,d/2-.014,w-.035,h-.125,.028);
                 c.box('black',w*.3,.85,d/2+.012,.024,.21,.024);
                 for(let i=0;i<3;i++) c.box('steel',0,h-.15-i*.045,d/2+.006,w*.5,.012,.012);
             },x,z,0,a);
@@ -103,16 +104,31 @@ window.Inside105 = (T, k) => {
             box('steel',7.09,1.325,.08,.58,.16,.65);
             for(const x of [8.32,9.09]) b.tube('steel',[[x-8,base+.75,-7.6],[x-8,base+.75,-6.79],[x-8,base+.57,-6.79]],.025,true);
         }
+        // 圖上的滅火器靠牆或柱放置，避開門扇。
+        const safety=base===0?[[6.2,14.15],[11.6,3.5],[2.85,3.5]]:
+            base===5.5?[[2.85,3.55],[10.42,5.8],[13.1,12.9]]:
+            [[2.85,3.55],[8.6,7.6],[10.15,13.4],[15.4,14.1]];
+        for(const [x,z] of safety) add('滅火器',c=>{
+            c.cyl('dark',0,0,0,.105,.035);
+            c.cyl('red',0,.035,0,.083,.43,.083,12);
+            c.cyl('steel',0,.465,0,.031,.065);
+            c.box('black',.03,.53,0,.15,.022,.03);
+        },x,z);
         furnish({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste});
         for(const [id,{draw,single,spots}] of batches) {
             if(single && spots.length===1) single(b,...spots[0]);
             else b.many(id,draw,spots);
         }
-        return b.done();
+        const group=b.done();
+        // 與外殼共用合併程序，大量重複的商品、座椅仍保留實例。
+        return window.Shell105?.batch?.(T,group,12) ?? group;
     }
 
     const F1 = floor('一樓',0,({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste})=>{
-        for(const i of range(3)) waste(9.865,1.225+i*.6);
+        for(const i of range(2)) waste(9.865,1.225+i*.6);
+        counter(9.865,2.425,.46,.54,.83);
+        box('steel',10.103,2.425,.024,.49,.66,.11);
+        box('screen',10.123,2.425,.016,.24,.062,.68);
         for(const i of range(4)) cupboard(10.93+i*.36,4.91,.36,.44,2*Q);
         table(11.915,.68,1.27,.48,.05);
         for(const x of [11.57,12.2]) chair(x,1.17,2*Q);
@@ -124,15 +140,18 @@ window.Inside105 = (T, k) => {
         box('frost',11.72,2.09,.9,.035,2,.1);
         box('steel',11.72,2.09,.94,.04,.04,2.1);
         box('steel',12.16,2.6,.045,.98,.04,2.1);
+        box('steel',12.16,3.094,.045,.03,.04,2.1);
+
 
         // 後排依序為裝盤、磨豆、義式機、沖杯、冰、茶、冷藏、清洗。
+        // floor1x 的 Y 會扣掉 dy=.7。
         let edge=4.3;
         for(const w of [1.2,.55,1,.35,.65,.75,.9,.4,.85,.7]) {
-            counter(edge+w/2,6.695,w-.012,.75);
+            counter(edge+w/2,5.995,w-.012,.75);
             edge+=w;
         }
-        counter(14.2,6.66,1.6,.68);
-        for(const [x,z] of [[6.55,6.695],[14.13,6.66]]) {
+        counter(14.2,5.96,1.6,.68);
+        for(const [x,z] of [[6.55,5.995],[14.13,5.96]]) {
             add('咖啡機',c=>{
                 c.box('black',0,0,0,.72,.055,.49);
                 c.box('steel',0,.055,-.16,.7,.35,.15);
@@ -151,25 +170,31 @@ window.Inside105 = (T, k) => {
                 c.box('steel',0,.2,.15,.1,.05,.05);
             },x-.53,z,.9);
         }
-        sink(7.225,6.7,0,.9,.62);
-        sink(9.9,6.7,0,.9,.75);
-        sink(10.525,6.7,0,.9,1.4);
+        sink(7.225,6.0,0,.9,.62);
+        sink(9.9,6.0,0,.9,.75);
+        sink(10.525,6.0,0,.9,1.4);
         for(const x of [6.55,7.725,9.25,11.3,13.85]) {
-            const z=x>12?8.735:7.08;
+            const z=x>12?8.035:6.38;
             box('steel',x,z,.56,.024,.69,.12);
             box('dark',x,z+(x>12?-.025:.025),.38,.03,.04,.71);
         }
-        for(const x of [8.25,8.56,14.73]) {
-            cyl('steel',x,6.7,.124,.36,.9);
-            cyl('black',x,6.7,.13,.035,1.26);
-            box('black',x,6.85,.044,.065,.04,1.04);
+        // 外帶封杯機，壓頭與杯座上下對齊。
+        box('steel',14.75,5.96,.34,.42,.04,.9);
+        box('dark',14.75,5.8,.32,.09,.42,.94);
+        box('steel',14.75,5.96,.34,.42,.1,1.36);
+        cyl('black',14.75,6.02,.11,.035,.94);
+        cyl('steel',14.75,6.02,.11,.05,1.31);
+        for(const x of [8.25,8.56]) {
+            cyl('steel',x,6.0,.124,.36,.9);
+            cyl('black',x,6.0,.13,.035,1.26);
+            box('black',x,6.15,.044,.065,.04,1.04);
         }
-        counter(13.85,9.075,1.5,.65);
-        gift(13.55,9.06,.9); gift(13.95,9.06,.9,1);
-        counter(15.4,7.95,.7,2.7,.75,'white',.07);
-        counter(5.05,9.075,1.4,.79,.9,'white',.32);
-        counter(6.4,9.075,1.1,.79,.75,'white',.11);
-        for(const [x,z,a] of [[6.4,9.07,0],[15.38,8.5,Q]])
+        counter(13.85,8.375,1.5,.65);
+        gift(13.55,8.36,.9); gift(13.95,8.36,.9,1);
+        counter(15.32,7.95,.54,2.7,.75,'white',.07);
+        counter(5.05,8.375,1.4,.79,.9,'white',.32);
+        counter(6.4,8.375,1.1,.79,.75,'white',.11);
+        for(const [x,z,a] of [[6.4,8.37,0],[15.38,8.5,Q]])
             add('收銀機',c=>{
                 c.box('steel',0,0,0,.11,.16,.1);
                 c.box('black',0,.16,0,.35,.23,.045);
@@ -178,14 +203,15 @@ window.Inside105 = (T, k) => {
         // 三台各三層，玻璃正面留出展示視線。
         for(const x of [7.85,9.35,10.85]) {
             add('冷藏展示櫃',c=>{
-                c.box('white',0,0,0,1.49,.31,.7);
+                c.box('dark',0,0,0,1.4,.09,.62);
+                c.box('white',0,.09,0,1.49,.22,.7);
                 c.box('glass',0,.31,.34,1.48,.86,.02);
                 c.box('steel',0,1.17,0,1.49,.03,.7);
                 c.box('light',0,1.15,-.22,1.4,.02,.04);
                 for(const u of [-.725,.725]) c.box('glass',u,.31,0,.02,.86,.64);
                 for(const y of [.31,.59,.87]) c.box('white',0,y,0,1.42,.025,.63);
-            },x,9.07);
-            for(const j of range(3)) for(const i of range(5)) for(const z of [8.92,9.22]) {
+            },x,8.37);
+            for(const j of range(3)) for(const i of range(5)) for(const z of [8.22,8.52]) {
                 const v=(i+j)%3;
                 add('蛋糕'+v,c=>{
                     c.cyl(v?'cream':'coffee',0,0,0,.104,.095,undefined,10);
@@ -202,8 +228,8 @@ window.Inside105 = (T, k) => {
             },x,z,y,a);
         }
         const levels=[.29,.64,.99,1.34,1.69];
-        rack(14.03,9.865,1.86,.57,levels,y=>{
-            for(const i of range(6)) for(const z of [9.76,9.98]) loaf(13.29+i*.294,z,y);
+        rack(14.01,9.165,1.82,.57,levels,y=>{
+            for(const i of range(6)) for(const z of [9.06,9.28]) loaf(13.29+i*.294,z,y);
         });
         rack(15.265,11.415,.57,3.67,levels,y=>{
             for(const i of range(12)) for(const x of [15.16,15.37]) loaf(x,9.78+i*.296,y,Q);
@@ -242,10 +268,14 @@ window.Inside105 = (T, k) => {
             else {
                 counter(x,5.915,.635,.57);
                 for(const j of range(6)) {
-                    if(i) cyl('white',x,5.915,.15,.026,.9+j*.026);
+                    if(i) cyl('white',x-.105,5.915,.14,.026,.9+j*.026);
                     else box('grey',x,5.915,.45,.35,.022,.9+j*.022);
                 }
             }
+        }
+        for(const z of [5.81,6.02]) {
+            cyl('white',11.9,z,.06,.12,.9,.078);
+            cyl('grey',11.9,z,.065,.012,1.02);
         }
         // 階梯座墊、小几與右側六級踏步。
         for(const i of range(3)) {
@@ -265,8 +295,9 @@ window.Inside105 = (T, k) => {
             box('light',9.7,z+.214,.64,.013,.022,h-.05);
         }
         for(const x of [4.27,10.13]) {
-            const end=x<5?8.18:7.33;
-            box('glass',x,(5.63+end)/2,.035,end-5.63,2.05);
+            const left=x<5, depth=left ? .85 : .425;
+            for(const i of range(left?3:4))
+                box('glass',x,5.63+(i+.5)*depth,.035,depth,1.1,1.2-i*(left ? .4 : .2));
         }
         for(const x of [5.05,8,10.95]) {
             table(x,10.8,1,2.8,.3);
@@ -335,7 +366,7 @@ window.Inside105 = (T, k) => {
             box('dark',x,z,.55,.55,.035,0,.07);
             cyl('steel',x,z,.12,.015,.035);
         }
-        box('steel',15.54,4.775,.08,.46,.46,.035);
+        box('steel',15.56,4.775,.06,.46,.46,0);
         // 茶水間、六人桌、轉角沙發和躺椅。
         counter(.75,8.65,.6,2.5);
         sink(.75,7.85,Q);
@@ -350,16 +381,22 @@ window.Inside105 = (T, k) => {
         box('dark',4.85,12.96,.9,2.28,.32,0,.15);
         box('grey',4.1,11.01,2.38,.2,.49,.32,.085);
         box('grey',5.19,12.61,.2,2.96,.49,.32,.085);
-        for(const x of [3.35,4.05,4.75]) box('grey',x,11.46,.68,.65,.14,.32,.07);
-        for(const z of [12.16,12.81,13.46]) box('grey',4.75,z,.65,.63,.14,.32,.07);
+        for(const x of [3.35,4.05]) box('grey',x,11.46,.68,.65,.14,.32,.07);
+        for(const z of [12.3,12.95,13.6]) box('grey',4.75,z,.65,.63,.14,.32,.07);
         for(const z of [11.525,13.275]) {
             box('grey',.875,z,.75,1.55,.39,0,.16);
             box('white',.875,z-.5,.55,.3,.12,.39,.08);
         }
-        box('matte',2.675,13.425,.65,.65,.34,0,.15);
-        box('black',2.675,13.425,.085,.085,.46,.34);
-        box('black',2.675,13.425,1.18,.07,.7,.8);
-        box('screen',2.675,13.383,1.12,.016,.64,.83);
+        cyl('dark',3.5,12.75,.27,.035);
+        cyl('steel',3.5,12.75,.036,.36,.035);
+        cyl('grey',3.5,12.75,.45,.04,.395);
+        // 此處沒有實牆。螢幕正面為局部 +Z，朝向轉角沙發。
+        add('薄型電視',c=>{
+            c.round('dark',0,0,0,.5,.025,.29,.045);
+            c.box('steel',0,.025,0,.045,.72,.04);
+            c.box('black',0,.745,0,.88,.52,.038);
+            c.box('screen',0,.765,.026,.84,.48,.014);
+        },2.675,13.425,0,Math.atan2(4.25-2.675,11.95-13.425));
         // 挑豆、分裝、封口與烘豆。
         for(const z of [8.32,9.03]) {
             cyl('steel',5.9,z,.28,.8,0,.32);
@@ -423,17 +460,20 @@ window.Inside105 = (T, k) => {
         for(const i of range(4)) gift(10.8,8.23+i*.44,.9,i%2);
         counter(10.8,10.3,.7,.5); sink(10.8,10.3,Q,.9,.85);
         counter(10.8,11.675,.7,2.15);
-        for(const z of [10.94,11.61,12.28]) sink(10.8,z,Q,.9,1.3);
+        for(const z of [10.94,11.61,12.28]) sink(10.85,z,Q,.9,1.24);
+        // 三格水槽的靠牆側留瀝水條。
+        for(const i of range(4)) box('steel',10.48+.036*i,11.675,.017,2.04,.02,.9);
         for(const z of [13.175,13.875]) {
             add('冷卻車',c=>{
                 for(const x of [-.28,.28]) for(const u of [-.26,.26]) {
                     c.cyl('black',x,0,u,.042,.09);
                     c.box('steel',x,.09,u,.03,1.62,.03);
                 }
-                for(const i of range(10)) c.box('steel',0,.14+i*.165,0,.6,.55,.027);
+                for(const i of range(10)) c.box('steel',0,.14+i*.165,0,.6,.027,.55);
             },10.8,z);
         }
-        box('white',12.9,13.975,2,.45,.44,0,.15);
+        box('dark',12.9,13.975,1.9,.35,.09,0,.1);
+        box('white',12.9,13.975,2,.45,.35,.09,.15);
     });
     return {F1,F2,F3};
 };
