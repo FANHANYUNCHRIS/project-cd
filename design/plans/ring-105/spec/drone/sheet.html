@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><style>*{margin:0;box-sizing:border-box}body{width:1600px;background:#fff;color:#1d1d1f;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;padding:48px}h1{font-size:38px}p{font-size:19px;color:#666;margin:6px 0 22px}#a{width:1504px;height:850px;border-radius:24px;display:block}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}.g div{background:#e3e6ea;border-radius:24px;padding:20px;position:relative}.g img{width:100%;display:block}.g b{font-size:21px}svg{position:absolute;left:20px;top:62px}small{display:block;margin-top:18px;font-size:16px;color:#777}</style>
+<h1>載貨無人機</h1><p>寬 4.0　長 4.0　高 1.2 公尺。四支機臂，上下兩層共八組螺旋槳，外面一圈護圈。</p><img id=a>
+<div class=g id=g></div><small>單位：公尺。自己設計的示意外型，沒有照任何品牌；載重、飛行時間沒有計算。</small>
+<script src=three.js></script><script src=drone.js></script><script>
+const T=THREE,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+(async()=>{const logo=await new T.TextureLoader().loadAsync('logo.png');logo.colorSpace=T.SRGBColorSpace;logo.anisotropy=8;
+const S=new T.Scene(),E=new T.Scene();E.background=new T.Color(0x7d828b);const pl=(x,y,z,w,h,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)};pl(0,8,0,10,6,5);pl(-9,3,4,3,8,3);pl(9,3,-2,2,8,3);pl(0,-6,0,20,20,.5);
+S.environment=new T.PMREMGenerator(R).fromScene(E,.03).texture;
+const sun=new T.DirectionalLight(0xffffff,2.6);sun.position.set(-4,8,4);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sun.shadow.radius=6;sun.shadow.normalBias=.01;S.add(sun);
+const D=makeDrone(T,{logo});S.add(D);
+const pad=new T.Group();S.add(pad);const F=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshStandardMaterial({color:0xb9bec6,roughness:.95,envMapIntensity:.55}));F.rotation.x=-Math.PI/2;F.receiveShadow=true;pad.add(F);
+for(const[a,b,c]of[[3.58,3.7,0x3CCFD3],[3.4,3.46,0xF5B8C9]]){const m=new T.Mesh(new T.RingGeometry(a,b,128),new T.MeshStandardMaterial({color:c,roughness:.8,envMapIntensity:.6}));m.rotation.x=-Math.PI/2;m.position.y=.004;m.receiveShadow=true;pad.add(m)}
+const shot=(cam,w,h,bg)=>{S.background=new T.Color(bg);S.fog=bg===0xe4e7eb?new T.Fog(bg,9,26):null;R.setSize(w,h,false);R.setPixelRatio(1);R.render(S,cam);return R.domElement.toDataURL()};
+const c=new T.PerspectiveCamera(30,1504/850,.1,100);c.position.set(2.0,2.0,7.4);c.lookAt(0,.5,0);a.src=shot(c,2256,1275,0xe4e7eb);
+const tris=R.info.render.triangles,calls=R.info.render.calls;document.title=tris+' '+calls;
+pad.visible=false;const V=2.3,O=(x,y,z,up,cy,hh,l=-V,r=V)=>{const o=new T.OrthographicCamera(l,r,cy+hh,cy-hh,.1,50);o.position.set(x,y,z);o.up.set(...up);o.lookAt(0,0,0);return o};
+const W=448,sc=W/(2*V),dim=(x0,y0,x1,y1,t)=>`<g stroke=#888 stroke-width=1.5><path d="M${x0} ${y0}L${x1} ${y1}"/></g><text x=${(x0+x1)/2} y=${(y0+y1)/2+6} font-size=17 text-anchor=middle stroke=#e3e6ea stroke-width=7 paint-order=stroke fill=#444>${t}</text>`;
+const card=(n,src,h,s)=>g.insertAdjacentHTML('beforeend',`<div><b>${n}</b><img src="${src}" style="margin-top:14px"><svg width=${W} height=${h}>${s}</svg></div>`);
+const X=v=>W/2+v*sc;
+card('從上面看',shot(O(0,10,0,[0,0,-1],0,V),W*2,W*2,0xe3e6ea),W,dim(X(-2),W-12,X(2),W-12,'4.0'));
+const hh=W/2/sc,fy=v=>W/2-(v-.6)*sc;
+const V2=2.7,s2=W/(2*V2),h2=W/2/s2,X2=v=>(v+2.25)*s2,f2=v=>W/2-(v-.6)*s2;
+const man=(x,k)=>`<g fill=#8b9099><circle cx=${x} cy=${f2(1.58)} r=${.12*k} /><rect x=${x-.2*k} y=${f2(1.43)} width=${.4*k} height=${.72*k} rx=${.15*k} /><rect x=${x-.14*k} y=${f2(.85)} width=${.13*k} height=${.85*k} rx=${.06*k} /><rect x=${x+.01*k} y=${f2(.85)} width=${.13*k} height=${.85*k} rx=${.06*k} /></g>`;
+card('從前面看',shot(O(0,0,10,[0,1,0],.6,h2,-2.25,2*V2-2.25),W*2,W*2,0xe3e6ea),W,man(X2(2.62),s2)+dim(X2(-2),f2(-.4),X2(2),f2(-.4),'4.0')+dim(X2(-2.13),f2(0),X2(-2.13),f2(1.17),'')+`<text x=${X2(-1.7)} y=${f2(.4)} font-size=17 text-anchor=middle fill=#444>高 1.2</text><text x=${X2(2.62)} y=${f2(-.4)+6} font-size=16 text-anchor=middle fill=#444>人 1.7</text><text x=${X2(0)} y=${f2(-.12)} font-size=15 text-anchor=middle fill=#444>貨箱 0.84</text>`);
+card('從側面看',shot(O(10,0,0,[0,1,0],.6,hh),W*2,W*2,0xe3e6ea),W,dim(X(-2),fy(-.4),X(2),fy(-.4),'4.0'));
+window.done=1})()</script>
