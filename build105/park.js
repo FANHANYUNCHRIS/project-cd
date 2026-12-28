@@ -138,8 +138,23 @@ window.Park105 = function (T, k) {
     pArcSym('curb', 79.5, 79.85, 40.0, 75.0, 0.0, 0.10);
     pArcSym('curb', 79.5, 79.85, 105.0, 180.0, 0.0, 0.10);
     pArcSym('curb', 72.15, 72.5, 2.5, 16.0, 0.0, 0.10);
-    pArcSym('curb', 72.15, 72.5, 40.0, 58.5, 0.0, 0.10);
-    pArcSym('curb', 72.15, 72.5, 65.5, 175.5, 0.0, 0.10);
+    // 半徑 3 公尺的轉角同時與直線車道、環道內緣相切。
+    const mouth = (z, side) => {
+        const r = 3, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
+        const cx = Math.sqrt((72.5 - r) ** 2 - cz ** 2);
+        const start = side > 0 ? 180 : 0;
+        const curve = radius => Array.from({length: 13}, (_, i) =>
+            P(radius, start + (angle - start) * i / 12, cx, cz));
+        const edge = curve(r);
+        slabSym('curb', [[48, z], ...edge, ...curve(r - 0.35).reverse(), [48, z + side * 0.35]], 0, 0.10);
+        return { angle, edge };
+    };
+    const south = mouth(37.6, 1), north = mouth(30.6, -1);
+    pArcSym('curb', 72.15, 72.5, 40, south.angle, 0, 0.10);
+    pArcSym('curb', 72.15, 72.5, north.angle, 175.5, 0, 0.10);
+    const ringEdge = Array.from({length: 11}, (_, i) =>
+        P(72.5, south.angle + (north.angle - south.angle) * (i + 1) / 12));
+    slabSym('asphalt', [[48, 37.6], ...south.edge, ...ringEdge, ...north.edge.reverse(), [48, 30.6]], -0.10, 0.10);
 
     for (let deg = 7; deg <= 79; deg += 4.5) pArcSym('lineY', 75.88, 76.12, deg, deg + 2.4, 0.01, 0.012);
     for (let deg = 101; deg <= 173; deg += 4.5) pArcSym('lineY', 75.88, 76.12, deg, deg + 2.4, 0.01, 0.012);
@@ -160,7 +175,7 @@ window.Park105 = function (T, k) {
         b.slab('grass', outerGrass, -0.12, 0.10, storeHoles);
     }
 
-    pArcSym('grass2', 69.8, 71.3, 47, 57, -0.10, 0.09);
+    pArcSym('grass2', 69.8, 71.3, 47, 54, -0.10, 0.09);
     pArcSym('grass2', 69.8, 71.3, 66, 87, -0.10, 0.09);
     pArcSym('grass2', 69.8, 71.3, 94, 174, -0.10, 0.09);
 
@@ -201,7 +216,10 @@ window.Park105 = function (T, k) {
     b.box('paving', -12.475, -0.08, -9.15, 23.05, 0.10, 2.3);
     b.box('paving', 14.6, -0.08, -9.15, 18.8, 0.10, 2.3);
     b.box('paving', 6.0, -0.08, -12.4, 1.6, 0.10, 4.2);
-    b.slab('paving', [[3.4, -14.52], [6.8, -14.52], [6.8, -15.65], [5.2, -15.65], [3.4, -14.72]], -0.08, 0.10);
+    // 出口後方留 3.4 × 3.3 公尺，右側沿原步道回到店旁。
+    b.box('deck', 5.1, -0.08, -16.15, 3.4, 0.10, 3.3);
+    many('出口防撞柱', c => c.cyl('black', 0, 0, 0, 0.09, 0.9, 0.09, 12),
+        [3.65, 4.6, 5.55, 6.5].map(x => [x, 0.02, -17.65]));
 
     // 【修正 1】前後分界綠籬與矮牆全部退至 |X|>=16.6（距店牆 >8.6m，店四周 6m 內完全無樹籬）
     for (const [xA, xB] of [[16.6, 48.5], [50.5, 71.3]]) {
@@ -259,35 +277,31 @@ window.Park105 = function (T, k) {
     b.box('curb', LX + 2.55, 0.0, -37.15, 0.30, 0.10, 18.7);
     b.box('curb', RX - 2.55, 0.0, -37.15, 0.30, 0.10, 18.7);
 
-    // 外移兩旁之梯形送貨停車灣（Z:-44.5～-19.5，外擴 4.1m）與白框線、後勤步道
-    b.slab('asphalt', [
-        [LX - 2.4, -44.5], [LX - 6.5, -39.2], [LX - 6.5, -24.8], [LX - 2.4, -19.5]
-    ], -0.10, 0.10);
-    b.slab('asphalt', [
-        [RX + 2.4, -19.5], [RX + 6.5, -24.8], [RX + 6.5, -39.2], [RX + 2.4, -44.5]
-    ], -0.10, 0.10);
+    // 停車灣與迴轉道共用外緣，避免兩片瀝青交疊或留下草地尖角。
+    for (const [lane, side, edge] of [[LX, -1, -0.95], [RX, 1, 3.2]]) {
+        const outer = lane + side * 2.4, bay = lane + side * 6.5;
+        const mid = [(outer + bay) / 2, -41.85];
+        const entry = [...qBez([outer, -44.5], [outer, -43], mid, 6),
+            ...qBez(mid, [bay, -40.7], [bay, -39.2], 6).slice(1)];
+        b.slab('asphalt', [...entry, [bay, -27.8], [outer, -27.8]], -0.10, 0.10);
+        const turn = offset => {
+            const x = bay + side * offset, z = -18 + offset;
+            return qBez([x, -24.8], [x, z], [edge, z], 20);
+        };
+        const outside = turn(0), inside = lane - side * 2.4;
+        b.slab('asphalt', [[bay, -27.8], ...outside,
+            ...qBez([edge, -21.6], [inside, -21.6], [inside, -27.8], 16)], -0.10, 0.11);
+        b.slab('curb', [...outside, ...turn(0.2).reverse()], 0, 0.10);
+    }
+    // 原蓋板止於 Z=-18，跨接面與兩側彎道均高出坡道牆頂 1 公分。
+    b.box('asphalt', RCX, -0.10, -19.8, 4.15, 0.11, 3.6);
     for (const [ux, sgn] of [[LX - 4.35, -1], [RX + 4.35, 1]]) {
         b.box('lineW', ux, 0.01, -39.0, 3.3, 0.012, 0.20);
         b.box('lineW', ux, 0.01, -25.0, 3.3, 0.012, 0.20);
         b.box('lineW', ux + sgn * 1.65, 0.01, -32.0, 0.20, 0.012, 14.2);
-        b.box('curb', ux + sgn * 2.30, 0.0, -32.0, 0.30, 0.10, 14.6);
+        b.box('curb', ux + sgn * 2.25, 0.0, -32.0, 0.20, 0.10, 14.4);
         b.box('paving', ux + sgn * 3.10, -0.08, -30.5, 1.4, 0.10, 18.2);
         strip('paving', ux + sgn * 3.10, -21.6, ux + sgn * 1.15, -9.8, 1.5);
-    }
-
-    // 環形車道南段迴轉道（於 X=-0.95 與 X=3.2 切齊留空接坡道蓋板，避開第二支逃生梯）
-    {
-        const lOut = qBez([LX - 2.4, -27.8], [LX - 2.2, -14.25], [-0.95, -14.25], 12);
-        const lIn = qBez([-0.95, -17.95], [LX + 2.4, -17.95], [LX + 2.4, -27.8], 12);
-        b.slab('asphalt', [...lOut, ...lIn], -0.10, 0.10);
-        const lcO1 = qBez([LX - 2.65, -27.8], [LX - 2.45, -14.0], [-0.95, -14.0], 12);
-        b.slab('curb', [...lcO1, ...lOut.slice().reverse()], 0.0, 0.10);
-
-        const rIn = qBez([RX - 2.4, -27.8], [RX - 2.4, -18.1], [3.2, -17.95], 12);
-        const rOut = qBez([3.2, -14.68], [RX + 2.2, -15.4], [RX + 2.4, -27.8], 12);
-        b.slab('asphalt', [...rIn, ...rOut], -0.10, 0.10);
-        const rcO2 = qBez([RX + 2.65, -27.8], [RX + 2.45, -15.15], [3.2, -14.53], 12);
-        b.slab('curb', [...rOut, ...rcO2], 0.0, 0.10);
     }
 
     const roadArrow = (x, z, dirZ) => {
@@ -310,8 +324,8 @@ window.Park105 = function (T, k) {
         strip('paving', sx * 22.8, -9.2, sx * 26.5, -10.5, 2.0);
     }
 
-    // 左平台 (-28, -14)：四座高架咖啡豆日曬床（共用園區既有四色豆層材質減少批數，無木紋）
-    const beanMats = ['coffee', 'stone', 'curb', 'paving'];
+    // 左平台 (-28, -14)：四座高架咖啡豆日曬床（共用園區既有黑白灰材質減少批數，無木紋）
+    const beanMats = ['black', 'white', 'curb', 'deck'];
     for (let i = 0; i < 4; i++) {
         const bx = -31.45 + i * 2.30, bz = -14.0;
         b.box('white', bx, 0.72, bz, 1.62, 0.10, 6.0);
@@ -502,11 +516,7 @@ window.Park105 = function (T, k) {
     }
 
     /* ==================== 10. 左右綜合停車場（畫線、充電柱、無障礙車位、樹、綠籬、消防切角） ==================== */
-    boxSym('asphalt', 59.75, -0.10, 34.1, 25.5, 0.10, 7.0);
-    boxSym('curb', 59.5, 0.0, 30.45, 25.2, 0.10, 0.30);
-    boxSym('curb', 59.5, 0.0, 37.75, 25.2, 0.10, 0.30);
-
-    boxSym('curb', 39.25, -0.10, 29.0, 18.2, 0.09, 30.8);
+    boxSym('curb', 39.075, -0.10, 29.0, 17.85, 0.09, 30.8);
     boxSym('paving', 33.5, -0.07, 29.0, 6.0, 0.08, 30.0);
     boxSym('paving', 45.25, -0.07, 23.0, 5.5, 0.08, 15.0);
     boxSym('paving', 45.25, -0.07, 40.2, 5.5, 0.08, 5.2);
@@ -519,7 +529,7 @@ window.Park105 = function (T, k) {
 
     boxSym('asphalt', 39.5, -0.08, 25.8, 6.0, 0.08, 36.4);
     boxSym('asphalt', 45.25, -0.08, 11.55, 5.5, 0.08, 7.9);
-    boxSym('asphalt', 45.5, -0.08, 34.1, 6.0, 0.08, 7.0);
+    boxSym('asphalt', 45.25, -0.08, 34.1, 5.5, 0.08, 7.0);
     slabSym('asphalt', [[36.5, 13.8], [36.5, 17.9], [32.5, 13.8]], -0.08, 0.08);
     slabSym('asphalt', [[42.5, 28.0], [45.4, 30.6], [42.5, 30.6]], -0.08, 0.08);
 
@@ -768,7 +778,7 @@ window.Park105 = function (T, k) {
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
     const lightSpots = [];
-    for (const deg of [11, 44, 52, 57, 68, 76, 83, 98, 110, 122, 136, 148, 160, 168]) {
+    for (const deg of [11, 44, 52, 55, 68, 76, 83, 98, 110, 122, 136, 148, 160, 168]) {
         const [lx, lz] = P(69.1, deg);
         pushSym(lightSpots, lx, -0.02, lz, deg * D, 1);
     }
@@ -836,7 +846,7 @@ window.Park105 = function (T, k) {
 
     // 花灌木叢（最高約 0.85m < 1.2m，並於店左右 20m 內側面綠地替換原本高針葉樹）
     const shrubGreen = [], shrubPink = [], shrubWhite = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 5; i++) {
         const sz = -35.2 + i * 2.7;
         const arr = i % 2 === 0 ? shrubGreen : shrubWhite;
         arr.push([-2.3, -0.02, sz, i, 0.92], [4.55, -0.02, sz, i + 1, 0.92]);
@@ -973,7 +983,7 @@ window.Park105 = function (T, k) {
     /* ==================== 15. b.many 實例模型繪製（共 29 個實例批＋20 個靜態合併批＝49 批 < 60 批） ==================== */
     // 河岸石頭（單一 stone 雙石塊造型，1 批）
     many('river-rock', c => {
-        c.ball('stone', 0, 0.12, 0, 0.42, 0.55);
+        c.cyl('stone', 0, -0.08, 0, 0.42, 0.42, 0.21, 7);
         c.cyl('stone', 0.12, -0.05, 0.18, 0.28, 0.24, 0.18, 7);
     }, rockSpots);
 
@@ -993,7 +1003,7 @@ window.Park105 = function (T, k) {
         c.box('pink', 0.16, 0.775, -0.14, 0.08, 0.055, 0.08, 0.3);
         for (const [cx, cz, cry] of [[0, 0.88, Math.PI], [0, -0.88, 0], [0.88, 0, -Math.PI / 2], [-0.88, 0, Math.PI / 2]]) {
             const s = Math.sin(cry), co = Math.cos(cry);
-            c.round('black', cx, 0.43, cz, 0.42, 0.04, 0.42, 0.06, cry);
+            c.box('black', cx, 0.43, cz, 0.42, 0.04, 0.42, cry);
             c.box('black', cx - s * 0.18, 0.47, cz - co * 0.18, 0.40, 0.34, 0.04, cry);
             c.box('black', cx, 0, cz, 0.36, 0.43, 0.04, cry);
             c.box('black', cx, 0, cz, 0.04, 0.43, 0.36, cry);
@@ -1002,12 +1012,12 @@ window.Park105 = function (T, k) {
 
     // 電動車充電柱（1 批，黑底座螢幕與綠燈已併入靜態批次）
     many('ev-charger', c => {
-        c.round('white', 0, 0.06, 0, 0.22, 1.22, 0.14, 0.04);
+        c.box('white', 0, 0.06, 0, 0.22, 1.22, 0.14);
     }, evSpots);
 
     // 極簡電動轎車：共用車艙輪胎（1 批）＋白、灰、霧黑三色車身（3 批）
     many('car-base', c => {
-        c.round('black', 0, 0.70, -0.15, 1.54, 0.44, 2.35, 0.28);
+        c.box('black', 0, 0.70, -0.15, 1.54, 0.44, 2.35);
         for (const wx of [-0.86, 0.86]) {
             for (const wz of [-1.38, 1.42]) {
                 c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
@@ -1016,7 +1026,7 @@ window.Park105 = function (T, k) {
     }, allCars);
     const makeCarBody = bodyMat => c => {
         c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32);
-        c.round(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85, 0.22);
+        c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85);
     };
     many('car-white', makeCarBody('white'), carWhite);
     many('car-grey', makeCarBody('grey'), carGrey);
@@ -1035,34 +1045,39 @@ window.Park105 = function (T, k) {
 
     // 極簡電動機車（1 批，座墊車輪併入靜態批次）
     many('scooter', c => {
-        c.round('white', 0, 0.22, 0, 0.46, 0.42, 1.55, 0.14);
+        c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
     }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
     many('street-light', c => {
         c.cyl('black', 0, 0, 0, 0.13, 0.12, 0.11, 10);
         c.cyl('black', 0, 0.12, 0, 0.075, 4.48, 0.055, 10);
-        c.round('black', 0, 4.54, 0.38, 0.18, 0.08, 0.92, 0.05);
+        c.box('black', 0, 4.54, 0.38, 0.18, 0.08, 0.92);
     }, lightSpots);
 
     // 園區長椅（無木紋：白石座面靠背 1 批，黑鋁腳架併入靜態 black）
     many('park-bench', c => {
-        c.round('white', 0, 0.40, 0, 1.82, 0.07, 0.54, 0.05);
-        c.round('white', 0, 0.62, -0.22, 1.76, 0.16, 0.05, 0.02);
+        c.box('white', 0, 0.40, 0, 1.82, 0.07, 0.54);
+        c.box('white', 0, 0.62, -0.22, 1.76, 0.16, 0.05);
     }, benchSpots);
 
     // 雙分類不鏽鋼垃圾桶（1 批，上蓋與綠標併入靜態批次）
     many('trash-bin', c => {
-        c.round('steel', 0, 0, 0, 0.62, 0.86, 0.34, 0.10);
+        c.box('steel', 0, 0, 0, 0.62, 0.86, 0.34);
     }, binSpots);
 
+    // 以兩段錐台保留樹冠輪廓，減少大量實例的面數。
+    const crown = (c, m, y, r, h) => {
+        c.cyl(m, 0, y - h, 0, r * 0.45, h, r, 8);
+        c.cyl(m, 0, y, 0, r, h, r * 0.38, 8);
+    };
     // 三種矮花灌木叢（共 4 批）
     many('shrub-green', c => {
-        c.ball('hedge', 0, 0.42, 0, 0.68, 0.68);
+        crown(c, 'hedge', 0.42, 0.68, 0.46);
         c.cyl('hedge', 0, 0.12, 0, 0.54, 0.38, 0.34, 10);
     }, shrubGreen);
     many('shrub-base', c => {
-        c.ball('leaf', 0, 0.40, 0, 0.64, 0.66);
+        crown(c, 'leaf', 0.40, 0.64, 0.42);
     }, [...shrubPink, ...shrubWhite]);
     many('shrub-flower-p', c => {
         c.box('flowerP', -0.24, 0.66, 0.18, 0.16, 0.12, 0.16, 0.4);
@@ -1078,11 +1093,11 @@ window.Park105 = function (T, k) {
     // 六種不同造型、大小、顏色的喬木（共用樹幹 1 批＋樹冠與果實 7 批＝共 8 批）
     many('tree-trunk', c => c.cyl('trunk', 0, 0, 0, 0.22, 2.1, 0.14, 8), allTrunks);
     many('tree-broad', c => {
-        c.ball('leaf', 0, 3.9, 0, 2.15, 0.88);
+        crown(c, 'leaf', 3.9, 2.15, 1.89);
         c.cyl('leaf', 0, 2.15, 0, 1.75, 0.9, 2.05, 12);
     }, treeBroad);
     many('tree-bright', c => {
-        c.ball('leaf2', 0, 3.50, 0, 1.85, 0.96);
+        crown(c, 'leaf2', 3.50, 1.85, 1.78);
         c.cyl('leaf2', 0, 4.35, 0, 1.05, 0.72, 0.35, 10);
     }, brightAndFruitCrowns);
     many('tree-conifer', c => {
@@ -1092,7 +1107,7 @@ window.Park105 = function (T, k) {
     }, treeConifer);
     many('tree-tier', c => {
         c.cyl('hedge', 0, 1.85, 0, 1.65, 0.72, 1.35, 12);
-        c.ball('hedge', 0, 3.45, 0, 1.32, 0.76);
+        crown(c, 'hedge', 3.45, 1.32, 1.00);
     }, treeTier);
     many('tree-coffee', c => {
         c.cyl('leaf3', 0, 0.62, 0, 1.05, 0.85, 0.82, 10);
