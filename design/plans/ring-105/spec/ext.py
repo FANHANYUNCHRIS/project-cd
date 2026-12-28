@@ -21,6 +21,7 @@ def add(bm,m,smooth=0):
     me=bpy.data.meshes.new('m');bm.to_mesh(me);bm.free();me.materials.append(m)
     if smooth: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     o=bpy.data.objects.new('m',me);S.collection.objects.link(o);return o
+CK=mat('ck',(.62,.4,.2));PKG=mat('pkg',(.93,.72,.77));CYG=mat('cyg',(.2,.68,.7))
 def box(x0,y0,x1,y1,z0,z1,m,bev=0):
     bm=bmesh.new();bmesh.ops.create_cube(bm,size=1,matrix=Matrix.Translation(((x0+x1)/2-8,8-(y0+y1)/2,(z0+z1)/2))@Matrix.Diagonal((x1-x0,y1-y0,z1-z0,1)))
     if bev: bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(bev,(x1-x0)*.45,(y1-y0)*.45,(z1-z0)*.45),segments=4,profile=.5,affect='EDGES')
@@ -57,7 +58,7 @@ def wallx(x0,x1,wins):
             box(x0,a,x1,b,c,w[2],W);c=w[3]
         box(x0,a,x1,b,c,16,W)
     for w in wins: xm=(x0+x1)/2;box(xm-.02,w[0],xm+.02,w[1],w[2],w[3],GL)
-wallx(0,.4,[(6.6,14.2,4.2,4.9),(6.8,12.8,6.4,9.4),(8.3,14.2,10.9,14.1)]);wallx(15.6,16,[(6.6,14.2,4.2,4.9),(6.8,12.8,6.4,9.4),(8.3,14.2,13.4,14.1)])
+wallx(0,.4,[(12.7,14.2,4.2,4.9),(6.8,12.8,6.4,9.4),(8.3,14.2,10.9,14.1)]);wallx(15.6,16,[(12.7,14.2,4.2,4.9),(6.8,12.8,6.4,9.4),(8.3,14.2,13.4,14.1)])
 box(.4,0,15.6,.4,0,16,W);box(.4,.4,15.6,15.3,14.9,15.15,W)
 # 正面斜切框＋燈
 o_=(.0,.0,16.,16.);
@@ -86,15 +87,15 @@ for i in range(3):
     box(.4,3.1,7,3.3,Z[i],t,W);box(2.5,3.3,2.7,6,Z[i],t,W);box(4.2,4.6,4.4,6,Z[i],t,W);box(2.7,3.3,4.2,6,Z[i]+2.8,Z[i]+2.85,LD);box(.4,3.1,7,6,Z[i]-.01,Z[i]+.005,F)
     box(2.66,6.19,2.7,6.23,Z[i],Z[i]+2.84,K);box(4.2,6.19,4.24,6.23,Z[i],Z[i]+2.84,K);box(2.66,6.19,4.24,6.23,Z[i]+2.8,Z[i]+2.84,K)
 box(.4,6.12,2.7,6.15,0,2.8,GL);box(.42,3.3,2.5,3.35,0,2.8,W);box(.4,3.3,2.7,6,2.78,2.82,LD);box(.4,3.3,2.7,6,-.01,.02,F);box(.88,6.17,.91,6.21,0,2.4,ST);box(1.99,6.17,2.02,6.21,0,2.4,ST);box(1.44,6.18,1.455,6.2,0,2.4,K);box(.88,6.17,2.02,6.21,2.4,2.44,ST);box(.4,6.17,2.66,6.21,2.76,2.8,K);box(.55,3.45,2.35,5.85,2.5,2.56,LW);box(.55,3.45,2.35,5.85,.02,.05,G);box(.6,3.5,.66,5.8,.9,.95,ST);box(2.12,6.19,2.2,6.22,1.0,1.2,K)
-box(14.0,6.19,15.1,6.23,.6,2.6,G);[box(14.05,6.2,15.05,6.4,q,q+.02,ST) for q in(.9,1.45,2.0)];[box(14.12+.16*k,6.22,14.24+.16*k,6.36,q+.02,q+.32,K if k%2 else W) for k in range(6) for q in(.9,1.45,2.0)]
+box(13.5,6.19,15.55,6.22,0,2.8,G);[box(13.5,6.2,15.55,6.5,q,q+.025,ST) for q in(.5,.95,1.4,1.85)];box(13.5,6.21,15.55,6.24,2.3,2.33,LW);[box(13.6+.2*k,6.26,13.75+.2*k,6.44,q+.025,q+.3,(K,W,CR)[k%3]) for k in range(9) for q in(.5,.95,1.4,1.85)]
 # 1樓吧台後方：一條細不鏽鋼飾條和內凹光槽
 box(4.3,6.19,11.75,6.215,2.86,2.9,ST);box(4.3,6.2,9.6,6.24,1.86,1.89,LW)
 def sp(x,y,z,e):
     l=bpy.data.lights.new('s','SPOT');l.energy=e;l.color=(1,.85,.68);l.spot_size=.9;l.spot_blend=.6;o=bpy.data.objects.new('s',l);S.collection.objects.link(o);o.location=(x-8,8-y,z)
 for x in(6.4,7.4,8.5,9.6): sp(x,8.5,4.9,130)
 for x in(.9,15.1):
-    for y in(8.9,10.4,11.9): sp(x,y,4.9,110)
-for x in(2.95,13.05): sp(x,11.3,4.9,160)
+    for y in(9.5,10.7,11.9): sp(x,y,4.9,110 if x>8 else 45)
+for x in(3.2,5.25,10.75,12.8): sp(x,12.07,4.9,160)
 for x in(6.3,8,9.7): sp(x,10.4,9.7,70)
 for x in(5.65,10.35):
     for z0,z1 in((0,5.2),(5.5,9.9),(10.2,14.9)): cyl(x,14.5,.08,z0,z1,K)
@@ -110,25 +111,50 @@ pill(4.4,8.12,11.6,8.85,0,.12,LW);pill(4.25,8.0,11.75,8.97,.15,.95,ST);pill(4.2,
 box(6.05,8.1,9.95,8.9,1.02,1.45,GL);box(6.05,8.1,9.95,8.9,1.45,1.465,W)
 for i in range(9):
     x=6.35+.41*i
-    if i<4: cyl(x,8.5,.13,1.02,1.14,CR if i%2 else W);ball(x,8.5,1.17,.035,K)
-    else: ball(x,8.4,1.08,.1,BR,(1.3,.8,.6));ball(x,8.65,1.08,.1,BR,(1.3,.8,.6))
+    for y in(8.33,8.67): cyl(x,y,.13,1.02,1.13,(W,CR,PKG,SM,W)[(i+(y>8.5)*2)%5]);cyl(x,y,.1,1.13,1.14,(PKG,W,W,CR,CR)[(i+(y>8.5)*2)%5]);ball(x,y,1.165,.03,(K,BR)[i%2])
 box(10.8,8.2,11.15,8.4,1.02,1.32,K,.02);[cyl(4.8+.25*i,8.5,.05,1.02,1.17,W) for i in range(3)]
+def bread(x,y,z,k,long=0):
+    if k==0: ball(x,y,z+.06,.12,BR,(.8,1.3,.6))
+    elif k==1: ball(x,y,z+.07,.11,CR,(1,1,.75))
+    elif k==2: box(x-.09,y-.15,x+.09,y+.15,z,z+.16,CK,.05)
+    else: ball(x,y,z+.05,.2,CK,(.35,1.0,.3))
+def pack(x,y,z,k,h=.26,w=.085):
+    m=(K,W,CR,K,PKG,W)[k%6];box(x-w,y-w,x+w,y+w,z,z+h,m,.015);box(x-w*.6,y-w-.003,x+w*.6,y+w+.003,z+h*.35,z+h*.65,W if m is K else K)
+Zs=(.28,.7,1.12,1.54)
 for x0,x1 in((.45,1.05),(14.95,15.55)):
-    pill(x0,8.3,x1,12.7,0,.3,W)
-    for z in(.32,.75,1.18,1.6): box(x0,8.55,x1,12.45,z,z+.025,ST)
-    for z in(.35,.78,1.21):
-        for i in range(8):
-            y=8.8+.48*i;xm=(x0+x1)/2
-            if x0<2: ball(xm,y,z+.07,.12,BR,(.8,1.3,.6))
-            else: box(xm-.09,y-.1,xm+.09,y+.1,z,z+.26,K if i%3 else W,.02)
-for x in(2.95,13.05):
-    cyl(x,11.3,.85,.08,.4,W);cyl(x,11.3,.8,0,.08,LW);cyl(x,11.3,.55,.4,.75,W)
+    box(x0,9.4,x1,12.5,0,.26,W,.02);bk=(x0,x0+.03) if x0<8 else (x1-.03,x1);box(bk[0],9.4,bk[1],12.5,.26,2.0,W);box(x0,9.4,x1,12.5,1.97,2.0,W);box(x0,9.38,x1,9.4,0,2.0,W);box(x0,12.5,x1,12.52,0,2.0,W)
+    for z in Zs: box(x0,9.4,x1,12.5,z-.02,z,ST);box(x0+.02,9.42,x1-.02,12.48,z+.385,z+.395,LW)
+    xm=(x0+x1)/2
+    for r,z in enumerate(Zs):
+        if x0>8:
+            for i in range(9):
+                bread(xm-.13,9.6+.335*i,z,(r+i//3)%4);bread(xm+.13,9.6+.335*i,z,(r+i//3)%4)
+        else:
+            for i in range(14):
+                for d in(-.13,.1): pack(xm+d,9.56+.22*i,z,r+i//3,.27)
+for x,R in((3.2,0),(12.8,1)):
+    pill(x-.62,10.95,x+.62,13.2,.08,.45,W);pill(x-.56,11.01,x+.56,13.14,0,.08,LW);pill(x-.4,11.17,x+.4,12.98,.45,.82,W);pill(x-.2,11.4,x+.2,12.75,.82,1.15,W)
+    for i in range(9):
+        y=11.31+.19*i
+        for sx in(-1,1):
+            if R: cyl(x+sx*.51,y,.07,.45,.6,(CK,CR,PKG)[i%3]);cyl(x+sx*.51,y,.072,.6,.62,K)
+            else: box(x+sx*.51-.08,y-.08,x+sx*.51+.08,y+.08,.45,.55,(K,W,CYG)[i%3],.01)
+        if 0<i<8:
+            for sx in(-1,1):
+                if R: pack(x+sx*.3,y,.82,i,.2,.07)
+                else: box(x+sx*.3-.07,y-.08,x+sx*.3+.07,y+.08,.82,.98,(W,K,PKG)[i%3],.01)
+        if 1<i<7: (cyl(x,y,.075,1.15,1.33,(CR,CK)[i%2]) if R else box(x-.1,y-.08,x+.1,y+.08,1.15,1.35,(K,W)[i%2],.01))
+for x in(5.25,10.75):
+    cyl(x,12.07,.72,.08,.42,W);cyl(x,12.07,.67,0,.08,LW);cyl(x,12.07,.45,.42,.75,W)
     for i in range(12):
-        an=i*math.pi/6
-        if x<8: ball(x+.7*math.cos(an),11.3+.7*math.sin(an),.45,.09,BR,(1,1,.6))
-        else: box(x+.7*math.cos(an)-.08,11.3+.7*math.sin(an)-.08,x+.7*math.cos(an)+.08,11.3+.7*math.sin(an)+.08,.4,.52,W if i%2 else K,.01)
-for x in(1.5,11.1): pill(x,13.65,x+3.4,14.2,.1,.45,W);pill(x+.05,13.7,x+3.35,14.15,.45,.5,G)
-man(5.9,7.45,0,W);man(10.7,7.5,0,K);man(10.9,9.7,0);man(5.0,9.6,0,W);man(1.5,7.6,0,K);man(2.4,13.9,.02,K,1);man(12.2,11.0,0,G)
+        an=i*math.pi/6;q,y=x+.585*math.cos(an),12.07+.585*math.sin(an)
+        if x>8: bread(q,y,.42,i%3 if i%3<2 else 0)
+        else: pack(q,y,.42,i,.24,.07)
+    for i in range(6):
+        an=i*math.pi/3;q,y=x+.25*math.cos(an),12.07+.25*math.sin(an)
+        if x>8: bread(q,y,.75,1)
+        else: pack(q,y,.75,i+1,.27,.08)
+man(5.9,7.45,0,W);man(10.7,7.5,0,K);man(10.9,9.7,0);man(5.0,9.6,0,W);man(1.5,7.6,0,K);man(2.0,8.8,0,G);man(14.1,11.2,0,G);man(1.8,12.0,0,W);man(11.75,12.6,0,K)
 # 2F
 z=5.5
 for i in range(3): box(4.45,6.2+.75*i,8.45,6.95+.75*i,z,z+(1.2,.8,.4)[i],W,.03);[box(4.65+.8*j,6.3+.75*i,5.1+.8*j,6.75+.75*i,z+(1.2,.8,.4)[i],z+(1.27,.87,.47)[i],K if (i+j)%3 else G,.03) for j in range(5)]
@@ -177,7 +203,7 @@ w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;bg=next(n for n in w.node_
 bg.inputs[0].default_value=(.045,.075,.16,1) if N else (.62,.78,1,1);bg.inputs[1].default_value=.55 if N else .95
 bpy.ops.object.light_add(type='SUN',rotation=(math.radians(52),0,math.radians(32)));u=bpy.context.object;u.data.energy=.05 if N else 3.2;u.data.angle=.03
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));S.collection.objects.link(cam);S.camera=cam
-V={'e':((19,-36,7),(.3,0,7.2),36),'en':((-15,-38,3.2),(0,0,7.2),37),'f1':((0,-6.2,1.9),(0,1.5,1.35),17),'f5':((3.6,-4.6,1.8),(-3.6,1.4,1.3),19),'f2':((4.9,-4.9,7.6),(-2.2,1.6,6.2),17),'f3':((-3.9,-.4,12.0),(-5.6,-5.2,10.9),18),'f4':((6.0,-5.9,12.3),(1.8,-1.2,10.9),18)}
+V={'e':((19,-36,7),(.3,0,7.2),36),'en':((-15,-38,3.2),(0,0,7.2),37),'f1':((0,-6.2,1.9),(0,1.5,1.35),17),'f5':((3.6,-4.6,1.8),(-3.6,1.4,1.3),19),'f8':((-1.2,-6.1,2.3),(5.4,-1.0,.9),18),'f9':((1.2,-6.1,2.3),(-5.4,-1.0,.9),18),'f7':((-6.6,1.0,2.0),(2.6,-6.0,1.7),17),'f6':((-3.4,-4.6,1.8),(3.8,1.0,1.2),19),'f2':((4.9,-4.9,7.6),(-2.2,1.6,6.2),17),'f3':((-3.9,-.4,12.0),(-5.6,-5.2,10.9),18),'f4':((6.0,-5.9,12.3),(1.8,-1.2,10.9),18)}
 p,t,l=V[which];cam.location=p;cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();cam.data.lens=l
 S.render.engine='CYCLES';S.cycles.samples=32;S.cycles.use_denoising=True;S.cycles.transparent_max_bounces=16
 pr=bpy.context.preferences.addons['cycles'].preferences
