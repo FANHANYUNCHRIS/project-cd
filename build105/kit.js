@@ -32,7 +32,7 @@ window.Kit105 = function (T) {
             /* 圓柱：底部 y，上半徑可不同 */
             cyl: (m, x, y, z, r, h, r2, seg) => put(m, unit('cyl' + [r, h, r2, seg], () => new T.CylinderGeometry(r2 === undefined ? r : r2, r, h, seg || 24)), x, y + h / 2, z),
             /* 平放的圓環或圓盤（地面線、噴水池） */
-            ring: (m, x, y, z, r0, r1, a0, a1) => put(m, unit('ring' + [r0, r1, a0, a1], () => { const g = new T.RingGeometry(r0, r1, Math.max(16, Math.ceil(r1 * 4)), 1, a0 || 0, (a1 === undefined ? Math.PI * 2 : a1) - (a0 || 0)); g.rotateX(-Math.PI / 2); return g; }), x, y, z),
+            ring: (m, x, y, z, r0, r1, a0, a1) => put(m, unit('ring' + [r0, r1, a0, a1], () => { const g = new T.RingGeometry(r0, r1, Math.min(96, Math.max(24, Math.ceil(r1 * 16))), 1, a0 || 0, (a1 === undefined ? Math.PI * 2 : a1) - (a0 || 0)); g.rotateX(-Math.PI / 2); return g; }), x, y, z),
             /* 任意形狀的平板：pts=[[x,z],...]，厚 h，頂面在 y+h */
             slab: (m, pts, y, h, holes) => { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1]))); for (const q of holes || []) s.holes.push(new T.Path(q.map(p => new T.Vector2(p[0], -p[1])))); const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 }); g.rotateX(-Math.PI / 2); return put(m, flat(g), 0, y, 0); },
             /* 弧形帶子（路、河、步道、籬笆）：圓心 cx,cz，半徑 r0～r1，角度用弧度，0 在 +x、往 +z 轉；厚 h */
