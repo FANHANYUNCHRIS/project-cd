@@ -1,0 +1,66 @@
+/* 全景專用。山路仍在舊座標建造，整組搬到園區中心。 */
+window.World105 = async function (T, scene, kit) {
+    const root = new T.Group();
+    const alps = window.cafeAlps({
+        T, scene: root, small: true, calm: true,
+        pole: kit.mat.steel, bulb: kit.mat.light, glow: { map: null }
+    });
+    root.position.z = -alps.CIRCLE.z;
+    await alps.prep();
+    const hill = root.children[0].children[0];
+    // 舊地形的河槽比新河床深，將外岸附近的網格接到護岸下方。
+    const p = hill.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), z = p.getZ(i) + root.position.z;
+        const r = Math.hypot(x, z);
+        if (r < 99) {
+            const t = T.MathUtils.smoothstep(r, 95, 99);
+            const y = T.MathUtils.lerp(-.04, p.getY(i), t);
+            p.setY(i, Math.abs(z) < 6 ? Math.min(-.04, y) : y);
+        }
+    }
+    hill.geometry.computeVertexNormals();
+
+    // 合批後的山體、溪流與設施共用舊網格，按平移後的位置裁出新園區。
+    const clipped = new Set();
+    root.updateMatrixWorld(true);
+    root.traverse(o => {
+        if (o.isPoints || o.isLine) o.visible = false;
+        if (!o.isMesh) return;
+        o.castShadow = false;
+        if (o.isInstancedMesh) {
+            const m = new T.Matrix4(), v = new T.Vector3();
+            const color = new T.Color();
+            let n = 0;
+            for (let i = 0; i < o.count; i++) {
+                o.getMatrixAt(i, m);
+                v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);
+                if (Math.hypot(v.x, v.z) < 93 || (Math.abs(v.x) < 111 && Math.abs(v.z) < 5)) continue;
+                if (n !== i) {
+                    o.setMatrixAt(n, m);
+                    if (o.instanceColor) { o.getColorAt(i, color); o.setColorAt(n, color); }
+                }
+                n++;
+            }
+            o.count = n;
+            return;
+        }
+        const mat = o.material;
+        if (clipped.has(mat)) return;
+        clipped.add(mat);
+        const compile = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+        mat.customProgramCacheKey = () => key + '-park105';
+        mat.onBeforeCompile = function (s, renderer) {
+            compile.call(this, s, renderer);
+            const varying = 'varying vec2 parkXZ;\n';
+            s.vertexShader = varying + s.vertexShader.replace('#include <project_vertex>',
+                '#include <project_vertex>\nparkXZ = (modelMatrix * vec4(transformed, 1.)).xz;');
+            s.fragmentShader = varying + s.fragmentShader.replace('#include <clipping_planes_fragment>',
+                '#include <clipping_planes_fragment>\nif (length(parkXZ) < 91.48) discard;');
+        };
+    });
+    alps.show(true);
+    alps.run(0, false, new T.Color('#ffffff'), 0, 0);   // 白天：關掉路燈和路面燈光，否則整條山路會變成白色
+    root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
+    scene.add(root);
+};
