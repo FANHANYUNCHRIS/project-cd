@@ -1,0 +1,304 @@
+﻿/* 平面座標沿用圖紙，各組高度以該層完成面為零。 */
+window.Shell105 = (T, k) => {
+    const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
+    const rect = (x,y,u,v) => [[x-8,y-8],[u-8,y-8],[u-8,v-8],[x-8,v-8]];
+    const hatch = rect(2.2,1.8,5.4,3.15);
+    const wells = [rect(.4,.4,5.4,3.1),rect(13.55,.65,15.45,2.95)];
+    const upper = [...wells,rect(.48,3.44,2.42,5.2)];
+    function finish(b,y) {
+        const g = b.done();
+        g.position.y = y;
+        return g;
+    }
+    // 依開口切牆，保留窗台與過梁。欄位為起、迄、下緣、上緣、材質、面板位置。
+    function panels(b,H) {
+        return (a,z,c,d,holes=[],m='wall',vertical=false) => {
+            const put = (mat,l,r,h,t,p=c,q=d) => {
+                if(r<=l || t<=h) return;
+                if(vertical) b.plan(mat,p,l,q,r,h,t-h);
+                else b.plan(mat,l,p,r,q,h,t-h);
+            };
+            let start=a;
+            for(const [l,r,h=0,t=2.3,mat='white',p=(c+d)/2] of holes) {
+                put(m,start,l,0,H);
+                put(m,l,r,0,h);
+                put(m,l,r,t,H);
+                if(mat) {
+                    const door=h===0 && t<H;
+                    const depth=mat==='white' ? .04 : .012;
+                    put(mat,l,r,h,t,p-depth,p+depth);
+                    if(door) {
+                        put('steel',l,l+.025,0,t,p-depth-.012,p+depth+.012);
+                        if(mat==='glass') put('steel',(l+r)/2-.01,(l+r)/2+.01,0,t,p-.025,p+.025);
+                        else put('dark',r-.12,r-.09,.92,1.17,p-.06,p+.06);
+                    }
+                }
+                start=r;
+            }
+            put(m,start,z,0,H);
+        };
+    }
+    function lift(b,guest,loading) {
+        const [x,y,u,v]=guest?[.55,3.5,2.35,5.1]:[13.7,.9,15.3,2.6];
+        b.plan('steel',x,y,u,v,-.08,.08);
+        b.plan('white',x,y,u,v,2.48,.08);
+        b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
+        b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
+        b.plan('steel',u-.03,y,u,v,0,2.48);
+        b.plan(loading?'glass':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
+        b.plan('glass',x+.03,v-.03,u-.03,v,0,2.48);
+        b.plan('screen',u-.06,v-.35,u-.03,v-.15,1,.46);
+    }
+    function structure(b,H,garage) {
+        b.many('前柱',c=>c.cyl('black',0,0,0,.225,H),[-2.35,2.35].map(x=>[x,0,6.44]));
+        b.many('暗柱',c=>c.box('grey',0,0,0,.35,H,.35),[5.65,10.75].map(x=>[x-8,0,garage?-2.605:-2.675]));
+    }
+    // 折返梯，兩跑共用左側平台，右側接各樓層。
+    function stair(b,rise,roofExit=false) {
+        const n=Math.ceil(rise/.35), step=rise/(2*n), run=3.75/n;
+        const spots=[];
+        for(let i=0;i<n;i++) {
+            spots.push([-2.6-(i+.5)*run,(i+1)*step,-6.975],
+                       [-6.35+(i+.5)*run,(n+i+1)*step,-5.525]);
+        }
+        b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),spots);
+        b.plan('floor',.4,.4,1.65,3.1,rise/2-.18,.18);
+        b.plan('wall',1.65,1.65,5.4,1.85,0,rise-.35);
+        for(const [z,a,d] of [[-6.4,rise/2,0],[-6.1,rise/2,rise]])
+            {
+                // 屋頂出口收短扶手，避免穿出關閉的鋼蓋。
+                const end=roofExit && d===rise ? .42 : 1;
+                b.tube('steel',[[-6.35,a+.9,z],[-6.35+3.75*end,a+.9+(d-a)*end,z]],.032);
+            }
+    }
+    function storey(i,Y,rise) {
+        const b=k.builder('F'+i), H=rise-.35, wall=panels(b,H);
+        const first=i===1, second=i===2, front=second?13.2:14.45;
+        b.slab('floor',rect(0,0,16,16),-.35,.35,first?wells:upper);
+        const ceiling=k.builder('ceiling');
+        ceiling.slab('ceil',rect(.4,.4,15.6,15.6),H-.025,.025,i===3?[hatch]:upper);
+        ceiling.many('嵌燈',c=>c.box('light',0,0,0,2.4,.025,.045),
+            [6.8,10.2,12.8].flatMap(y=>[3,8,13].map(x=>[x-8,H-.05,y-8])));
+        b.group.add(ceiling.done());
+        structure(b,H,false);
+        stair(b,rise,i===3);
+        lift(b,true,false);
+        lift(b,false,first);
+        // 背面與兩側窗洞
+        const rear=[[.8,5.3,first ? .3:0,i===3?H-.1:H,'glass',.132]];
+        if(first) rear.push([5.5,6.7,0,2.3,'white',.04],[9.75,10.75,0,2.3,'white',.04],[13.95,15.05,0,2.3,'white',.04]);
+        const windows=first?[[7.45,8.75],[11.5,12.8]]:second?
+            [[7.45,8.65],[9.75,10.45],[10.9,11.6],[12.05,13]]:[[7.45,8.65],[9.8,10.85]];
+        const sill=first?3.4:2.7;
+        rear.push([7.45,13,sill,sill+.8,'frost',.132]);
+        // 霧面帶後方僅在圖示窗位透光。
+        let edge=7.45;
+        for(const [l,r] of [...windows,[13,13]]) {
+            if(l>edge) b.plan('white',edge,.16,l,.4,sill,.8);
+            edge=r;
+        }
+        wall(.4,15.6,0,.4,rear.sort((a,b)=>a[0]-b[0]));
+        if(first) {
+            b.plan('green',5.5,-.03,6.7,0,2.4,.22);
+            b.plan('white',13.4,-1.15,15.6,0,2.6,.08);
+            b.plan('white',16,5,17.5,8.9,3,.08);
+        }
+        for(const x of [0,15.6]) {
+            const p=x?15.868:.132;
+            const gaps=[[3.5,4.85,first ? .3:0,i===3?H-.1:H,'glass',p]];
+            if(first && x) gaps.push([5.9,8.6,1,2.6,'glass',p]);
+            if(!first) for(const [l,r] of [[6,9.4],[10.5,13.05]])
+                gaps.push([l,r,i===3&&x?2.8:.9,3.8,'glass',p]);
+            wall(0,16,x,x+.4,gaps,'white',true);
+            b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
+        }
+        b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
+        const doors=second?[[3.08,4.62],[11.38,12.92]]:first?[[6.75,9.25]]:[];
+        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,2.7,'glass']);
+        // 正面玻璃在圓柱處斷開
+        const cuts=glassDoors(doors);
+        if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
+        wall(.4,15.6,front-.015,front+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
+        if(second) {
+            b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
+            b.plan('steel',.4,15.86,15.6,15.94,0,.065);
+        }
+        // 核心區及衛浴
+        const partitions=[[6.8,.4,7.05,3.1],[2.5,3.35,2.7,5.3],[13.2,.4,13.4,3.1]];
+        if(second) partitions.push([10.65,.4,10.75,3.1],[11.8,.4,11.9,3.1],[13.2,3.35,13.4,5.15]);
+        else partitions.push([11.05,.4,11.25,3.1]);
+        if(i===3) partitions.push([11.05,3.35,11.25,5.15]);
+        for(const q of partitions) b.plan('wall',...q,0,H);
+        wall(.4,3.1,9.15,9.6,[],'wall',true);
+        if(first) wall(3.35,5.15,9.15,9.6,[[3.6,4.45]],'wall',true);
+        const rooms=first?[[7.45,8.45],[10.13,11],[12.25,13.1]]:
+            second?[[7.3,8.3],[9.72,10.52],[10.87,11.67],[12.1,12.95]]:[[7.75,8.75],[9.8,10.7],[11.75,12.7]];
+        wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,'glass']]);
+        b.plan('green',5.8,3.35,6.7,3.39,2.4,.18);
+        wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,'glass']]);
+        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35]]:[[13.65,14.65]]);
+        if(first) wall(11.75,15.6,9.48,9.52,glassDoors([[11.95,12.95]]),'glass');
+        if(i===3) {
+            wall(5.6,14.32,5.43,5.47,glassDoors([[6.35,7.35]]),'glass',true);
+            wall(5.47,15.6,7.78,7.82,glassDoors([[6.4,7.6],[11.9,13.3]]),'glass');
+            b.plan('glass',10.33,7.82,10.37,14.21,0,H);
+        }
+        return finish(b,Y);
+    }
+    function ramp(b) {
+        // 距後牆 0、4、24、28 公尺，頭尾坡度為中段的一半。
+        const profile=[[0,0],[4,3.8/12],[24,3.8*11/12],[28,3.8]];
+        for(let i=1;i<profile.length;i++) {
+            const [s,a]=profile[i-1], [t,d]=profile[i];
+            const deck=k.builder('坡面');
+            deck.box('asphalt',0,-.18,0,4.15,.18,Math.hypot(t-s,d-a));
+            const g=deck.done();
+            g.rotation.x=Math.atan2(d-a,t-s);
+            g.position.set(1.125,(a+d)/2,-8-(s+t)/2);
+            b.group.add(g);
+        }
+        b.plan('wall',6.8,-28,7.05,0,0,3.8);
+        b.plan('wall',11.2,-28,11.4,0,0,3.8);
+        const lid=k.builder('ceiling');
+        lid.plan('paving',7.05,-10,11.2,0,3.6,.2);
+        // 店面以外的車庫頂板，頂面退到園區鋪面下。
+        for(const q of [[-4,5.2,0,16],[16,5.2,20,16],[-4,16,20,21.2]])
+            lid.plan('ceil',...q,3.45,.32);
+        b.group.add(lid.done());
+        b.plan('dark',7.05,-.16,11.2,0,.025,.02);
+        b.plan('grey',7.05,0,11.2,.4,2.3,1.15);
+        // 後方直梯，頂部留可通行的玻璃門。
+        b.plan('floor',11.4,-1.45,13.2,0,-.35,.35);
+        b.plan('wall',13.2,-6.5,13.4,0,0,3.8);
+        b.many('直梯',c=>c.box('grey',0,-.25,0,1.8,.25,5.05/20),
+            seq(20,i=>[4.3,.19*(i+1),-9.45-(i+.5)*5.05/20]));
+        for(const x of [11.3,13.3]) b.plan('glass',x-.025,-6.5,x+.025,0,3.8,1.1);
+        b.plan('glass',11.325,-.05,13.275,0,3.8,1.1);
+        for(const [a,d] of [[11.325,11.8],[12.8,13.275]]) b.plan('glass',a,-6.5,d,-6.46,3.8,1.1);
+        b.plan('glass',11.8,-6.45,12.8,-6.41,3.8,1.1);
+    }
+    function bikes(b) {
+        function draw(c,motor) {
+            const r=motor ? .24:.31, L=motor ? .62:.5;
+            const bar=(m,x,y,u,v,w)=>c.tube(m,[[x,y,0],[u,v,0]],w);
+            for(const x of [-L,L]) {
+                const pts=seq(17,i=>[x+(r-.025)*Math.cos(i*Math.PI/8),r+(r-.025)*Math.sin(i*Math.PI/8),0]);
+                c.tube('black',pts,motor ? .06:.025,true);
+                for(let i=0;i<8;i++) c.tube('steel',[[x,r,0],pts[i*2]],motor ? .018:.007);
+            }
+            bar('dark',-L,r,0,.29,.032);
+            bar('steel',0,.29,-.18,.78,.03);
+            bar('steel',-L,r,-.18,.71,.025);
+            bar('dark',-.18,.71,.32,.73,.028);
+            bar('dark',0,.29,.32,.73,.028);
+            bar('steel',L,r,.29,.98,.035);
+            c.box('black',.29,.96,0,.06,.055,motor ? .72:.52);
+            c.box('matte',-.18,.78,0,motor ? .78:.24,.07,motor ? .36:.15);
+            if(motor) {
+                c.box('white',-.12,.34,0,1,.44,.4);
+                c.box('grey',.42,.55,0,.22,.4,.38);
+                c.box('light',.54,.77,0,.03,.11,.22);
+            }
+        }
+        b.many('機車',c=>draw(c,true),seq(6,i=>[-10.55,.035,-1.75+1.05*i]));
+        b.many('腳踏車',c=>draw(c,false),seq(8,i=>[-10.6,0,5.3+.62*i]));
+    }
+    function garage() {
+        const b=k.builder('B1'), H=3.45, wall=panels(b,H);
+        b.plan('stone',-4,5.2,20,21.2,-.35,.35);
+        b.plan('stone',0,0,16,5.2,-.35,.35);
+        for(const q of [[0,0,7.05,.4],[0,.4,.4,5.2],[15.6,.4,16,5.2],
+            [-4,5.2,.4,5.6],[15.6,5.2,20,5.6],[-4,5.6,-3.6,20.8],[19.6,5.6,20,20.8],
+            [-4,20.8,20,21.2],[6.8,.4,7.05,3.1],[11.2,.4,11.4,5.2],[13.2,.4,13.4,5.2],
+            [2.5,3.35,2.7,5.3],[.4,5.3,2.7,5.6]]) b.plan('wall',...q,0,H);
+        wall(11.2,16,0,.4,[[11.8,12.8]]);
+        wall(.4,7.05,3.1,3.35,[[5.8,6.7]]);
+        wall(13.4,15.6,3.1,3.35,[[13.95,15.05,0,2.3,'glass']]);
+        wall(13.4,15.6,5,5.2,[[13.95,15.05]]);
+        b.plan('grey',.4,3.35,2.5,5.3,H-1,1);
+        lift(b,false,false);
+        structure(b,H,true);
+        stair(b,3.8);
+        ramp(b);
+        b.many('側柱',c=>c.box('grey',0,0,0,.4,H,.9),
+            [-7.8,7.8].flatMap(x=>[5.4,9.95,14.44].map(y=>[x,0,y-8])));
+        b.many('尾柱',c=>c.box('grey',0,0,0,.4,H,.4),[.2,5.65,10.35,15.8].map(x=>[x-8,0,12.7]));
+        const bays=[1.67,4.17,8,11.83,14.33];
+        const lines=new Set();
+        for(const x of bays) {
+            const w=x===8?1.75:1.25;
+            for(const u of [x-w,x+w]) lines.add(u.toFixed(2));
+            for(const y of [14.75,20.75]) b.plan('lineW',x-w+.025,y-.025,x+w-.025,y+.025,.012,.01);
+        }
+        b.many('車格線',c=>c.box('lineW',0,0,0,.05,.01,6.05),Array.from(lines,x=>[+x-8,.012,9.75]));
+        b.plan('dark',6.75,15,9.25,20.2,.01,.012);
+        b.plan('steel',6.9,15.4,9.1,19.8,.022,.012);
+        b.many('充電座',c=>{
+            c.box('white',0,0,0,.38,1.32,.23);
+            c.box('screen',0,.88,-.125,.29,.32,.03);
+            c.tube('black',[[.16,.95,0],[.34,.35,-.1],[.45,.95,-.1]],.024);
+        },bays.map(x=>[x-8,0,12.65]));
+        b.plan('black',6.59,5.58,7.04,5.78,0,2.1);
+        for(const [x,m] of [[6.75,'red'],[6.97,'green']]) b.ball(m,x-8,1.95,-2.2,.08);
+        bikes(b);
+        b.plan('white',-3.55,18.75,-.3,20.6,0,1.95);
+        for(const [a,d] of [[5.75,7.7],[7.85,9.35],[9.45,10.65],[10.75,12.05],[12.15,13.3],[18.5,20.6]]) {
+            b.plan('white',17.75,a,19.55,d,0,2.15);
+            b.plan('dark',17.72,a+.12,17.75,a+.18,.92,.35);
+        }
+        b.plan('dark',17.61,5.7,17.65,13.35,0,2.3);
+        b.many('格柵',c=>c.box('white',0,0,0,.06,2.3,.06),seq(76,i=>[9.58,0,-2.25+i*.1]));
+        b.many('輪胎架層板',c=>c.box('steel',0,0,0,1.8,.06,2.4),[0,.72,1.44].map(h=>[10.65,h,6.8]));
+        for(const y of [13.6,15.94]) b.plan('dark',17.75,y,19.55,y+.06,0,2.2);
+        b.many('輪胎',c=>{
+            c.cyl('black',0,0,0,.34,.26);
+            c.cyl('steel',0,.26,0,.19,.015);
+            c.cyl('matte',0,.275,0,.13,.012);
+        },[.06,.78,1.5].flatMap(h=>[10.2,11.05].flatMap(x=>[6.08,6.8,7.52].map(z=>[x,h,z]))));
+        b.plan('dark',17.85,16.1,19.55,18.4,0,.86);
+        b.plan('steel',17.75,16.1,19.55,18.4,.86,.07);
+        b.many('工具抽屜',c=>c.box('grey',0,0,0,.05,.15,2.2),seq(4,i=>[9.825,.06+i*.2,9.25]));
+        return finish(b,-3.8);
+    }
+    function roof() {
+        const b=k.builder('R');
+        b.slab('floor',rect(0,0,16,16),-.35,.35,[hatch]);
+        for(const x of [0,15.6]) {
+            b.plan('white',x,0,x+.4,16,0,1.1);
+            b.plan('white',.4,x,15.6,x+.4,0,1.1);
+        }
+        b.slab('grey',rect(.4,.4,15.6,15.6),.01,.01,[rect(.7,.7,15.3,15.3)]);
+        b.many('落水口',c=>{
+            c.cyl('dark',0,0,0,.13,.02);
+            for(const x of [-.06,0,.06]) c.box('steel',x,.02,0,.012,.012,.2);
+        },[-7.15,7.15].flatMap(x=>[-7.15,7.15].map(z=>[x,0,z])));
+        b.cyl('matte',0,0,0,3.7,.035);
+        b.ring('cyan',0,.048,0,3.45,3.55);
+        b.ring('pink',0,.048,0,2.85,2.95);
+        b.many('坪燈',c=>{
+            c.cyl('steel',0,0,0,.085,.025,undefined,12);
+            c.cyl('light',0,.025,0,.07,.022,undefined,12);
+        },seq(16,i=>[3.95*Math.cos(i*Math.PI/8),0,3.95*Math.sin(i*Math.PI/8)]));
+        b.slab('steel',hatch,-.08,.08);
+        b.slab('lineY',rect(2,1.6,5.6,3.35),.012,.012,[hatch]);
+        b.plan('dark',2.17,1.8,2.23,3.15,.024,.04);
+        b.plan('grey',5.6,1.8,7,3.15,0,.025);
+        b.plan('grey',5.75,3.15,7,4.45,0,.025);
+        b.many('止滑條',c=>c.box('stone',0,0,0,1.15,.012,.025),seq(17,i=>[-1.625,.025,-6.1+i*.15]));
+        b.plan('white',9.1,.8,15.1,3,0,1.1);
+        b.many('散熱',c=>{
+            c.cyl('dark',0,0,0,.62,.015);
+            c.cyl('white',0,.015,0,.12,.03);
+            for(let i=0;i<12;i++) {
+                const a=i*Math.PI/6;
+                c.box('grey',.36*Math.cos(a),.015,-.36*Math.sin(a),.46,.015,.035,a);
+            }
+        },[1.88,3.3].map(x=>[x,1.1,-6.3]));
+        b.many('排氣',c=>{
+            c.cyl('white',0,0,0,.24,.68);
+            c.cyl('dark',0,.68,0,.21,.02);
+        },[[4.55,1.1,-6.3],[5.35,1.1,-6.3],[6.45,1.1,-6.65],[6.45,1.1,-5.95]]);
+        return finish(b,14.9);
+    }
+    return {B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
+};
