@@ -9,7 +9,7 @@ class E:
         for i,u in enumerate(q.split('\n')): t.append(f'<text x="{s.x+a*S:.1f}" y="{s.y-z*S+i*n*1.3+n*.36:.1f}" font-size="{n}" fill="{c}" text-anchor="middle" font-weight="{700 if b else 400}" stroke="#fff" stroke-width="3" paint-order="stroke">{u}</text>')
     def man(s,a,z=0): s.r(a-.2,z,a+.2,z+1.4,'#555a63',rx=5);o.append(f'<circle cx="{s.x+a*S:.1f}" cy="{s.y-(z+1.58)*S:.1f}" r="{.14*S:.1f}" fill="#555a63"/>')
     def base(s,pipes):
-        for a in pipes: s.r(a-.13,15.5,a+.13,16.5,'#fff','#aaa',1)
+        for a in pipes: s.r(a-.13,15.5,a+.13,16.7,'#fff','#aaa',1)
         s.r(0,0,16,16,W,K,1.8)
         for z in F[1:4]: s.l(0,z,16,z,'#e2e4e8',1)
         s.l(-1.2,0,17.2,0,'#8b9099',4)
@@ -44,7 +44,7 @@ c=bk(13.95,0,15.05,2.3,W,'#c3c7cd',1);e.T(c,1.2,'進貨\n隱藏門',11,'#777');b
 for z,q,ws in((3.4,(7.45,13.0),((7.45,8.75),(11.5,12.8))),(8.2,(7.45,13.0),((7.45,8.65),(9.75,10.45),(10.9,11.6),(12.05,13.0))),(12.9,(7.45,13.0),((7.45,8.65),(9.8,10.85)))):
     bk(q[0],z,q[1],z+.8,'#bfd2d9',K,1.4)
     for a,b in ws: bk(a,z+.05,b,z+.75,GL,None)
-e.T(5.5,4.65,'同一條霧面玻璃，亮的地方才是窗',11.5,'#47727f');e.T(5.3,16.6,'排氣口、煙囪',11.5,'#666');e.man(8.4)
+e.T(5.5,4.65,'同一條霧面玻璃，亮的地方才是窗',11.5,'#47727f');e.T(5.3,16.85,'排氣口、煙囪',11.5,'#666');e.man(8.4)
 # 左側：左＝後面，右＝正面
 def side(e,mir,big3):
     f=(lambda a,b:(16-b,16-a)) if mir else (lambda a,b:(a,b))
