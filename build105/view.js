@@ -5,7 +5,7 @@
     const sun = new T.DirectionalLight(0xfff3e2, 2.3); sun.position.set(60, 95, 70); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = .04; S.add(sun, sun.target);
     const k = Kit105(T), G = { floors: {} }, errs = []; const run = (n, f) => { try { if (f) f(); else errs.push(n + ' 還沒做'); } catch (e) { errs.push(n + '：' + e.message); console.error(n, e); } };
     // shell.js：Shell105(T,k) 回傳 {B1,F1,F2,F3,R} 五個 Group；inside.js：Inside105(T,k) 回傳 {F1,F2,F3}；park.js：Park105(T,k) 回傳 Group
-    const F = {}; for (const n of ['B1', 'F1', 'F2', 'F3', 'R']) S.add(F[n] = new T.Group()); let park = new T.Group(); S.add(park);
+    const F = {surface:new T.Group()}; S.add(F.surface); for (const n of ['B1', 'F1', 'F2', 'F3', 'R']) S.add(F[n] = new T.Group()); let park = new T.Group(); S.add(park);
     run('外殼', window.Shell105 && (() => { const s = Shell105(T, k); for (const n in s) F[n].add(s[n]); })); run('室內', window.Inside105 && (() => { const s = Inside105(T, k); for (const n in s) F[n].add(s[n]); })); run('園區', window.Park105 && (() => park.add(Park105(T, k))));
     const C = new T.PerspectiveCamera(38, 1, .2, 900), at = new T.Vector3(); let az = .7, el = .5, d = 60; const names = ['B1', 'F1', 'F2', 'F3', 'R'], H = { B1: -3.8, F1: 0, F2: 5.5, F3: 10.2, R: 14.9 };
     const world = q.get('v') === 'world';
@@ -26,7 +26,17 @@
             .catch(e => { errs.push(e.message); console.error(e); })
             .finally(() => { loading = false; t0 = performance.now(); });
     }
-    function show(v) { const i = names.indexOf({ 1: 'F1', 2: 'F2', 3: 'F3' }[v] || v); names.forEach((n, j) => F[n].visible = i < 0 ? (v !== 'park') : v === 'B1' ? j === 0 : j <= i && j > 0); park.visible = v !== 'B1'; F.B1.visible = true; F[names[Math.max(i, 0)]].traverse(o => { if (o.name === 'ceiling') o.visible = false; }); if (i < 0) for (const n of names) F[n].traverse(o => { if (o.name === 'ceiling') o.visible = true; });
+    function show(v) {
+        const i = names.indexOf({ 1: 'F1', 2: 'F2', 3: 'F3' }[v] || v);
+        names.forEach((n,j)=>{
+            F[n].visible = j===0 ? v==='B1' : v!=='park' && (i<0 || j<=i);
+            F[n].traverse(o=>{
+                if(o.name==='ceiling') o.visible=j!==i;
+                if(o.name==='客梯車廂') o.position.y=i>=1 && i<=3 ? H[names[i]] : 0;
+            });
+        });
+        park.visible=v!=='B1';
+        F.surface.traverse(o=>{ if(o.name==='ceiling') o.visible=v!=='B1'; });
         if (i < 0) { at.set(0, v === 'park' ? 0 : 6, 0); d = v === 'park' ? 230 : 46; el = v === 'park' ? 1.0 : .35; } else { at.set(0, H[names[i]] + .5, v === 'B1' ? 2 : 0); d = v === 'B1' ? 40 : 31; el = .95; az = .0; }
         if (world) { d = 410; el = .83; az = .22; }
         const w = world || v === 'park' ? 110 : 26; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: 320 }); sun.shadow.camera.updateProjectionMatrix(); document.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }

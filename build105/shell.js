@@ -29,7 +29,8 @@ window.Shell105 = (T, k) => {
                     const depth=mat==='white' ? .04 : .012;
                     put(mat,l,r,h,t,p-depth,p+depth);
                     if(door) {
-                        put('steel',l,l+.025,0,t,p-depth-.012,p+depth+.012);
+                        const jamb=p===14.45 ? l-.025 : l;
+                        put('steel',jamb,jamb+.025,0,t,p-depth-.012,p+depth+.012);
                         if(mat==='glass') put('steel',(l+r)/2-.01,(l+r)/2+.01,0,t,p-.025,p+.025);
                         else put('dark',r-.12,r-.09,.92,1.17,p-.06,p+.06);
                     }
@@ -41,14 +42,14 @@ window.Shell105 = (T, k) => {
     }
     function lift(b,guest,loading) {
         const [x,y,u,v]=guest?[.55,3.5,2.35,5.1]:[13.7,.9,15.3,2.6];
-        b.plan('steel',x,y,u,v,-.08,.08);
-        b.plan('white',x,y,u,v,2.48,.08);
-        b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
+        b.plan('steel',x,y,u,v,guest?-.07:-.08,.08);
+        b.plan(guest?'steel':'white',x,y,u,v,2.48,.08);
+        if(!guest) b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
         b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
         b.plan('steel',u-.03,y,u,v,0,2.48);
-        b.plan(loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
+        b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
         b.plan('glass',x+.03,v-.03,u-.03,v,0,2.48);
-        b.plan('dark',u-.06,v-.35,u-.03,v-.15,1,.46);
+        b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
     }
     function structure(b,H,garage) {
         b.many('前柱',c=>c.cyl('black',0,0,0,.225,H),[-2.35,2.35].map(x=>[x,0,6.44]));
@@ -56,25 +57,50 @@ window.Shell105 = (T, k) => {
     }
     // 折返梯，兩跑共用左側平台，右側接各樓層。
     function stair(b,rise,roofExit=false) {
-        const n=Math.ceil(rise/.35), step=rise/(2*n), run=3.75/n;
-        const spots=[];
-        for(let i=0;i<n;i++) {
-            spots.push([-2.6-(i+.5)*run,(i+1)*step,-6.975],
-                       [-6.35+(i+.5)*run,(n+i+1)*step,-5.525]);
-        }
-        b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),spots);
-        b.plan(b.group.name==='B1'?'stone':'floor',.4,.4,1.65,3.1,rise/2-.18,.18);
+        // 屋頂開孔前有 55 公分實板，降低平台保留淨高。
+        const total=Math.ceil(rise/.2), lower=roofExit?10:Math.floor(total/2);
+        const step=rise/total, mid=lower*step;
+        b.plan(b.group.name==='B1'?'stone':'floor',.4,.4,1.65,3.1,mid-.18,.18);
         if(b.group.name==='B1') b.plan('wall',1.65,1.65,5.4,1.85,0,rise-.35);
-        for(const [z,a,d] of [[-6.4,rise/2,0],[-6.1,rise/2,rise]])
-            {
-                // 屋頂出口收短扶手，避免穿出關閉的鋼蓋。
-                const end=roofExit && d===rise ? .42 : 1;
-                for(let i=0;i<=4;i++) {
-                    const f=end*i/4, x=-6.35+3.75*f, y=a+(d-a)*f;
-                    b.tube('steel',[[x,y-.04,z],[x,y+.9,z]],.018);
-                }
-                b.tube('steel',[[-6.35,a+.9,z],[-6.35+3.75*end,a+.9+(d-a)*end,z]],.032);
+        for(const [n,start,dir,base,z,rail] of [
+            [lower,-2.6,-1,0,-6.975,-6.4],
+            [total-lower,-6.35,1,mid,-5.525,-6.1]
+        ]) {
+            // 開孔前兩階共走 56 公分，第三階完全進入洞口。
+            const split=roofExit && dir===1;
+            const edge=i=>split ? Math.min(i,2)*.28+Math.max(0,i-2)*3.19/12 : i*3.75/n;
+            for(const [from,to] of split?[[0,2],[2,n]]:[[0,n]]) {
+                const run=edge(from+1)-edge(from);
+                b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),
+                    seq(to-from,j=>[start+dir*(edge(from+j)+run/2),base+(from+j+1)*step,z]));
             }
+            // 扶手沿踏鼻連線，避開屋頂鋼蓋。
+            const last=roofExit && dir===1 ? n-1-Math.ceil(1.04/step) : n-1;
+            const point=i=>[start+dir*edge(i),base+(i+1)*step+.9,rail];
+            b.tube('steel',split?[point(0),point(2),point(last)]:[point(0),point(last)],.026,true);
+            for(let i=0;i<=4;i++) {
+                const [x,y]=point(Math.round(last*i/4));
+                b.tube('steel',[[x,y-.94,rail],[x,y,rail]],.018);
+            }
+        }
+    }
+    function landing(b,h,first,top) {
+        // 首層客梯前已有完整地坪，上層補至井口前緣。
+        b.plan('floor',13.55,2.7,15.45,2.95,-.35,.35);
+        b.plan('steel',13.55,2.6,15.45,2.7,-.35,.35);
+        if(!first) b.plan('steel',.48,5.1,2.42,5.2,-.35,.35);
+        const frontHeight=top?h:h-.35;
+        for(const x of [.48,2.38]) b.plan('glass',x,3.44,x+.04,5.1,0,h);
+        b.plan('glass',.52,3.44,2.38,3.47,0,h);
+        for(const [l,r] of [[.48,.9],[2,2.42]]) b.plan('steel',l,5.12,r,5.18,0,frontHeight);
+        b.plan('steel',.9,5.12,2,5.18,2.3,frontHeight-2.3);
+        for(const l of [.9,1.455]) b.plan('glass',l,5.14,l+.545,5.16,0,2.3);
+        b.plan('steel',1.44,5.13,1.46,5.17,0,2.3);
+        if(first) {
+            const car=k.builder('客梯車廂');
+            lift(car,true,false);
+            b.group.add(car.done());
+        }
     }
     const recessed=()=>[
             [0,0],[.8,0],[.8,.19],[5.3,.19],[5.3,0],[16,0],[16,3.5],[15.81,3.5],
@@ -102,7 +128,7 @@ window.Shell105 = (T, k) => {
         b.group.add(ceiling.done());
         structure(b,H,false);
         stair(b,rise,i===3);
-        lift(b,true,false);
+        landing(b,i===3?H:rise,first,i===3);
         lift(b,false,first);
         // 背面與兩側窗洞
         const rear=[[.8,5.3,0,H,'glass',.132]];
@@ -150,6 +176,12 @@ window.Shell105 = (T, k) => {
         const cuts=glassDoors(doors);
         if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
         wall(.4,15.6,front-.015,front+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
+        if(first) {
+            b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
+            b.plan('steel',9.25,14.426,9.275,14.474,0,2.7);
+            b.many('防撞點',c=>c.tube('white',[[0,0,0],[0,0,.012]],.026),
+                seq(14,i=>[(i-6.5)*.17,1.35,6.462]));
+        }
         if(second) {
             b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
             b.plan('steel',.4,15.86,15.6,15.94,0,.065);
@@ -166,7 +198,7 @@ window.Shell105 = (T, k) => {
             second?[[7.3,8.3],[9.72,10.52],[10.87,11.67],[12.1,12.95]]:[[7.75,8.75],[9.8,10.7],[11.75,12.7]];
         wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,'glass']]);
         b.plan('green',5.8,3.35,6.7,3.39,2.4,.18);
-        wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,'glass']]);
+        wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
         wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35]]:[[13.65,14.65]]);
         if(first) {
             // 補貨門依圖上偏移量退後，右端轉折避開較長的外帶低檯。
@@ -208,6 +240,14 @@ window.Shell105 = (T, k) => {
         b.plan('wall',13.2,-6.5,13.4,0,0,3.8);
         b.many('直梯',c=>c.box('grey',0,-.25,0,1.8,.25,5.05/20),
             seq(20,i=>[4.3,.19*(i+1),-9.45-(i+.5)*5.05/20]));
+        // 兩側各內縮 9 公分，淨寬 1.58 公尺。
+        b.many('直梯扶手',c=>{
+            c.tube('steel',[[0,.9,.3],[0,.9,0],[0,4.7,-5.05],[0,4.7,-5.35]],.02,true);
+            for(let i=0;i<=5;i++) {
+                const y=i*.76, z=-1.01*i;
+                c.tube('steel',[[0,y,z],[0,y+.9,z]],.016);
+            }
+        },[3.49,5.11].map(x=>[x,0,-9.45]));
         for(const x of [11.3,13.3]) b.plan('glass',x-.025,-6.5,x+.025,0,3.8,1.1);
         b.plan('glass',11.325,-.05,13.275,0,3.8,1.1);
         for(const [a,d] of [[11.325,11.8],[12.8,13.275]]) b.plan('glass',a,-6.5,d,-6.46,3.8,1.1);
@@ -255,7 +295,17 @@ window.Shell105 = (T, k) => {
         lift(b,false,false);
         structure(b,H,true);
         stair(b,3.8);
-        ramp(b);
+        // 背板連至牆柱，左後方避開設備櫃。
+        b.many('滅火器',c=>{
+            c.cyl('red',0,.32,0,.075,.43,undefined,16);
+            c.cyl('red',0,.75,0,.075,.06,.025,16);
+            c.box('black',0,.81,0,.15,.035,.04);
+            c.box('white',0,.48,.073,.075,.13,.012);
+            c.tube('black',[[.04,.82,0],[.1,.76,0],[.1,.46,0]],.012,true);
+        },[[3,5],[15.35,6],[-.2,20.3],[16.3,20.3]].map(([x,y])=>[x-8,0,y-8]));
+        for(const q of [[2.7,4.93,2.95,5.07],[15.28,5.53,15.65,5.94],
+            [-.27,20.34,-.13,20.8],[15.98,20.34,16.37,20.46]])
+            b.plan('steel',...q,.36,.33);
         b.many('側柱',c=>c.box('grey',0,0,0,.4,H,.9),
             [-7.8,7.8].flatMap(x=>[5.4,9.95,14.44].map(y=>[x,0,y-8])));
         b.many('尾柱',c=>c.box('grey',0,0,0,.4,H,.4),[.2,5.65,10.35,15.8].map(x=>[x-8,0,12.7]));
@@ -343,14 +393,16 @@ window.Shell105 = (T, k) => {
         },[[4.55,1.1,-6.3],[5.35,1.1,-6.3],[6.45,1.1,-6.65],[6.45,1.1,-5.95]]);
         return finish(b,14.9);
     }
-    return {B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
+    const surface=k.builder('地下室地面設施');
+    ramp(surface);
+    return {surface:finish(surface,-3.8), B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
 };
 
 // kit 已合併一般零件。把小批次的靜態實例按材質併回去，保留大批商品和獨立天花板。
 window.Shell105.batch = (T,group,limit=Infinity) => {
     const bins=new Map(), matrix=new T.Matrix4();
     group.traverse(o=>{
-        if(!o.isMesh || o.count>limit || o.parent.name==='ceiling') return;
+        if(!o.isMesh || o.parent.name==='客梯車廂' || o.count>limit || o.parent.name==='ceiling') return;
         if(!bins.has(o.material)) bins.set(o.material,[]);
         bins.get(o.material).push(o);
     });
