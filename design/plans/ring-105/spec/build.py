@@ -1,5 +1,5 @@
-# 柱樑牆 s1、剖面 s2、水電 s3。底圖取自 floor1r.py。執行：python -X utf8 build.py
-src=open('floor1r.py',encoding='utf-8').read();exec(src[:src.index('# ---------- 1F')])
+# 柱樑牆 s1、剖面 s2、水電 s3。底圖取自 floor1s.py。執行：python -X utf8 build.py
+src=open('floor1s.py',encoding='utf-8').read();exec(src[:src.index('# ---------- 1F')])
 RED='#d8343a';BL='#1f6fd6';BR='#8a5a2b';YE='#c98a00';PU='#5b34b5';LG='#d5d7dc';SH='#3a3f4a'
 def base(p,st):   # 牆：st=1 分承重/隔間
     p.r(0,0,16,16,'#fff')
