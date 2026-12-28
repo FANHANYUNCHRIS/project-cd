@@ -1,5 +1,5 @@
 # 三層廁所上下對齊提案。執行：python -X utf8 wc3.py
-src=open('floor1s.py',encoding='utf-8').read();exec(src[:src.index('# ---------- 1F')])
+src=open('floor1t.py',encoding='utf-8').read();exec(src[:src.index('# ---------- 1F')])
 PU='#5b34b5';WF='#f3f6fb'
 ox=0
 X=lambda x:round(70+64*(x-6.8)+ox,1);Y=lambda y:round(215+64*y,1)
