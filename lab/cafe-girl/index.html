@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>試放人物｜線上咖啡廳</title>
+<!-- 試做：把人物生成器的角色放進店裡（擁有者 2026-12-29）。整間店直接用正式官網的程式，這一頁只多載入 girl.js，不改官網任何檔案。 -->
+<base href="../../">
+<script>
+  // 不管現在幾點都當作營業中，才看得到人
+  (function () { var q = new URLSearchParams(location.search); if (!q.has('open')) { q.set('open', '1'); } q.set('cafe', '1'); history.replaceState(null, '', location.pathname + '?' + q); })();
+</script>
+<script src="lab/cafe-girl/girl.js?v=1"></script>
+<script src="cafe/boot.js?v=113"></script>
+</head>
+<body></body>
+</html>
