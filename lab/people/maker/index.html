@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=3">
+<link rel="stylesheet" href="fonts.css?v=4">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -407,6 +407,7 @@
   }
 
   .error-banner[hidden],
+  .char-bar[hidden],
   .parts-area[hidden] {
     display: none !important;
   }
@@ -1312,7 +1313,7 @@
   // 部位的內部代號固定 hair / apron / shirt / pants / acc，畫面上的名稱由 labels 決定；dark＝原圖是深色的部位
   // 可以換款式的人物：styles＝每個部位的款式（第一個是預設；color＝那一款的原色），layers(款式)＝由下往上疊的圖
   // 圖由 人物/做office.py 產生：8 方向 × 3 列，或 8 方向 × 1 列（三個步伐共用）；同名 .png 是部位圖，灰階值 ÷ mapStep
-  var STAFF_PALETTES = PALETTES;
+  var BASE_PALETTES = PALETTES;
   var OFFICE_FILES = {
     '圍裙-咖啡-短袖': ['人物/office/圍裙-咖啡-短袖.webp?v=1', '人物/office/圍裙-咖啡-短袖.png?v=1'],
     '圍裙-咖啡-長袖': ['人物/office/圍裙-咖啡-長袖.webp?v=1', '人物/office/圍裙-咖啡-長袖.png?v=1'],
@@ -1355,26 +1356,15 @@
       },
       dark: { hair: true, apron: true, pants: true },
       palettes: {
-        hair: withOriginal('#33302d', '黑髮原色', [{ hex: '#6e4e3c', name: '暖棕' }].concat(STAFF_PALETTES.hair.slice(2))),
+        hair: withOriginal('#33302d', '黑髮原色', [{ hex: '#6e4e3c', name: '暖棕' }].concat(BASE_PALETTES.hair.slice(2))),
         apron: withOriginal('#2b2a2c', '亮黑原色', [
           { hex: '#f1ece6', name: '米白' }, { hex: '#c9a27e', name: '裸膚色' }, { hex: '#8c2f39', name: '酒紅' },
           { hex: '#34486a', name: '海軍藍' }, { hex: '#e89aa4', name: '柔粉' }, { hex: '#3ccfd3', name: '品牌青' }, { hex: '#8a8d95', name: '銀灰' }
         ]),
-        shirt: withOriginal('#f3f1f5', '白色原色', STAFF_PALETTES.shirt.slice(2).concat([{ hex: '#f4ece1', name: '米白' }])),
-        pants: withOriginal('#38353a', '炭黑原色', STAFF_PALETTES.pants.slice(1)),
-        acc: withOriginal('#3fb5c0', '青色原色', [{ hex: '#f28fae', name: '甜點粉' }].concat(STAFF_PALETTES.apron.slice(2)))
+        shirt: withOriginal('#f3f1f5', '白色原色', BASE_PALETTES.shirt.slice(2).concat([{ hex: '#f4ece1', name: '米白' }])),
+        pants: withOriginal('#38353a', '炭黑原色', BASE_PALETTES.pants.slice(1)),
+        acc: withOriginal('#3fb5c0', '青色原色', [{ hex: '#f28fae', name: '甜點粉' }].concat(BASE_PALETTES.apron.slice(2)))
       }
-    },
-    {
-      id: 'staff',
-      name: '短髮店員',
-      parts: ['hair', 'apron', 'shirt', 'pants'],
-      mapStep: 60,
-      files: ['../walk/girl8.webp?v=4', 'parts.png?v=1'],
-      labels: { hair: '頭髮', apron: '圍裙', shirt: '襯衫', pants: '褲子' },
-      icons: {},
-      dark: { pants: true },
-      palettes: STAFF_PALETTES
     }
   ];
 
@@ -1480,8 +1470,8 @@
         state.looks = parsed.looks;
         useLook(charById(parsed.char) || CHARS[0]);
       } else {
-        // 舊版只有店員一個人物，搬過來
-        state.looks = { staff: { name: parsed.name, role: parsed.role, colors: parsed.colors } };
+        // 最舊的記錄是已刪除的短髮店員，不沿用
+        state.looks = {};
       }
       if (PART_KEYS.indexOf(parsed.activeTab) !== -1) {
         state.activeTab = parsed.activeTab;
@@ -2212,8 +2202,12 @@
           showToast('設定檔內容無法辨識');
           return;
         }
-        // 舊的設定檔沒有寫人物，就是店員
-        var target = charById(data.character) || charById('staff');
+        // 沒有寫人物的舊設定檔，是已刪除的短髮店員
+        var target = charById(data.character);
+        if (!target) {
+          showToast('設定檔裡的人物已經刪除');
+          return;
+        }
         if (target !== char) switchChar(target);
         if (typeof data.name === 'string') {
           state.name = data.name.slice(0, 32);
@@ -2478,6 +2472,7 @@
     saveState();
   }
 
+  charBar.hidden = CHARS.length < 2;      // 只有一個人物就不用選
   CHARS.forEach(function (c) {
     var btn = document.createElement('button');
     btn.type = 'button';
