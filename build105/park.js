@@ -455,30 +455,7 @@ window.Park105 = function (T, k) {
     pArcSym('curb', 10.88, 11.12, 0, 180, 0.02, 0.012, 0, FZ);
     pArcSym('curb', 9.08, 9.32, 0, 180, 0.02, 0.012, 0, FZ);
 
-    pArcSym('white', 6.35, 7.20, 0, 180, 0.02, 0.42, 0, FZ);
-    pArcSym('stone', 6.30, 7.26, 0, 180, 0.44, 0.04, 0, FZ);
-    b.cyl('white', 0.0, 0.02, FZ, 6.36, 0.13, 6.36, 24);
-    b.cyl('water', 0.0, 0.165, FZ, 6.34, 0.135, 6.34, 24);
-    pArcSym('white', 4.18, 4.42, 0, 180, 0.15, 0.16, 0, FZ);
-    b.cyl('white', 0.0, 0.15, FZ, 1.75, 0.29, 1.65, 24);
-    b.cyl('light', 0.0, 0.31, FZ, 1.80, 0.04, 1.80, 24);
-    b.cyl('steel', 0.0, 0.44, FZ, 0.85, 0.10, 0.78, 20);
-    b.cyl('water', 0.0, 0.552, FZ, 0.68, 0.11, 0.40, 20);
-
-    for (let q = 0; q < 6; q++) {
-        const deg0 = 15 + q * 30, degMid = deg0 + 18, degEnd = deg0 + 36;
-        for (const sgn of [1, -1]) {
-            const [x0, z0] = P(4.30, sgn * deg0, 0, FZ);
-            const [x1, z1] = P(2.95, sgn * degMid, 0, FZ);
-            const [x2, z2] = P(1.15, sgn * degEnd, 0, FZ);
-            b.cyl('steel', x0, 0.28, z0, 0.11, 0.08, 0.08, 10);
-            b.tube('water', [
-                [x0, 0.34, z0],
-                [x1, 1.72 + (q % 2) * 0.28, z1],
-                [x2, 0.46, z2]
-            ], 0.055);
-        }
-    }
+    // 池體、水面和噴水在 fountain.js（Antigravity 做的）
 
     // 弧形雨水花園（左右對稱，|X|>=13.6）
     {
@@ -1127,5 +1104,6 @@ window.Park105 = function (T, k) {
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('flow105', new T.Float32BufferAttribute(F, 2)); g.computeVertexNormals();
         const m = new T.Mesh(g, k.mat.river); m.name = '環河水面'; m.receiveShadow = true; all.add(m);
     }
+    if (window.Fountain105) { const f = Fountain105(T, k, {}); all.add(f.group); all.userData.fountain = f; }
     return all;
 };

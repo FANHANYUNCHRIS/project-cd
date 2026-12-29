@@ -189,32 +189,8 @@ window.Front105 = function (T, k, out, shell, park) {
 
     /* ---------- 獨立雨棚：單邊細柱，跟大樓分開 ---------- */
     const shelters = new T.Group();
-    function shelter(name, x0, x1, z0, z1, post, h=2.86) {
-        const w = x1 - x0, len = z1 - z0, cz = (z0 + z1)/2, cx = (x0 + x1)/2, side = post > cx ? 1 : -1;
-        const roof = out.builder(name);
-        roof.box('frost', 0, .03, 0, w - .14, .03, len - .14);
-        for (const s of [-1, 1]) {
-            roof.box('white', s*(w/2 - .05), 0, 0, .1, .11, len);
-            roof.box('white', 0, 0, s*(len/2 - .05), w - .2, .11, .1);
-        }
-        roof.box('light', side*(w/2 - .115), .005, 0, .025, .02, len - .3);
-        const n = Math.max(2, Math.round(len/2.7)), at = i => -len/2 + .7 + i*(len - 1.4)/n;
-        for (let i = 0; i <= n; i++) roof.box('white', 0, -.02, at(i), w - .2, .05, .07);
-        const g = roof.done();
-        g.position.set(cx, h, cz); g.rotation.z = side*-.045;            // 往柱子那側洩水
-        shelters.add(g);
-        const b = out.builder(name + '柱');
-        for (let i = 0; i <= n; i++) {
-            const z = cz + at(i), top = h - Math.abs(post - cx)*.045;
-            b.box('white', post, .02, z, .09, top - .02, .13);
-            b.box('steel', post, .02, z, .17, .03, .21);
-        }
-        // 低側集水槽，兩端各一支落水管貼著柱子到地面
-        const gx = cx + side*(w/2 + .05), gy = h - (w/2)*.045 - .05;
-        b.box('steel', gx, gy, cz, .1, .09, len);
-        for (const i of [0, n]) b.box('steel', gx, .02, cz + at(i), .055, gy, .055);
-        shelters.add(b.done());
-    }
+    // 黑色金屬雨棚在 canopy.js（Antigravity 做的）
+    const shelter = (name, x0, x1, z0, z1, post, h=2.86) => shelters.add(window.Canopy105(T, out, {name, x0, x1, z0, z1, post, h}));
 
     pavilion();
     // 靜態零件跟樓層外殼併成同一批，會動的和不投影子的才另外放。
