@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');const m={exports:{}};new Function('module','exports','self',fs.readFileSync(path.join(__dirname,'three.local.js'),'utf8')+';if(typeof THREE!=="undefined")module.exports=THREE;').call(globalThis,m,m.exports,globalThis);const T=Object.keys(m.exports).length?m.exports:globalThis.THREE;
 const geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial();
 const mk=()=>({mat:new Proxy({},{get:()=>mat}),builder:()=>{const group=new T.Group();const b={group,many(l,d,a){group.add(new T.InstancedMesh(geo,mat,a.length));return b},done(){const g=new T.Group();g.add(new T.Mesh(geo,mat));return g}};for(const k of['round','box','geo','plan','tube','ball','cyl','slab','ring'])b[k]=()=>b;return b},fadeInstances(){},wind:{power:{value:0},time:{value:0}},river:{time:{value:0},rain:{value:0}}});
-const run=(show,floor)=>{const window={};globalThis.window=window;for(const f of['life.js','crew.js'])new Function('window','THREE',fs.readFileSync(path.join(__dirname,f),'utf8'))(window,T);
+const run=(show,floor)=>{const window={};globalThis.window=window;for(const f of['life.js','kitchen.js','crew.js'])new Function('window','THREE',fs.readFileSync(path.join(__dirname,f),'utf8'))(window,T);
 const life=window.Life105(T,mk()),floors={1:new T.Group(),2:new T.Group(),3:new T.Group()};let P;
 const crew=window.Crew105(T,{kit:mk(),floors,sample(gs,a,b,r,c,more,bin){P={gs,staff:[a,b,...more],r,c,bin}}});crew.live.shift.garage=life.garage;
 const base=Date.UTC(2026,11,26,13,58);let t=0,mode='',log=[];const dt=1/20;

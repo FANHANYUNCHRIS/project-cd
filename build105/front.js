@@ -58,6 +58,7 @@ window.Front105 = function (T, k, out, shell, park) {
         {id:'wc2b',  f:2, a:9.72, z:10.52, p:3.225, h:2.3,  n:1, m:'white', reach:.95},
         {id:'wc2c',  f:2, a:12.1, z:12.95, p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
         {id:'wc3',   f:3, a:9.8,  z:10.7,  p:3.225, h:2.3,  n:1, m:'white', reach:.95},
+        {id:'store3',f:3, a:11.75,z:12.7,  p:3.225, h:2.3,  n:1, m:'white', reach:.95},          // 三樓倉庫
         {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},

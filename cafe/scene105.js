@@ -560,10 +560,12 @@ function start() {
             o.material=shadows.get(key);
         });
     }
+    let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
+        if(window.Kitchen105View){kitchenView=Kitchen105View(T,kit,crew.live.kitchen);scene.add(kitchenView.root);}
         if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
         if(shadows.done)splitMaterials();
     }
@@ -683,7 +685,7 @@ function start() {
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
             state.walkers=life && !floor ? life.walkers : null;
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
-            crew.update(step,state);
+            crew.update(step,state); kitchenView?.update(calm?0:step,floor===5?3:0);
             if(crew.live.shift.lit!==open)light();
             if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
         }

@@ -1,7 +1,7 @@
 // node build105/walk-test.cjs。沿用實際狀態機，省略幾何與矩陣運算。
 'use strict';
 global.window = {};
-require('./crew.js');
+require('./kitchen.js'); require('./crew.js');
 const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
 class Stub { traverse(){} }
 const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
@@ -38,6 +38,7 @@ for (const f of [1,2,3]) {
         [2.5,3.3,2.7,5.3],[.4,5.3,.9,5.6],[2,5.3,2.7,5.6],[4.2,5.15,door,5.6],
         [f===1?13.35:14.65,5.15,15.6,5.6]);
     if(f===1) a.push([8.3,3.1,10.13,3.35],[11,3.1,12.25,3.35],[13.1,3.1,13.4,3.35],[11.05,.4,11.25,3.1]);
+    if(f===3) a.push([7.3,3.1,9.8,3.35],[10.7,3.1,11.75,3.35],[12.7,3.1,13.4,3.35],[11.05,.4,11.25,3.1]);
     if(f===2) a.push([.4,13.1,3.08,13.3],[4.62,13.1,11.38,13.3],[12.92,13.1,15.6,13.3]);
     else a.push([.4,14.36,6.75,14.56],[9.25,14.36,15.6,14.56]);
     for(const x of [5.65,10.35]) a.push([x-.23,14.21,x+.23,14.67]);
@@ -127,7 +128,7 @@ function run(mode, hz) {
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑
 const pick=process.argv[2];
-for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) run(mode,hz);
+for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) if(!process.argv[3] || +process.argv[3]===mode) run(mode,hz);
 if(!pick || pick==='switch') run('switch',20);
 if(!pick || pick==='close') run('close',20);
 console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');

@@ -1,7 +1,7 @@
 // node build105/cleaner-test.cjs。檢查 2 樓清潔機器人。沿用實際狀態機，省略幾何與矩陣運算。
 'use strict';
 global.window = {};
-require('./crew.js');
+require('./kitchen.js'); require('./crew.js');
 const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
 class Stub {}
 const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};

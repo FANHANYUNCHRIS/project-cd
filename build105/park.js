@@ -952,19 +952,14 @@ window.Park105 = function (T, k) {
         }
     }
 
-    // 樹幹與枝條共用單一實例批次，果樹併入亮葉冠批次。
-    const allTrunks = [];
-    for (const s of treeBroad) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 1.12]);
-    for (const s of treeBright) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.96]);
-    for (const s of treeConifer) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.85]);
-    for (const s of treeTier) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 1.02]);
-    for (const s of [...treeMaple, ...treeLiquidambar, ...treeFringe]) allTrunks.push([s[0], s[1], s[2], s[3], s[4]]);
-    for (const s of coffeeSpots) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.40]);
-    const brightAndFruitCrowns = [...treeBright];
-    for (const s of fruitSpots) {
-        allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.72]);
-        brightAndFruitCrowns.push([s[0], s[1], s[2], s[3], s[4] * 0.76]);
-    }
+    // 九種樹形由 trees.js 畫（Gemini 設計）；allTrunks 只給檢查程式確認樹沒長在路上
+    const fit = (a, n) => a.map(s => [s[0], s[1], s[2], s[3], s[4]*n]), odd = (a, r) => a.filter((s, i) => i % 2 === r);
+    const treeSpots = {
+        camphor: fit([...treeBroad, ...odd(treeMaple, 0)], 1), koelreuteria: fit([...treeBright, ...odd(treeMaple, 1)], 1), liquidambar: fit(treeLiquidambar, 1),
+        ash: fit(treeTier, 1), cedar: fit(odd(treeConifer, 0), 1), bald: fit(odd(treeConifer, 1), 1), fringe: [...treeFringe, ...fit(fruitSpots, .8)],
+        shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite], 1.25), ...fit(coffeeSpots, 1.5)], grass: []
+    };
+    const allTrunks = Object.entries(treeSpots).filter(e => e[0] !== 'shrub' && e[0] !== 'grass').flatMap(e => e[1]);
 
     /* ==================== 15. b.many 實例模型繪製（共 29 個實例批＋20 個靜態合併批＝49 批 < 60 批） ==================== */
     // 河岸石頭（單一 stone 雙石塊造型，1 批）
@@ -1042,67 +1037,16 @@ window.Park105 = function (T, k) {
     }, binSpots);
 
     // 三種矮花灌木叢（共 4 批）
-    many('shrub-green', c => {
-        c.ball('hedge', 0, 0.42, 0, 0.68, 0.68);
-        c.cyl('hedge', 0, 0.12, 0, 0.54, 0.38, 0.34, 10);
-    }, shrubGreen);
-    many('shrub-base', c => {
-        c.ball('leaf', 0, 0.40, 0, 0.64, 0.66);
+    many('shrub-flower', c => {
+        for (const [x, y, z] of [[-.42,.86,.3],[.4,.84,.34],[.02,1.12,.1],[-.3,.94,-.34],[.36,.92,-.32],[.1,.74,.62],[-.62,.66,-.05],[.66,.62,0]]) c.cyl('flowerW', x, y, z, .06, .08, .03, 5);
     }, [...shrubPink, ...shrubWhite]);
-    many('shrub-flower-p', c => {
-        c.box('flowerP', -0.24, 0.66, 0.18, 0.16, 0.12, 0.16, 0.4);
-        c.box('flowerP', 0.24, 0.66, 0.18, 0.16, 0.12, 0.16, -0.4);
-        c.box('flowerP', 0, 0.72, -0.18, 0.18, 0.12, 0.18, 0.2);
-    }, shrubPink);
-    many('shrub-flower-w', c => {
-        c.box('flowerW', -0.22, 0.66, 0.16, 0.16, 0.12, 0.16, 0.3);
-        c.box('flowerW', 0.22, 0.66, 0.16, 0.16, 0.12, 0.16, -0.3);
-        c.box('flowerW', 0, 0.72, -0.16, 0.18, 0.12, 0.18, 0.1);
-    }, shrubWhite);
-
-    // 七種樹冠輪廓；樹幹分枝和葉簇都留在實例批次內。
-    many('tree-trunk', c => {
-        c.cyl('trunk', 0, 0, 0, 0.22, 4.1, 0.14, 8);
-        for (const [x,y,z,w,a] of [[0,1.8,0,1.15,.35],[0,2.35,0,1.0,-.35],[0,2.9,0,.78,.25]]) c.box('trunk', x, y, z, w, .12, .12, a);
-    }, allTrunks);
-    many('tree-broad', c => {
-        c.ball('leaf', 0, 3.9, 0, 2.15, 0.88);
-        c.cyl('leaf', 0, 2.15, 0, 1.75, 0.9, 2.05, 12);
-    }, treeBroad);
-    many('tree-bright', c => {
-        c.ball('leaf2', 0, 3.50, 0, 1.85, 0.96);
-        c.cyl('leaf2', 0, 4.35, 0, 1.05, 0.72, 0.35, 10);
-    }, brightAndFruitCrowns);
-    many('tree-conifer', c => {
-        c.cyl('leaf3', 0, 1.4, 0, 1.75, 2.4, 0.75, 12);
-        c.cyl('leaf3', 0, 3.2, 0, 1.40, 2.2, 0.50, 12);
-        c.cyl('leaf3', 0, 4.9, 0, 0.95, 2.3, 0.06, 10);
-    }, treeConifer);
-    many('tree-tier', c => {
-        c.cyl('hedge', 0, 1.85, 0, 1.65, 0.72, 1.35, 12);
-        c.ball('hedge', 0, 3.45, 0, 1.32, 0.76);
-    }, treeTier);
-    many('tree-maple', c => {
-        c.cyl('leaf2', -0.62, 3.2, 0, 1.05, 1.35, 0.95, 8); c.cyl('leaf2', 0.58, 3.35, -0.1, 1.12, 1.42, 0.92, 8);
-    }, treeMaple);
-    many('tree-liquidambar', c => {
-        c.cyl('leaf', -0.72, 3.15, 0, 0.92, 1.42, 0.78, 7); c.cyl('leaf', 0.72, 3.22, 0.05, 0.98, 1.52, 0.82, 7); c.cyl('leaf', 0, 3.85, -0.1, 0.68, 1.28, 0.14, 7);
-    }, treeLiquidambar);
-    many('tree-fringe', c => {
-        c.cyl('leaf3', 0, 3.1, 0, 1.35, 0.45, 1.1, 8); c.cyl('leaf3', 0, 3.55, 0, 1.12, 0.5, 0.86, 8); c.cyl('leaf3', -0.52, 3.75, 0.12, 0.62, 0.95, 0.08, 8); c.cyl('leaf3', 0.52, 3.75, -0.1, 0.62, 0.95, 0.08, 8);
-    }, treeFringe);
     many('tree-coffee', c => {
-        c.cyl('leaf3', 0, 0.62, 0, 1.05, 0.85, 0.82, 10);
-        c.cyl('leaf3', 0, 1.32, 0, 0.82, 0.80, 0.22, 10);
-        for (const [fx, fy, fz] of [[-0.58, 1.15, 0.42], [0.58, 1.15, 0.42], [0, 1.52, -0.52], [0, 1.05, 0.76]]) {
-            c.cyl('red', fx, fy, fz, 0.09, 0.12, 0.07, 6);
-        }
+        for (const [x, y, z] of [[-.6,.72,.42],[.58,.7,.46],[0,1.18,-.3],[.1,.62,.78],[-.52,.86,-.4],[.56,.8,-.42]]) c.cyl('red', x, y, z, .05, .1, .04, 5);
     }, coffeeSpots);
     many('fruit-orange', c => {
-        for (const [fx, fy, fz] of [[-0.98, 2.45, 0.82], [0.98, 2.45, 0.82], [-0.78, 2.85, -1.02], [0.78, 2.85, -1.02], [0, 3.32, 1.10]]) {
-            c.cyl('orange', fx, fy, fz, 0.14, 0.18, 0.12, 6);
-        }
+        for (const [x, y, z] of [[-1.35,1.95,1.05],[1.4,1.9,.95],[-1.05,2.35,-1.3],[1.15,2.2,-1.35],[.35,2.5,1.25],[-.5,2.75,1.1],[1.55,2.45,0],[-1.6,2.4,-.1]]) c.cyl('orange', x, y, z, .11, .19, .08, 7);
     }, fruitSpots);
+    many('tree-trunk', () => {}, allTrunks);
 
     // 步道、停車場和噴水池共用一批貼地柔光。
     const pools = [];
@@ -1124,6 +1068,7 @@ window.Park105 = function (T, k) {
         const m = new T.Mesh(g, k.mat.river); m.name = '環河水面'; m.receiveShadow = true; all.add(m);
     }
     if (window.Ground105 && window.GroundData105) Ground105(T, k, all);
+    if (window.Trees105) all.add(Trees105(T, k, treeSpots));
     if (window.Fountain105) { const f = Fountain105(T, k, {}); all.add(f.group); all.userData.fountain = f; }
     return all;
 };
