@@ -239,7 +239,7 @@ def one(i):
     ys, xs = np.indices(o.shape[:2]); bg0 = ground(o, i)
     po, fo, so = cut(o, i, bg0); lo = parts(po, fo, i)
     if i == 4:       # Gemini 在背面留了長袖口，改成手臂的膚色
-        l_ = sh @ [.299, .587, .114]; cuff = (l_ > 120) & (sh.max(2) - sh.min(2) < 34) & ~nd.binary_dilation(ground2(sh, o, bg0, i), W8) & (ys > 330) & (ys < 520) & ((xs < 190) | (xs > 315))
+        l_ = sh @ [.299, .587, .114]; cuff = (l_ > 120) & (sh.max(2) - sh.min(2) < 34) & ~nd.binary_dilation(ground2(sh, o, bg0, i), W8) & (ys > 330) & (ys < 494) & (((xs > 126) & (xs < 190)) | ((xs > 315) & (xs < 378)))
         full = nd.binary_closing(cuff, np.ones((9, 9))) & ~((lo == 1) & ~nd.binary_dilation(cuff, W8, iterations=2)) & ~((lo == 1) & nd.binary_opening(lo == 1, np.ones((4, 4))))
         l_ = np.where(cuff & ~nd.binary_dilation(~cuff & full, W8, iterations=1), l_, 222); cuff = full
         w = nd.gaussian_filter(cuff * 1., .7)[..., None]; k_ = np.clip(nd.gaussian_filter(l_, 2) / 235, 0, 1)[..., None] ** .8
@@ -309,7 +309,10 @@ def one(i):
         if i in (3, 4, 5): m0 = m0 & ~nd.binary_dilation(lo == 1, W8, iterations=1)
         if i in (3, 4, 5):      # 長髮蓋住的蝴蝶結只剩碎片，拿掉
             m0 = nd.binary_opening(m0, np.ones((4, 4)))
-            if i == 4: m0 &= (xs < 197) | (xs > 307)
+            m0 &= {3: xs > 276, 4: xs < 0, 5: xs < 236}[i]      # 只留身側的裙片；正背面看不到圍裙
+            if not m0.any():
+                for t in TOP: put('圍裙-%s-%s' % (a, t), i, 0, (q, m0 * 1., m0.astype(np.uint8)), 1)
+                continue
         for t in TOP:
             m = m0.copy(); col = q.copy(); arm = np.zeros_like(m)
             if t == '短袖':

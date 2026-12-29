@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=4">
+<link rel="stylesheet" href="fonts.css?v=5">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -1315,22 +1315,22 @@
   // 圖由 人物/做office.py 產生：8 方向 × 3 列，或 8 方向 × 1 列（三個步伐共用）；同名 .png 是部位圖，灰階值 ÷ mapStep
   var BASE_PALETTES = PALETTES;
   var OFFICE_FILES = {
-    '圍裙-咖啡-短袖': ['人物/office/圍裙-咖啡-短袖.webp?v=1', '人物/office/圍裙-咖啡-短袖.png?v=1'],
-    '圍裙-咖啡-長袖': ['人物/office/圍裙-咖啡-長袖.webp?v=1', '人物/office/圍裙-咖啡-長袖.png?v=1'],
-    '圍裙-烘焙-短袖': ['人物/office/圍裙-烘焙-短袖.webp?v=1', '人物/office/圍裙-烘焙-短袖.png?v=1'],
-    '圍裙-烘焙-長袖': ['人物/office/圍裙-烘焙-長袖.webp?v=1', '人物/office/圍裙-烘焙-長袖.png?v=1'],
-    '腿-熱褲-布鞋': ['人物/office/腿-熱褲-布鞋.webp?v=1', '人物/office/腿-熱褲-布鞋.png?v=1'],
-    '腿-熱褲-高跟鞋': ['人物/office/腿-熱褲-高跟鞋.webp?v=1', '人物/office/腿-熱褲-高跟鞋.png?v=1'],
-    '腿-百褶裙-布鞋': ['人物/office/腿-百褶裙-布鞋.webp?v=1', '人物/office/腿-百褶裙-布鞋.png?v=1'],
-    '腿-百褶裙-高跟鞋': ['人物/office/腿-百褶裙-高跟鞋.webp?v=1', '人物/office/腿-百褶裙-高跟鞋.png?v=1'],
-    '腿-窄裙-布鞋': ['人物/office/腿-窄裙-布鞋.webp?v=1', '人物/office/腿-窄裙-布鞋.png?v=1'],
-    '腿-窄裙-高跟鞋': ['人物/office/腿-窄裙-高跟鞋.webp?v=1', '人物/office/腿-窄裙-高跟鞋.png?v=1'],
-    '身-熱褲-短袖': ['人物/office/身-熱褲-短袖.webp?v=1', '人物/office/身-熱褲-短袖.png?v=1'],
-    '身-熱褲-長袖': ['人物/office/身-熱褲-長袖.webp?v=1', '人物/office/身-熱褲-長袖.png?v=1'],
-    '身-百褶裙-短袖': ['人物/office/身-百褶裙-短袖.webp?v=1', '人物/office/身-百褶裙-短袖.png?v=1'],
-    '身-百褶裙-長袖': ['人物/office/身-百褶裙-長袖.webp?v=1', '人物/office/身-百褶裙-長袖.png?v=1'],
-    '身-窄裙-短袖': ['人物/office/身-窄裙-短袖.webp?v=1', '人物/office/身-窄裙-短袖.png?v=1'],
-    '身-窄裙-長袖': ['人物/office/身-窄裙-長袖.webp?v=1', '人物/office/身-窄裙-長袖.png?v=1']
+    '圍裙-咖啡-短袖': ['人物/office/圍裙-咖啡-短袖.webp?v=2', '人物/office/圍裙-咖啡-短袖.png?v=2'],
+    '圍裙-咖啡-長袖': ['人物/office/圍裙-咖啡-長袖.webp?v=2', '人物/office/圍裙-咖啡-長袖.png?v=2'],
+    '圍裙-烘焙-短袖': ['人物/office/圍裙-烘焙-短袖.webp?v=2', '人物/office/圍裙-烘焙-短袖.png?v=2'],
+    '圍裙-烘焙-長袖': ['人物/office/圍裙-烘焙-長袖.webp?v=2', '人物/office/圍裙-烘焙-長袖.png?v=2'],
+    '腿-熱褲-布鞋': ['人物/office/腿-熱褲-布鞋.webp?v=2', '人物/office/腿-熱褲-布鞋.png?v=2'],
+    '腿-熱褲-高跟鞋': ['人物/office/腿-熱褲-高跟鞋.webp?v=2', '人物/office/腿-熱褲-高跟鞋.png?v=2'],
+    '腿-百褶裙-布鞋': ['人物/office/腿-百褶裙-布鞋.webp?v=2', '人物/office/腿-百褶裙-布鞋.png?v=2'],
+    '腿-百褶裙-高跟鞋': ['人物/office/腿-百褶裙-高跟鞋.webp?v=2', '人物/office/腿-百褶裙-高跟鞋.png?v=2'],
+    '腿-窄裙-布鞋': ['人物/office/腿-窄裙-布鞋.webp?v=2', '人物/office/腿-窄裙-布鞋.png?v=2'],
+    '腿-窄裙-高跟鞋': ['人物/office/腿-窄裙-高跟鞋.webp?v=2', '人物/office/腿-窄裙-高跟鞋.png?v=2'],
+    '身-熱褲-短袖': ['人物/office/身-熱褲-短袖.webp?v=2', '人物/office/身-熱褲-短袖.png?v=2'],
+    '身-熱褲-長袖': ['人物/office/身-熱褲-長袖.webp?v=2', '人物/office/身-熱褲-長袖.png?v=2'],
+    '身-百褶裙-短袖': ['人物/office/身-百褶裙-短袖.webp?v=2', '人物/office/身-百褶裙-短袖.png?v=2'],
+    '身-百褶裙-長袖': ['人物/office/身-百褶裙-長袖.webp?v=2', '人物/office/身-百褶裙-長袖.png?v=2'],
+    '身-窄裙-短袖': ['人物/office/身-窄裙-短袖.webp?v=2', '人物/office/身-窄裙-短袖.png?v=2'],
+    '身-窄裙-長袖': ['人物/office/身-窄裙-長袖.webp?v=2', '人物/office/身-窄裙-長袖.png?v=2']
   };
   var CHARS = [
     {
@@ -2003,7 +2003,7 @@
       b.textContent = item.id;
       b.setAttribute('aria-pressed', state.styles[k] === item.id ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (state.styles[k] === item.id) return;
+        if (state.styles[k] === item.id && !showSheet.failed) return;      // 上次沒載到圖，再按一次就重試
         setStyle(k, item.id);
         opts.querySelectorAll('.pill-btn').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         updateTabDots();
@@ -2407,15 +2407,18 @@
     var files = filesOf(c, state.styles);
     var key = files.map(function (f) { return f[0]; }).join('|');
     showSheet.want = key;
+    showSheet.failed = false;
+    saveImgBtn.disabled = true;      // 新款式還沒到，先不能存圖
     if (baseImg && baseImg.char !== c) baseImg = null;
     loadLayers(files).then(function (layers) {
       if (showSheet.want !== key) return;          // 載入途中又換了別的
       useSheet(c, key, layers);
     }, function () {
       if (showSheet.want !== key) return;
-      saveImgBtn.disabled = true;
+      showSheet.failed = true;
+      baseImg = null;                // 不留舊款式，免得以為已經換好
       errorBanner.hidden = false;
-      errorBanner.textContent = '找不到人物底圖，請確認圖片檔案位置是否正確。';
+      errorBanner.textContent = '圖片沒有載入，請檢查網路，再按一次款式。';
     });
   }
 
