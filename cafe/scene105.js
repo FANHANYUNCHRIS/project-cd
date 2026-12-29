@@ -256,6 +256,7 @@ function start() {
     let az, el, distance, base, wheelGoal=null, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
+    let floorFit = 0;
     const reset = () => {
         focused=null; wheelGoal=null; dirty=true;
         camera.clearViewOffset();
@@ -268,7 +269,7 @@ function start() {
             // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
             const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
             const halfTan = Math.tan(11*Math.PI/180);
-            distance = Math.max(garage ? 46 : 28, halfWidth/(.92*halfTan*camera.aspect) + depth*Math.cos(el));
+            floorFit = distance = Math.max(garage ? 46 : 28, halfWidth/(.92*halfTan*camera.aspect) + depth*Math.cos(el));
         }
         if (!floor && camera.aspect>=1) {
             // 同舊版正面外觀，以 22 度視角對齊屋頂。
@@ -324,9 +325,15 @@ function start() {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
     }
-    function show(n) {
+    function show(n, byZoom=false) {
+        // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
+        const widening = byZoom && floor===0 && n===3;
+        const previous = wheelGoal ?? distance;
         floor = n;
-        reset();
+        if (!widening) {
+            reset();
+            if (byZoom && n===0) distance=Math.max(distance,previous);
+        }
         for (const [key,g] of Object.entries(shell)) {
             if (key==='car') continue;
             g.visible = room() ? key===room() || key==='surface' : key!=='B1';
@@ -403,12 +410,16 @@ function start() {
         return key;
     }
     function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,0,1.54); }
-    // 縮放只改鏡頭距離，樓層和觀察中心由使用者決定。
+    // 只有拉遠才切換場景。放大永遠留在目前樓層或全景。
     function magnify(f, wheel=false){
         used(); dirty=true;
         const next=T.MathUtils.clamp((wheel ? wheelGoal ?? distance : distance)*f,3,780);
         if(wheel && !calm) wheelGoal=next;
         else { wheelGoal=null; distance=next; }
+        if (f>1) {
+            if (room() && next>=floorFit*1.45) cafeGo(0);
+            else if (floor===0 && next>=145*base) cafeGo(3);
+        }
     }
     function pan(dx,dy){
         used(); dirty=true;
