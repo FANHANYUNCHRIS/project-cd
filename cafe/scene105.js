@@ -140,7 +140,7 @@ function start() {
     for (const [key, y, list] of [
         ['F1', .012, [[5.75,9.5,3.4],[9.35,9.5,4.6],[8,11.6,3.6],[3,12.4,3.6],[1.9,11.2,2.6],[12.1,12.6,3.6],[14.3,11,2.6],[8,6.9,5],[8,15.2,3.4]]],
         ['F2', 5.512, [[5.05,10.8,4],[8,10.8,4],[10.95,10.8,4],...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(z=>[x,z,1.7])),[6.7,8.2,4.4],[11.8,6.7,3],[8,14.3,3.6]]],
-        ['F3', 10.212, [[3.3,9,3.8],[1.7,12,3],[3.9,12.2,3],[7,11,3.6],[12.3,12.4,3.4],[13.9,10,3],[9.7,6.8,4.6]]]]) {
+        ['F3', 10.212, [[3,9,6],[2.6,12.4,6],[7.4,11,6],[12.8,11.2,7],[9.7,6.8,6]]]]) {
         const m = new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, uniforms:{power:{value:0}},
             vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
             fragmentShader:'uniform float power; varying vec2 u; void main(){ float a=max(0.,1.-length(u-.5)*2.); gl_FragColor=vec4(vec3(1.,.80,.55)*a*a*power,1.); }'});
@@ -233,7 +233,7 @@ function start() {
         glass.emissiveIntensity = dark*(open ? .05 : .01);
         const lamp = mix('#ffffff', '#fff3e4', open ? dark : 0);           // 晚上室內是暖白光
         walls.get(kit.mat.wall).emissive.copy(kit.mat.wall.color).multiply(mix('#ffffff', '#fff4e6', dark));
-        for (const o of lightPools) o.visible = (o.material.uniforms.power.value = open ? .34*dark : 0) > .004;
+        for (const o of lightPools) o.visible = (o.material.uniforms.power.value = open ? (o.name.endsWith('F3') ? .2 : .34)*dark : 0) > .004;
         for (const m of fill) {
             m.emissive.copy(m.color).multiply(lamp);
             m.emissiveIntensity = (open ? .62 : .018)*dark;

@@ -177,6 +177,10 @@ window.Front105 = function (T, k, out, shell, park) {
             b.box('white', post, .02, z, .09, top - .02, .13);
             b.box('steel', post, .02, z, .17, .03, .21);
         }
+        // 低側集水槽，兩端各一支落水管貼著柱子到地面
+        const gx = cx + side*(w/2 + .05), gy = h - (w/2)*.045 - .05;
+        b.box('steel', gx, gy, cz, .1, .09, len);
+        for (const i of [0, n]) b.box('steel', gx, .02, cz + at(i), .055, gy, .055);
         shelters.add(b.done());
     }
 
