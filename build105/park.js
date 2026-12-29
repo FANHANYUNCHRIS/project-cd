@@ -259,7 +259,7 @@ window.Park105 = function (T, k) {
     const RCX = 1.125; // 坡道洞 X:-0.95～3.2 中心
     const LCX = 0.20;  // 環形車道幾何中心（使左右車道與送貨停車格對店對稱外移至 |X|>16）
     // 北段進出幹道（Z:-72.5～-62.45）
-    b.box('asphalt', LCX, -0.10, -67.48, 7.2, 0.10, 10.05);
+    b.box('asphalt', LCX, -0.10, -67.20, 7.2, 0.10, 10.6);
     b.box('curb', LCX - 3.75, 0.0, -67.4, 0.30, 0.10, 9.8);
     b.box('curb', LCX + 3.75, 0.0, -67.4, 0.30, 0.10, 9.8);
     // 坡道直線引道（Z:-57.7～-36.0，對準坡道洞口不侵入洞內）
@@ -425,6 +425,8 @@ window.Park105 = function (T, k) {
     strip('paving', 49.5, -19.0, 47.8, -24.6, 1.9);
     strip('paving', 33.2, -41.8, 29.2, -46.4, 1.9);
     strip('paving', 49.5, -6.8, 49.5, -1.8, 1.8);
+    strip('paving', -50.15, -6.4, -49.5, -1.8, 1.9);
+    for (const x of [-49.2, 49.2]) strip('paving', x, 1.6, x, 15.2, 2.0);      // 小門往前接到停車場旁，步道不斷在草皮中間
 
     /* ==================== 9. 前面客人活動區：噴水池、弧形雨水花園、看山階梯座、戶外座位 ==================== */
     const FZ = 40.0;
@@ -506,16 +508,15 @@ window.Park105 = function (T, k) {
     boxSym('paving', 45.25, -0.07, 23.0, 5.5, 0.08, 15.0);
     boxSym('paving', 45.25, -0.07, 40.2, 5.5, 0.08, 5.2);
     for (const gz of [16.75, 19.25, 21.75, 24.25, 26.75, 29.25, 38.95, 41.45]) {
-        boxSym('grass2', 45.3, 0.010, gz, 4.4, 0.010, 1.5);
+        boxSym('turf', 45.05, 0.010, gz, 4.9, 0.008, 2.3);
     }
     for (const gz of [27.75, 30.25, 32.75]) {
-        boxSym('grass2', 33.5, 0.010, gz, 4.8, 0.010, 1.5);
+        boxSym('turf', 33.7, 0.010, gz, 5.3, 0.008, 2.3);
     }
 
     boxSym('parking', 39.5, -0.08, 25.8, 6.0, 0.08, 36.4);
     boxSym('parking', 45.25, -0.08, 11.55, 5.5, 0.08, 7.9);
     boxSym('parking', 45.25, -0.08, 34.1, 5.5, 0.08, 7.0);
-    slabSym('parking', [[36.5, 13.8], [36.5, 17.9], [32.5, 13.8]], -0.08, 0.08);
     slabSym('parking', [[42.5, 28.0], [45.4, 30.6], [42.5, 30.6]], -0.08, 0.08);
 
     // 北側消防車直通店前廣場之鋪面通道（X:14.2～36.5, Z:8.0～14.0，與店前廣場切齊不重疊）
@@ -532,8 +533,8 @@ window.Park105 = function (T, k) {
         boxSym('lineW', 36.95 + k * 0.95, 0.010, 25.1, 0.50, 0.012, 2.1);
     }
     // 兩端警示帶與斑馬線同寬，貼齊人行鋪面並低於標線頂面。
-    boxSym('tactile', 36.20, 0.0, 25.1, 0.30, 0.01, 2.1);
-    boxSym('tactile', 42.80, 0.0, 25.1, 0.30, 0.01, 2.1);
+    boxSym('tactile', 35.85, 0.012, 25.1, 0.60, 0.012, 3.0);
+    boxSym('tactile', 43.15, 0.012, 25.1, 0.60, 0.012, 3.0);
 
     for (const lz of [15.5, 18.0, 20.5, 23.0, 25.5, 28.0, 30.5, 37.6, 40.1, 42.6]) {
         boxSym('lineW', 45.25, 0.012, lz, 5.4, 0.012, 0.16);
@@ -647,10 +648,8 @@ window.Park105 = function (T, k) {
         b.box('lineW', 0.0, 0.01, kz, 4.8, 0.014, 0.52);
     }
     // 警示帶順著圓弧，離降緣約 30 公分，與斑馬線等寬。
-    pArc('tactile', 72.8, 73.1, -1.9, 1.9, 0.0, 0.01, 0, 0);
-    pArc('tactile', 78.9, 79.2, -1.9, 1.9, 0.0, 0.01, 0, 0);
-    b.box('lineY', 0.0, 0.02, 71.8, 3.8, 0.012, 0.55);
-    b.box('lineY', 0.0, 0.02, 80.2, 3.8, 0.012, 0.55);
+    pArc('tactile', 71.55, 72.15, -2.4, 2.4, 0.012, 0.012, 0, 0);
+    pArc('tactile', 79.85, 80.45, -2.4, 2.4, 0.012, 0.012, 0, 0);
     for (const deg of [4.2, 6.2, 8.2]) {
         const [ix, iz] = P(72.05, deg), [ox, oz] = P(79.95, deg);
         boxSym('black', ix, 0.02, iz, 0.08, 0.88, 0.08);
@@ -1124,6 +1123,7 @@ window.Park105 = function (T, k) {
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('flow105', new T.Float32BufferAttribute(F, 2)); g.computeVertexNormals();
         const m = new T.Mesh(g, k.mat.river); m.name = '環河水面'; m.receiveShadow = true; all.add(m);
     }
+    if (window.Ground105 && window.GroundData105) Ground105(T, k, all);
     if (window.Fountain105) { const f = Fountain105(T, k, {}); all.add(f.group); all.userData.fountain = f; }
     return all;
 };

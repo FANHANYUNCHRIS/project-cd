@@ -8,7 +8,7 @@ window.Kit105 = function (T) {
         white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
         glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
         cyan: M(0x3CCFD3, .5), pink: M(0xF5B8C9, .5), kraft: M(0xc79a63, .75), bread: M(0xc98a45, .8), cream: M(0xf6ead2, .7), coffee: M(0x4a2f20, .7),
-        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xb9bdc1, .82), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
+        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xe3b341, .8), turf: M(0x74ad55, 1), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
     };
     mat.footShade = new T.MeshBasicMaterial({color:0x151820, transparent:true, opacity:.14, depthWrite:false});
     // 人物共用材質副本，以每個實例的覆蓋率淡出，保留原尺寸與深度遮擋。
@@ -61,7 +61,7 @@ window.Kit105 = function (T) {
                 }`);
         };
     });
-    ['asphalt','parking','paving','deck','curb','stone','tactile'].forEach(key => {
+    ['asphalt','parking','paving','deck','curb','stone','tactile','grass','grass2','turf'].forEach(key => {
         const m = mat[key];
         m.customProgramCacheKey = () => 'surface105-' + key;
         m.onBeforeCompile = s => {
@@ -102,7 +102,9 @@ window.Kit105 = function (T) {
                     float radial = max(ringJoint,spoke)*roundMask;
                     diffuseColor.rgb *= 1.0-fade*radial*.045;` : ''}
                 ${key === 'curb' || key === 'stone' ? `diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.035;` : ''}
-                ${key === 'tactile' ? `vec2 bump = abs(fract(p*5.0)-.5); float dotBump = 1.0-smoothstep(.13,.23,length(bump)); diffuseColor.rgb *= 1.0 + fade*dotBump*.12;` : ''}`);
+                ${key === 'tactile' ? `vec2 bump = abs(fract(p*5.0)-.5); float dotBump = 1.0-smoothstep(.13,.23,length(vec2(.5)-bump)); diffuseColor.rgb *= 1.0 - fade*(.10 - dotBump*.24)*(1.0-smoothstep(.05,.14,aa));` : ''}
+                ${key === 'grass' || key === 'grass2' ? `float tuft = sin(p.x*.21+sin(p.y*.17)*1.6)*sin(p.y*.19+sin(p.x*.13)*1.8); diffuseColor.rgb *= vec3(1.0+tuft*.05, 1.0+tuft*.035, 1.0+tuft*.02)*(1.0+fade*(grain*.10+fine*.10));` : ''}
+                ${key === 'turf' ? `vec2 cell = abs(fract(p/vec2(.30,.30))-.5); float bar = smoothstep(.30-aa*2.,.36+aa*2.,max(cell.x,cell.y)); diffuseColor.rgb = mix(diffuseColor.rgb*(1.0+fine*.12), vec3(.62,.62,.59)*(1.0+grain*.08), mix(.45,bar,1.0-smoothstep(.10,.30,aa)));` : ''}`);
         };
     });
     /* 環河：從 12 點鐘分兩邊流到 6 點鐘。淺灘看得到河床，中間深，水紋順著流、岸邊碎浪、下雨有雨圈、晚上映燈 */
@@ -190,7 +192,7 @@ window.Kit105 = function (T) {
                     for (const s of spots) { const a=s[3]||0, cs=Math.cos(a), sn=Math.sin(a), cx=s[0]+((x0+x1)/2*cs-(z0+z1)/2*sn)*(s[4]||1), cz=s[2]+((x0+x1)/2*sn+(z0+z1)/2*cs)*(s[4]||1), w=(x1-x0)*(s[4]||1), d=(z1-z0)*(s[4]||1); groundItems.push({x:cx,z:cz,y:s[1],w:Math.abs(w*cs)+Math.abs(d*sn),d:Math.abs(w*sn)+Math.abs(d*cs)}); }
                 }
                 return b; },
-            done: () => { group.userData.groundItems = groundItems; for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|asphalt|parking|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
+            done: () => { group.userData.groundItems = groundItems; for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|turf|tactile|asphalt|parking|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
         };
         return b;
     }
