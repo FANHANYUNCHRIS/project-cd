@@ -367,6 +367,7 @@ function start() {
         picked=null;
     }
     function projectPins(){
+        if(!pinsEl.contains(document.activeElement))return; // 只有用鍵盤選到時才需要排位置，平常轉鏡頭不重排
         camera.updateMatrixWorld();
         for(const {button,box} of boxes[floor]||[]){
             box.getCenter(point).project(camera);
@@ -384,6 +385,7 @@ function start() {
         button.addEventListener('click',()=>activate(item,button),on);
         return item;
     });
+    pinsEl.addEventListener('focusin',projectPins,on);
     function pick(e) {
         ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
         if(floor===0 && camera.position.y>16 && ray.ray.direction.y<0){
