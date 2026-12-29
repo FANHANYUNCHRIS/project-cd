@@ -28,7 +28,7 @@ window.Kitchen105 = function (opt) {
             if (at === to) break; open.delete(at);
             for (const n of links[at]) { const d = far[at] + gap(at, n); if (far[n] === undefined || d < far[n]) { far[n] = d; back[n] = at; open.add(n); } }
         }
-        const list = [to]; while (list[0] !== from) list.unshift(back[list[0]]);
+        const list = [to]; while (back[list[0]] && list[0] !== from) list.unshift(back[list[0]]);
         return list.map(n => ({x:N[n][0], y:N[n][1], n}));
     }
     const spot = (n, x, y, yaw) => ({n, x, y, yaw});
