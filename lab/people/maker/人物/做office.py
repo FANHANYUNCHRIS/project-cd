@@ -119,6 +119,17 @@ def warp(rgb, m, lab, ang, cx, cy, dx=0, dy=0, sy=1.0, dim=(1, 1, 1)):
     al = o[..., 3]; col = o[..., :3] / np.maximum(al, 1e-3)[..., None]
     return col * np.array(dim), al, l
 
+def place(rgb, m, lab, hip, foot, hip2, foot2):
+    """把一條腿從（腿根、腳）搬到新的（腿根、腳）：轉方向，長度跟著伸縮，粗細不變。"""
+    u = np.subtract(foot, hip).astype(float); v = np.subtract(foot2, hip2).astype(float)
+    lu, lv = np.hypot(*u), np.hypot(*v); u /= lu; v /= lv
+    ys, xs = np.indices(m.shape).astype(float); X, Y = xs - hip2[0], ys - hip2[1]
+    a = (X * v[0] + Y * v[1]) * lu / lv; b = -X * v[1] + Y * v[0]
+    qx = hip[0] + a * u[0] - b * u[1]; qy = hip[1] + a * u[1] + b * u[0]
+    pm = np.dstack([rgb * m[..., None], m.astype(float)])
+    o = np.dstack([nd.map_coordinates(pm[..., k], [qy, qx], order=1) for k in range(4)])
+    return o[..., :3] / np.maximum(o[..., 3], 1e-3)[..., None], o[..., 3], nd.map_coordinates(lab, [qy, qx], order=0)
+
 def over(base, top):
     (c, a, l), (c2, a2, l2) = base, top; k = a2[..., None]
     na = a2 + a * (1 - a2)
@@ -156,17 +167,29 @@ def cellimg(c, a, l, cx):
 
 sheet = np.zeros((CH * 3, CW * 8, 4), np.uint8); pmap = np.zeros((CH * 3, CW * 8), np.uint8)
 CX = [252, 250, 244, 256, 252, 252, 256, 258]   # 每格的身體中線
-# 每一格兩步的腿：(角度, 上下伸縮) 依「畫面左邊的腿、右邊的腿」；角度正值＝腳往畫面左
-STEP = {0: [((-7, 1), (7, .90)), ((-7, .90), (7, 1))], 4: [((0, .90), (0, 1)), ((0, 1), (0, .90))],
-        1: [((7, 1), (-9, 1)), ((-15, .97), (15, 1))], 7: [((9, 1), (-7, 1)), ((-15, 1), (15, .97))],
-        3: [((7, 1), (-7, 1)), ((-15, 1), (14, .97))], 5: [((7, 1), (-7, 1)), ((-14, .97), (15, 1))]}
-FRONT = {1: 0, 7: 1, 3: 1, 5: 0, 0: 0, 4: 0}      # 靠近鏡頭的那條腿後畫
+# 走路：兩腳收在身體下面，一前一後沿著面對的方向邁步（擁有者 12-29：斜方向不能像左右開合）
+# 每個方向：往前一步在畫面上的位移、靠近鏡頭那條腿在畫面左(0)或右(1)、她的左腳是不是靠近鏡頭那條
+WALK = {0: ((0, 9), 0, False), 1: ((36, 8), 0, False), 7: ((-36, 8), 1, True),
+        3: ((36, -8), 1, False), 5: ((-36, -8), 0, True), 4: ((0, -9), 0, True)}
 for i in range(8):
     p = SRC[(i // 4) * 750:(i // 4) * 750 + 750, (i % 4) * 500:(i % 4) * 500 + 500].copy()
     p, fg, soft = cut(p, i); lab = parts(p, fg, i)
     leg, L, hem = legs(p, fg, lab, i); assert len(L) == (1 if i in (2, 6) else 2), (i, len(L))
     ys, xs = np.indices(fg.shape)
     body = fg & ~leg; q, k = nd.label(body); body = q == nd.sum(body, q, range(k + 1)).argmax()
+    if len(L) == 2:      # 腿收進來後，兩側開衩會剩細條：把開衩補成裙子、裙襬抹平
+        sk = (lab == 4) & (ys > 470); full = nd.binary_closing(np.pad(sk, 20), np.ones((3, 27)))[20:-20, 20:-20] & (ys > 505)
+        cols = np.where(full.any(0))[0]; low = np.array([ys[:, x][full[:, x]].max() for x in cols]).astype(float)
+        hm = np.interp(np.arange(500), cols, nd.gaussian_filter1d(nd.median_filter(low, 41, mode='nearest'), 6)) - 1
+        full &= ys <= hm; hole = full & (lab != 4) & ~((lab == 0) & (ys < hm - 48)) & ~((lab == 1) & (p[..., 0] - p[..., 2] < 14))
+        hole = nd.binary_dilation(hole & (p[..., 0] - p[..., 2] > 14), W8, iterations=3) & full & ((lab != 1) | (p[..., 0] - p[..., 2] > 9)) | hole
+        k_ = nd.binary_erosion(sk, W8, iterations=3) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 6) / np.maximum(nd.gaussian_filter(k_, 6), 1e-3) for c in range(3)]
+        p[hole] = np.dstack(ink)[hole]; lab[hole] = 4; soft[hole] = 1
+        body = (body | hole) & ((ys <= hm) | (lab == 1))
+        solid = nd.binary_opening((body & (lab == 4)) & (ys > 440), np.ones((13, 13)))      # 開衩外側的細條
+        if i == 0: body &= ~((ys > 525) & (xs > 165) & (xs < 340) & ~nd.binary_dilation(solid, W8, iterations=2))
+        rim = full & (ys > hm - 2.2) & (lab == 4); p[rim] = (22, 20, 23)
+        hem = hm
     if i == 4: body &= ~((ys > 555) & (xs > 238) & (xs < 266) & (lab != 4)) | (ys < 556)
     def al(m, cut_=None):            # 外緣用原本的半透明，切開的地方照切
         z = nd.binary_dilation(m, W8, iterations=2) & (soft > 0) & ~(cut_ if cut_ is not None else np.zeros_like(m))
@@ -176,15 +199,27 @@ for i in range(8):
     sd = 1 if i == 2 else -1
     for r in range(3):
         base = (np.zeros_like(p), np.zeros(fg.shape), np.zeros(fg.shape, np.uint8))
-        if r == 0: base = (p, al(fg if i != 4 else (body | leg), fg & ~(body | leg) if i == 4 else None), lab)
+        if r == 0 and len(L) == 1: base = (p, al(fg if i != 4 else (body | leg), fg & ~(body | leg) if i == 4 else None), lab)
         else:
             if len(L) == 1:
                 c, m, lb, cx, cy = L[0]; f = 19 * sd * (1 if r == 1 else -1)   # 側面：同一條腿複製成前後兩條
                 todo = [(c, m, lb, cx, cy, f, 1, (.94, .82, .80)), (c, m, lb, cx, cy, -f, 1, (1, 1, 1))]
             else:
-                st = STEP[i][r - 1]; order = [1 - FRONT[i], FRONT[i]]
-                todo = [(*L[j], st[j][0], st[j][1], (1, 1, 1)) for j in order]
-            for c, m, lb, cx, cy, ang, sy, dim in todo:
+                (fx, fy), near, near_left = WALK[i]; todo = []
+                hx = [t[3] for t in L]; mid = sum(hx) / 2
+                feet = []
+                for t in L:
+                    sy_, sx_ = np.where((t[2] == 2) & (t[1] > .5)); feet.append((sx_.mean(), sy_.max() - 14))
+                diag = i % 2 == 1; ground = sum(f[1] for f in feet) / 2 - (9 if i == 4 else 0)
+                for j in (1 - near, near):                       # 遠的先畫
+                    side = -1 if j == 0 else 1; nr = j == near
+                    ahead = 0 if r == 0 else (1 if (r == 1) == (nr == near_left) else -1)
+                    lat = 14 if diag else 29; dep = (9 if nr else -9) if diag else 0
+                    f2 = (mid + side * lat + ahead * fx, ground + dep + ahead * fy)
+                    h2 = (mid + side * (25 if diag else 36) + ahead * fx * .1, L[j][4])
+                    q = place(L[j][0], L[j][1], L[j][2], (L[j][3], L[j][4]), feet[j], h2, f2)
+                    base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
+            for c, m, lb, cx, cy, ang, sy, dim in todo:      # 只有側面用
                 q = warp(c, m, lb, ang, cx, cy, sy=sy, dim=dim)
                 base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
             base = over(base, (p, al(body, fg & ~body), lab))
