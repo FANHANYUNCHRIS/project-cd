@@ -175,3 +175,58 @@ body { --cw:min(var(--w,600px),calc(100vw - 64px)); --ch:min(var(--h,440px),calc
 /* CD 原稿為白色，保留原比例。 */
 img[src$="cd-logo-white.png"] { object-fit:contain; filter:brightness(0); }
 [data-theme=dark] img[src$="cd-logo-white.png"] { filter:none; }
+
+/* 四個主選單共用尺寸與關閉鈕定位，內容較多時只捲動選項。 */
+body.menu-open {
+  --menu-width:min(960px,90vw);
+  --menu-height:min(var(--h),calc(100dvh - 196px));
+  --menu-top:calc((100dvh - var(--menu-height)) / 2);
+}
+.menu-open .stage::after { content:""; position:absolute; inset:0; background:rgb(12 21 32 / 26%); pointer-events:none; }
+.menu-open .panel.deck {
+  inset:var(--menu-top) 0 auto; margin:0 auto; padding:0; gap:0;
+  width:var(--menu-width); height:var(--menu-height); max-height:none; border-radius:24px;
+}
+body.menu-open:has(.deck:not([hidden])) #close {
+  top:calc(var(--menu-top) + 16px); right:calc((100vw - var(--menu-width)) / 2 + 16px);
+}
+.menu-open .deck > header { height:76px; padding:0 76px 0 24px; }
+.menu-open .deck h2 { font-size:1.75rem; }
+.menu-open .deck header p { font-size:1rem; }
+.menu-open .deck .cards {
+  grid-auto-flow:row; grid-template-rows:none; grid-auto-rows:minmax(min-content,1fr);
+  grid-template-columns:repeat(4,minmax(0,1fr)); overflow:auto; overscroll-behavior:contain;
+}
+.menu-open #cards-help,.menu-open #cards-goods { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.menu-open #cards-news { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.menu-open .deck .tile { min-width:0; min-height:136px; padding:16px 20px; overflow-wrap:anywhere; }
+.menu-open .deck .tile:not(.first) { grid-template-rows:minmax(40px,1fr) auto auto; }
+.menu-open .deck .tile.pic { grid-template-rows:90px auto auto; }
+.menu-open .deck .tile > span,.menu-open .deck time { font-size:1rem; line-height:1.5; }
+.menu-open #cards-news .trio { justify-content:center; }
+@media(max-width:959px) {
+  body.menu-open { --menu-height:min(480px,calc(100dvh - 240px)); }
+  .menu-open .deck .cards,.menu-open #cards-help,.menu-open #cards-goods { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .menu-open #cards-news { grid-template-columns:1fr; }
+}
+@media(max-width:767px),(max-height:500px) {
+  body.menu-open { --menu-width:min(960px,calc(100vw - 32px)); --menu-height:min(620px,calc(100dvh - 156px - env(safe-area-inset-bottom))); --menu-top:calc((100dvh - 140px - env(safe-area-inset-bottom) - var(--menu-height)) / 2); }
+  .menu-open .panel.deck { z-index:4; }
+  body.menu-open #close { z-index:5; }
+  .menu-open .deck > header { padding-left:16px; gap:10px; }
+  .menu-open .deck > header p { display:none; }
+  .menu-open .deck .tile { padding:14px; }
+  .menu-open #cards-news .tile { column-gap:12px; }
+  .menu-open .deck .tile { min-height:132px; }
+}
+@media(max-width:420px) {
+  .menu-open .deck .cards,.menu-open #cards-help,.menu-open #cards-goods { grid-template-columns:1fr; }
+}
+@media (min-width:768px) and (max-width:959px) and (min-height:501px) {
+  body.menu-open { --menu-height:min(480px,calc(100dvh - 304px)); }
+}
+@media (max-height:360px) {
+  body.menu-open { --menu-top:4px; --menu-height:calc(100dvh - 78px); }
+  .menu-open .online { bottom:8px; }
+  .menu-open .corner { visibility:hidden; }
+}
