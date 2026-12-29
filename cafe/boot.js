@@ -50,7 +50,7 @@
 <script src="cafe/app.js?v=106" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
 <script src="cafe/mountain.js?v=106" defer><\/script>
-${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=106"><\/script>'; }).join('') : `<script src="cafe/street.js?v=106" defer><\/script>
+${preview ? ['build105/kit','build105/sign','build105/shell','build105/front','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=106"><\/script>'; }).join('') : `<script src="cafe/street.js?v=106" defer><\/script>
 <script src="cafe/basement.js?v=106" defer><\/script>
 <script src="cafe/scene.js?v=106" defer><\/script>`}
 </head><body data-floor="0"${preview ? ' class="v105"' : ''}>

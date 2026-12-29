@@ -160,13 +160,16 @@ window.Crew105 = function (T, opts) {
     // 1 樓外帶離開路線（繞正中央左側，由大門左半扇 x=7.30 出店，避開 5.65, 14.44 黑柱）
     const F1_EXIT_TAKEOUT = [[5.05, 11.55], [7.30, 11.55], [7.30, 14.00], [7.30, 21.75]];
     // 1 樓拿餐後前往客人電梯門口（x=0.90..2.00, y=5.60）
-    const F1_TO_LIFT = [[3.20, 9.30], [1.75, 8.20], [1.75, 5.90]];
+    const F1_TO_LIFT = [[3.20, 9.30], [2.30, 8.60]];
     // 1 樓由客人電梯下樓後沿左區走道出大門（避開伴手禮矮台 x<=5.80, y>=13.35 與正中央淨空區）
     const F1_LIFT_TO_EXIT = [[1.15, 5.90], [1.15, 8.60], [2.60, 9.85], [4.4, 11.55], [7.30, 11.55], [7.30, 14.00], [7.30, 21.75]];
 
     // 2 樓主幹道：客梯口 (1.45, 5.75) → 電梯前轉角 (3.20, 6.75) → 東西向主橫走道 y=8.75（介於階梯座 y<=8.18 與長桌 y>=9.40 之間）
     const F2_LIFT_TO_HALL = [[1.15, 5.90], [1.15, 7.25], [2.85, 7.25], [2.85, 8.48]];
-    const F2_HALL_TO_LIFT = [[3.55, 9.06], [3.55, 6.50], [1.75, 6.50], [1.75, 5.90]];
+    const F2_HALL_TO_LIFT = [[3.55, 9.06], [3.55, 6.50]];
+    // 客梯：在叫車鈕旁等，門前留給出來的人；車廂內站兩人
+    const LIFT_WAIT = [[2.15, 6.20], [2.15, 7.00], [2.15, 7.80]];
+    const LIFT_CAR = [1.15, 1.75];
 
     // 2 樓自助回收區（位於 x=10.75..13.35, y=5.63..6.20 正前方 y=6.68，設 3 個並排回收位避免重疊）
     const F2_RETURN_SLOTS = [
@@ -177,54 +180,31 @@ window.Crew105 = function (T, opts) {
 
     // 2 樓三類座位表（階梯座 6 席、三張長桌 8 席、左右雙人桌 4 席，共 18 席，座標含高度 dh）
     const F2_SEATS = [
-        // ① 階梯座（全部由右側踏步 x=9.70 拾級而上，避開兩側 x=4.27 與 x=10.13 玻璃護欄；杯盤放右側小几 sx+0.53）
-        { kind: 'step', pos: [6.05, 5.93, 1.2], yaw: 0, table: [6.58, 5.93, 1.32],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [9.70, 6.78, 0.8], [9.70, 5.93, 1.2], [6.05, 5.93, 1.2]], taken: -1 },
-        { kind: 'step', pos: [8.45, 5.93, 1.2], yaw: 0, table: [8.98, 5.93, 1.32],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [9.70, 6.78, 0.8], [9.70, 5.93, 1.2], [8.45, 5.93, 1.2]], taken: -1 },
-        { kind: 'step', pos: [4.85, 6.78, 0.8], yaw: 0, table: [5.38, 6.78, 0.92],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [9.70, 6.78, 0.8], [4.85, 6.78, 0.8]], taken: -1 },
-        { kind: 'step', pos: [7.25, 6.78, 0.8], yaw: 0, table: [7.78, 6.78, 0.92],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [9.70, 6.78, 0.8], [7.25, 6.78, 0.8]], taken: -1 },
-        { kind: 'step', pos: [6.05, 7.63, 0.4], yaw: 0, table: [6.58, 7.63, 0.52],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [6.05, 7.63, 0.4]], taken: -1 },
-        { kind: 'step', pos: [8.45, 7.63, 0.4], yaw: 0, table: [8.98, 7.63, 0.52],
-          toSeat: [[9.70, 8.75, 0], [9.70, 7.63, 0.4], [8.45, 7.63, 0.4]], taken: -1 },
+        // ① 階梯座兩排：前排腳踩二樓地板，後排平台高 .6，每排前面都有自己放腳的地方
+        ...[4.85, 6.05, 7.25, 8.45].map(x => ({ kind: 'step', pos: [x, 7.22, 0], yaw: 0, table: [x + .53, 7.20, .575],
+            toSeat: [[x, 8.48, 0], [x, 7.75, 0], [x, 7.22, 0]], taken: -1 })),
+        ...[4.85, 6.05, 7.25, 8.45].map(x => ({ kind: 'step', pos: [x, 5.99, .6], yaw: 0, table: [x + .53, 5.97, 1.175],
+            toSeat: [[9.70, 8.48, 0], [9.70, 7.92, 0], [9.70, 7.62, .15], [9.70, 7.32, .3], [9.70, 7.02, .45], [9.70, 6.62, .6], [x, 6.62, .6], [x, 5.99, .6]], taken: -1 })),
 
-        // ② 三張白色長桌（桌中心 x=5.05 / 8.00 / 10.95, y=9.40..12.20；選桌端與無障礙空位旁席次，從南北端開放側滑入不碰鄰椅）
-        { kind: 'long', pos: [4.33, 10.25, 0], yaw: Q, table: [4.76, 10.25, 0.75],
-          toSeat: [[3.20, 8.75, 0], [3.20, 9.65, 0], [4.33, 9.65, 0], [4.33, 10.25, 0]], taken: -1 },
-        { kind: 'long', pos: [4.33, 11.90, 0], yaw: Q, table: [4.76, 11.90, 0.75],
-          toSeat: [[3.20, 8.75, 0], [3.20, 12.42, 0], [4.33, 12.42, 0], [4.33, 11.90, 0]], taken: -1 },
-        { kind: 'long', pos: [5.77, 9.70, 0], yaw: -Q, table: [5.34, 9.70, 0.75],
-          toSeat: [[6.52, 8.75, 0], [6.52, 9.18, 0], [5.77, 9.18, 0], [5.77, 9.70, 0]], taken: -1 },
-        { kind: 'long', pos: [7.28, 9.70, 0], yaw: Q, table: [7.71, 9.70, 0.75],
-          toSeat: [[6.52, 8.75, 0], [6.52, 9.18, 0], [7.28, 9.18, 0], [7.28, 9.70, 0]], taken: -1 },
-        { kind: 'long', pos: [7.28, 11.90, 0], yaw: Q, table: [7.71, 11.90, 0.75],
-          toSeat: [[6.52, 8.75, 0], [6.52, 12.42, 0], [7.28, 12.42, 0], [7.28, 11.90, 0]], taken: -1 },
-        { kind: 'long', pos: [8.72, 11.90, 0], yaw: -Q, table: [8.29, 11.90, 0.75],
-          toSeat: [[9.48, 8.75, 0], [9.48, 12.42, 0], [8.72, 12.42, 0], [8.72, 11.90, 0]], taken: -1 },
-        { kind: 'long', pos: [10.23, 9.70, 0], yaw: Q, table: [10.66, 9.70, 0.75],
-          toSeat: [[9.48, 8.75, 0], [9.48, 9.18, 0], [10.23, 9.18, 0], [10.23, 9.70, 0]], taken: -1 },
-        { kind: 'long', pos: [11.67, 11.90, 0], yaw: -Q, table: [11.24, 11.90, 0.75],
-          toSeat: [[12.80, 8.75, 0], [12.80, 12.42, 0], [11.67, 12.42, 0], [11.67, 11.90, 0]], taken: -1 },
+        // ② 三張長桌，每側三張椅；從走道經兩張椅子中間側身入座
+        ...[[5.05, -1, 9.9], [5.05, -1, 11.7], [5.05, 1, 10.8], [8, -1, 9.9], [8, -1, 11.7], [8, 1, 10.8], [10.95, -1, 10.8], [10.95, 1, 9.9], [10.95, 1, 11.7]].map(([cx, side, y]) => {
+            const x = cx + side * .72, lane = cx + side * 1.48, aisle = lane < 4 ? 3.20 : lane > 12 ? 12.80 : lane;
+            return { kind: 'long', pos: [x, y, 0], yaw: -side * Q, table: [cx + side * .29, y, .75],
+                toSeat: [[aisle, 8.48, 0], [aisle, y - .42, 0], [x, y - .42, 0], [x, y, 0]], taken: -1 };
+        }),
 
         // ③ 左右靠窗雙人圓桌（桌中心 x=1.45 與 x=14.55，由走道 x=3.20 / x=12.80 經兩桌間隙側入座，不穿椅背）
         { kind: 'pair', pos: [2.07, 9.40, 0], yaw: -Q, table: [1.58, 9.40, 0.75],
           toSeat: [[3.20, 8.75, 0], [2.07, 8.75, 0], [2.07, 9.40, 0]], taken: -1 },
         { kind: 'pair', pos: [2.07, 10.75, 0], yaw: -Q, table: [1.58, 10.75, 0.75],
           toSeat: [[3.20, 8.75, 0], [3.20, 10.08, 0], [2.07, 10.08, 0], [2.07, 10.75, 0]], taken: -1 },
-        { kind: 'pair', pos: [13.93, 9.40, 0], yaw: Q, table: [14.42, 9.40, 0.75],
-          toSeat: [[12.80, 8.75, 0], [13.93, 8.75, 0], [13.93, 9.40, 0]], taken: -1 },
+        { kind: 'pair', pos: [13.93, 12.10, 0], yaw: Q, table: [14.42, 12.10, 0.75],
+          toSeat: [[12.80, 8.75, 0], [12.80, 11.43, 0], [13.93, 11.43, 0], [13.93, 12.10, 0]], taken: -1 },
         { kind: 'pair', pos: [13.93, 10.75, 0], yaw: Q, table: [14.42, 10.75, 0.75],
           toSeat: [[12.80, 8.75, 0], [12.80, 10.08, 0], [13.93, 10.08, 0], [13.93, 10.75, 0]], taken: -1 }
     ];
     // 主走道去回分流。沿階梯座前緣走到座位再轉入，避開每席右側的小几。
     for (const s of F2_SEATS) {
-        if (s.kind === 'step') {
-            const [x, y, h] = s.pos;
-            s.toSeat.splice(-2, 2, [9.70, y + .36, h], [x, y + .36, h], s.pos);
-        }
         s.toSeat[0][1] = 8.48;
         s.fromSeat = s.toSeat.slice(0, -1).reverse();
     }
@@ -513,10 +493,34 @@ window.Crew105 = function (T, opts) {
         nodeIdx: 0, timer: 4.0, walk: 0, beat: 0, sit: 0, work: 1, carry: ''
     };
 
+    /* 電梯：門全關才會動，到樓才開門；沒人叫車就回一樓待命。level 用樓層小數，open 0～1 */
+    const liftY = lv => lv <= 2 ? (lv - 1) * 5.5 : 5.5 + (lv - 2) * 4.7;
+    function makeLift(level, home) {
+        return { level, open: 0, up: { 1: false, 2: false, 3: false }, down: { 1: false, 2: false, 3: false }, target: level, home, linger: 0, idle: 0, lock: null };
+    }
+    function runLift(e, dt, calls, hold) {
+        const here = Math.abs(e.level - e.target) < 1e-6; if (here) e.level = e.target;
+        if (!here) {                                        // 移動中，門一定是關的
+            const step = dt / 2.2;
+            e.level = Math.abs(e.target - e.level) <= step ? e.target : e.level + Math.sign(e.target - e.level) * step;
+            return;
+        }
+        const wantOpen = hold || calls.has(e.level);
+        if (wantOpen) { e.linger = 1; e.idle = 0; }
+        if (wantOpen || (e.open > 0 && (e.linger -= dt) > 0)) { e.open = Math.min(1, e.open + dt / .7); return; }
+        if (e.open > 0) { e.open = Math.max(0, e.open - dt / .7); return; }
+        const next = [...calls].sort((a, b2) => Math.abs(a - e.level) - Math.abs(b2 - e.level))[0];
+        if (next) e.target = next;
+        else if ((e.idle += dt) > 3) e.target = e.home;
+    }
+    const lift = makeLift(1, 1), staffLift = makeLift(3, 3);
+    const live = { people: Array.from({ length: MAX_PEOPLE + 4 }, () => ({ floor: 1, x: 0, y: 0 })), count: 0, lift, staff: staffLift };
+    const CARGO = [14.50, 1.90];                            // 機器人在員工梯內的位置
+
     // 單台補貨機器人狀態（3 樓裝貨開始，隨即搭員工電梯下 1 樓卸貨再回 3 樓充電）
     const robot = {
         floor: 3, x: 13.295, y: 5.975, yaw: PI, fade: 1, loaded: true,
-        phase: 'loading3F', path: null, wp: 0, timer: 2.2, inLift: false
+        phase: 'loading3F', path: null, wp: 0, timer: 2.2, inLift: false, boarding: false
     };
 
     function startRobotPath(pts, nextPhase) {
@@ -532,10 +536,16 @@ window.Crew105 = function (T, opts) {
         if (!isOpen) {
             robot.floor = 3; robot.x = 15.255; robot.y = 4.775; robot.yaw = -Q;
             robot.fade = 1; robot.loaded = false; robot.inLift = false;
-            robot.phase = 'charging3F'; robot.timer = 3.0;
+            robot.phase = 'charging3F'; robot.timer = 3.0; robot.boarding = false;
+            Object.assign(staffLift, { level: 3, target: 3, open: 0, linger: 0 });
             return;
         }
-        const spd = 1.05;
+        const spd = 1.05, calls = new Set();
+        if (robot.phase === 'enterLiftTo1F') calls.add(3);
+        else if (robot.phase === 'enterLiftTo3F' || robot.phase === 'ridingTo1F') calls.add(1);
+        else if (robot.phase === 'ridingTo3F') calls.add(3);
+        if (robot.boarding && robot.y > 3.6 && robot.path && robot.path[0] === CARGO) robot.boarding = false;
+        runLift(staffLift, dt, calls, !!robot.boarding);
         if (robot.phase === 'charging3F') {
             robot.yaw = turnToward(robot.yaw, -Q, dt * 4);
             if ((robot.timer -= dt) <= 0) startRobotPath(ROBOT_PATHS.chargeToLoad3F, 'loading3F');
@@ -544,35 +554,22 @@ window.Crew105 = function (T, opts) {
             robot.timer -= dt;
             if (robot.timer < 1.8) robot.loaded = true;
             if (robot.timer <= 0) startRobotPath(ROBOT_PATHS.loadToLift3F, 'enterLiftTo1F');
-        } else if (robot.phase === 'enterLiftTo1F') {
-            robot.yaw = turnToward(robot.yaw, PI, dt * 5);
-            robot.fade = Math.max(0, robot.fade - dt * 6.0);
-            if (robot.fade <= 0) { robot.inLift = true; robot.phase = 'ridingTo1F'; robot.timer = 2.0; }
-        } else if (robot.phase === 'ridingTo1F') {
-            if ((robot.timer -= dt) <= 0) {
-                robot.floor = 1; robot.inLift = false; robot.x = 14.50; robot.y = 3.68; robot.yaw = 0;
-                robot.phase = 'exitLift1F';
+        } else if (robot.phase === 'enterLiftTo1F' || robot.phase === 'enterLiftTo3F') {
+            robot.yaw = turnToward(robot.yaw, PI, dt * 5);      // 門前叫車，門全開才進去
+            const to = robot.phase === 'enterLiftTo1F' ? 'ridingTo1F' : 'ridingTo3F';
+            if (staffLift.level === robot.floor && staffLift.open >= 1) { startRobotPath([[14.50, 3.68], CARGO], to); robot.boarding = true; }
+        } else if (robot.phase === 'ridingTo1F' || robot.phase === 'ridingTo3F') {
+            const to = robot.phase === 'ridingTo1F' ? 1 : 3;
+            robot.inLift = true; robot.boarding = false;
+            if (staffLift.level === to && staffLift.open >= 1) {
+                robot.floor = to; robot.inLift = false; robot.boarding = true;
+                startRobotPath([CARGO, ...(to === 1 ? ROBOT_PATHS.liftToBar1F : ROBOT_PATHS.liftToCharge3F)], to === 1 ? 'unloading1F' : 'charging3F');
             }
-        } else if (robot.phase === 'exitLift1F') {
-            robot.fade = Math.min(1, robot.fade + dt * 6.0);
-            if (robot.fade >= 1) startRobotPath(ROBOT_PATHS.liftToBar1F, 'unloading1F');
         } else if (robot.phase === 'unloading1F') {
             robot.yaw = turnToward(robot.yaw, -Q, dt * 4);
             robot.timer -= dt;
             if (robot.timer < 2.2) robot.loaded = false;
             if (robot.timer <= 0) startRobotPath(ROBOT_PATHS.barToLift1F, 'enterLiftTo3F');
-        } else if (robot.phase === 'enterLiftTo3F') {
-            robot.yaw = turnToward(robot.yaw, PI, dt * 5);
-            robot.fade = Math.max(0, robot.fade - dt * 6.0);
-            if (robot.fade <= 0) { robot.inLift = true; robot.phase = 'ridingTo3F'; robot.timer = 2.0; }
-        } else if (robot.phase === 'ridingTo3F') {
-            if ((robot.timer -= dt) <= 0) {
-                robot.floor = 3; robot.inLift = false; robot.x = 14.50; robot.y = 3.68; robot.yaw = 0;
-                robot.phase = 'exitLift3F';
-            }
-        } else if (robot.phase === 'exitLift3F') {
-            robot.fade = Math.min(1, robot.fade + dt * 6.0);
-            if (robot.fade >= 1) startRobotPath(ROBOT_PATHS.liftToCharge3F, 'charging3F');
         } else if (robot.phase === 'move') {
             const tgt = robot.path[robot.wp];
             const dx = tgt[0] - robot.x, dy = tgt[1] - robot.y, dist = Math.hypot(dx, dy);
@@ -785,11 +782,13 @@ window.Crew105 = function (T, opts) {
             id: 10 + i, active: false, floor: 1, x: 8.3, y: 15.5, dh: 0, yaw: PI, fade: 0,
             walk: 0, beat: i * 1.3, sit: 0, work: 0, carry: '', speed: 1.05 + (i % 4) * 0.06,
             state: 'idle', path: null, wp: 0, timer: 0, tourIdx: 0, stepIdx: 0,
-            qSlot: -1, wSlot: -1, seatIdx: -1, retSlot: -1, inLift: false
+            qSlot: -1, wSlot: -1, seatIdx: -1, retSlot: -1, liftSlot: -1, carSlot: -1, dest: 0, inLift: false
         }, look);
     });
 
     function freeGuestReservations(g) {
+        if (lift.lock === g) lift.lock = null;
+        g.liftSlot = g.carSlot = -1; g.dest = 0; g.inLift = false;
         if (g.qSlot >= 0 && F1_QUEUE[g.qSlot].taken === g.id) F1_QUEUE[g.qSlot].taken = -1;
         if (g.wSlot >= 0 && F1_WAIT[g.wSlot].taken === g.id) F1_WAIT[g.wSlot].taken = -1;
         if (g.seatIdx >= 0 && F2_SEATS[g.seatIdx].taken === g.id) F2_SEATS[g.seatIdx].taken = -1;
@@ -804,7 +803,7 @@ window.Crew105 = function (T, opts) {
         for (let i = 0; i < F2_SEATS.length; i++) {
             const s = F2_SEATS[i];
             if (s.taken >= 0) counts[s.kind]++;
-            else if (s.kind !== 'step' || !F2_SEATS.some(o => o.taken >= 0 && o.kind === 'step' && o.pos[1] === s.pos[1])) free[s.kind].push(i);
+            else free[s.kind].push(i);
         }
         const kinds = ['step', 'long', 'pair'].filter(k2 => free[k2].length > 0)
             .sort((a, b2) => counts[a] - counts[b2]);
@@ -860,7 +859,7 @@ window.Crew105 = function (T, opts) {
     // 開場預先配置場內客人，使 calm 靜止模式與剛載入首幀時 1、2 樓皆有自然生動的營業畫面
     function seedInitialGuests() {
         // 2 樓預置 7 位客人（階梯座 2 位、三張長桌 3 位、左右雙人桌 2 位）
-        const presetSeats = [1, 4, 6, 10, 13, 14, 17];
+        const presetSeats = [1, 6, 8, 11, 14, 18, 19];
         for (let k2 = 0; k2 < presetSeats.length; k2++) {
             const g = guests[k2], si = presetSeats[k2], s = F2_SEATS[si];
             s.taken = g.id;
@@ -892,7 +891,31 @@ window.Crew105 = function (T, opts) {
 
     // 階梯座與回收區共用窄道，上一人走完才放行，等候時留在座位或電梯內。
     function hallBusy(g) {
-        return guests.some(o => o !== g && o.active && o.floor === 2 && !o.inLift && o.state !== 'seated2F');
+        return guests.some(o => o !== g && o.active && o.floor === 2 && !o.inLift && o.state !== 'seated2F' &&
+            o.state !== 'waitLift' && o.nextState !== 'riding');
+    }
+    const riders = () => guests.filter(o => o.active && o.carSlot >= 0);
+    // 走去等電梯：選最前面的空位
+    function goWaitLift(g, dest, lead) {
+        const used = guests.filter(o => o.active && o !== g && o.floor === g.floor).map(o => o.liftSlot);
+        g.liftSlot = Math.max(0, [0, 1, 2].findIndex(i => !used.includes(i)));
+        g.dest = dest;
+        setGuestPath(g, [...lead, LIFT_WAIT[g.liftSlot]], 'waitLift');
+    }
+    function updateLift(dt) {
+        const calls = new Set(), inCar = riders(), L = lift.lock;
+        for (const f of [1, 2]) lift.up[f] = lift.down[f] = false;
+        for (const g of guests) if (g.active && g.state === 'waitLift') {
+            lift[g.dest > g.floor ? 'up' : 'down'][g.floor] = true;
+            if (inCar.length < LIFT_CAR.length) calls.add(g.floor);
+        }
+        for (const g of inCar) if (g.inLift) calls.add(g.dest);
+        // 走出門口就放開，下一位才動
+        if (L && (!L.active || (L.carSlot < 0 && L.y >= 5.9))) lift.lock = null;
+        runLift(lift, dt, calls, !!lift.lock);
+        for (const g of inCar) if (g.inLift) {
+            g.floor = Math.round(lift.level); g.dh = liftY(lift.level) - BASE_Y[g.floor];
+        }
     }
     // 已搭梯或拿到內用托盤的客人也算預約，避免同時補兩次。
     function upstairs() {
@@ -925,7 +948,7 @@ window.Crew105 = function (T, opts) {
     let wasOpen = true;
 
     function updateGuest(g, dt, vis2) {
-        if (!g.inLift && !g.state.startsWith('fadeLift')) {
+        {
             g.fade = g.floor === 1 && g.nextState === 'despawn' ?
                 Math.min(1, Math.max(0, (21.75 - g.y) / 1.5)) : Math.min(1, g.fade + dt * 6);
         }
@@ -1037,23 +1060,31 @@ window.Crew105 = function (T, opts) {
                 if (si >= 0) {
                     g.seatIdx = si;
                     g.carry = 'tray';
-                    setGuestPath(g, F1_TO_LIFT, 'fadeLiftTo2F');
+                    goWaitLift(g, 2, F1_TO_LIFT);
                 } else {
                     g.carry = rnd() < 0.5 ? 'cupBag' : 'cup';
                     setGuestPath(g, F1_EXIT_TAKEOUT, 'despawn');
                 }
             }
-        } else if (g.state === 'fadeLiftTo2F') {
-            g.yaw = turnToward(g.yaw, PI, dt * 6);
-            g.fade = Math.max(0, g.fade - dt * 6.0);
-            if (g.fade <= 0) { g.inLift = true; g.state = 'rideLiftTo2F'; g.timer = 1.7; }
-        } else if (g.state === 'rideLiftTo2F') {
-            if ((g.timer -= dt) <= 0) {
-                if (hallBusy(g) || guests.some(o => o.active && o.state === 'rideLiftTo2F' && o.timer < g.timer)) return;
-                g.floor = 2; g.inLift = false;
-                g.x = 1.15; g.y = 5.90; g.dh = 0; g.yaw = 0; g.fade = 0.02;
-                const seat = F2_SEATS[g.seatIdx];
-                setGuestPath(g, [...F2_LIFT_TO_HALL.slice(1), ...seat.toSeat], 'sitDown2F');
+        } else if (g.state === 'waitLift') {
+            g.yaw = turnToward(g.yaw, -2.5, dt * 5);
+            const inCar = riders();
+            // 先出後進：車裡有人要在這層下，就等他們出來
+            if (!lift.lock && lift.level === g.floor && lift.open >= 1 && inCar.length < LIFT_CAR.length &&
+                !inCar.some(o => o.dest === g.floor) &&
+                !guests.some(o => o.active && o !== g && o.state === 'waitLift' && o.floor === g.floor && o.liftSlot < g.liftSlot)) {
+                lift.lock = g; g.liftSlot = -1;
+                g.carSlot = inCar.some(o => o.carSlot === 0) ? 1 : 0;
+                setGuestPath(g, [[1.45, 5.95], [1.45, 5.00], [LIFT_CAR[g.carSlot], 4.30]], 'riding');
+            }
+        } else if (g.state === 'riding') {
+            if (!g.inLift) { g.inLift = true; if (lift.lock === g) lift.lock = null; }
+            g.yaw = turnToward(g.yaw, 0, dt * 5);
+            if (!lift.lock && lift.level === g.dest && lift.open >= 1 && !(g.dest === 2 && hallBusy(g))) {
+                lift.lock = g; g.inLift = false; g.carSlot = -1; g.dh = 0; g.floor = g.dest; g.dest = 0;
+                const out = [[1.45, 5.00], [1.45, 5.95]];
+                if (g.floor === 2) setGuestPath(g, [...out, ...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
+                else setGuestPath(g, [...out, ...F1_LIFT_TO_EXIT.slice(1)], 'despawn');
             }
         } else if (g.state === 'sitDown2F') {
             g.carry = '';
@@ -1066,7 +1097,7 @@ window.Crew105 = function (T, opts) {
             g.yaw = F2_SEATS[g.seatIdx].yaw;
             if ((g.timer -= dt) <= 0) {
                 // 依用餐結束時間輪流離席，避免編號靠後的客人一直等。
-                if (hallBusy(g) || guests.some(o => o.active && (o.state === 'rideLiftTo2F' ||
+                if (hallBusy(g) || guests.some(o => o.active && ((o.inLift && o.dest === 2) ||
                     (o.state === 'seated2F' && o.timer < g.timer)))) return;
                 let rPick = -1;
                 for (let i = 0; i < F2_RETURN_SLOTS.length; i++) {
@@ -1091,17 +1122,7 @@ window.Crew105 = function (T, opts) {
             if (g.timer <= 0) {
                 const rx = F2_RETURN_SLOTS[g.retSlot].hallX;
                 F2_RETURN_SLOTS[g.retSlot].taken = -1; g.retSlot = -1;
-                setGuestPath(g, [[rx + .55, 7.25], [rx + .55, 9.06], ...F2_HALL_TO_LIFT], 'fadeLiftTo1F');
-            }
-        } else if (g.state === 'fadeLiftTo1F') {
-            g.yaw = turnToward(g.yaw, PI, dt * 6);
-            g.fade = Math.max(0, g.fade - dt * 6.0);
-            if (g.fade <= 0) { g.inLift = true; g.state = 'rideLiftTo1F'; g.timer = 1.7; }
-        } else if (g.state === 'rideLiftTo1F') {
-            if ((g.timer -= dt) <= 0) {
-                g.floor = 1; g.inLift = false;
-                g.x = 1.15; g.y = 5.90; g.dh = 0; g.yaw = 0; g.fade = 0.02;
-                setGuestPath(g, F1_LIFT_TO_EXIT.slice(1), 'despawn');
+                goWaitLift(g, 1, [[rx + .55, 7.25], [rx + .55, 9.06], ...F2_HALL_TO_LIFT]);
             }
         } else if (g.state === 'despawn') {
             freeGuestReservations(g);
@@ -1116,6 +1137,7 @@ window.Crew105 = function (T, opts) {
             guests[i].fade = 0;
             guests[i].carry = '';
         }
+        Object.assign(lift, { level: 1, target: 1, open: 0, linger: 0, lock: null });
     }
 
     /* ==================== 六、每幀更新與樓層可見度裁剪 ==================== */
@@ -1196,11 +1218,12 @@ window.Crew105 = function (T, opts) {
             if (isOpen && (vis[1] || vis[2])) {
                 let activeCount = 0;
                 for (let i = 0; i < guests.length; i++) if (guests[i].active) activeCount++;
-                if (vis[2] && (liftTimer -= moveDt) <= 0 && upstairs() < 9 && activeCount < MAX_GUESTS) {
+                if (vis[2] && (liftTimer -= moveDt) <= 0 && upstairs() < 9 && activeCount < MAX_GUESTS &&
+                    lift.level === 1 && lift.target === 1 && !lift.open && !lift.lock && !riders().length) {   // 從停在一樓的空車廂上來
                     const g = guests.find(o => !o.active);
                     g.seatIdx = reserveBalancedSeat2F(g.id);
-                    Object.assign(g, { active:true, inLift:true, floor:1, sit:0, walk:0,
-                        state:'rideLiftTo2F', timer:1.7, carry:'tray' });
+                    Object.assign(g, { active:true, inLift:true, floor:1, sit:0, walk:0, fade:1, dh:0, yaw:0,
+                        x:LIFT_CAR[0], y:4.30, carSlot:0, dest:2, state:'riding', nextState:'', carry:'tray' });
                     liftTimer = 5;
                     activeCount++;
                 }
@@ -1211,6 +1234,7 @@ window.Crew105 = function (T, opts) {
                         spawnTimer = 2.6 + rnd() * 2.4;
                     }
                 }
+                updateLift(moveDt);
                 for (let i = 0; i < guests.length; i++) {
                     const g = guests[i];
                     if (!g.active) continue;
@@ -1225,6 +1249,11 @@ window.Crew105 = function (T, opts) {
             updateRobot(0, false);
         }
 
+        live.count = 0;
+        const report = p => { const q = live.people[live.count++]; q.floor = p.floor; q.x = p.x; q.y = p.y; };
+        for (const g of guests) if (g.active) report(g);
+        report(barista); report(baker); report(robot); report(cleaner);
+
         if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner);
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）
         for (let i = 0; i < pools.length; i++) pools[i].reset();
@@ -1235,11 +1264,11 @@ window.Crew105 = function (T, opts) {
         if (isOpen) {
             for (let i = 0; i < guests.length; i++) {
                 const g = guests[i];
-                if (g.active && !g.inLift && vis[g.floor]) emitPerson(g, clock);
+                if (g.active && vis[g.floor]) emitPerson(g, clock);
             }
         }
 
-        if (!robot.inLift && vis[robot.floor] && robot.fade > 0.01) {
+        if (!(robot.inLift && !staffLift.open) && vis[robot.floor] && robot.fade > 0.01) {
             opacity = robot.fade;
             const rx = robot.x - 8, ry = BASE_Y[robot.floor], rz = robot.y - 8;
             emitWorld(robotPool, rx, ry, rz, robot.yaw, 1);
@@ -1263,5 +1292,5 @@ window.Crew105 = function (T, opts) {
     // 初始化首幀矩陣，確保未呼叫 update 前畫面即完整正確
     update(0, { open: true });
 
-    return { update, root };
+    return { update, root, live };
 };

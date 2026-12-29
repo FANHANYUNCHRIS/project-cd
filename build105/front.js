@@ -1,0 +1,228 @@
+/* 107 店門口與會動的部分：入口門框、店招、自動門、兩座電梯、叫車鈕、頂樓樓梯間、獨立雨棚。
+   用法：const f = Front105(T, 店內 kit, 園區 kit, shell, park); 每格呼叫 f.update(dt, crew.live, 目前看的樓層, 靜止)。
+   座標：門用平面圖公尺（左後角 0,0），其他用店中心座標。 */
+window.Front105 = function (T, k, out, shell, park) {
+    const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
+    const group = f => f === 'R' ? shell.R : shell['F'+f];
+    const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
+
+    /* ---------- 店招：立體字與標誌 ---------- */
+    function sign(kind, height, m='black', depth=.05) {
+        const src = window.SIGN105[kind], shapes = src.s.map(rings => {
+            const pts = r => r.map(([x,y]) => new T.Vector2(x*height, y*height));
+            const s = new T.Shape(pts(rings[0]));
+            rings.slice(1).forEach(r => s.holes.push(new T.Path(pts(r))));
+            return s;
+        });
+        const mesh = new T.Mesh(new T.ExtrudeGeometry(shapes, {depth, bevelEnabled:false, curveSegments:1}), k.mat[m]);
+        mesh.name = '店招'; mesh.userData.w = src.w*height;
+        return mesh;
+    }
+    function entrance() {
+        const b = k.builder('入口門框');
+        // 兩側門柱包住一樓黑柱，門楣往外推，入口自然退縮、不淋雨。
+        for (const x of [-2.36, 2.36]) {
+            b.box('wall', x, 0, 7.09, .56, 5.15, 1.7);
+            b.box('light', x - Math.sign(x)*.29, .08, 7.86, .02, 2.86, .03);
+        }
+        b.box('wall', 0, 2.95, 7.2, 4.16, 2.2, 1.48);
+        b.box('light', 0, 2.925, 7.86, 4.1, .025, .03);
+        b.box('light', 0, 2.925, 6.85, 2.6, .02, .1);
+        const g = b.done();
+        g.traverse(o => { o.castShadow = false; });                  // 看室內時門楣會切掉，不能留影子
+        shell.F1.add(g);
+        const mark = sign('mark', 1.3);
+        mark.position.set(0, 3.4, 7.94);
+        shell.F1.add(mark);
+        const top = sign('word', .86, 'black', .06);
+        top.position.set(0, .02, 8.0);
+        shell.R.add(top);
+    }
+
+    /* ---------- 自動門 ----------
+       f 樓層，a–z 門洞，p 門的位置，v 直向牆，h 門高，n 片數，m 材質，去向：往兩側滑 */
+    const doors = [
+        {id:'main',  f:1, a:6.75, z:9.25,  p:14.45, h:2.68, n:2, m:'glass', reach:1.7},
+        {id:'side',  f:1, a:11.95,z:12.95, p:8.8,   h:2.3,  n:1, m:'glass', reach:1.1},
+        {id:'staff1',f:1, a:12.25,z:13.35, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},
+        {id:'roast', f:3, a:6.4,  z:7.6,   p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+        {id:'bake',  f:3, a:11.9, z:13.3,  p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+        ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
+        ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
+        {id:'roof',  f:'R', a:5.75, z:6.95, p:3.3, h:2.2, n:2, m:'glass', manual:1}
+    ];
+    const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [];
+    for (const f of [1, 2, 3, 'R']) for (const m of ['glass', 'white', 'steel']) {
+        const parts = [];
+        for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
+            const w = (d.z - d.a)/d.n, c = d.a + w*(i + .5), dir = d.n === 2 ? (i ? 1 : -1) : -1;
+            const add = (u, y, pw, ph, t) => parts.push({d, c:c + u, y, w:pw, h:ph, t, slide:dir*(w - .04)});
+            if (d.m === m) add(0, .02, w - .012, d.h - .02, d.m === 'glass' ? .024 : .05);
+            if (m === 'steel' && d.m !== 'steel') {
+                add(0, .02, w - .012, .07, .04);                        // 下緣
+                add(0, d.h - .06, w - .012, .06, .04);                  // 上緣
+                if (d.m === 'glass') add(-dir*(w/2 - .02), .09, .025, d.h - .15, .04);   // 對開邊
+            }
+        }
+        if (!parts.length) continue;
+        const mesh = new T.InstancedMesh(box, k.mat[m], parts.length);
+        mesh.name = '自動門'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
+        group(f).add(mesh);
+        batches.push({mesh, parts, f});
+    }
+    function place() {
+        for (const {mesh, parts} of batches) {
+            parts.forEach((q, i) => {
+                const u = q.c + q.slide*q.d.open - 8, p = q.d.p - 8;
+                M.makeScale(q.d.v ? q.t : q.w, q.h, q.d.v ? q.w : q.t);
+                M.setPosition(q.d.v ? p : u, q.y + q.h/2, q.d.v ? u : p);
+                // 樓層外殼 group 自己有高度，這裡只放相對高度
+                mesh.setMatrixAt(i, M);
+            });
+            mesh.instanceMatrix.needsUpdate = true;
+        }
+    }
+    doors.forEach(d => { d.open = 0; });
+
+    /* ---------- 客梯車廂與叫車鈕 ---------- */
+    const car = new T.Group(); car.name = '客梯車廂';
+    {
+        const b = k.builder('客梯車廂');
+        b.plan('steel', .55, 3.5, 2.35, 5.08, -.07, .08);
+        b.plan('steel', .55, 3.5, 2.35, 5.08, 2.48, .08);
+        b.plan('light', .8, 3.75, 2.1, 4.8, 2.455, .02);
+        b.plan('glass', .55, 3.5, .58, 5.08, .01, 2.47);
+        b.plan('steel', 2.32, 3.5, 2.35, 5.08, .01, 2.47);
+        b.plan('glass', .58, 3.5, 2.32, 3.53, .01, 2.47);
+        b.plan('steel', 2.27, 4.55, 2.31, 4.8, .95, .46);
+        b.tube('steel', [[-7.4, .9, -4.4], [-5.72, .9, -4.4]], .018);
+        car.add(b.done());
+        const m = new T.InstancedMesh(box, k.mat.glass, 2);
+        m.name = '車廂門'; m.frustumCulled = false; car.add(m); car.userData.doors = m;
+    }
+    shell.car = car;
+    const lamps = [];
+    {
+        const tri = new T.Shape([new T.Vector2(-.05, -.035), new T.Vector2(.05, -.035), new T.Vector2(0, .05)]);
+        const arrow = new T.ExtrudeGeometry(tri, {depth:.012, bevelEnabled:false});
+        for (const f of [1, 2, 3]) {
+            const b = k.builder('叫車鈕');
+            b.box('steel', -5.72, .92, -2.385, .2, .44, .03);          // 客梯：門右邊
+            b.box('black', -6.55, 2.4, -2.385, .62, .2, .03);          // 門上樓層燈
+            b.box('steel', 7.32, .92, -4.635, .2, .44, .03);           // 員工梯
+            group(f).add(b.done());
+            const ways = f === 1 ? ['up'] : f === 2 ? ['up', 'down'] : ['down'];
+            for (const [x, z, set] of [[-5.72, -2.37, 'lift'], [7.32, -4.62, 'staff']]) ways.forEach((way, i) => {
+                const y = ways.length === 1 ? 1.14 : i ? 1.03 : 1.25;
+                for (const on of [0, 1]) {
+                    const a = new T.Mesh(arrow, k.mat[on ? 'lightCyan' : 'dark']);
+                    a.position.set(x, y, z + on*.004); a.rotation.z = way === 'down' ? Math.PI : 0;
+                    a.scale.setScalar(1.35); a.name = '叫車鈕'; a.visible = !on;
+                    group(f).add(a);
+                    if (on) lamps.push({mesh:a, f, way, set});
+                }
+            });
+            for (const way of ['up', 'down']) {
+                const a = new T.Mesh(arrow, k.mat.lightCyan);
+                a.position.set(-6.55, 2.5, -2.366); a.rotation.z = way === 'down' ? Math.PI : 0;
+                a.scale.setScalar(1.3); a.visible = false; a.name = '叫車鈕'; group(f).add(a);
+                lamps.push({mesh:a, f, way, set:'move'});
+            }
+        }
+    }
+
+    /* ---------- 頂樓樓梯間：玻璃小屋，門朝停機坪 ---------- */
+    function pavilion() {
+        const b = k.builder('頂樓樓梯間'), x0 = 1.75, x1 = 7.15, z0 = 1.35, z1 = 3.35, H = 2.42;
+        b.plan('wall', x0, z0, x1, z0 + .12, 0, H);                   // 後面實牆，擋風擋雨
+        b.plan('wall', x0, z0 + .12, x0 + .12, z1, 0, H);
+        b.plan('steel', x0 + .12, z1 - .1, 5.75, z1, 0, .1);           // 玻璃下框，擋水
+        b.plan('glass', x0 + .12, z1 - .065, 5.75, z1 - .035, .1, H - .1);
+        b.plan('steel', x1 - .1, z0 + .12, x1, z1, 0, .1);
+        b.plan('glass', x1 - .065, z0 + .12, x1 - .035, z1 - .1, .1, H - .1);
+        for (const x of [3.05, 4.4, 5.72, 6.97]) b.plan('wall', x, z1 - .09, x + .06, z1 - .01, 0, H);
+        b.plan('wall', x1 - .1, z1 - .1, x1, z1, 0, H);
+        b.plan('wall', 5.75, z1 - .1, 6.97, z1, 2.22, H - 2.22);
+        b.round('wall', (x0 + x1)/2 - 8, H, (z0 + z1)/2 - 8 + .1, x1 - x0 + .5, .14, z1 - z0 + .7, .22);
+        b.plan('light', x0 + .3, z1 + .1, x1 - .2, z1 + .14, H - .02, .02);
+        b.plan('light', 2.4, 2.2, 6.6, 2.26, H - .02, .02);
+        b.plan('green', 6.05, z1 - .115, 6.65, z1 - .101, 2.25, .13);
+        b.plan('grey', 5.62, z0 + .14, x1 - .1, z1 - .1, .012, .018);  // 門內平台
+        b.plan('grey', 5.6, z1, 7.1, 4.35, .012, .015);                // 門外防滑踏面
+        shell.R.add(b.done());
+    }
+
+    /* ---------- 獨立雨棚：單邊細柱，跟大樓分開 ---------- */
+    function shelter(name, x0, x1, z0, z1, post, h=2.86) {
+        const w = x1 - x0, len = z1 - z0, cz = (z0 + z1)/2, cx = (x0 + x1)/2, side = post > cx ? 1 : -1;
+        const roof = out.builder(name);
+        roof.box('frost', 0, .03, 0, w - .14, .03, len - .14);
+        for (const s of [-1, 1]) {
+            roof.box('white', s*(w/2 - .05), 0, 0, .1, .11, len);
+            roof.box('white', 0, 0, s*(len/2 - .05), w - .2, .11, .1);
+        }
+        roof.box('light', side*(w/2 - .115), .005, 0, .025, .02, len - .3);
+        const n = Math.max(2, Math.round(len/2.7)), at = i => -len/2 + .7 + i*(len - 1.4)/n;
+        for (let i = 0; i <= n; i++) roof.box('white', 0, -.02, at(i), w - .2, .05, .07);
+        const g = roof.done();
+        g.position.set(cx, h, cz); g.rotation.z = side*-.045;            // 往柱子那側洩水
+        park.add(g);
+        const b = out.builder(name + '柱');
+        for (let i = 0; i <= n; i++) {
+            const z = cz + at(i), top = h - Math.abs(post - cx)*.045;
+            b.box('white', post, .02, z, .09, top - .02, .13);
+            b.box('steel', post, .02, z, .17, .03, .21);
+        }
+        park.add(b.done());
+    }
+
+    entrance(); pavilion();
+    shelter('外帶雨棚', 8.45, 10.95, -2.5, 8.3, 10.8);
+    shelter('後門雨棚', 5.35, 7.75, -17.3, -8.45, 7.6);
+
+    /* ---------- 每格更新 ---------- */
+    let first = true, wantRoof = 0, last = -1, lastOpen = -1;
+    const near = (d, p) => {
+        const u = d.v ? p.y : p.x, w = d.v ? p.x : p.y;
+        return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
+    };
+    const height = lv => lv <= 1 ? 0 : lv <= 2 ? (lv - 1)*5.5 : 5.5 + (lv - 2)*4.7;
+    function update(dt, live, room, still) {
+        let moved = first;
+        const speed = still ? 1 : Math.min(1, dt/.55);
+        for (const d of doors) {
+            let want = 0;
+            if (d.manual) want = wantRoof;
+            else if (live && d.lift) {
+                const e = live[d.lift];
+                want = Math.abs(e.level - d.f) < .02 ? e.open : 0;
+                if (want !== d.open) { d.open = want; moved = true; }
+                continue;
+            } else if (live) for (let i = 0; i < live.count; i++) if (near(d, live.people[i])) { want = 1; break; }
+            if (d.open !== want) {
+                d.open = d.open < want ? Math.min(want, d.open + speed) : Math.max(want, d.open - speed*.7);
+                moved = true;
+            }
+        }
+        if (moved) place();
+        const lv = live ? live.lift.level : 1, open = live ? live.lift.open : 0;
+        const Y = height(lv);
+        car.visible = room !== 'B1' && room !== 'park' && !(room > 0 && Math.abs(Y - BASE[room]) > 3.2);
+        if (first || lv !== last || open !== lastOpen) {
+            car.position.y = Y;
+            const m = car.userData.doors;
+            for (const i of [0, 1]) {
+                M.makeScale(.86, 2.44, .024); M.setPosition(-7 + i*.87 + (i ? .7 : -.7)*open*.6 - .0, 1.24, -2.95 - i*.0);
+                m.setMatrixAt(i, M);
+            }
+            m.instanceMatrix.needsUpdate = true;
+        }
+        for (const l of lamps) l.mesh.visible = !!live && (l.set === 'move' ?
+            (l.way === 'up' ? lv > last : lv < last) && last >= 0 : l.set === 'lift' && !!live.lift[l.way][l.f]);
+        last = lv; lastOpen = open; first = false;
+        return moved;
+    }
+    return {update, car, roof(){ wantRoof = wantRoof ? 0 : 1; }, get roofOpen(){ return wantRoof; }};
+};

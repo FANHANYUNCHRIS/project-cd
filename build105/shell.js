@@ -5,6 +5,12 @@ window.Shell105 = (T, k) => {
     const hatch = rect(2.2,1.8,5.4,3.15);
     const wells = [rect(.4,.4,5.4,3.1),rect(13.55,.65,15.45,2.95)];
     const upper = [...wells,rect(.48,3.44,2.42,5.2)];
+    // 外皮：樓板邊改用牆的材質，整棟從上到下同一個顏色、沒有分層線。
+    const inset = pts => pts.map(([x,y]) => [x*.996,y*.996]);
+    function plate(b,outline,holes) {
+        b.slab('floor',inset(outline),-.35,.35,holes);
+        b.slab('wall',outline,-.35,.35,[inset(outline)]);
+    }
     function finish(b,y) {
         const g = b.done();
         window.Shell105.batch(T,g);
@@ -48,12 +54,31 @@ window.Shell105 = (T, k) => {
         b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
         b.plan('steel',u-.03,y,u,v,0,2.48);
         b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
-        b.plan('glass',x+.03,v-.03,u-.03,v,0,2.48);
+        if(b.group.name==='B1') b.plan('glass',x+.03,v-.03,u-.03,v,0,2.48);
         b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
     }
+    // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、9.9（只有兩側）、14.44。
+    // 店面梁柱沿用同一個牆色，從玻璃看得到完整骨架。僅示意，實際斷面要由結構技師計算。
+    const COLS=[5.65,10.35];
     function structure(b,H,garage) {
-        b.many('前柱',c=>c.cyl('black',0,0,0,.225,H),[-2.35,2.35].map(x=>[x,0,6.44]));
-        b.many('暗柱',c=>c.box('grey',0,0,0,.35,H,.35),[5.65,10.75].map(x=>[x-8,0,garage?-2.605:-2.675]));
+        if(garage) {
+            b.many('前柱',c=>c.cyl('white',0,0,0,.25,H),COLS.map(x=>[x-8,0,6.44]));
+            b.many('暗柱',c=>c.box('grey',0,0,0,.35,H,.35),COLS.map(x=>[x-8,0,-2.605]));
+            return;
+        }
+        b.many('前柱',c=>c.cyl('wall',0,0,0,.25,H,.25,32),COLS.map(x=>[x-8,0,6.44]));
+        b.many('核心柱',c=>c.box('wall',0,0,0,.5,H,.46),COLS.map(x=>[x-8,0,-2.62]));
+        // 角柱和側柱略凸出牆面
+        b.many('側柱',c=>c.box('wall',0,0,0,.14,H,.5),[-1,1].flatMap(s=>[5.4,14.6].map(y=>[s*7.53,0,y-8])));
+        if(b.group.name!=='F1') for(const x of [.2,15.68]) b.plan('wall',x,9.65,x+.12,10.05,0,H);   // 長窗中間的柱
+    }
+    // 梁跟著天花板一起收起，俯看室內時不會擋住。
+    function beams(c,H) {
+        for(const x of COLS) c.plan('wall',x-.2,5.6,x+.2,14.4,H-.6,.6);                  // 主梁，跨距 9 公尺
+        for(const y of [8.4,11.4]) for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]])
+            c.plan('wall',l,y-.13,r,y+.13,H-.4,.4);                                      // 次梁
+        for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]]) c.plan('wall',l,14.02,r,14.3,H-.45,.45);   // 前緣梁
+        for(const x of [.4,15.4]) c.plan('wall',x,5.6,x+.2,14.02,H-.45,.45);               // 側梁
     }
     // 折返梯，兩跑共用左側平台，右側接各樓層。
     function stair(b,rise,roofExit=false) {
@@ -94,12 +119,37 @@ window.Shell105 = (T, k) => {
         b.plan('glass',.52,3.44,2.38,3.47,0,h);
         for(const [l,r] of [[.48,.9],[2,2.42]]) b.plan('steel',l,5.12,r,5.18,0,frontHeight);
         b.plan('steel',.9,5.12,2,5.18,2.3,frontHeight-2.3);
-        for(const l of [.9,1.455]) b.plan('glass',l,5.14,l+.545,5.16,0,2.3);
-        b.plan('steel',1.44,5.13,1.46,5.17,0,2.3);
-        if(first) {
-            const car=k.builder('客梯車廂');
-            lift(car,true,false);
-            b.group.add(car.done());
+    }
+    // 室內燈光：天花板柔光線條打底，重點區用筒燈和吊燈。暖光給客人區，中性白給工作區。
+    function lighting(c,i,H) {
+        const spot=(m,x,y,h=H-.045)=>c.cyl(m,x-8,h,y-8,.075,.03,.075,14);
+        const line=(m,x0,y0,x1,y1,h=H-.04)=>c.plan(m,x0,y0,x1,y1,h,.025);
+        const hang=(m,x,y,w,d,h)=>{                          // 細線吊燈
+            c.plan('black',x-w/2,y-d/2,x+w/2,y+d/2,h+.03,.045);
+            c.plan(m,x-w/2+.02,y-d/2+.02,x+w/2-.02,y+d/2-.02,h,.03);
+            for(const s of [-1,1]) c.plan('black',x-.008+(w>d?s*w*.4:0),y-.008+(d>w?s*d*.4:0),x+.008+(w>d?s*w*.4:0),y+.008+(d>w?s*d*.4:0),h+.075,H-h-.075);
+        };
+        line('light',2.9,4.2,15.2,4.26); line('light',7.4,1.6,13,1.66);         // 後場走道
+        for(const x of [.62,15.36]) line('lightWarm',x,5.8,x+.03,13.9,H-.47);   // 側梁下緣洗牆光
+        if(i===1) {
+            hang('lightWarm',5.75,8.35,2.5,.09,2.55);                           // 結帳取餐
+            hang('lightWarm',9.35,8.35,4.3,.09,2.55);                           // 蛋糕櫃
+            line('light',4.4,6.6,11.6,6.66);                                    // 製作區
+            for(const x of [1.6,3.2,4.8,11.2,12.4,13.6,14.8]) spot('lightWarm',x,13.2);
+            for(const y of [10,11,12]) { spot('lightWarm',1.35,y); spot('lightWarm',14.6,y); }
+            for(const x of [11.4,12.1,12.8]) spot('lightWarm',x,10.7);
+            for(const x of [7,8,9]) for(const y of [10.2,12.6]) spot('light',x,y);
+        } else if(i===2) {
+            for(const x of [5.05,8,10.95]) hang('lightWarm',x,10.8,.09,2.4,2.1);  // 三張長桌
+            for(const x of [1.45,14.55]) for(const y of [8.05,9.4,10.75,12.1]) spot('lightWarm',x,y);
+            for(const x of [4.85,6.05,7.25,8.45]) spot('lightWarm',x,6.3);
+            for(const x of [11.1,11.8,12.5]) spot('light',x,6.3);
+        } else {
+            for(const y of [8.95,12]) line('light',y<10?2.6:.9,y,y<10?4.1:2.4,y+.12);   // 辦公桌
+            spot('lightWarm',3.5,11.9); spot('lightWarm',4.6,12.9); spot('lightWarm',3.4,13.4);
+            for(const x of [7.2,8.7]) line('light',x,8.8,x+.12,13.4);           // 烘豆
+            for(const x of [11.9,13.9]) line('light',x,8.8,x+.12,13.4);         // 烘焙
+            line('light',6,6.7,13.4,6.82);
         }
     }
     const recessed=()=>[
@@ -111,20 +161,20 @@ window.Shell105 = (T, k) => {
         const first=i===1, second=i===2, front=second?13.2:14.45;
         // 只退縮玻璃前的板邊，室內樓板仍厚 35 公分。
         const outline=first?rect(0,0,16,16):recessed();
-        b.slab('floor',outline,-.35,.35,first?wells:upper);
+        plate(b,outline,first?wells:upper);
         if(!first) {
-            b.plan('white',.8,0,5.3,.19,-.06,.06);
+            b.plan('wall',.8,0,5.3,.19,-.06,.06);
             b.plan('glass',.8,.12,5.3,.144,-.35,.29);
             for(const x of [0,15.81]) {
-                b.plan('white',x,3.5,x+.19,4.85,-.06,.06);
+                b.plan('wall',x,3.5,x+.19,4.85,-.06,.06);
                 const p=x?15.868:.132;
                 b.plan('glass',p-.012,3.5,p+.012,4.85,-.35,.29);
             }
         }
         const ceiling=k.builder('ceiling');
         ceiling.slab('ceil',rect(.4,.4,15.6,15.6),H-.025,.025,i===3?[hatch]:upper);
-        ceiling.many('嵌燈',c=>c.box('light',0,0,0,2.4,.025,.045),
-            [6.8,10.2,12.8].flatMap(y=>[3,8,13].map(x=>[x-8,H-.05,y-8])));
+        beams(ceiling,H);
+        lighting(ceiling,i,H);
         b.group.add(ceiling.done());
         structure(b,H,false);
         stair(b,rise,i===3);
@@ -149,15 +199,13 @@ window.Shell105 = (T, k) => {
         wall(.4,15.6,0,.4,rear.sort((a,b)=>a[0]-b[0]));
         if(first) {
             b.plan('green',5.5,-.03,6.7,0,2.4,.22);
-            b.plan('white',13.4,-1.15,15.6,0,2.6,.08);
-            b.plan('white',16,6.6,17.5,9.3,3,.08);
         }
         for(const x of [0,15.6]) {
             const p=x?15.868:.132;
             const gaps=[[3.5,4.85,first ? .3:0,H,'glass',p]];
             if(first && x) gaps.push([6.6,9.3,.75,2.6,'glass',p]);
             if(!first) gaps.push([6,13.05,i===3&&x?2.8:.9,3.8,'glass',p]);
-            wall(0,16,x,x+.4,gaps,'white',true);
+            wall(0,16,x,x+.4,gaps,'wall',true);
             b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
         }
         b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
@@ -171,20 +219,19 @@ window.Shell105 = (T, k) => {
             });
         }
         const doors=second?[[3.08,4.62],[11.38,12.92]]:first?[[6.75,9.25]]:[];
-        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,2.7,'glass']);
+        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,second?2.7:2.3,second?'glass':null]);
         // 正面玻璃在圓柱處斷開
-        const cuts=glassDoors(doors);
+        const cuts=first?[[6.75,9.25,0,2.7,null]]:glassDoors(doors);
         if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
         wall(.4,15.6,front-.015,front+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
         if(first) {
             b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
-            b.plan('steel',9.25,14.426,9.275,14.474,0,2.7);
             b.many('防撞點',c=>c.tube('white',[[0,0,0],[0,0,.012]],.026),
                 seq(14,i=>[(i-6.5)*.17,1.35,6.462]));
         }
         if(second) {
             b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
-            b.plan('steel',.4,15.86,15.6,15.94,0,.065);
+            b.plan('wall',.4,15.86,15.6,15.94,0,.065);
         }
         // 核心區及衛浴
         const partitions=[[6.8,.4,7.05,3.1],[2.5,3.35,2.7,5.3],[13.2,.4,13.4,3.1]];
@@ -196,10 +243,10 @@ window.Shell105 = (T, k) => {
         if(first) wall(3.35,5.15,9.15,9.6,[[3.6,4.45]],'wall',true);
         const rooms=first?[[7.3,8.3],[10.13,11],[12.25,13.1]]:
             second?[[7.3,8.3],[9.72,10.52],[10.87,11.67],[12.1,12.95]]:[[7.75,8.75],[9.8,10.7],[11.75,12.7]];
-        wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,'glass']]);
+        wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,null]]);
         b.plan('green',5.8,3.35,6.7,3.39,2.4,.18);
         wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
-        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35]]:[[13.65,14.65]]);
+        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,second?'white':null]]);
         if(first) {
             // 補貨門依圖上偏移量退後，右端轉折避開較長的外帶低檯。
             wall(11.75,14.98,8.78,8.82,glassDoors([[11.95,12.95]]),'glass');
@@ -242,6 +289,15 @@ window.Shell105 = (T, k) => {
         b.plan('curb',11.29,-10.1,11.47,-6.51,3.79,1.05);
         b.plan('dark',7.05,-.16,11.2,0,.025,.02);
         b.plan('grey',7.05,0,11.2,.4,3.05,.4);
+        // 車庫門平常關著（擁有者 2026-12-29）；地下室沒顯示時，這片門和梯底的牆也擋住裡面，不會看穿。
+        b.plan('dark',7.05,.02,11.2,.2,-.02,3.5);
+        for(let i=0;i<4;i++) b.plan('white',7.1,-.05,11.15,.02,.03+i*.755,.735);
+        b.plan('steel',7.05,-.08,7.1,.02,0,3.1); b.plan('steel',11.15,-.08,11.2,.02,0,3.1);
+        b.plan('light',7.3,-.09,10.95,-.05,3.0,.03);
+        b.plan('steel',8.75,-.09,9.5,-.05,.36,.05);
+        b.plan('wall',11.4,-.05,13.2,-.01,0,3.6);
+        b.plan('white',11.8,-.09,12.8,-.05,0,2.2);
+        b.plan('dark',12.65,-.13,12.69,-.09,.95,.22);
         // 後方直梯，頂部留可通行的玻璃門。
         b.plan('stone',11.4,-1.45,13.2,0,-.35,.35);
         b.plan('wall',13.2,-6.5,13.4,0,0,3.8);
@@ -355,17 +411,17 @@ window.Shell105 = (T, k) => {
     }
     function roof() {
         const b=k.builder('R');
-        b.slab('floor',recessed(),-.35,.35,[hatch]);
+        plate(b,recessed(),[hatch]);
         b.plan('glass',.8,.12,5.3,.144,-.35,.15);
-        b.plan('white',.8,0,5.3,.19,-.2,.2);
+        b.plan('wall',.8,0,5.3,.19,-.2,.2);
         for(const x of [0,15.81]) {
             const p=x?15.868:.132;
             b.plan('glass',p-.012,3.5,p+.012,4.85,-.35,.05);
-            b.plan('white',x,3.5,x+.19,4.85,-.3,.3);
+            b.plan('wall',x,3.5,x+.19,4.85,-.3,.3);
         }
         for(const x of [0,15.6]) {
-            b.plan('white',x,0,x+.4,16,0,1.1);
-            b.plan('white',.4,x,15.6,x+.4,0,1.1);
+            b.plan('wall',x,0,x+.4,16,0,1.1);
+            b.plan('wall',.4,x,15.6,x+.4,0,1.1);
         }
         b.slab('grey',rect(.4,.4,15.6,15.6),.01,.01,[rect(.7,.7,15.3,15.3)]);
         b.many('落水口',c=>{
@@ -374,17 +430,15 @@ window.Shell105 = (T, k) => {
         },[-7.15,7.15].flatMap(x=>[-7.15,7.15].map(z=>[x,0,z])));
         b.cyl('matte',0,0,0,3.7,.035);
         b.ring('cyan',0,.048,0,3.45,3.55);
-        b.ring('pink',0,.048,0,2.85,2.95);
+        b.ring('white',0,.048,0,.78,.86);
+        for(let i=0;i<4;i++) b.box('white',1.25*Math.cos(i*Math.PI/2),.036,1.25*Math.sin(i*Math.PI/2),i%2?.08:.5,.012,i%2?.5:.08);
         b.many('坪燈',c=>{
             c.cyl('steel',0,0,0,.085,.025,undefined,12);
             c.cyl('light',0,.025,0,.07,.022,undefined,12);
         },seq(16,i=>[3.95*Math.cos(i*Math.PI/8),0,3.95*Math.sin(i*Math.PI/8)]));
-        b.slab('steel',hatch,-.08,.08);
-        b.slab('lineY',rect(2,1.6,5.6,3.35),.012,.012,[hatch]);
-        b.plan('dark',2.17,1.8,2.23,3.15,.024,.04);
-        b.plan('grey',5.6,1.8,7,3.15,0,.025);
-        b.plan('grey',5.75,3.15,7,4.45,0,.025);
-        b.many('止滑條',c=>c.box('stone',0,0,0,1.15,.012,.025),seq(17,i=>[-1.625,.025,-6.1+i*.15]));
+        // 女兒牆內側低位洗牆光，朝地板、不直射眼睛
+        for(const x of [.4,15.57]) b.plan('lightWarm',x,.7,x+.03,15.3,.3,.035);
+        for(const y of [.4,15.57]) b.plan('lightWarm',.7,y,15.3,y+.03,.3,.035);
         b.plan('white',9.1,.8,15.1,3,0,1.1);
         b.many('散熱',c=>{
             c.cyl('dark',0,0,0,.62,.015);

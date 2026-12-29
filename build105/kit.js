@@ -6,7 +6,7 @@ window.Kit105 = function (T) {
     const lit = (c, i) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: .5 });
     const mat = {
         white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
-        glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), green: M(0x22915a, .6), red: M(0xd8343a, .5),
+        glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
         cyan: M(0x3CCFD3, .5), pink: M(0xF5B8C9, .5), kraft: M(0xc79a63, .75), bread: M(0xc98a45, .8), cream: M(0xf6ead2, .7), coffee: M(0x4a2f20, .7),
         asphalt: M(0x55585e, .95), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
     };
@@ -77,7 +77,7 @@ window.Kit105 = function (T) {
             /* 平放的圓環或圓盤（地面線、噴水池） */
             ring: (m, x, y, z, r0, r1, a0, a1) => put(m, unit('ring' + [r0, r1, a0, a1], () => { const g = new T.RingGeometry(r0, r1, Math.min(96, Math.max(24, Math.ceil(r1 * 16))), 1, a0 || 0, (a1 === undefined ? Math.PI * 2 : a1) - (a0 || 0)); g.rotateX(-Math.PI / 2); return g; }), x, y, z),
             /* 任意形狀的平板：pts=[[x,z],...]，厚 h，頂面在 y+h */
-            slab: (m, pts, y, h, holes) => { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1]))); for (const q of holes || []) s.holes.push(new T.Path(q.map(p => new T.Vector2(p[0], -p[1])))); const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 }); g.rotateX(-Math.PI / 2); return put(m, flat(g), 0, y, 0); },
+            slab: (m, pts, y, h, holes) => { const V = pts.map(p => new T.Vector2(p[0], -p[1])); if (T.ShapeUtils.isClockWise(V)) V.reverse(); /* 外框要逆時針，開孔內側面才不會反過來變透明 */ const s = new T.Shape(V); for (const q of holes || []) s.holes.push(new T.Path(q.map(p => new T.Vector2(p[0], -p[1])))); const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 }); g.rotateX(-Math.PI / 2); return put(m, flat(g), 0, y, 0); },
             /* 弧形帶子（路、河、步道、籬笆）：圓心 cx,cz，半徑 r0～r1，角度用弧度，0 在 +x、往 +z 轉；厚 h */
             arc: (m, cx, cz, r0, r1, a0, a1, y, h) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r1 / 1.5)), P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r1 * Math.cos(a), cz + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r0 * Math.cos(a), cz + r0 * Math.sin(a)]); } return b.slab(m, P, y, h); },
             /* 圓管：pts=[[x,y,z],...] */

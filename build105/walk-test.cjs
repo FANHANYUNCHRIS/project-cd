@@ -8,7 +8,7 @@ const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
 
 // floor1x、2e、3g 的平面實體範圍，牆分段留門。floor1x 的 dy=.7 已扣除。
 const obstacles = [[], [
-    [4.25,5.62,11.75,6.37],[4.25,7.9,11.75,8.85],[10.75,4.69,12.19,5.13],
+    [4.25,5.62,11.75,6.37],[4.35,7.9,11.75,8.85],[4.31,6.4,4.39,7.98],[10.75,4.69,12.19,5.13],
     [13.4,5.62,15,6.3],[13.1,8.05,14.6,8.7],[15.05,5.9,15.75,8.6],
     [11.75,8.75,11.95,8.85],[12.95,8.75,15.6,8.85],
     [13.1,8.88,15.55,9.45],[14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],
@@ -16,7 +16,7 @@ const obstacles = [[], [
     [.45,13.35,5.8,13.95],[9.8,15.15,10.9,15.45],[9.15,4.45,9.6,5.15],
     [11.28,.44,12.55,.92],[12.58,.44,13.18,1.3],[9.63,.95,10.1,2.75]
 ], [
-    [4.25,5.63,4.29,8.18],[10.11,5.63,10.15,7.33],[10.75,5.63,13.35,6.2],
+    [4.25,5.63,4.29,6.92],[10.11,5.63,10.15,7.77],[4.3,6.87,9.3,6.97],[10.75,5.63,13.35,6.2],
     [9.9,4.65,12.7,5.12],[13.2,3.35,13.4,5.15],[.55,13.35,2.95,13.85],
     [13.05,13.35,15.45,13.85],[7.5,13.35,8.5,14.6],[.4,15.85,15.6,15.95]
 ], [
@@ -44,8 +44,8 @@ for (const f of [1,2,3]) {
 for(const x of [5.05,8,10.95]) obstacles[2].push([x-.5,9.4,x+.5,12.2]);
 for(const x of [1.45,14.55]) for(const y of [8.05,9.4,10.75,12.1])
     obstacles[2].push([x-.32,y-.32,x+.32,y+.32]);
-for(let i=0;i<3;i++) for(let j=0;j<4;j++)
-    obstacles[2].push([5.24+j*1.2,5.78+i*.85,5.52+j*1.2,6.08+i*.85]);
+for(const y of [5.97,7.2]) for(let j=0;j<4;j++)
+    obstacles[2].push([5.23+j*1.2,y-.18,5.53+j*1.2,y+.18]);
 
 const start=performance.now();
 function run(mode, hz) {
@@ -55,7 +55,7 @@ function run(mode, hz) {
         people ??= [...gs,a,b,Object.assign(r,{id:3})];
     }});
     const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode||null,open:true};
-    let min=99,max=0,arrivals=0,entered=0;
+    let min=99,max=0,arrivals=0,entered=0,doorway=0;
     const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
     for(let tick=1;tick<=1200*hz;tick++){
         if(mode==='switch') {
@@ -78,6 +78,9 @@ function run(mode, hz) {
                 still.delete(p);continue;
             }
             const {x,y,floor:f}=p;
+            // 兩座電梯的門沒全開、車廂不在這層，任何人都不能在門洞裡
+            for(const [e,l,z,a,b] of [[crew.live.lift,.7,2.2,4.95,5.75],[crew.live.staff,13.8,15.2,2.65,3.45]])
+                if(x>l && x<z && y>a && y<b){ doorway++; if(e.open<.8 || e.level!==f) fail('穿過關著的電梯門 '+show(p)); }
             if(!Number.isFinite(x+y) || x<0 || x>16 || y<0 || y>(f===1?22:16)) fail(show(p));
             const r=p.id===3 ? .27 : .16;
             for(const [a,b,c,d] of obstacles[f])
@@ -103,10 +106,13 @@ function run(mode, hz) {
         }
     }
     if(seated.size) throw Error('開場客人未輪替');
-    console.log({mode,hz,min,max,arrivals,entered});
+    console.log({mode,hz,min,max,arrivals,entered,doorway});
+    if(!doorway && mode!==1) throw Error('沒有人搭電梯');
     if(mode!==1 && (!arrivals || min<7 || max>10)) throw Error('二樓補客異常');
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
-for(const hz of [10,20,30,60]) for(const mode of [0,1,2]) run(mode,hz);
-run('switch',20);
+// 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑
+const pick=process.argv[2];
+for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) run(mode,hz);
+if(!pick || pick==='switch') run('switch',20);
 console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');

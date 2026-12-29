@@ -108,15 +108,8 @@ function start() {
         kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
     }
     const park = Park105(T, outdoor);
-    // 在屋頂合批之前分出可動鐵板。
-    const shell = Shell105(T, {...kit, builder(name) {
-        const b = kit.builder(name);
-        if (name === 'R') {
-            const slab = b.slab;
-            b.slab = (m, ...args) => m === 'steel' && args[1] === -.08 ? b : slab(m, ...args);
-        }
-        return b;
-    }});
+    const shell = Shell105(T, kit);
+    const front = Front105(T, kit, outdoor, shell, park);
     const inside = Inside105(T, kit), house = shell.R;
     // 每層只建立一個 InstancedMesh；所有家具底面共用圓角柔邊著色器。
     for (const [key, baseY] of [['F1',0], ['F2',5.5], ['F3',10.2]]) {
@@ -139,22 +132,23 @@ function start() {
         inside[key].add(mesh);
     }
     // 地下室隱藏時，從井底封住一樓樓梯孔，不蓋住踏步。
-    const well = kit.builder('樓梯井底').plan('floor', .37, .37, 5.43, 3.13, -.48, .10).done();
+    const well = kit.builder('樓梯井底').plan('floor', .37, .37, 5.43, 3.13, -.46, .13).done();
     well.children[0].castShadow = false;
     shell.F1.add(well);
-    const lid = kit.builder('鐵板門').box('steel',0,-.08,.675,3.2,.08,1.35).done();
-    lid.position.set(-4.2,0,-6.2);
-    house.add(lid);
-        const emblem = new T.TextureLoader().load('images/unicorn-logo-white.png');
-        emblem.colorSpace = T.SRGBColorSpace;
-        emblem.anisotropy = 4;
-        const crest = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), new T.MeshBasicMaterial({
-            map: emblem, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
-        }));
-        crest.rotation.x = -Math.PI / 2;
-        crest.position.set(0, .065, 0.3);
-        house.add(crest);
-
+    // 筒燈和吊燈照在地上的光：每層一批，只有晚上亮
+    const lightPools = [];
+    for (const [key, y, list] of [
+        ['F1', .012, [[5.75,9.5,3.4],[9.35,9.5,4.6],[8,11.6,3.6],[3,12.4,3.6],[1.9,11.2,2.6],[12.1,12.6,3.6],[14.3,11,2.6],[8,6.9,5],[8,15.2,3.4]]],
+        ['F2', 5.512, [[5.05,10.8,4],[8,10.8,4],[10.95,10.8,4],...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(z=>[x,z,1.7])),[6.7,8.2,4.4],[11.8,6.7,3],[8,14.3,3.6]]],
+        ['F3', 10.212, [[3.3,9,3.8],[1.7,12,3],[3.9,12.2,3],[7,11,3.6],[12.3,12.4,3.4],[13.9,10,3],[9.7,6.8,4.6]]]]) {
+        const m = new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, uniforms:{power:{value:0}},
+            vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
+            fragmentShader:'uniform float power; varying vec2 u; void main(){ float a=max(0.,1.-length(u-.5)*2.); gl_FragColor=vec4(vec3(1.,.80,.55)*a*a*power,1.); }'});
+        const mesh = new T.InstancedMesh(new T.PlaneGeometry(1,1), m, list.length), o = new T.Object3D();
+        list.forEach(([x,z,w],i)=>{ o.position.set(x-8,y,z-8); o.rotation.x=-Math.PI/2; o.scale.set(w,w,1); o.updateMatrix(); mesh.setMatrixAt(i,o.matrix); });
+        mesh.name='地面燈光-'+key; mesh.frustumCulled=false; mesh.renderOrder=2;
+        inside[key].add(mesh); lightPools.push(m);
+    }
     const floors = {B1:shell.B1,1:shell.F1,2:shell.F2,3:shell.F3,R:house};
     scene.add(...Object.values(shell), ...Object.values(inside), park);
     const pools = park.getObjectByName('園區柔光');
@@ -172,7 +166,7 @@ function start() {
     // 按原材質顏色補光，保留商品色彩，避免點光源在櫃面反射。
     const fill = new Set(), roofLights = new Map();
     house.traverse(o => {
-        if (!o.isMesh || !['light','cyan','lightCyan'].includes(o.material.name)) return;
+        if (!o.isMesh || !['light','cyan','lightCyan','lightWarm'].includes(o.material.name)) return;
         const m=o.material;
         if (!roofLights.has(m)) roofLights.set(m,m.clone());
         o.material=roofLights.get(m);
@@ -222,6 +216,7 @@ function start() {
         world?.alps.month(month);
         stock.forEach(o => o.visible = open);
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
+        kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;
         outdoor.mat.asphalt.roughness = 1-.6*wetness;
         wind=w.wind || 0;
@@ -232,13 +227,16 @@ function start() {
         for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
         kit.mat.screen.emissiveIntensity=open ? .5 : .02;
         if (walls.has(kit.mat.screen)) walls.get(kit.mat.screen).emissiveIntensity=kit.mat.screen.emissiveIntensity;
-        walls.get(kit.mat.light).emissiveIntensity = kit.mat.light.emissiveIntensity;
+        for (const m of [kit.mat.light, kit.mat.lightWarm]) walls.get(m).emissiveIntensity = m.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
         glass.emissive.set(0xffffff);
         glass.emissiveIntensity = dark*(open ? .05 : .01);
+        const lamp = mix('#ffffff', '#fff3e4', open ? dark : 0);           // 晚上室內是暖白光
+        walls.get(kit.mat.wall).emissive.copy(kit.mat.wall.color).multiply(mix('#ffffff', '#fff4e6', dark));
+        for (const m of lightPools) m.uniforms.power.value = open ? .34*dark : 0;
         for (const m of fill) {
-            m.emissive.copy(m.color);
-            m.emissiveIntensity = (open ? .8 : .018)*dark;
+            m.emissive.copy(m.color).multiply(lamp);
+            m.emissiveIntensity = (open ? .62 : .018)*dark;
         }
         walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
         const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = 1 - .4 * dark;
@@ -255,7 +253,7 @@ function start() {
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
-    let az, el, distance, base, crossing=false, wanted = 0, frames = 0, elapsed = 0, grace = 2, locked=0;
+    let az, el, distance, base, crossing=false, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
     const reset = () => {
@@ -277,8 +275,8 @@ function start() {
     // 只切朝向鏡頭的外殼，室內設備不受影響。
     const cut = new T.Vector4();
     const walls = new Map(), garage = new Map();
-    for (const key of names.filter(Boolean)) shell[key].traverse(o => {
-        if (!o.isMesh) return;
+    for (const key of [...names.filter(Boolean),'car','R']) shell[key].traverse(o => {
+        if (!o.isMesh || (key==='R' && o.material.name!=='wall')) return;
         // 地下室的照明獨立於店內營業時間。
         const materials=key==='B1'?garage:walls;
         if (!materials.has(o.material)) {
@@ -328,6 +326,7 @@ function start() {
         if (crossing && wheel && !was && !room()) { distance=prev; az=angle; el=pitch; }
         crossing=false;
         for (const [key,g] of Object.entries(shell)) {
+            if (key==='car') continue;
             g.visible = room() ? key===room() || key==='surface' : key!=='B1';
             g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
         }
@@ -390,7 +389,7 @@ function start() {
         ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
         if(floor===0 && camera.position.y>16 && ray.ray.direction.y<0){
             ray.ray.at((16-camera.position.y)/ray.ray.direction.y,hit);
-            if(Math.max(Math.abs(hit.x),Math.abs(hit.z))<7.6 && ray.intersectObject(lid,true).length) return 'lid';
+            if(hit.x>-6.4 && hit.x<-.7 && hit.z>-6.8 && hit.z<-4.3) return 'lid';
         }
         let near=Infinity, key;
         for(const item of boxes[floor] || []) if(ray.ray.intersectBox(item.box,hit)){
@@ -482,7 +481,7 @@ function start() {
             if(p.button!==0)return;
             const item=pick(e);
             if(!item && t-tap<350){openPanel(null);reset();}
-            else if(item==='lid')wanted=wanted?0:-1.45;
+            else if(item==='lid')front.roof();
             else activate(item);
             tap=item?-Infinity:t;
         });
@@ -534,7 +533,7 @@ function start() {
         distance=(floor===5?27:16)*base;
         el=.8; dirty=true; offset();
     }
-    window.CafeScene={floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
+    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
@@ -587,6 +586,7 @@ function start() {
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(dt,state);
         }
+        front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm);
         if(dirty || !settled){
             if(dirty){
                 camera.near=Math.max(.2,Math.min(16,distance*.04));
@@ -612,10 +612,6 @@ function start() {
             const angle=Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
             projectPins();
-        }
-        if(lid.rotation.x!==wanted){
-            lid.rotation.x=T.MathUtils.damp(lid.rotation.x,wanted,9,dt);
-            if(Math.abs(lid.rotation.x-wanted)<.01 || calm){lid.rotation.x=wanted;renderer.shadowMap.needsUpdate=true;}
         }
         shower.visible=rain>0 && !room() && floor!==3;
         if(shower.visible){
