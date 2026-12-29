@@ -54,7 +54,6 @@ window.Shell105 = (T, k) => {
         b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
         b.plan('steel',u-.03,y,u,v,0,2.48);
         b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
-        if(b.group.name==='B1') b.plan('glass',x+.03,v-.03,u-.03,v,0,2.48);
         b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
     }
     // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、9.9（只有兩側）、14.44。
@@ -290,11 +289,8 @@ window.Shell105 = (T, k) => {
         b.plan('dark',7.05,-.16,11.2,0,.025,.02);
         b.plan('grey',7.05,0,11.2,.4,3.05,.4);
         // 車庫門平常關著（擁有者 2026-12-29）；地下室沒顯示時，這片門和梯底的牆也擋住裡面，不會看穿。
-        b.plan('dark',7.05,.02,11.2,.2,-.02,3.5);
-        for(let i=0;i<4;i++) b.plan('white',7.1,-.05,11.15,.02,.03+i*.755,.735);
         b.plan('steel',7.05,-.08,7.1,.02,0,3.1); b.plan('steel',11.15,-.08,11.2,.02,0,3.1);
         b.plan('light',7.3,-.09,10.95,-.05,3.0,.03);
-        b.plan('steel',8.75,-.09,9.5,-.05,.36,.05);
         b.plan('wall',11.4,-.05,13.2,-.01,0,3.6);
         b.plan('white',11.8,-.09,12.8,-.05,0,2.2);
         b.plan('dark',12.65,-.13,12.69,-.09,.95,.22);
@@ -352,7 +348,7 @@ window.Shell105 = (T, k) => {
             [2.5,3.35,2.7,5.3],[.4,5.3,2.7,5.6]]) b.plan('wall',...q,0,H);
         wall(11.2,16,0,.4,[[11.8,12.8]]);
         wall(.4,7.05,3.1,3.35,[[5.8,6.7]]);
-        wall(13.4,15.6,3.1,3.35,[[13.95,15.05,0,2.3,'glass']]);
+        wall(13.4,15.6,3.1,3.35,[[13.95,15.05,0,2.3,null]]);
         wall(13.4,15.6,5,5.2,[[13.95,15.05]]);
         b.plan('grey',.4,3.35,2.5,5.3,H-1,1);
         lift(b,false,false);
@@ -456,7 +452,14 @@ window.Shell105 = (T, k) => {
     }
     const surface=k.builder('地下室地面設施');
     ramp(surface);
-    return {surface:finish(surface,-3.8), B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
+    const yard=finish(surface,-3.8);
+    // 車庫門單獨一片，有車進出才往上捲（life.js 控制高度）
+    const gate=k.builder('車庫門');
+    gate.plan('dark',7.05,.02,11.2,.1,-.02,3.07);
+    for(let i=0;i<4;i++) gate.plan('white',7.1,-.05,11.15,.02,.03+i*.755,.735);
+    gate.plan('steel',8.75,-.09,9.5,-.05,.36,.05);
+    const door=gate.done(); door.name='車庫門'; yard.add(door); yard.userData.door=door;
+    return {surface:yard, B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
 };
 
 // kit 已合併一般零件。把小批次的靜態實例按材質併回去，保留大批商品和獨立天花板。

@@ -3,7 +3,7 @@
    座標：門用平面圖公尺（左後角 0,0），其他用店中心座標。 */
 window.Front105 = function (T, k, out, shell, park) {
     const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
-    const group = f => f === 'R' ? shell.R : shell['F'+f];
+    const group = f => typeof f === 'string' ? shell[f] : shell['F'+f];
     const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
 
     /* ---------- 店招：立體字與標誌 ---------- */
@@ -58,10 +58,11 @@ window.Front105 = function (T, k, out, shell, park) {
         {id:'bake',  f:3, a:11.9, z:13.3,  p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
         ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
         ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
+        {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
         {id:'roof',  f:'R', a:5.75, z:6.95, p:3.3, h:2.2, n:2, m:'glass', manual:1}
     ];
     const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [], laterDoors = [];
-    for (const f of [1, 2, 3, 'R']) for (const m of ['glass', 'white', 'steel']) {
+    for (const f of [1, 2, 3, 'B1', 'R']) for (const m of ['glass', 'white', 'steel']) {
         const parts = [];
         for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
             const w = (d.z - d.a)/d.n, c = d.a + w*(i + .5), dir = d.n === 2 ? (i ? 1 : -1) : d.dir || -1;
@@ -92,6 +93,30 @@ window.Front105 = function (T, k, out, shell, park) {
         }
     }
     doors.forEach(d => { d.open = 0; });
+
+    /* ---------- 窗簾：打烊從上面捲下來，開店前升起（擁有者 2026-12-25：正面和側邊，一樓二樓都要） ---------- */
+    const blinds = [];
+    for (const [f, list] of [
+        [1, [[.45, 5.4, 14.33, .02, 4.9], [5.9, 6.7, 14.33, .02, 4.9], [6.74, 9.26, 14.27, .02, 2.72], [9.3, 10.1, 14.33, .02, 4.9], [10.6, 15.55, 14.33, .02, 4.9], [6.55, 9.35, 15.56, .7, 2.65, 1]]],
+        [2, [[.45, 3.05, 13.08, .02, 4.2], [3.08, 4.62, 13.08, .02, 4.2], [4.65, 8, 13.08, .02, 4.2], [8.03, 11.35, 13.08, .02, 4.2], [11.38, 12.92, 13.08, .02, 4.2], [12.95, 15.55, 13.08, .02, 4.2], [5.95, 13, .44, .85, 3.85, 1], [5.95, 13, 15.56, .85, 3.85, 1]]],
+        [3, [[.45, 5.4, 14.33, .02, 4.2], [5.9, 10.1, 14.33, .02, 4.2], [10.6, 15.55, 14.33, .02, 4.2], [5.95, 13.1, .44, .85, 3.85, 1], [5.95, 13.1, 15.56, 2.75, 3.85, 1]]]
+    ]) for (const [m, bar] of [['white', 0], ['steel', 1]]) {
+        const mesh = new T.InstancedMesh(box, k.mat[m], list.length);
+        mesh.name = '窗簾'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.visible = false;
+        blinds.push({mesh, list, bar}); laterDoors.push([f, mesh]);
+    }
+    let shut = -1;
+    function blind(v) {
+        if (v === shut) return; shut = v;
+        for (const {mesh, list, bar} of blinds) {
+            list.forEach(([a, z, p, lo, hi, side], i) => {
+                const y = hi - (hi - lo)*Math.max(.002, v), w = z - a - .02, t = bar ? .035 : .012, h = bar ? .04 : hi - y;
+                M.makeScale(side ? t : w, h, side ? w : t); M.setPosition((side ? p : (a + z)/2) - 8, y + h/2, (side ? (a + z)/2 : p) - 8);
+                mesh.setMatrixAt(i, M);
+            });
+            mesh.instanceMatrix.needsUpdate = true; mesh.visible = v > 0;
+        }
+    }
 
     /* ---------- 客梯車廂與叫車鈕 ---------- */
     const car = new T.Group(); car.name = '客梯車廂';
@@ -208,15 +233,17 @@ window.Front105 = function (T, k, out, shell, park) {
         return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
     };
     const height = lv => lv <= 1 ? 0 : lv <= 2 ? (lv - 1)*5.5 : 5.5 + (lv - 2)*4.7;
-    function update(dt, live, room, still) {
+    function update(dt, live, room, still, close) {
         let moved = first;
+        const curtain = close ? 1 : 0;
+        if (shut !== curtain) { blind(first || still ? curtain : shut < curtain ? Math.min(1, shut + dt/4.5) : Math.max(0, shut - dt/4.5)); moved = true; }
         const speed = still ? 1 : Math.min(1, dt/.55);
         for (const d of doors) {
             let want = 0;
             if (d.manual) want = wantRoof;
             else if (live && d.lift) {
                 const e = live[d.lift];
-                want = Math.abs(e.level - d.f) < .02 ? e.open : 0;
+                want = Math.abs(e.level - (d.lv ?? d.f)) < .02 ? e.open : 0;
                 if (want !== d.open) { d.open = want; moved = true; }
                 continue;
             } else if (live) for (let i = 0; i < live.count; i++) if (near(d, live.people[i])) { want = 1; break; }

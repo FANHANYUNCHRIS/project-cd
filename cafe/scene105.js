@@ -184,7 +184,7 @@ function start() {
     for (const g of Object.values(inside)) g.traverse(o => {
         if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
     });
-    let world, loading, crew, floor = 0, night, open, hour, month, dark, rain;
+    let world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
     const tint = new T.Color();
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
@@ -211,10 +211,10 @@ function start() {
         const time = new Date(s.now + 288e5);
         hour = time.getUTCHours() + time.getUTCMinutes()/60;
         month = time.getUTCMonth();
-        open = cafeOpen(); night = s.dark; dark = 1-d; rain = w.rain;
+        real = cafeOpen(); open = crew?.live.shift.booted ? crew.live.shift.lit : real; night = s.dark; dark = 1-d; rain = w.rain;
         tint.copy(mix('#93adb8','#ffffff',d));
         world?.alps.month(month);
-        stock.forEach(o => o.visible = open);
+        stock.forEach(o => o.visible = real);
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
         kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;
@@ -537,7 +537,7 @@ function start() {
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     let beat=0;
     const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
-    if(life)scene.add(life.root);
+    if(life){scene.add(life.root,life.staffRoot);}
     // 同一個材質輪流給「單件」和「整批」模型用時，引擎每張畫面都要重新比對一次。
     // 整批的改用一份「影子材質」：讀到的全是原本那份，改色、開燈照樣同步，只是分開記帳。
     const shadows=new Map();
@@ -564,7 +564,7 @@ function start() {
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
-        if(life)life.useLook(crew.newLook);
+        if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
         if(shadows.done)splitMaterials();
     }
     // 人物檔由整合時載入，沒有該全域函式也可獨立預覽。
@@ -677,19 +677,23 @@ function start() {
         // 人、車、鳥每秒更新六十到七十幾次就夠順；高更新率螢幕多出來的張數只轉鏡頭
         beat+=dt; const live=beat>=.0115 || !ready, step=Math.min(.25,beat); if(live)beat=0;
         if(crew && live){
-            state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=open; state.night=night;
+            state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=real; state.night=night;
+            if(state.leave===undefined){ const q=new URLSearchParams(location.search); state.leave=q.has('leave'); state.come=real && (q.has('come') || (!q.has('open') && !!window.cafeFresh?.())); }
+            state.garage=!floor && !!life && life.garage.door>.02;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
             state.walkers=life && !floor ? life.walkers : null;
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(step,state);
+            if(crew.live.shift.lit!==open)light();
+            if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
         }
         if(life && live){
-            Object.assign(lively,{hour,open,calm,show:wide,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
+            Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
             life.update(step,lively);
             outdoor.river.night.value=dark; outdoor.river.sky.value.copy(tint);
         }
-        front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm);
+        front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm,crew?.live.shift.booted ? !crew.live.shift.lit || crew.live.shift.mode==='leave' : !real);
         if(dirty || !settled){
             if(dirty){
                 camera.near=Math.max(.2,Math.min(16,distance*.04));

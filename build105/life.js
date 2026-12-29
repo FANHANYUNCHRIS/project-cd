@@ -72,6 +72,38 @@ window.Life105 = function (T, k) {
     const binPool = pool('園區廚餘桶', 4, c => { c.round('dark', 0, .06, 0, .5, .82, .5, .08); c.round('green', 0, .88, 0, .53, .06, .53, .08); });
     const armPool = pool('後場柵欄', 2, c => { for (let i = 0; i < 7; i++) c.box(i%2 ? 'white' : 'red', 0, -.05, .54 + i*1.08, .12, .1, 1.08); });
 
+    /* ---------- 員工的三台車：跑車、休旅車、後勤車，都是電動、自己畫的，沒有品牌。停地下室，另外放一組，看地下室時也看得到 ---------- */
+    const staffRoot = new T.Group(); staffRoot.name = '員工的車';
+    const own = (label, draw) => { const q = pool(label, 1, draw); for (const m of q.meshes) staffRoot.add(m); return q; };
+    // 側面輪廓拉成車身：pts 是 [前後, 高]
+    const hull = (c, m, pts, w, y = 0) => { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], p[1] + y))); c.geo(m, new T.ExtrudeGeometry(s, {depth:w, bevelEnabled:false}).translate(0, 0, -w/2).rotateY(-Math.PI/2)); };
+    const fleet = [
+        { name:'跑車', bay:4.17, side:12.9, pool:own('員工跑車', c => {
+            c.box('footShade', 0, .012, 0, 2.05, .004, 4.7);
+            hull(c, 'black', [[-2.2,.2],[2.2,.2],[2.28,.42],[1.5,.66],[.75,.74],[-1.1,.82],[-2.15,.86],[-2.25,.6]], 1.86);
+            hull(c, 'glass', [[1.0,.72],[.1,1.14],[-.75,1.16],[-1.75,.84]], 1.5); hull(c, 'dark', [[.9,.72],[.05,1.1],[-.75,1.12],[-1.65,.84]], 1.44);
+            c.box('light', 0, .5, 2.2, 1.5, .04, .1); c.box('red', 0, .74, -2.2, 1.6, .04, .08); c.box('black', 0, .92, -2.0, 1.7, .03, .3);
+            wheels(c, [-.86, .86], [-1.36, 1.38], .34);
+        }) },
+        { name:'休旅車', bay:11.83, side:4.6, pool:own('員工休旅車', c => {
+            c.box('footShade', 0, .012, 0, 2.15, .004, 5.0);
+            hull(c, 'white', [[-2.35,.28],[2.3,.28],[2.4,.75],[1.35,1.0],[-2.4,1.08],[-2.42,.6]], 1.94);
+            hull(c, 'dark', [[1.35,.98],[.35,1.6],[-1.7,1.6],[-2.3,1.06]], 1.66); hull(c, 'white', [[.4,1.58],[.3,1.66],[-1.72,1.66],[-1.66,1.58]], 1.68);
+            c.box('light', 0, .84, 2.2, 1.8, .04, .2); c.box('red', 0, .92, -2.4, 1.8, .05, .06);
+            wheels(c, [-.9, .9], [-1.45, 1.48], .38);
+        }) },
+        { name:'後勤車', bay:14.33, side:4.6, pool:own('員工後勤車', c => {
+            c.box('footShade', 0, .012, 0, 2.1, .004, 4.7);
+            hull(c, 'white', [[-2.2,.26],[2.15,.26],[2.25,.7],[1.75,1.02],[1.05,1.82],[.8,1.88],[-2.15,1.88],[-2.25,1.7]], 1.84);
+            hull(c, 'dark', [[1.74,1.06],[1.1,1.76],[.2,1.76],[.2,1.06]], 1.86); c.box('dark', 0, .55, 0, 1.87, .05, 3.6);
+            c.box('light', 0, .72, 2.2, 1.6, .05, .08); c.box('red', 0, .8, -2.24, 1.6, .05, .04);
+            wheels(c, [-.86, .86], [-1.4, 1.42], .34);
+        }) }
+    ];
+    // 坡道高度：頭尾 4 公尺較緩，跟 shell.js 的坡面同一組數字
+    const DROP = 3.8, RAMP = [[0, 0], [4, DROP/12], [24, DROP*11/12], [28, DROP]];
+    const depth = z => { const s = -8 - z; if (s <= 0) return -DROP; for (let i = 1; i < 4; i++) if (s < RAMP[i][0]) { const [a, h] = RAMP[i - 1], [b, u] = RAMP[i]; return h + (u - h)*(s - a)/(b - a) - DROP; } return 0; };
+
     /* ---------- 路線 ---------- */
     const ring = (r, a, b, step = 3) => { const n = Math.max(1, Math.ceil(Math.abs(b - a)/step)); return Array.from({length:n + 1}, (_, i) => { const d = (a + (b - a)*i/n)*D; return [r*Math.sin(d), r*Math.cos(d)]; }); };
     const arc = (cx, cz, r, a, b, step = 9) => ring(r, a, b, step).map(([x, z]) => [cx + x, cz + z]);
@@ -116,6 +148,13 @@ window.Life105 = function (T, k) {
                 [[18.15, -32], [18.15, -38.6, 4], [13.8, -43.5, 3], [13.8, -46], ...leave], away] }
     };
     for (const j of Object.values(JOBS)) j.legs = j.legs.map(route);
+    for (const f of fleet) {                                // 車頭朝車道停；進來時先開過頭再倒車入格
+        const x = f.bay - 8, sx = f.side - 8;
+        f.out = [[[x, 9.75], [x, 4.4, 2.5], [1.125, -1.2, 2.5], [1.125, -4.2]], [[1.125, -4.2], [1.125, -57.5, 3], [2, -62, 3], [2, -69.5]], away].map(route);
+        f.come = [[...rear.slice(0, -9), [-1.6, -64, 4], [1.125, -57.5, 4], [1.125, -13]], [[1.125, -13], [1.125, 2, 3.8], [sx, 2]], [[sx, 2], [x, 2, 3.8], [x, 9.75]]].map(route);
+        f.state = 'home';
+    }
+    let doorUp = 0;
 
     // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
     const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
@@ -137,22 +176,24 @@ window.Life105 = function (T, k) {
         const g = v.legs[v.i]; at(g.r, v.s - v.axle, _a); at(g.r, v.s + v.axle, _b);
         v.x = (_a[0] + _b[0])/2; v.z = (_a[1] + _b[1])/2;
         v.yaw = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]) + (g.back ? Math.PI : 0);
+        if (v.kind === 'staff') { const p = depth(_a[1]), q = depth(_b[1]); v.y = (p + q)/2; v.pitch = -Math.atan2(q - p, 2*v.axle)*(g.back ? -1 : 1); }
     }
     // 前面有車或有人就慢下來。回傳還有幾公尺可以走
     function room(v) {
-        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99;     // must：前車和行人，等再久也不能硬過
+        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99; if (!root.visible) return 99;
+        const deep = o => o.kind === 'staff' && o.z > -38, low = deep(v);     // 在坡道、地下室裡的，跟地面上的互不相干     // must：前車和行人，等再久也不能硬過
         for (const o of cars) {
-            if (o === v || o.parked) continue;
+            if (o === v || o.parked || deep(o) !== low) continue;
             const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) { const d = f - v.half - o.half - 1.6; if (Math.cos(o.yaw - v.yaw) > .7 && !g.back) must = Math.min(must, d); else free = Math.min(free, d); }
         }
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
         const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
-        if (Math.abs(end[0]) > 110) for (const o of cars) {
+        if (Math.abs(end[0]) > 110 && !low) for (const o of cars) {
             if (o === v || o.parked || o.gone) continue; const q = o.legs[o.i], e = q.r.Q[q.r.Q.length - 1], d = rem - (q.r.len - o.s);
             if (e[0] === end[0] && e[1] === end[1] && Math.hypot(o.x - v.x, o.z - v.z) < 24 && (d > 0 || (d === 0 && cars.indexOf(o) < cars.indexOf(v)))) must = Math.min(must, d - v.half - o.half - 1.6);
         }
-        if (!v.inLot) for (const w of walkers) {
+        if (!v.inLot && !low) for (const w of walkers) {
             const dx = w.x - 8 - v.x, dz = w.y - 8 - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 16 && l < (f < 6 ? 2.3 : 1.7) && !w.wait) must = Math.min(must, f - v.half - 1.8);
         }
@@ -166,8 +207,9 @@ window.Life105 = function (T, k) {
     function drive(v, dt) {
         const g = v.legs[v.i];
         if (g.ask) { if (!lotFree(v)) { v.v = 0; return; } g.ask = false; v.asking = false; v.inLot = v.lot; }
+        if (g.door) { if (doorUp < .97) { v.v = 0; return; } g.door = false; }
         if (v.rest > 0) { v.rest -= dt; v.v = 0; if (v.rest > 0) return; if (g.done) g.done(v); next(v); return; }
-        if (g.gate && v.s > g.r.len - .05 && !clearRing(...g.gate)) { v.v = 0; return; }
+        if (g.gate && root.visible && v.s > g.r.len - .05 && !clearRing(...g.gate)) { v.v = 0; return; }
         // 彎道、停車場裡開慢；快到終點先煞車
         at(g.r, v.s, _a); at(g.r, v.s + 2, _b); const h0 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
         at(g.r, Math.min(g.r.len, v.s + 7), _a); at(g.r, Math.min(g.r.len, v.s + 7) + 2, _b); const h1 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
@@ -181,7 +223,7 @@ window.Life105 = function (T, k) {
         if (v.pass > 0) { v.pass -= dt; want = Math.min(want, 1.2); }
         v.v += Math.max(-3.2*dt, Math.min(1.5*dt, want - v.v)); v.v = Math.max(0, v.v);
         v.s += v.v*dt;
-        if (v.s >= g.r.len - .06) { v.s = g.r.len; place(v); if (g.gate && !clearRing(...g.gate)) return; if (g.rest) { v.rest = g.rest; if (g.arrive) g.arrive(v); } else { if (g.done) g.done(v); next(v); } return; }
+        if (v.s >= g.r.len - .06) { v.s = g.r.len; place(v); if (g.gate && root.visible && !clearRing(...g.gate)) return; if (g.rest) { v.rest = g.rest; if (g.arrive) g.arrive(v); } else { if (g.done) g.done(v); next(v); } return; }
         place(v);
     }
     function next(v) { if (++v.i >= v.legs.length) { v.gone = true; return; } v.s = 0; if (v.legs[v.i].out) v.inLot = 0; if (!v.legs[v.i].smooth) v.v = Math.min(v.v, 3); place(v); }
@@ -370,6 +412,7 @@ window.Life105 = function (T, k) {
     function draw() {
         for (const p of [carPool, busPool, beanPool, wastePool, armPool, sackPool, binPool]) p.start();
         for (const c of cars) {
+            if (c.kind === 'staff') continue;
             if (c.kind === 'car') { const i = carPool.put(c.x, .015, c.z, c.yaw); if (i >= 0) carBody.setColorAt(i, tint.set(c.color)); }
             else (c.kind === 'bus' ? busPool : c.pool).put(c.x, .015, c.z, c.yaw);
         }
@@ -382,16 +425,46 @@ window.Life105 = function (T, k) {
         }
         for (const p of [carPool, busPool, beanPool, wastePool, armPool, sackPool, binPool]) p.end();
     }
+    // 員工的車和車庫門：看地下室時外面的車先暫停，這一段照樣走
+    const busy = () => cars.some(c => c.kind === 'staff');
+    function drawFleet(dt, show) {
+        staffRoot.visible = show;
+        const want = cars.some(c => c.kind === 'staff' && Math.abs(c.x - 1.125) < 4 && c.z < 1.5 && c.z > -21) ? 1 : 0;
+        doorUp += Math.max(-dt/3, Math.min(dt/3, want - doorUp));
+        for (const f of fleet) {
+            f.pool.start(); const c = f.v;
+            if (c) f.pool.put(c.x, c.y + .015, c.z, c.yaw, 1, c.pitch); else if (f.state === 'home') f.pool.put(f.bay - 8, -DROP + .015, 9.75, Math.PI);
+            f.pool.end();
+        }
+    }
+    const garage = {
+        set(s) { for (let i = cars.length - 1; i >= 0; i--) if (cars[i].kind === 'staff') cars.splice(i, 1); for (const f of fleet) { f.state = s; f.v = null; } },
+        at: i => fleet[i].state, empty: () => fleet.every(f => f.state === 'away' || (f.v && f.v.z < -40)),
+        depart(i) {
+            const f = fleet[i]; if (f.state !== 'home' || fleet.some(o => o.v && o.v.z > -30)) return;      // 坡道一次一台
+            f.state = 'out'; f.v = vehicle('staff', [{r:f.out[0], rest:.1}, {r:f.out[1], door:true, gate:[0, -76, 26]}, {r:f.out[2]}], {fleet:f, s:0});
+        },
+        arrive(i) {
+            const f = fleet[i]; if (f.state !== 'away' || fleet.some(o => o.v && o.v.z < -30)) return;
+            f.state = 'in'; f.v = vehicle('staff', [{r:f.come[0], rest:.1}, {r:f.come[1], door:true}, {r:f.come[2], back:true}], {fleet:f, s:root.visible ? 0 : f.come[0].len - 34});
+        },
+        get door() { return doorUp; }
+    };
+    function fleetStep(dt) {
+        for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.kind !== 'staff') continue; drive(c, dt); if (c.gone) { cars.splice(i, 1); c.fleet.v = null; c.fleet.state = c.fleet.state === 'in' ? 'home' : 'away'; } }
+    }
     function update(dt, info) {
-        root.visible = info.show !== false; if (!root.visible) return;
-        dt = Math.min(.1, Math.max(0, dt));
+        root.visible = info.show !== false; dt = Math.min(.1, Math.max(0, dt));
+        if (!info.calm) fleetStep(dt);
+        drawFleet(info.calm ? 1 : dt, root.visible || !!info.basement);
+        if (!root.visible) return;
         const d = new Date(info.now), off = !(d.getUTCDay()%6), month = d.getUTCMonth() + 1, minutes = info.now/60000;
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
         primed = info.hour;
         if (info.calm) { draw(); return; }
         weather(info, dt); buses(info, minutes, off); jobs(info, dt); customers(info, dt);
-        for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c && !c.parked) drive(c, dt); }
-        for (let i = cars.length - 1; i >= 0; i--) if (cars[i].gone) cars.splice(i, 1);
+        for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c && !c.parked && c.kind !== 'staff') drive(c, dt); }
+        for (let i = cars.length - 1; i >= 0; i--) if (cars[i].gone && cars[i].kind !== 'staff') cars.splice(i, 1);
         for (const w of walkers) stroll(w, dt);
         for (let i = walkers.length - 1; i >= 0; i--) if (walkers[i].gone) walkers.splice(i, 1);
         if (crates) { crates.t += dt; if (crates.w.wait) { crates.w.work = 1; crates.w.yaw = crates.key === 'bean' ? 0 : Math.PI; } }
@@ -399,5 +472,5 @@ window.Life105 = function (T, k) {
         birds(info, dt, month);
         draw();
     }
-    return {root, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
+    return {root, staffRoot, garage, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
 };
