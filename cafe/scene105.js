@@ -157,11 +157,12 @@ function start() {
         walls.get(kit.mat.light).emissiveIntensity = kit.mat.light.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
         glass.emissive.set(0xffffff);
-        glass.emissiveIntensity = dark*(open ? .14 : .01);
+        glass.emissiveIntensity = dark*(open ? .05 : .01);
         for (const m of fill) {
             m.emissive.copy(m.color);
-            m.emissiveIntensity = (open ? .52 : .018)*dark;
+            m.emissiveIntensity = (open ? .8 : .018)*dark;
         }
+        walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
         outdoor.mat.pool.emissiveIntensity = dark;
         outdoor.mat.pool.opacity = .32*dark;
         pools.visible = dark > .01;
