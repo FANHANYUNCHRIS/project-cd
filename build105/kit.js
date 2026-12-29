@@ -77,9 +77,30 @@ window.Kit105 = function (T) {
                 vec2 p = vSurface105.xz; float dist = length(cameraPosition.xz - p); float fade = 1.0 - smoothstep(65.0, 190.0, dist); float aa = max(fwidth(p.x), fwidth(p.y));
                 float grain = (hash105(floor(p * 7.0))-.5) * (1.0-smoothstep(.08,.24,aa));
                 float fine = (hash105(floor(p * 23.0))-.5) * (1.0-smoothstep(.025,.07,aa));
-                ${key === 'asphalt' ? `float grit = grain * .075 + fine * .05; float lane = exp(-pow(abs(fract((p.x+p.y)*.035)-.5)*18.0,2.0))*.018; diffuseColor.rgb *= 1.0 + fade*(grit-lane);` : ''}
+                ${key === 'asphalt' ? `
+                    float grit = grain * .060 + fine * .035;
+                    float rFront = length(p), rBack = length(p-vec2(.20,-46.5));
+                    float ringR = rFront > 68.0 && rFront < 84.0 ? rFront : rBack;
+                    float ringMask = smoothstep(66.0,70.0,ringR)*(1.0-smoothstep(82.0,86.0,ringR));
+                    float wheel = exp(-pow((ringR-73.55)*2.15,2.0)) + exp(-pow((ringR-78.45)*2.15,2.0));
+                    float straightWheel = exp(-pow((p.x+13.8)*2.0,2.0)) + exp(-pow((p.x-14.2)*2.0,2.0));
+                    float lane = mix(straightWheel, wheel, ringMask)*.018;
+                    diffuseColor.rgb *= 1.0 + fade*(grit-lane);` : ''}
                 ${key === 'parking' ? `float pore = (hash105(floor(p * 4.5))-.5) * (1.0-smoothstep(.12,.32,aa)); diffuseColor.rgb *= 1.0 + fade*(pore*.10 + fine*.05);` : ''}
-                ${key === 'paving' || key === 'deck' ? `vec2 tile = p / 2.4; vec2 edge = abs(fract(tile)-.5); float joint = 1.0 - smoothstep(.018+aa*.8,.055+aa, min(edge.x,edge.y)); diffuseColor.rgb *= 1.0 - fade*joint*.12; diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.018;` : ''}
+                ${key === 'paving' || key === 'deck' ? `
+                    vec2 tile = p / vec2(1.2,.6); float row = floor(tile.y);
+                    tile.x += mod(row,2.0)*.5;
+                    vec2 edge = abs(fract(tile)-.5);
+                    float seamDist = min(edge.x*1.2,edge.y*.6);
+                    float joint = 1.0-smoothstep(.004+aa*.8,.012+aa,seamDist);
+                    diffuseColor.rgb *= 1.0-fade*joint*.045;
+                    diffuseColor.rgb *= 1.0+fade*(grain-.5)*.018;
+                    float fountainR = length(p-vec2(0.0,40.0));
+                    float roundMask = (1.0-smoothstep(12.0,13.2,fountainR));
+                    float ringJoint = 1.0-smoothstep(.008+aa,.025+aa,abs(fract(fountainR/.6)-.5)*.6);
+                    float spoke = 1.0-smoothstep(.006+aa,.018+aa,abs(sin(atan(p.y-40.0,p.x)*fountainR/.6))*.6);
+                    float radial = max(ringJoint,spoke)*roundMask;
+                    diffuseColor.rgb *= 1.0-fade*radial*.045;` : ''}
                 ${key === 'curb' || key === 'stone' ? `diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.035;` : ''}
                 ${key === 'tactile' ? `vec2 bump = abs(fract(p*5.0)-.5); float dotBump = 1.0-smoothstep(.13,.23,length(bump)); diffuseColor.rgb *= 1.0 + fade*dotBump*.12;` : ''}`);
         };
@@ -156,7 +177,7 @@ window.Kit105 = function (T) {
             /* 任意形狀的平板：pts=[[x,z],...]，厚 h，頂面在 y+h */
             slab: (m, pts, y, h, holes) => { const V = pts.map(p => new T.Vector2(p[0], -p[1])); if (T.ShapeUtils.isClockWise(V)) V.reverse(); /* 外框要逆時針，開孔內側面才不會反過來變透明 */ const s = new T.Shape(V); for (const q of holes || []) s.holes.push(new T.Path(q.map(p => new T.Vector2(p[0], -p[1])))); const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 }); g.rotateX(-Math.PI / 2); return put(m, flat(g), 0, y, 0); },
             /* 弧形帶子（路、河、步道、籬笆）：圓心 cx,cz，半徑 r0～r1，角度用弧度，0 在 +x、往 +z 轉；厚 h */
-            arc: (m, cx, cz, r0, r1, a0, a1, y, h) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r1 / 1.5)), P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r1 * Math.cos(a), cz + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r0 * Math.cos(a), cz + r0 * Math.sin(a)]); } return b.slab(m, P, y, h); },
+            arc: (m, cx, cz, r0, r1, a0, a1, y, h) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r1)), P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r1 * Math.cos(a), cz + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r0 * Math.cos(a), cz + r0 * Math.sin(a)]); } return b.slab(m, P, y, h); },
             /* 圓管：pts=[[x,y,z],...] */
             geo: (m, g) => put(m, flat(g), 0, 0, 0),                       // 現成的幾何，例如甜甜圈的圓環
             tube: (m, pts, r, straight) => { const V = pts.map(p => new T.Vector3(...p)); if (straight || V.length === 2) { for (let i = 1; i < V.length; i++) { const d = V[i].clone().sub(V[i - 1]), g = new T.CylinderGeometry(r, r, d.length(), 10); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); const c = V[i].clone().add(V[i - 1]).multiplyScalar(.5); put(m, flat(g), c.x, c.y, c.z); } return b; } return put(m, flat(new T.TubeGeometry(new T.CatmullRomCurve3(V), V.length * 8, r, 8)), 0, 0, 0); },
