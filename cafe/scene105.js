@@ -691,6 +691,8 @@ function start() {
             Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
             life.update(step,lively);
+            const gate=shell.surface.userData.door, up=life.garage.door;       // 車庫門往上捲
+            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=true;}
             outdoor.river.night.value=dark; outdoor.river.sky.value.copy(tint);
         }
         front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm,crew?.live.shift.booted ? !crew.live.shift.lit || crew.live.shift.mode==='leave' : !real);
