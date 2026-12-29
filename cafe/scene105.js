@@ -542,7 +542,7 @@ function start() {
     // 整批的改用一份「影子材質」：讀到的全是原本那份，改色、開燈照樣同步，只是分開記帳。
     const shadows=new Map();
     function splitMaterials(){
-        const owner=new Map();
+        const owner=new Map(); shadows.done=true;
         scene.traverse(o=>{
             const m=o.material;
             if(!m || Array.isArray(m) || !o.isMesh || m.userData.shadowOf)return;
@@ -565,7 +565,7 @@ function start() {
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
         if(life)life.useLook(crew.newLook);
-        if(prepared)splitMaterials();
+        if(shadows.done)splitMaterials();
     }
     // 人物檔由整合時載入，沒有該全域函式也可獨立預覽。
     attach();
