@@ -11,7 +11,7 @@ def pack(m):
     return "'" + data(m[1], 'image/webp' if m[1].endswith('webp') else 'image/png') + "'"
 h, n = re.subn(r"'([^'\n]+\.(?:webp|png))\?v=\d+'", pack, h)     # 人物清單裡的每一張圖
 assert n >= 4 and n % 2 == 0, n
-link = '<link rel="stylesheet" href="fonts.css?v=2">'
+link = '<link rel="stylesheet" href="fonts.css?v=3">'
 assert h.count(link) == 1, link
 h = h.replace(link, '<style>' + open(os.path.join(H, 'fonts.css'), encoding='utf-8').read() + '</style>')
 open(sys.argv[1], 'w', encoding='utf-8').write(h)

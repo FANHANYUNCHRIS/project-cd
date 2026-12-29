@@ -1,11 +1,15 @@
-"""長髮上班女生：擁有者給的八方向原圖 → 走路圖 office8.webp（8 欄方向 × 3 列 站/左腳/右腳）＋部位圖 office-parts.png。
-部位（灰階值＝編號×60）：1 頭髮 2 鞋子 3 襯衫 4 裙子。用法：python -X utf8 做office.py [檢查圖.png]"""
+"""長髮上班女生：八方向原圖＋四張換裝圖（Gemini Pro 照原圖改的，位置完全對齊）→ 可以互相搭配的三層圖，存在 office/：
+  腿-下身-鞋子（8 方向 × 3 列 站/左腳/右腳）→ 身-下身-上衣（8 × 1）→ 圍裙-種類-上衣（8 × 1）。網頁照這個順序疊。
+每張圖旁邊有同名的 .png 部位圖（灰階值＝編號×50）：1 頭髮 2 鞋子 3 上衣 4 下身 5 圍裙。
+用法：python -X utf8 做office.py [檢查圖資料夾]"""
 import os, sys
+from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 H = os.path.dirname(os.path.abspath(__file__))
-SRC = np.asarray(Image.open(H + '/office-原圖.jpg').convert('RGB')).astype(float)
+def pic(n): return np.asarray(Image.open(H + '/office-%s.jpg' % n).convert('RGB').resize((2000, 1500), Image.LANCZOS)).astype(float)
+SRC, SHORT, PLEAT, COFFEE, BAKE = [pic(n) for n in ('原圖', '短袖熱褲布鞋', '百褶裙', '咖啡圍裙', '烘焙圍裙')]
 W8 = np.ones((3, 3))
 # 頭髮縫隙、手臂和身體之間該透明的地方（格內座標 x,y；看圖點出來的）
 HOLES = [
@@ -30,7 +34,8 @@ SKIRT = [
 EYES = [[(200, 238), (269, 306)], [(229, 264), (294, 313)], [(269, 303)], [], [], [], [(200, 231)], [(195, 214), (240, 274)]]
 CH, CW, BASE = 431, 288, 424   # 輸出每格大小、腳底位置（高度跟店員那張一樣）
 
-def cut(p, i):
+def ground(p, i):
+    """原圖的背景在哪裡。"""
     lum = p @ [.299, .587, .114]; sat = p.max(2) - p.min(2)
     g = nd.maximum_filter(lum, 3) - nd.minimum_filter(lum, 3)
     ok = (g < 26) & (sat < 22) & (lum > 36); ok[:100] = True
@@ -47,6 +52,26 @@ def cut(p, i):
         if 5 < n < 60 and b[0].start > 330:
             z = L == q; ring = nd.binary_dilation(z, W8, iterations=3) & ~z & ~bg
             if ring.any() and lum[ring].mean() < 105 and (nd.binary_dilation(z, W8, iterations=4) & bg).any(): bg |= z
+    return bg
+
+def ground2(p, o, bg0, i, short=False):
+    """換裝圖的背景：原圖是背景、顏色也沒變的地方，再往旁邊同樣淺色的地方長（手臂變細露出來的背景）。"""
+    lum = p @ [.299, .587, .114]; sat = p.max(2) - p.min(2)
+    g = nd.maximum_filter(lum, 3) - nd.minimum_filter(lum, 3)
+    same = bg0 & (nd.gaussian_filter(np.abs(p - o).max(2), 1) < 16)
+    same = nd.binary_opening(same, W8)
+    ys = np.indices(lum.shape)[0]; cold = nd.gaussian_filter(p[..., 0] - p[..., 2], 1) < 7      # 背景不偏膚色
+    floor = (ys > 640) & (sat < 16) & (g < 22) & (((lum > 52) & (lum < 150)) | (nd.gaussian_filter(lum, 2) < 150) & (lum > 40))      # 腳下的影子
+    bg = nd.binary_propagation(same, mask=same | ((lum > 185) & (sat < 24) & (g < 26) & cold) | floor)
+    bg |= bg0 & (np.abs(p - o).max(2) < 45) & (lum > 165)       # 髮絲之間的小縫
+    if short:                                                                # 短袖沒有袖口，腰以下的白色都是背景
+        L, k = nd.label((lum > 175) & (sat < 26) & cold & ~bg)
+        for q, b in enumerate(nd.find_objects(L), 1):
+            if b[0].start > 440 and b[0].stop < 600: bg |= L == q
+    return bg
+
+def cut(p, i, bg):
+    lum = p @ [.299, .587, .114]
     # 邊緣：剝掉描線外側的淺色 → 輪廓抹平 → 沿輪廓鋪一圈描線色（不會有白邊、鋸齒）
     L, k = nd.label(~bg, W8); core = L == nd.sum(~bg, L, range(k + 1)).argmax()
     d, ix = nd.distance_transform_cdt(core, 'chessboard', return_indices=True)
@@ -117,7 +142,7 @@ def warp(rgb, m, lab, ang, cx, cy, dx=0, dy=0, sy=1.0, dim=(1, 1, 1)):
     o = np.dstack([nd.map_coordinates(pm[..., k], [qy, qx], order=1) for k in range(4)])
     l = nd.map_coordinates(lab, [qy, qx], order=0)
     al = o[..., 3]; col = o[..., :3] / np.maximum(al, 1e-3)[..., None]
-    return col * np.array(dim), al, l
+    return col * np.where((l == 2)[..., None], sum(dim) / 3, np.array(dim)), al, l
 
 def place(rgb, m, lab, hip, foot, hip2, foot2):
     """把一條腿從（腿根、腳）搬到新的（腿根、腳）：轉方向，長度跟著伸縮，粗細不變。"""
@@ -135,11 +160,11 @@ def over(base, top):
     na = a2 + a * (1 - a2)
     return (c2 * k + c * a[..., None] * (1 - k)) / np.maximum(na, 1e-3)[..., None], na, np.where(a2 > .5, l2, l)
 
-def legs(p, fg, lab, i):
+def legs(p, fg, lab, i, hem=None):
     """腿從裙襬切開；上緣往上補一段藏在裙子裡，轉動時才不會露出縫。"""
     ys, xs = np.indices(fg.shape)
     skirt = lab == 4; low = np.array([ys[:, x][skirt[:, x]].max() if skirt[:, x].any() else 0 for x in range(500)])
-    cols = np.where(low > 540)[0]; hem = np.interp(np.arange(500), cols, low[cols])
+    if hem is None: cols = np.where(low > 540)[0]; hem = np.interp(np.arange(500), cols, low[cols])
     leg = fg & (ys > hem + 1) & (ys > 545)
     L, k = nd.label(leg); n = nd.sum(leg, L, range(k + 1)); ids = [q for q in range(1, k + 1) if n[q] > 2500]
     ids.sort(key=lambda q: xs[L == q].mean()); out = []
@@ -157,7 +182,7 @@ def cellimg(c, a, l, cx):
     im = [Image.fromarray(pm[..., k].astype(np.float32)).resize((w, h), Image.LANCZOS) for k in range(4)]
     pm = np.dstack([np.asarray(x) for x in im]); al = np.clip(pm[..., 3], 0, 255)
     rgb = np.clip(pm[..., :3] / np.maximum(al / 255, 1e-3)[..., None], 0, 255)
-    pr = [np.asarray(Image.fromarray(((l == k) & (a > .4)).astype(np.float32)).resize((w, h), Image.BOX)) for k in range(5)]
+    pr = [np.asarray(Image.fromarray(((l == k) & (a > .4)).astype(np.float32)).resize((w, h), Image.BOX)) for k in range(6)]
     lb = np.argmax(np.dstack([pr[0] + 1e-3] + pr[1:]), 2); lb[al < 8] = 0
     ox, oy = int(round(CW / 2 - cx * s)), int(round(BASE - 730 * s))
     A = np.zeros((CH, CW, 4)); B = np.zeros((CH, CW), np.uint8)
@@ -165,70 +190,189 @@ def cellimg(c, a, l, cx):
     A[y0 + oy:y1 + oy, x0 + ox:x1 + ox] = np.dstack([rgb, al])[y0:y1, x0:x1]; B[y0 + oy:y1 + oy, x0 + ox:x1 + ox] = lb[y0:y1, x0:x1]
     return A, B
 
-sheet = np.zeros((CH * 3, CW * 8, 4), np.uint8); pmap = np.zeros((CH * 3, CW * 8), np.uint8)
 CX = [252, 250, 244, 256, 252, 252, 256, 258]   # 每格的身體中線
 # 走路：兩腳收在身體下面，一前一後沿著面對的方向邁步（擁有者 12-29：斜方向不能像左右開合）
 # 每個方向：往前一步在畫面上的位移、靠近鏡頭那條腿在畫面左(0)或右(1)、她的左腳是不是靠近鏡頭那條
 WALK = {0: ((0, 9), 0, False), 1: ((36, 8), 0, False), 7: ((-36, 8), 1, True),
         3: ((36, -8), 1, False), 5: ((-36, -8), 0, True), 4: ((0, -9), 0, True)}
-for i in range(8):
-    p = SRC[(i // 4) * 750:(i // 4) * 750 + 750, (i % 4) * 500:(i % 4) * 500 + 500].copy()
-    p, fg, soft = cut(p, i); lab = parts(p, fg, i)
-    leg, L, hem = legs(p, fg, lab, i); assert len(L) == (1 if i in (2, 6) else 2), (i, len(L))
-    ys, xs = np.indices(fg.shape)
-    body = fg & ~leg; q, k = nd.label(body); body = q == nd.sum(body, q, range(k + 1)).argmax()
-    if len(L) == 2:      # 腿收進來後，兩側開衩會剩細條：把開衩補成裙子、裙襬抹平
-        sk = (lab == 4) & (ys > 470); full = nd.binary_closing(np.pad(sk, 20), np.ones((3, 27)))[20:-20, 20:-20] & (ys > 505)
-        cols = np.where(full.any(0))[0]; low = np.array([ys[:, x][full[:, x]].max() for x in cols]).astype(float)
-        hm = np.interp(np.arange(500), cols, nd.gaussian_filter1d(nd.median_filter(low, 41, mode='nearest'), 6)) - 1
-        full &= ys <= hm; hole = full & (lab != 4) & ~((lab == 0) & (ys < hm - 48)) & ~((lab == 1) & (p[..., 0] - p[..., 2] < 14))
-        hole = nd.binary_dilation(hole & (p[..., 0] - p[..., 2] > 14), W8, iterations=3) & full & ((lab != 1) | (p[..., 0] - p[..., 2] > 9)) | hole
-        k_ = nd.binary_erosion(sk, W8, iterations=3) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 6) / np.maximum(nd.gaussian_filter(k_, 6), 1e-3) for c in range(3)]
-        p[hole] = np.dstack(ink)[hole]; lab[hole] = 4; soft[hole] = 1
-        body = (body | hole) & ((ys <= hm) | (lab == 1))
-        solid = nd.binary_opening((body & (lab == 4)) & (ys > 440), np.ones((13, 13)))      # 開衩外側的細條
-        if i == 0: body &= ~((ys > 525) & (xs > 165) & (xs < 340) & ~nd.binary_dilation(solid, W8, iterations=2))
-        rim = full & (ys > hm - 2.2) & (lab == 4); p[rim] = (22, 20, 23)
-        hem = hm
-    if i == 4: body &= ~((ys > 555) & (xs > 238) & (xs < 266) & (lab != 4)) | (ys < 556)
-    def al(m, cut_=None):            # 外緣用原本的半透明，切開的地方照切
-        z = nd.binary_dilation(m, W8, iterations=2) & (soft > 0) & ~(cut_ if cut_ is not None else np.zeros_like(m))
-        return np.where(z, soft, 0)
-    for j, (c, m, lb, cx, cy) in enumerate(L):
-        L[j] = (c, np.where(m & fg, soft, nd.gaussian_filter(m.astype(float), .6)) * nd.binary_dilation(m, W8), lb, cx, cy)
+
+def skin(p, y1=548):
+    """手臂和手（不含臉和腿）。"""
+    ys = np.indices(p.shape[:2])[0]; lum = p @ [.299, .587, .114]
+    m = (p.max(2) - p.min(2) > 24) & (lum > 95) & (p[..., 0] > p[..., 2] + 16) & (ys > 318) & (ys < 640)
+    L, k = nd.label(nd.binary_opening(m, W8)); ok = np.zeros(k + 1, bool)
+    for q, b in enumerate(nd.find_objects(L), 1): ok[q] = b[0].stop < y1 and (L[b] == q).sum() > 60
+    return ok[L]
+
+def tone(p, name):
+    """用顏色找出新畫的衣服（藍＝下身、青＝咖啡圍裙、粉紅＝烘焙圍裙），連同外圈描線。"""
+    ys = np.indices(p.shape[:2])[0]; r, g, b = p[..., 0], p[..., 1], p[..., 2]; lum = p @ [.299, .587, .114]
+    if name == '藍': m = (b - r > 22) & (b - g > 8) & (ys > 405) & (ys < 590) & (lum < 200)
+    elif name == '青': m = (g - r > 18) & (b - r > 18) & (ys > 300) & (ys < 590) & (lum < 215)
+    else: m = (r - g > 34) & (b - g > 4) & (ys > 300) & (ys < 590)
+    m = nd.binary_opening(m, np.ones((2, 2))); L, k = nd.label(m, W8); m = (nd.sum(m, L, range(k + 1)) > 40)[L] & (L > 0)
+    if name != '藍':      # 圍裙的描線收細：換淺色裙子時，旁邊的黑布才不會跟著跑出來
+        body = nd.binary_closing(m, W8) & ((lum > 60) | nd.binary_erosion(nd.binary_closing(m, np.ones((5, 5))), W8, iterations=3))
+        return m, body | m | (nd.binary_dilation(m, W8, iterations=2) & (lum < 78) & nd.binary_dilation(nd.binary_opening(m, W8, iterations=2), W8, iterations=4))
+    m = nd.binary_closing(m, W8, iterations=2)
+    return m, m | (nd.binary_dilation(m, W8, iterations=3) & (lum < 78))
+
+def near(m, *arr):
+    ix = nd.distance_transform_edt(~m, return_distances=False, return_indices=True)
+    return [a[ix[0], ix[1]] for a in arr]
+
+def grow(m, p, n=3): return m | (nd.binary_dilation(m, W8, iterations=n) & (p @ [.299, .587, .114] < 95))
+
+def charcoal(p, m):
+    """藍色下身改成跟窄裙一樣的炭黑色，摺線保留。"""
+    lum = p @ [.299, .587, .114]; q = np.clip(8 + 46 * (lum / 112) ** 1.25, 8, 96)
+    w = nd.gaussian_filter(m * 1., .6)[..., None]
+    return p * (1 - w) + np.dstack([q * 1.0, q * .95, q * 1.03]) * w
+
+BOT, TOP, SHOE, ACC = ['窄裙', '百褶裙', '熱褲'], ['長袖', '短袖'], ['高跟鞋', '布鞋'], ['咖啡', '烘焙']
+def one(i):
+    """一個方向的全部零件。"""
+    got = []
+    def put(name, i, r, layer, rows): got.append((name, r, rows) + cellimg(*layer, CX[i]))
+    z = np.s_[(i // 4) * 750:(i // 4) * 750 + 750, (i % 4) * 500:(i % 4) * 500 + 500]
+    o, sh, pl, cof, bak = [a[z].copy() for a in (SRC, SHORT, PLEAT, COFFEE, BAKE)]
+    ys, xs = np.indices(o.shape[:2]); bg0 = ground(o, i)
+    po, fo, so = cut(o, i, bg0); lo = parts(po, fo, i)
+    if i == 4:       # Gemini 在背面留了長袖口，改成手臂的膚色
+        l_ = sh @ [.299, .587, .114]; cuff = (l_ > 120) & (sh.max(2) - sh.min(2) < 34) & ~nd.binary_dilation(ground2(sh, o, bg0, i), W8) & (ys > 330) & (ys < 520) & ((xs < 190) | (xs > 315))
+        full = nd.binary_closing(cuff, np.ones((9, 9))) & ~((lo == 1) & ~nd.binary_dilation(cuff, W8, iterations=2)) & ~((lo == 1) & nd.binary_opening(lo == 1, np.ones((4, 4))))
+        l_ = np.where(cuff & ~nd.binary_dilation(~cuff & full, W8, iterations=1), l_, 222); cuff = full
+        w = nd.gaussian_filter(cuff * 1., .7)[..., None]; k_ = np.clip(nd.gaussian_filter(l_, 2) / 235, 0, 1)[..., None] ** .8
+        sh = sh * (1 - w) + np.array([252., 216., 200.]) * k_ * w
+    legO, LO, hemO = legs(po, fo, lo, i); assert len(LO) == (1 if i in (2, 6) else 2), (i, len(LO))
+    ps, fs, ss = cut(sh, i, ground2(sh, o, bg0, i, True)); ls = parts(ps, fs, i)
+    _, LS, _ = legs(ps, fs, ls, i, hemO); assert len(LS) == len(LO), (i, len(LS))
+    blueS, blueS2 = tone(sh, '藍'); blueP, blueP2 = tone(pl, '藍')
+    # 每件下身：來源圖、範圍（含描線）
+    botm = {'窄裙': (o, nd.binary_dilation(lo == 4, W8, iterations=1) & (ys > 425)), '百褶裙': (pl, blueP2), '熱褲': (sh, blueS2)}
+    armO = skin(o) | (lo == 3); armS = skin(sh) | (ls == 3); armsrc = {'長袖': grow(armO, o), '短袖': grow(armS, sh, 2)}
+    hems = {}
+    for b in BOT:
+        q, mb = botm[b]
+        for t in TOP:
+            T, own, arm = (o, '窄裙', armsrc[t]) if t == '長袖' else (sh, '熱褲', armsrc[t])
+            armB = armsrc['短袖' if b == '熱褲' else '長袖']
+            p = T.copy(); m = mb.copy()
+            if b != own:
+                mt = botm[own][1] & ~arm
+                gap = armB & ~arm & (mt | (nd.binary_dilation(mb, W8, iterations=2) & (ys > 430)))       # 袖子變細後露出來的下身，用旁邊的布補
+                src = mb & ~nd.binary_dilation(armB, W8, iterations=2)
+                fill = near(src, q)[0]; qq = np.where((nd.binary_dilation(armB, W8, iterations=2) & nd.binary_dilation(mt, W8, iterations=1) & ~arm)[..., None], fill, q)
+                m = ((mb | gap) & ~arm); keep = (mt | m) & ~arm
+                w = nd.gaussian_filter(keep * 1., .5)[..., None]; p = p * (1 - w) + qq * w
+            else: m = mb & (~arm if b != '窄裙' else True)
+            bg = bg0 if (b, t) == ('窄裙', '長袖') else ground2(p, o, bg0, i, t == '短袖')
+            p, fg, soft = cut(p, i, bg); lab = parts(p, fg, i)
+            if (b, t) != ('窄裙', '長袖'):
+                if b == '窄裙': m = m & (nd.binary_dilation(lo == 4, W8, iterations=1) | (lab == 4))
+                thick = nd.binary_dilation(nd.binary_opening((lab == 4) & ~m, np.ones((3, 3))), W8) ; was = lab == 4
+                lab[was & ~m] = np.where(thick, 1, 0)[was & ~m]; lab[m & fg] = 4
+                if b != '窄裙': p = charcoal(p, m & fg)
+                l_ = p @ [.299, .587, .114]; left = (p[..., 2] - p[..., 0] > 8) & (p[..., 2] - p[..., 1] > 3) & (ys > 400) & (ys < 600) & (l_ < 150) & nd.binary_dilation(m | botm[own][1], W8, iterations=4)
+                p[left] = (l_[..., None] * .55 * np.array([1, .96, 1.02]))[left]      # 剩下的藍色邊
+            if b != '窄裙':      # 下襬抹平，去掉腿的描線留下的小尖角
+                core = (blueP if b == '百褶裙' else blueS) & m; cc = np.where(core.any(0))[0]; lw = np.array([ys[:, x][core[:, x]].max() for x in cc]).astype(float)
+                ok = lw > (535 if b == '百褶裙' else 480); hs = np.interp(np.arange(500), cc[ok], nd.gaussian_filter1d(nd.median_filter(lw[ok], 9, mode='nearest'), 1.2)) + 2
+                over_ = (lab == 4) & (ys > hs) & (ys > 480); lab[over_] = 0; trim = over_ | ((ys > hs) & (ys < hs + 8) & nd.binary_dilation(m, W8, iterations=2) & (lab != 1))
+                rim = (lab == 4) & (ys > hs - 2.2) & (ys > 480); p[rim] = (22, 20, 23)
+            else: trim = np.zeros_like(fg)
+            # 腿以外的身體
+            sk = lab == 4; low = np.array([ys[:, x][sk[:, x]].max() if sk[:, x].any() else 0 for x in range(500)])
+            cols = np.where(low > (540 if b != '熱褲' else 490))[0]; hem = np.interp(np.arange(500), cols, low[cols]) if b != '窄裙' else hemO.copy()
+            handy = nd.binary_dilation(skin(p), W8, iterations=3)
+            leg = fg & (ys > hem + 1) & (ys > (545 if b != '熱褲' else 490)) & (lab != 1) & ~handy
+            body = fg & ~leg & (ys < 600) & ~(trim & ~handy); q_, k = nd.label(body, W8); body = q_ == nd.sum(body, q_, range(k + 1)).argmax()
+            if b == '窄裙' and len(LO) == 2:      # 腿收進來後，兩側開衩會剩細條：把開衩補成裙子、裙襬抹平
+                sk = (lab == 4) & (ys > 470); full = nd.binary_closing(np.pad(sk, 20), np.ones((3, 27)))[20:-20, 20:-20] & (ys > 505)
+                cols = np.where(full.any(0))[0]; low = np.array([ys[:, x][full[:, x]].max() for x in cols]).astype(float)
+                hm = np.interp(np.arange(500), cols, nd.gaussian_filter1d(nd.median_filter(low, 41, mode='nearest'), 6)) - 1
+                full &= ys <= hm; hole = full & (lab != 4) & ~((lab == 0) & (ys < hm - 48)) & ~((lab == 1) & (p[..., 0] - p[..., 2] < 14))
+                hole = nd.binary_dilation(hole & (p[..., 0] - p[..., 2] > 14), W8, iterations=3) & full & ((lab != 1) | (p[..., 0] - p[..., 2] > 9)) | hole
+                k_ = nd.binary_erosion(sk, W8, iterations=3) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 6) / np.maximum(nd.gaussian_filter(k_, 6), 1e-3) for c in range(3)]
+                p[hole] = np.dstack(ink)[hole]; lab[hole] = 4; soft[hole] = 1
+                body = (body | hole) & ((ys <= hm) | (lab == 1))
+                solid = nd.binary_opening((body & (lab == 4)) & (ys > 440), np.ones((13, 13)))      # 開衩外側的細條
+                if i == 0: body &= ~((ys > 525) & (xs > 165) & (xs < 340) & ~nd.binary_dilation(solid, W8, iterations=2))
+                rim = full & (ys > hm - 2.2) & (lab == 4); p[rim] = (22, 20, 23)
+            if b == '窄裙' and i == 4: body &= ~((ys > 555) & (xs > 238) & (xs < 266) & (lab != 4)) | (ys < 556)
+            zone = nd.binary_dilation(body, W8, iterations=2) & (soft > 0) & ~(fg & ~body)
+            put('身-%s-%s' % (b, t), i, 0, (p, np.where(zone, soft, 0), lab), 1)
+            if t == '長袖': hems[b] = hem
+    # 圍裙：蓋在衣服上面，但在手臂、手和頭髮後面
+    for a, q, c in (('咖啡', cof, '青'), ('烘焙', bak, '粉')):
+        core, m0 = tone(q, c); armA = armsrc['長袖']
+        if i in (3, 4, 5): m0 = m0 & ~nd.binary_dilation(lo == 1, W8, iterations=1)
+        if i in (3, 4, 5):      # 長髮蓋住的蝴蝶結只剩碎片，拿掉
+            m0 = nd.binary_opening(m0, np.ones((4, 4)))
+            if i == 4: m0 &= (xs < 197) | (xs > 307)
+        for t in TOP:
+            m = m0.copy(); col = q.copy(); arm = np.zeros_like(m)
+            if t == '短袖':
+                arm = grow(skin(sh), sh, 2); sl = nd.binary_dilation(lo == 3, W8, iterations=3) & (np.abs(o - sh).max(2) > 22) & (ys > 330) & ~m0 & ~nd.binary_dilation(ls == 3, W8, iterations=3)
+                isap, fil = near(~sl & ~(nd.binary_dilation(lo == 3, W8, iterations=2) & ~m0), nd.binary_erosion(m0, W8, iterations=2) | m0, q)
+                gap = sl & ~arm & isap & (nd.distance_transform_edt(~m0) < 26) & (ys < 552)
+                col[gap] = fil[gap]; m = m | gap
+            m &= ~arm; L, k = nd.label(m, W8); m = (nd.sum(m, L, range(k + 1)) > (160 if i in (3, 4, 5) else 60))[L] & (L > 0)
+            m = nd.median_filter(m.astype(np.uint8), 3) > 0
+            col = near(m, col)[0]
+            al = np.clip((nd.gaussian_filter(m * 1., .8) - .5) * 1.8 + .5, 0, 1)
+            put('圍裙-%s-%s' % (a, t), i, 0, (col, al, np.where(m, 5, 0).astype(np.uint8)), 1)
+    # 腿和鞋子
     sd = 1 if i == 2 else -1
-    for r in range(3):
-        base = (np.zeros_like(p), np.zeros(fg.shape), np.zeros(fg.shape, np.uint8))
-        if r == 0 and len(L) == 1: base = (p, al(fg if i != 4 else (body | leg), fg & ~(body | leg) if i == 4 else None), lab)
-        else:
-            if len(L) == 1:
-                c, m, lb, cx, cy = L[0]; f = 19 * sd * (1 if r == 1 else -1)   # 側面：同一條腿複製成前後兩條
-                todo = [(c, m, lb, cx, cy, f, 1, (.94, .82, .80)), (c, m, lb, cx, cy, -f, 1, (1, 1, 1))]
-            else:
-                (fx, fy), near, near_left = WALK[i]; todo = []
-                hx = [t[3] for t in L]; mid = sum(hx) / 2
-                feet = []
-                for t in L:
-                    sy_, sx_ = np.where((t[2] == 2) & (t[1] > .5)); feet.append((sx_.mean(), sy_.max() - 14))
-                diag = i % 2 == 1; ground = sum(f[1] for f in feet) / 2 - (9 if i == 4 else 0)
-                for j in (1 - near, near):                       # 遠的先畫
-                    side = -1 if j == 0 else 1; nr = j == near
-                    ahead = 0 if r == 0 else (1 if (r == 1) == (nr == near_left) else -1)
-                    lat = 14 if diag else 29; dep = (9 if nr else -9) if diag else 0
-                    f2 = (mid + side * lat + ahead * fx, ground + dep + ahead * fy)
-                    h2 = (mid + side * (25 if diag else 36) + ahead * fx * .1, L[j][4])
-                    q = place(L[j][0], L[j][1], L[j][2], (L[j][3], L[j][4]), feet[j], h2, f2)
-                    base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
-            for c, m, lb, cx, cy, ang, sy, dim in todo:      # 只有側面用
-                q = warp(c, m, lb, ang, cx, cy, sy=sy, dim=dim)
-                base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
-            base = over(base, (p, al(body, fg & ~body), lab))
-        A, B = cellimg(*base, CX[i])
-        sheet[r * CH:(r + 1) * CH, i * CW:(i + 1) * CW] = np.round(A); pmap[r * CH:(r + 1) * CH, i * CW:(i + 1) * CW] = B
-Image.fromarray(sheet).save(H + '/office8.webp', quality=92, method=6)
-Image.fromarray(pmap * 60).save(H + '/office-parts.png', optimize=True)
-if len(sys.argv) > 1 and sys.argv[1] != '-v':
-    a = sheet[..., 3:] / 255.; g = sheet[..., :3] * a + np.array([120, 190, 150]) * (1 - a)
-    col = np.array([[0, 0, 0], [0, 255, 0], [0, 120, 255], [255, 230, 0], [255, 0, 220]])
-    v = np.where(pmap[..., None] > 0, g * .4 + col[pmap] * .6, g)
-    Image.fromarray(np.vstack([g, v[:CH]]).astype(np.uint8)).save(sys.argv[1])
+    for shoe, L, c_, f_, s_ in (('高跟鞋', LO, po, fo, so), ('布鞋', LS, ps, fs, ss)):
+        L = [(c, np.where(m & f_, s_, nd.gaussian_filter(m.astype(float), .6)) * nd.binary_dilation(m, W8), lb, cx, cy) for c, m, lb, cx, cy in L]
+        for b in BOT:
+            hem = hems[b]
+            for r in range(3):
+                base = (np.zeros_like(o), np.zeros(xs.shape), np.zeros(xs.shape, np.uint8))
+                if len(L) == 1:
+                    c, m, lb, cx, cy = L[0]; f = 19 * sd * (1 if r == 1 else -1)   # 側面：同一條腿複製成前後兩條
+                    if r == 0: base = (c, m * (ys > hem - 3), lb)
+                    else:
+                        for ang, dim in ((f, (.94, .82, .80)), (-f, (1, 1, 1))):
+                            q = warp(c, m, lb, ang, cx, cy, dim=dim); base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
+                else:
+                    (fx, fy), nr_, near_left = WALK[i]; mid = sum(t[3] for t in L) / 2; feet = []
+                    for t in L:
+                        sy_, sx_ = np.where((t[2] == 2) & (t[1] > .5)); feet.append((sx_.mean(), sy_.max() - 14))
+                    diag = i % 2 == 1; floor = sum(f[1] for f in feet) / 2 - (9 if i == 4 else 0)
+                    for j in (1 - nr_, nr_):                       # 遠的先畫
+                        side = -1 if j == 0 else 1; nr = j == nr_
+                        ahead = 0 if r == 0 else (1 if (r == 1) == (nr == near_left) else -1)
+                        lat = 14 if diag else 29; dep = (9 if nr else -9) if diag else 0
+                        f2 = (mid + side * lat + ahead * fx, floor + dep + ahead * fy)
+                        h2 = (mid + side * (25 if diag else 36) + ahead * fx * .1, L[j][4])
+                        q = place(L[j][0], L[j][1], L[j][2], (L[j][3], L[j][4]), feet[j], h2, f2)
+                        base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
+                put('腿-%s-%s' % (b, shoe), i, r, base, 3)
+    return i, got
+
+def save(t):
+    n, A, B = t
+    Image.fromarray(A).save(H + '/office/%s.webp' % n, quality=90, method=6)
+    Image.fromarray(B * 50).save(H + '/office/%s.png' % n, optimize=True)
+
+if __name__ == '__main__':
+    os.makedirs(H + '/office', exist_ok=True); out = {}
+    with Pool(8) as pool:
+        for i, got in pool.imap_unordered(one, range(8)):
+            for name, r, rows, A, B in got:
+                if name not in out: out[name] = (np.zeros((CH * rows, CW * 8, 4), np.uint8), np.zeros((CH * rows, CW * 8), np.uint8))
+                z = np.s_[r * CH:(r + 1) * CH, i * CW:(i + 1) * CW]; out[name][0][z] = np.round(A); out[name][1][z] = B
+        pool.map(save, [(n, A, B) for n, (A, B) in out.items()])
+    if len(sys.argv) > 1:
+        def lay(a, b):
+            k = b[..., 3:] / 255.; return a * (1 - k) + b[..., :3] * k
+        for b in BOT:
+            rows = []
+            for t, sh_, a in (('長袖', '高跟鞋', None), ('短袖', '布鞋', None), ('長袖', '布鞋', '咖啡'), ('短袖', '高跟鞋', '烘焙')):
+                for r in ((0, 1) if a is None else (0,)):
+                    g = np.full((CH, CW * 8, 3), (120., 190., 150.)); g = lay(g, out['腿-%s-%s' % (b, sh_)][0][r * CH:(r + 1) * CH]); g = lay(g, out['身-%s-%s' % (b, t)][0])
+                    if a: g = lay(g, out['圍裙-%s-%s' % (a, t)][0])
+                    rows.append(g)
+            Image.fromarray(np.vstack(rows).astype(np.uint8)).save(sys.argv[1] + '/檢查-%s.png' % b)
