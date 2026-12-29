@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=5">
+<link rel="stylesheet" href="fonts.css?v=6">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -427,6 +427,18 @@
     flex: 1 1 0;
     min-width: 0;
     padding: 0 8px;
+  }
+
+  .extra-options { gap: 6px; }
+
+  .extra-options .extra-btn {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+
+  /* 正在換色的那一樣：外圈黑框，跟色票選中的樣子一樣 */
+  .extra-btn.is-now {
+    box-shadow: inset 0 0 0 2px var(--ink);
   }
 
   .seg-tab[hidden] {
@@ -1237,6 +1249,18 @@
         </span>
         <span class="dock-label">配件</span>
       </button>
+      <button type="button" class="seg-tab" role="tab" data-part="extra" aria-selected="false" hidden>
+        <span class="dock-icon-wrap">
+          <svg class="dock-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15a8 8 0 0 1 16 0"></path>
+            <path d="M4 15h16"></path>
+            <path d="M12 15c4 0 8 .6 10 2.6-3 .9-7 .4-10-2.6Z"></path>
+            <path d="M12 7V5.5"></path>
+          </svg>
+          <span class="tab-dot" id="dot-extra" aria-hidden="true"></span>
+        </span>
+        <span class="dock-label">配件</span>
+      </button>
     </div>
   </nav>
 </main>
@@ -1315,46 +1339,83 @@
   // 圖由 人物/做office.py 產生：8 方向 × 3 列，或 8 方向 × 1 列（三個步伐共用）；同名 .png 是部位圖，灰階值 ÷ mapStep
   var BASE_PALETTES = PALETTES;
   var OFFICE_FILES = {
-    '圍裙-咖啡-短袖': ['人物/office/圍裙-咖啡-短袖.webp?v=3', '人物/office/圍裙-咖啡-短袖.png?v=3'],
-    '圍裙-咖啡-長袖': ['人物/office/圍裙-咖啡-長袖.webp?v=3', '人物/office/圍裙-咖啡-長袖.png?v=3'],
-    '圍裙-烘焙-短袖': ['人物/office/圍裙-烘焙-短袖.webp?v=3', '人物/office/圍裙-烘焙-短袖.png?v=3'],
-    '圍裙-烘焙-長袖': ['人物/office/圍裙-烘焙-長袖.webp?v=3', '人物/office/圍裙-烘焙-長袖.png?v=3'],
-    '腿-熱褲-布鞋': ['人物/office/腿-熱褲-布鞋.webp?v=3', '人物/office/腿-熱褲-布鞋.png?v=3'],
-    '腿-熱褲-高跟鞋': ['人物/office/腿-熱褲-高跟鞋.webp?v=3', '人物/office/腿-熱褲-高跟鞋.png?v=3'],
-    '腿-百褶裙-布鞋': ['人物/office/腿-百褶裙-布鞋.webp?v=3', '人物/office/腿-百褶裙-布鞋.png?v=3'],
-    '腿-百褶裙-高跟鞋': ['人物/office/腿-百褶裙-高跟鞋.webp?v=3', '人物/office/腿-百褶裙-高跟鞋.png?v=3'],
-    '腿-窄裙-布鞋': ['人物/office/腿-窄裙-布鞋.webp?v=3', '人物/office/腿-窄裙-布鞋.png?v=3'],
-    '腿-窄裙-高跟鞋': ['人物/office/腿-窄裙-高跟鞋.webp?v=3', '人物/office/腿-窄裙-高跟鞋.png?v=3'],
-    '身-熱褲-短袖': ['人物/office/身-熱褲-短袖.webp?v=3', '人物/office/身-熱褲-短袖.png?v=3'],
-    '身-熱褲-長袖': ['人物/office/身-熱褲-長袖.webp?v=3', '人物/office/身-熱褲-長袖.png?v=3'],
-    '身-百褶裙-短袖': ['人物/office/身-百褶裙-短袖.webp?v=3', '人物/office/身-百褶裙-短袖.png?v=3'],
-    '身-百褶裙-長袖': ['人物/office/身-百褶裙-長袖.webp?v=3', '人物/office/身-百褶裙-長袖.png?v=3'],
-    '身-窄裙-短袖': ['人物/office/身-窄裙-短袖.webp?v=3', '人物/office/身-窄裙-短袖.png?v=3'],
-    '身-窄裙-長袖': ['人物/office/身-窄裙-長袖.webp?v=3', '人物/office/身-窄裙-長袖.png?v=3']
+    '口罩': ['人物/office/口罩.webp?v=4', '人物/office/口罩.png?v=4'],
+    '圍巾-單馬尾': ['人物/office/圍巾-單馬尾.webp?v=4', '人物/office/圍巾-單馬尾.png?v=4'],
+    '圍巾-短髮': ['人物/office/圍巾-短髮.webp?v=4', '人物/office/圍巾-短髮.png?v=4'],
+    '圍巾-長直髮': ['人物/office/圍巾-長直髮.webp?v=4', '人物/office/圍巾-長直髮.png?v=4'],
+    '圍巾-雙馬尾': ['人物/office/圍巾-雙馬尾.webp?v=4', '人物/office/圍巾-雙馬尾.png?v=4'],
+    '圍裙-咖啡-短袖': ['人物/office/圍裙-咖啡-短袖.webp?v=4', '人物/office/圍裙-咖啡-短袖.png?v=4'],
+    '圍裙-咖啡-長袖': ['人物/office/圍裙-咖啡-長袖.webp?v=4', '人物/office/圍裙-咖啡-長袖.png?v=4'],
+    '圍裙-烘焙-短袖': ['人物/office/圍裙-烘焙-短袖.webp?v=4', '人物/office/圍裙-烘焙-短袖.png?v=4'],
+    '圍裙-烘焙-長袖': ['人物/office/圍裙-烘焙-長袖.webp?v=4', '人物/office/圍裙-烘焙-長袖.png?v=4'],
+    '圍裙短-咖啡-短袖': ['人物/office/圍裙短-咖啡-短袖.webp?v=4', '人物/office/圍裙短-咖啡-短袖.png?v=4'],
+    '圍裙短-咖啡-長袖': ['人物/office/圍裙短-咖啡-長袖.webp?v=4', '人物/office/圍裙短-咖啡-長袖.png?v=4'],
+    '圍裙短-烘焙-短袖': ['人物/office/圍裙短-烘焙-短袖.webp?v=4', '人物/office/圍裙短-烘焙-短袖.png?v=4'],
+    '圍裙短-烘焙-長袖': ['人物/office/圍裙短-烘焙-長袖.webp?v=4', '人物/office/圍裙短-烘焙-長袖.png?v=4'],
+    '帽-烘焙帽': ['人物/office/帽-烘焙帽.webp?v=4', '人物/office/帽-烘焙帽.png?v=4'],
+    '帽-鴨舌帽': ['人物/office/帽-鴨舌帽.webp?v=4', '人物/office/帽-鴨舌帽.png?v=4'],
+    '眼鏡': ['人物/office/眼鏡.webp?v=4', '人物/office/眼鏡.png?v=4'],
+    '腿-熱褲-布鞋': ['人物/office/腿-熱褲-布鞋.webp?v=4', '人物/office/腿-熱褲-布鞋.png?v=4'],
+    '腿-熱褲-高跟鞋': ['人物/office/腿-熱褲-高跟鞋.webp?v=4', '人物/office/腿-熱褲-高跟鞋.png?v=4'],
+    '腿-百褶裙-布鞋': ['人物/office/腿-百褶裙-布鞋.webp?v=4', '人物/office/腿-百褶裙-布鞋.png?v=4'],
+    '腿-百褶裙-高跟鞋': ['人物/office/腿-百褶裙-高跟鞋.webp?v=4', '人物/office/腿-百褶裙-高跟鞋.png?v=4'],
+    '腿-窄裙-布鞋': ['人物/office/腿-窄裙-布鞋.webp?v=4', '人物/office/腿-窄裙-布鞋.png?v=4'],
+    '腿-窄裙-高跟鞋': ['人物/office/腿-窄裙-高跟鞋.webp?v=4', '人物/office/腿-窄裙-高跟鞋.png?v=4'],
+    '蓋-烘焙帽': ['人物/office/蓋-烘焙帽.webp?v=4', '人物/office/蓋-烘焙帽.png?v=4', 'cut'],
+    '蓋-鴨舌帽': ['人物/office/蓋-鴨舌帽.webp?v=4', '人物/office/蓋-鴨舌帽.png?v=4', 'cut'],
+    '身-熱褲-短袖': ['人物/office/身-熱褲-短袖.webp?v=4', '人物/office/身-熱褲-短袖.png?v=4'],
+    '身-熱褲-長袖': ['人物/office/身-熱褲-長袖.webp?v=4', '人物/office/身-熱褲-長袖.png?v=4'],
+    '身-百褶裙-短袖': ['人物/office/身-百褶裙-短袖.webp?v=4', '人物/office/身-百褶裙-短袖.png?v=4'],
+    '身-百褶裙-長袖': ['人物/office/身-百褶裙-長袖.webp?v=4', '人物/office/身-百褶裙-長袖.png?v=4'],
+    '身-窄裙-短袖': ['人物/office/身-窄裙-短袖.webp?v=4', '人物/office/身-窄裙-短袖.png?v=4'],
+    '身-窄裙-長袖': ['人物/office/身-窄裙-長袖.webp?v=4', '人物/office/身-窄裙-長袖.png?v=4'],
+    '身短-熱褲-短袖': ['人物/office/身短-熱褲-短袖.webp?v=4', '人物/office/身短-熱褲-短袖.png?v=4'],
+    '身短-熱褲-長袖': ['人物/office/身短-熱褲-長袖.webp?v=4', '人物/office/身短-熱褲-長袖.png?v=4'],
+    '身短-百褶裙-短袖': ['人物/office/身短-百褶裙-短袖.webp?v=4', '人物/office/身短-百褶裙-短袖.png?v=4'],
+    '身短-百褶裙-長袖': ['人物/office/身短-百褶裙-長袖.webp?v=4', '人物/office/身短-百褶裙-長袖.png?v=4'],
+    '身短-窄裙-短袖': ['人物/office/身短-窄裙-短袖.webp?v=4', '人物/office/身短-窄裙-短袖.png?v=4'],
+    '身短-窄裙-長袖': ['人物/office/身短-窄裙-長袖.webp?v=4', '人物/office/身短-窄裙-長袖.png?v=4'],
+    '髮-單馬尾': ['人物/office/髮-單馬尾.webp?v=4', '人物/office/髮-單馬尾.png?v=4'],
+    '髮-短髮': ['人物/office/髮-短髮.webp?v=4', '人物/office/髮-短髮.png?v=4'],
+    '髮-雙馬尾': ['人物/office/髮-雙馬尾.webp?v=4', '人物/office/髮-雙馬尾.png?v=4']
   };
   var CHARS = [
     {
       id: 'office',
       name: '長髮套裝',
-      parts: ['hair', 'apron', 'shirt', 'pants', 'acc'],
-      mapStep: 50,
+      parts: ['hair', 'apron', 'shirt', 'pants', 'acc', 'hat', 'mask', 'scarf', 'glasses'],
+      tabs: ['hair', 'apron', 'shirt', 'pants', 'acc', 'extra'],      // extra＝配件分頁：帽子、口罩、圍巾、眼鏡可以一起戴
+      mapStep: 25,
       styles: {
+        hair: [{ id: '長直髮' }, { id: '短髮' }, { id: '雙馬尾' }, { id: '單馬尾' }],
         apron: [{ id: '高跟鞋' }, { id: '布鞋', dark: false, color: { hex: '#f4f4f5', name: '白色原色' } }],
         shirt: [{ id: '長袖' }, { id: '短袖' }],
         pants: [{ id: '窄裙' }, { id: '百褶裙' }, { id: '熱褲' }],
-        acc: [{ id: '不穿' }, { id: '咖啡圍裙' }, { id: '烘焙圍裙', color: { hex: '#ef8fa8', name: '粉紅原色' } }]
+        acc: [{ id: '不穿' }, { id: '咖啡圍裙' }, { id: '烘焙圍裙', color: { hex: '#ef8fa8', name: '粉紅原色' } }],
+        hat: [{ id: '不戴' }, { id: '鴨舌帽' }, { id: '烘焙帽', color: { hex: '#faf7f2', name: '白色原色' } }],
+        mask: [{ id: '不戴' }, { id: '口罩' }],
+        scarf: [{ id: '不戴' }, { id: '圍巾' }],
+        glasses: [{ id: '不戴' }, { id: '眼鏡' }]
       },
       layers: function (st) {
-        var list = ['腿-' + st.pants + '-' + st.apron, '身-' + st.pants + '-' + st.shirt];
-        if (st.acc !== '不穿') list.push('圍裙-' + st.acc.slice(0, 2) + '-' + st.shirt);
+        var bob = st.hair !== '長直髮';      // 長直髮和身體畫在一起；其他髮型是「沒有頭髮的身體」＋「頭」
+        var list = ['腿-' + st.pants + '-' + st.apron, (bob ? '身短-' : '身-') + st.pants + '-' + st.shirt];
+        if (st.acc !== '不穿') list.push((bob ? '圍裙短-' : '圍裙-') + st.acc.slice(0, 2) + '-' + st.shirt);
+        if (bob) list.push('髮-' + st.hair);
+        if (st.hat !== '不戴') list.push('蓋-' + st.hat);      // 先擦掉會從帽頂冒出來的頭髮
+        if (st.scarf !== '不戴') list.push('圍巾-' + st.hair);
+        if (st.mask !== '不戴') list.push('口罩');
+        if (st.glasses !== '不戴') list.push('眼鏡');
+        if (st.hat !== '不戴') list.push('帽-' + st.hat);
         return list.map(function (n) { return OFFICE_FILES[n]; });
       },
-      labels: { hair: '頭髮', apron: '鞋子', shirt: '上衣', pants: '裙褲', acc: '配件' },
+      labels: { hair: '頭髮', apron: '鞋子', shirt: '上衣', pants: '裙褲', acc: '圍裙', extra: '配件', hat: '帽子', mask: '口罩', scarf: '圍巾', glasses: '眼鏡' },
       icons: {
+        acc: '<path d="M9 6a3 3 0 0 1 6 0"></path><path d="M8 6h8l1 5 2 9H5l2-9 1-5Z"></path><path d="M4 11h3m10 0h3"></path><path d="M9.5 15h5v2.5a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V15Z"></path>',
         apron: '<path d="M3 7c1.5 3.5 4 6 8 7.5 3 1 7 1 9.5 2.5v1.5H12L7 13.5V20H5.2L4 13 3 7Z"></path>',
         pants: '<path d="M8 4h8l3 16H5L8 4Z"></path><path d="M7.4 8h9.2"></path><path d="M14.5 20v-4"></path>'
       },
-      dark: { hair: true, apron: true, pants: true },
+      dark: { hair: true, apron: true, pants: true, glasses: true },
       palettes: {
         hair: withOriginal('#33302d', '黑髮原色', [{ hex: '#6e4e3c', name: '暖棕' }].concat(BASE_PALETTES.hair.slice(2))),
         apron: withOriginal('#2b2a2c', '亮黑原色', [
@@ -1363,7 +1424,23 @@
         ]),
         shirt: withOriginal('#f3f1f5', '白色原色', BASE_PALETTES.shirt.slice(2).concat([{ hex: '#f4ece1', name: '米白' }])),
         pants: withOriginal('#38353a', '炭黑原色', BASE_PALETTES.pants.slice(1)),
-        acc: withOriginal('#3fb5c0', '青色原色', [{ hex: '#f28fae', name: '甜點粉' }].concat(BASE_PALETTES.apron.slice(2)))
+        acc: withOriginal('#3fb5c0', '青色原色', [{ hex: '#f28fae', name: '甜點粉' }].concat(BASE_PALETTES.apron.slice(2))),
+        hat: withOriginal('#3ccfd3', '品牌青原色', [
+          { hex: '#f5b8c9', name: '甜點粉' }, { hex: '#2b2a2c', name: '曜石黑' }, { hex: '#f1ece6', name: '米白' }, { hex: '#c9a27e', name: '奶茶' },
+          { hex: '#8c2f39', name: '酒紅' }, { hex: '#34486a', name: '海軍藍' }, { hex: '#8a8d95', name: '銀灰' }
+        ]),
+        mask: withOriginal('#f6f6f8', '白色原色', [
+          { hex: '#cbe0f2', name: '淺天藍' }, { hex: '#f5b8c9', name: '甜點粉' }, { hex: '#3ccfd3', name: '品牌青' }, { hex: '#2b2a2c', name: '曜石黑' },
+          { hex: '#d9dde3', name: '淺霧灰' }, { hex: '#c9e3cf', name: '薄荷綠' }, { hex: '#f2e6c2', name: '奶油黃' }
+        ]),
+        scarf: withOriginal('#f5b8c9', '甜點粉原色', [
+          { hex: '#3ccfd3', name: '品牌青' }, { hex: '#f1ece6', name: '米白' }, { hex: '#2b2a2c', name: '曜石黑' }, { hex: '#8c2f39', name: '酒紅' },
+          { hex: '#34486a', name: '海軍藍' }, { hex: '#c9a27e', name: '奶茶' }, { hex: '#52614d', name: '橄欖綠' }
+        ]),
+        glasses: withOriginal('#2b2a2e', '黑色原色', [
+          { hex: '#4d3930', name: '深可可' }, { hex: '#b08d57', name: '霧金' }, { hex: '#a9adb5', name: '銀色' }, { hex: '#8c2f39', name: '酒紅' },
+          { hex: '#34486a', name: '海軍藍' }, { hex: '#f28fae', name: '甜點粉' }, { hex: '#3ccfd3', name: '品牌青' }
+        ])
       }
     }
   ];
@@ -1416,6 +1493,15 @@
   var DEFAULT_COLORS = null;
 
   var PART_KEYS = char.parts;
+  var EXTRAS = ['hat', 'mask', 'scarf', 'glasses'];
+
+  // 目前要換色的部位：配件分頁是最後點的那一樣（都沒戴就是 null）
+  function activePart() {
+    if (state.activeTab !== 'extra') return state.activeTab;
+    var on = EXTRAS.filter(function (k) { return state.styles[k] !== '不戴'; });
+    if (on.indexOf(state.pick) === -1) state.pick = on[0] || null;
+    return state.pick;
+  }
   var darkPart = {};
   var PART_ID_NONE = 0;
 
@@ -1429,6 +1515,7 @@
     styles: {},
     looks: {},          // 每個人物各自的名字、身分、顏色、款式
     activeTab: 'hair',
+    pick: null,         // 配件分頁正在換色的那一樣
     dir: 0,
     spin: false
   };
@@ -1450,7 +1537,7 @@
     PART_KEYS = c.parts;
     state.styles = cleanStyles(c, saved.styles);
     applyStyles();
-    if (PART_KEYS.indexOf(state.activeTab) === -1) state.activeTab = 'hair';
+    if (c.tabs.indexOf(state.activeTab) === -1) state.activeTab = 'hair';
     state.name = typeof saved.name === 'string' ? saved.name.slice(0, 32) : '';
     state.role = ROLES.indexOf(saved.role) !== -1 ? saved.role : '還沒決定';
     state.colors = {};
@@ -1473,7 +1560,7 @@
         // 最舊的記錄是已刪除的短髮店員，不沿用
         state.looks = {};
       }
-      if (PART_KEYS.indexOf(parsed.activeTab) !== -1) {
+      if (char.tabs.indexOf(parsed.activeTab) !== -1) {
         state.activeTab = parsed.activeTab;
       }
       if (typeof parsed.dir === 'number' && parsed.dir >= 0 && parsed.dir < COLS) {
@@ -1593,7 +1680,7 @@
 
   // 原始像素備份與預先分析好的部位陣列
   var origRgba = null;
-  var pixelPart = null;     // Uint8Array: 0=不換色, 1=頭髮, 2=圍裙或鞋子, 3=上衣, 4=下身, 5=配件
+  var pixelPart = null;     // Uint8Array: 0=不換色，其他＝PART_KEYS 的順序（1 頭髮 2 鞋子 3 上衣 4 裙褲 5 圍裙 6 帽子 7 口罩 8 圍巾 9 眼鏡）
   var pixelLuma = null;     // Float32Array: 原始亮度 0..1
   var pixelEdgeKeep = null; // Float32Array: 描線保留權重 0..1（供淺色褲子保留外輪廓線）
 
@@ -1603,7 +1690,11 @@
     apron: { lo: 0.45, ref: 0.71, hi: 0.82 },
     shirt: { lo: 0.68, ref: 0.91, hi: 0.96 },
     pants: { lo: 0.10, ref: 0.15, hi: 0.23 },
-    acc: { lo: 0.45, ref: 0.60, hi: 0.75 }
+    acc: { lo: 0.45, ref: 0.60, hi: 0.75 },
+    hat: { lo: 0.45, ref: 0.70, hi: 0.80 },
+    mask: { lo: 0.70, ref: 0.90, hi: 0.97 },
+    scarf: { lo: 0.55, ref: 0.78, hi: 0.88 },
+    glasses: { lo: 0.10, ref: 0.17, hi: 0.23 }
   };
 
   // 離屏整張 8×3 畫布（用於即時預覽與存圖下載）
@@ -1633,8 +1724,9 @@
     pixelPart = ids;
     pixelLuma = new Float32Array(total);
     pixelEdgeKeep = new Float32Array(total);
-    var lumaBuckets = { hair: [], apron: [], shirt: [], pants: [], acc: [] };
-    var minLuma = { hair: 0.16, apron: 0.32, shirt: 0.45, pants: 0, acc: 0.25 };
+    var lumaBuckets = {};
+    PART_KEYS.forEach(function (k) { lumaBuckets[k] = []; });
+    var minLuma = { hair: 0.16, apron: 0.32, shirt: 0.45, pants: 0, acc: 0.25, hat: 0.25, mask: 0.4, scarf: 0.3, glasses: 0 };
     PART_KEYS.forEach(function (k) { if (darkPart[k]) minLuma[k] = 0; });
 
     for (var p = 0; p < total; p++) {
@@ -1668,7 +1760,7 @@
       partStats.hair.ref = hStat.p55;
       partStats.hair.hi = Math.max(hStat.p55 + 0.12, hStat.p94);
     }
-    ['apron', 'acc'].forEach(function (k) {
+    ['apron', 'acc', 'hat', 'mask', 'scarf'].forEach(function (k) {
       var aStat = computePercentiles(lumaBuckets[k]);
       if (!aStat) return;
       partStats[k].lo = aStat.p10;
@@ -1783,7 +1875,7 @@
         } else if (k === 'hair') {
           l = mapHairLightness(y, hsl[2]);
           sat *= y < partStats.hair.ref ? 1.06 : 0.96;
-        } else if (k === 'apron' || k === 'acc') {
+        } else if (k !== 'shirt' && k !== 'pants') {
           l = mapClothLightness(y, hsl[2], partStats[k].ref, 1.10, 0.16, 0.30);
           sat *= y < partStats[k].ref ? 1.06 : 0.98;
         } else {
@@ -1861,6 +1953,9 @@
       var dot = document.getElementById('dot-' + k);
       if (dot) dot.style.backgroundColor = k === 'acc' && state.styles.acc === '不穿' ? 'transparent' : state.colors[k];
     });
+    var worn = EXTRAS.filter(function (k) { return state.styles[k] !== '不戴'; });
+    var top = worn.indexOf(state.pick) !== -1 ? state.pick : worn[0];
+    document.getElementById('dot-extra').style.backgroundColor = top ? state.colors[top] : 'transparent';
   }
 
   function updateDirectionUI() {
@@ -1883,19 +1978,18 @@
   }
 
   function renderSwatches() {
-    var part = state.activeTab;
-    var list = PALETTES[part];
-    var currentHex = normalizeHex(state.colors[part]) || DEFAULT_COLORS[part];
-    var matchedPreset = false;
-
+    var part = activePart();
     swatchGrid.textContent = '';
-    if (part === 'acc' && state.styles.acc === '不穿') {
+    if (!part || (part === 'acc' && state.styles.acc === '不穿')) {
       var tip = document.createElement('p');
       tip.className = 'swatch-empty';
-      tip.textContent = '先選一件圍裙，再換顏色';
+      tip.textContent = part ? '先選一件圍裙，再換顏色' : '先選一樣配件，再換顏色';
       swatchGrid.appendChild(tip);
       return;
     }
+    var list = PALETTES[part];
+    var currentHex = normalizeHex(state.colors[part]) || DEFAULT_COLORS[part];
+    var matchedPreset = false;
 
     list.forEach(function (item) {
       var hex = normalizeHex(item.hex);
@@ -1975,7 +2069,7 @@
     var tabs = document.querySelectorAll('.seg-tab');
     for (var i = 0; i < tabs.length; i++) {
       var p = tabs[i].getAttribute('data-part');
-      tabs[i].hidden = PART_KEYS.indexOf(p) === -1;
+      tabs[i].hidden = char.tabs.indexOf(p) === -1;
       if (tabs[i].hidden) continue;
       tabs[i].setAttribute('aria-selected', p === state.activeTab ? 'true' : 'false');
       tabs[i].querySelector('.dock-label').textContent = char.labels[p];
@@ -1985,9 +2079,58 @@
     }
   }
 
+  // 配件分頁：可以一起戴。沒戴的點一下戴上；已經戴的點一下換它的顏色，再點一次拿下來
+  var EXTRA_ITEMS = [['hat', '鴨舌帽'], ['hat', '烘焙帽'], ['mask', '口罩'], ['scarf', '圍巾'], ['glasses', '眼鏡']];
+
+  function paintExtras() {
+    partsArea.querySelectorAll('.extra-btn').forEach(function (b) {
+      var on = state.styles[b.dataset.k] === b.dataset.id;
+      var now = on && activePart() === b.dataset.k;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-now', now);
+      b.setAttribute('aria-label', b.dataset.id + (now ? '，正在換色，再按一次拿下來' : on ? '，已戴上，按一下換顏色' : ''));
+    });
+  }
+
+  function renderExtras() {
+    partsArea.hidden = false;
+    partsArea.textContent = '';
+    var opts = document.createElement('div');
+    opts.className = 'part-options extra-options';
+    opts.setAttribute('role', 'group');
+    opts.setAttribute('aria-label', '配件，可以一起戴');
+    EXTRA_ITEMS.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill-btn extra-btn';
+      b.dataset.k = it[0];
+      b.dataset.id = it[1];
+      b.textContent = it[1];
+      b.addEventListener('click', function () {
+        var k = it[0];
+        var on = state.styles[k] === it[1];
+        if (on && activePart() !== k) {
+          state.pick = k;
+        } else if (!(on && showSheet.failed)) {      // 上次沒載到圖，再按一次是重試
+          setStyle(k, on ? '不戴' : it[1]);
+          state.pick = on ? null : k;
+        }
+        paintExtras();
+        updateTabDots();
+        renderSwatches();
+        showSheet();
+        saveState();
+      });
+      opts.appendChild(b);
+    });
+    partsArea.appendChild(opts);
+    paintExtras();
+  }
+
   // 目前分頁的款式按鈕
   function renderStyles() {
     var k = state.activeTab;
+    if (k === 'extra') { renderExtras(); return; }
     var items = char.styles && char.styles[k];
     partsArea.hidden = !items;
     partsArea.textContent = '';
@@ -2020,7 +2163,7 @@
   document.querySelectorAll('.seg-tab').forEach(function (tab) {
     tab.addEventListener('click', function () {
       var p = tab.getAttribute('data-part');
-      if (PART_KEYS.indexOf(p) === -1) return;
+      if (char.tabs.indexOf(p) === -1) return;
       state.activeTab = p;
       renderPartTabs();
       renderStyles();
@@ -2082,7 +2225,8 @@
     var prevSig = sig();
     for (var tries = 0; tries < 8; tries++) {
       Object.keys(char.styles || {}).forEach(function (k) {
-        state.styles[k] = char.styles[k][Math.floor(Math.random() * char.styles[k].length)].id;
+        var off = EXTRAS.indexOf(k) !== -1 && Math.random() < 0.6;      // 配件大多不戴，免得每次都包滿滿
+        state.styles[k] = char.styles[k][off ? 0 : Math.floor(Math.random() * char.styles[k].length)].id;
       });
       applyStyles();
       PART_KEYS.forEach(function (k) { state.colors[k] = pickFrom(PALETTES[k]); });
@@ -2368,14 +2512,18 @@
   function filesOf(c, styles) { return c.layers ? c.layers(styles) : [c.files]; }
 
   function loadLayers(files) {
-    return Promise.all(files.map(function (f) { return Promise.all(f.map(loadImage)); }));
+    return Promise.all(files.map(function (f) {
+      return Promise.all([loadImage(f[0]), loadImage(f[1])]).then(function (l) { l.cut = f[2] === 'cut'; return l; });
+    }));
   }
 
-  // 只有一列的圖，三個步伐都用同一列
+  // 只有一列的圖，三個步伐都用同一列；cut＝把底下擦掉的遮罩
   function drawLayers(ctx, layers, w, h) {
     layers.forEach(function (l) {
+      ctx.globalCompositeOperation = l.cut ? 'destination-out' : 'source-over';
       for (var y = 0; y < h; y += l[0].naturalHeight) ctx.drawImage(l[0], 0, y);
     });
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   // 每個像素屬於哪個部位：由下往上，被蓋住的就換成上面那層的部位
@@ -2384,6 +2532,7 @@
     var cv = document.createElement('canvas');
     var cx = cv.getContext('2d', { willReadFrequently: true });
     layers.forEach(function (l) {
+      if (l.cut) return;
       var lh = l[0].naturalHeight;
       cv.width = w;
       cv.height = lh;
