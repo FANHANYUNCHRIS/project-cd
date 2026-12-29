@@ -10,6 +10,26 @@ window.Kit105 = function (T) {
         cyan: M(0x3CCFD3, .5), pink: M(0xF5B8C9, .5), kraft: M(0xc79a63, .75), bread: M(0xc98a45, .8), cream: M(0xf6ead2, .7), coffee: M(0x4a2f20, .7),
         asphalt: M(0x55585e, .95), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
     };
+    mat.footShade = new T.MeshBasicMaterial({color:0x151820, transparent:true, opacity:.14, depthWrite:false});
+    // 人物共用材質副本，以每個實例的覆蓋率淡出，保留原尺寸與深度遮擋。
+    const fading = new Map();
+    function fadeInstances(mesh, cap) {
+        const source = mesh.material;
+        if (!fading.has(source)) {
+            const m = source.clone();
+            m.onBeforeCompile = shader => {
+                shader.vertexShader = 'attribute float visibility105; varying float alpha105;\n' +
+                    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nalpha105 = visibility105;');
+                shader.fragmentShader = 'varying float alpha105;\n' +
+                    shader.fragmentShader.replace('#include <opaque_fragment>', `
+                        if (alpha105 < 1. && fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))) >= alpha105) discard;
+                        #include <opaque_fragment>`);
+            };
+            fading.set(source, m);
+        }
+        mesh.material = fading.get(source);
+        mesh.geometry.setAttribute('visibility105', new T.InstancedBufferAttribute(new Float32Array(cap), 1));
+    }
     mat.pool = lit(0xfff3dc, 1);
     Object.assign(mat.pool, {opacity:0, transparent:true, depthWrite:false, blending:T.AdditiveBlending});
     mat.pool.onBeforeCompile = s => {
@@ -54,5 +74,5 @@ window.Kit105 = function (T) {
         };
         return b;
     }
-    return { mat, builder };
+    return { mat, builder, fadeInstances };
 };

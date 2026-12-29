@@ -44,6 +44,10 @@ function start() {
         return b;
     }});
     const inside = Inside105(T, kit), house = shell.R;
+    // 地下室隱藏時，從井底封住一樓樓梯孔，不蓋住踏步。
+    const well = kit.builder('樓梯井底').plan('floor', .37, .37, 5.43, 3.13, -.48, .10).done();
+    well.children[0].castShadow = false;
+    shell.F1.add(well);
     const lid = kit.builder('鐵板門').box('steel',0,-.08,.675,3.2,.08,1.35).done();
     lid.position.set(-4.2,0,-6.2);
     house.add(lid);
@@ -327,6 +331,11 @@ function start() {
         // 室內向下看時，視錐通常只到園區。平視或平移到外圍才需要山。
         const wide = !room() && (distance>90 || el<.4 || Math.hypot(target.x,target.z)>50);
         if(wide && !loading)loading=World105(T,scene,Kit105(T),true,calm).then(w=>{
+            // 山景裁切時雲尚未定位，初始矩陣全在園區內。恢復舊版唯一的動態雲批次。
+            w.root.traverse(o => {
+                if (o.isInstancedMesh && Array.isArray(o.userData.at))
+                    o.count = Math.min(o.userData.at.length, o.instanceMatrix.count);
+            });
             world=w;w.alps.month(month);grace=2;
         }).catch(e=>{console.error(e);fail();});
         if(world){

@@ -1,0 +1,112 @@
+// node build105/walk-test.cjs。沿用實際狀態機，省略幾何與矩陣運算。
+'use strict';
+global.window = {};
+require('./crew.js');
+const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
+class Stub {}
+const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
+
+// floor1x、2e、3g 的平面實體範圍，牆分段留門。floor1x 的 dy=.7 已扣除。
+const obstacles = [[], [
+    [4.25,5.62,11.75,6.37],[4.25,7.9,11.75,8.85],[10.75,4.69,12.19,5.13],
+    [13.4,5.62,15,6.3],[13.1,8.05,14.6,8.7],[15.05,5.9,15.75,8.6],
+    [11.75,8.75,11.95,8.85],[12.95,8.75,15.6,8.85],
+    [13.1,8.88,15.55,9.45],[14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],
+    [10.95,10.88,13.2,11.93],[10.3,11.13,10.85,11.68],[.45,10.2,1.02,13.25],
+    [.45,13.35,5.8,13.95],[9.8,15.15,10.9,15.45],[9.15,4.45,9.6,5.15],
+    [11.28,.44,12.55,.92],[12.58,.44,13.18,1.3],[9.63,.95,10.1,2.75]
+], [
+    [4.25,5.63,4.29,8.18],[10.11,5.63,10.15,7.33],[10.75,5.63,13.35,6.2],
+    [9.9,4.65,12.7,5.12],[13.2,3.35,13.4,5.15],[.55,13.35,2.95,13.85],
+    [13.05,13.35,15.45,13.85],[7.5,13.35,8.5,14.6],[.4,15.85,15.6,15.95]
+], [
+    [11.05,3.35,11.25,5.15],[7,4.68,9.3,5.12],[9.6,4.68,10.9,5.12],
+    [11.35,4.62,13.35,5.12],[5.4,5.6,5.5,6.35],[5.4,7.35,5.5,14.4],
+    [5.5,7.75,6.4,7.85],[7.6,7.75,11.9,7.85],[13.3,7.75,15.6,7.85],
+    [10.3,7.85,10.4,14.4],[5.6,5.63,10.6,6.12],[10.7,5.63,12.85,6.22],
+    [.45,7.4,1.05,9.9],[2.6,8.2,3.6,10.2],[3.05,12.3,3.95,13.2],
+    [5.55,7.95,6.25,10.9],[7.3,8.7,8.5,10.3],[7.2,11.4,8.5,12.9],
+    [5.6,13.35,6.5,14.2],[9.6,7.95,10.25,12.3],[14.65,7.95,15.55,11.4],
+    [14.5,11.6,15.55,13.3],[12.4,9,13.3,11.4],[10.45,7.95,11.15,13.5],
+    [11.9,13.75,13.9,14.2],[7.1,.5,7.6,2.6],[11.3,.45,11.65,2.9],[12.8,.45,13.15,2.9]
+]];
+for (const f of [1,2,3]) {
+    const a = obstacles[f], door = f===1 ? 12.25 : 13.65;
+    a.push([0,0,16,.4],[0,0,.4,16],[15.6,0,16,16],[.4,3.1,5.7,3.35],
+        [6.7,3.1,7.3,3.35],[13.4,3.1,13.95,3.35],[15.05,3.1,15.6,3.35],
+        [6.8,.4,7.05,3.35],[9.15,.4,9.6,3.35],[13.2,.4,13.4,3.35],
+        [2.5,3.3,2.7,5.3],[.4,5.3,.9,5.6],[2,5.3,2.7,5.6],[4.2,5.15,door,5.6],
+        [f===1?13.35:14.65,5.15,15.6,5.6]);
+    if(f===2) a.push([.4,13.1,3.08,13.3],[4.62,13.1,11.38,13.3],[12.92,13.1,15.6,13.3]);
+    else a.push([.4,14.36,6.75,14.56],[9.25,14.36,15.6,14.56]);
+    for(const x of [5.65,10.35]) a.push([x-.23,14.21,x+.23,14.67]);
+}
+for(const x of [5.05,8,10.95]) obstacles[2].push([x-.5,9.4,x+.5,12.2]);
+for(const x of [1.45,14.55]) for(const y of [8.05,9.4,10.75,12.1])
+    obstacles[2].push([x-.32,y-.32,x+.32,y+.32]);
+for(let i=0;i<3;i++) for(let j=0;j<4;j++)
+    obstacles[2].push([5.24+j*1.2,5.78+i*.85,5.52+j*1.2,6.08+i*.85]);
+
+const start=performance.now();
+function run(mode, hz) {
+    let people;
+    const floors={1:{visible:mode!==2},2:{visible:mode!==1},3:{visible:!mode}};
+    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r){
+        people ??= [...gs,a,b,Object.assign(r,{id:3})];
+    }});
+    const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode||null,open:true};
+    let min=99,max=0,arrivals=0,entered=0;
+    const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
+    for(let tick=1;tick<=1200*hz;tick++){
+        if(mode==='switch') {
+            info.floor = Math.floor((tick-1)/(hz*300))%2+1;
+            floors[1].visible=info.floor===1;
+            floors[2].visible=info.floor===2;
+        }
+        crew.update(1/hz,info);
+        const fail=msg=>{throw Error(mode+'F '+tick/hz+'s '+msg+' '+people.filter(p=>p.active).map(show).join(' '));};
+        let n=0;
+        for(const p of people){
+            if(p.active && p.floor===2 && !p.inLift) n++;
+            if(p.active && p.inLift) {
+                lift.set(p,(lift.get(p)||0)+1);
+                if(lift.get(p)>90*hz) fail('電梯停滯 '+show(p));
+            } else lift.delete(p);
+            if(tick===1 && p.state==='seated2F') seated.add(p);
+            if(p.state!=='seated2F') seated.delete(p);
+            if(p.active===false || p.inLift || (p.id<10 && !floors[p.floor].visible)){
+                still.delete(p);continue;
+            }
+            const {x,y,floor:f}=p;
+            if(!Number.isFinite(x+y) || x<0 || x>16 || y<0 || y>(f===1?22:16)) fail(show(p));
+            const r=p.id===3 ? .27 : .16;
+            for(const [a,b,c,d] of obstacles[f])
+                if(x>a-r && x<c+r && y>b-r && y<d+r) fail(show(p)+' 撞 '+[a,b,c,d]);
+            const prev=still.get(p);
+            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F'){
+                if(!prev && p.active && tick>1) f===2?arrivals++:entered++;
+                still.set(p,{x,y,f,tick});
+            } else if(tick-prev.tick>90*hz) fail('停滯 '+show(p));
+            for(const o of people){
+                if(o.id>=p.id || o.active===false || o.inLift || o.floor!==f) continue;
+                const key=p.id*100+o.id;
+                if((x-o.x)**2+(y-o.y)**2<.35**2){
+                    const t=near.get(key);
+                    const count=t?.tick===tick-1?t.count+1:1;
+                    near.set(key,{tick,count});
+                    if(count>hz) fail('重疊 '+show(p)+' '+show(o));
+                }
+            }
+        }
+        if(mode!=='switch' || info.floor===2) {
+            min=Math.min(min,n);max=Math.max(max,n);
+        }
+    }
+    if(seated.size) throw Error('開場客人未輪替');
+    console.log({mode,hz,min,max,arrivals,entered});
+    if(mode!==1 && (!arrivals || min<7 || max>10)) throw Error('二樓補客異常');
+    if(mode!==2 && !entered) throw Error('一樓沒有進客');
+}
+for(const hz of [10,20,30,60]) for(const mode of [0,1,2]) run(mode,hz);
+run('switch',20);
+console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');
