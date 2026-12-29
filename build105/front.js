@@ -268,18 +268,15 @@ window.Front105 = function (T, k, out, shell, park) {
             const l = x - face*w/2, r = x + face*w/2, d = y - h/2, t = y + h/2, at = U.length;
             P.push(l, d, z, r, d, z, r, t, z, l, d, z, r, t, z, l, t, z); for (let i = 0; i < 6; i++) N.push(0, 0, face); U.push(...uvs(name)); return at;
         };
-        const list = wcDoors.filter(d => d.f === f);
-        for (const d of list) {                                          // 走道牆面 y=3.35：門正上方一塊
-            const x = (d.a + d.z)/2 - 8; b.box('black', x, d.h + .06, 3.365 - 8, .78, .22, .025);
-            signs.push([d, art('free', x, d.h + .17, 3.3785 - 8, .72, .18)]);
+        // 每間門楣只有一塊牌，圖示與狀態共用底板。
+        for (const d of wcDoors.filter(d => d.f === f)) {
+            const x = (d.a + d.z)/2 - 8, y = d.h + .19, z = 3.365 - 8;
+            b.box('black', x, y - .13, z, .98, .26, .025);
+            art('wc', x - .36, y, z + .0135, .21, .21);
+            signs.push([d, art('free', x + .115, y, z + .0135, .72, .18)]);
         }
-        if (list.length) {                                               // 廁所在牆後面，走道口朝店裡的牆（y=5.6）再放一塊
-            const u = f === 3 ? .68 : 1, w = .46 + list.length*1.12*u, x0 = (f === 3 ? 4.23 : 4.45) - 8, z = 5.6 - 8;
-            b.box('black', x0 + w/2, 2.54, z + .016, w, .42, .03); art('wc', x0 + .23, 2.75, z + .0335, .36, .36);
-            list.forEach((d, n) => signs.push([d, art('free', x0 + .44 + (n + .5)*1.12*u, 2.75, z + .0335, 1.08*u, .27*u)]));
-        }
-        // 逃生燈 [x, 底高, y, 有沒有箭頭, 朝向]：逃生梯門上、走道口指路、一樓大門內側、後門外。打烊、晚上都亮
-        const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], [f === 3 ? 4.76 : 4.95, 3.08, 5.615, 1, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
+        // 只留門上的出口燈，不在櫃檯牆面重複指示。
+        const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
         for (const [px, py, pz, arrow, face] of exits) {
             const h = arrow ? .38 : .3, w = h*(arrow ? 2.5 : 1.5), z = pz - 8;
             b.box('green', px - 8, py - .02, z, w + .04, h + .04, .025); art(arrow ? 'left' : 'exit', px - 8, py + h/2, z + face*.0145, w, h, face);

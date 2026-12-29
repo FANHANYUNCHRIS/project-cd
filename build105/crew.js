@@ -158,7 +158,18 @@ window.Crew105 = function (T, opts) {
     ];
     // 要買麵包的先到餐盤架拿餐盤和夾子，再開始逛
     const TRAY_IN = [[9.20, 12.10], [9.92, 11.40]], TRAY_OUT = [[9.92, 12.10], [10.30, 12.72]];
-    // 廁所：一樓一間（走客人電梯旁的走道進去），二樓兩間，出來再到洗手台洗手
+    // 廁所：一樓一間（走客人電梯旁的走道進去），二樓三間，出來再到洗手台洗手
+    // 以隔間內側為界，離開門檻才恢復綠燈。
+    function occupied(p) {
+        if (p.y <= .4 || p.y >= 3.225) return;
+        if (p.floor === 1 && p.x > 7.05 && p.x < 9.15) live.wc1 = true;
+        if (p.floor === 2) {
+            if (p.x > 7.05 && p.x < 9.15) live.wc2a = true;
+            if (p.x > 9.6 && p.x < 10.65) live.wc2b = true;
+            if (p.x > 11.9 && p.x < 13.2) live.wc2c = true;
+        }
+        if (p.floor === 3 && p.x > 9.6 && p.x < 11.05) live.wc3 = true;
+    }
     const WC1 = { in: [[3.45, 9.20], [3.45, 4.20], [7.80, 4.20], [7.80, 2.45]], out: [[7.80, 4.20], [3.15, 4.20], [3.10, 9.60], [4.40, 11.55], ...[[7.30, 11.55], [7.30, 14.00], [7.30, 21.75]]] };
     const WC2 = { hall: [[3.55, 9.06], [3.55, 6.50], [3.45, 4.10]], doors: [7.80, 10.12, 12.52], back: [[3.10, 4.10], [2.85, 7.25], [2.85, 8.48]], sinks: [10.40, 11.30, 12.20] };
     const wcUser = [-1, -1, -1];                            // 二樓每間目前是誰
@@ -1856,11 +1867,18 @@ window.Crew105 = function (T, opts) {
 
         live.count = 0;
         const report = p => { const q = live.people[live.count++]; q.floor = p.floor; q.x = p.x; q.y = p.y; };
-        for (const g of guests) if (g.active && !g.away) report(g);
-        for (const p of [barista, baker, helper, cashier, roaster, office, robot, bin, cleaner]) if (!p.away && !p.hidden && !(p.inLift && p !== robot && p !== bin)) report(p);
+        // 人真的在隔間裡才亮「使用中」，走道和預約中的人不算。
+        live.wc1 = live.wc2a = live.wc2b = live.wc2c = live.wc3 = false;
+        for (const g of guests) if (g.active) {
+            if (!g.away) report(g);
+            if (!g.away || g.state === 'inWC') occupied(g);
+        }
+        for (const p of [barista, baker, helper, cashier, roaster, office, robot, bin, cleaner]) {
+            if (p.away || (p.inLift && p !== robot && p !== bin)) continue;
+            if (p !== robot && p !== bin && p !== cleaner) occupied(p);
+            if (!p.hidden) report(p);
+        }
         live.open = isOpen;
-        live.wc1 = guests.some(g => g.active && g.floor === 1 && g.state === 'inWC');
-        live.wc2a = wcUser[0] >= 0; live.wc2b = wcUser[1] >= 0; live.wc2c = wcUser[2] >= 0; live.wc3 = !!kitchen.locks.wc3;
 
         if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner, [helper, cashier, roaster, office], bin, goods);
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）

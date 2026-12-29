@@ -72,6 +72,9 @@ def ground2(p, o, bg0, i, short=False):
         L, k = nd.label((lum > 175) & (sat < 26) & cold & ~bg)
         for q, b in enumerate(nd.find_objects(L), 1):
             if b[0].start > 440 and b[0].stop < 600: bg |= L == q
+        for lim in (150, 175, 195, 210):      # 描線圍住的白色是袖子，不是背景（袖口比原本的長袖寬，會被誤認）；門檻一路往上，描線淡的地方也擋得住
+            L, k = nd.label((lum > lim) & (ys > 300) & (ys < 480)); n_ = np.bincount(L.ravel(), minlength=k + 1); b_ = np.bincount(L.ravel(), weights=bg.ravel() * 1., minlength=k + 1)
+            cloth = (n_ > 700) & (b_ < n_ * .5); cloth[0] = False; bg &= ~cloth[L]
     return bg
 
 def cut(p, i, bg):
@@ -303,11 +306,17 @@ def extra(i):
         d = fg & (lum < 120) & (p.max(2) - p.min(2) < 40) & (ys >= 345) & (ys < 480) & (diff > 7)       # 垂到身上的馬尾
         t = nd.binary_opening(nd.binary_closing(d, W8), np.ones((3, 3))) | (lab == 1); L, k = nd.label(t, W8)
         keep = np.unique(L[(lab == 1) & (ys < 344)]); t = np.isin(L, keep[keep > 0]) & (L > 0); tail = t & (ys >= NECK - 4)
-        core = nd.binary_erosion(t, W8) ; band = nd.binary_dilation(t, W8, iterations=2) & ~t & (ys >= NECK - 4) & (lumB > 120)
-        hc = near(core, p)[0]; hl = hc @ [.299, .587, .114]; mat = np.clip((lumB - lum) / np.maximum(lumB - hl, 30), 0, 1) * band      # 馬尾邊緣：只留頭髮的量，不帶到衣服的白
-        head = (ys < NECK) & fg
-        lab[t] = 1; lab[band & ~head] = 1; col = np.where((band & ~head)[..., None], hc, p)
-        a = np.where(ys < NECK, al, 0); a = np.maximum(a, np.where(tail, al, 0)); a = np.maximum(a, np.where(ys >= NECK, mat, 0))
+        disk = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3; low = ys >= NECK - 4
+        big = nd.binary_opening(t, disk); t = np.where(low, nd.binary_dilation(big, W8, iterations=3) & t, t)      # 去掉黏在髮絲旁的上衣描線
+        bodyline = nd.maximum_filter(lumB, 9) > 150; q = src[z]; lq = nd.gaussian_filter(q @ [.299, .587, .114], .5); ref = nd.percentile_filter(lumB, 60, 5)
+        core = nd.binary_erosion(t, W8, iterations=2) & (lq < 95); hc = near(core, q)[0]
+        mat = np.clip((ref - 40 - lq) / np.maximum(ref - 40 - 78, 20), 0, 1) * nd.binary_dilation(t, W8, iterations=2)      # 照原圖明暗算柔邊，不用硬邊的遮罩
+        mat = np.where(ref > 135, np.maximum(mat, nd.binary_erosion(t, W8, iterations=2)), np.clip((nd.gaussian_filter(t * 1., 1) - .5) * 1.8 + .5, 0, 1))
+        line = nd.binary_dilation(lumB < 140, W8) & ~nd.binary_dilation(big, W8, iterations=1) & (lumB > 60) | (nd.minimum_filter(lumB, 5) < 110) & ~nd.binary_dilation(big, W8, iterations=1) & bodyline
+        mat = np.where(line, 0, mat)      # 上衣自己的描線不算頭髮
+        w = np.clip((ys - (NECK - 4)) / 4., 0, 1) * (nd.binary_dilation(t, W8, iterations=3) | (ys >= NECK)); a = al * (1 - w) + mat * w
+        lab[(mat > .05) & (ys >= NECK)] = 1; lab[(ys >= NECK) & (mat <= .05)] = 0
+        col = np.where(((mat < .9) & ((ys >= NECK) | (ys >= NECK - 2) & t))[..., None], hc, np.where((ys >= NECK - 2)[..., None], q, p))
         if i in (6, 7):
             e = fg & (ys > 245) & (ys < 292) & (p[..., 0] - p[..., 1] > 8) & (p[..., 2] - p[..., 1] > 2) & (lum < 175); w = nd.gaussian_filter(e * 1., .7)[..., None]
             br = p.copy(); br[..., 1] = p[..., 1] * 1.02 + 3; br[..., 2] = np.minimum(p[..., 2], p[..., 1] * .98); col = col * (1 - w) + br * w
@@ -507,10 +516,10 @@ def one(job):
                 put('腿-%s-%s' % (b, shoe), i, r, base, 3)
     return i, got
 
-# 馬尾蓋在腰上的三格：髮尾的形狀（放大三倍、左上角在 (64,130) 的座標）；框內、形狀外的是裙頭，不是頭髮
-TAIL = {('髮-雙馬尾', 3): ((80, 350), [(175, 0), (175, 292), (188, 292), (213, 270), (212, 310), (190, 361), (205, 364), (250, 338), (300, 302), (322, 268), (330, 0)]),
-        ('髮-雙馬尾', 5): ((140, 412), [(150, 0), (155, 250), (165, 300), (205, 342), (262, 350), (288, 365), (298, 361), (268, 300), (270, 280), (292, 298), (302, 294), (302, 0)]),
-        ('髮-單馬尾', 4): ((75, 400), [(150, 0), (150, 250), (160, 290), (195, 335), (225, 338), (272, 364), (286, 362), (268, 333), (300, 305), (324, 260), (324, 0)])}
+# 馬尾蓋在腰上的三格：裙頭以下（y 229 起，成品座標）每一束髮尾的形狀，照原圖描的；形狀外的是裙頭，不是頭髮
+TAIL = {('髮-雙馬尾', 3): ((92, 192), [[(139, 228), (137.5, 232), (134.5, 241), (128.5, 250), (131, 250), (141, 245.5), (149, 238), (154, 231), (155.5, 228)], [(159.5, 228), (158, 232), (155, 241), (160, 238), (163.5, 232), (165.5, 228)]]),
+        ('髮-雙馬尾', 5): ((108, 206), [[(121, 228), (122.5, 232), (127, 238), (131, 242.5), (137.5, 248), (131.5, 240), (128.5, 234), (127, 228)], [(130, 228), (132, 232), (138, 239), (146, 245.3), (155, 249.8), (161.5, 251), (156, 246), (152, 239), (149.5, 232), (148.5, 228)], [(157, 228), (164, 231), (164, 228)]]),
+        ('髮-單馬尾', 4): ((80, 205), [[(121, 228), (123, 232), (128, 239), (133, 244), (130.5, 238), (128, 232), (126.7, 228)], [(133.5, 228), (135.5, 232), (139, 237.3), (145, 244.8), (153, 250.5), (160, 252), (155, 247), (151.5, 241), (149, 235), (150, 231), (151, 228)], [(168, 228), (166.5, 232), (163, 237), (157, 242), (153, 244), (157, 237), (160, 232), (161.5, 228)]])}
 
 def tidy(n, a, m, i):
     """最後收尾（直接改一格成品）：手心裡孤立的小黑點、大腿接縫的細小透底。"""
@@ -527,8 +536,11 @@ def tidy(n, a, m, i):
         lum = a[..., :3] @ [.299, .587, .114]; bad = (lum > 135) & (m == 1); bad[:166] = False; a[bad, 3] = 0      # 髮絲間夾到的白上衣
         if (n, i) in TAIL:
             from PIL import ImageDraw
-            (x0, x1), pts = TAIL[n, i]; k = Image.new('L', (CW * 4, CH * 4)); ImageDraw.Draw(k).polygon([((x / 3 + 64) * 4, (y / 3 + 130) * 4) for x, y in pts], fill=255)
-            k = np.array(k.resize((CW, CH), Image.BOX)) / 255.; z = np.s_[130 + 88:, 64 + x0 // 3:64 + x1 // 3]; a[..., 3][z] = (a[..., 3] * k)[z].astype(np.uint8)
+            (x0, x1), polys = TAIL[n, i]; k = Image.new('L', (CW * 4, CH * 4))
+            for pts in polys: ImageDraw.Draw(k).polygon([(x * 4, y * 4) for x, y in pts], fill=255)
+            k = np.array(k.resize((CW, CH), Image.BOX)) / 255.; z = np.s_[229:, x0:x1]; a[..., 3][z] = (255 * k)[z].astype(np.uint8); m[z] = np.where(k[z] > .3, 1, 0)
+    if n[0] == '髮':      # 離開頭髮的碎點
+        L, k = nd.label(a[..., 3] > 60, W8); keep = (nd.sum(a[..., 3] > 60, L, range(k + 1)) > 60)[L] & (L > 0); a[~nd.binary_dilation(keep, W8, iterations=2), 3] = 0
     if n[0] == '腿':
         s = a[..., 3] > 215; h = nd.binary_fill_holes(s) & ~s; h[:300] = 0; h[336:] = 0; L, k = nd.label(h, W8)
         h = (nd.sum(h, L, range(k + 1)) < 60)[L] & (L > 0)

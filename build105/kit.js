@@ -8,7 +8,7 @@ window.Kit105 = function (T) {
         white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
         glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
         cyan: M(0x3CCFD3, .5), pink: M(0xF5B8C9, .5), kraft: M(0xc79a63, .75), bread: M(0xc98a45, .8), cream: M(0xf6ead2, .7), coffee: M(0x4a2f20, .7),
-        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xe3b341, .8), turf: M(0x74ad55, 1), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
+        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xe3b341, .8), turf: M(0x74ad55, 1), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0xffffff, .29, 0), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
     };
     mat.footShade = new T.MeshBasicMaterial({color:0x151820, transparent:true, opacity:.14, depthWrite:false});
     // 人物共用材質副本，以每個實例的覆蓋率淡出，保留原尺寸與深度遮擋。
@@ -109,19 +109,36 @@ window.Kit105 = function (T) {
     });
     /* 環河：從 12 點鐘分兩邊流到 6 點鐘。淺灘看得到河床，中間深，水紋順著流、岸邊碎浪、下雨有雨圈、晚上映燈 */
     mat.river = new T.MeshStandardMaterial({color:0xffffff, roughness:.34, metalness:0});
-    mat.river.onBeforeCompile = s => {
+    // 池塘沿用環河的天色、雨量與時鐘。靜水波速較慢，依當地岸線算深淺。
+    mat.water.customProgramCacheKey = () => 'pond110';
+    mat.water.onBeforeCompile = s => waterShader(s, true);
+    mat.river.onBeforeCompile = s => waterShader(s, false);
+    function waterShader(s, pond) {
         Object.assign(s.uniforms, {rvT:river.time, rvRain:river.rain, rvNight:river.night, rvSky:river.sky});
-        s.vertexShader = 'attribute vec2 flow105; varying vec2 vFlow; varying vec3 vSee;\n' + s.vertexShader.replace('#include <begin_vertex>',
-            '#include <begin_vertex>\nvFlow = flow105; vSee = (modelMatrix*vec4(transformed,1.)).xyz;');
+        s.vertexShader = (pond ? '' : 'attribute vec2 flow105; ') + 'varying vec2 vFlow; varying vec3 vSee;\n' + s.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\nvFlow = ' + (pond ? 'transformed.xz' : 'flow105') + '; vSee = (modelMatrix*vec4(transformed,1.)).xyz;');
         s.fragmentShader = `uniform float rvT, rvRain, rvNight; uniform vec3 rvSky; varying vec2 vFlow; varying vec3 vSee;
             float h2(vec2 p){ p=fract(p*vec2(.1031,.1130)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
             float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
             ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
             float glint = 0.;
             {
+                float tick = rvT * ${pond ? '0.24' : '1.0'};
                 float far = clamp(length(vSee-cameraPosition)/260.,0.,1.), e = 1.-abs(vFlow.y)/3.3;             // e：0 岸邊、1 河心
-                float wob = vn(vec2(vFlow.x*.16,vFlow.y*.5))-.5, u = vFlow.x-rvT*.95, y = vFlow.y+wob*1.2;
-                float a = vn(vec2(u*.55,y*2.1)), b = vn(vec2((vFlow.x-rvT*.62)*1.25+7.,y*4.2+a*1.3)), c = vn(vec2((vFlow.x-rvT*1.3)*.2,y*1.3+3.));
+                ${pond ? `
+                vec2 q = vFlow - vec2(40.,-33.);
+                if (vFlow.y < 0.) {
+                    float basin = min(length((q-vec2(-2.7,0.))/vec2(3.6,4.2)),length((q-vec2(3.,0.))/vec2(3.6,4.2)));
+                    e = 1. - basin + .15;
+                } else {
+                    vec2 p = vec2(abs(vFlow.x),vFlow.y-40.);
+                    float a0 = clamp(atan(p.y,p.x),-.418879,.418879);
+                    e = 1.-length(p-17.6*vec2(cos(a0),sin(a0)))/1.25;
+                }
+                e = clamp(e,0.,1.);
+                ` : ''}
+                float wob = vn(vec2(vFlow.x*.16,vFlow.y*.5))-.5, u = vFlow.x-tick*.95, y = vFlow.y+wob*1.2;
+                float a = vn(vec2(u*.55,y*2.1)), b = vn(vec2((vFlow.x-tick*.62)*1.25+7.,y*4.2+a*1.3)), c = vn(vec2((vFlow.x-tick*1.3)*.2,y*1.3+3.));
                 float deep = smoothstep(.02,.62,e+wob*.45), w = a*.5+b*.3+c*.2;
                 vec3 bed = mix(vec3(.30,.36,.27),vec3(.52,.54,.42),vn(vFlow*vec2(3.1,3.7))*(1.-far*.6));          // 河床石子
                 vec3 water = mix(vec3(.10,.52,.52),vec3(.010,.25,.38),deep);
@@ -130,7 +147,7 @@ window.Kit105 = function (T) {
                 vec3 look = normalize(cameraPosition-vSee); float fres = pow(1.-clamp(look.y,0.,1.),2.6);
                 k = mix(k,rvSky*(.75+.45*c),clamp(.07+fres*.68,0.,.75)*(.75+.5*(b-.5)));                          // 映天空
                 float lap = .10+.07*sin(rvT*1.1+vFlow.x*.35)+.16*(b-.5);
-                k = mix(k,vec3(.86,.93,.93),(1.-smoothstep(lap*.4,lap+.035,e))*.62);                             // 岸邊碎浪
+                k = mix(k,vec3(.86,.93,.93),(1.-smoothstep(lap*.4,lap+.035,e))*${pond ? '.12' : '.62'});                             // 岸邊碎浪
                 k = mix(k,vec3(.86,.93,.93),smoothstep(.72,.92,b*.6+a*.4)*.22*smoothstep(.1,.4,e));             // 河心偶爾的白花
                 glint = smoothstep(.80,.93,a*.42+b*.58)*(1.-rvNight)*(1.-rvRain)*(1.-far*.5);
                 if (rvRain>.01) { vec2 q=vSee.xz*1.7, i=floor(q); float r=h2(i), t=fract(rvT*(.9+r*.5)+r*7.); vec2 o=fract(q)-.5-.22*vec2(h2(i+3.)-.5,h2(i+9.)-.5);

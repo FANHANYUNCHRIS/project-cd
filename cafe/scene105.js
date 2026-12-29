@@ -173,7 +173,7 @@ function start() {
         o.material.emissive.copy(m.color);
     });
     const wet = ['asphalt','paving','grass','grass2','stone','deck'].map(k=>[outdoor.mat[k],outdoor.mat[k].color.clone()]);
-    let wind=0, dirty=true, ready=false, interacted=performance.now(), hush=0;
+    let wind=0, dirty=true, ready=false, interacted=performance.now();
     const used=()=>{
         interacted=performance.now();
         if (!document.body.classList.contains('knows')) {
@@ -253,17 +253,24 @@ function start() {
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
-    let az, el, distance, base, crossing=false, frames = 0, elapsed = 0, grace = 2, locked=0;
+    let az, el, distance, base, wheelGoal=null, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
+    let floorFit = 0;
     const reset = () => {
-        focused=null; dirty=true;
+        focused=null; wheelGoal=null; dirty=true;
         camera.clearViewOffset();
         az = floor === 3 ? .52 : 0;
-        el = room() ? .92 : floor === 3 ? .34 : .12;
-        target.set(0, heights[floor]+(room() ? .6 : 0), floor===4 ? 2 : 0);
+        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .34 : .12;
+        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : 0);
         base = Math.max(1,1/camera.aspect);
-        distance = floor===3 ? 720 : (floor===4 ? 68 : room() ? 54 : 66)*base;
+        distance = floor===3 ? 720 : 66*base;
+        if (room()) {
+            // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
+            const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
+            const halfTan = Math.tan(11*Math.PI/180);
+            floorFit = distance = Math.max(garage ? 46 : 28, halfWidth/(.92*halfTan*camera.aspect) + depth*Math.cos(el));
+        }
         if (!floor && camera.aspect>=1) {
             // 同舊版正面外觀，以 22 度視角對齊屋頂。
             const span = 2*Math.tan(11*Math.PI/180);
@@ -318,13 +325,15 @@ function start() {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
     }
-    function show(n, wheel) {
-        const prev = distance, angle = az, pitch = el, was = room();
-        if(wheel) hush=performance.now()+400;
+    function show(n, byZoom=false) {
+        // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
+        const widening = byZoom && floor===0 && n===3;
+        const previous = wheelGoal ?? distance;
         floor = n;
-        reset();
-        if (crossing && wheel && !was && !room()) { distance=prev; az=angle; el=pitch; }
-        crossing=false;
+        if (!widening) {
+            reset();
+            if (byZoom && n===0) distance=Math.max(distance,previous);
+        }
         for (const [key,g] of Object.entries(shell)) {
             if (key==='car') continue;
             g.visible = room() ? key===room() || key==='surface' : key!=='B1';
@@ -400,15 +409,17 @@ function start() {
         }
         return key;
     }
-    function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,room() ? .22 : .04,1.54); }
-    function magnify(f){
+    function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,0,1.54); }
+    // 只有拉遠才切換場景。放大永遠留在目前樓層或全景。
+    function magnify(f, wheel=false){
         used(); dirty=true;
-        if(performance.now()<hush)return;
-        distance=T.MathUtils.clamp(distance*f,3,780);
-        if(room() && distance>82*base) cafeGo(0);
-        else if(!floor && distance<43*base) cafeGo(-1);
-        else if(!floor && distance>145*base) { crossing=true; cafeGo(3); }
-        else if(floor===3 && distance<145*base) { crossing=true; cafeGo(0); }
+        const next=T.MathUtils.clamp((wheel ? wheelGoal ?? distance : distance)*f,3,780);
+        if(wheel && !calm) wheelGoal=next;
+        else { wheelGoal=null; distance=next; }
+        if (f>1) {
+            if (room() && next>=floorFit*1.45) cafeGo(0);
+            else if (floor===0 && next>=145*base) cafeGo(3);
+        }
     }
     function pan(dx,dy){
         used(); dirty=true;
@@ -438,7 +449,7 @@ function start() {
             e.preventDefault();
             if(e.buttons&4)return;
             const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-            magnify(Math.exp(T.MathUtils.clamp(delta,-220,220)*.001));
+            magnify(Math.exp(T.MathUtils.clamp(delta,-160,160)*.0005),true);
         });
         listen('pointerdown',e=>{
             const button=e.ctrlKey && e.button===0?2:e.button;
@@ -530,10 +541,10 @@ function start() {
         if(!item){if(focused)reset();return;}
         focused=item;
         item.box.getCenter(target);
-        distance=(floor===5?27:16)*base;
+        wheelGoal=null; distance=(floor===5?27:16)*base;
         el=.8; dirty=true; offset();
     }
-    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
+    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);wheelGoal=null;distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     let beat=0;
     const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
@@ -648,7 +659,37 @@ function start() {
     const tint2=new T.Color();
     let last=performance.now();
     const eye = new T.Vector3(), aim = new T.Vector3();
-    const ground=v=>Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
+    const ground=v=>!world || Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
+    const viewCenter = new T.Vector3();
+    // 低視角留在該樓外緣，俯視高於樓頂後才可移到平面內。補間途中也檢查。
+    function protectCamera(v, center) {
+        const basement=floor===4, outdoor=!room();
+        const bottom=outdoor?0:heights[floor];
+        const top=bottom+(outdoor?19:basement?3.8:floor===1?5.5:4.7);
+        const margin=Math.max(.65,camera.near*1.4);
+        const w=(basement?12:8.5)+margin, z0=basement?2.6:0, d=(basement?10.6:outdoor?11:9)+margin;
+        if(v.y<top+margin && Math.abs(v.x)<w && Math.abs(v.z-z0)<d){
+            const dx=v.x-center.x, dz=v.z-center.z;
+            const len=Math.hypot(dx,dz);
+            if(Math.abs(center.x)>w || Math.abs(center.z-z0)>d){
+                // 觀察點已移到店外，沿原路退到同側外牆，避免跳到對面。
+                const fx=Math.abs(center.x)>w?(center.x-Math.sign(center.x)*w)/(-dx):0;
+                const fz=Math.abs(center.z-z0)>d?(center.z-z0-Math.sign(center.z-z0)*d)/(-dz):0;
+                const t=Math.max(0,Math.max(fx,fz)-.001);
+                v.x=center.x+dx*t; v.z=center.z+dz*t;
+            }
+            else if(len<.01 || v.y-center.y>len*1.6 || v.y>top) v.y=top+margin;
+            else {
+                const ux=dx/len, uz=dz/len;
+                const tx=Math.abs(ux)<1e-6?Infinity:(Math.sign(ux)*w-center.x)/ux;
+                const tz=Math.abs(uz)<1e-6?Infinity:(Math.sign(uz)*d+z0-center.z)/uz;
+                const exit=Math.min(tx,tz)+.001;
+                v.x=center.x+ux*exit; v.z=center.z+uz*exit;
+            }
+        }
+        const surface=outdoor?ground(v):bottom;
+        v.y=Math.max(v.y,surface+Math.max(1.55,margin*.5));
+    }
     let first=true, settled=false, prepared=false, siteReady=false;
     document.addEventListener('visibilitychange',()=>{
         last=performance.now();grace=2;frames=elapsed=locked=0;
@@ -657,6 +698,11 @@ function start() {
         if(stopped)return;
         if(t-interacted>3000 && t-last<14){requestAnimationFrame(draw);return;}
         const dt=Math.min(.25,(t-last)/1000);last=t;
+        if(wheelGoal!==null){
+            distance += (wheelGoal-distance)*(1-Math.exp(-18*Math.max(0,dt)));
+            if(Math.abs(wheelGoal-distance)<.001){ distance=wheelGoal; wheelGoal=null; }
+            dirty=true;
+        }
         if (!floor && dirty) {
             inside.F1.visible = inside.F2.visible = inside.F3.visible = distance<95*base;
         }
@@ -701,11 +747,17 @@ function start() {
         front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm,crew?.live.shift.booted ? !crew.live.shift.lit || crew.live.shift.mode==='leave' : !real);
         if(dirty || !settled){
             if(dirty){
-                camera.near=Math.max(.2,Math.min(16,distance*.04));
+                camera.near=Math.max(.2,Math.min(16,distance*.04,1.8+14.2*T.MathUtils.smoothstep(el,0,.12)));
                 camera.fov=floor===3?T.MathUtils.lerp(22,36,clamp((distance-145*base)/400)):22;
                 camera.updateProjectionMatrix();
                 const x=Math.sin(az),z=Math.cos(az);
-                eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(target);
+                viewCenter.copy(target);
+                const level=1-T.MathUtils.smoothstep(el,0,.12);
+                const baseY=wide?ground(target):heights[floor];
+                viewCenter.y=T.MathUtils.lerp(target.y,baseY+1.55,level);
+                eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(viewCenter);
+                protectCamera(eye,viewCenter);
+                if(level>0) viewCenter.y+=level*(eye.y-viewCenter.y-distance*Math.sin(el));
                 scene.fog.near=distance*(1-.5*mist);
                 scene.fog.far=distance+(wide?550:90)*(1-.87*mist);
                 dirty=false;
@@ -713,13 +765,10 @@ function start() {
             const smooth=first || calm?1:1-Math.exp(-12*dt);
             first=false;
             camera.position.lerp(eye,smooth);
-            aim.lerp(target,smooth);
-            if(wide && world){
-                eye.y=Math.max(eye.y,ground(eye)+4);
-                camera.position.y=Math.max(camera.position.y,ground(camera.position)+4);
-            }
-            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(target)<1e-6;
-            if(settled){camera.position.copy(eye);aim.copy(target);}
+            aim.lerp(viewCenter,smooth);
+            protectCamera(camera.position,aim);
+            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(viewCenter)<1e-6;
+            if(settled){camera.position.copy(eye);aim.copy(viewCenter);}
             camera.lookAt(aim);skyDome.position.copy(camera.position);
             const angle=Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);

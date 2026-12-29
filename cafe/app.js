@@ -4,7 +4,7 @@
   const preview105 = true;   // 105 新店是預設畫面（2026-12-29 上線）
   const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, sweets: 1, bread: 1, gifts: 1, beans: 1, help: 5, pickup: 5, recipe: 2, roast: 2, blind: 2, office: 5, ship: 5, service: 5 };   // 小卡屬於哪一層（0＝外觀、5＝三樓，3 是全景）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product sweets bread gifts beans', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
-  const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [680, 0], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], sweets: [600, 0], bread: [600, 0], gifts: [600, 0], beans: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白
+  const SIZE = { brand: [900, 240], news: [900, 240], christmas: [680, 0], goods: [900, 344], help: [900, 360], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], sweets: [600, 0], bread: [600, 0], gifts: [600, 0], beans: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白
   const HOME = Object.keys(SIZE);
   let floor = 0, inner = 1, wheel = false;   // 0＝整棟外觀；inner＝剛剛在哪一層
   let menu = null, now = 0, qty = 1, timer, opened = null, opener = null, waiting = null, busy = false;
@@ -14,9 +14,40 @@
   const usable = () => !!menu && (opened === 'policy' || opened === 'contact' || Site.member());
   // 內容頁的高度照內容量：叉叉和置中都看 --ch
   const fit = () => { const st = document.body.style; st.removeProperty('--ch'); if (opened && SIZE[opened] && !SIZE[opened][1]) st.setProperty('--ch', card(opened).offsetHeight + 'px'); };
-  addEventListener('resize', () => fit());
+  // 用實際排版量可見列數。換頁只隱藏原項目，保留原有商品和政策索引。
+  let pageIndex = 0;
+  function layoutDeck() {
+    if (!Object.hasOwn(PART, opened)) return;
+    const panel = card(opened), list = panel.querySelector('.cards'), header = panel.querySelector('header');
+    const items = [...list.children];
+    let pager = header.querySelector('.pager');
+    if (!pager) {
+      pager = document.createElement('div');
+      pager.className = 'pager';
+      pager.innerHTML = '<button type="button" aria-label="上一頁">‹</button><span aria-live="polite"></span><button type="button" aria-label="下一頁">›</button>';
+      header.append(pager);
+      pager.addEventListener('click', e => {
+        if (!e.target.matches('button')) return;
+        pageIndex += e.target === pager.firstElementChild ? -1 : 1;
+        layoutDeck();
+      });
+    }
+    items.forEach(item => item.hidden = false);
+    const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const rowHeight = Math.max(1,...items.map(item => item.offsetHeight));
+    const size = columns * Math.max(1,Math.floor((list.clientHeight + 1) / rowHeight));
+    const pages = Math.max(1,Math.ceil(items.length / size));
+    pageIndex = (pageIndex + pages) % pages;
+    items.forEach((item,i) => item.hidden = Math.floor(i / size) !== pageIndex);
+    pager.hidden = pages === 1;
+    pager.querySelector('span').textContent = (pageIndex+1) + ' / ' + pages;
+  }
+  addEventListener('resize', () => { fit(); layoutDeck(); });
+  document.fonts.ready.then(layoutDeck);
   function paint() {
-    HOME.forEach(k => { card(k).hidden = k !== opened; }); const [w, h] = SIZE[opened] || [520, 820]; document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', (opened === 'help' && innerWidth > 959 && innerWidth < 1340 ? 364 : h) + 'px'); fit();
+    document.body.classList.toggle('menu-open', Object.hasOwn(PART, opened));
+    HOME.forEach(k => { card(k).hidden = k !== opened; }); const [w, h] = SIZE[opened] || [520, 820]; document.body.style.setProperty('--w', w + 'px'); document.body.style.setProperty('--h', h + 'px'); fit();
+    layoutDeck();
     card('cart').classList.toggle('off', !SITE.includes(opened));
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === (b.closest('.menu') ? part(opened) : opened))));
     $('#close').hidden = !opened || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened); document.body.classList.toggle('has-site', SITE.includes(opened));
@@ -28,7 +59,7 @@
     if (k === 'menu') k = 'goods';
     if (['girl', 'boy'].includes(k)) k = 'office';
     if (!k && !opened) return;
-    const back = opener; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
+    const back = opener; pageIndex = 0; opened = k || null; opener = k ? (from && !from.closest('.panel') ? from : opener) : null; paint();
     if (!bySite) { if (SITE.includes(k)) { if (!enter(k)) waiting = k; } else { waiting = null; Site.close(); } }
     if (k in PLACE && PLACE[k] !== want) go(PLACE[k]); else look();
     if (SITE.includes(k)) { if (usable()) Site.focus(); else $('#site-wait').focus(); return; }
@@ -55,7 +86,9 @@
   if (preview105 && want) go(want);
   window.cafeReady = () => { go(want); window.CafeScene.flavor(now || 0); };   // 立體畫面還沒好就先按了二樓：好了再補上樓
   const leave = n => { if (opened in PLACE && PLACE[opened] !== n) openPanel(null); };
-  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
+  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; openPanel(null); b.focus({ preventScroll: true });
+    if (window.CafeScene?.at() === n && want === n) window.CafeScene.front();
+    else go(n); }));
   window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
   // 鍵盤：上下左右鍵轉、加減鍵遠近
   addEventListener('keydown', e => {
@@ -102,6 +135,9 @@
     $('#cards-help').insertAdjacentHTML('beforeend', m.help.map(([t, more], i) => `<li><button type="button" class="tile" data-help="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[i] || DRAW[2]}</svg><b>${t}</b><span>${more}</span></button></li>`).join(''));
     const line = m.social.find(([t]) => /line/i.test(t)); if (line) { $('#line').href = line[1]; $('#line').hidden = false; }
     $('#social').innerHTML = m.social.map(([t, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('');
+    const helpList = $('#cards-help');
+    const storage = [...helpList.children].find(li => li.querySelector('b')?.textContent.includes('保存'));
+    if (storage) helpList.firstElementChild.after(storage);
     if (!Site.member()) broken(); paint(); show(0); setQty(1); $('#shop').hidden = false; window.cafeMenu = m; if (window.CafeScene) window.CafeScene.menu(m);
     if (waiting) { const k = waiting; waiting = null; if (opened === k) enter(k); }
   };
