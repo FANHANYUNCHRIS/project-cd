@@ -83,7 +83,6 @@ window.Park105 = function (T, k) {
 
     /* ==================== 1. 河流（半徑 84.5～91.5）、兩岸石頭、外綠帶 ==================== */
     pArcSym('stone', 84.2, 91.5, 0, 180, -0.45, 0.10);
-    pArcSym('water', 84.5, 91.35, 0, 180, -0.33, 0.25);
     pArcSym('paving', 91.1, 91.5, 0, 86.8, -0.34, 0.33);
     pArcSym('paving', 91.1, 91.5, 93.2, 180, -0.34, 0.33);
     pArcSym('paving', 84.15, 84.55, 0, 86.5, -0.34, 0.33);
@@ -191,11 +190,7 @@ window.Park105 = function (T, k) {
         b.box('light', xIn, 0.85, zIn, 0.57, 0.06, 0.18, ry);
         b.round('black', xOut, 0.0, zOut, 0.55, 1.18, 0.55, 0.12, ry);
         b.box('steel', xOut, 1.18, zOut, 0.58, 0.05, 0.58, ry);
-        for (let seg = 0; seg < 7; seg++) {
-            const rSeg = 72.4 + seg * 1.08 + 0.54;
-            const [bx, bz] = P(rSeg, deg);
-            b.box(seg % 2 === 0 ? 'red' : 'white', bx, 0.94, bz, 0.12, 0.10, 1.08, ry + Math.PI / 2);
-        }
+        // 欄杆會升降，在 life.js
         b.box('lineW', xStop, 0.01, zStop, 0.32, 0.012, 6.6, ry + Math.PI / 2);
         b.box('black', xMid, 0.0, zMid, 0.45, 0.025, 6.8, ry + Math.PI / 2);
     }
@@ -743,12 +738,8 @@ window.Park105 = function (T, k) {
 
     // 停放車輛（共用底盤與車輪減少重複材質批次，車窗與車燈併入靜態批次）
     const carWhite = [], carGrey = [], carBlack = [], truckSpots = [], motoSpots = [];
-    pushSym(carWhite, 45.1, 0.015, 16.75, -Math.PI / 2, 1);
-    pushSym(carGrey, 45.1, 0.015, 21.75, -Math.PI / 2, 1);
-    pushSym(carBlack, 45.1, 0.015, 26.75, -Math.PI / 2, 1);
+    // 只留最外側這兩台固定的，其他車格由 life.js 的車進進出出；兩台貨車也改成會動的
     pushSym(carWhite, 45.1, 0.015, 38.85, -Math.PI / 2, 1);
-    pushSym(carGrey, 33.6, 0.015, 27.75, Math.PI / 2, 1);
-    pushSym(carWhite, 33.6, 0.015, 32.75, Math.PI / 2, 1);
     const allCars = [...carWhite, ...carGrey, ...carBlack];
     for (const [cx, cy, cz, cry] of allCars) {
         const q = at(cx, cy, cz, cry);
@@ -763,7 +754,6 @@ window.Park105 = function (T, k) {
     }
 
     // 【修正 3】送貨車輛移至兩旁卸貨格（X=-17.75 與 X=+18.15, Z=-32.0，完全遠離 x:-11～11、z:-30～-8 視線廊道）
-    truckSpots.push([LX - 4.35, 0.0, -32.0, 0, 1], [RX + 4.35, 0.0, -32.0, Math.PI, 1]);
     for (const [tx, ty, tz, try0] of truckSpots) {
         const q = at(tx, ty, tz, try0);
         q.box('black', 0, 0.26, -0.2, 2.20, 0.18, 6.40);
@@ -1041,19 +1031,8 @@ window.Park105 = function (T, k) {
         c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85);
     };
     many('car-white', makeCarBody('white'), carWhite);
-    many('car-grey', makeCarBody('grey'), carGrey);
-    many('car-black', makeCarBody('matte'), carBlack);
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
-    many('delivery-truck', c => {
-        c.round('white', 0, 0.44, -0.75, 2.32, 2.15, 4.70, 0.14);
-        c.round('white', 0, 0.40, 2.25, 2.18, 1.65, 1.45, 0.20);
-        for (const wx of [-1.02, 1.02]) {
-            for (const wz of [-1.95, 2.10]) {
-                c.box('white', wx * 1.02, 0.14, wz, 0.27, 0.26, 0.42);
-            }
-        }
-    }, truckSpots);
 
     // 極簡電動機車（1 批，座墊車輪併入靜態批次）
     many('scooter', c => {
@@ -1138,5 +1117,15 @@ window.Park105 = function (T, k) {
     }
     for (let i=0;i<8;i++) pools.push([5*Math.cos(i*Math.PI/4),.32,FZ+5*Math.sin(i*Math.PI/4),0,4]);
     b.many('園區柔光', c=>c.ring('pool',0,0,0,0,1), pools);
-    return b.done();
+    const all = b.done();
+    {   // 環河水面：flow105 記每一點離源頭多遠（公尺）、離河心多遠，水紋才會順著河道轉彎
+        const N = 120, G = [], F = [], add = (side, i, r) => { const d = Math.PI*i/N; G.push(side*r*Math.sin(d), -.075, -r*Math.cos(d)); F.push(88*d, (r - 87.93)*side); };
+        for (const side of [1, -1]) for (let i = 0; i < N; i++) {
+            const q = [[i, 84.5], [i + 1, 84.5], [i + 1, 91.36], [i, 84.5], [i + 1, 91.36], [i, 91.36]];
+            for (const [n, r] of side > 0 ? q : q.reverse()) add(side, n, r);
+        }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('flow105', new T.Float32BufferAttribute(F, 2)); g.computeVertexNormals();
+        const m = new T.Mesh(g, k.mat.river); m.name = '環河水面'; m.receiveShadow = true; all.add(m);
+    }
+    return all;
 };

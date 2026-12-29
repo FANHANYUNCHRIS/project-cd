@@ -8,7 +8,7 @@ window.Crew105 = function (T, opts) {
     const PI = Math.PI, Q = PI / 2;
     const BASE_Y = { 1: 0, 2: 5.5, 3: 10.2 };
     const MAX_GUESTS = 52;
-    const MAX_PEOPLE = 70;                                  // 6 位店員、客人、跟著大人的小孩
+    const MAX_PEOPLE = 90;                                  // 6 位店員、客人、跟著大人的小孩、園區裡走路的人
     const PACE = cfg.pace || 1;                             // 測試用：把停留時間縮短幾倍
 
     let seed = 10509;
@@ -502,7 +502,7 @@ window.Crew105 = function (T, opts) {
         const beat = p.beat;
         const wide = p.wide || 1, deep = 1 + (wide - 1) * 1.35, limb = 1 + (wide - 1) * .7;
         const bob = Math.abs(Math.sin(beat)) * 0.026 * walk;
-        const ground = BASE_Y[p.floor] + (p.dh || 0) + (p.floor === 1 && p.y >= 16 ? .02 : 0);
+        const ground = BASE_Y[p.floor] + (p.dh || 0) + (p.floor === 1 && (p.park || p.y >= 16) ? .03 : 0);
         const wy = ground + bob;
         const wx = p.x - 8, wz = p.y - 8;
         emitWorld(feet, wx, ground + .012, wz, 0, sc);
@@ -1724,6 +1724,8 @@ window.Crew105 = function (T, opts) {
             }
         }
 
+        if (st.walkers) for (const w of st.walkers) emitPerson(w, clock);      // 園區裡走路的人
+
         if (!(robot.inLift && !staffLift.open) && vis[robot.floor] && robot.fade > 0.01) {
             opacity = robot.fade;
             const rx = robot.x - 8, ry = BASE_Y[robot.floor], rz = robot.y - 8;
@@ -1753,5 +1755,5 @@ window.Crew105 = function (T, opts) {
     // 初始化首幀矩陣，確保未呼叫 update 前畫面即完整正確
     update(0, { open: true });
 
-    return { update, root, live };
+    return { update, root, live, newLook };
 };

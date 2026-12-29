@@ -1,0 +1,384 @@
+/* 108 園區動態：公車、生豆貨車、廚餘車、客人的車、走進走出的人、鳥群，還有風和河水的時間。
+   用法：const life = Life105(T, 園區 kit); scene.add(life.root); 每格呼叫 life.update(dt, {hour, now, open, night, wind, rain, crowd, show})。
+   座標：店中心為原點，+z 是店前，單位公尺。環道圓心在原點，角度 0 在店正前方、90 在右邊隧道。車輛一律靠右。
+   哪些是有依據的、哪些是估的：
+   - 公車班距：台北市公車尖峰 7～10 分、離峰 10～15 分、晚上 15～20 分，照時鐘固定發車，兩個方向錯開半班。
+   - 鳥：家燕每秒約 11 公尺、雁鴨約 17、麻雀約 9；日出離巢、日落回巢，白天在樹和河邊覓食；晚上、大雨、強風不飛。
+   - 風：照蒲福風級，每秒 1.6 公尺以下幾乎不動，3.4 起小枝搖，8 以上整棵小樹擺。
+   - 生豆實際大約一週一次、廚餘一天一次，照實排的話幾乎看不到，所以班次縮短成十幾分鐘一趟；客人停車時間也縮短。 */
+window.Life105 = function (T, k) {
+    const D = Math.PI/180, TAU = Math.PI*2, R = Math.random;
+    const root = new T.Group(); root.name = '園區動態';
+    const pick = a => a[Math.floor(R()*a.length)], span = (a, b) => a + (b - a)*R();
+    const O = new T.Object3D(), zero = new T.Matrix4().makeScale(0, 0, 0), tint = new T.Color();
+
+    /* ---------- 模型：同一種車共用一份 ---------- */
+    function pool(label, cap, draw, extra) {
+        const b = k.builder(label);
+        b.many(label, draw, Array.from({length:cap}, () => [0, -99, 0, 0, .0001]));
+        const meshes = b.group.children.slice(); if (extra) meshes.push(...extra(cap));
+        for (const m of meshes) { m.frustumCulled = false; m.castShadow = false; m.count = 0; root.add(m); }
+        let n = 0;
+        return {
+            meshes, start() { n = 0; },
+            put(x, y, z, yaw, s = 1, pitch = 0, roll = 0) {
+                if (n >= cap) return -1;
+                O.position.set(x, y, z); O.rotation.set(pitch, yaw, roll, 'YXZ'); O.scale.setScalar(s); O.updateMatrix();
+                for (const m of meshes) m.setMatrixAt(n, O.matrix);
+                return n++;
+            },
+            end() { for (const m of meshes) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } }
+        };
+    }
+    const paint = ['#f4f4f2', '#c6c9cd', '#25272b', '#f4f4f2', '#8b9096', '#25272b'];
+    const wheels = (c, xs, zs, r = .33) => { for (const x of xs) for (const z of zs) { c.geo('black', new T.CylinderGeometry(r, r, .22, 14).rotateZ(Math.PI/2).translate(x, r, z)); c.geo('steel', new T.CylinderGeometry(r*.55, r*.55, .25, 10).rotateZ(Math.PI/2).translate(x, r, z)); } };
+    const bodyPaint = k.mat.white.clone(); bodyPaint.name = 'carPaint'; bodyPaint.color.set('#ffffff');
+    const carPool = pool('園區轎車', 24, c => {
+        c.box('footShade', 0, .012, 0, 2.05, .004, 4.75);
+        c.box('black', 0, .70, -.15, 1.54, .44, 2.35);
+        c.box('glass', 0, .73, -.15, 1.56, .36, 1.80);
+        c.box('light', 0, .46, 2.24, 1.42, .06, .06); c.box('red', 0, .52, -2.24, 1.46, .06, .06);
+        wheels(c, [-.84, .84], [-1.38, 1.42]);
+    }, cap => {                                             // 車身單獨一批，每台自己的顏色
+        const b = k.builder('車身'); b.round('white', 0, .18, 0, 1.84, .54, 4.52, .32); b.box('white', 0, 1.12, -.18, 1.44, .06, 1.85);
+        const m = new T.InstancedMesh(b.done().children[0].geometry, bodyPaint, cap); m.name = '園區轎車'; m.receiveShadow = true;
+        for (let i = 0; i < cap; i++) m.setColorAt(i, tint.set(paint[0]));
+        return [m];
+    });
+    const carBody = carPool.meshes[carPool.meshes.length - 1];
+    const busPool = pool('低地板電動公車', 3, c => {
+        c.box('footShade', 0, .012, 0, 2.7, .004, 9.9);
+        c.round('white', 0, .28, 0, 2.46, 2.72, 9.5, .28);
+        c.round('black', 0, 1.18, 0, 2.485, 1.12, 9.52, .285);       // 整圈深色玻璃
+        c.round('grey', 0, 3.0, -.4, 1.9, .2, 6.2, .3);              // 車頂電池
+        c.box('light', 0, 2.44, 4.755, 1.5, .24, .02);               // 路線燈
+        for (const x of [-.86, .86]) { c.box('light', x, .62, 4.755, .42, .1, .02); c.box('red', x, .66, -4.755, .4, .12, .02); }
+        for (const z of [2.9, -.5]) { c.box('dark', -1.236, .36, z, .02, 2.05, 1.25); c.box('steel', -1.247, .36, z, .012, 2.05, .035); }   // 右側前後兩道門（車頭朝 +z，右手邊是 -x）
+        wheels(c, [-1.12, 1.12], [-3.0, 3.1], .46);
+    });
+    const vanBox = c => {
+        c.box('footShade', 0, .012, 0, 2.5, .004, 6.5);
+        c.box('black', 0, .26, -.2, 2.2, .18, 6.4);
+        c.round('white', 0, .40, 2.25, 2.18, 1.65, 1.45, .2);
+        c.box('glass', 0, 1.22, 2.96, 1.92, .62, .06); c.box('light', 0, .58, 2.97, 1.75, .08, .05); c.box('red', 0, .52, -3.1, 1.95, .08, .05);
+        wheels(c, [-1.02, 1.02], [-1.95, 2.1], .4);
+    };
+    const beanPool = pool('生豆貨車', 1, c => { vanBox(c); c.round('white', 0, .44, -.75, 2.32, 2.15, 4.7, .14); for (const s of [-1, 1]) c.box('dark', s*1.163, 1.3, -.75, .012, .5, 1.7); });
+    const wastePool = pool('廚餘收運車', 1, c => {
+        vanBox(c); c.round('steel', 0, .5, -.6, 2.2, 1.75, 4.0, .3); c.box('dark', 0, .44, -2.85, 2.05, 1.5, .5);
+        for (const s of [-1, 1]) c.box('green', s*1.104, 1.15, -.6, .012, .34, 1.1);
+    });
+    const sackPool = pool('生豆麻袋與廚餘桶', 8, c => c.round('kraft', 0, 0, 0, .62, .26, .42, .12));
+    const binPool = pool('園區廚餘桶', 4, c => { c.round('dark', 0, .06, 0, .5, .82, .5, .08); c.round('green', 0, .88, 0, .53, .06, .53, .08); });
+    const armPool = pool('後場柵欄', 2, c => { for (let i = 0; i < 7; i++) c.box(i%2 ? 'white' : 'red', 0, -.05, .54 + i*1.08, .12, .1, 1.08); });
+
+    /* ---------- 路線 ---------- */
+    const ring = (r, a, b, step = 3) => { const n = Math.max(1, Math.ceil(Math.abs(b - a)/step)); return Array.from({length:n + 1}, (_, i) => { const d = (a + (b - a)*i/n)*D; return [r*Math.sin(d), r*Math.cos(d)]; }); };
+    const arc = (cx, cz, r, a, b, step = 9) => ring(r, a, b, step).map(([x, z]) => [cx + x, cz + z]);
+    // 折線的轉角修成圓弧；第三個數字是轉角半徑
+    function route(pts) {
+        const P = [];
+        pts.forEach((p, i) => {
+            const a = pts[i - 1], c = pts[i + 1];
+            if (!a || !c || !p[2]) { P.push([p[0], p[1]]); return; }
+            const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lc = Math.hypot(c[0] - p[0], c[1] - p[1]), d = Math.min(p[2], la*.98, lc*.98);
+            const s = [p[0] + (a[0] - p[0])*d/la, p[1] + (a[1] - p[1])*d/la], e = [p[0] + (c[0] - p[0])*d/lc, p[1] + (c[1] - p[1])*d/lc];
+            for (let j = 0; j <= 8; j++) { const t = j/8, u = 1 - t; P.push([u*u*s[0] + 2*u*t*p[0] + t*t*e[0], u*u*s[1] + 2*u*t*p[1] + t*t*e[1]]); }
+        });
+        const Q = [P[0]], L = [0];
+        for (const p of P.slice(1)) { const q = Q[Q.length - 1], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > .05) { Q.push(p); L.push(L[L.length - 1] + d); } }
+        return {Q, L, len:L[L.length - 1]};
+    }
+    function at(r, s, out) {
+        const {Q, L} = r; let lo = 0, hi = L.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= s) lo = m; else hi = m; }
+        const t = (s - L[lo])/(L[hi] - L[lo]);               // 兩端允許往外延伸
+        out[0] = Q[lo][0] + (Q[hi][0] - Q[lo][0])*t; out[1] = Q[lo][1] + (Q[hi][1] - Q[lo][1])*t; return out;
+    }
+    const IN_R = [[122, -1.75], [74.5, -1.75, 7]], IN_L = [[-122, 1.75], [-80, 1.75, 8]];
+    const OUT_L = [[-74.5, -1.75, 7], [-122, -1.75]], OUT_R = [[80, 1.75, 8], [122, 1.75]];
+    const OUTER = 77.75, INNER = 74.25;
+    const BUS = [
+        // 左邊隧道進來 → 外側車道 → 外圈左站 → 右邊隧道出去
+        { stop:[...IN_L, ...ring(OUTER, -80, -42), ...ring(80.9, -34.5, -26.5)], go:[...ring(80.9, -26.5, -22), ...ring(OUTER, -14, 80), ...OUT_R], at:[80.9, -28], platform:83.3, side:-1 },
+        // 右邊隧道進來 → 內側車道 → 內圈右站 → 左邊隧道出去
+        { stop:[...IN_R, ...ring(INNER, 84, 42), ...ring(71.1, 34.5, 26.5)], go:[...ring(71.1, 26.5, 22), ...ring(INNER, 14, -84), ...OUT_L], at:[71.1, 28], platform:68, side:1 }
+    ].map(b => ({...b, stop:route(b.stop), go:route(b.go)}));
+    const rear = [...[[122, -1.75], [82, -1.75, 8]], ...ring(OUTER, 99, 174), [-1.6, -77.4, 6], [-1.6, -64], ...arc(.2, -46.5, 13.6, 200, 270)];
+    const leave = [...arc(.2, -46.5, 13.6, 90, 160), [2, -62, 3], [2, -69.5]];
+    const away = [[2, -69.5], [2, -77.2, 6], ...ring(OUTER, 186, 260), [-82, -1.75, 8], [-122, -1.75]];
+    const JOBS = {
+        bean: { pool:beanPool, wait:[150, 240], every:[14, 24], first:[50, 150],
+            legs:[[...rear, [-13.4, -44.5, 2], [-17.75, -39.6, 4], [-17.75, -32]],
+                [[-17.75, -32], [-17.75, -24.8], ...arc(-12.5, -24.8, 5.25, -90, 90, 12), [-7.25, -41.5, 6], [13.8, -41.5, 5], [13.8, -46], ...leave], away] },
+        waste: { pool:wastePool, wait:[70, 110], every:[11, 19], first:[200, 420],
+            legs:[[...rear, [-13.4, -41.5, 5], [7.65, -41.5, 6], [7.65, -25], ...arc(12.9, -24.8, 5.25, -90, 90, 12), [18.15, -32]],
+                [[18.15, -32], [18.15, -38.6, 4], [13.8, -43.5, 3], [13.8, -46], ...leave], away] }
+    };
+    for (const j of Object.values(JOBS)) j.legs = j.legs.map(route);
+
+    // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
+    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
+        const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, north = s*39.5 + 1.5, south = s*39.5 - 1.5;
+        const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]];
+        const exit = s > 0 ? [[65, outLane, 5], ...ring(INNER, 57, -84), ...OUT_L] : [[-66.8, outLane, 5], ...ring(INNER, -68, -84), ...OUT_L];
+        return { s, x:X, z, yaw:x > 40 ? -s*Math.PI/2 : s*Math.PI/2, car:null,
+            come:route([...enter, [north, inLane, 4], [north, z - 5.6]]), back:route([[north, z - 5.6], [north, z, 4.4], [X, z]]),
+            pull:route([[X, z], [south, z, 3.6], [south, outLane, 3.6], [s*57, outLane]]), off:route([[s*57, outLane], ...exit]) };
+    }));
+
+    /* ---------- 車輛 ---------- */
+    const cars = [], _a = [0, 0], _b = [0, 0];
+    function vehicle(kind, legs, o) { const v = Object.assign({kind, legs, i:0, s:0, v:0, half:kind === 'car' ? 2.35 : kind === 'bus' ? 4.8 : 3.2, axle:kind === 'bus' ? 3 : 1.5, hold:0, pass:0, x:0, z:0, yaw:0, parked:false}, o); place(v); cars.push(v); return v; }
+    function place(v) {
+        const g = v.legs[v.i]; at(g.r, v.s - v.axle, _a); at(g.r, v.s + v.axle, _b);
+        v.x = (_a[0] + _b[0])/2; v.z = (_a[1] + _b[1])/2;
+        v.yaw = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]) + (g.back ? Math.PI : 0);
+    }
+    // 前面有車或有人就慢下來。回傳還有幾公尺可以走
+    function room(v) {
+        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99;
+        for (const o of cars) {
+            if (o === v || o.parked) continue;
+            const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
+            if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) free = Math.min(free, f - v.half - o.half - 1.6);
+        }
+        for (const w of walkers) {
+            const dx = w.x - 8 - v.x, dz = w.y - 8 - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
+            if (f > 0 && f < 16 && l < 1.7 && !w.wait) free = Math.min(free, f - v.half - 1.8);
+        }
+        return free;
+    }
+    const clearRing = (x, z, d) => !cars.some(o => !o.parked && o.v > .5 && Math.hypot(o.x, o.z) > 71 && Math.hypot(o.x - x, o.z - z) < d);
+    function drive(v, dt) {
+        const g = v.legs[v.i];
+        if (v.rest > 0) { v.rest -= dt; v.v = 0; if (v.rest > 0) return; if (g.done) g.done(v); next(v); return; }
+        if (g.gate && v.s > g.r.len - .05 && !clearRing(...g.gate)) { v.v = 0; return; }
+        // 彎道、停車場裡開慢；快到終點先煞車
+        at(g.r, v.s, _a); at(g.r, v.s + 2, _b); const h0 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
+        at(g.r, Math.min(g.r.len, v.s + 7), _a); at(g.r, Math.min(g.r.len, v.s + 7) + 2, _b); const h1 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
+        const bend = Math.abs(((h1 - h0 + Math.PI*3) % TAU) - Math.PI);
+        let want = g.back ? 1.3 : Math.hypot(v.x, v.z) < 66 ? 3.4 : bend > .35 ? 4 : 8.3;     // 環道時速 30、停車場 12
+        const rest = g.through ? 99 : g.r.len - v.s;
+        want = Math.min(want, Math.sqrt(2*1.5*Math.max(0, rest)) + .15);
+        const free = room(v);
+        if (free < 14 && v.pass <= 0) want = Math.min(want, Math.max(0, free*.55));
+        if (want < .1 && rest > .3) { if ((v.hold += dt) > 9) { v.hold = 0; v.pass = 3; } } else v.hold = 0;       // 互相讓太久就慢慢過
+        if (v.pass > 0) { v.pass -= dt; want = Math.min(want, 1.2); }
+        v.v += Math.max(-3.2*dt, Math.min(1.5*dt, want - v.v)); v.v = Math.max(0, v.v);
+        v.s += v.v*dt;
+        if (v.s >= g.r.len - .06) { v.s = g.r.len; place(v); if (g.gate && !clearRing(...g.gate)) return; if (g.rest) { v.rest = g.rest; if (g.arrive) g.arrive(v); } else { if (g.done) g.done(v); next(v); } return; }
+        place(v);
+    }
+    function next(v) { if (++v.i >= v.legs.length) { v.gone = true; return; } v.s = 0; if (!v.legs[v.i].smooth) v.v = Math.min(v.v, 3); place(v); }
+
+    /* ---------- 走路的人：由 crew.js 畫，座標用平面圖（店中心 +8） ---------- */
+    const walkers = [];
+    let look = () => ({size:1, speed:1.1, hair:1, shirt:'white', pants:'black', shoes:'black'});
+    function walk(pts, o = {}) {
+        const w = Object.assign({floor:1, park:1, id:200 + Math.floor(R()*9999), x:pts[0][0] + 8, y:pts[0][1] + 8, dh:0, yaw:0, fade:0, walk:0, beat:R()*6, sit:0, work:0, carry:'', picks:[], seatIdx:-1, wait:false, off:0}, look(o.child), o, {route:route(pts), s:0});
+        walkers.push(w); return w;
+    }
+    function stroll(w, dt) {
+        if (w.s >= w.route.len) {
+            if (!w.stay) { w.fade -= dt*1.6; if (w.fade <= 0) { w.gone = true; if (w.done) w.done(); } }
+            w.wait = true; w.walk = Math.max(0, w.walk - dt*5); return;
+        }
+        // 過環道和停車場車道前先看車
+        w.fade = Math.min(1, w.fade + dt*2); w.wait = false;
+        const x0 = w.x - 8, z0 = w.y - 8;
+        if (cars.some(c => !c.parked && c.v > .8 && Math.hypot(c.x - x0, c.z - z0) < 9 && (c.x - x0)*Math.sin(w.yaw) + (c.z - z0)*Math.cos(w.yaw) > .5) && (w.held = (w.held || 0) + dt) < 6) { w.walk = Math.max(0, w.walk - dt*5); return; }
+        if (w.walk > .5) w.held = 0;
+        w.s = Math.min(w.route.len, w.s + w.speed*dt); w.walk = Math.min(1, w.walk + dt*5); w.beat += dt*w.speed*6.4;
+        at(w.route, w.s, _a); at(w.route, w.s + .6, _b);
+        w.yaw = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
+        w.x = _a[0] + 8 + Math.cos(w.yaw)*w.off; w.y = _a[1] + 8 - Math.sin(w.yaw)*w.off;
+    }
+    const DOOR_IN = [.3, 13.8], DOOR_OUT = [-.7, 13.8];
+    const plaza = (side, x) => [[x, 64], [side*1.2, 52.5], ...arc(0, 40, 9.6, side*12, side*168, 13), [side*1.2, 28]];
+    // 公車站 ↔ 店門口；外圈站走斑馬線過馬路
+    const stopWalk = b => b.side < 0 ? [...ring(83.3, -28, -4, 4), [-1.2, 81.5, .6], [-1.2, 71], ...plaza(-1, -1.2)] : [...ring(68, 28, 8, 4), [2, 67, 1], ...plaza(1, 1.2)];
+    const lotWalk = sl => { const e = sl.s*(Math.abs(sl.x) > 40 ? 42 : 36.9); return [[e, sl.z + 1.25], [e, 25.2, .6], [sl.s*30, 25.4], [sl.s*1.2, 25.4, 1]]; };
+    const load = k2 => k2 ? pick(['bag', 'cupBag', 'cup']) : '';
+
+    /* ---------- 公車：照時鐘發車 ---------- */
+    let lastBus = [null, null];
+    const headway = (h, off) => h < 6 || h >= 23 ? 0 : off ? 15 : (h >= 7 && h < 9) || (h >= 17 && h < 19) ? 8 : h >= 20 ? 18 : 12;
+    function buses(info, minutes, off) {
+        const gap = headway(info.hour, off);
+        BUS.forEach((b, i) => {
+            if (!gap) { lastBus[i] = null; return; }
+            const slot = Math.floor(minutes/gap + i*.5);
+            if (lastBus[i] === null) { lastBus[i] = R() < .5 ? slot - 1 : slot; }        // 剛打開頁面，有一半機會正好有車進來
+            if (slot === lastBus[i]) return;
+            lastBus[i] = slot;
+            const busy = info.open ? Math.min(1.2, info.crowd) : 0, up = Math.round(R()*3*busy), off2 = Math.round(span(.5, 3.6)*busy);
+            // 要搭車的人先走到站牌等
+            const waiting = Array.from({length:up}, (_, j) => walk([DOOR_OUT, ...stopWalk(b).reverse()], {off:(j%2 ? .35 : -.35), carry:load(R() < .7), stay:true, s0:0}));
+            waiting.forEach((w, j) => { w.s = w.route.len*span(.55, .9) - j; });
+            vehicle('bus', [{r:b.stop, rest:22 + off2*3, arrive:() => {
+                for (let j = 0; j < off2; j++) { const w = walk([...stopWalk(b), DOOR_IN], {off:j%2 ? .4 : -.4}); w.s = -j*1.6; w.fade = 0; }
+            }, done:() => waiting.forEach(w => { w.stay = false; w.s = w.route.len; })}, {r:b.go}], {});
+        });
+    }
+
+    /* ---------- 貨車、廚餘車：不定期 ---------- */
+    const due = {bean:span(...JOBS.bean.first), waste:span(...JOBS.waste.first)};
+    let crates = null;
+    function jobs(info, dt) {
+        for (const key in JOBS) {
+            if (info.hour < 7 || info.hour >= 21 || cars.some(c => c.kind === 'van') || (due[key] -= dt) > 0) continue;
+            const j = JOBS[key]; due[key] = span(...j.every)*60;
+            const rest = span(...j.wait);
+            vehicle('van', [{r:j.legs[0], rest, arrive:v => {
+                // 司機下車，繞到車尾搬貨
+                const s = key === 'bean' ? 1 : -1, bx = v.x, bz = v.z, tail = bz - s*3.9;
+                crates = {key, t:0, rest, x:bx, z:tail, n:0};
+                const w = walk([[bx + s*1.7, bz + s*2], [bx + s*1.9, tail, .4], [bx, tail - s*.6]], {stay:true, shirt:'dark', pants:'black', skirt:0, cane:false});
+                crates.w = w;
+            }, done:() => { if (crates) { crates.w.gone = true; crates = null; } }}, {r:j.legs[1], gate:[0, -76, 26]}, {r:j.legs[2]}], {pool:j.pool});
+        }
+    }
+
+    /* ---------- 客人的車 ---------- */
+    let carDue = 12, primed = -1;
+    const goal = info => info.open ? Math.round(slots.length*Math.min(.95, .2 + .8*(info.seats === undefined ? .75 : info.seats))) : 0;
+    const park = (sl, color) => { const v = {kind:'car', parked:true, x:sl.x, z:sl.z, yaw:sl.yaw, v:0, half:2.35, color, slot:sl, stay:span(2, 30)*60, party:1 + Math.floor(R()*2.6)}; sl.car = v; cars.push(v); return v; };
+    function prime(info) {                                   // 剛打開頁面：先停好這個時段該有的車
+        for (const s of slots) if (s.car && s.car.parked) { cars.splice(cars.indexOf(s.car), 1); s.car = null; }
+        const free = slots.filter(s => !s.car);
+        for (let n = goal(info) - (slots.length - free.length); n > 0 && free.length; n--) park(free.splice(Math.floor(R()*free.length), 1)[0], pick(paint));
+    }
+    function customers(info, dt) {
+        const g = goal(info), used = slots.filter(s => s.car).length;
+        if ((carDue -= dt) <= 0) {
+            carDue = span(35, 150)/Math.max(.4, Math.min(1.4, info.crowd));
+            if (used < g) {
+                const sl = pick(slots.filter(s => !s.car)), color = pick(paint);
+                const v = vehicle('car', [{r:sl.come}, {r:sl.back, back:true, done:c => {
+                    cars.splice(cars.indexOf(c), 1); const p = park(sl, color); p.stay = span(15, 40)*60;
+                    for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {off:i ? .45 : 0, child:i > 1}); w.s = -i*1.2; }
+                }}], {color}); sl.car = v;
+            }
+        }
+        for (const sl of slots) {
+            const c = sl.car; if (!c || !c.parked) continue;
+            c.stay -= dt; if (!info.open || used > g + 1) c.stay -= dt*4;
+            if (c.stay > 0 || c.calling) continue;
+            c.calling = true; let left = c.party;            // 人先從店裡走回車上，都上車了才開走
+            for (let i = 0; i < c.party; i++) {
+                const w = walk([DOOR_OUT, ...lotWalk(sl).reverse()], {off:i ? .45 : 0, child:i > 1, carry:i > 1 ? '' : load(R() < .8), done:() => { if (!--left) go(sl, c); }}); w.s = -i*1.2;
+            }
+        }
+    }
+    function go(sl, c) {
+        cars.splice(cars.indexOf(c), 1);
+        vehicle('car', [{r:sl.pull, gate:[sl.s*66, 34, 20]}, {r:sl.off}], {color:c.color}); sl.car = null;
+    }
+
+    /* ---------- 鳥 ---------- */
+    const birdBody = pool('鳥身', 60, c => {
+        c.geo('matte', new T.SphereGeometry(1, 8, 6).scale(.055, .05, .2)); c.geo('matte', new T.SphereGeometry(.05, 7, 5).translate(0, .03, .19)); c.geo('matte', new T.ConeGeometry(.055, .2, 4).rotateX(-Math.PI/2).scale(1, .3, 1).translate(0, 0, -.26));
+    });
+    const wingShape = side => { const g = new T.BufferGeometry(), a = [0,0,.09], b = [0,0,-.09], c = [.24,.015,.05], d = [.25,.01,-.05], e = [.52,0,-.09], t = [], add = (...q) => { for (const p of q) t.push(p[0]*side, p[1], p[2]); };
+        add(a,c,b, c,d,b, c,e,d, a,b,c, c,b,d, c,d,e); g.setAttribute('position', new T.Float32BufferAttribute(t, 3)); g.computeVertexNormals(); return g; };
+    const wingR = pool('鳥翅右', 60, c => c.geo('matte', wingShape(1))), wingL = pool('鳥翅左', 60, c => c.geo('matte', wingShape(-1)));
+    const flocks = []; let birdDue = 6;
+    // 每種鳥：速度、每秒拍翅、放大倍數（小鳥照實際大小遠看只剩一點，放大兩倍多）
+    const KIND = { swallow:{v:11, hz:6.5, s:1.7, glide:.45}, sparrow:{v:8.5, hz:11, s:1.45, glide:.2}, duck:{v:17, hz:4.6, s:2.6, glide:0} };
+    function flock(kind, why, n, pts) {
+        const curve = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), len = curve.getLength();
+        flocks.push({...KIND[kind], kind, why, n, curve, t:0, dur:len/KIND[kind].v, seeds:Array.from({length:n}, () => [R()*TAU, R()*TAU, R()*2 - 1, R()*2 - 1, R()])});
+    }
+    const treeSpot = () => { const d = (R() < .5 ? 1 : -1)*span(50, 165)*D, r = span(60, 82); return [r*Math.sin(d), span(3.6, 5.4), r*Math.cos(d)]; };
+    function birds(info, dt, month) {
+        const c = Math.cos((month - 6)/12*TAU), sunrise = 5.8 - .73*c, sunset = 17.97 + .82*c, h = info.hour;      // 台北一年的日出日落
+        const fly = info.rain < 2.5 && info.wind < 10.8 && h > sunrise - .4 && h < sunset + .35;
+        if (fly && (birdDue -= dt) <= 0 && flocks.length < 3) {
+            const summer = month >= 3 && month <= 9, dawn = h < sunrise + 1.4, dusk = h > sunset - 1.3, side = R() < .5 ? 1 : -1, far = [side*span(150, 230), span(55, 80), -span(120, 210)];
+            if (dawn) {                                      // 清晨離巢：從山裡飛進谷地找吃的
+                flock(summer ? 'swallow' : 'sparrow', '清晨離巢覓食', Math.floor(span(8, 18)), [far, [side*90, 38, -80], [side*20, 24, -30], [-side*45, 14, 40], treeSpot()]); birdDue = span(25, 60);
+            } else if (dusk) {                               // 黃昏先在園區上空集合繞一圈，再一起回山裡
+                if (!summer && R() < .45) duckLine(side, '黃昏飛回過夜的地方');
+                else { const q = treeSpot(); flock(summer ? 'swallow' : 'sparrow', '黃昏集合回巢', Math.floor(span(14, 26)), [q, [side*30, 20, 60], [-side*50, 26, 30], [-side*30, 30, -45], [side*50, 36, -50], [side*110, 50, -110], far]); }
+                birdDue = span(20, 50);
+            } else if (summer && R() < .5) {                 // 白天貼著河面喝水、抓蟲
+                const a = side*span(30, 70), P = d => [88*Math.sin(d*D), 1.4 + R()*1.2, 88*Math.cos(d*D)];
+                flock('swallow', '貼著河面喝水抓蟲', Math.floor(span(3, 7)), [[side*60, 22, 20], P(a), P(a + side*22), P(a + side*45), [side*70, 16, -50], [side*20, 26, -90], [-side*60, 30, -120]]); birdDue = span(50, 110);
+            } else if (!summer && (month >= 10 || month <= 3) && month !== 12 && month !== 1 && R() < .25) { duckLine(side, month >= 10 ? '南下過冬' : '北返'); birdDue = span(60, 140); }
+            else {                                           // 麻雀在樹和草地間換地方找吃的
+                const a = treeSpot(), b = treeSpot(); flock('sparrow', '在樹間找食物', Math.floor(span(5, 12)), [a, [(a[0]*.7 + b[0]*.3), span(9, 14), a[2]*.7 + b[2]*.3], [(a[0]*.3 + b[0]*.7), span(9, 14), a[2]*.3 + b[2]*.7], b]); birdDue = span(45, 110);
+            }
+        }
+        birdBody.start(); wingR.start(); wingL.start();
+        for (const f of flocks) {
+            f.t += dt; const lead = Math.min(1, f.t/f.dur); if (f.t > f.dur + 4) { f.gone = true; continue; }
+            for (let i = 0; i < f.n; i++) {
+                const [p, q, a, b, late] = f.seeds[i], rank = Math.ceil(i/2), sd = i%2 ? 1 : -1;
+                // 雁鴨排人字；燕子鬆散、忽高忽低；麻雀擠成一團、一起一伏
+                const u = f.kind === 'duck' ? (f.t - rank*.085)/f.dur : (f.t - late*(f.kind === 'swallow' ? 2.2 : .9))/f.dur;
+                if (u <= 0 || u >= 1) continue;
+                f.curve.getPoint(u, v1); f.curve.getTangent(u, v2);
+                const yaw = Math.atan2(v2.x, v2.z), rx = Math.cos(yaw), rz = -Math.sin(yaw), T0 = f.t; let lat, up;
+                if (f.kind === 'duck') { lat = sd*rank*1.5 + .15*Math.sin(T0 + p); up = .2*Math.sin(T0*.8 + p); }
+                else if (f.kind === 'swallow') { const low = v1.y < 4 ? .25 : 1; lat = a*4 + 2.4*Math.sin(T0*.9 + p) + 1.1*Math.sin(T0*2.1 + q); up = (b*2.4 + 1.5*Math.sin(T0*1.3 + q))*low; }
+                else { const ease = Math.min(1, u*6, (1 - u)*6); lat = a*2 + .5*Math.sin(T0*2 + p); up = (b*.9 + .45*Math.sin(T0*5 + p*.4))*ease; }
+                const s = f.s*Math.min(1, u*14, (1 - u)*14), glide = Math.sin(T0*1.1 + q) < f.glide*2 - 1, beat = glide ? .12 : Math.sin(T0*f.hz*TAU*.5 + p)*.85;
+                const x = v1.x + rx*lat, y = v1.y + up, z = v1.z + rz*lat, bank = f.kind === 'swallow' ? .5*Math.cos(T0*.9 + p) : 0, pitch = -v2.y*.8;
+                birdBody.put(x, y, z, yaw, s, pitch, bank); wingR.put(x, y, z, yaw, s, pitch, bank + beat); wingL.put(x, y, z, yaw, s, pitch, bank - beat);
+            }
+        }
+        birdBody.end(); wingR.end(); wingL.end();
+        for (let i = flocks.length - 1; i >= 0; i--) if (flocks[i].gone) flocks.splice(i, 1);
+    }
+    const v1 = new T.Vector3(), v2 = new T.Vector3();
+    function duckLine(side, why) { const y = span(48, 66), z = span(-60, 40); flock('duck', why, Math.floor(span(7, 14)), [[side*240, y, z - 90], [side*80, y + 4, z - 20], [-side*80, y + 3, z + 20], [-side*240, y + 8, z + 70]]); }
+
+    /* ---------- 風與河水：陣風一陣一陣，不是固定搖 ---------- */
+    let clock = R()*200;
+    function weather(info, dt) {
+        clock += dt;
+        const gust = .62 + .26*Math.sin(clock*.23) + .2*Math.sin(clock*.61 + 1.3) + .14*Math.sin(clock*1.37 + 4), w = Math.max(0, info.wind)*Math.max(.25, gust);
+        const p = Math.min(2.4, Math.pow(Math.max(0, w - .3)/7, 1.25));
+        k.wind.power.value += (p - k.wind.power.value)*Math.min(1, dt*1.2);
+        k.wind.time.value += dt*(.9 + .5*k.wind.power.value);
+        k.river.time.value = (k.river.time.value + dt) % 3600; k.river.rain.value = Math.min(1, info.rain/2.5);
+    }
+
+    /* ---------- 後場柵欄：貨車靠近才升起 ---------- */
+    const arms = [128, -128].map(deg => ({deg, up:0, x:71.75*Math.sin(deg*D), z:71.75*Math.cos(deg*D)}));
+    let quiet = false, lastDay = '';
+    function draw() {
+        for (const p of [carPool, busPool, beanPool, wastePool, armPool, sackPool, binPool]) p.start();
+        for (const c of cars) {
+            if (c.kind === 'car') { const i = carPool.put(c.x, .015, c.z, c.yaw); if (i >= 0) carBody.setColorAt(i, tint.set(c.color)); }
+            else (c.kind === 'bus' ? busPool : c.pool).put(c.x, .015, c.z, c.yaw);
+        }
+        if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
+        for (const a of arms) armPool.put(a.x, .99, a.z, a.deg*D, 1, -a.up*1.35);
+        if (crates) {
+            const n = Math.min(4, Math.floor(crates.t/crates.rest*6));
+            if (crates.key === 'bean') for (let i = 0; i < n; i++) sackPool.put(crates.x + (i%2 ? .36 : -.36), .02 + (i >> 1)*.26, crates.z - 1.7, 0);
+            else for (let i = 0; i < 2; i++) binPool.put(crates.x + (i ? .5 : -.5), .02, crates.z + 1.6, 0);
+        }
+        for (const p of [carPool, busPool, beanPool, wastePool, armPool, sackPool, binPool]) p.end();
+    }
+    function update(dt, info) {
+        root.visible = info.show !== false; if (!root.visible) return;
+        dt = Math.min(.1, Math.max(0, dt));
+        const d = new Date(info.now), off = !(d.getUTCDay()%6), month = d.getUTCMonth() + 1, minutes = info.now/60000;
+        if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
+        primed = info.hour;
+        if (info.calm) { draw(); return; }
+        weather(info, dt); buses(info, minutes, off); jobs(info, dt); customers(info, dt);
+        for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c && !c.parked) drive(c, dt); }
+        for (let i = cars.length - 1; i >= 0; i--) if (cars[i].gone) cars.splice(i, 1);
+        for (const w of walkers) stroll(w, dt);
+        for (let i = walkers.length - 1; i >= 0; i--) if (walkers[i].gone) walkers.splice(i, 1);
+        if (crates) { crates.t += dt; if (crates.w.wait) { crates.w.work = 1; crates.w.yaw = crates.key === 'bean' ? 0 : Math.PI; } }
+        for (const a of arms) { const mx = 76*Math.sin(a.deg*D), mz = 76*Math.cos(a.deg*D), want = cars.some(c => c.kind === 'van' && Math.hypot(c.x - mx, c.z - mz) < 17) ? 1 : 0; a.up += Math.max(-dt*.7, Math.min(dt*.9, want - a.up)); }
+        birds(info, dt, month);
+        draw();
+    }
+    return {root, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
+};

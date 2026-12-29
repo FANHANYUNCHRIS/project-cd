@@ -535,17 +535,19 @@ function start() {
     }
     window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
+    const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
+    if(life)scene.add(life.root);
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
+        if(life)life.useLook(crew.newLook);
     }
     // 人物檔由整合時載入，沒有該全域函式也可獨立預覽。
     attach();
     if (!crew) document.addEventListener('load',e=>{
         if (e.target.tagName==='SCRIPT' && window.Crew105) attach();
     },{capture:true,signal:off.signal});
-    const state={};
     // 雨絲與水花：各一次繪製，位置在顯示卡上算。範圍跟著鏡頭距離縮放，外觀、室內、全景都看得到；店內與遮雨棚下不下雨。
     const RAIN=4200, RING=420, rainU={fall:{value:new T.Vector3()},mid:{value:new T.Vector3()},span:{value:32},tilt:{value:0},px:{value:.001},
         clock:{value:0},lid:{value:15},color:{value:new T.Color()},alpha:{value:.5}};
@@ -651,8 +653,15 @@ function start() {
         if(crew){
             state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=open; state.night=night;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
+            state.walkers=life && !floor ? life.walkers : null;
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(dt,state);
+        }
+        if(life){
+            Object.assign(lively,{hour,open,calm,show:wide,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
+                crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
+            life.update(dt,lively);
+            outdoor.river.night.value=dark; outdoor.river.sky.value.copy(tint);
         }
         front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm);
         if(dirty || !settled){
