@@ -8,7 +8,7 @@ window.Kit105 = function (T) {
         white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
         glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
         cyan: M(0x3CCFD3, .5), pink: M(0xF5B8C9, .5), kraft: M(0xc79a63, .75), bread: M(0xc98a45, .8), cream: M(0xf6ead2, .7), coffee: M(0x4a2f20, .7),
-        asphalt: M(0x55585e, .95), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
+        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xb9bdc1, .82), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0x6fc3d6, .08, .1, { transparent: true, opacity: .82 }), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
     };
     mat.footShade = new T.MeshBasicMaterial({color:0x151820, transparent:true, opacity:.14, depthWrite:false});
     // 人物共用材質副本，以每個實例的覆蓋率淡出，保留原尺寸與深度遮擋。
@@ -40,7 +40,7 @@ window.Kit105 = function (T) {
     };
     /* 風：樹和綠籬照風力擺，越高擺越多，整片林子像波浪一樣傳過去。power 0～2.4 由 life.js 照即時風速給，time 是累計的擺動進度 */
     const wind = {time:{value:0}, power:{value:0}}, river = {time:{value:0}, rain:{value:0}, night:{value:0}, sky:{value:new T.Color('#a9d8ee')}};
-    ['leaf','leaf2','leaf3','hedge'].forEach(key => {
+    ['leaf','leaf2','leaf3','hedge','trunk'].forEach(key => {
         const m = mat[key], was = m.onBeforeCompile;
         m.customProgramCacheKey = () => 'wind105';
         m.onBeforeCompile = (s, r) => {
@@ -59,6 +59,29 @@ window.Kit105 = function (T) {
                     transformed += dir*(sway*windP*min(.62, tall*tall*.0078));
                     transformed += normal*(.018*min(1.4,windP*1.6)*sin(windT*6. + dot(transformed,vec3(3.1,2.3,2.7)) + at.x));      // 葉子細細抖
                 }`);
+        };
+    });
+    ['asphalt','parking','paving','deck','curb','stone','tactile'].forEach(key => {
+        const m = mat[key];
+        m.customProgramCacheKey = () => 'surface105-' + key;
+        m.onBeforeCompile = s => {
+            s.vertexShader = 'varying vec3 vSurface105;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+                vec4 surfWorld105 = vec4(transformed, 1.0);
+                #ifdef USE_INSTANCING
+                surfWorld105 = instanceMatrix * surfWorld105;
+                #endif
+                vSurface105 = (modelMatrix * surfWorld105).xyz;`);
+            s.fragmentShader = `varying vec3 vSurface105;
+                float hash105(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+                ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+                vec2 p = vSurface105.xz; float dist = length(cameraPosition.xz - p); float fade = 1.0 - smoothstep(65.0, 190.0, dist); float aa = max(fwidth(p.x), fwidth(p.y));
+                float grain = (hash105(floor(p * 7.0))-.5) * (1.0-smoothstep(.08,.24,aa));
+                float fine = (hash105(floor(p * 23.0))-.5) * (1.0-smoothstep(.025,.07,aa));
+                ${key === 'asphalt' ? `float grit = grain * .075 + fine * .05; float lane = exp(-pow(abs(fract((p.x+p.y)*.035)-.5)*18.0,2.0))*.018; diffuseColor.rgb *= 1.0 + fade*(grit-lane);` : ''}
+                ${key === 'parking' ? `float pore = (hash105(floor(p * 4.5))-.5) * (1.0-smoothstep(.12,.32,aa)); diffuseColor.rgb *= 1.0 + fade*(pore*.10 + fine*.05);` : ''}
+                ${key === 'paving' || key === 'deck' ? `vec2 tile = p / 2.4; vec2 edge = abs(fract(tile)-.5); float joint = 1.0 - smoothstep(.018+aa*.8,.055+aa, min(edge.x,edge.y)); diffuseColor.rgb *= 1.0 - fade*joint*.12; diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.018;` : ''}
+                ${key === 'curb' || key === 'stone' ? `diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.035;` : ''}
+                ${key === 'tactile' ? `vec2 bump = abs(fract(p*5.0)-.5); float dotBump = 1.0-smoothstep(.13,.23,length(bump)); diffuseColor.rgb *= 1.0 + fade*dotBump*.12;` : ''}`);
         };
     });
     /* 環河：從 12 點鐘分兩邊流到 6 點鐘。淺灘看得到河床，中間深，水紋順著流、岸邊碎浪、下雨有雨圈、晚上映燈 */
@@ -146,7 +169,7 @@ window.Kit105 = function (T) {
                     for (const s of spots) { const a=s[3]||0, cs=Math.cos(a), sn=Math.sin(a), cx=s[0]+((x0+x1)/2*cs-(z0+z1)/2*sn)*(s[4]||1), cz=s[2]+((x0+x1)/2*sn+(z0+z1)/2*cs)*(s[4]||1), w=(x1-x0)*(s[4]||1), d=(z1-z0)*(s[4]||1); groundItems.push({x:cx,z:cz,y:s[1],w:Math.abs(w*cs)+Math.abs(d*sn),d:Math.abs(w*sn)+Math.abs(d*cs)}); }
                 }
                 return b; },
-            done: () => { group.userData.groundItems = groundItems; for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|asphalt|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
+            done: () => { group.userData.groundItems = groundItems; for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|asphalt|parking|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
         };
         return b;
     }
