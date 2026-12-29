@@ -106,6 +106,22 @@ window.Crew105 = function (T, opts) {
         liftToCharge3F: [[14.50, 3.68], [14.50, 4.775], [15.255, 4.775]]
     };
 
+    // 2 樓清潔機器人路線：餐具回收區東側靠牆充電位（避開 x=13.65..14.65 門扇與回收區動線）→ 二樓主走道環線（不去陽台）
+    const CLEANER_DOCK = [15.10, 6.08];
+    // 不走階梯座前的主橫走道（只有 1.2 公尺寬、客人最多），只掃右側、靠陽台和左側，再原路回來
+    const CLEANER_OUT = [
+        [15.10, 6.08], // 充電位
+        [15.10, 6.90],
+        [13.55, 6.90], // 繞過回收檯東南側
+        [13.20, 7.40], // 右側走道靠雙人桌這邊，讓出客人走的 x=12.80
+        [13.20, 12.20],
+        [12.50, 12.78],// 靠陽台的橫走道，不進陽台
+        [3.50, 12.78],
+        [2.80, 12.20], // 左側走道靠雙人桌這邊
+        [2.80, 9.60]
+    ];
+    const CLEANER_ROUTE = [...CLEANER_OUT, ...CLEANER_OUT.slice(0, -1).reverse()];
+
     // 1 樓客人路線：正中央（x=6.8..9.6, y=10.3..13.2）保持淨空，並避開大門兩側黑柱 (5.65, 14.44) 與 (10.35, 14.44)
     const F1_ENTRY = [[8.30, 21.75], [8.30, 13.95]]; // 從大門右半扇進店（開口 x=6.75..9.25）
     const F1_BROWSE_TOURS = [
@@ -213,7 +229,7 @@ window.Crew105 = function (T, opts) {
         s.fromSeat = s.toSeat.slice(0, -1).reverse();
     }
 
-    /* ==================== 二、kit.builder().many() 共用實例池（共 24 批、無自建 Mesh／材質） ==================== */
+    /* ==================== 二、kit.builder().many() 共用實例池（共 27 批、無自建 Mesh／材質） ==================== */
 
     const b = k.builder('人物與機器人');
     const pools = [];
@@ -320,6 +336,21 @@ window.Crew105 = function (T, opts) {
         c.box('screen', 0, 0.62, 0.278, 0.34, 0.105, 0.02);
         c.round('steel', 0, 0.845, 0, 0.51, 0.035, 0.51, 0.055);
         for (const y of [0.31, 0.50]) c.box('dark', 0, y, 0.277, 0.42, 0.016, 0.014);
+    });
+
+    // 7. 2 樓清潔機器人（0.50 寬 × 0.55 深 × 0.70 高白色圓角矮箱、黑底收邊與前感應窗、上緣細青色狀態線，共 3 批）
+    const cleanerPool = makePool('二樓清潔機器人', 1, c => {
+        for (const x of [-0.15, 0.15]) for (const z of [-0.16, 0.16]) c.cyl('black', x, 0, z, 0.022, 0.022, 0.022, 10);
+        c.round('black', 0, 0.006, 0, 0.38, 0.016, 0.40, 0.09);
+        c.round('black', 0, 0.014, 0, 0.494, 0.056, 0.544, 0.137);
+        c.round('white', 0, 0.068, 0, 0.50, 0.584, 0.55, 0.14);
+        c.round('black', 0, 0.210, 0.105, 0.42, 0.026, 0.35, 0.10);
+        c.round('black', 0, 0.650, 0, 0.490, 0.014, 0.540, 0.135);
+        c.round('white', 0, 0.662, 0, 0.50, 0.034, 0.55, 0.14);
+        c.round('white', 0, 0.695, 0, 0.484, 0.005, 0.534, 0.132);
+    });
+    const cleanerLedPool = makePool('清潔機器人狀態線', 1, c => {
+        c.round('lightCyan', 0, 0.652, 0, 0.501, 0.010, 0.551, 0.1405);
     });
 
     const feet = makePool('腳下淡影', MAX_PEOPLE, c => c.ring('footShade', 0, 0, 0, 0, .32));
@@ -556,6 +587,135 @@ window.Crew105 = function (T, opts) {
                 robot.x += (dx / dist) * spd * dt;
                 robot.y += (dy / dist) * spd * dt;
             }
+        }
+    }
+
+    // 2 樓清潔機器人狀態（僅在 2 樓主走道巡迴，速度 0.35m/s，前方 1.2m 有客人停讓，停滿 12 秒原路退回）
+    const CLEANER_SPEED = 0.35;
+    const CLEANER_REST = 15.0;
+    const cleaner = {
+        floor: 2, x: CLEANER_DOCK[0], y: CLEANER_DOCK[1], yaw: 0,
+        phase: 'charging', wp: 0, timer: 1.5, waitTimer: 0,
+        extraAfterHoursLap: false, afterHoursDone: false
+    };
+
+    function dockCleaner(restTime, snapYaw) {
+        cleaner.x = CLEANER_DOCK[0];
+        cleaner.y = CLEANER_DOCK[1];
+        if (snapYaw) cleaner.yaw = 0;
+        cleaner.phase = 'charging';
+        cleaner.wp = 0;
+        cleaner.waitTimer = 0;
+        cleaner.timer = restTime !== undefined ? restTime : CLEANER_REST;
+    }
+
+    // 偵測行進方向前方 1.2m 走道範圍內是否有非入座客人（入座客人位於走道外椅位，不誤觸停機）
+    function cleanerBlocked(ux, uy) {
+        for (let i = 0; i < guests.length; i++) {
+            const g = guests[i];
+            if (!g.active || g.inLift || g.floor !== 2) continue;
+            if (g.state === 'seated2F' || g.state === 'sitDown2F') continue;
+            const dx = g.x - cleaner.x, dy = g.y - cleaner.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > 1.44) continue;
+            const along = dx * ux + dy * uy;
+            if (along < -0.18) continue;
+            const lat = Math.abs(dx * uy - dy * ux);
+            if ((along >= 0 && lat <= 0.40) || d2 < 0.16) return true;
+        }
+        return false;
+    }
+
+    function updateCleaner(dt, isOpen) {
+        if (cleaner.phase === 'charging') {
+            cleaner.x = CLEANER_DOCK[0];
+            cleaner.y = CLEANER_DOCK[1];
+            cleaner.yaw = turnToward(cleaner.yaw, 0, dt * 4.5);
+            if (!isOpen && cleaner.afterHoursDone) return;
+            if ((cleaner.timer -= dt) <= 0) {
+                cleaner.phase = 'patrol';
+                cleaner.wp = 1;
+                cleaner.waitTimer = 0;
+            }
+            return;
+        }
+
+        const retreating = cleaner.phase === 'retreat';
+        const tgt = CLEANER_ROUTE[cleaner.wp];
+        const dx = tgt[0] - cleaner.x, dy = tgt[1] - cleaner.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= 0.0001) {
+            if (!retreating) {
+                cleaner.wp++;
+                if (cleaner.wp >= CLEANER_ROUTE.length) {
+                    if (!isOpen && cleaner.extraAfterHoursLap) {
+                        cleaner.extraAfterHoursLap = false;
+                        dockCleaner(2.0, false);
+                    } else {
+                        if (!isOpen) cleaner.afterHoursDone = true;
+                        dockCleaner(CLEANER_REST, false);
+                    }
+                }
+            } else {
+                cleaner.wp--;
+                if (cleaner.wp < 0) {
+                    if (!isOpen && !cleaner.extraAfterHoursLap) cleaner.afterHoursDone = true;
+                    dockCleaner(10.0, false);
+                }
+            }
+            return;
+        }
+
+        const ux = dx / dist, uy = dy / dist;
+        if (isOpen && cleanerBlocked(ux, uy)) {
+            cleaner.waitTimer += dt;
+            if (cleaner.waitTimer >= 12.0) {
+                cleaner.waitTimer = 0;
+                if (!retreating) {
+                    cleaner.phase = 'retreat';
+                    cleaner.wp = Math.max(0, cleaner.wp - 1);
+                } else {
+                    cleaner.phase = 'patrol';
+                    cleaner.wp = Math.min(CLEANER_ROUTE.length - 1, cleaner.wp + 1);
+                }
+            }
+            return;
+        }
+
+        cleaner.waitTimer = Math.max(0, cleaner.waitTimer - dt * 2);
+        // 南側橫走道 (y=12.65, x=4.15..11.85) 退回時維持平行直線倒退，確保與桌邊及玻璃皆 >=0.20m
+        if (retreating && cleaner.y > 12.50 && cleaner.x > 4.15 && cleaner.x < 11.85) {
+            cleaner.yaw = turnToward(cleaner.yaw, Math.sin(cleaner.yaw) >= 0 ? Q : -Q, dt * 4.5);
+        } else {
+            cleaner.yaw = turnToward(cleaner.yaw, Math.atan2(dx, dy), dt * 4.5);
+        }
+
+        const stepDist = CLEANER_SPEED * dt;
+        if (dist <= stepDist) {
+            cleaner.x = tgt[0];
+            cleaner.y = tgt[1];
+            if (!retreating) {
+                cleaner.wp++;
+                if (cleaner.wp >= CLEANER_ROUTE.length) {
+                    if (!isOpen && cleaner.extraAfterHoursLap) {
+                        cleaner.extraAfterHoursLap = false;
+                        dockCleaner(2.0, false);
+                    } else {
+                        if (!isOpen) cleaner.afterHoursDone = true;
+                        dockCleaner(CLEANER_REST, false);
+                    }
+                }
+            } else {
+                cleaner.wp--;
+                if (cleaner.wp < 0) {
+                    if (!isOpen && !cleaner.extraAfterHoursLap) cleaner.afterHoursDone = true;
+                    dockCleaner(10.0, false);
+                }
+            }
+        } else {
+            cleaner.x += ux * stepDist;
+            cleaner.y += uy * stepDist;
         }
     }
 
@@ -990,20 +1150,39 @@ window.Crew105 = function (T, opts) {
         root.visible = true;
         if (!isCalm) clock += step;
 
-        // 打烊時清空所有客人；重新開門時在場內補回初始客人並持續從大門進客
+        // 打烊時清空所有客人，清潔機器人可再掃一圈後回充電位；重新開門時在場內補回初始客人並持續從大門進客
         if (!isOpen) {
-            if (wasOpen) clearAllGuests();
+            if (wasOpen) {
+                clearAllGuests();
+                cleaner.afterHoursDone = false;
+                if (cleaner.phase === 'charging') {
+                    cleaner.extraAfterHoursLap = false;
+                    cleaner.timer = Math.min(cleaner.timer, 1.5);
+                } else if (cleaner.phase === 'patrol') {
+                    cleaner.extraAfterHoursLap = cleaner.wp > 5;
+                } else {
+                    cleaner.extraAfterHoursLap = true;
+                }
+            }
             wasOpen = false;
         } else {
             if (!wasOpen) {
                 seedInitialGuests();
                 spawnTimer = 1.0;
+                cleaner.afterHoursDone = false;
+                cleaner.extraAfterHoursLap = false;
+                if (cleaner.phase === 'charging') cleaner.timer = Math.min(cleaner.timer, 2.0);
             }
             wasOpen = true;
         }
 
         if (isOpen && vis[2] && !shown2) restoreDiningRoom();
         shown2 = vis[2];
+
+        if (isCalm) {
+            if (!isOpen) cleaner.afterHoursDone = true;
+            dockCleaner(2.0, true);
+        }
 
         // 店員按可見樓層更新，客人跨樓持續周轉；calm 為 true 時不走動，只站或坐
         const moveDt = isCalm ? 0 : step;
@@ -1012,6 +1191,7 @@ window.Crew105 = function (T, opts) {
             if (vis[3]) updateBaker(moveDt);
             if (robot.inLift || vis[robot.floor]) updateRobot(moveDt, isOpen);
             else if (!isOpen) updateRobot(0, false);
+            if (vis[2]) updateCleaner(moveDt, isOpen);
 
             if (isOpen && (vis[1] || vis[2])) {
                 let activeCount = 0;
@@ -1045,7 +1225,7 @@ window.Crew105 = function (T, opts) {
             updateRobot(0, false);
         }
 
-        if (cfg.sample) return cfg.sample(guests, barista, baker, robot);
+        if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner);
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）
         for (let i = 0; i < pools.length; i++) pools[i].reset();
 
@@ -1067,6 +1247,14 @@ window.Crew105 = function (T, opts) {
                 emitWorld(trayPool, rx, ry + 0.882, rz, robot.yaw, 1);
                 emitWorld(cupPool, rx - 0.085 * Math.cos(robot.yaw), ry + 0.898, rz + 0.085 * Math.sin(robot.yaw), robot.yaw, 1);
             }
+        }
+
+        if (vis[2]) {
+            const cx = cleaner.x - 8, cy = BASE_Y[2], cz = cleaner.y - 8;
+            opacity = 1;
+            emitWorld(cleanerPool, cx, cy, cz, cleaner.yaw, 1);
+            opacity = isOpen ? 1 : (cleaner.phase === 'charging' ? 0.20 : 0.45);
+            emitWorld(cleanerLedPool, cx, cy, cz, cleaner.yaw, 1);
         }
 
         for (let i = 0; i < pools.length; i++) pools[i].flush();
