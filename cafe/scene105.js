@@ -402,7 +402,7 @@ function start() {
         }
         return key;
     }
-    function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,room() ? .22 : .04,1.54); }
+    function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,0,1.54); }
     // 縮放只改鏡頭距離，樓層和觀察中心由使用者決定。
     function magnify(f, wheel=false){
         used(); dirty=true;
@@ -646,7 +646,37 @@ function start() {
     const tint2=new T.Color();
     let last=performance.now();
     const eye = new T.Vector3(), aim = new T.Vector3();
-    const ground=v=>Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
+    const ground=v=>!world || Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
+    const viewCenter = new T.Vector3();
+    // 低視角留在該樓外緣，俯視高於樓頂後才可移到平面內。補間途中也檢查。
+    function protectCamera(v, center) {
+        const basement=floor===4, outdoor=!room();
+        const bottom=outdoor?0:heights[floor];
+        const top=bottom+(outdoor?19:basement?3.8:floor===1?5.5:4.7);
+        const margin=Math.max(.65,camera.near*1.4);
+        const w=(basement?12:8.5)+margin, z0=basement?2.6:0, d=(basement?10.6:outdoor?11:9)+margin;
+        if(v.y<top+margin && Math.abs(v.x)<w && Math.abs(v.z-z0)<d){
+            const dx=v.x-center.x, dz=v.z-center.z;
+            const len=Math.hypot(dx,dz);
+            if(Math.abs(center.x)>w || Math.abs(center.z-z0)>d){
+                // 觀察點已移到店外，沿原路退到同側外牆，避免跳到對面。
+                const fx=Math.abs(center.x)>w?(center.x-Math.sign(center.x)*w)/(-dx):0;
+                const fz=Math.abs(center.z-z0)>d?(center.z-z0-Math.sign(center.z-z0)*d)/(-dz):0;
+                const t=Math.max(0,Math.max(fx,fz)-.001);
+                v.x=center.x+dx*t; v.z=center.z+dz*t;
+            }
+            else if(len<.01 || v.y-center.y>len*1.6 || v.y>top) v.y=top+margin;
+            else {
+                const ux=dx/len, uz=dz/len;
+                const tx=Math.abs(ux)<1e-6?Infinity:(Math.sign(ux)*w-center.x)/ux;
+                const tz=Math.abs(uz)<1e-6?Infinity:(Math.sign(uz)*d+z0-center.z)/uz;
+                const exit=Math.min(tx,tz)+.001;
+                v.x=center.x+ux*exit; v.z=center.z+uz*exit;
+            }
+        }
+        const surface=outdoor?ground(v):bottom;
+        v.y=Math.max(v.y,surface+Math.max(1.55,margin*.5));
+    }
     let first=true, settled=false, prepared=false, siteReady=false;
     document.addEventListener('visibilitychange',()=>{
         last=performance.now();grace=2;frames=elapsed=locked=0;
@@ -704,11 +734,17 @@ function start() {
         front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm,crew?.live.shift.booted ? !crew.live.shift.lit || crew.live.shift.mode==='leave' : !real);
         if(dirty || !settled){
             if(dirty){
-                camera.near=Math.max(.2,Math.min(16,distance*.04));
+                camera.near=Math.max(.2,Math.min(16,distance*.04,1.8+14.2*T.MathUtils.smoothstep(el,0,.12)));
                 camera.fov=floor===3?T.MathUtils.lerp(22,36,clamp((distance-145*base)/400)):22;
                 camera.updateProjectionMatrix();
                 const x=Math.sin(az),z=Math.cos(az);
-                eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(target);
+                viewCenter.copy(target);
+                const level=1-T.MathUtils.smoothstep(el,0,.12);
+                const baseY=wide?ground(target):heights[floor];
+                viewCenter.y=T.MathUtils.lerp(target.y,baseY+1.55,level);
+                eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(viewCenter);
+                protectCamera(eye,viewCenter);
+                if(level>0) viewCenter.y+=level*(eye.y-viewCenter.y-distance*Math.sin(el));
                 scene.fog.near=distance*(1-.5*mist);
                 scene.fog.far=distance+(wide?550:90)*(1-.87*mist);
                 dirty=false;
@@ -716,13 +752,10 @@ function start() {
             const smooth=first || calm?1:1-Math.exp(-12*dt);
             first=false;
             camera.position.lerp(eye,smooth);
-            aim.lerp(target,smooth);
-            if(wide && world){
-                eye.y=Math.max(eye.y,ground(eye)+4);
-                camera.position.y=Math.max(camera.position.y,ground(camera.position)+4);
-            }
-            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(target)<1e-6;
-            if(settled){camera.position.copy(eye);aim.copy(target);}
+            aim.lerp(viewCenter,smooth);
+            protectCamera(camera.position,aim);
+            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(viewCenter)<1e-6;
+            if(settled){camera.position.copy(eye);aim.copy(viewCenter);}
             camera.lookAt(aim);skyDome.position.copy(camera.position);
             const angle=Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
