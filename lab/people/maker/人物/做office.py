@@ -176,6 +176,35 @@ def legs(p, fg, lab, i, hem=None):
         out.append((c, m, lab * m, (x0 + x1) / 2, top - 8))
     return leg, out, hem
 
+def cv_poly(pts):
+    im = Image.new('1', (500, 750)); ImageDraw.Draw(im).polygon(pts, fill=1); return nd.binary_dilation(np.asarray(im), W8, iterations=5)
+
+def thigh(L, ps, fs, blue, i):
+    """大腿上端接上熱褲那張圖畫好的皮膚，再順著腿的斜度往上延伸藏進衣服裡（不能直直往上補，褲口會像貼了一塊布）。"""
+    ys, xs = np.indices(fs.shape); cc = np.where(blue.any(0))[0]
+    low = np.array([ys[:, x][blue[:, x]].max() for x in cc]).astype(float)
+    hs = np.interp(np.arange(500), cc, nd.gaussian_filter1d(low, 2)) + 6
+    lum = ps @ [.299, .587, .114]; warm = (ps[..., 0] - ps[..., 2] > 16) | (lum < 110)
+    tops = [cy + 8 for *_, cy in L]; own = np.dstack([nd.distance_transform_edt(~(m & (ys >= t) & (ys < t + 12))) for (c, m, lb, cx, cy), t in zip(L, tops)]).argmin(2)
+    out = []
+    for j, ((c, m, lb, cx, cy), t) in enumerate(zip(L, tops)):
+        m = m & (ys >= t); up = fs & warm & (ys > hs) & (ys < t) & (own == j); up &= nd.binary_dilation(m[t], iterations=12)[None]
+        w = np.clip((t + 22 - ys) / 20., 0, 1)[..., None] * nd.binary_erosion(fs & warm, W8, iterations=1)[..., None]
+        c = np.where((ys < t)[..., None], ps, c * (1 - w) + ps * w); m = m | up
+        q, k = nd.label(m, W8); m = q == nd.sum(m, q, range(k + 1)).argmax()
+        ed = {y: np.where(m[y])[0][[0, -1]] for y in range(t - 40, t + 22) if m[y].any()}
+        wide = [y for y in ed if np.ptp(ed[y]) > .85 * np.ptp(ed[t])]; t2 = min(wide) + 3
+        yy = np.arange(t2, t2 + 16); a0 = np.polyfit(yy, [ed[y][0] for y in yy], 1); a1 = np.polyfit(yy, [ed[y][1] for y in yy], 1)
+        a0[0], a1[0] = np.clip(a0[0], -.5, .5), np.clip(a1[0], -.5, .5); l0, r0 = ed[t2]
+        for y in range(t2 - 60, t2):
+            l, r = l0 + a0[0] * (y - t2), r0 + a1[0] * (y - t2)
+            if r - l < 12: l, r = l0, r0
+            X = np.arange(int(round(l)), int(round(r)) + 1); sx = np.interp(X, [l, r], [l0, r0])
+            m[y] = False; m[y, X] = True
+            for k_ in range(3): c[y, X, k_] = np.interp(sx, np.arange(500), c[t2:t2 + 3, :, k_].mean(0))
+        out.append((c, m, lb * m, cx, cy))
+    return out
+
 def cellimg(c, a, l, cx):
     s = (BASE - 5) / 592.0; w, h = int(round(500 * s)), int(round(750 * s))
     pm = np.dstack([c * a[..., None], a * 255])
@@ -248,6 +277,7 @@ def one(i):
     ps, fs, ss = cut(sh, i, ground2(sh, o, bg0, i, True)); ls = parts(ps, fs, i)
     _, LS, _ = legs(ps, fs, ls, i, hemO); assert len(LS) == len(LO), (i, len(LS))
     blueS, blueS2 = tone(sh, '藍'); blueP, blueP2 = tone(pl, '藍')
+    LO = thigh(LO, ps, fs, blueS, i); LS = thigh(LS, ps, fs, blueS, i)
     # 每件下身：來源圖、範圍（含描線）
     botm = {'窄裙': (o, nd.binary_dilation(lo == 4, W8, iterations=1) & (ys > 425)), '百褶裙': (pl, blueP2), '熱褲': (sh, blueS2)}
     armO = skin(o) | (lo == 3); armS = skin(sh) | (ls == 3); armsrc = {'長袖': grow(armO, o), '短袖': grow(armS, sh, 2)}
@@ -287,22 +317,40 @@ def one(i):
             handy = nd.binary_dilation(skin(p), W8, iterations=3)
             leg = fg & (ys > hem + 1) & (ys > (545 if b != '熱褲' else 490)) & (lab != 1) & ~handy
             body = fg & ~leg & (ys < 600) & ~(trim & ~handy); q_, k = nd.label(body, W8); body = q_ == nd.sum(body, q_, range(k + 1)).argmax()
-            if b == '窄裙' and len(LO) == 2:      # 腿收進來後，兩側開衩會剩細條：把開衩補成裙子、裙襬抹平
+            if b == '窄裙':      # 腿收進來後，兩側開衩會剩細條：把開衩補成裙子、裙襬抹平
                 sk = (lab == 4) & (ys > 470); full = nd.binary_closing(np.pad(sk, 20), np.ones((3, 27)))[20:-20, 20:-20] & (ys > 505)
                 cols = np.where(full.any(0))[0]; low = np.array([ys[:, x][full[:, x]].max() for x in cols]).astype(float)
                 hm = np.interp(np.arange(500), cols, nd.gaussian_filter1d(nd.median_filter(low, 41, mode='nearest'), 6)) - 1
-                full &= ys <= hm; hole = full & (lab != 4) & ~((lab == 0) & (ys < hm - 48)) & ~((lab == 1) & (p[..., 0] - p[..., 2] < 14))
+                L_, k = nd.label(skin(p)); hand = nd.binary_dilation((nd.sum(L_ > 0, L_, range(k + 1)) > 500)[L_] & (L_ > 0), W8, iterations=4)
+                full &= (ys <= hm) & ~hand; hole = full & (lab != 4) & ~((lab == 0) & (ys < hm - 48)) & ~((lab == 1) & (p[..., 0] - p[..., 2] < 14))
                 hole = nd.binary_dilation(hole & (p[..., 0] - p[..., 2] > 14), W8, iterations=3) & full & ((lab != 1) | (p[..., 0] - p[..., 2] > 9)) | hole
                 k_ = nd.binary_erosion(sk, W8, iterations=3) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 6) / np.maximum(nd.gaussian_filter(k_, 6), 1e-3) for c in range(3)]
                 p[hole] = np.dstack(ink)[hole]; lab[hole] = 4; soft[hole] = 1
                 body = (body | hole) & ((ys <= hm) | (lab == 1))
                 solid = nd.binary_opening((body & (lab == 4)) & (ys > 440), np.ones((13, 13)))      # 開衩外側的細條
                 if i == 0: body &= ~((ys > 525) & (xs > 165) & (xs < 340) & ~nd.binary_dilation(solid, W8, iterations=2))
+                r_b = p[..., 0] - p[..., 2]; area = cv_poly(SKIRT[i]); bit = body & ~nd.binary_erosion(hand, W8, iterations=3) & ((r_b > 14) | (p @ [.299, .587, .114] > 95)) & (ys > hm - 80) & (ys <= hm) & area & (lab != 1)
+                bit = nd.binary_dilation(bit, W8, iterations=2) & body & ~nd.binary_erosion(hand, W8, iterations=3) & area & (ys <= hm) & (lab != 1)      # 開衩旁剩下的膚色小塊
+                k_ = nd.binary_erosion((lab == 4) & (r_b < 12) & ~bit, W8, iterations=2) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 9) / np.maximum(nd.gaussian_filter(k_, 9), 1e-3) for c in range(3)]
+                p[bit] = np.dstack(ink)[bit]; lab[bit] = 4
                 rim = full & (ys > hm - 2.2) & (lab == 4); p[rim] = (22, 20, 23)
+                hem = hm
             if b == '窄裙' and i == 4: body &= ~((ys > 555) & (xs > 238) & (xs < 266) & (lab != 4)) | (ys < 556)
+            L_, k = nd.label(skin(p)); hand = nd.binary_dilation((nd.sum(L_ > 0, L_, range(k + 1)) > 500)[L_] & (L_ > 0), W8, iterations=4)
+            L_, k = nd.label(skin(p)); far = nd.binary_dilation((nd.sum(L_ > 0, L_, range(k + 1)) > 100)[L_] & (L_ > 0), W8, iterations=4)
+            if b != '窄裙': body &= ~(~far & (p[..., 0] - p[..., 2] > 14) & (lab != 1) & ~hand & (ys > hem - 90) & (ys > 470))      # 衣服旁邊剩下的腿描線
+            pit = nd.binary_fill_holes(body) & ~body; L_, k = nd.label(pit, W8); pit = (nd.sum(pit, L_, range(k + 1)) < 90)[L_] & (L_ > 0) & (ys > 440)
+            pit |= body & (p @ [.299, .587, .114] > 110) & ~hand & (lab == 4)
+            if pit.any():      # 衣服上的小破洞補滿
+                pit = nd.binary_dilation(pit, W8, iterations=2) & (nd.binary_fill_holes(body)) & ~nd.binary_erosion(hand, W8, iterations=3) & (lab != 1)
+                k_ = nd.binary_erosion((lab == 4) & body & ~pit, W8) * 1.; ink = [nd.gaussian_filter(p[..., c] * k_, 6) / np.maximum(nd.gaussian_filter(k_, 6), 1e-3) for c in range(3)]
+                p[pit] = np.dstack(ink)[pit]; lab[pit] = 4; soft[pit] = 1; body |= pit
             zone = nd.binary_dilation(body, W8, iterations=2) & (soft > 0) & ~(fg & ~body)
             put('身-%s-%s' % (b, t), i, 0, (p, np.where(zone, soft, 0), lab), 1)
-            if t == '長袖': hems[b] = hem
+            if t == '長袖': 
+                g4 = body & (lab == 4); lo4 = np.array([ys[:, x][g4[:, x]].max() if g4[:, x].any() else 0 for x in range(500)]); mx = np.percentile(lo4[lo4 > 480], 70)
+                gc = np.where(lo4 > mx - 25)[0]; out_ = (np.arange(500) < gc.min()) | (np.arange(500) > gc.max())
+                hems[b] = (np.where(out_, np.maximum(hem, mx), hem), nd.binary_erosion(body, W8))
     # 圍裙：蓋在衣服上面，但在手臂、手和頭髮後面
     for a, q, c in (('咖啡', cof, '青'), ('烘焙', bak, '粉')):
         core, m0 = tone(q, c); armA = armsrc['長袖']
@@ -328,17 +376,17 @@ def one(i):
     # 腿和鞋子
     sd = 1 if i == 2 else -1
     for shoe, L, c_, f_, s_ in (('高跟鞋', LO, po, fo, so), ('布鞋', LS, ps, fs, ss)):
-        L = [(c, np.where(m & f_, s_, nd.gaussian_filter(m.astype(float), .6)) * nd.binary_dilation(m, W8), lb, cx, cy) for c, m, lb, cx, cy in L]
+        L = [(c, np.where(m & f_ & (ys >= cy + 8), s_, nd.gaussian_filter(m.astype(float), .6)) * nd.binary_dilation(m, W8), lb, cx, cy) for c, m, lb, cx, cy in L]
         for b in BOT:
-            hem = hems[b]
+            hem, inside = hems[b]; show = (ys > hem) | ((ys > hem - 60) & inside)      # 腿的上端只能藏在衣服後面，不能從旁邊冒出來
             for r in range(3):
                 base = (np.zeros_like(o), np.zeros(xs.shape), np.zeros(xs.shape, np.uint8))
                 if len(L) == 1:
-                    c, m, lb, cx, cy = L[0]; f = 19 * sd * (1 if r == 1 else -1)   # 側面：同一條腿複製成前後兩條
-                    if r == 0: base = (c, m * (ys > hem - 3), lb)
+                    c, m, lb, cx, cy = L[0]; f = 13 * sd * (1 if r == 1 else -1); cy = cy - 55      # 側面：同一條腿複製成前後兩條，從髖部擺動
+                    if r == 0: base = (c, m * show, lb)
                     else:
                         for ang, dim in ((f, (.94, .82, .80)), (-f, (1, 1, 1))):
-                            q = warp(c, m, lb, ang, cx, cy, dim=dim); base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
+                            q = warp(c, m, lb, ang, cx, cy, dx=-4 if i == 2 else 1.5, dim=dim); base = over(base, (q[0], q[1] * show, q[2]))
                 else:
                     (fx, fy), nr_, near_left = WALK[i]; mid = sum(t[3] for t in L) / 2; feet = []
                     for t in L:
@@ -351,7 +399,7 @@ def one(i):
                         f2 = (mid + side * lat + ahead * fx, floor + dep + ahead * fy)
                         h2 = (mid + side * (25 if diag else 36) + ahead * fx * .1, L[j][4])
                         q = place(L[j][0], L[j][1], L[j][2], (L[j][3], L[j][4]), feet[j], h2, f2)
-                        base = over(base, (q[0], q[1] * (ys > hem - 3), q[2]))
+                        base = over(base, (q[0], q[1] * show, q[2]))
                 put('腿-%s-%s' % (b, shoe), i, r, base, 3)
     return i, got
 
