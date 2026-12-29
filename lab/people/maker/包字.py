@@ -7,7 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__)); F = os.path.join(H, '../../../fo
 page = open(os.path.join(H, 'index.html'), encoding='utf-8').read()
 page = re.sub(r'(?s:/\*.*?\*/|<!--.*?-->)|(?<!:)//[^\n]*', '', page)   # 註解的字不用
 need = {ord(c) for c in page if ord(c) > 126}
-need |= {ord(c) for c in '人物生成器名字與存檔回到人物原色隨機轉圈頭髮圍裙襯衫褲子眼睛衣服男女年齡身體臉型主角配角路人還沒決定存圖存設定讀設定自訂顏色左右上下面向原地走路輸入角色名字'}
+need |= {ord(c) for c in '人物生成器名字與存檔回到人物原色隨機轉圈頭髮圍裙襯衫褲子眼睛衣服男女年齡身體臉型主角配角路人還沒決定存圖存設定讀設定自訂顏色左右上下面向原地走路輸入角色名字長髮套裝鞋裙短店員'}
 def piece(path, chars):
     f = TTFont(path); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']
     s = subset.Subsetter(o); s.populate(unicodes=chars); s.subset(f); f.flavor = 'woff2'
