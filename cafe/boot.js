@@ -44,15 +44,15 @@
   var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=111">
-<link rel="stylesheet" href="cafe/style.css?v=111">
-<script src="cafe/site.js?v=111" defer><\/script>
-<script src="cafe/app.js?v=111" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=112">
+<link rel="stylesheet" href="cafe/style.css?v=112">
+<script src="cafe/site.js?v=112" defer><\/script>
+<script src="cafe/app.js?v=112" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=111" defer><\/script>
-${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','build105/front','build105/inside','build105/fountain','build105/ground-data','build105/ground','build105/park','build105/world','build105/crew','build105/life','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=111"><\/script>'; }).join('') : `<script src="cafe/street.js?v=111" defer><\/script>
-<script src="cafe/basement.js?v=111" defer><\/script>
-<script src="cafe/scene.js?v=111" defer><\/script>`}
+<script src="cafe/mountain.js?v=112" defer><\/script>
+${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','build105/front','build105/inside','build105/fountain','build105/ground-data','build105/ground','build105/park','build105/world','build105/crew','build105/life','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=112"><\/script>'; }).join('') : `<script src="cafe/street.js?v=112" defer><\/script>
+<script src="cafe/basement.js?v=112" defer><\/script>
+<script src="cafe/scene.js?v=112" defer><\/script>`}
 </head><body data-floor="0"${preview ? ' class="v105"' : ''}>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -79,7 +79,7 @@ ${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','
 <div class="desks" role="group" aria-label="${preview ? '三樓製作與休息區' : '辦公室的位子'}"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
-${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '做法', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
+${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '製作方式', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
 ${deck('news', '公告', '最新消息都在這裡', '<li><button type="button" class="tile first" data-open="christmas"><span class="trio">' + tree + '</span><time datetime="2026-12-25">2026.12.25</time><b>祝大家聖誕節快樂</b><span>來自 Project.CD 的冬日祝福</span></button></li><li><button type="button" class="tile first" data-open="flavors"><span class="trio" id="trio"></span><time datetime="2026-12-23">2026.12.23</time><b>磅蛋糕三種口味</b><span>原味、巧克力、檸檬，一整條不切片</span></button></li>')}
 ${deck('goods', '產品', '選一個口味', '')}
 ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>', '超商取貨', '7-11、全家，運費 60 元'))}
