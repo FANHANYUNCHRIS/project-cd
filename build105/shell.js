@@ -151,10 +151,7 @@ window.Shell105 = (T, k) => {
             line('light',6,6.7,13.4,6.82);
         }
     }
-    const recessed=()=>[
-            [0,0],[.8,0],[.8,.19],[5.3,.19],[5.3,0],[16,0],[16,3.5],[15.81,3.5],
-            [15.81,4.85],[16,4.85],[16,16],[0,16],[0,4.85],[.19,4.85],[.19,3.5],[0,3.5]
-        ].map(([x,y])=>[x-8,y-8]);
+    const recessed=()=>rect(0,0,16,16);
     function storey(i,Y,rise) {
         const b=k.builder('F'+i), H=rise-.35, wall=panels(b,H);
         const first=i===1, second=i===2, front=second?13.2:14.45;
@@ -164,9 +161,9 @@ window.Shell105 = (T, k) => {
         if(!first) {
             b.plan('wall',.8,0,5.3,.19,-.06,.06);
             b.plan('glass',.8,.12,5.3,.144,-.35,.29);
-            for(const x of [0,15.81]) {
+            for(const x of [0,15.6]) {
                 b.plan('wall',x,3.5,x+.19,4.85,-.06,.06);
-                const p=x?15.868:.132;
+                const p=x?15.988:.012;
                 b.plan('glass',p-.012,3.5,p+.012,4.85,-.35,.29);
             }
         }
@@ -180,7 +177,7 @@ window.Shell105 = (T, k) => {
         landing(b,i===3?H:rise,first,i===3);
         lift(b,false,first);
         // 背面與兩側窗洞
-        const rear=[[.8,5.3,0,H,'glass',.132]];
+        const rear=[[.8,5.3,0,H,'glass',.012]];
         if(first) rear.push([5.5,6.7,0,2.3,'white',.04],[13.95,15.05,0,2.3,'white',.04]);
         const windows=first?[[7.45,8.75],[11.5,12.8]]:second?
             [[7.45,8.65],[9.75,10.45],[10.9,11.6],[12.05,13]]:[[7.45,8.65],[9.8,10.85]];
@@ -200,7 +197,7 @@ window.Shell105 = (T, k) => {
             b.plan('green',5.5,-.03,6.7,0,2.4,.22);
         }
         for(const x of [0,15.6]) {
-            const p=x?15.868:.132;
+            const p=x?15.988:.012;
             const gaps=[[3.5,4.85,first ? .3:0,H,'glass',p]];
             if(first && x) gaps.push([6.6,9.3,.75,2.6,'glass',p]);
             if(!first) gaps.push([6,13.05,i===3&&x?2.8:.9,3.8,'glass',p]);
@@ -410,8 +407,8 @@ window.Shell105 = (T, k) => {
         plate(b,recessed(),[hatch]);
         b.plan('glass',.8,.12,5.3,.144,-.35,.15);
         b.plan('wall',.8,0,5.3,.19,-.2,.2);
-        for(const x of [0,15.81]) {
-            const p=x?15.868:.132;
+        for(const x of [0,15.6]) {
+            const p=x?15.988:.012;
             b.plan('glass',p-.012,3.5,p+.012,4.85,-.35,.05);
             b.plan('wall',x,3.5,x+.19,4.85,-.3,.3);
         }

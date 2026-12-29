@@ -5,6 +5,8 @@ window.Front105 = function (T, k, out, shell, park) {
     const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
     const group = f => typeof f === 'string' ? shell[f] : shell['F'+f];
     const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
+    const entryLights = [];
+    const windowLights = [];
 
     /* ---------- 店招：立體字與標誌 ---------- */
     function sign(kind, height, m='black', depth=.05) {
@@ -29,7 +31,10 @@ window.Front105 = function (T, k, out, shell, park) {
         b.box('light', 0, 2.925, 7.86, 4.1, .025, .03);
         b.box('light', 0, 2.925, 6.85, 2.6, .02, .1);
         const g = b.done();
-        g.traverse(o => { o.castShadow = false; });                  // 看室內時門楣會切掉，不能留影子
+        g.traverse(o => {
+            o.castShadow = false;
+            if (o.isMesh && o.material === k.mat.light) entryLights.push(o);
+        });                                                          // 門框燈打烊時改為保全光
         shell.F1.add(g);
         const mark = sign('mark', 1.3);
         mark.position.set(0, 3.4, 7.94);
@@ -51,6 +56,7 @@ window.Front105 = function (T, k, out, shell, park) {
         {id:'wc2a',  f:2, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
         {id:'wc2b',  f:2, a:9.72, z:10.52, p:3.225, h:2.3,  n:1, m:'white', reach:.95},
         {id:'wc2c',  f:2, a:12.1, z:12.95, p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+        {id:'wc3',   f:3, a:9.8,  z:10.7,  p:3.225, h:2.3,  n:1, m:'white', reach:.95},
         {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},
@@ -196,6 +202,59 @@ window.Front105 = function (T, k, out, shell, park) {
     // 靜態零件跟樓層外殼併成同一批，會動的和不投影子的才另外放。
     for (const f of [1, 2, 3, 'R']) window.Shell105.batch(T, group(f));
     for (const [f, m] of [...laterDoors, ...later]) group(f).add(m);
+    /* 外牆兩側與後窗的細燈框，外表面不超出齊平玻璃。 */
+    for (const f of [1, 2, 3]) {
+        const b = k.builder('外窗燈框'), H = f === 1 ? 5.15 : 4.35;
+        const sides = f === 1 ? [[-1, 3.5, 4.85, .3, H], [1, 6.6, 9.3, .75, 2.6]] :
+            [[-1, 6, 13.05, .9, 3.8], [1, 6, 13.05, .9, 3.8]];
+        for (const [side, a, z, lo, hi] of sides) {
+            const x = side * 8.006, mid = (a + z) / 2 - 8;
+            for (const edge of [a, z]) b.box('light', x, (lo + hi) / 2, edge - 8, .012, hi - lo, .025);
+            for (const y of [lo - .013, hi + .013]) b.box('light', x, y, mid, .012, .025, z - a + .025);
+        }
+        const a = .8, z = 5.3, xmid = (a + z) / 2 - 8;
+        b.box('light', xmid, H + .013, -8.006, z - a + .025, .025, .012);
+        for (const x of [a, z]) b.box('light', x - 8, H / 2, -8.006, .025, H, .012);
+        const sill = f === 1 ? 3.4 : 2.7, backMid = (7.45 + 13) / 2 - 8;
+        for (const y of [sill - .013, sill + .813]) b.box('light', backMid, y, -8.006, 5.575, .025, .012);
+        for (const x of [7.45, 13]) b.box('light', x - 8, sill + .4, -8.006, .025, .8, .012);
+        const trim = b.done(); trim.name = '外窗燈框'; trim.traverse(o => { if (o.isMesh) windowLights.push(o); });
+        group(f).add(trim);
+    }
+    /* 廁所牌貼在門上方，狀態改變時才換燈色與文字。 */
+    const toiletSigns = [];
+    const labelTextures = [false, true].map(used => {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+        const x = c.getContext('2d'); x.fillStyle = '#111316'; x.fillRect(0, 0, 256, 64);
+        x.fillStyle = used ? '#e23b43' : '#32b56d'; x.beginPath(); x.arc(31, 32, 13, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#fff'; x.font = 'bold 29px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+        x.fillText(used ? '使用中' : '可使用', 58, 32);
+        const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+    });
+    for (const d of doors.filter(v => v.id.startsWith('wc'))) {
+        const board = new T.Mesh(new T.BoxGeometry(.76, .22, .025), k.mat.black);
+        board.name = '廁所狀態牌'; board.position.set((d.a + d.z) / 2 - 8, d.h + .17, d.p - 8 - .025);
+        const text = new T.Mesh(new T.PlaneGeometry(.72, .18), new T.MeshBasicMaterial({map:labelTextures[0], transparent:false}));
+        text.position.set(board.position.x, board.position.y, board.position.z + .014);
+        text.name = '廁所狀態文字'; group(d.f).add(board, text); toiletSigns.push({d, text, used:null});
+    }
+    /* 逃生指示使用自發光綠底與白色人形，打烊和夜間仍常亮。 */
+    k.mat.green.emissive.set(0x22915a); k.mat.green.emissiveIntensity = 1.5;
+    const exits = [
+        [1, 8, 2.85, 14.45], [1, 12.8, 2.45, 5.38],
+        [2, 3.85, 2.45, 13.2], [2, 12.15, 2.45, 13.2],
+        [3, 7.1, 2.45, 5.45], [3, 12.6, 2.45, 7.8],
+        ['B1', 9, 2.85, 0], ['R', 6.35, 2.35, 3.3]
+    ];
+    for (const [f, px, py, pz] of exits) {
+        const b = k.builder('常亮逃生標示');
+        b.box('green', 0, 0, 0, .38, .24, .025);
+        b.box('light', -.065, -.035, .015, .025, .105, .008);
+        b.ball('light', -.065, .055, .015, .027);
+        b.box('light', .035, -.075, .015, .11, .018, .008);
+        b.box('light', .105, -.025, .015, .018, .11, .008);
+        const sign = b.done(); sign.name = '常亮逃生標示'; sign.position.set(px - 8, py, pz - 8); group(f).add(sign);
+    }
     entrance();
     shelter('外帶雨棚', 8.45, 10.95, -2.5, 8.3, 10.8);
     shelter('後門雨棚', 5.35, 7.75, -17.3, -8.45, 7.6);
@@ -212,6 +271,9 @@ window.Front105 = function (T, k, out, shell, park) {
     function update(dt, live, room, still, close) {
         let moved = first;
         const curtain = close ? 1 : 0;
+        const frameMat = close ? k.mat.dark : k.mat.light;
+        for (const m of entryLights) if (m.material !== frameMat) m.material = frameMat;
+        for (const m of windowLights) if (m.material !== frameMat) m.material = frameMat;
         if (shut !== curtain) { blind(first || still ? curtain : shut < curtain ? Math.min(1, shut + dt/4.5) : Math.max(0, shut - dt/4.5)); moved = true; }
         const speed = still ? 1 : Math.min(1, dt/.55);
         for (const d of doors) {
@@ -226,6 +288,13 @@ window.Front105 = function (T, k, out, shell, park) {
             if (d.open !== want) {
                 d.open = d.open < want ? Math.min(want, d.open + speed) : Math.max(want, d.open - speed*.7);
                 moved = true;
+            }
+        }
+        for (const s of toiletSigns) {
+            const used = !!(live && live[s.d.id]);
+            if (used !== s.used) {
+                s.text.material.map = labelTextures[used ? 1 : 0];
+                s.text.material.map.needsUpdate = true; s.used = used;
             }
         }
         if (moved) place();
