@@ -45,6 +45,8 @@ window.Front105 = function (T, k, out, shell, park) {
         {id:'main',  f:1, a:6.75, z:9.25,  p:14.45, h:2.68, n:2, m:'glass', reach:1.7},
         {id:'side',  f:1, a:11.95,z:12.95, p:8.8,   h:2.3,  n:1, m:'glass', reach:1.1},
         {id:'staff1',f:1, a:12.25,z:13.35, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'waste', f:1, a:10.13,z:11,    p:3.225, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
         {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},
         {id:'roast', f:3, a:6.4,  z:7.6,   p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},

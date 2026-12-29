@@ -8,89 +8,32 @@ window.Crew105 = function (T, opts) {
     const PI = Math.PI, Q = PI / 2;
     const BASE_Y = { 1: 0, 2: 5.5, 3: 10.2 };
     const MAX_GUESTS = 14;
-    const MAX_PEOPLE = 16; // 2 位店員 + 最多 14 位客人
+    const MAX_PEOPLE = 20; // 6 位店員 + 最多 14 位客人
 
     // 取得樓層群組（同時相容 {1,2,3} 與 {F1,F2,F3} 鍵名）
     const floorGroup = lv => floors[lv] || floors[String(lv)] || floors['F' + lv] || null;
 
-    // 移除 inside.js 在 1 樓 (12.255, 6.995) 合併的靜態重複機器人，確保全店只有一台補貨機器人
-    (function hideStaticRobot() {
-        const f1 = floorGroup(1);
-        if (!f1 || !f1.traverse) return;
-        f1.traverse(o => {
-            if (o.name === '補貨機器人') { o.visible = false; return; }
-            if (!o.isMesh || !/^一樓-(black|white|screen|steel|dark)$/.test(o.name)) return;
-            const g = o.geometry, p = g && g.attributes && g.attributes.position, n = g && g.attributes && g.attributes.normal;
-            if (!p || g.index) return;
-            const arr = p.array, narr = n ? n.array : null;
-            const inside = idx => {
-                const x = arr[idx], y = arr[idx + 1], z = arr[idx + 2];
-                return x > 3.94 && x < 4.57 && y > -0.005 && y < 0.90 && z > -1.32 && z < -0.69;
-            };
-            let hit = 0;
-            for (let i = 0; i < arr.length; i += 9) {
-                if (inside(i) && inside(i + 3) && inside(i + 6)) hit++;
-            }
-            if (!hit) return;
-            const keepCount = arr.length - hit * 9;
-            const np = new Float32Array(keepCount), nn = narr ? new Float32Array(keepCount) : null;
-            let w = 0;
-            for (let i = 0; i < arr.length; i += 9) {
-                if (inside(i) && inside(i + 3) && inside(i + 6)) continue;
-                for (let j = 0; j < 9; j++) {
-                    np[w + j] = arr[i + j];
-                    if (nn) nn[w + j] = narr[i + j];
-                }
-                w += 9;
-            }
-            g.setAttribute('position', new T.BufferAttribute(np, 3));
-            if (nn) g.setAttribute('normal', new T.BufferAttribute(nn, 3));
-            g.computeBoundingSphere();
-        });
-    })();
-
     /* ==================== 一、各樓層避障路線與定點陣列（平面座標 x,y 皆為 0～16，0 為後牆） ==================== */
 
-    // 1 樓女店員：全程在吧台內員工走道（x=5.15..10.0, y=6.86..7.52，前後櫃檯間距 1.6m）巡迴工作
-    // 欄位：[x, y, 面向角 yaw, 停留秒數]
-    const BARISTA_1F_SPOTS = [
-        [6.40, 7.52, 0, 4.2],   // 結帳台後（面向客人收銀點餐）
-        [6.55, 6.86, PI, 3.8],  // 義式咖啡機前（轉身萃取濃縮咖啡）
-        [5.15, 7.50, 0, 3.2],   // 拿餐出餐台後（裝盤出餐給等候客人）
-        [8.60, 7.50, 0, 3.5],   // 冷藏蛋糕櫃後（整理與取出切片蛋糕）
-        [9.90, 6.86, PI, 2.8]   // 吧台水槽前（沖洗器具）
-    ];
-
-    // 3 樓男店員：在烘焙區與咖啡烘豆區之間輪流，經工作走道兩扇玻璃拉門（x=12.60 與 x=7.00，避開 x=10.35 玻璃隔牆）
-    // 欄位：[x, y, 面向角(省略則依行走方向), 停留秒數(0 為路過點)]
-    const BAKER_3F_ROUTE = [
-        [11.88, 10.20, Q, 4.5],   // 烘焙區：整型工作桌左側揉麵整型
-        [11.88, 8.42, 0, 0],      // 烘焙區：繞過整型工作桌北端（工作桌 x=12.40..13.30, y=9.00..11.40）
-        [13.88, 8.42, 0, 0],      // 烘焙區：轉入右側設備走道
-        [13.90, 12.45, Q, 4.6],   // 烘焙區：大型專業烤箱前巡視烤況（烤箱 x=14.46..15.57）
-        [13.92, 10.15, Q, 3.5],   // 烘焙區：大型攪拌機與秤料台操作
-        [13.88, 8.42, 0, 0],      // 烘焙區：退回北側橫走道
-        [11.75, 8.42, 0, 0],      // 烘焙區：轉往左側裝飾台走道
-        [11.72, 9.05, -Q, 4.0],   // 烘焙區：裝飾與包裝台前擠花裝盒（檯面 x=10.45..11.15）
-        [11.75, 8.42, 0, 0],      // 烘焙區：離開裝飾台
-        [12.60, 8.42, 0, 0],      // 對準烘焙區玻璃拉門（開口 x=11.90..13.30）
-        [12.60, 6.95, 0, 0],      // 穿出烘焙玻璃門進入 3 樓工作走道（y=6.22..7.78）
-        [12.15, 6.74, PI, 3.0],   // 工作走道：成品冷藏櫃前放入蛋糕備貨
-        [12.15, 6.95, 0, 0],      // 退回工作走道中線
-        [7.00, 6.95, 0, 0],       // 沿工作走道往左至烘豆區玻璃拉門（開口 x=6.40..7.60）
-        [7.00, 8.35, 0, 0],       // 穿進烘豆區玻璃門
-        [6.80, 8.35, 0, 0],       // 對準烘豆區左走道（生豆桶 x<=6.25 與分裝桌 x>=7.30 之間）
-        [6.80, 13.25, 0, 0],      // 沿左走道通過烘豆機旁（避開集塵桶 6.05, 13.78 與烘豆機 7.20..8.50）
-        [7.85, 13.35, PI, 5.0],   // 咖啡烘豆區：大型落地烘豆機正面顧爐冷卻
-        [6.80, 13.25, 0, 0],      // 退回左前走道
-        [6.80, 9.50, Q, 4.4],     // 咖啡烘豆區：咖啡分裝桌旁秤重封口
-        [6.80, 8.35, 0, 0],       // 往北至烘豆區門口
-        [7.00, 8.35, 0, 0],       // 對準烘豆區玻璃拉門
-        [7.00, 6.95, 0, 0],       // 穿出玻璃門回工作走道
-        [12.60, 6.95, 0, 0],      // 沿工作走道回烘焙區玻璃門前
-        [12.60, 8.42, 0, 0],      // 穿進烘焙區玻璃門
-        [11.88, 8.42, 0, 0]       // 接回整型工作桌走道循環
-    ];
+    // 店員路線。欄位：[x, y, 面向角 yaw(省略則依行走方向), 停留秒數(0 為路過點), 坐下]
+    const ROUTES = {
+        // 1 樓結帳：櫃檯內側前排，結帳和左邊取餐
+        cashier: [[6.40, 7.52, 0, 9], [5.15, 7.52, 0, 4]],
+        // 1 樓咖啡製作：後排機器和蛋糕櫃後面，不走進結帳的位置
+        barista: [[6.55, 6.86, PI, 6], [8.40, 6.86, PI, 3.2], [9.90, 6.86, PI, 3], [9.40, 7.50, 0, 3.4], [7.90, 6.86, 0, 0]],
+        // 1 樓支援：平常顧右側外帶，補貨機器人到了就一起去前台（見 updateHelper）
+        helper: [[14.35, 7.25, Q, 7], [14.15, 6.80, PI, 4]],
+        // 3 樓甜點：整型 → 烤箱 → 攪拌機 → 擠花裝盒 → 成品冷藏櫃
+        baker: [
+            [11.88, 10.20, Q, 4.5], [11.88, 8.42, 0, 0], [13.88, 8.42, 0, 0], [13.90, 12.45, Q, 4.6], [13.92, 10.15, Q, 3.5],
+            [13.88, 8.42, 0, 0], [11.75, 8.42, 0, 0], [11.72, 9.05, -Q, 4], [11.75, 8.42, 0, 0], [12.60, 8.42, 0, 0],
+            [12.60, 6.95, 0, 0], [12.15, 6.74, PI, 3], [12.60, 6.95, 0, 0], [12.60, 8.42, 0, 0], [11.88, 8.42, 0, 0]
+        ],
+        // 3 樓烘豆：烘豆機顧爐 → 分裝桌秤重封口 → 生豆桶
+        roaster: [[7.85, 13.35, PI, 8], [6.80, 13.25, 0, 0], [6.80, 9.50, Q, 6], [6.75, 8.70, -Q, 3], [6.80, 13.25, 0, 0]],
+        // 3 樓辦公室：坐在電腦前，偶爾起來倒茶
+        office: [[3.30, 8.33, 0, 45, 1], [2.50, 8.28, 0, 0], [1.45, 8.20, -Q, 6], [2.50, 8.28, 0, 0]]
+    };
 
     // 單台補貨機器人路線：3 樓充電位 → 3 樓裝貨 → 員工電梯 → 1 樓吧台旁卸貨 → 員工電梯 → 回 3 樓充電位
     const ROBOT_PATHS = {
@@ -98,13 +41,32 @@ window.Crew105 = function (T, opts) {
         chargeToLoad3F: [[15.255, 4.775], [14.15, 4.775], [14.15, 5.975], [13.295, 5.975]],
         // 3 樓裝貨位穿回員工門到 3 樓員工電梯門口 (開口 x=13.95..15.05, y=3.35)
         loadToLift3F: [[13.295, 5.975], [14.15, 5.975], [14.15, 4.30], [14.50, 4.30], [14.50, 3.68]],
-        // 1 樓員工電梯門口經服務走道（避開置物櫃 x<=12.19）穿過 1 樓員工門 (x=12.25..13.35) 到吧台旁卸貨位 (12.255, 6.995)
-        liftToBar1F: [[14.50, 3.68], [14.50, 4.40], [12.80, 4.40], [12.80, 6.20], [12.255, 6.995]],
-        // 1 樓吧台旁卸貨位原路返回 1 樓員工電梯門口
-        barToLift1F: [[12.255, 6.995], [12.80, 6.20], [12.80, 4.40], [14.50, 4.40], [14.50, 3.68]],
+        // 1 樓員工電梯門口穿過員工門 (x=12.25..13.35)，在前台玻璃門後等同事
+        liftToMeet1F: [[14.50, 3.68], [14.50, 4.40], [12.80, 4.40], [12.80, 6.20], [12.45, 7.35]],
+        // 穿過玻璃門 (x=11.95..12.95) 到前台，停在蛋糕櫃右端前面
+        meetToFront1F: [[12.45, 7.35], [12.45, 9.20], [11.55, 9.20]],
+        frontToLift1F: [[11.55, 9.20], [12.45, 9.20], [12.45, 7.35], [12.80, 6.20], [12.80, 4.40], [14.50, 4.40], [14.50, 3.68]],
         // 3 樓員工電梯門口返回 3 樓充電位
         liftToCharge3F: [[14.50, 3.68], [14.50, 4.775], [15.255, 4.775]]
     };
+    // 前台補貨：同事在門後會合、從機器人拿貨、放到中島和後麵包牆，再回外帶區
+    const HELP = {
+        meet: [[13.00, 7.30, -Q]],
+        out: [[12.45, 7.80], [12.40, 9.35, -Q]],
+        drops: [[[12.40, 10.52, 0]], [[13.25, 9.80, PI]]],
+        back: [[12.40, 9.35, -Q]],
+        home: [[12.45, 7.80], [13.00, 7.30], [14.35, 7.25, Q]]
+    };
+    // 2 樓回收機器人：平常停在回收檯最右格當回收桶，滿了走員工門、員工電梯到 1 樓廚餘間倒掉再回來
+    const BIN_DOCK = [13.025, 5.93];
+    const BIN_PATHS = {
+        dockToLift2F: [BIN_DOCK, [13.025, 6.85], [14.15, 6.85], [14.15, 4.50], [14.50, 4.25], [14.50, 3.68]],
+        liftToWaste1F: [[14.50, 3.68], [14.50, 4.25], [10.565, 4.25], [10.565, 1.75]],
+        wasteToLift1F: [[10.565, 1.75], [10.565, 4.25], [14.50, 4.25], [14.50, 3.68]],
+        liftToGate2F: [[14.50, 3.68], [14.50, 4.25], [14.15, 4.50]],
+        gateToDock2F: [[14.15, 4.50], [14.15, 6.85], [13.025, 6.85], BIN_DOCK]
+    };
+    const BIN_FULL = 4;                                     // 收滿幾份餐盤就去倒
 
     // 2 樓清潔機器人路線：餐具回收區東側靠牆充電位（避開 x=13.65..14.65 門扇與回收區動線）→ 二樓主走道環線（不去陽台）
     const CLEANER_DOCK = [15.10, 6.08];
@@ -292,7 +254,7 @@ window.Crew105 = function (T, opts) {
 
     // 4. 極簡服裝與四肢膠囊池（白、黑、淺灰、深灰、深咖、牛皮色，共 6 批；青粉絕不用於衣服）
     const pill = {};
-    for (const [m, cap] of [['white', 80], ['black', 96], ['grey', 72], ['dark', 72], ['coffee', 48], ['kraft', 48]]) {
+    for (const [m, cap] of [['white', 112], ['black', 132], ['grey', 72], ['dark', 80], ['coffee', 48], ['kraft', 48]]) {
         pill[m] = makePool('軀幹肢體-' + m, cap, c => c.round(m, 0, -0.5, 0, 1, 1, 1, 0.35));
     }
 
@@ -313,10 +275,28 @@ window.Crew105 = function (T, opts) {
     const robotPool = makePool('動態補貨機器人', 1, c => {
         for (const x of [-0.17, 0.17]) for (const z of [-0.17, 0.17]) c.cyl('black', x, 0, z, 0.059, 0.105, 0.059, 12);
         c.round('white', 0, 0.105, 0, 0.54, 0.74, 0.54, 0.075);
+        c.round('dark', 0, 0.098, 0, 0.55, 0.06, 0.55, 0.08);          // 深色底座和腰線，白牆前也看得出來
+        c.round('dark', 0, 0.80, 0, 0.548, 0.022, 0.548, 0.079);
         c.box('screen', 0, 0.62, 0.278, 0.34, 0.105, 0.02);
         c.round('steel', 0, 0.845, 0, 0.51, 0.035, 0.51, 0.055);
         for (const y of [0.31, 0.50]) c.box('dark', 0, y, 0.277, 0.42, 0.016, 0.014);
     });
+
+    // 補貨用的麵包托盤（機器人上一盤、同事手上一盤）
+    const breadPool = makePool('補貨托盤', 3, c => {
+        c.round('steel', 0, 0, 0, 0.40, 0.016, 0.28, 0.03);
+        for (const x of [-0.12, 0, 0.12]) for (const z of [-0.065, 0.065]) c.round('bread', x, 0.016, z, 0.095, 0.07, 0.105, 0.03);
+    });
+    // 2 樓回收機器人：跟旁邊分類桶同寬同高，正面一個投入口，滿了才亮燈
+    const binPool = makePool('二樓回收機器人', 1, c => {
+        for (const x of [-0.15, 0.15]) for (const z of [-0.15, 0.15]) c.cyl('black', x, 0, z, 0.045, 0.08, 0.045, 12);
+        c.round('steel', 0, 0.07, 0, 0.47, 0.70, 0.48, 0.05);
+        c.round('matte', 0, 0.77, 0, 0.48, 0.045, 0.49, 0.05);
+        c.box('dark', 0, 0.815, 0, 0.31, 0.012, 0.2);
+        c.box('screen', 0, 0.60, 0.236, 0.30, 0.09, 0.016);
+        c.box('dark', 0, 0.36, 0.238, 0.36, 0.012, 0.012);
+    });
+    const binLedPool = makePool('回收機器人滿載燈', 1, c => c.box('lightCyan', 0, 0.635, 0.246, 0.22, 0.014, 0.006));
 
     // 7. 2 樓清潔機器人（0.50 寬 × 0.55 深 × 0.70 高白色圓角矮箱、黑底收邊與前感應窗、上緣細青色狀態線，共 3 批）
     const cleanerPool = makePool('二樓清潔機器人', 1, c => {
@@ -404,7 +384,7 @@ window.Crew105 = function (T, opts) {
         for (const s of [-1, 1]) {
             let armRx = -s * Math.sin(beat) * 0.36 * walk;
             let armRz = s * 0.12;
-            if (p.carry === 'tray') {
+            if (p.carry === 'tray' || p.carry === 'bread') {
                 armRx = -1.08;
                 armRz = -s * 0.22;
             } else if ((p.carry === 'cup' || p.carry === 'cupBag') && s === -1) {
@@ -437,6 +417,7 @@ window.Crew105 = function (T, opts) {
         }
 
         // 手持物品或入座後放在桌上的杯盤
+        if (p.carry === 'bread') emitPart(breadPool, _rootM, 0, 0.74, 0.30, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'tray') {
             emitPart(trayPool, _rootM, 0, 0.74, 0.28, 0, 0, 0, 1, 1, 1);
             emitPart(cupPool, _rootM, -0.085, 0.756, 0.28, 0, 0, 0, 1, 1, 1);
@@ -481,17 +462,19 @@ window.Crew105 = function (T, opts) {
         { hair: 1, shirt: 'kraft', pants: 'dark', shoes: 'white', skirt: 0, size: 1.00 }
     ];
 
-    // 1 樓女店員與 3 樓男店員
-    const barista = {
-        id: 1, floor: 1, x: 6.40, y: 7.52, dh: 0, yaw: 0, fade: 1, size: 0.98,
-        hair: 0, shirt: 'white', pants: 'black', shoes: 'white', apron: 'black', skirt: 0, bakerHat: 0,
-        spotIdx: 0, timer: 3.5, walk: 0, beat: 0, sit: 0, work: 1, carry: ''
-    };
-    const baker = {
-        id: 2, floor: 3, x: 11.88, y: 10.20, dh: 0, yaw: Q, fade: 1, size: 1.03,
-        hair: 1, shirt: 'white', pants: 'dark', shoes: 'black', apron: 'coffee', skirt: 0, bakerHat: 1,
-        nodeIdx: 0, timer: 4.0, walk: 0, beat: 0, sit: 0, work: 1, carry: ''
-    };
+    // 店員：1 樓三位（結帳、咖啡製作、支援）、3 樓三位（甜點、烘豆、辦公室）。造型先用現有的，等擁有者的新人物
+    const worker = (id, floor, route, look, speed) => Object.assign({
+        id, floor, route, speed, x: route[0][0], y: route[0][1], dh: 0, yaw: route[0][2], fade: 1, size: 1,
+        shirt: 'white', pants: 'black', shoes: 'black', skirt: 0, bakerHat: 0, seatIdx: -1,
+        idx: 0, timer: route[0][3], walk: 0, beat: id, sit: route[0][4] || 0, work: 1, carry: ''
+    }, look);
+    const barista = worker(1, 1, ROUTES.barista, { hair: 0, shoes: 'white', apron: 'black', size: 0.98 }, 0.95);
+    const baker = worker(2, 3, ROUTES.baker, { hair: 1, pants: 'dark', apron: 'coffee', bakerHat: 1, size: 1.03 }, 1.08);
+    const helper = worker(4, 1, ROUTES.helper, { hair: 3, pants: 'dark', shoes: 'white', apron: 'black', size: 1.02 }, 1.0);
+    const cashier = worker(5, 1, ROUTES.cashier, { hair: 2, apron: 'black', size: 0.97 }, 0.9);
+    const roaster = worker(6, 3, ROUTES.roaster, { hair: 3, shirt: 'dark', apron: 'black', size: 1.03 }, 1.0);
+    const office = worker(7, 3, ROUTES.office, { hair: 2, pants: 'dark', size: 0.98 }, 0.95);
+    helper.job = ''; helper.path = null; helper.wp = 0; helper.drop = 0;
 
     /* 電梯：門全關才會動，到樓才開門；沒人叫車就回一樓待命。level 用樓層小數，open 0～1 */
     const liftY = lv => lv <= 2 ? (lv - 1) * 5.5 : 5.5 + (lv - 2) * 4.7;
@@ -517,74 +500,143 @@ window.Crew105 = function (T, opts) {
     const live = { people: Array.from({ length: MAX_PEOPLE + 4 }, () => ({ floor: 1, x: 0, y: 0 })), count: 0, lift, staff: staffLift };
     const CARGO = [14.50, 1.90];                            // 機器人在員工梯內的位置
 
-    // 單台補貨機器人狀態（3 樓裝貨開始，隨即搭員工電梯下 1 樓卸貨再回 3 樓充電）
+    // 後場走道和員工電梯一次只讓一台機器人走，免得在門口互卡
+    let corridor = null, seedR = 7;
+    const rndR = () => { seedR = (seedR * 1664525 + 1013904223) >>> 0; return seedR / 4294967296; };
+
+    // 補貨機器人：3 樓充電 → 不定時去取餐 → 1 樓跟支援同事一起到前台補貨 → 回 3 樓
     const robot = {
-        floor: 3, x: 13.295, y: 5.975, yaw: PI, fade: 1, loaded: true,
+        floor: 3, x: 13.295, y: 5.975, yaw: PI, fade: 1, loaded: true, load: 2,
         phase: 'loading3F', path: null, wp: 0, timer: 2.2, inLift: false, boarding: false
     };
+    // 2 樓回收機器人
+    const bin = {
+        id: 8, floor: 2, x: BIN_DOCK[0], y: BIN_DOCK[1], yaw: 0, fade: 1, fill: 2,
+        phase: 'docked2F', path: null, wp: 0, timer: 0, inLift: false, boarding: false
+    };
 
-    function startRobotPath(pts, nextPhase) {
-        robot.path = pts;
-        robot.wp = 1;
-        robot.x = pts[0][0];
-        robot.y = pts[0][1];
-        robot.nextPhase = nextPhase;
-        robot.phase = 'move';
+    function startPath(r, pts, nextPhase) {
+        r.path = pts; r.wp = 1; r.x = pts[0][0]; r.y = pts[0][1];
+        r.nextPhase = nextPhase; r.phase = 'move';
+    }
+    function drive(r, dt, spd) {
+        const tgt = r.path[r.wp], dx = tgt[0] - r.x, dy = tgt[1] - r.y, dist = Math.hypot(dx, dy);
+        if (dist > 0.001) r.yaw = turnToward(r.yaw, Math.atan2(dx, dy), dt * 6);
+        if (dist > spd * dt) { r.x += dx / dist * spd * dt; r.y += dy / dist * spd * dt; return; }
+        r.x = tgt[0]; r.y = tgt[1];
+        if (++r.wp >= r.path.length) { r.phase = r.nextPhase; r.timer = -1; }
+    }
+    // 門前叫車 → 門全開才進去 → 到站門全開才出來。out 是出電梯後要走的路
+    function rideLift(r, dt, from, to, out, nextPhase) {
+        if (r.phase === 'callLift') {
+            r.yaw = turnToward(r.yaw, PI, dt * 5);
+            if (staffLift.level === from && staffLift.open >= 1) { startPath(r, [[14.50, 3.68], CARGO], 'riding'); r.boarding = true; }
+        } else if (r.phase === 'riding') {
+            r.inLift = true; r.boarding = false;
+            if (staffLift.level === to && staffLift.open >= 1) {
+                r.floor = to; r.inLift = false; r.boarding = true;
+                startPath(r, [CARGO, ...out], nextPhase);
+            }
+        }
+    }
+    function updateStaffLift(dt) {
+        const calls = new Set(), r = corridor;
+        if (r) {
+            if (r.phase === 'callLift') calls.add(r.floor);
+            else if (r.phase === 'riding') calls.add(r.goal);
+            if (r.boarding && r.path && r.path[0] === CARGO && r.y > 3.6) r.boarding = false;
+        }
+        runLift(staffLift, dt, calls, !!(r && r.boarding));
     }
 
     function updateRobot(dt, isOpen) {
         if (!isOpen) {
-            robot.floor = 3; robot.x = 15.255; robot.y = 4.775; robot.yaw = -Q;
-            robot.fade = 1; robot.loaded = false; robot.inLift = false;
-            robot.phase = 'charging3F'; robot.timer = 3.0; robot.boarding = false;
-            Object.assign(staffLift, { level: 3, target: 3, open: 0, linger: 0 });
+            Object.assign(robot, { floor: 3, x: 15.255, y: 4.775, yaw: -Q, fade: 1, loaded: false, load: 0,
+                inLift: false, phase: 'charging3F', timer: 3, boarding: false });
+            if (corridor === robot) corridor = null;
             return;
         }
-        const spd = 1.05, calls = new Set();
-        if (robot.phase === 'enterLiftTo1F') calls.add(3);
-        else if (robot.phase === 'enterLiftTo3F' || robot.phase === 'ridingTo1F') calls.add(1);
-        else if (robot.phase === 'ridingTo3F') calls.add(3);
-        if (robot.boarding && robot.y > 3.6 && robot.path && robot.path[0] === CARGO) robot.boarding = false;
-        runLift(staffLift, dt, calls, !!robot.boarding);
-        if (robot.phase === 'charging3F') {
+        const ph = robot.phase;
+        if (ph === 'move') drive(robot, dt, 1.05);
+        else if (ph === 'charging3F') {
+            if (robot.timer < 0) { robot.timer = 12 + rndR() * 28; if (corridor === robot) corridor = null; }   // 不定時出發
             robot.yaw = turnToward(robot.yaw, -Q, dt * 4);
-            if ((robot.timer -= dt) <= 0) startRobotPath(ROBOT_PATHS.chargeToLoad3F, 'loading3F');
-        } else if (robot.phase === 'loading3F') {
+            if ((robot.timer -= dt) <= 0) startPath(robot, ROBOT_PATHS.chargeToLoad3F, 'loading3F');
+        } else if (ph === 'loading3F') {
+            if (robot.timer < 0 && !robot.loaded) robot.timer = 4.2;
             robot.yaw = turnToward(robot.yaw, PI, dt * 4);
             robot.timer -= dt;
-            if (robot.timer < 1.8) robot.loaded = true;
-            if (robot.timer <= 0) startRobotPath(ROBOT_PATHS.loadToLift3F, 'enterLiftTo1F');
-        } else if (robot.phase === 'enterLiftTo1F' || robot.phase === 'enterLiftTo3F') {
-            robot.yaw = turnToward(robot.yaw, PI, dt * 5);      // 門前叫車，門全開才進去
-            const to = robot.phase === 'enterLiftTo1F' ? 'ridingTo1F' : 'ridingTo3F';
-            if (staffLift.level === robot.floor && staffLift.open >= 1) { startRobotPath([[14.50, 3.68], CARGO], to); robot.boarding = true; }
-        } else if (robot.phase === 'ridingTo1F' || robot.phase === 'ridingTo3F') {
-            const to = robot.phase === 'ridingTo1F' ? 1 : 3;
-            robot.inLift = true; robot.boarding = false;
-            if (staffLift.level === to && staffLift.open >= 1) {
-                robot.floor = to; robot.inLift = false; robot.boarding = true;
-                startRobotPath([CARGO, ...(to === 1 ? ROBOT_PATHS.liftToBar1F : ROBOT_PATHS.liftToCharge3F)], to === 1 ? 'unloading1F' : 'charging3F');
-            }
-        } else if (robot.phase === 'unloading1F') {
-            robot.yaw = turnToward(robot.yaw, -Q, dt * 4);
-            robot.timer -= dt;
-            if (robot.timer < 2.2) robot.loaded = false;
-            if (robot.timer <= 0) startRobotPath(ROBOT_PATHS.barToLift1F, 'enterLiftTo3F');
-        } else if (robot.phase === 'move') {
-            const tgt = robot.path[robot.wp];
-            const dx = tgt[0] - robot.x, dy = tgt[1] - robot.y, dist = Math.hypot(dx, dy);
-            if (dist > 0.001) robot.yaw = turnToward(robot.yaw, Math.atan2(dx, dy), dt * 6);
-            if (dist <= spd * dt) {
-                robot.x = tgt[0]; robot.y = tgt[1]; robot.wp++;
-                if (robot.wp >= robot.path.length) {
-                    robot.phase = robot.nextPhase;
-                    robot.timer = robot.phase === 'charging3F' ? 6.0 : robot.phase === 'loading3F' ? 4.2 : 5.0;
-                }
-            } else {
-                robot.x += (dx / dist) * spd * dt;
-                robot.y += (dy / dist) * spd * dt;
+            if (robot.timer < 1.8) { robot.loaded = true; robot.load = HELP.drops.length; }
+            if (robot.timer <= 0 && !corridor) { corridor = robot; robot.goal = 1; startPath(robot, ROBOT_PATHS.loadToLift3F, 'callLift'); }
+        } else if (ph === 'callLift' || ph === 'riding') {
+            if (robot.goal === 1) rideLift(robot, dt, 3, 1, ROBOT_PATHS.liftToMeet1F, 'meet1F');
+            else rideLift(robot, dt, 1, 3, ROBOT_PATHS.liftToCharge3F, 'charging3F');
+        } else if (ph === 'meet1F') {                       // 等同事走過來，一起出去
+            if (corridor === robot) corridor = null;
+            robot.yaw = turnToward(robot.yaw, 0, dt * 4);
+            if (!helper.job) helperGo('meet');
+            else if (helper.job === 'met') startPath(robot, ROBOT_PATHS.meetToFront1F, 'front1F');
+        } else if (ph === 'front1F') {
+            robot.yaw = turnToward(robot.yaw, Q, dt * 4);
+            robot.loaded = robot.load > 0;
+            if (helper.job === 'met') helperGo('out');
+            else if (!robot.load && !helper.job && !corridor) {        // 同事回到外帶區，走道也空了才走
+                corridor = robot; robot.goal = 3; startPath(robot, ROBOT_PATHS.frontToLift1F, 'callLift');
             }
         }
+    }
+
+    // 支援同事：配合機器人補貨時走這套，平常走自己的路線
+    function helperGo(job) { helper.job = job; helper.path = job === 'drops' ? HELP.drops[helper.drop] : HELP[job]; helper.wp = 0; helper.timer = 0; }
+    const laneBusy = () => shown1 && guests.some(g => g.active && g.floor === 1 && !g.inLift &&
+        g.x > 11.2 && g.x < 14.1 && g.y > 9.2 && g.y < 10.75);
+    function updateHelper(dt) {
+        const p = helper;
+        if (!p.job) return updateWorker(p, dt);
+        if (p.job === 'met') { idle(p, dt, -Q, 0); return; }
+        const tgt = p.path[p.wp];
+        if (tgt && !walkTo(p, tgt, dt)) return;
+        if (tgt && ++p.wp < p.path.length) return;
+        if (tgt) { p.wp = p.path.length; p.timer = p.job === 'drops' ? 3.6 : 1.2; }
+        const last = p.path[p.path.length - 1];
+        if (p.job === 'meet') { p.job = 'met'; return; }
+        if (p.job === 'home') { p.job = ''; p.idx = 0; p.timer = ROUTES.helper[0][3]; p.carry = ''; return; }
+        idle(p, dt, last[2], 1);
+        if ((p.timer -= dt) > 0) return;
+        if (p.job === 'drops') { p.carry = ''; p.drop++; helperGo('back'); return; }
+        // 站在機器人旁：還有貨就拿一盤去放，沒有就回外帶區
+        if (p.drop >= HELP.drops.length) { p.drop = 0; helperGo('home'); return; }
+        if (laneBusy()) return;                             // 客人正經過，等他走完
+        p.carry = 'bread'; robot.load--; helperGo('drops');
+    }
+
+    const binAway = () => bin.phase !== 'docked2F' && bin.floor === 2 && !bin.inLift;
+    // 回收檯右側這一小段：客人、清潔機器人都不在才走
+    const binLaneFree = () => !shown2 || ((cleaner.phase === 'charging' || cleaner.y > 8.2) &&
+        !guests.some(g => g.active && g.floor === 2 && !g.inLift && g.state !== 'seated2F' && g.x > 11.9 && g.y < 7.9));
+    function updateBin(dt, isOpen) {
+        if (!isOpen) {
+            Object.assign(bin, { floor: 2, x: BIN_DOCK[0], y: BIN_DOCK[1], yaw: 0, fill: 0, phase: 'docked2F', inLift: false, boarding: false });
+            if (corridor === bin) corridor = null;
+            return;
+        }
+        const ph = bin.phase;
+        if (ph === 'move') drive(bin, dt, 0.9);
+        else if (ph === 'docked2F') {
+            if (corridor === bin) corridor = null;
+            bin.yaw = turnToward(bin.yaw, 0, dt * 4);
+            if (bin.fill >= BIN_FULL && !corridor && binLaneFree()) {
+                corridor = bin; bin.goal = 1; startPath(bin, BIN_PATHS.dockToLift2F, 'callLift');
+            }
+        } else if (ph === 'callLift' || ph === 'riding') {
+            if (bin.goal === 1) rideLift(bin, dt, 2, 1, BIN_PATHS.liftToWaste1F, 'emptying1F');
+            else rideLift(bin, dt, 1, 2, BIN_PATHS.liftToGate2F, 'gate2F');
+        } else if (ph === 'emptying1F') {
+            if (bin.timer < 0) bin.timer = 5;
+            bin.yaw = turnToward(bin.yaw, -Q, dt * 4);
+            if (bin.timer < 2.5) bin.fill = 0;
+            if ((bin.timer -= dt) <= 0) { bin.goal = 2; startPath(bin, BIN_PATHS.wasteToLift1F, 'callLift'); }
+        } else if (ph === 'gate2F' && binLaneFree()) startPath(bin, BIN_PATHS.gateToDock2F, 'docked2F');
     }
 
     // 2 樓清潔機器人狀態（僅在 2 樓主走道巡迴，速度 0.35m/s，前方 1.2m 有客人停讓，停滿 12 秒原路退回）
@@ -608,6 +660,7 @@ window.Crew105 = function (T, opts) {
 
     // 偵測行進方向前方 1.2m 走道範圍內是否有非入座客人（入座客人位於走道外椅位，不誤觸停機）
     function cleanerBlocked(ux, uy) {
+        if (binAway() && bin.y > 4.9 && Math.hypot(bin.x - cleaner.x, bin.y - cleaner.y) < 1.2) return true;
         for (let i = 0; i < guests.length; i++) {
             const g = guests[i];
             if (!g.active || g.inLift || g.floor !== 2) continue;
@@ -629,7 +682,7 @@ window.Crew105 = function (T, opts) {
             cleaner.y = CLEANER_DOCK[1];
             cleaner.yaw = turnToward(cleaner.yaw, 0, dt * 4.5);
             if (!isOpen && cleaner.afterHoursDone) return;
-            if ((cleaner.timer -= dt) <= 0) {
+            if ((cleaner.timer -= dt) <= 0 && !binAway()) {
                 cleaner.phase = 'patrol';
                 cleaner.wp = 1;
                 cleaner.waitTimer = 0;
@@ -716,59 +769,33 @@ window.Crew105 = function (T, opts) {
         }
     }
 
-    function updateBarista(dt) {
-        const tgt = BARISTA_1F_SPOTS[barista.spotIdx];
-        const dx = tgt[0] - barista.x, dy = tgt[1] - barista.y, dist = Math.hypot(dx, dy);
-        if (dist > 0.03) {
-            barista.work = 0;
-            barista.walk = Math.min(1, barista.walk + dt * 6);
-            barista.beat += dt * 7.2;
-            barista.yaw = turnToward(barista.yaw, Math.atan2(dx, dy), dt * 7);
-            const step = Math.min(dist, 0.95 * dt);
-            barista.x += (dx / dist) * step;
-            barista.y += (dy / dist) * step;
-        } else {
-            barista.x = tgt[0]; barista.y = tgt[1];
-            barista.walk = Math.max(0, barista.walk - dt * 6);
-            barista.yaw = turnToward(barista.yaw, tgt[2], dt * 6);
-            barista.work = 1;
-            if ((barista.timer -= dt) <= 0) {
-                barista.spotIdx = (barista.spotIdx + 1) % BARISTA_1F_SPOTS.length;
-                barista.timer = BARISTA_1F_SPOTS[barista.spotIdx][3];
-            }
-        }
+    // 店員共用：走到定點、停下工作、輪流換點
+    function walkTo(p, tgt, dt) {
+        const dx = tgt[0] - p.x, dy = tgt[1] - p.y, dist = Math.hypot(dx, dy);
+        if (dist <= 0.001) return true;
+        p.work = 0; p.sit = 0;
+        p.walk = Math.min(1, p.walk + dt * 6);
+        p.beat += dt * 7.3;
+        p.yaw = turnToward(p.yaw, Math.atan2(dx, dy), dt * 7);
+        const step = Math.min(dist, p.speed * dt);
+        p.x += dx / dist * step; p.y += dy / dist * step;
+        return dist <= step + 0.001;
     }
-
-    function updateBaker(dt) {
-        const tgt = BAKER_3F_ROUTE[baker.nodeIdx];
-        const dx = tgt[0] - baker.x, dy = tgt[1] - baker.y, dist = Math.hypot(dx, dy);
-        if (dist > 0.03) {
-            baker.work = 0;
-            baker.walk = Math.min(1, baker.walk + dt * 6);
-            baker.beat += dt * 7.4;
-            baker.yaw = turnToward(baker.yaw, Math.atan2(dx, dy), dt * 7);
-            const step = Math.min(dist, 1.08 * dt);
-            baker.x += (dx / dist) * step;
-            baker.y += (dy / dist) * step;
-            if (dist <= step + 0.01 && !tgt[3]) {
-                baker.nodeIdx = (baker.nodeIdx + 1) % BAKER_3F_ROUTE.length;
-                baker.timer = BAKER_3F_ROUTE[baker.nodeIdx][3] || 0;
-            }
-        } else {
-            baker.x = tgt[0]; baker.y = tgt[1];
-            baker.walk = Math.max(0, baker.walk - dt * 6);
-            if (tgt[3] > 0) {
-                baker.yaw = turnToward(baker.yaw, tgt[2], dt * 6);
-                baker.work = 1;
-                if ((baker.timer -= dt) <= 0) {
-                    baker.nodeIdx = (baker.nodeIdx + 1) % BAKER_3F_ROUTE.length;
-                    baker.timer = BAKER_3F_ROUTE[baker.nodeIdx][3] || 0;
-                }
-            } else {
-                baker.nodeIdx = (baker.nodeIdx + 1) % BAKER_3F_ROUTE.length;
-                baker.timer = BAKER_3F_ROUTE[baker.nodeIdx][3] || 0;
-            }
+    function idle(p, dt, yaw, work) {
+        p.walk = Math.max(0, p.walk - dt * 6);
+        if (yaw !== undefined) p.yaw = turnToward(p.yaw, yaw, dt * 6);
+        p.work = work;
+    }
+    function updateWorker(p, dt) {
+        const tgt = p.route[p.idx];
+        if (!walkTo(p, tgt, dt)) return;
+        if (tgt[3]) {
+            idle(p, dt, tgt[2], 1);
+            if (tgt[4] && p.walk === 0) p.sit = 1;
+            if ((p.timer -= dt) > 0) return;
         }
+        p.idx = (p.idx + 1) % p.route.length;
+        p.timer = p.route[p.idx][3] || 0;
     }
 
     /* ==================== 五、客人池（最多 14 位，涵蓋 1 樓逛商品結帳外帶與 2 樓三種座位回收下樓） ==================== */
@@ -839,6 +866,12 @@ window.Crew105 = function (T, opts) {
                 if (g.nextState === 'despawn' && g.x <= 6.55 && x > 6.55 && crossing(o) && Math.abs(o.x-7.3) <= .7) return true;
             }
             if (dx * dx + dy * dy < .46 ** 2) return true;
+        }
+        // 補貨的同事和兩台機器人要過，客人先停一下；已經靠很近時只准往外走
+        for (const o of [helper, robot, bin]) {
+            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job)) continue;
+            const d = Math.hypot(x - o.x, y - o.y), r = o === helper ? .5 : .6;
+            if (d < r && g.x !== undefined && d < Math.hypot(g.x - o.x, g.y - o.y)) return true;
         }
         return false;
     }
@@ -924,7 +957,7 @@ window.Crew105 = function (T, opts) {
         return n;
     }
     // 只看一樓很久再切回來，先在剛顯示的空位補足底數，之後一律從電梯進場。
-    let shown2 = false;
+    let shown2 = false, shown1 = false;
     function restoreDiningRoom() {
         let n = upstairs();
         for (const g of guests) {
@@ -1118,7 +1151,7 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'atReturn2F') {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             g.timer -= dt;
-            if (g.timer < 0.7) g.carry = ''; // 將杯盤放到回收檯上
+            if (g.timer < 0.7 && g.carry) { g.carry = ''; bin.fill++; } // 將杯盤放到回收檯上
             if (g.timer <= 0) {
                 const rx = F2_RETURN_SLOTS[g.retSlot].hallX;
                 F2_RETURN_SLOTS[g.retSlot].taken = -1; g.retSlot = -1;
@@ -1199,7 +1232,7 @@ window.Crew105 = function (T, opts) {
         }
 
         if (isOpen && vis[2] && !shown2) restoreDiningRoom();
-        shown2 = vis[2];
+        shown2 = vis[2]; shown1 = vis[1];
 
         if (isCalm) {
             if (!isOpen) cleaner.afterHoursDone = true;
@@ -1209,10 +1242,13 @@ window.Crew105 = function (T, opts) {
         // 店員按可見樓層更新，客人跨樓持續周轉；calm 為 true 時不走動，只站或坐
         const moveDt = isCalm ? 0 : step;
         if (moveDt > 0) {
-            if (vis[1]) updateBarista(moveDt);
-            if (vis[3]) updateBaker(moveDt);
-            if (robot.inLift || vis[robot.floor]) updateRobot(moveDt, isOpen);
-            else if (!isOpen) updateRobot(0, false);
+            if (vis[1]) { updateWorker(cashier, moveDt); updateWorker(barista, moveDt); }
+            if (vis[3]) { updateWorker(baker, moveDt); updateWorker(roaster, moveDt); updateWorker(office, moveDt); }
+            // 機器人和補貨同事會跨樓層，看不到也照走，切過去才接得上
+            updateHelper(moveDt);
+            updateRobot(moveDt, isOpen);
+            updateBin(moveDt, isOpen);
+            updateStaffLift(moveDt);
             if (vis[2]) updateCleaner(moveDt, isOpen);
 
             if (isOpen && (vis[1] || vis[2])) {
@@ -1246,20 +1282,22 @@ window.Crew105 = function (T, opts) {
                 }
             }
         } else if (!isOpen) {
-            updateRobot(0, false);
+            updateRobot(0, false); updateBin(0, false);
+        }
+        if (!isOpen && helper.job) {                        // 打烊時同事回原位
+            Object.assign(helper, { job: '', drop: 0, carry: '', idx: 0, x: ROUTES.helper[0][0], y: ROUTES.helper[0][1], timer: 3 });
         }
 
         live.count = 0;
         const report = p => { const q = live.people[live.count++]; q.floor = p.floor; q.x = p.x; q.y = p.y; };
         for (const g of guests) if (g.active) report(g);
-        report(barista); report(baker); report(robot); report(cleaner);
+        for (const p of [barista, baker, helper, cashier, roaster, office, robot, bin, cleaner]) report(p);
 
-        if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner);
+        if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner, [helper, cashier, roaster, office], bin);
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）
         for (let i = 0; i < pools.length; i++) pools[i].reset();
 
-        if (vis[1]) emitPerson(barista, clock);
-        if (vis[3]) emitPerson(baker, clock);
+        for (const p of [barista, helper, cashier, baker, roaster, office]) if (vis[p.floor]) emitPerson(p, clock);
 
         if (isOpen) {
             for (let i = 0; i < guests.length; i++) {
@@ -1272,10 +1310,12 @@ window.Crew105 = function (T, opts) {
             opacity = robot.fade;
             const rx = robot.x - 8, ry = BASE_Y[robot.floor], rz = robot.y - 8;
             emitWorld(robotPool, rx, ry, rz, robot.yaw, 1);
-            if (robot.loaded) {
-                emitWorld(trayPool, rx, ry + 0.882, rz, robot.yaw, 1);
-                emitWorld(cupPool, rx - 0.085 * Math.cos(robot.yaw), ry + 0.898, rz + 0.085 * Math.sin(robot.yaw), robot.yaw, 1);
-            }
+            if (robot.loaded) emitWorld(breadPool, rx, ry + 0.882, rz, robot.yaw, 1);
+        }
+        if (!(bin.inLift && !staffLift.open) && vis[bin.floor]) {
+            opacity = 1;
+            emitWorld(binPool, bin.x - 8, BASE_Y[bin.floor], bin.y - 8, bin.yaw, 1);
+            if (bin.fill >= BIN_FULL) emitWorld(binLedPool, bin.x - 8, BASE_Y[bin.floor], bin.y - 8, bin.yaw, 1);
         }
 
         if (vis[2]) {

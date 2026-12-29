@@ -16,7 +16,7 @@ const obstacles = [[], [
     [.45,13.35,5.8,13.95],[9.8,15.15,10.9,15.45],[9.15,4.45,9.6,5.15],
     [11.28,.44,12.55,.92],[12.58,.44,13.18,1.3],[9.63,.95,10.1,2.75]
 ], [
-    [4.25,5.63,4.29,6.92],[10.11,5.63,10.15,7.77],[4.3,6.87,9.3,6.97],[10.75,5.63,13.35,6.2],
+    [4.25,5.63,4.29,6.92],[10.11,5.63,10.15,7.77],[4.3,6.87,9.3,6.97],[10.75,5.63,12.7,6.2],
     [9.9,4.65,12.7,5.12],[13.2,3.35,13.4,5.15],[.55,13.35,2.95,13.85],
     [13.05,13.35,15.45,13.85],[7.5,13.35,8.5,14.6],[.4,15.85,15.6,15.95]
 ], [
@@ -24,7 +24,7 @@ const obstacles = [[], [
     [11.35,4.62,13.35,5.12],[5.4,5.6,5.5,6.35],[5.4,7.35,5.5,14.4],
     [5.5,7.75,6.4,7.85],[7.6,7.75,11.9,7.85],[13.3,7.75,15.6,7.85],
     [10.3,7.85,10.4,14.4],[5.6,5.63,10.6,6.12],[10.7,5.63,12.85,6.22],
-    [.45,7.4,1.05,9.9],[2.6,8.2,3.6,10.2],[3.05,12.3,3.95,13.2],
+    [.45,7.4,1.05,9.9],[2.5,8.68,4.1,9.42],[3.05,12.3,3.95,13.2],
     [5.55,7.95,6.25,10.9],[7.3,8.7,8.5,10.3],[7.2,11.4,8.5,12.9],
     [5.6,13.35,6.5,14.2],[9.6,7.95,10.25,12.3],[14.65,7.95,15.55,11.4],
     [14.5,11.6,15.55,13.3],[12.4,9,13.3,11.4],[10.45,7.95,11.15,13.5],
@@ -37,6 +37,7 @@ for (const f of [1,2,3]) {
         [6.8,.4,7.05,3.35],[9.15,.4,9.6,3.35],[13.2,.4,13.4,3.35],
         [2.5,3.3,2.7,5.3],[.4,5.3,.9,5.6],[2,5.3,2.7,5.6],[4.2,5.15,door,5.6],
         [f===1?13.35:14.65,5.15,15.6,5.6]);
+    if(f===1) a.push([8.3,3.1,10.13,3.35],[11,3.1,12.25,3.35],[13.1,3.1,13.4,3.35],[11.05,.4,11.25,3.1]);
     if(f===2) a.push([.4,13.1,3.08,13.3],[4.62,13.1,11.38,13.3],[12.92,13.1,15.6,13.3]);
     else a.push([.4,14.36,6.75,14.56],[9.25,14.36,15.6,14.56]);
     for(const x of [5.65,10.35]) a.push([x-.23,14.21,x+.23,14.67]);
@@ -51,10 +52,11 @@ const start=performance.now();
 function run(mode, hz) {
     let people;
     const floors={1:{visible:mode!==2},2:{visible:mode!==1},3:{visible:!mode}};
-    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r){
-        people ??= [...gs,a,b,Object.assign(r,{id:3})];
+    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r,c,more,bin){
+        people ??= [...gs,a,b,Object.assign(r,{id:3}),...more,bin];
     }});
     const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode||null,open:true};
+    const was={},jobs={};
     let min=99,max=0,arrivals=0,entered=0,doorway=0;
     const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
     for(let tick=1;tick<=1200*hz;tick++){
@@ -66,6 +68,7 @@ function run(mode, hz) {
         crew.update(1/hz,info);
         const fail=msg=>{throw Error(mode+'F '+tick/hz+'s '+msg+' '+people.filter(p=>p.active).map(show).join(' '));};
         let n=0;
+        for(const p of people) if(p.phase && p.phase!==was[p.id]) { was[p.id]=p.phase; jobs[p.phase]=(jobs[p.phase]||0)+1; }
         for(const p of people){
             if(p.active && p.floor===2 && !p.inLift) n++;
             if(p.active && p.inLift) {
@@ -82,11 +85,11 @@ function run(mode, hz) {
             for(const [e,l,z,a,b] of [[crew.live.lift,.7,2.2,4.95,5.75],[crew.live.staff,13.8,15.2,2.65,3.45]])
                 if(x>l && x<z && y>a && y<b){ doorway++; if(e.open<.8 || e.level!==f) fail('穿過關著的電梯門 '+show(p)); }
             if(!Number.isFinite(x+y) || x<0 || x>16 || y<0 || y>(f===1?22:16)) fail(show(p));
-            const r=p.id===3 ? .27 : .16;
+            const r=p.id===3 ? .27 : p.id===8 ? .235 : .16;
             for(const [a,b,c,d] of obstacles[f])
                 if(x>a-r && x<c+r && y>b-r && y<d+r) fail(show(p)+' 撞 '+[a,b,c,d]);
             const prev=still.get(p);
-            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F'){
+            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F'){
                 if(!prev && p.active && tick>1) f===2?arrivals++:entered++;
                 still.set(p,{x,y,f,tick});
             } else if(tick-prev.tick>90*hz) fail('停滯 '+show(p));
@@ -106,7 +109,9 @@ function run(mode, hz) {
         }
     }
     if(seated.size) throw Error('開場客人未輪替');
-    console.log({mode,hz,min,max,arrivals,entered,doorway});
+    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0});
+    if(!(jobs.front1F>2)) throw Error('機器人沒有去補貨');
+    if(mode!==1 && !jobs.emptying1F) throw Error('回收機器人沒有去倒');
     if(!doorway && mode!==1) throw Error('沒有人搭電梯');
     if(mode!==1 && (!arrivals || min<7 || max>10)) throw Error('二樓補客異常');
     if(mode!==2 && !entered) throw Error('一樓沒有進客');

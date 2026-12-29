@@ -145,7 +145,7 @@ window.Shell105 = (T, k) => {
             for(const x of [4.85,6.05,7.25,8.45]) spot('lightWarm',x,6.3);
             for(const x of [11.1,11.8,12.5]) spot('light',x,6.3);
         } else {
-            for(const y of [8.95,12]) line('light',y<10?2.6:.9,y,y<10?4.1:2.4,y+.12);   // 辦公桌
+            line('light',2.55,8.95,4.05,9.07);                                  // 辦公桌
             spot('lightWarm',3.5,11.9); spot('lightWarm',4.6,12.9); spot('lightWarm',3.4,13.4);
             for(const x of [7.2,8.7]) line('light',x,8.8,x+.12,13.4);           // 烘豆
             for(const x of [11.9,13.9]) line('light',x,8.8,x+.12,13.4);         // 烘焙
@@ -241,12 +241,12 @@ window.Shell105 = (T, k) => {
         for(const q of partitions) b.plan('wall',...q,0,H);
         wall(.4,3.1,9.15,9.6,[],'wall',true);
         if(first) wall(3.35,5.15,9.15,9.6,[[3.6,4.45]],'wall',true);
-        const rooms=first?[[7.3,8.3],[10.13,11],[12.25,13.1]]:
+        const rooms=first?[[7.3,8.3],[10.13,11,0,2.3,null],[12.25,13.1]]:
             second?[[7.3,8.3],[9.72,10.52],[10.87,11.67],[12.1,12.95]]:[[7.75,8.75],[9.8,10.7],[11.75,12.7]];
         wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,null]]);
         b.plan('green',5.8,3.35,6.7,3.39,2.4,.18);
         wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
-        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,second?'white':null]]);
+        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,null]]);
         if(first) {
             // 補貨門依圖上偏移量退後，右端轉折避開較長的外帶低檯。
             wall(11.75,14.98,8.78,8.82,glassDoors([[11.95,12.95]]),'glass');

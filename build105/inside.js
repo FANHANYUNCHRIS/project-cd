@@ -104,16 +104,21 @@ window.Inside105 = (T, k) => {
             box('steel',7.09,1.325,.08,.58,.16,.65);
             for(const x of [8.32,9.09]) b.tube('steel',[[x-8,base+.75,-7.6],[x-8,base+.75,-6.79],[x-8,base+.57,-6.79]],.025,true);
         }
-        // 圖上的滅火器靠牆或柱放置，避開門扇。
-        const safety=base===0?[[6.2,14.15],[11.6,3.5],[2.85,3.5]]:
-            base===5.5?[[2.85,3.55],[10.42,5.8],[13.1,12.9]]:
-            [[2.85,3.55],[8.6,7.6],[10.15,13.4],[15.4,14.1]];
-        for(const [x,z] of safety) add('滅火器',c=>{
-            c.cyl('dark',0,0,0,.105,.035);
-            c.cyl('red',0,.035,0,.083,.43,.083,12);
-            c.cyl('steel',0,.465,0,.031,.065);
-            c.box('black',.03,.53,0,.15,.022,.03);
-        },x,z);
+        // 滅火器掛在牆上（x, z, 朝向），底離地約 80 公分，不放地上、不擋門
+        const safety=base===0?[[2.7,4.6,Q],[11.6,3.35,0],[15.6,14.16,-Q]]:
+            base===5.5?[[2.7,4.6,Q],[10.42,5.6,0]]:
+            [[2.7,4.6,Q],[15.15,5.6,0],[15.6,13.85,-Q]];
+        for(const [x,z,a] of safety) add('滅火器',c=>{
+            c.box('white',0,.72,.012,.26,.78,.024);                 // 背板
+            c.box('steel',0,1.05,.04,.12,.05,.06);                  // 掛勾
+            c.box('steel',0,.79,.07,.17,.02,.13);                   // 托架
+            c.cyl('red',0,.81,.115,.075,.4,.075,16);
+            c.cyl('red',0,1.21,.115,.075,.05,.028,16);
+            c.box('black',0,1.26,.125,.045,.05,.13);
+            c.tube('black',[[.03,1.27,.12],[.1,1.2,.12],[.1,.9,.12]],.012,true);
+            c.box('white',0,.93,.188,.075,.13,.008);
+            c.box('red',0,1.4,.028,.2,.07,.008);                    // 標示
+        },x,z,0,a);
         furnish({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste});
         for(const [id,{draw,single,spots}] of batches) {
             if(single && spots.length===1) single(b,...spots[0]);
@@ -257,13 +262,6 @@ window.Inside105 = (T, k) => {
         for(const i of range(7)) for(const j of range(4)) loaf(11.22+i*.285,11.08+j*.21,.85);
         counter(10.575,11.405,.55,.55,.75,'steel',.1);
         for(const i of range(5)) box('grey',10.575,11.405,.42,.35,.02,.75+i*.02);
-        add('補貨機器人',c=>{
-            for(const x of [-.17,.17]) for(const z of [-.17,.17]) c.cyl('black',x,0,z,.059,.105);
-            c.round('white',0,.105,0,.54,.74,.54,.075);
-            c.box('screen',0,.62,.278,.34,.105,.02);
-            c.round('steel',0,.845,0,.51,.035,.51,.055);
-            for(const y of [.31,.5]) c.box('dark',0,y,.277,.42,.016,.014);
-        },12.255,6.995);
     });
 
     const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,table,chair,waste})=>{
@@ -275,7 +273,8 @@ window.Inside105 = (T, k) => {
         box('mirror',11.3,5.128,2.7,.024,.94,1.06);
         for(const i of range(4)) {
             const x=11.075+i*.65;
-            if(i>=2) waste(x,5.915);
+            if(i===3) continue;                              // 這格是回收機器人的位置（crew.js）
+            if(i===2) waste(x,5.915);
             else {
                 counter(x,5.915,.635,.57);
                 for(const j of range(6)) {
@@ -444,17 +443,8 @@ window.Inside105 = (T, k) => {
                 }
             },x,z,0,a);
         }
-        // 中間面對面兩席，中間隔一道矮屏
-        desk(2.95,8.95,-Q,0); taskChair(2.25,8.95,Q);
-        desk(3.75,8.95,Q,1); taskChair(4.45,8.95,-Q);
-        box('grey',3.35,8.95,.035,1.6,.38,.74);
-        // 左牆靠窗兩席
-        desk(.82,11.1,Q,1); taskChair(1.55,11.1,-Q);
-        desk(.82,12.95,Q,0); taskChair(1.55,12.95,-Q);
-        for(const [x,z] of [[.6,11.75],[.6,13.6]]) add('桌燈',c=>{
-            c.cyl('steel',0,.746,0,.06,.012); c.tube('steel',[[0,.75,0],[0,1.18,0],[.3,1.2,0]],.009,true);
-            c.box('light',.18,1.182,0,.26,.012,.025);
-        },x,z);
+        // 一張桌、一套電腦，坐著面向前方
+        desk(3.3,9.05,2*Q,1); taskChair(3.3,8.35,0);
         // 矮櫃、列表機與落地燈
         box('white',5.08,8.9,.4,1.5,.72); box('steel',5.08,8.9,.42,1.52,.02,.72);
         for(const z of [8.53,9.27]) box('dark',4.876,z,.006,.02,.5,.12);
