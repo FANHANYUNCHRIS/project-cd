@@ -1,7 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
-  const preview105 = new URLSearchParams(location.search).get("new") === "1";
+  const preview105 = true;   // 105 新店是預設畫面（2026-12-29 上線）
   const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, sweets: 1, bread: 1, gifts: 1, beans: 1, help: 5, pickup: 5, recipe: 2, roast: 2, blind: 2, office: 5, ship: 5, service: 5 };   // 小卡屬於哪一層（0＝外觀、5＝三樓，3 是全景）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product sweets bread gifts beans', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
   const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [680, 0], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], sweets: [600, 0], bread: [600, 0], gifts: [600, 0], beans: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白

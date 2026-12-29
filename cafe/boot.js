@@ -6,7 +6,7 @@
    「沒有實體門市」一定要一直看得到；不寫店址、營業時間、歡迎來店（公平交易法 21、消保法 22）。 */
 (function () {
   var q = new URLSearchParams(location.search);
-  var preview = q.get('new') === '1', ask = preview || q.has('cafe');   // 手機、平板從官網首頁的「看店面」進來（擁有者 2026-12-25：手機也要看得到）；沒加的話照原本的官網
+  var preview = true, ask = q.has('new') || q.has('cafe');   // 手機、平板從官網首頁的「看店面」進來（擁有者 2026-12-25：手機也要看得到）；沒加的話照原本的官網
   if (self !== top || q.has('inner') || q.has('m')) return;
   if (!ask && !matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches) return;
   if (!ask && (/iPad|Android|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1))) return;   // 平板接滑鼠也照舊
@@ -44,15 +44,15 @@
   var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=104">
-<link rel="stylesheet" href="cafe/style.css?v=${preview ? 105 : 104}">
-<script src="cafe/site.js?v=104" defer><\/script>
-<script src="cafe/app.js?v=${preview ? 105 : 104}" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=105">
+<link rel="stylesheet" href="cafe/style.css?v=105">
+<script src="cafe/site.js?v=105" defer><\/script>
+<script src="cafe/app.js?v=105" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=104" defer><\/script>
-${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=105"><\/script>'; }).join('') : `<script src="cafe/street.js?v=104" defer><\/script>
-<script src="cafe/basement.js?v=104" defer><\/script>
-<script src="cafe/scene.js?v=104" defer><\/script>`}
+<script src="cafe/mountain.js?v=105" defer><\/script>
+${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=105"><\/script>'; }).join('') : `<script src="cafe/street.js?v=105" defer><\/script>
+<script src="cafe/basement.js?v=105" defer><\/script>
+<script src="cafe/scene.js?v=105" defer><\/script>`}
 </head><body data-floor="0"${preview ? ' class="v105"' : ''}>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
