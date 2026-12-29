@@ -1,9 +1,15 @@
 /* 全景專用。山路仍在舊座標建造，整組搬到園區中心。 */
-window.World105 = async function (T, scene, kit) {
+window.World105 = async function (T, scene, kit, live = false, calm = true) {
     const root = new T.Group();
+    // 首頁沿用舊山路的柔光貼圖，以免夜間光點變成方塊。
+    const glow = {map:null};
+    if (live) {
+        const halo = document.createElement('canvas'); halo.width = halo.height = 128; { const g = halo.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.25, 0.72], [0.55, 0.28], [0.8, 0.07], [1, 0]].forEach(([k, a]) => r.addColorStop(k, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+        glow.map = new T.CanvasTexture(halo);
+    }
     const alps = window.cafeAlps({
-        T, scene: root, small: true, calm: true,
-        pole: kit.mat.steel, bulb: kit.mat.light, glow: { map: null }
+        T, scene: root, small: true, calm,
+        pole: kit.mat.steel, bulb: kit.mat.light, glow
     });
     root.position.z = -alps.CIRCLE.z;
     await alps.prep();
@@ -25,7 +31,7 @@ window.World105 = async function (T, scene, kit) {
     const clipped = new Set();
     root.updateMatrixWorld(true);
     root.traverse(o => {
-        if (o.isPoints || o.isLine) o.visible = false;
+        if (!live && (o.isPoints || o.isLine)) o.visible = false;
         if (!o.isMesh) return;
         o.castShadow = false;
         if (o.isInstancedMesh) {
@@ -61,6 +67,7 @@ window.World105 = async function (T, scene, kit) {
     });
     alps.show(true);
     alps.run(0, false, new T.Color('#ffffff'), 0, 0);   // 白天：關掉路燈和路面燈光，否則整條山路會變成白色
-    root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
+    if (!live) root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
     scene.add(root);
+    return {root, alps};
 };

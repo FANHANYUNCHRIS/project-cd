@@ -1,6 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Site = window.CafeSite;
   const money = n => 'NT$' + n.toLocaleString(), SITE = ['cart', 'account', 'policy', 'contact'];
+  const preview105 = new URLSearchParams(location.search).get("new") === "1";
   const PLACE = { brand: 0, about: 0, make: 0, store: 0, follow: 0, news: 2, christmas: 2, flavors: 2, goods: 1, product: 1, sweets: 1, bread: 1, gifts: 1, beans: 1, help: 5, pickup: 5, recipe: 2, roast: 2, blind: 2, office: 5, ship: 5, service: 5 };   // 小卡屬於哪一層（0＝外觀、5＝三樓，3 是全景）；沒寫的留在原本那層
   const PART = { brand: 'about make store follow', news: 'christmas flavors', goods: 'product sweets bread gifts beans', help: 'pickup policy' }, part = k => Object.keys(PART).find(n => n === k || PART[n].split(' ').includes(k));   // 打開的內容屬於哪個主選單
   const SIZE = { brand: [1080, 260], news: [1000, 264], christmas: [680, 0], goods: [960, 300], help: [1360, 246], product: [960, 620], about: [640, 0], make: [960, 0], store: [680, 0], follow: [640, 0], pickup: [760, 0], flavors: [760, 0], office: [680, 0], recipe: [640, 0], roast: [600, 0], sweets: [600, 0], bread: [600, 0], gifts: [600, 0], beans: [600, 0], blind: [600, 0], ship: [1000, 0], service: [600, 0] };   // 每張卡的寬和高，都放在畫面正中間；高寫 0＝照內容多高就多高，不留空白
@@ -20,6 +21,7 @@
     $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.open === (b.closest('.menu') ? part(opened) : opened))));
     $('#close').hidden = !opened || (SITE.includes(opened) && usable()); $('#site-wait').hidden = usable(); document.body.classList.toggle('has-panel', !!opened); document.body.classList.toggle('has-site', SITE.includes(opened));
   }
+  if (preview105) Object.assign(PLACE, { roast: 5, recipe: 5, blind: 5, news: 5, flavors: 5 });
   const enter = k => { if (k !== 'contact') return Site.open(k); const i = menu ? menu.help.findIndex(([t]) => t.includes('聯繫')) : -1; if (i >= 0) Site.help(i); return i >= 0; };   // 右上角的信封：直接開聯絡表單
   window.openPanel = (k, from, bySite) => {
     const to = { in1: 1, in2: 2, in3: 5, lift: 2, lift2: 5, lift3: 1 }[k]; if (to) { leave(to); return go(to); }   // 外觀上的「一樓」「二樓」「三樓」；點電梯就換樓層
@@ -76,7 +78,13 @@
   window.cafePick = i => { const r = $(`.flavors input[value="${i}"]`); if (!r) return; r.checked = true; choose(i); };
   function setQty(n) { qty = Math.max(1, Math.min(99, n)); $('#qty').textContent = qty; $('#total').textContent = (menu.price * qty).toLocaleString(); $('.order [data-step="-1"]').disabled = qty === 1; $('.order [data-step="1"]').disabled = qty === 99; }
   const buy = (state, text) => { clearTimeout(timer); $('#add').classList.toggle('busy', busy && state !== 'done'); $('#add').classList.toggle('done', state === 'done'); $('#add').disabled = busy || state === 'done'; $('#say').textContent = state === 'done' ? text : ''; $('#oops').textContent = state === 'fail' ? text : ''; $('#oops').hidden = state !== 'fail'; };
-  const broken = () => { $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
+  const broken = () => {
+    if (preview105) {
+      $('#site-text').textContent = '場景預覽未連線，請到官網登入或結帳。';
+      $('#site-link').hidden = false;
+      return;
+    }
+    $('#site-text').textContent = '現在打不開，請重新整理，或打開簡單版官網'; $('#site-link').hidden = false; };
   Site.onData = m => {
     document.body.classList.add(m ? 'open-now' : 'no-site'); $('#wait').hidden = !!m; if (!m) { $('#wait').textContent = '商品讀不到，請重新整理再試一次'; broken(); $('#cards-goods').innerHTML = '<li><p class="tile">商品讀不到，請重新整理再試一次</p></li>'; $('#social').hidden = true; return; }
     menu = m; $('#h-product').textContent = m.title; $('#price').textContent = money(m.price);
@@ -156,13 +164,22 @@
     if (!out.rain && plan.rain && out.kind !== '晴') Object.assign(out, { kind: '小雨', rain: Math.min(0.3, plan.rain), cloud: 1, both: true }); if (out.temp === null) { out.temp = plan.temp; out.both = true; } return out;
   }
   async function weather() {
+    if (preview105 && !TRY) return sky();
     if (TRY) air = { t: Date.now(), kind: TRY[0], cloud: TRY[1], rain: TRY[2], fog: TRY[3], wind: 3, temp: 20 };
     else try { sky(); const j = await (await fetch('https://raw.githubusercontent.com/fanhanyunchris/project-cd/weather/weather.json')).json(); if (/^[晴多雲陰小大雨霧]{1,2}$/.test(j.kind) && j.t > 0) air = { t: +j.t, kind: j.kind, cloud: num(j.cloud, 0, 1), rain: num(j.rain, 0, 1), fog: num(j.fog, 0, 1), wind: num(j.wind, 0, 40), temp: Number.isFinite(j.temp) ? j.temp : null }; } catch (e) { /* 讀不到就用上一次的 */ }
     if (!TRY) { let plan = null; try { plan = await spare(); } catch (e) { /* 讀不到就只用測站 */ } air = join(air && !air.met ? air : null, plan) || air; }
     sky();
   }
   sky(); weather(); setTimeout(() => { sky(); setInterval(sky, 60000); }, 60050 - Date.now() % 60000); setInterval(weather, 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sky(); });
-  themeLabel(); paint(); Site.start(); $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
+  themeLabel(); paint();
+  // 預覽只讀本機商品與說明，略過外部字型與會員服務。
+  if (preview105) {
+    fetch('./index.html').then(r => r.text()).then(html => {
+      $('#site').srcdoc = html.replace('id="team-avatar-list"', '').replace(/<link\b[^>]*https:[^>]*>|<script\b[^>]*src="(?:https:|js\/(?:firebase-config|member|demo-login))[^"]*"[^>]*><\/script>/gi, '');
+      Site.start();
+    }).catch(() => Site.onData(null));
+  } else Site.start();
+  $('#demo').hidden = new URLSearchParams(location.search).get('demo') !== '1'; window.cafeStarted = true;
   setTimeout(() => { if (!document.body.classList.contains('ready')) document.body.classList.add('no-3d'); }, 12000);   // 立體畫面 12 秒還沒好就先放照片，好了再換回來
   const from = { '#products': 'goods', '#brand': 'brand', '#shop': 'help', '#footer': 'help' }[location.hash]; if (from) openPanel(from);   // 舊連結
 })();

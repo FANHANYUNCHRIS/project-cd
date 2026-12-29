@@ -6,7 +6,7 @@
    「沒有實體門市」一定要一直看得到；不寫店址、營業時間、歡迎來店（公平交易法 21、消保法 22）。 */
 (function () {
   var q = new URLSearchParams(location.search);
-  var ask = q.has('cafe');   // 手機、平板從官網首頁的「看店面」進來（擁有者 2026-12-25：手機也要看得到）；沒加的話照原本的官網
+  var preview = q.get('new') === '1', ask = preview || q.has('cafe');   // 手機、平板從官網首頁的「看店面」進來（擁有者 2026-12-25：手機也要看得到）；沒加的話照原本的官網
   if (self !== top || q.has('inner') || q.has('m')) return;
   if (!ask && !matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches) return;
   if (!ask && (/iPad|Android|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1))) return;   // 平板接滑鼠也照舊
@@ -50,9 +50,9 @@
 <script src="cafe/app.js?v=104" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
 <script src="cafe/mountain.js?v=104" defer><\/script>
-<script src="cafe/street.js?v=104" defer><\/script>
+${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js"><\/script>'; }).join('') : `<script src="cafe/street.js?v=104" defer><\/script>
 <script src="cafe/basement.js?v=104" defer><\/script>
-<script src="cafe/scene.js?v=104" defer><\/script>
+<script src="cafe/scene.js?v=104" defer><\/script>`}
 </head><body data-floor="0">
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
