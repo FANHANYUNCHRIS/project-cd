@@ -511,11 +511,11 @@ window.Park105 = function (T, k) {
         boxSym('grass2', 33.5, 0.010, gz, 4.8, 0.010, 1.5);
     }
 
-    boxSym('asphalt', 39.5, -0.08, 25.8, 6.0, 0.08, 36.4);
-    boxSym('asphalt', 45.25, -0.08, 11.55, 5.5, 0.08, 7.9);
-    boxSym('asphalt', 45.25, -0.08, 34.1, 5.5, 0.08, 7.0);
-    slabSym('asphalt', [[36.5, 13.8], [36.5, 17.9], [32.5, 13.8]], -0.08, 0.08);
-    slabSym('asphalt', [[42.5, 28.0], [45.4, 30.6], [42.5, 30.6]], -0.08, 0.08);
+    boxSym('parking', 39.5, -0.08, 25.8, 6.0, 0.08, 36.4);
+    boxSym('parking', 45.25, -0.08, 11.55, 5.5, 0.08, 7.9);
+    boxSym('parking', 45.25, -0.08, 34.1, 5.5, 0.08, 7.0);
+    slabSym('parking', [[36.5, 13.8], [36.5, 17.9], [32.5, 13.8]], -0.08, 0.08);
+    slabSym('parking', [[42.5, 28.0], [45.4, 30.6], [42.5, 30.6]], -0.08, 0.08);
 
     // 北側消防車直通店前廣場之鋪面通道（X:14.2～36.5, Z:8.0～14.0，與店前廣場切齊不重疊）
     boxSym('paving', 25.35, -0.08, 11.0, 22.3, 0.10, 6.0);
@@ -530,6 +530,9 @@ window.Park105 = function (T, k) {
     for (let k = 0; k < 6; k++) {
         boxSym('lineW', 36.95 + k * 0.95, 0.010, 25.1, 0.50, 0.012, 2.1);
     }
+    // 斑馬線兩端觸覺警示帶，與路面齊平。
+    boxSym('tactile', 33.85, 0.012, 25.1, 0.60, 0.012, 2.1);
+    boxSym('tactile', 42.15, 0.012, 25.1, 0.60, 0.012, 2.1);
 
     for (const lz of [15.5, 18.0, 20.5, 23.0, 25.5, 28.0, 30.5, 37.6, 40.1, 42.6]) {
         boxSym('lineW', 45.25, 0.012, lz, 5.4, 0.012, 0.16);
@@ -865,7 +868,7 @@ window.Park105 = function (T, k) {
     }
 
     /* ==================== 14. 園區喬木配置（6 種造型大小顏色，店的左右 20m 內絕不放針葉樹） ==================== */
-    const treeBroad = [], treeBright = [], treeConifer = [], treeTier = [];
+    const treeBroad = [], treeBright = [], treeConifer = [], treeTier = [], treeMaple = [], treeLiquidambar = [], treeFringe = [];
     // 【修正 4】店左右 20m 內（|X|<=28，加安全餘裕至 |X|<=30）絕不配置大針葉樹；若落於此區改為矮灌木或中矮闊葉樹
     const addParkTree = (kind, x, y, z, ry, s, sym) => {
         const put = (arr, px, pry) => {
@@ -877,21 +880,21 @@ window.Park105 = function (T, k) {
             put(z >= 0 ? shrubGreen : shrubPink, x, ry);
             return;
         }
-        const buckets = [treeBroad, treeBright, treeConifer, treeTier];
-        put(buckets[kind % 4], x, ry);
+        const buckets = [treeBroad, treeBright, treeConifer, treeTier, treeMaple, treeLiquidambar, treeFringe];
+        put(buckets[kind % buckets.length], x, ry);
     };
 
     // (A) 外綠帶對稱行道樹（r=82.0，停在 <=170 度使 |X|>14，不進後視線廊道）
     let idx = 0;
     for (const deg of [47, 54, 61, 68, 74, 107, 114, 121, 133, 141, 149, 157, 165, 170]) {
         const [tx, tz] = P(82.0, deg);
-        addParkTree(idx % 4, tx, -0.02, tz, (idx * 1.3) % 6.28, rng(0.88, 1.08), true);
+        addParkTree(idx % 7, tx, -0.02, tz, (idx * 1.3) % 6.28, rng(0.88, 1.08), true);
         idx++;
     }
     // (B) 後區內圈植草溝旁對稱林帶（r=66.3，100～168 度使 |X|>13.7，完全避開背面 x:-11～11）
     for (let deg = 100; deg <= 168; deg += 5.5) {
         const [tx, tz] = P(66.3, deg);
-        addParkTree(idx % 4, tx, -0.02, tz, (idx * 1.7) % 6.28, rng(0.92, 1.15), true);
+        addParkTree(idx % 7, tx, -0.02, tz, (idx * 1.7) % 6.28, rng(0.92, 1.15), true);
         idx++;
     }
     // (C) 前區客人綠地與停車場外圍對稱自然錯落樹群（店左右 20m 內側面走廊不放高樹，且針葉樹全在 |X|>30）
@@ -916,7 +919,7 @@ window.Park105 = function (T, k) {
             const x = rng(17.0, 67.0), z = rng(4.0, 64.0), r = rng(1.7, 2.5);
             if (okFront(x, z, r)) {
                 placedF.push([x, z, r]);
-                addParkTree(placedF.length % 4, x, -0.02, z, rng(0, 6.28), r / 2.05, true);
+                addParkTree(placedF.length % 7, x, -0.02, z, rng(0, 6.28), r / 2.05, true);
             }
         }
     }
@@ -941,17 +944,18 @@ window.Park105 = function (T, k) {
             const x = rng(23.0, 61.5), z = rng(-59.0, -4.5), r = rng(1.6, 2.5);
             if (okEco(x, z, r)) {
                 placedE.push([x, z, r]);
-                addParkTree(placedE.length % 4, x, -0.02, z, rng(0, 6.28), r / 2.05, false);
+                addParkTree(placedE.length % 7, x, -0.02, z, rng(0, 6.28), r / 2.05, false);
             }
         }
     }
 
-    // 合併全部 6 種喬木樹幹為單一 trunk 實例批次，並將柑橘果樹圓冠併入 leaf2 圓冠批次（大幅降低批數）
+    // 樹幹與枝條共用單一實例批次，果樹併入亮葉冠批次。
     const allTrunks = [];
     for (const s of treeBroad) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 1.12]);
     for (const s of treeBright) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.96]);
     for (const s of treeConifer) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.85]);
     for (const s of treeTier) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 1.02]);
+    for (const s of [...treeMaple, ...treeLiquidambar, ...treeFringe]) allTrunks.push([s[0], s[1], s[2], s[3], s[4]]);
     for (const s of coffeeSpots) allTrunks.push([s[0], s[1], s[2], s[3], s[4] * 0.40]);
     const brightAndFruitCrowns = [...treeBright];
     for (const s of fruitSpots) {
@@ -1053,8 +1057,11 @@ window.Park105 = function (T, k) {
         c.box('flowerW', 0, 0.72, -0.16, 0.18, 0.12, 0.18, 0.1);
     }, shrubWhite);
 
-    // 六種不同造型、大小、顏色的喬木（共用樹幹 1 批＋樹冠與果實 7 批＝共 8 批）
-    many('tree-trunk', c => c.cyl('trunk', 0, 0, 0, 0.22, 2.1, 0.14, 8), allTrunks);
+    // 七種樹冠輪廓；樹幹分枝和葉簇都留在實例批次內。
+    many('tree-trunk', c => {
+        c.cyl('trunk', 0, 0, 0, 0.22, 4.1, 0.14, 8);
+        for (const [x,y,z,w,a] of [[0,1.8,0,1.15,.35],[0,2.35,0,1.0,-.35],[0,2.9,0,.78,.25]]) c.box('trunk', x, y, z, w, .12, .12, a);
+    }, allTrunks);
     many('tree-broad', c => {
         c.ball('leaf', 0, 3.9, 0, 2.15, 0.88);
         c.cyl('leaf', 0, 2.15, 0, 1.75, 0.9, 2.05, 12);
@@ -1072,6 +1079,15 @@ window.Park105 = function (T, k) {
         c.cyl('hedge', 0, 1.85, 0, 1.65, 0.72, 1.35, 12);
         c.ball('hedge', 0, 3.45, 0, 1.32, 0.76);
     }, treeTier);
+    many('tree-maple', c => {
+        c.cyl('leaf2', -0.62, 3.2, 0, 1.05, 1.35, 0.95, 8); c.cyl('leaf2', 0.58, 3.35, -0.1, 1.12, 1.42, 0.92, 8);
+    }, treeMaple);
+    many('tree-liquidambar', c => {
+        c.cyl('leaf', -0.72, 3.15, 0, 0.92, 1.42, 0.78, 7); c.cyl('leaf', 0.72, 3.22, 0.05, 0.98, 1.52, 0.82, 7); c.cyl('leaf', 0, 3.85, -0.1, 0.68, 1.28, 0.14, 7);
+    }, treeLiquidambar);
+    many('tree-fringe', c => {
+        c.cyl('leaf3', 0, 3.1, 0, 1.35, 0.45, 1.1, 8); c.cyl('leaf3', 0, 3.55, 0, 1.12, 0.5, 0.86, 8); c.cyl('leaf3', -0.52, 3.75, 0.12, 0.62, 0.95, 0.08, 8); c.cyl('leaf3', 0.52, 3.75, -0.1, 0.62, 0.95, 0.08, 8);
+    }, treeFringe);
     many('tree-coffee', c => {
         c.cyl('leaf3', 0, 0.62, 0, 1.05, 0.85, 0.82, 10);
         c.cyl('leaf3', 0, 1.32, 0, 0.82, 0.80, 0.22, 10);
