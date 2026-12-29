@@ -167,7 +167,7 @@ window.Kitchen105 = function (opt) {
     function tick(dt, isOpen) {
         if (open !== isOpen) {
             open = isOpen; const beans = stock.beans; clean();
-            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cart = 24; for (const p of chefs) p.chef.i = 0; }
+            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cart = 24; for (const p of chefs) { free(p); Object.assign(p.chef, {i:0, step:null, after:null, put:{}, had:undefined, going:false}); } }
             else Object.assign(stock, {bread:0, cakes:0, gifts:0});              // 麵包蛋糕收走，封好的豆子留在架上
         }
         if (m.oven) m.bake = Math.min(1, m.bake + dt*pace/20);
