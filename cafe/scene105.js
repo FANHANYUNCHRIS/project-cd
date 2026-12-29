@@ -59,10 +59,23 @@ function start() {
 
     const floors = {B1:shell.B1,1:shell.F1,2:shell.F2,3:shell.F3,R:house};
     scene.add(...Object.values(shell), ...Object.values(inside), park);
+    const pools = park.getObjectByName('園區柔光');
     const stock = [];
     inside.F1.traverse(o => { if (/^(蛋糕|出爐麵包|豆袋|禮盒)/.test(o.name)) stock.push(o); });
-    const lamp = new T.PointLight(0xffebce,0,18,1.5);
-    scene.add(lamp);
+    // 收起地下室時補回店前地坪，井底延伸到低角度也不露空。
+    const backing = outdoor.builder('剖面地坪')
+        .box('paving',0,-.19,5,24,.14,17)
+        .box('dark',0,-4.15,-11,100,.2,130).done();
+    const lower = outdoor.builder('下層').box('dark',0,-.55,0,16,.1,16).done();
+    const baseGround = outdoor.builder('剖面底色').box('dark',0,-4.5,0,1800,.1,1800).done();
+    baseGround.children[0].castShadow = false;
+    scene.add(baseGround);
+    scene.add(backing,lower);
+    // 按原材質顏色補光，保留商品色彩，避免點光源在櫃面反射。
+    const fill = new Set();
+    for (const g of Object.values(inside)) g.traverse(o => {
+        if (o.isMesh && !o.material.emissive.getHex()) fill.add(o.material);
+    });
     let world, loading, crew, floor = 0, night, open, hour, month, dark, rain;
     const tint = new T.Color();
     function light() {
@@ -101,9 +114,15 @@ function start() {
         kit.mat.cyan.emissiveIntensity = dark;
         walls.get(kit.mat.light).emissiveIntensity = kit.mat.light.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
-        glass.emissive.set(0xffdfb0);
-        glass.emissiveIntensity = dark*(open ? .42 : .025);
-        lamp.intensity = (open ? 1 : .06)*(dark*10+wetness*3);
+        glass.emissive.set(0xffffff);
+        glass.emissiveIntensity = dark*(open ? .14 : .01);
+        for (const m of fill) {
+            m.emissive.copy(m.color);
+            m.emissiveIntensity = (open ? .52 : .018)*dark;
+        }
+        outdoor.mat.pool.emissiveIntensity = dark;
+        outdoor.mat.pool.opacity = .32*dark;
+        pools.visible = dark > .01;
         renderer.shadowMap.needsUpdate = true;
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
@@ -112,8 +131,8 @@ function start() {
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
     const reset = () => {
-        az = floor === 3 ? .22 : 0;
-        el = room() ? .92 : floor === 3 ? .83 : .12;
+        az = floor === 3 ? .52 : 0;
+        el = room() ? .92 : floor === 3 ? .34 : .12;
         target.set(0, heights[floor]+(room() ? .6 : 0), floor===4 ? 2 : 0);
         base = Math.max(1,1/camera.aspect);
         distance = floor===3 ? 720 : (floor===4 ? 68 : room() ? 54 : 66)*base;
@@ -140,6 +159,21 @@ function start() {
                     if(pos105.y > cut105.w && dot(pos105.xz,cut105.xy)>cut105.z) discard;
                 `);
             };
+            if (['wall','white'].includes(m.name)) {
+                const clip = m.onBeforeCompile;
+                m.onBeforeCompile = shader => {
+                    clip(shader);
+                    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+                        float foot = pos105.y - (cut105.w - .75);
+                        if (cut105.z < 100.) {
+                            if ((vec4(normal,0.) * viewMatrix).y > .9) outgoingLight *= .72;
+                            else outgoingLight *= .78 + .22*smoothstep(0.,.24,foot);
+                        }
+                        #include <opaque_fragment>
+                    `);
+                };
+            }
+            if (['wall','white','floor','ceil','grey','dark','matte'].includes(m.name)) fill.add(m);
             walls.set(o.material,m);
         }
         o.material = walls.get(o.material);
@@ -156,7 +190,10 @@ function start() {
         }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
-        lamp.position.set(0,room()? heights[n]+3 : 6,0);
+        backing.visible = !!room() && n!==4;
+        baseGround.visible = !!room();
+        lower.visible = n===2 || n===5;
+        lower.position.y = heights[n];
         sun.castShadow = n!==3;
         renderer.shadowMap.needsUpdate = true;
         grace=1; frames=elapsed=0;

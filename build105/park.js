@@ -1114,5 +1114,14 @@ window.Park105 = function (T, k) {
         }
     }, fruitSpots);
 
+    // 步道、停車場和噴水池共用一批貼地柔光。
+    const pools = [];
+    for (const side of [-1,1]) {
+        for (const z of [13,23,31,49,59,68]) pools.push([side*5,.055,z,0,6]);
+        for (const z of [15,26,37,48,59]) pools.push([side*36,.06,z,0,9]);
+        for (const z of [19,32,45]) pools.push([side*46,.06,z,0,8]);
+    }
+    for (let i=0;i<8;i++) pools.push([5*Math.cos(i*Math.PI/4),.32,FZ+5*Math.sin(i*Math.PI/4),0,4]);
+    b.many('園區柔光', c=>c.ring('pool',0,0,0,0,1), pools);
     return b.done();
 };

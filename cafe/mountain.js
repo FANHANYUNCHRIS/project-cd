@@ -768,5 +768,9 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
         { const q = ember.geometry.attributes.position, v = eye.value; ember.material.size = Math.max(3, Math.min(74, (Math.hypot(q.getX(0) - v.x, q.getY(0) - v.y, q.getZ(0) - v.z) - 40) * 0.11)); }   // 遠看紅點大一點才找得到，近看就縮小，不會把車染紅
         tp.needsUpdate = ember.geometry.attributes.position.needsUpdate = true; puffs.geometry.attributes.position.needsUpdate = true; smoke.opacity = night ? 0.3 : 0.75;
     }
-    return { buried, show, run, prep, ride, taken, clear, season, flow, month, foot, pond, near, rill, yard, eye, shore, CIRCLE, SPUR, TRAIL, VISIT, LOT, lot, RIDE, POND, get ready() { return ready; }, cars, cars2, COURSE, land, where, race, ROUND, get fans() { return fans; }, get on() { return on; } };
+    // 105 沒載入賽車模型，連同起跑燈、觀眾和特效一起隱藏。
+    function hideRace() {
+        for (const o of [puffs, trail, ember, flag, spark, fans, ...beams]) if (o) o.visible = false;
+    }
+    return { buried, show, hideRace, run, prep, ride, taken, clear, season, flow, month, foot, pond, near, rill, yard, eye, shore, CIRCLE, SPUR, TRAIL, VISIT, LOT, lot, RIDE, POND, get ready() { return ready; }, cars, cars2, COURSE, land, where, race, ROUND, get fans() { return fans; }, get on() { return on; } };
 };

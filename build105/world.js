@@ -32,6 +32,19 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
     root.updateMatrixWorld(true);
     root.traverse(o => {
         if (!live && (o.isPoints || o.isLine)) o.visible = false;
+        // 舊店光點隨舊店移除，山路燈只保留園區外的小光暈。
+        if (live && o.isPoints && o.material.map === glow.map && o.material.color.getHex() === 0xffdca8) {
+            o.geometry.setDrawRange(0, 0);
+        }
+        if (live && o.isPoints && o.material.color.getHex() === 0xffb85c) {
+            const a = o.geometry.attributes.position, keep = [];
+            for (let i=0; i<a.count; i++) {
+                if (Math.hypot(a.getX(i), a.getZ(i)+root.position.z) >= 93) keep.push(i);
+            }
+            o.geometry.setIndex(keep);
+            o.material.size *= .38;
+            o.material.opacity *= .38;
+        }
         if (!o.isMesh) return;
         o.castShadow = false;
         if (o.isInstancedMesh) {
@@ -66,6 +79,7 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
         };
     });
     alps.show(true);
+    alps.hideRace();
     alps.run(0, false, new T.Color('#ffffff'), 0, 0);   // 白天：關掉路燈和路面燈光，否則整條山路會變成白色
     if (!live) root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
     scene.add(root);
