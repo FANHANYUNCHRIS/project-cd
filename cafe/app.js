@@ -57,7 +57,9 @@
   if (preview105 && want) go(want);
   window.cafeReady = () => { go(want); window.CafeScene.flavor(now || 0); };   // 立體畫面還沒好就先按了二樓：好了再補上樓
   const leave = n => { if (opened in PLACE && PLACE[opened] !== n) openPanel(null); };
-  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; leave(n); b.focus({ preventScroll: true }); go(n); }));
+  $$('[data-floor-to]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.floorTo; openPanel(null); b.focus({ preventScroll: true });
+    if (window.CafeScene?.at() === n && want === n) window.CafeScene.front();
+    else go(n); }));
   window.cafeGo = n => { n = n < 0 ? inner : n; leave(n); go(n, true); };   // 滾輪拉到最遠／拉回來
   // 鍵盤：上下左右鍵轉、加減鍵遠近
   addEventListener('keydown', e => {

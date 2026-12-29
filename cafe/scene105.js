@@ -173,7 +173,7 @@ function start() {
         o.material.emissive.copy(m.color);
     });
     const wet = ['asphalt','paving','grass','grass2','stone','deck'].map(k=>[outdoor.mat[k],outdoor.mat[k].color.clone()]);
-    let wind=0, dirty=true, ready=false, interacted=performance.now(), hush=0;
+    let wind=0, dirty=true, ready=false, interacted=performance.now();
     const used=()=>{
         interacted=performance.now();
         if (!document.body.classList.contains('knows')) {
@@ -253,17 +253,23 @@ function start() {
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
-    let az, el, distance, base, crossing=false, frames = 0, elapsed = 0, grace = 2, locked=0;
+    let az, el, distance, base, wheelGoal=null, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
     const reset = () => {
-        focused=null; dirty=true;
+        focused=null; wheelGoal=null; dirty=true;
         camera.clearViewOffset();
         az = floor === 3 ? .52 : 0;
-        el = room() ? .92 : floor === 3 ? .34 : .12;
-        target.set(0, heights[floor]+(room() ? .6 : 0), floor===4 ? 2 : 0);
+        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .34 : .12;
+        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : 0);
         base = Math.max(1,1/camera.aspect);
-        distance = floor===3 ? 720 : (floor===4 ? 68 : room() ? 54 : 66)*base;
+        distance = floor===3 ? 720 : 66*base;
+        if (room()) {
+            // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
+            const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
+            const halfTan = Math.tan(11*Math.PI/180);
+            distance = Math.max(garage ? 46 : 28, halfWidth/(.92*halfTan*camera.aspect) + depth*Math.cos(el));
+        }
         if (!floor && camera.aspect>=1) {
             // 同舊版正面外觀，以 22 度視角對齊屋頂。
             const span = 2*Math.tan(11*Math.PI/180);
@@ -318,13 +324,9 @@ function start() {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
     }
-    function show(n, wheel) {
-        const prev = distance, angle = az, pitch = el, was = room();
-        if(wheel) hush=performance.now()+400;
+    function show(n) {
         floor = n;
         reset();
-        if (crossing && wheel && !was && !room()) { distance=prev; az=angle; el=pitch; }
-        crossing=false;
         for (const [key,g] of Object.entries(shell)) {
             if (key==='car') continue;
             g.visible = room() ? key===room() || key==='surface' : key!=='B1';
@@ -401,14 +403,12 @@ function start() {
         return key;
     }
     function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,room() ? .22 : .04,1.54); }
-    function magnify(f){
+    // 縮放只改鏡頭距離，樓層和觀察中心由使用者決定。
+    function magnify(f, wheel=false){
         used(); dirty=true;
-        if(performance.now()<hush)return;
-        distance=T.MathUtils.clamp(distance*f,3,780);
-        if(room() && distance>82*base) cafeGo(0);
-        else if(!floor && distance<43*base) cafeGo(-1);
-        else if(!floor && distance>145*base) { crossing=true; cafeGo(3); }
-        else if(floor===3 && distance<145*base) { crossing=true; cafeGo(0); }
+        const next=T.MathUtils.clamp((wheel ? wheelGoal ?? distance : distance)*f,3,780);
+        if(wheel && !calm) wheelGoal=next;
+        else { wheelGoal=null; distance=next; }
     }
     function pan(dx,dy){
         used(); dirty=true;
@@ -438,7 +438,7 @@ function start() {
             e.preventDefault();
             if(e.buttons&4)return;
             const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-            magnify(Math.exp(T.MathUtils.clamp(delta,-220,220)*.001));
+            magnify(Math.exp(T.MathUtils.clamp(delta,-160,160)*.0005),true);
         });
         listen('pointerdown',e=>{
             const button=e.ctrlKey && e.button===0?2:e.button;
@@ -530,10 +530,10 @@ function start() {
         if(!item){if(focused)reset();return;}
         focused=item;
         item.box.getCenter(target);
-        distance=(floor===5?27:16)*base;
+        wheelGoal=null; distance=(floor===5?27:16)*base;
         el=.8; dirty=true; offset();
     }
-    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
+    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);wheelGoal=null;distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     let beat=0;
     const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
@@ -655,6 +655,11 @@ function start() {
         if(stopped)return;
         if(t-interacted>3000 && t-last<14){requestAnimationFrame(draw);return;}
         const dt=Math.min(.25,(t-last)/1000);last=t;
+        if(wheelGoal!==null){
+            distance += (wheelGoal-distance)*(1-Math.exp(-18*Math.max(0,dt)));
+            if(Math.abs(wheelGoal-distance)<.001){ distance=wheelGoal; wheelGoal=null; }
+            dirty=true;
+        }
         if (!floor && dirty) {
             inside.F1.visible = inside.F2.visible = inside.F3.visible = distance<95*base;
         }
