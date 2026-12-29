@@ -147,7 +147,7 @@ function start() {
         const mesh = new T.InstancedMesh(new T.PlaneGeometry(1,1), m, list.length), o = new T.Object3D();
         list.forEach(([x,z,w],i)=>{ o.position.set(x-8,y,z-8); o.rotation.x=-Math.PI/2; o.scale.set(w,w,1); o.updateMatrix(); mesh.setMatrixAt(i,o.matrix); });
         mesh.name='地面燈光-'+key; mesh.frustumCulled=false; mesh.renderOrder=2;
-        inside[key].add(mesh); lightPools.push(m);
+        inside[key].add(mesh); lightPools.push(mesh);
     }
     const floors = {B1:shell.B1,1:shell.F1,2:shell.F2,3:shell.F3,R:house};
     scene.add(...Object.values(shell), ...Object.values(inside), park);
@@ -233,7 +233,7 @@ function start() {
         glass.emissiveIntensity = dark*(open ? .05 : .01);
         const lamp = mix('#ffffff', '#fff3e4', open ? dark : 0);           // 晚上室內是暖白光
         walls.get(kit.mat.wall).emissive.copy(kit.mat.wall.color).multiply(mix('#ffffff', '#fff4e6', dark));
-        for (const m of lightPools) m.uniforms.power.value = open ? .34*dark : 0;
+        for (const o of lightPools) o.visible = (o.material.uniforms.power.value = open ? .34*dark : 0) > .004;
         for (const m of fill) {
             m.emissive.copy(m.color).multiply(lamp);
             m.emissiveIntensity = (open ? .62 : .018)*dark;

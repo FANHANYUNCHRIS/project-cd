@@ -53,7 +53,7 @@ window.Front105 = function (T, k, out, shell, park) {
         ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
         {id:'roof',  f:'R', a:5.75, z:6.95, p:3.3, h:2.2, n:2, m:'glass', manual:1}
     ];
-    const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [];
+    const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [], laterDoors = [];
     for (const f of [1, 2, 3, 'R']) for (const m of ['glass', 'white', 'steel']) {
         const parts = [];
         for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
@@ -69,7 +69,7 @@ window.Front105 = function (T, k, out, shell, park) {
         if (!parts.length) continue;
         const mesh = new T.InstancedMesh(box, k.mat[m], parts.length);
         mesh.name = '自動門'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
-        group(f).add(mesh);
+        laterDoors.push([f, mesh]);
         batches.push({mesh, parts, f});
     }
     function place() {
@@ -103,7 +103,7 @@ window.Front105 = function (T, k, out, shell, park) {
         m.name = '車廂門'; m.frustumCulled = false; car.add(m); car.userData.doors = m;
     }
     shell.car = car;
-    const lamps = [];
+    const lamps = [], later = [];
     {
         const tri = new T.Shape([new T.Vector2(-.05, -.035), new T.Vector2(.05, -.035), new T.Vector2(0, .05)]);
         const arrow = new T.ExtrudeGeometry(tri, {depth:.012, bevelEnabled:false});
@@ -117,17 +117,18 @@ window.Front105 = function (T, k, out, shell, park) {
             for (const [x, z, set] of [[-5.72, -2.37, 'lift'], [7.32, -4.62, 'staff']]) ways.forEach((way, i) => {
                 const y = ways.length === 1 ? 1.14 : i ? 1.03 : 1.25;
                 for (const on of [0, 1]) {
+                    if (on && set !== 'lift') continue;
                     const a = new T.Mesh(arrow, k.mat[on ? 'lightCyan' : 'dark']);
                     a.position.set(x, y, z + on*.004); a.rotation.z = way === 'down' ? Math.PI : 0;
                     a.scale.setScalar(1.35); a.name = '叫車鈕'; a.visible = !on;
-                    group(f).add(a);
-                    if (on) lamps.push({mesh:a, f, way, set});
+                    if (on) { later.push([f, a]); lamps.push({mesh:a, f, way, set}); }
+                    else group(f).add(a);
                 }
             });
             for (const way of ['up', 'down']) {
                 const a = new T.Mesh(arrow, k.mat.lightCyan);
                 a.position.set(-6.55, 2.5, -2.366); a.rotation.z = way === 'down' ? Math.PI : 0;
-                a.scale.setScalar(1.3); a.visible = false; a.name = '叫車鈕'; group(f).add(a);
+                a.scale.setScalar(1.3); a.visible = false; a.name = '叫車鈕'; later.push([f, a]);
                 lamps.push({mesh:a, f, way, set:'move'});
             }
         }
@@ -155,6 +156,7 @@ window.Front105 = function (T, k, out, shell, park) {
     }
 
     /* ---------- 獨立雨棚：單邊細柱，跟大樓分開 ---------- */
+    const shelters = new T.Group();
     function shelter(name, x0, x1, z0, z1, post, h=2.86) {
         const w = x1 - x0, len = z1 - z0, cz = (z0 + z1)/2, cx = (x0 + x1)/2, side = post > cx ? 1 : -1;
         const roof = out.builder(name);
@@ -168,19 +170,25 @@ window.Front105 = function (T, k, out, shell, park) {
         for (let i = 0; i <= n; i++) roof.box('white', 0, -.02, at(i), w - .2, .05, .07);
         const g = roof.done();
         g.position.set(cx, h, cz); g.rotation.z = side*-.045;            // 往柱子那側洩水
-        park.add(g);
+        shelters.add(g);
         const b = out.builder(name + '柱');
         for (let i = 0; i <= n; i++) {
             const z = cz + at(i), top = h - Math.abs(post - cx)*.045;
             b.box('white', post, .02, z, .09, top - .02, .13);
             b.box('steel', post, .02, z, .17, .03, .21);
         }
-        park.add(b.done());
+        shelters.add(b.done());
     }
 
-    entrance(); pavilion();
+    pavilion();
+    // 靜態零件跟樓層外殼併成同一批，會動的和不投影子的才另外放。
+    for (const f of [1, 2, 3, 'R']) window.Shell105.batch(T, group(f));
+    for (const [f, m] of [...laterDoors, ...later]) group(f).add(m);
+    entrance();
     shelter('外帶雨棚', 8.45, 10.95, -2.5, 8.3, 10.8);
     shelter('後門雨棚', 5.35, 7.75, -17.3, -8.45, 7.6);
+    window.Shell105.batch(T, shelters);
+    park.add(shelters);
 
     /* ---------- 每格更新 ---------- */
     let first = true, wantRoof = 0, last = -1, lastOpen = -1;

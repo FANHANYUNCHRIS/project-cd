@@ -74,11 +74,11 @@ window.Shell105 = (T, k) => {
     }
     // 梁跟著天花板一起收起，俯看室內時不會擋住。
     function beams(c,H) {
-        for(const x of COLS) c.plan('wall',x-.2,5.6,x+.2,14.4,H-.6,.6);                  // 主梁，跨距 9 公尺
+        for(const x of COLS) c.plan('ceil',x-.2,5.6,x+.2,14.4,H-.6,.6);                  // 主梁，跨距 9 公尺
         for(const y of [8.4,11.4]) for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]])
-            c.plan('wall',l,y-.13,r,y+.13,H-.4,.4);                                      // 次梁
-        for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]]) c.plan('wall',l,14.02,r,14.3,H-.45,.45);   // 前緣梁
-        for(const x of [.4,15.4]) c.plan('wall',x,5.6,x+.2,14.02,H-.45,.45);               // 側梁
+            c.plan('ceil',l,y-.13,r,y+.13,H-.4,.4);                                      // 次梁
+        for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]]) c.plan('ceil',l,14.02,r,14.3,H-.45,.45);   // 前緣梁
+        for(const x of [.4,15.4]) c.plan('ceil',x,5.6,x+.2,14.02,H-.45,.45);               // 側梁
     }
     // 折返梯，兩跑共用左側平台，右側接各樓層。
     function stair(b,rise,roofExit=false) {
@@ -99,8 +99,8 @@ window.Shell105 = (T, k) => {
                 b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),
                     seq(to-from,j=>[start+dir*(edge(from+j)+run/2),base+(from+j+1)*step,z]));
             }
-            // 扶手沿踏鼻連線，避開屋頂鋼蓋。
-            const last=roofExit && dir===1 ? n-1-Math.ceil(1.04/step) : n-1;
+            // 扶手沿踏鼻連線，一路到平台。
+            const last=n-1;
             const point=i=>[start+dir*edge(i),base+(i+1)*step+.9,rail];
             b.tube('steel',split?[point(0),point(2),point(last)]:[point(0),point(last)],.026,true);
             for(let i=0;i<=4;i++) {
