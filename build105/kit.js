@@ -47,10 +47,25 @@ window.Kit105 = function (T) {
         const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(P, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 3)); return G;
     }
     function builder(name) {
-        const bins = {}, group = new T.Group(); group.name = name;
-        const put = (m, g, x, y, z, ry, sx, sy, sz, rx, rz) => { if (!mat[m]) throw Error(name + '：沒有這個材質 ' + m); O.position.set(x, y, z); O.rotation.set(rx || 0, ry || 0, rz || 0); O.scale.set(sx || 1, sy || 1, sz || 1); O.updateMatrix(); (bins[m] = bins[m] || []).push([g, O.matrix.clone()]); return b; };
+        const bins = {}, groundItems = [], group = new T.Group(); group.name = name;
+        const put = (m, g, x, y, z, ry, sx, sy, sz, rx, rz) => {
+            if (!mat[m]) throw Error(name + '：沒有這個材質 ' + m);
+            O.position.set(x, y, z); O.rotation.set(rx || 0, ry || 0, rz || 0); O.scale.set(sx || 1, sy || 1, sz || 1); O.updateMatrix();
+            const matrix = O.matrix.clone(); (bins[m] = bins[m] || []).push([g, matrix]);
+            // 記錄貼地且有實際面積的底面，交給場景合成每層一個陰影網格。
+            g.computeBoundingBox();
+            const bb = g.boundingBox, p = new T.Vector3(), corners = [];
+            for (const ix of [bb.min.x, bb.max.x]) for (const iz of [bb.min.z, bb.max.z]) {
+                p.set(ix, bb.min.y, iz).applyMatrix4(matrix); corners.push([p.x, p.y, p.z]);
+            }
+            const ys = corners.map(q => q[1]), xs = corners.map(q => q[0]), zs = corners.map(q => q[2]);
+            const minY = Math.min(...ys), w = Math.max(...xs) - Math.min(...xs), d = Math.max(...zs) - Math.min(...zs);
+            if (w >= .18 && d >= .18 && w <= 4.5 && d <= 4.5 && [0, 5.5, 10.2].some(h => Math.abs(minY - h) < .025))
+                groundItems.push({x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2,y:minY,w,d});
+            return b;
+        };
         const b = {
-            mat, group,
+            mat, group, groundItems,
             /* 方塊：中心 x,z，底部 y（不是中心高度），寬 w(x) 高 h(y) 深 d(z)，ry 轉向 */
             box: (m, x, y, z, w, h, d, ry) => put(m, unit('box', () => new T.BoxGeometry(1, 1, 1)), x, y + h / 2, z, ry, w, h, d),
             /* 平面圖座標的方塊：x0,z0,x1,z1 是平面圖的 0～16（左後角為 0,0），自動換算成店中心座標 */
@@ -69,8 +84,14 @@ window.Kit105 = function (T) {
             tube: (m, pts, r, straight) => { const V = pts.map(p => new T.Vector3(...p)); if (straight || V.length === 2) { for (let i = 1; i < V.length; i++) { const d = V[i].clone().sub(V[i - 1]), g = new T.CylinderGeometry(r, r, d.length(), 10); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); const c = V[i].clone().add(V[i - 1]).multiplyScalar(.5); put(m, flat(g), c.x, c.y, c.z); } return b; } return put(m, flat(new T.TubeGeometry(new T.CatmullRomCurve3(V), V.length * 8, r, 8)), 0, 0, 0); },
             ball: (m, x, y, z, r, sy) => put(m, unit('ico' + r, () => new T.IcosahedronGeometry(r, 2)), x, y, z, 0, 1, sy || 1, 1),
             /* 重複的東西：draw(b) 在原點畫一個，spots=[[x,y,z,ry,scale],...]。椅子、樹、車一律用這個 */
-            many: (label, draw, spots) => { const c = builder(label); draw(c); const g = c.done(); for (const o of g.children.slice()) { const I = new T.InstancedMesh(o.geometry, o.material, spots.length); spots.forEach((s, i) => { O.position.set(s[0], s[1], s[2]); O.rotation.set(0, s[3] || 0, 0); O.scale.setScalar(s[4] || 1); O.updateMatrix(); I.setMatrixAt(i, O.matrix); }); I.name = label; I.castShadow = o.castShadow; I.receiveShadow = true; I.computeBoundingSphere(); group.add(I); } return b; },
-            done: () => { for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|asphalt|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
+            many: (label, draw, spots) => { const c = builder(label); draw(c); const g = c.done(); for (const o of g.children.slice()) { const I = new T.InstancedMesh(o.geometry, o.material, spots.length); spots.forEach((s, i) => { O.position.set(s[0], s[1], s[2]); O.rotation.set(0, s[3] || 0, 0); O.scale.setScalar(s[4] || 1); O.updateMatrix(); I.setMatrixAt(i, O.matrix); }); I.name = label; I.castShadow = o.castShadow; I.receiveShadow = true; I.computeBoundingSphere(); group.add(I); }
+                if (c.groundItems.length && spots.length) {
+                    const x0=Math.min(...c.groundItems.map(v=>v.x-v.w/2)), x1=Math.max(...c.groundItems.map(v=>v.x+v.w/2));
+                    const z0=Math.min(...c.groundItems.map(v=>v.z-v.d/2)), z1=Math.max(...c.groundItems.map(v=>v.z+v.d/2));
+                    for (const s of spots) { const a=s[3]||0, cs=Math.cos(a), sn=Math.sin(a), cx=s[0]+((x0+x1)/2*cs-(z0+z1)/2*sn)*(s[4]||1), cz=s[2]+((x0+x1)/2*sn+(z0+z1)/2*cs)*(s[4]||1), w=(x1-x0)*(s[4]||1), d=(z1-z0)*(s[4]||1); groundItems.push({x:cx,z:cz,y:s[1],w:Math.abs(w*cs)+Math.abs(d*sn),d:Math.abs(w*sn)+Math.abs(d*cs)}); }
+                }
+                return b; },
+            done: () => { group.userData.groundItems = groundItems; for (const m in bins) { const o = new T.Mesh(merged(bins[m]), mat[m]); o.name = name + '-' + m; o.castShadow = !mat[m].transparent && !/light|line|grass|asphalt|paving/.test(m); o.receiveShadow = true; group.add(o); } return group; }
         };
         return b;
     }

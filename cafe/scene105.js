@@ -71,6 +71,38 @@ function start() {
 
     const ENV_BASE = { steel: .42, mirror: .9, glass: .5, water: .5, black: .35, screen: .35 };
     const kit = Kit105(T), outdoor = Kit105(T);
+    // 世界座標鋪磚，線寬用導數抗鋸齒並在遠處淡出，避免閃爍與摩爾紋。
+    function addSurfacePattern(material, kind) {
+        material.onBeforeCompile = shader => {
+            shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 surfaceWorld105;')
+                .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvec4 surfacePos105=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsurfacePos105=instanceMatrix*surfacePos105;\n#endif\nsurfaceWorld105=(modelMatrix*surfacePos105).xyz;');
+            shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 surfaceWorld105;')
+                .replace('#include <color_fragment>', `
+                    #include <color_fragment>
+                    vec2 surfaceGrid105 = surfaceWorld105.xz;
+                    float surfaceMod105 = 0.;
+                    if (${kind === 'tile' ? 'true' : 'false'}) {
+                        vec2 tile105 = surfaceGrid105 / 1.2;
+                        vec2 edge105 = abs(fract(tile105 + .5) - .5);
+                        float aa105 = max(fwidth(tile105.x), fwidth(tile105.y));
+                        float seam105 = 1. - smoothstep(.00333 - aa105, .00333 + aa105, min(edge105.x, edge105.y));
+                        float fade105 = 1. - smoothstep(.012, .075, aa105);
+                        surfaceMod105 = seam105 * fade105 * .06;
+                    } else {
+                        float grain105 = surfaceWorld105.x + surfaceWorld105.z * .013;
+                        float aa105 = fwidth(grain105) * 170.;
+                        float edge105 = abs(fract(grain105 * 170. + .5) - .5);
+                        float hair105 = 1. - smoothstep(.12 - aa105, .12 + aa105, edge105);
+                        surfaceMod105 = hair105 * (1. - smoothstep(.25, 1.4, aa105)) * .025;
+                    }
+                    diffuseColor.rgb *= 1. - surfaceMod105;
+                `);
+        };
+        material.customProgramCacheKey = () => 'surface-pattern-105-' + kind;
+        material.needsUpdate = true;
+    }
+    addSurfacePattern(kit.mat.floor, 'tile'); addSurfacePattern(outdoor.mat.floor, 'tile');
+    addSurfacePattern(kit.mat.steel, 'hairline'); addSurfacePattern(outdoor.mat.steel, 'hairline');
     for (const [k, v] of Object.entries(ENV_BASE)) {
         kit.mat[k].envMap = outdoor.mat[k].envMap = envRT.texture;
         kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
@@ -86,6 +118,26 @@ function start() {
         return b;
     }});
     const inside = Inside105(T, kit), house = shell.R;
+    // 每層只建立一個 InstancedMesh；所有家具底面共用圓角柔邊著色器。
+    for (const [key, baseY] of [['F1',0], ['F2',5.5], ['F3',10.2]]) {
+        const source = inside[key]?.userData?.groundItems || [];
+        const items = source.filter(v => Math.abs(v.y-baseY)<.03 && v.w>.08 && v.d>.08);
+        if (!items.length) continue;
+        const geo = new T.PlaneGeometry(1,1), material = new T.ShaderMaterial({
+            transparent:true, depthWrite:false, depthTest:true, side:T.DoubleSide,
+            uniforms:{opacity105:{value:.22}},
+            vertexShader:'varying vec2 uv105; void main(){ uv105=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
+            fragmentShader:'uniform float opacity105; varying vec2 uv105; void main(){ vec2 p=abs(uv105-.5)-vec2(.37); float sd=length(max(p,0.))+min(max(p.x,p.y),0.)-.13; float a=1.-smoothstep(-.02,.10,sd); float core=1.-smoothstep(.10,.48,length((uv105-.5)*1.35)); gl_FragColor=vec4(.035,.039,.047,opacity105*a*(.48+.52*core)); }'
+        });
+        const mesh = new T.InstancedMesh(geo, material, items.length), dummy = new T.Object3D();
+        for (let i=0;i<items.length;i++) {
+            const v=items[i], w=Math.min(5,v.w+.12), d=Math.min(5,v.d+.12);
+            dummy.position.set(Math.max(-7.88+w/2,Math.min(7.88-w/2,v.x)),baseY+.006,Math.max(-7.88+d/2,Math.min(7.88-d/2,v.z)));
+            dummy.rotation.set(-Math.PI/2,0,0); dummy.scale.set(w,d,1); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix);
+        }
+        mesh.name='家具柔和接地陰影-'+key; mesh.castShadow=false; mesh.receiveShadow=false; mesh.renderOrder=1; mesh.instanceMatrix.needsUpdate=true;
+        inside[key].add(mesh);
+    }
     // 地下室隱藏時，從井底封住一樓樓梯孔，不蓋住踏步。
     const well = kit.builder('樓梯井底').plan('floor', .37, .37, 5.43, 3.13, -.48, .10).done();
     well.children[0].castShadow = false;
@@ -136,7 +188,7 @@ function start() {
         }
     };
     for (const g of Object.values(inside)) g.traverse(o => {
-        if (o.isMesh && o.material!==kit.mat.cyan && !o.material.emissive.getHex()) fill.add(o.material);
+        if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
     });
     let world, loading, crew, floor = 0, night, open, hour, month, dark, rain;
     const tint = new T.Color();
@@ -230,8 +282,10 @@ function start() {
         // 地下室的照明獨立於店內營業時間。
         const materials=key==='B1'?garage:walls;
         if (!materials.has(o.material)) {
-            const m = o.material.clone();
-            m.onBeforeCompile = shader => {
+            const m = o.material.clone(), pattern = o.material.onBeforeCompile;
+            m.customProgramCacheKey = () => 'cut-105-' + m.name; // 磚縫、髮絲紋和切面共用同一材質
+            m.onBeforeCompile = (shader, gl) => {
+                pattern.call(m, shader, gl);
                 shader.uniforms.cut105 = {value:cut};
                 shader.fragmentShader = 'uniform vec4 cut105;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
                     #include <clipping_planes_fragment>
@@ -241,8 +295,8 @@ function start() {
             };
             if (['wall','white'].includes(m.name)) {
                 const clip = m.onBeforeCompile;
-                m.onBeforeCompile = shader => {
-                    clip(shader);
+                m.onBeforeCompile = (shader, gl) => {
+                    clip(shader, gl);
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
                         float foot = pos105.y - (cut105.w - .75);
                         if (cut105.z < 100.) {
