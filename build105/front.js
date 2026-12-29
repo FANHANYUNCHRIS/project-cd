@@ -222,72 +222,71 @@ window.Front105 = function (T, k, out, shell, park) {
         const trim = b.done(); trim.name = '外窗燈框'; trim.traverse(useFrame);
         group(f).add(trim);
     }
-    /* 廁所牌貼在門上方，狀態改變時才換燈色與文字。 */
-    const toiletSigns = [];
-    const labelTextures = [false, true].map(used => {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-        const x = c.getContext('2d'); x.fillStyle = '#111316'; x.fillRect(0, 0, 256, 64);
-        x.fillStyle = used ? '#e23b43' : '#32b56d'; x.beginPath(); x.arc(31, 32, 13, 0, Math.PI * 2); x.fill();
-        x.fillStyle = '#fff'; x.font = 'bold 29px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
-        x.fillText(used ? '使用中' : '可使用', 58, 32);
-        const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
-    });
-    const plate = (map, w, h) => {
-        const m = new T.MeshStandardMaterial({color:0, emissive:0xffffff, emissiveMap:map, emissiveIntensity:.95, roughness:1}); m.name = '廁所燈牌';
-        const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.name = '廁所狀態文字'; o.receiveShadow = false; return o;
-    };
-    const wcDoors = doors.filter(v => v.id.startsWith('wc'));
-    // 走道牆面 y=3.35：門正上方一塊
-    for (const d of wcDoors) {
-        const board = new T.Mesh(new T.BoxGeometry(.78, .22, .025), k.mat.black), x = (d.a + d.z)/2 - 8;
-        board.name = '廁所狀態牌'; board.position.set(x, d.h + .17, 3.365 - 8);
-        const text = plate(labelTextures[0], .72, .18); text.position.set(x, d.h + .17, 3.3785 - 8);
-        group(d.f).add(board, text); toiletSigns.push({d, text, used:null});
-    }
-    // 廁所在牆後面，走道口朝店裡的牆（y=5.6）再放一塊，一樓、三樓一間，二樓三間並排
-    const wcIcon = (() => {
-        const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-        x.fillStyle = '#111316'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#fff';
-        for (const [m, skirt] of [[38, 0], [90, 1]]) {
-            x.beginPath(); x.arc(m, 28, 11, 0, 7); x.fill(); x.beginPath();
-            if (skirt) { x.moveTo(m - 7, 44); x.lineTo(m + 7, 44); x.lineTo(m + 20, 84); x.lineTo(m - 20, 84); } else x.rect(m - 14, 44, 28, 40);
-            x.fill(); x.fillRect(m - 9, 82, 7, 30); x.fillRect(m + 2, 82, 7, 30);
-        }
-        x.fillRect(63, 16, 2, 96);
+    /* 廁所燈牌和逃生燈：圖案全部畫在同一張圖，每層樓合成一片，狀態改變時只換那一塊的圖案位置 */
+    const toiletSigns = [], artBoxes = {}, ART = 512;
+    const artMap = (() => {
+        const c = document.createElement('canvas'); c.width = c.height = ART; const x = c.getContext('2d');
+        x.fillStyle = '#111316'; x.fillRect(0, 0, ART, ART);
+        const cell = (name, u, v, w, h, draw) => { artBoxes[name] = [u/ART, 1 - (v + h)/ART, (u + w)/ART, 1 - v/ART]; x.save(); x.translate(u, v); x.beginPath(); x.rect(0, 0, w, h); x.clip(); draw(w, h); x.restore(); };
+        for (const [name, v, color, word] of [['free', 0, '#32b56d', '可使用'], ['busy', 64, '#e23b43', '使用中']]) cell(name, 0, v, 256, 64, () => {
+            x.fillStyle = color; x.beginPath(); x.arc(31, 32, 13, 0, 7); x.fill();
+            x.fillStyle = '#fff'; x.font = 'bold 29px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(word, 58, 32);
+        });
+        cell('wc', 256, 0, 128, 128, () => {
+            x.fillStyle = '#fff';
+            for (const [m, skirt] of [[38, 0], [90, 1]]) {
+                x.beginPath(); x.arc(m, 28, 11, 0, 7); x.fill(); x.beginPath();
+                if (skirt) { x.moveTo(m - 7, 44); x.lineTo(m + 7, 44); x.lineTo(m + 20, 84); x.lineTo(m - 20, 84); } else x.rect(m - 14, 44, 28, 40);
+                x.fill(); x.fillRect(m - 9, 82, 7, 30); x.fillRect(m + 2, 82, 7, 30);
+            }
+            x.fillRect(63, 16, 2, 96);
+        });
+        // 綠底、白色跑動的人和門；left 是帶左箭頭的指路用
+        const run = (o, X) => {
+            x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
+            const line = (w, ...q) => { x.lineWidth = w; x.beginPath(); q.forEach(([u, v], n) => x[n ? 'lineTo' : 'moveTo'](o + X(u), v)); x.stroke(); };
+            line(7, [118, 112], [118, 18], [172, 18], [172, 112]); x.beginPath(); x.arc(o + X(92), 27, 11, 0, 7); x.fill();
+            line(15, [82, 46], [70, 74]); line(9, [84, 46], [102, 60], [114, 52]); line(9, [80, 46], [58, 50], [48, 66]);
+            line(10, [71, 76], [92, 88], [88, 110]); line(10, [69, 76], [56, 96], [34, 98]);
+        };
+        cell('exit', 0, 144, 192, 128, (w, h) => { x.fillStyle = '#0f8f4c'; x.fillRect(0, 0, w, h); run(0, u => u); });
+        cell('left', 0, 288, 320, 128, (w, h) => {
+            x.fillStyle = '#0f8f4c'; x.fillRect(0, 0, w, h); run(128, u => 192 - u);
+            x.lineWidth = 13; x.beginPath(); x.moveTo(108, 64); x.lineTo(24, 64); x.moveTo(54, 34); x.lineTo(24, 64); x.lineTo(54, 94); x.stroke();
+        });
         const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
     })();
-    for (const f of [1, 2, 3]) {
-        const list = wcDoors.filter(d => d.f === f), u = f === 3 ? .68 : 1, w = .46 + list.length*1.12*u, x0 = (f === 3 ? 4.23 : 4.45) - 8, y = 2.75, z = 5.6 - 8;
-        const board = new T.Mesh(new T.BoxGeometry(w, .42, .03), k.mat.black); board.name = '洗手間總燈牌'; board.position.set(x0 + w/2, y, z + .016);
-        const icon = plate(wcIcon, .36, .36); icon.position.set(x0 + .23, y, z + .0335); group(f).add(board, icon);
-        list.forEach((d, n) => { const t = plate(labelTextures[0], 1.08*u, .27*u); t.position.set(x0 + .44 + (n + .5)*1.12*u, y, z + .0335); group(f).add(t); toiletSigns.push({d, text:t, used:null}); });
-    }
-    /* 逃生燈：綠底、白色跑動的人和門，帶箭頭的指路用；自己發光，打烊、晚上都亮 */
+    const artMat = new T.MeshStandardMaterial({color:0, emissive:0xffffff, emissiveMap:artMap, roughness:1}); artMat.name = '燈牌';
     k.mat.green.emissive.set(0x22915a); k.mat.green.emissiveIntensity = 1.5;
-    const exitMap = way => {                                             // way：0 沒箭頭、-1 往左、1 往右
-        const c = document.createElement('canvas'); c.width = way ? 320 : 192; c.height = 128; const x = c.getContext('2d');
-        x.fillStyle = '#0f8f4c'; x.fillRect(0, 0, c.width, 128); x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
-        const o = way < 0 ? 128 : 0, line = (w, ...p) => { x.lineWidth = w; x.beginPath(); p.forEach(([u, v], n) => x[n ? 'lineTo' : 'moveTo'](o + u, v)); x.stroke(); };
-        const f = way < 0 ? -1 : 1, X = u => way < 0 ? 192 - u : u;
-        line(7, [X(118), 112], [X(118), 18], [X(172), 18], [X(172), 112]);
-        x.beginPath(); x.arc(o + X(92), 27, 11, 0, 7); x.fill();
-        line(15, [X(82), 46], [X(70), 74]);
-        line(9, [X(84), 46], [X(102), 60], [X(114), 52]); line(9, [X(80), 46], [X(58), 50], [X(48), 66]);
-        line(10, [X(71), 76], [X(92), 88], [X(88), 110]); line(10, [X(69), 76], [X(56), 96], [X(34), 98]);
-        if (way) { const a = way < 0 ? 0 : 192, q = u => a + (way < 0 ? 128 - u : u); x.lineWidth = 13; x.beginPath(); x.moveTo(q(20), 64); x.lineTo(q(104), 64); x.moveTo(q(74), 34); x.lineTo(q(104), 64); x.lineTo(q(74), 94); x.stroke(); }
-        const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
-    };
-    const exitArt = [exitMap(0), exitMap(-1)];
-    // [樓層, x, 高, y, 有沒有往左箭頭, 面向 1 朝前 -1 朝後]：逃生梯門上、走道口指路、一樓大門內側、後門外、頂樓梯間
-    for (const [f, px, py, pz, arrow, face] of [
-        ...[1, 2, 3].flatMap(f => [[f, 6.25, 2.5, 3.4, 0, 1], [f, f === 3 ? 4.76 : 4.95, 3.08, 5.615, 1, 1]]),
-        [1, 8, 2.85, 14.36, 0, -1], [1, 6.1, 2.51, -.045, 0, -1], ['B1', 6.25, 2.5, 3.365, 0, 1]
-    ]) {
-        const h = arrow ? .38 : .3, w = h*(arrow ? 2.5 : 1.5), z = pz - 8;
-        const box = new T.Mesh(new T.BoxGeometry(w + .04, h + .04, .025), k.mat.green), art = plate(exitArt[arrow], w, h);
-        box.name = '逃生燈'; art.name = '逃生燈面'; art.material.name = '逃生燈面'; art.material.emissiveIntensity = 1.15;
-        box.position.set(px - 8, py + h/2, z); art.position.set(px - 8, py + h/2, z + face*.0145); if (face < 0) art.rotation.y = Math.PI;
-        group(f).add(box, art);
+    const wcDoors = doors.filter(v => v.id.startsWith('wc'));
+    for (const f of [1, 2, 3, 'B1']) {
+        const b = k.builder('燈牌底'), P = [], N = [], U = [], signs = [], geo = new T.BufferGeometry();
+        const uvs = name => { const [a, c, d, e] = artBoxes[name]; return [a, c, d, c, d, e, a, c, d, e, a, e]; };
+        // 一塊牌面：中心 x,y、牆面 z、寬高、face 1 朝前 -1 朝後
+        const art = (name, x, y, z, w, h, face = 1) => {
+            const l = x - face*w/2, r = x + face*w/2, d = y - h/2, t = y + h/2, at = U.length;
+            P.push(l, d, z, r, d, z, r, t, z, l, d, z, r, t, z, l, t, z); for (let i = 0; i < 6; i++) N.push(0, 0, face); U.push(...uvs(name)); return at;
+        };
+        const list = wcDoors.filter(d => d.f === f);
+        for (const d of list) {                                          // 走道牆面 y=3.35：門正上方一塊
+            const x = (d.a + d.z)/2 - 8; b.box('black', x, d.h + .06, 3.365 - 8, .78, .22, .025);
+            signs.push([d, art('free', x, d.h + .17, 3.3785 - 8, .72, .18)]);
+        }
+        if (list.length) {                                               // 廁所在牆後面，走道口朝店裡的牆（y=5.6）再放一塊
+            const u = f === 3 ? .68 : 1, w = .46 + list.length*1.12*u, x0 = (f === 3 ? 4.23 : 4.45) - 8, z = 5.6 - 8;
+            b.box('black', x0 + w/2, 2.54, z + .016, w, .42, .03); art('wc', x0 + .23, 2.75, z + .0335, .36, .36);
+            list.forEach((d, n) => signs.push([d, art('free', x0 + .44 + (n + .5)*1.12*u, 2.75, z + .0335, 1.08*u, .27*u)]));
+        }
+        // 逃生燈 [x, 底高, y, 有沒有箭頭, 朝向]：逃生梯門上、走道口指路、一樓大門內側、後門外。打烊、晚上都亮
+        const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], [f === 3 ? 4.76 : 4.95, 3.08, 5.615, 1, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
+        for (const [px, py, pz, arrow, face] of exits) {
+            const h = arrow ? .38 : .3, w = h*(arrow ? 2.5 : 1.5), z = pz - 8;
+            b.box('green', px - 8, py - .02, z, w + .04, h + .04, .025); art(arrow ? 'left' : 'exit', px - 8, py + h/2, z + face*.0145, w, h, face);
+        }
+        geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+        const face = new T.Mesh(geo, artMat), back = b.done(); face.name = '燈牌面'; back.name = '燈牌底'; back.traverse(o => { o.castShadow = false; });
+        group(f).add(back, face);
+        for (const [d, at] of signs) toiletSigns.push({d, used:false, set(used) { geo.attributes.uv.array.set(uvs(used ? 'busy' : 'free'), at); geo.attributes.uv.needsUpdate = true; }});
     }
     entrance();
     shelter('外帶雨棚', 8.45, 10.95, -2.5, 8.3, 10.8);
@@ -325,7 +324,7 @@ window.Front105 = function (T, k, out, shell, park) {
         for (const s of toiletSigns) {
             const used = !!(live && live[s.d.id]);
             if (used !== s.used) {
-                s.text.material.emissiveMap = labelTextures[used ? 1 : 0]; s.used = used;
+                s.set(used); s.used = used;
             }
         }
         if (moved) place();
