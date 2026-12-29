@@ -68,6 +68,10 @@ svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; s
 
 /* 樓層切換：左下角，貼著「線上咖啡廳」 */
 .floors { position:relative; display:flex; gap:2px; padding:4px; border:2px solid var(--edge); border-radius:28px; background:var(--bg); }
+.v105 #floors [aria-pressed=true] { background:var(--cyan); color:#1D1D1F; }
+.v105 #floors button:hover:not([aria-pressed=true]) { background:var(--tile); color:inherit; }
+.v105.no-3d[data-floor="2"] .desks { display:none; }
+.v105.no-3d[data-floor="5"] .desks { display:flex !important; flex-wrap:wrap; right:20px; }
 .floors button { min-width:68px; height:44px; padding:0 16px; white-space:nowrap; border-radius:22px; font-weight:700; transition:background .15s; } .floors button:hover,.floors [aria-pressed=true] { background:var(--cyan); color:#1D1D1F; } .floors:has(button:hover) [aria-pressed=true]:not(:hover) { background:var(--tile); color:inherit; }
 .floors p { position:absolute; left:4px; bottom:calc(100% + 8px); padding:0 16px; border:2px solid var(--edge); border-radius:19px; background:var(--bg); font-weight:700; line-height:34px; white-space:nowrap; } .floors p:empty,.knows .hint,#climb:not(:empty) + .hint,.no-3d .hint,.no-3d .pano { display:none; } .floors.going button { pointer-events:none; opacity:.7; }
 .shade { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }

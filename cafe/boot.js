@@ -45,15 +45,15 @@
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cafe/fonts-cafe.css?v=104">
-<link rel="stylesheet" href="cafe/style.css?v=104">
+<link rel="stylesheet" href="cafe/style.css?v=${preview ? 105 : 104}">
 <script src="cafe/site.js?v=104" defer><\/script>
-<script src="cafe/app.js?v=104" defer><\/script>
+<script src="cafe/app.js?v=${preview ? 105 : 104}" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
 <script src="cafe/mountain.js?v=104" defer><\/script>
-${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js"><\/script>'; }).join('') : `<script src="cafe/street.js?v=104" defer><\/script>
+${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','build105/world','build105/crew','cafe/scene105'].map(function (src) { return '<script defer src="' + src + '.js?v=105"><\/script>'; }).join('') : `<script src="cafe/street.js?v=104" defer><\/script>
 <script src="cafe/basement.js?v=104" defer><\/script>
 <script src="cafe/scene.js?v=104" defer><\/script>`}
-</head><body data-floor="0">
+</head><body data-floor="0"${preview ? ' class="v105"' : ''}>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
@@ -76,7 +76,7 @@ ${preview ? ['build105/kit','build105/shell','build105/inside','build105/park','
 <button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button>
 <section class="tips" id="tips" aria-label="滑鼠操作說明" hidden>
   <ul><li><b>旋轉</b>按住滑鼠右鍵拖曳</li><li><b>移動</b>按住滾輪拖曳</li><li><b>縮放</b>上下滾動滾輪</li><li><b>回正</b>連按兩下滑鼠滾輪</li></ul><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section></div>
-<div class="desks" role="group" aria-label="辦公室的位子"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
+<div class="desks" role="group" aria-label="${preview ? '三樓製作與休息區' : '辦公室的位子'}"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
 ${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '做法', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
@@ -131,7 +131,7 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
 <section class="panel sheet" id="p-store" aria-labelledby="h-store" hidden>
   <header>${back('brand', '品牌')}<h2 id="h-store" tabindex="-1">線上店</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
-  <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去三樓</b><span>看辦公室</span></button></div>
+  <div class="seats two"><button type="button" data-open="goods"><b>去一樓</b><span>看甜點櫃</span></button><button type="button" data-open="office"><b>去三樓</b><span>${preview ? '看製作與休息區' : '看辦公室'}</span></button></div>
   <div class="foot small"><p class="note" id="source" hidden>天色照台北時間，天氣是<span id="from-cwa"><a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">中央氣象署開放資料</a></span><span id="from-both" hidden>，加上</span><span id="from-met" hidden><a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">挪威氣象局預報（CC BY 4.0，經整理）</a></span></p>
   <a class="plain" href="./?m=1">看簡單版官網（沒有立體畫面）</a></div>
 </section>
@@ -150,7 +150,7 @@ ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4
 <section class="panel sheet" id="p-office" aria-labelledby="h-office" hidden>
   <header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-office" tabindex="-1">店裡的兩個角色</h2></header>
   <p>人物和店都是畫出來的。甜點實際由一個人在家裡製作，目前只賣磅蛋糕。</p>
-  <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="recipe"><b>男生</b><span>二樓做甜點、烘咖啡豆</span></button></div>
+  <div class="seats"><button type="button" data-open="product"><b>女生</b><span>一樓櫃台，賣甜點、煮咖啡</span></button><button type="button" data-open="recipe"><b>男生</b><span>${preview ? '三' : '二'}樓做甜點、烘咖啡豆</span></button></div>
 </section>
 
 <section class="panel sheet" id="p-recipe" aria-labelledby="h-recipe" hidden>

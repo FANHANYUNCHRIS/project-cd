@@ -13,15 +13,31 @@ function start() {
     if (!window.THREE || ask.has('still')) return fail();
     const T = THREE; let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); } catch (e) { return fail(); }
+    const off = new AbortController(), on = { signal: off.signal };
+    const scene = new T.Scene();
+    function dispose(root) {
+        const resources = new Set();
+        root.traverse(o => {
+            if (o.isInstancedMesh) resources.add(o);
+            if (o.geometry) resources.add(o.geometry);
+            if (o.shadow) resources.add(o.shadow);
+            for (const m of [o.material].flat()) if (m) {
+                resources.add(m);
+                for (const v of Object.values(m)) if (v?.isTexture) resources.add(v);
+            }
+        });
+        resources.forEach(r => r.dispose());
+        root.removeFromParent();
+    }
+    release = () => { off.abort(); dispose(scene); renderer.dispose(); };
     renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.append(renderer.domElement);
-    renderer.domElement.addEventListener('webglcontextlost', fail);
-    const off = new AbortController(), on = { signal: off.signal };
-    const fixed = ask.has("level"); let level = fixed ? Math.max(0, Math.min(3, parseInt(ask.get("level")) || 0)) : 1;
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(22, 1, 0.1, 3000);
+    renderer.domElement.addEventListener('webglcontextlost', fail, on);
+    const fixed = ask.has("level"); let level = fixed ? Math.max(0, Math.min(3, parseInt(ask.get("level")) || 0)) : (matchMedia('(pointer:coarse)').matches ? 1 : 0);
+    const camera = new T.PerspectiveCamera(22, 1, .2, 4000);
     const hemi = new T.HemisphereLight('#ffffff', '#e4e6ec', 1.5), sun = new T.DirectionalLight('#fffaf3', 2.0);
     sun.position.set(9, 17, 13); sun.castShadow = true; sun.shadow.mapSize.set(LEVEL[level].map, LEVEL[level].map);
-    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 60 });
+    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 260 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
     scene.add(hemi, sun);
     const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k), clamp = v => Math.max(0, Math.min(1, v)); scene.fog = new T.Fog('#ffffff', 60, 120); scene.background = new T.Color(); let mist = 0, daylightHaze = 0;
@@ -76,9 +92,25 @@ function start() {
     scene.add(baseGround);
     scene.add(backing,lower);
     // 按原材質顏色補光，保留商品色彩，避免點光源在櫃面反射。
-    const fill = new Set();
+    const fill = new Set(), roofLights = new Map();
+    house.traverse(o => {
+        if (!o.isMesh || !['light','cyan','lightCyan'].includes(o.material.name)) return;
+        const m=o.material;
+        if (!roofLights.has(m)) roofLights.set(m,m.clone());
+        o.material=roofLights.get(m);
+        o.material.emissive.copy(m.color);
+    });
+    const wet = ['asphalt','paving','grass','grass2','stone','deck'].map(k=>[outdoor.mat[k],outdoor.mat[k].color.clone()]);
+    let wind=0, dirty=true, ready=false, interacted=performance.now(), hush=0;
+    const used=()=>{
+        interacted=performance.now();
+        if (!document.body.classList.contains('knows')) {
+            document.body.classList.add('knows');
+            try { localStorage.setItem('cafe-knows','1'); } catch {}
+        }
+    };
     for (const g of Object.values(inside)) g.traverse(o => {
-        if (o.isMesh && !o.material.emissive.getHex()) fill.add(o.material);
+        if (o.isMesh && o.material!==kit.mat.cyan && !o.material.emissive.getHex()) fill.add(o.material);
     });
     let world, loading, crew, floor = 0, night, open, hour, month, dark, rain;
     const tint = new T.Color();
@@ -114,8 +146,14 @@ function start() {
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;
         outdoor.mat.asphalt.roughness = 1-.6*wetness;
-        kit.mat.cyan.emissive.copy(kit.mat.cyan.color);
-        kit.mat.cyan.emissiveIntensity = dark;
+        wind=w.wind || 0;
+        dirty=true;
+        sun.position.setLength(125);
+        if(calm) world?.alps.run(0,night,tint,dark,0);
+        for (const [m,c] of wet) m.color.copy(c).multiplyScalar(1-.28*wetness);
+        for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
+        kit.mat.screen.emissiveIntensity=open ? .5 : .02;
+        if (walls.has(kit.mat.screen)) walls.get(kit.mat.screen).emissiveIntensity=kit.mat.screen.emissiveIntensity;
         walls.get(kit.mat.light).emissiveIntensity = kit.mat.light.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
         glass.emissive.set(0xffffff);
@@ -131,10 +169,12 @@ function start() {
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
-    let az, el, distance, base, crossing=false, wanted = 0, frames = 0, elapsed = 0, grace = 2;
+    let az, el, distance, base, crossing=false, wanted = 0, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
     const crewFloors = [0,1,2,0,'B1',3];
     const reset = () => {
+        focused=null; dirty=true;
+        camera.clearViewOffset();
         az = floor === 3 ? .52 : 0;
         el = room() ? .92 : floor === 3 ? .34 : .12;
         target.set(0, heights[floor]+(room() ? .6 : 0), floor===4 ? 2 : 0);
@@ -150,10 +190,12 @@ function start() {
     };
     // 只切朝向鏡頭的外殼，室內設備不受影響。
     const cut = new T.Vector4();
-    const walls = new Map();
+    const walls = new Map(), garage = new Map();
     for (const key of names.filter(Boolean)) shell[key].traverse(o => {
         if (!o.isMesh) return;
-        if (!walls.has(o.material)) {
+        // 地下室的照明獨立於店內營業時間。
+        const materials=key==='B1'?garage:walls;
+        if (!materials.has(o.material)) {
             const m = o.material.clone();
             m.onBeforeCompile = shader => {
                 shader.uniforms.cut105 = {value:cut};
@@ -177,20 +219,25 @@ function start() {
                     `);
                 };
             }
-            if (['wall','white','floor','ceil','grey','dark','matte'].includes(m.name)) fill.add(m);
-            walls.set(o.material,m);
+            if (key!=='B1' && ['floor','ceil'].includes(m.name)) fill.add(m);
+            if (['wall','white'].includes(m.name)) {
+                m.emissive.copy(m.color);
+                m.emissiveIntensity=.08;
+            }
+            materials.set(o.material,m);
         }
-        o.material = walls.get(o.material);
+        o.material = materials.get(o.material);
     });
     function show(n, wheel) {
         const prev = distance, angle = az, pitch = el, was = room();
+        if(wheel) hush=performance.now()+400;
         floor = n;
         reset();
         if (crossing && wheel && !was && !room()) { distance=prev; az=angle; el=pitch; }
         crossing=false;
         for (const [key,g] of Object.entries(shell)) {
-            g.visible = room() ? key===room() || (key==='surface' && n!==4) : key!=='B1';
-            g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room(); });
+            g.visible = room() ? key===room() || key==='surface' : key!=='B1';
+            g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
         }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
@@ -198,37 +245,72 @@ function start() {
         baseGround.visible = !!room();
         lower.visible = n===2 || n===5;
         lower.position.y = heights[n];
-        sun.castShadow = n!==3;
+        const span=room()?20:98;
+        Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.castShadow = level<3;
+        pinsEl.replaceChildren(...(boxes[n]||[]).map(i=>i.button));
         renderer.shadowMap.needsUpdate = true;
-        grace=1; frames=elapsed=0;
+        grace=1; frames=elapsed=locked=0;
         return true;
     }
     // 平面圖的中心、寬深、高度。左櫃放可訂購的磅蛋糕。
     const zones = {
         1:[['beans',8,6,8,.95,1.6],['beans',5,8.37,1.4,.8,1],['cart',6.4,8.37,1.2,.9,1.15],
-           ['cart',15.3,8,.7,2.6,1.2],['product',7.85,8.37,1.5,.8,1.2],['sweets',10.1,8.37,3,.8,1.2],
+           ['cart',15.3,8,.7,2.6,1.2],...[7.35,7.85,8.35].map((x,i)=>['product',x,8.37,.5,.8,1.2,0,i]),['sweets',10.1,8.37,3,.8,1.2],
+           ['gifts',13.85,8.375,1.5,.65,.36,.9],['beans',14.2,5.96,2.5,1,1.6],
            ['beans',.74,11.72,.65,3.1,2],['gifts',3.12,13.65,5.4,.65,1.1],
-           ['bread',14,9.16,1.9,.65,2],['bread',15.26,11.4,.65,3.7,2],['bread',12.88,13.65,5.35,.65,1],['bread',12,11.4,2.4,1.1,1.1]],
-        5:[['office',2.7,10,5.4,11,2],['roast',8,10,5.2,11,2.2],['recipe',13.3,10,5.4,11,2.2]],
+           ['bread',14.01,9.165,1.82,.57,1.84],['bread',15.26,11.4,.65,3.7,2],['bread',12.88,13.65,5.35,.65,1],['bread',12,11.4,2.4,1.1,1.1]],
+        5:[['blind',3.1,9.2,2.1,2.2,1.1],['service',.75,8.65,.8,2.5,1.4],['ship',10.8,8.975,.82,2.05,1.3],
+           ['office',2.7,12.65,5.4,3.7,1.5],['roast',7.85,12,5.2,3.2,2.2],['recipe',13.55,10,4.65,11,2.2]],
         0:[['in1',8,8,16,16,5.5],['in2',8,8,16,16,4.7,5.5],['in3',8,8,16,16,4.7,10.2]]
     };
-    const boxes = {};
-    for (const [n,list] of Object.entries(zones)) boxes[n]=list.map(([key,x,z,w,d,h,y])=>{
+    let selected=0, focused=null, picked=null;
+    const boxes = {}, point = new T.Vector3();
+    const labels={in1:'一樓',in2:'二樓',in3:'三樓',cart:'購物車',product:'磅蛋糕',sweets:'展示甜點',beans:'咖啡',bread:'麵包',gifts:'禮盒',office:'休息中心',blind:'盲測',ship:'出貨',service:'客服',recipe:'配方',roast:'烘豆'};
+    function activate(item,from) {
+        picked=item;
+        if(item?.index!=null) window.cafePick(item.index);
+        openPanel(item?.key,from);
+        picked=null;
+    }
+    function projectPins(){
+        camera.updateMatrixWorld();
+        for(const {button,box} of boxes[floor]||[]){
+            box.getCenter(point).project(camera);
+            const x=T.MathUtils.clamp((1+point.x)*innerWidth/2,72,innerWidth-72);
+            const y=T.MathUtils.clamp((1-point.y)*innerHeight/2,100,innerHeight-100);
+            button.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+        }
+    }
+    for (const [n,list] of Object.entries(zones)) boxes[n]=list.map(([key,x,z,w,d,h,y,index])=>{
         const bottom = y ?? heights[n]*(+n!==0);
-        return {key,box:new T.Box3(new T.Vector3(x-8-w/2,bottom,z-8-d/2),new T.Vector3(x-8+w/2,bottom+h,z-8+d/2))};
+        const button=document.createElement('button');
+        button.type='button'; button.className='pin';
+        button.textContent=labels[key]+(index==null?'':' '+(index+1));
+        const item={key,index,button,box:new T.Box3(new T.Vector3(x-8-w/2,bottom,z-8-d/2),new T.Vector3(x-8+w/2,bottom+h,z-8+d/2))};
+        button.addEventListener('click',()=>activate(item,button),on);
+        return item;
     });
     function pick(e) {
         ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
-        if (!room() && camera.position.y>14.9 && ray.intersectObject(lid,true).length) return 'lid';
+        if(floor===0 && camera.position.y>16 && ray.ray.direction.y<0){
+            ray.ray.at((16-camera.position.y)/ray.ray.direction.y,hit);
+            if(Math.max(Math.abs(hit.x),Math.abs(hit.z))<7.6 && ray.intersectObject(lid,true).length) return 'lid';
+        }
         let near=Infinity, key;
         for(const item of boxes[floor] || []) if(ray.ray.intersectBox(item.box,hit)){
             const d=hit.distanceTo(camera.position);
-            if(d<near){near=d;key=item.key;}
+            // 禮盒檯緊鄰較高的麵包架，重疊時優先取檯面上的禮盒。
+            if(item.key==='gifts' && item.box.min.y>0)return item;
+            if(d<near){near=d;key=item;}
         }
         return key;
     }
-    function turn(x,y=0){ az+=x; el=T.MathUtils.clamp(el+y,room() ? .22 : .04,1.54); }
+    function turn(x,y=0){ used(); dirty=true; az+=x; el=T.MathUtils.clamp(el+y,room() ? .22 : .04,1.54); }
     function magnify(f){
+        used(); dirty=true;
+        if(performance.now()<hush)return;
         distance=T.MathUtils.clamp(distance*f,3,780);
         if(room() && distance>82*base) cafeGo(0);
         else if(!floor && distance<43*base) cafeGo(-1);
@@ -236,74 +318,130 @@ function start() {
         else if(floor===3 && distance<145*base) { crossing=true; cafeGo(0); }
     }
     function pan(dx,dy){
+        used(); dirty=true;
         const s=distance*.39/innerHeight;
         target.x-=s*(Math.cos(az)*dx+Math.sin(az)*dy);
         target.z-=s*(-Math.sin(az)*dx+Math.cos(az)*dy);
+        const r=Math.hypot(target.x,target.z), limit=room()?11:floor===3?450:85;
+        if(r>limit){target.x*=limit/r;target.z*=limit/r;}
     }
     const pointers=new Map();
-    let tap=-Infinity;
-    stage.addEventListener('contextmenu',e=>e.preventDefault(),on);
-    stage.addEventListener('wheel',e=>{ e.preventDefault();magnify(Math.exp(e.deltaY*.001)); },{...on,passive:false});
-    stage.addEventListener('pointerdown',e=>{
-        stage.setPointerCapture(e.pointerId);
-        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,button:e.button,moved:false});
-        if(e.button===1)e.preventDefault();
-    },on);
-    stage.addEventListener('pointermove',e=>{
-        const p=pointers.get(e.pointerId);
-        if(!p){stage.style.cursor=pick(e)?'pointer':'';return;}
-        const dx=e.clientX-p.x,dy=e.clientY-p.y;
-        if(!p.moved && Math.hypot(dx,dy)<4)return;
-        p.moved=true;
-        if(pointers.size===2){
-            const other=[...pointers.values()].find(q=>q!==p);
-            other.moved=true;
-            magnify(Math.hypot(other.x-p.x,other.y-p.y)/Math.max(1,Math.hypot(other.x-e.clientX,other.y-e.clientY)));
-            pan(dx/2,dy/2);
-        }else if(p.button===1)pan(dx,dy);
-        else if(p.button===2 || e.pointerType==='touch')turn(-dx*.005,dy*.005);
-        p.x=e.clientX;p.y=e.clientY;
-    },on);
-    stage.addEventListener('pointercancel',e=>pointers.delete(e.pointerId),on);
-    stage.addEventListener('pointerup',e=>{
-        const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);
-        if(!p || p.moved || p.button!==0)return;
-        const key=pick(e);
-        if(e.timeStamp-tap<350 && key!=='lid') { openPanel(null); reset(); }
-        else if(key==='lid') wanted=wanted?0:-1.45;
-        else openPanel(key);
-        tap=key?-Infinity:e.timeStamp;
-    },on);
+    let tap=-Infinity, middle=-Infinity, pinching=false;
+    function clearPointer(e){
+        pointers.delete(e.pointerId);
+        if(!pointers.size) pinching=false;
+    }
+    const editing=e=>e.target.closest?.('input,textarea,select,[contenteditable]');
+    function bind(doc){
+        const listen=(type,fn)=>doc.addEventListener(type,fn,{...on,capture:true,passive:false});
+        listen('contextmenu',e=>{if(!editing(e))e.preventDefault();});
+        for(const type of ['mousedown','auxclick']) listen(type,e=>{
+            if(e.button===1 && !editing(e))e.preventDefault();
+        });
+        listen('wheel',e=>{
+            if(editing(e) || e.ctrlKey)return;
+            for(let a=e.target;a && a!==doc.body;a=a.parentElement)
+                if(a.scrollHeight>a.clientHeight && /auto|scroll/.test(doc.defaultView.getComputedStyle(a).overflowY))return;
+            e.preventDefault();
+            if(e.buttons&4)return;
+            const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+            magnify(Math.exp(T.MathUtils.clamp(delta,-220,220)*.001));
+        });
+        listen('pointerdown',e=>{
+            const button=e.ctrlKey && e.button===0?2:e.button;
+            if(editing(e) || button>2 || (!button && !stage.contains(e.target)))return;
+            if(button)e.preventDefault();
+            e.target.setPointerCapture(e.pointerId);
+            pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,button,moved:false});
+            if(pointers.size>1)pinching=true;
+            used();
+        });
+        listen('pointermove',e=>{
+            const p=pointers.get(e.pointerId);
+            if(!p){if(stage.contains(e.target))stage.style.cursor=pick(e)?'pointer':'';return;}
+            if(e.pointerType==='mouse' && !e.buttons)return clearPointer(e);
+            const dx=e.clientX-p.x,dy=e.clientY-p.y;
+            if(!p.moved && Math.hypot(dx,dy)<4)return;
+            p.moved=true;
+            if(pointers.size===2){
+                const other=[...pointers.values()].find(q=>q!==p);
+                magnify(Math.hypot(other.x-p.x,other.y-p.y)/Math.max(1,Math.hypot(other.x-e.clientX,other.y-e.clientY)));
+                pan(dx/2,dy/2);
+            }else if(!pinching){
+                if(p.button===1)pan(dx,dy);
+                else if(p.button===2 || e.pointerType==='touch')turn(-dx*.005,dy*.005);
+            }
+            p.x=e.clientX;p.y=e.clientY;
+        });
+        listen('pointercancel',clearPointer);
+        listen('lostpointercapture',clearPointer);
+        listen('pointerup',e=>{
+            const p=pointers.get(e.pointerId), multi=pinching, t=performance.now();
+            clearPointer(e);
+            if(!p || multi || p.moved){tap=middle=-Infinity;return;}
+            if(p.button===1){
+                tap=-Infinity;
+                if(t-middle<700){reset();middle=-Infinity;}else middle=t;
+                return;
+            }
+            middle=-Infinity;
+            if(p.button!==0)return;
+            const item=pick(e);
+            if(!item && t-tap<350){openPanel(null);reset();}
+            else if(item==='lid')wanted=wanted?0:-1.45;
+            else activate(item);
+            tap=item?-Infinity:t;
+        });
+    }
+    bind(document);
+    const frame=document.getElementById('site');
+    let boundDoc;
+    const bindFrame=()=>{
+        if(frame.contentDocument && frame.contentDocument!==boundDoc)bind(boundDoc=frame.contentDocument);
+    };
+    frame.addEventListener('load',bindFrame,on);
+    bindFrame();
+    addEventListener('blur',()=>{pointers.clear();pinching=false;},on);
+    function offset(){
+        camera.clearViewOffset();
+        if(!focused)return;
+        const panel=document.querySelector('.panel:not([hidden]):not(.off)');
+        if(!panel)return;
+        const bottom=panel.getBoundingClientRect().bottom;
+        camera.setViewOffset(innerWidth,innerHeight,0,-Math.min(innerHeight*.45,bottom/2),innerWidth,innerHeight);
+    }
     function size(){
         renderer.setPixelRatio(Math.min(devicePixelRatio,LEVEL[level].dpr));
         renderer.setSize(innerWidth,innerHeight);
         camera.aspect=innerWidth/innerHeight;
+        base=Math.max(1,1/camera.aspect);
+        dirty=true;
+        offset();
         camera.updateProjectionMatrix();
     }
     function quality(){
         document.body.dataset.level=level;
+        renderer.shadowMap.enabled=sun.castShadow=level<3;
         renderer.shadowMap.autoUpdate=false;
         renderer.shadowMap.needsUpdate=true;
         sun.shadow.map?.dispose(); sun.shadow.map=null;
         sun.shadow.mapSize.setScalar(LEVEL[level].map);
         size();
     }
-    release=()=>{off.abort();scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});renderer.dispose();};
-    addEventListener('resize',()=>{size();reset();},on);
+    addEventListener('resize',size,on);
     quality();show(0);light();
-    let focused=false;
     function focus(k){
-        if(!k){
-            if(focused)reset();
-            focused=false;
-            return;
-        }
-        focused=true;
-        const item=boxes[floor]?.find(i=>i.key===(k==='goods'?'product':k));
-        if(item){item.box.getCenter(target);distance=(floor===5?27:16)*base;el=.8;}
+        const key=k==='goods'?'product':k;
+        const item=picked && picked.key===key ? picked :
+            boxes[floor]?.find(i=>i.key===key && (key!=='product'||i.index===selected));
+        if(!item){if(focused)reset();return;}
+        focused=item;
+        item.box.getCenter(target);
+        distance=(floor===5?27:16)*base;
+        el=.8; dirty=true; offset();
     }
     window.CafeScene={floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
-        menu(m){window.cafeMenu=m;},flavor(i,zoom){if(zoom)focus('product');}};
+        menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm});
@@ -321,43 +459,66 @@ function start() {
     scene.add(shower);
     let last=performance.now();
     const eye = new T.Vector3(), aim = new T.Vector3();
-    let first = true;
+    const ground=v=>Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
+    let first=true, settled=false, prepared=false, siteReady=false;
+    document.addEventListener('visibilitychange',()=>{
+        last=performance.now();grace=2;frames=elapsed=locked=0;
+    },on);
     function draw(t){
         if(stopped)return;
+        if(t-interacted>3000 && t-last<14){requestAnimationFrame(draw);return;}
         const dt=Math.min(.25,(t-last)/1000);last=t;
-        if (!floor) {
+        if (!floor && dirty) {
             inside.F1.visible = inside.F2.visible = inside.F3.visible = distance<95*base;
         }
-        // 室內向下看時，視錐通常只到園區。平視或平移到外圍才需要山。
-        const wide = !room() && (distance>90 || el<.4 || Math.hypot(target.x,target.z)>50);
-        if(wide && !loading)loading=World105(T,scene,Kit105(T),true,calm).then(w=>{
-            // 山景裁切時雲尚未定位，初始矩陣全在園區內。恢復舊版唯一的動態雲批次。
-            w.root.traverse(o => {
-                if (o.isInstancedMesh && Array.isArray(o.userData.at))
-                    o.count = Math.min(o.userData.at.length, o.instanceMatrix.count);
-            });
-            world=w;w.alps.month(month);grace=2;
-        }).catch(e=>{console.error(e);fail();});
+        const wide=!room();
+        if(!loading){
+            // 遠山先在獨立群組準備，失敗仍保留店面。
+            const pending=new T.Group();
+            loading=World105(T,pending,outdoor,true,calm).then(w=>{
+                if(stopped){dispose(w.root);return;}
+                world=w;scene.add(w.root);w.alps.month(month);
+                if(calm)w.alps.run(0,night,tint,dark,0);
+                dirty=true;
+            }).catch(e=>{console.warn('遠山載入失敗',e);dispose(pending);})
+              .finally(()=>{prepared=true;grace=2;});
+        }
         if(world){
             world.root.visible=wide;
-            if(wide)world.alps.run(calm?0:t*.001,night,tint,dark,0);
+            if(wide && !calm)world.alps.run(t*.001,night,tint,dark,0);
         }
         if(crew){
             state.hour=hour; state.open=open; state.night=night;
-            state.floor=crewFloors[floor];
+            // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
+            state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(dt,state);
         }
-        const x=Math.sin(az),z=Math.cos(az);
-        const smooth = first || calm ? 1 : 1-Math.exp(-12*dt);
-        first = false;
-        eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(target);
-        camera.position.lerp(eye,smooth);
-        aim.lerp(target,smooth);
-        camera.lookAt(aim);skyDome.position.copy(camera.position);
-        const angle = Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
-        cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
-        scene.fog.near=distance*(1-.5*mist);
-        scene.fog.far=distance+(wide?550:90)*(1-.87*mist);
+        if(dirty || !settled){
+            if(dirty){
+                camera.near=Math.max(.2,Math.min(16,distance*.04));
+                camera.fov=floor===3?T.MathUtils.lerp(22,36,clamp((distance-145*base)/400)):22;
+                camera.updateProjectionMatrix();
+                const x=Math.sin(az),z=Math.cos(az);
+                eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(target);
+                scene.fog.near=distance*(1-.5*mist);
+                scene.fog.far=distance+(wide?550:90)*(1-.87*mist);
+                dirty=false;
+            }
+            const smooth=first || calm?1:1-Math.exp(-12*dt);
+            first=false;
+            camera.position.lerp(eye,smooth);
+            aim.lerp(target,smooth);
+            if(wide && world){
+                eye.y=Math.max(eye.y,ground(eye)+4);
+                camera.position.y=Math.max(camera.position.y,ground(camera.position)+4);
+            }
+            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(target)<1e-6;
+            if(settled){camera.position.copy(eye);aim.copy(target);}
+            camera.lookAt(aim);skyDome.position.copy(camera.position);
+            const angle=Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
+            cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
+            projectPins();
+        }
         if(lid.rotation.x!==wanted){
             lid.rotation.x=T.MathUtils.damp(lid.rotation.x,wanted,9,dt);
             if(Math.abs(lid.rotation.x-wanted)<.01 || calm){lid.rotation.x=wanted;renderer.shadowMap.needsUpdate=true;}
@@ -365,25 +526,37 @@ function start() {
         shower.visible=rain>0 && !room() && floor!==3;
         if(shower.visible){
             shower.position.copy(camera.position);
-            drops.setDrawRange(0,Math.ceil(900*rain));
-            for(let i=1;i<xyz.length;i+=3)xyz[i]=xyz[i]<-20?20:xyz[i]-dt*18;
-            drops.attributes.position.needsUpdate=true;
+            const count=Math.ceil(900*rain);
+            drops.setDrawRange(0,count);
+            if(!calm){
+                for(let i=0;i<count*3;i+=3){
+                    xyz[i]=(xyz[i]+20+dt*wind)%40-20;
+                    xyz[i+1]=xyz[i+1]<-20?20:xyz[i+1]-dt*18;
+                }
+                const pos=drops.attributes.position;
+                pos.clearUpdateRanges();pos.addUpdateRange(0,count*3);pos.needsUpdate=true;
+            }
         }
         renderer.render(scene,camera);
-        if(!document.body.classList.contains('ready')){
+        if(!ready && prepared){
+            ready=true;
             document.body.classList.remove('no-3d');
             document.body.classList.add('ready');
         }
-        if(!fixed && !document.hidden && (grace-=dt)<0){
+        if(!siteReady)siteReady=document.body.matches('.open-now,.no-site');
+        if(!fixed && ready && siteReady && !document.hidden && (grace-=dt)<0){
+            if(Math.abs(dt-1/30)<.003)locked++;
             elapsed+=dt; frames++;
             if(frames>=60 || elapsed>4){
-                const avg=elapsed/frames;frames=elapsed=0;
-                if(avg>.028 && level<3){level++;quality();grace=1;}
+                const avg=elapsed/frames, saver=locked>frames*.8;
+                frames=elapsed=locked=0;
+                if(!saver && avg>.028 && level<3){level++;quality();grace=1;}
                 else if(avg>.09 && level===3)return fail();
             }
         }
         requestAnimationFrame(draw);
     }
+    if(window.cafeMenu)window.CafeScene.menu(window.cafeMenu);
     cafeReady();requestAnimationFrame(draw);
 }
 try {start();} catch(e){console.error(e);fail();}

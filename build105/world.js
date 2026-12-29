@@ -29,6 +29,9 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
 
     // 合批後的山體、溪流與設施共用舊網格，按平移後的位置裁出新園區。
     const clipped = new Set();
+    alps.show(true);
+    alps.hideRace();
+    alps.run(0, false, new T.Color('#ffffff'), 0, 0);
     root.updateMatrixWorld(true);
     root.traverse(o => {
         if (!live && (o.isPoints || o.isLine)) o.visible = false;
@@ -44,6 +47,13 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
             o.geometry.setIndex(keep);
             o.material.size *= .38;
             o.material.opacity *= .38;
+        }
+        // 水霧和螢火蟲每格會移動，依當下的世界座標裁掉園區內的點。
+        if (live && o.isPoints && o.userData.seed && [0xeefcff,0xfffbe6].includes(o.material.color.getHex())) {
+            o.material.onBeforeCompile = shader => {
+                shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>',
+                    '#include <project_vertex>\nif(length((modelMatrix*vec4(transformed,1.)).xz)<93.) gl_Position=vec4(2.,2.,2.,1.);');
+            };
         }
         if (!o.isMesh) return;
         o.castShadow = false;
@@ -62,10 +72,13 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
                 n++;
             }
             o.count = n;
+            o.instanceMatrix.needsUpdate = true;
+            if (o.instanceColor) o.instanceColor.needsUpdate = true;
             return;
         }
         const mat = o.material;
-        if (clipped.has(mat)) return;
+        // 園區也使用這兩種材質，不能把遠山的裁切套到園區設施。
+        if (mat===kit.mat.steel || mat===kit.mat.light || clipped.has(mat)) return;
         clipped.add(mat);
         const compile = mat.onBeforeCompile, key = mat.customProgramCacheKey();
         mat.customProgramCacheKey = () => key + '-park105';
@@ -78,9 +91,6 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
                 '#include <clipping_planes_fragment>\nif (length(parkXZ) < 91.48) discard;');
         };
     });
-    alps.show(true);
-    alps.hideRace();
-    alps.run(0, false, new T.Color('#ffffff'), 0, 0);   // 白天：關掉路燈和路面燈光，否則整條山路會變成白色
     if (!live) root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
     scene.add(root);
     return {root, alps};
