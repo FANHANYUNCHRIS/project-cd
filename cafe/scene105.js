@@ -29,7 +29,27 @@ function start() {
         resources.forEach(r => r.dispose());
         root.removeFromParent();
     }
-    release = () => { off.abort(); dispose(scene); renderer.dispose(); };
+    const pmrem = new T.PMREMGenerator(renderer);
+    const envScene = new T.Scene();
+    envScene.add(new T.Mesh(
+        new T.SphereGeometry(32, 32, 16),
+        new T.ShaderMaterial({
+            side: T.BackSide,
+            vertexShader: 'varying float vY; void main(){ vY = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: 'varying float vY; void main(){ vec3 top = vec3(.90,.92,.96), hor = vec3(.56,.65,.75), bot = vec3(.19,.20,.23); gl_FragColor = vec4(vY >= 0. ? mix(hor, top, smoothstep(0., .65, vY)) : mix(hor, bot, smoothstep(0., .45, -vY)), 1.); }'
+        })
+    ));
+    const stripGeo = new T.PlaneGeometry(1, 1);
+    const stripMat = new T.MeshBasicMaterial({ color: new T.Color(2.6, 2.65, 2.75), side: T.DoubleSide });
+    for (const [x, y, z, w, h] of [[9, 10, 11, 12, 1.8], [-11, 7.5, 8, 10, 1.5], [3, 12, -10, 13, 1.8]]) {
+        const p = new T.Mesh(stripGeo, stripMat);
+        p.position.set(x, y, z); p.lookAt(0, 0, 0); p.scale.set(w, h, 1);
+        envScene.add(p);
+    }
+    const envRT = pmrem.fromScene(envScene, 0, .1, 64);
+    pmrem.dispose();
+    dispose(envScene);
+    release = () => { off.abort(); dispose(scene); envRT.dispose(); renderer.dispose(); };
     renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.append(renderer.domElement);
     renderer.domElement.addEventListener('webglcontextlost', fail, on);
@@ -49,7 +69,13 @@ function start() {
         fragmentShader: 'uniform vec3 top, mid, bot, sun, glow; uniform float glare; varying vec3 vDir; void main(){ float h = clamp(vDir.y, 0.0, 1.0); vec3 c = mix(bot, mid, smoothstep(0.0, 0.24, h)); c = mix(c, top, smoothstep(0.18, 0.78, h)); float s = max(0.0, dot(normalize(vDir), normalize(sun))); c += glow * (pow(s, 7.0) * 0.28 + pow(s, 64.0) * 0.55) * glare; gl_FragColor = vec4(c, 1.0); }'
     })); skyDome.frustumCulled = false; skyDome.renderOrder = -10; scene.add(skyDome);
 
-    const kit = Kit105(T), outdoor = Kit105(T), park = Park105(T, outdoor);
+    const ENV_BASE = { steel: .42, mirror: .9, glass: .5, water: .5, black: .35, screen: .35 };
+    const kit = Kit105(T), outdoor = Kit105(T);
+    for (const [k, v] of Object.entries(ENV_BASE)) {
+        kit.mat[k].envMap = outdoor.mat[k].envMap = envRT.texture;
+        kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
+    }
+    const park = Park105(T, outdoor);
     // 在屋頂合批之前分出可動鐵板。
     const shell = Shell105(T, {...kit, builder(name) {
         const b = kit.builder(name);
@@ -163,6 +189,13 @@ function start() {
             m.emissiveIntensity = (open ? .8 : .018)*dark;
         }
         walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
+        const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = 1 - .4 * dark;
+        for (const [k, v] of Object.entries(ENV_BASE)) {
+            kit.mat[k].envMapIntensity = v * inEnv;
+            outdoor.mat[k].envMapIntensity = v * outEnv;
+        }
+        for (const m of walls.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * inEnv;
+        for (const m of garage.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * b1Env;
         outdoor.mat.pool.emissiveIntensity = dark;
         outdoor.mat.pool.opacity = .32*dark;
         pools.visible = dark > .01;
@@ -229,6 +262,10 @@ function start() {
         }
         o.material = materials.get(o.material);
     });
+    for (const m of [...walls.values(), ...garage.values()]) if (ENV_BASE[m.name]) {
+        m.envMap = envRT.texture;
+        m.envMapIntensity = ENV_BASE[m.name];
+    }
     function show(n, wheel) {
         const prev = distance, angle = az, pitch = el, was = room();
         if(wheel) hush=performance.now()+400;
