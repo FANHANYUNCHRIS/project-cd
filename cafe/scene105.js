@@ -565,6 +565,7 @@ function start() {
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
         if(life)life.useLook(crew.newLook);
+        if(prepared)splitMaterials();
     }
     // 人物檔由整合時載入，沒有該全域函式也可獨立預覽。
     attach();
