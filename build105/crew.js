@@ -117,7 +117,7 @@ window.Crew105 = function (T, opts) {
         island: [[12.40, 10.52, 0]],
         rear: [[13.25, 9.80, PI]],
         right: [[13.20, 10.20], [14.20, 10.20], [14.35, 11.30, Q]],
-        front: [[12.30, 10.20], [9.95, 10.50], [9.95, 12.20], [10.90, 12.75], [11.60, 12.85, 0]],
+        front: [[12.30, 10.20], [9.95, 10.35], [9.15, 10.70], [9.15, 12.10], [10.20, 12.72], [11.60, 12.85, 0]],
         gifts: [[12.30, 10.20], [9.95, 10.50], [8.60, 12.00], [4.20, 12.10], [3.20, 12.80, 0]],
         beans: [[12.30, 10.20], [9.95, 10.50], [8.60, 12.00], [2.60, 12.00], [1.70, 11.70, -Q]]
     };
@@ -154,15 +154,15 @@ window.Crew105 = function (T, opts) {
     const F1_BROWSE_TOURS = [
         // 逛商品路線 0：前麵包矮台 → 右麵包牆 → 後麵包牆 → 右側蛋糕櫃
         [
-            { path: [[9.65, 12.72], [12.55, 12.72]], yaw: 0, wait: 3.2 },   // 前麵包矮台（y=13.35..13.95）前看麵包
+            { path: [[9.65, 12.72], [10.95, 12.98], [11.60, 12.98]], yaw: 0, wait: 3.2 },   // 前麵包矮台（y=13.35..13.95）前看麵包
             { path: [[14.25, 12.65], [14.25, 11.25]], yaw: Q, wait: 3.0 },  // 右麵包牆（x=14.98..15.55）前挑吐司
             { path: [[14.25, 10.15], [13.85, 10.15]], yaw: PI, wait: 2.6 }, // 後麵包牆（y=8.88..9.45）前看麵包
             { path: [[11.45, 10.15], [10.65, 9.45]], yaw: PI, wait: 3.0 }   // 右台冷藏蛋糕櫃前看蛋糕
         ],
         // 逛商品路線 1：今日出爐麵包中島 → 繞中島東側走道 → 中台冷藏蛋糕櫃
         [
-            { path: [[9.65, 12.72], [12.05, 12.72]], yaw: PI, wait: 3.4 },  // 出爐麵包中島（x=10.95..13.20, y=10.88..11.93）南側
-            { path: [[12.55, 12.72], [14.25, 12.65], [14.25, 10.15], [11.45, 10.15], [10.65, 9.45], [9.35, 9.45]], yaw: PI, wait: 3.2 } // 中台冷藏蛋糕櫃前
+            { path: [[9.65, 12.72], [12.50, 12.27]], yaw: PI, wait: 3.4 },  // 出爐麵包中島（x=10.95..13.20, y=10.88..11.93）南側
+            { path: [[13.40, 12.60], [14.25, 12.65], [14.25, 10.15], [11.45, 10.15], [10.65, 9.45], [9.35, 9.45]], yaw: PI, wait: 3.2 } // 中台冷藏蛋糕櫃前
         ],
         // 逛商品路線 2：左區伴手禮禮盒矮台 → 咖啡豆牆 → 左台冷藏蛋糕櫃
         [
@@ -840,7 +840,7 @@ window.Crew105 = function (T, opts) {
             (/startBrowse|browsing/.test(g.state) || (g.state === 'walk' && /startBrowse|browsing/.test(g.nextState))));
         if (guests.some(g => g.active && g.floor === 1 && !g.inLift && inRect([g.x, g.y], 11.2, 9.2, 14.1, 10.75))) return true;
         if (key === 'right') return rect(13.4, 9.4, 15, 13.1);
-        if (key === 'front') return rect(9.5, 12.1, 14, 13.4) || touring(g => g.tourIdx < 2 && !g.stepIdx);
+        if (key === 'front') return rect(9.5, 12.1, 14, 13.4) || touring(g => g.tourIdx < 2 && !g.stepIdx && (g.state === 'browsing' || g.nextState === 'browsing'));
         if (key === 'gifts' || key === 'beans') return touring(g => g.tourIdx === 2 && (g.stepIdx < 2 || g.x < 6.6));
         return false;
     }
@@ -1157,6 +1157,8 @@ window.Crew105 = function (T, opts) {
 
     // 走道交會時先到者先走，後到者停步。
     const crossing = p => p.nextState === 'browsing' && p.tourIdx === 2 && p.y >= 12 && p.y <= 12.8;
+    // 第一站前面已經有人，就先等
+    const spotTaken = g => guests.some(o => o !== g && o.active && o.floor === 1 && !o.stepIdx && o.tourIdx === g.tourIdx && (o.state === 'browsing' || o.nextState === 'browsing'));
     function blocked(g, x, y) {
         if (!(g.ghost > 0)) for (const o of guests) {
             if (o === g || !o.active || o.inLift || o.floor !== g.floor) continue;
@@ -1178,7 +1180,7 @@ window.Crew105 = function (T, opts) {
         }
         // 補貨的同事和兩台機器人要過，客人先停一下；已經靠很近時只准往外走
         for (const o of [helper, robot, bin, cleaner]) {
-            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job) || (o === cleaner && o.phase === 'charging')) continue;
+            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job) || (o === cleaner && (!shown2 || o.phase === 'charging'))) continue;     // 沒在看二樓時清潔機器人是停住的，不能擋人
             const d = Math.hypot(x - o.x, y - o.y), r = o === helper || o === cleaner ? .5 : .6;
             if (d < r && g.x !== undefined && d < Math.hypot(g.x - o.x, g.y - o.y)) return true;
         }
@@ -1321,7 +1323,7 @@ window.Crew105 = function (T, opts) {
             const tz = tgt.length > 2 ? tgt[2] : 0;
             g.sit = Math.max(0, g.sit - dt * 6);
             const advance = Math.min(1, dt * g.speed / (dist || 1));
-            if (g.ghost > 0) g.ghost -= dt;
+            if (g.ghost > 0 && (g.ghost -= dt) <= 0 && guests.some(o => o !== g && o.active && !o.inLift && o.floor === g.floor && Math.hypot(o.x - g.x, o.y - g.y) < .46)) g.ghost = .2;     // 還貼著人就先走完，不停在別人身上
             if (blocked(g, g.x + dx * advance, g.y + dy * advance)) {
                 g.walk = 0;
                 if ((g.held += dt) > 7) {
@@ -1354,6 +1356,7 @@ window.Crew105 = function (T, opts) {
         g.walk = Math.max(0, g.walk - dt * 6);
 
         if (g.state === 'startBrowse') {
+            if (spotTaken(g)) return;
             // 會買麵包的先去拿餐盤夾子，餐盤架前一次一位
             if (g.shopper && g.tourIdx < 2) {
                 if (guests.some(o => o !== g && o.active && o.floor === 1 && (o.nextState === 'takeTray' || o.state === 'takeTray'))) return;
@@ -1362,7 +1365,8 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'takeTray') {
             g.yaw = turnToward(g.yaw, Q, dt * 6); g.nextState = '';
             if ((g.timer -= dt) < 1) g.carry = 'shop';
-            if (g.timer <= 0) { g.timer = 0; setGuestPath(g, [...TRAY_OUT, ...F1_BROWSE_TOURS[g.tourIdx][0].path.slice(1)], 'browsing'); }
+            if (g.timer <= 0 && (spotTaken(g) || pending === 'front' || (pending && pending === TOUR_NEED[g.tourIdx][0]))) g.timer = .3;     // 走道上正在補貨，先在餐盤架旁等
+            else if (g.timer <= 0) { g.timer = 0; setGuestPath(g, [...TRAY_OUT, ...F1_BROWSE_TOURS[g.tourIdx][0].path.slice(1)], 'browsing'); }
         } else if (g.state === 'browsing') {
             const tour = F1_BROWSE_TOURS[g.tourIdx], st = tour[g.stepIdx];
             if (g.timer <= 0) g.timer = st.wait;
