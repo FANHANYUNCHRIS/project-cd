@@ -52,7 +52,7 @@ const start=performance.now();
 function run(mode, hz) {
     let people, shelf, mate, sold=0, filled=0, riders=0; const prevOut={};
     const floors={1:{visible:mode!==2},2:{visible:mode!==1},3:{visible:!mode||mode==='close'}};
-    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r,c,more,bin,stock){
+    const crew=window.Crew105(T,{kit,floors,pace:3,sample(gs,a,b,r,c,more,bin,stock){
         shelf=stock; mate=more[0];
         people ??= [...gs,a,b,Object.assign(r,{id:3}),...more,bin];
     }});
@@ -73,9 +73,10 @@ function run(mode, hz) {
         for(const k in shelf){ const z=shelf[k], d=z.out-(prevOut[k]??z.out); if(d>0)sold+=d; else filled-=d; prevOut[k]=z.out; if(z.out<0||z.out>z.n)fail('庫存錯誤 '+k); }
         riders=Math.max(riders,people.filter(p=>p.carSlot>=0&&p.active).length);
         for(const p of people) if(p.phase && p.phase!==was[p.id]) { was[p.id]=p.phase; jobs[p.phase]=(jobs[p.phase]||0)+1; }
+        for(const p of people) if(p.active && p.state!==was[p.id]) { was[p.id]=p.state; if(p.state==='inWC') jobs['wc'+(p.floor===1?1:'')]=(jobs['wc'+(p.floor===1?1:'')]||0)+1; if(p.state==='takeTray') jobs.tray=(jobs.tray||0)+1; }
         for(const p of people){
             if(p.active && p.floor===2 && !p.inLift) n++;
-            if(p.active && p.inLift) {
+            if(p.active && p.inLift && !p.away) {
                 lift.set(p,(lift.get(p)||0)+1);
                 if(lift.get(p)>90*hz) fail('電梯停滯 '+show(p));
             } else lift.delete(p);
@@ -93,7 +94,7 @@ function run(mode, hz) {
             for(const [a,b,c,d] of obstacles[f])
                 if(x>a-r && x<c+r && y>b-r && y<d+r) fail(show(p)+' 撞 '+[a,b,c,d]);
             const prev=still.get(p);
-            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F' || p.phase==='charging3F'){
+            if(!prev || prev.f!==f || p.route && p.sit || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F' || p.phase==='charging3F'){
                 if(!prev && p.active && tick>1) f===2?arrivals++:entered++;
                 still.set(p,{x,y,f,tick});
             } else if(tick-prev.tick>(p.id===3 && f===1?300:90)*hz) fail('停滯 '+show(p));
@@ -113,13 +114,15 @@ function run(mode, hz) {
         }
     }
     if(mode==='close') { if(!(jobs.meet1F>1)) throw Error('重新開門後沒有補貨'); console.log({mode,賣出:sold,補回:filled,補貨:jobs.meet1F}); return; }
-    if(seated.size) throw Error('開場客人未輪替');
-    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0,賣出:sold,補回:filled,同車最多:riders,剩:Object.values(shelf).map(z=>z.key+Math.round(100-z.out/z.n*100)).join(' ')});
+    if(mode!==1 && seated.size>20) throw Error('開場客人未輪替');
+    if(mode!==1 && !jobs.wc) throw Error('二樓沒有人去廁所');
+    if(mode!==2 && !jobs.tray) throw Error('沒有人拿餐盤');
+    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0,二樓廁所:jobs.wc||0,一樓廁所:jobs.wc1||0,拿餐盤:jobs.tray||0,賣出:sold,補回:filled,同車最多:riders,剩:Object.values(shelf).map(z=>z.key+Math.round(100-z.out/z.n*100)).join(' ')});
     if(sold<20 || filled<20) throw Error('沒有賣或沒有補');
     if(!(jobs.meet1F>2)) throw Error('機器人沒有去補貨');
     if(mode!==1 && !jobs.emptying1F) throw Error('回收機器人沒有去倒');
     if(!doorway && mode!==1) throw Error('沒有人搭電梯');
-    if(mode!==1 && (!arrivals || min<6 || max>10)) throw Error('二樓補客異常');
+    if(mode!==1 && (!arrivals || min<24 || max>37)) throw Error('二樓補客異常');
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑

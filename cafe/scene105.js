@@ -153,7 +153,7 @@ function start() {
     scene.add(...Object.values(shell), ...Object.values(inside), park);
     const pools = park.getObjectByName('園區柔光');
     const stock = [];
-    inside.F1.traverse(o => { if (/^(蛋糕|出爐麵包|豆袋|禮盒)/.test(o.name)) stock.push(o); });
+    inside.F1.traverse(o => { if (/^商品/.test(o.name)) stock.push(o); });
     // 收起地下室時補回店前地坪，井底延伸到低角度也不露空。
     const backing = outdoor.builder('剖面地坪')
         .box('paving',0,-.19,5,24,.14,17)
@@ -649,7 +649,7 @@ function start() {
             if(wide && !calm)world.alps.run(t*.001,night,tint,dark,0);
         }
         if(crew){
-            state.hour=hour; state.open=open; state.night=night;
+            state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=open; state.night=night;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(dt,state);

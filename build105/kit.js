@@ -81,6 +81,7 @@ window.Kit105 = function (T) {
             /* 弧形帶子（路、河、步道、籬笆）：圓心 cx,cz，半徑 r0～r1，角度用弧度，0 在 +x、往 +z 轉；厚 h */
             arc: (m, cx, cz, r0, r1, a0, a1, y, h) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r1 / 1.5)), P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r1 * Math.cos(a), cz + r1 * Math.sin(a)]); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r0 * Math.cos(a), cz + r0 * Math.sin(a)]); } return b.slab(m, P, y, h); },
             /* 圓管：pts=[[x,y,z],...] */
+            geo: (m, g) => put(m, flat(g), 0, 0, 0),                       // 現成的幾何，例如甜甜圈的圓環
             tube: (m, pts, r, straight) => { const V = pts.map(p => new T.Vector3(...p)); if (straight || V.length === 2) { for (let i = 1; i < V.length; i++) { const d = V[i].clone().sub(V[i - 1]), g = new T.CylinderGeometry(r, r, d.length(), 10); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); const c = V[i].clone().add(V[i - 1]).multiplyScalar(.5); put(m, flat(g), c.x, c.y, c.z); } return b; } return put(m, flat(new T.TubeGeometry(new T.CatmullRomCurve3(V), V.length * 8, r, 8)), 0, 0, 0); },
             ball: (m, x, y, z, r, sy) => put(m, unit('ico' + r, () => new T.IcosahedronGeometry(r, 2)), x, y, z, 0, 1, sy || 1, 1),
             /* 重複的東西：draw(b) 在原點畫一個，spots=[[x,y,z,ry,scale],...]。椅子、樹、車一律用這個 */

@@ -7,8 +7,56 @@ window.Crew105 = function (T, opts) {
 
     const PI = Math.PI, Q = PI / 2;
     const BASE_Y = { 1: 0, 2: 5.5, 3: 10.2 };
-    const MAX_GUESTS = 14;
-    const MAX_PEOPLE = 20; // 6 位店員 + 最多 14 位客人
+    const MAX_GUESTS = 52;
+    const MAX_PEOPLE = 70;                                  // 6 位店員、客人、跟著大人的小孩
+    const PACE = cfg.pace || 1;                             // 測試用：把停留時間縮短幾倍
+
+    let seed = 10509;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+    /* 人潮：看星期幾、幾點、是不是節日、下不下雨。
+       台灣咖啡店沒有公開的每小時人數統計，曲線是參考一般上班日和假日作息估的；停留 30～75 分鐘、廁所時間有研究數字。 */
+    const curve = (pts, h) => {
+        if (h <= pts[0][0]) return pts[0][1];
+        for (let i = 1; i < pts.length; i++) if (h <= pts[i][0]) {
+            const [a, u] = pts[i - 1], [b2, v] = pts[i]; return u + (v - u) * (h - a) / (b2 - a);
+        }
+        return pts[pts.length - 1][1];
+    };
+    // 二樓坐滿幾成：平常至少七成，午後最滿，八點後越晚越少
+    const SEAT_WEEKDAY = [[9, .30], [10, .70], [11.5, .72], [12.5, .80], [14, .82], [15, .85], [16.5, .80], [17.5, .72], [19, .76], [20, .70], [21, .42], [21.8, .15]];
+    const SEAT_WEEKEND = [[9, .38], [10, .74], [11, .80], [13, .86], [14.5, .90], [16.5, .90], [17.5, .82], [19, .82], [20, .72], [21, .46], [21.8, .16]];
+    // 一樓進門的多寡，1 是平日午後
+    const DOOR_WEEKDAY = [[9, .7], [10, .5], [11.5, .65], [12.3, 1], [13.5, .8], [15, 1], [16.5, .8], [18, 1], [19.5, .6], [21, .3], [21.8, .1]];
+    const DOOR_WEEKEND = [[9, .5], [10.5, .85], [12, 1], [14, 1.15], [16, 1.2], [18, 1], [19.5, .7], [21, .35], [21.8, .1]];
+    const DAY = [1.2, .82, .85, .88, .92, 1.08, 1.25];      // 日、一、二…六
+    const SOLAR = { '1-1': '元旦', '2-14': '情人節', '2-28': '和平紀念日', '3-14': '白色情人節', '4-4': '兒童節', '4-5': '清明', '5-1': '勞動節',
+        '8-8': '父親節', '10-10': '國慶', '12-24': '平安夜', '12-25': '聖誕節', '12-31': '跨年' };
+    const LUNAR = { '1-1': '春節', '1-2': '春節', '1-3': '春節', '1-4': '春節', '1-5': '春節', '1-15': '元宵', '5-5': '端午', '7-7': '七夕', '8-15': '中秋' };
+    let lunar = null; try { lunar = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } catch {}
+    function festival(d) {
+        const m = d.getUTCMonth() + 1, n = d.getUTCDate();
+        if (SOLAR[m + '-' + n]) return SOLAR[m + '-' + n];
+        if (m === 5 && d.getUTCDay() === 0 && n > 7 && n < 15) return '母親節';
+        if (!lunar) return '';
+        const q = {}; for (const t of lunar.formatToParts(d)) q[t.type] = t.value;
+        return LUNAR[q.month + '-' + q.day] || '';          // 閏月會帶字尾，對不到就不算
+    }
+    const crowd = { day: '', dow: 2, fest: '', hour: 12, seats: .8, door: 1 };
+    function readCrowd(st) {
+        if (st.hour !== undefined) crowd.hour = st.hour;
+        if (st.now !== undefined) {
+            const d = new Date(st.now), key = d.toISOString().slice(0, 10);
+            if (key !== crowd.day) Object.assign(crowd, { day: key, dow: d.getUTCDay(), fest: festival(d) });
+        }
+        const off = crowd.dow === 0 || crowd.dow === 6 || !!crowd.fest, wet = st.rain > 6 ? 2 : st.rain > .3 ? 1 : 0, h = crowd.hour;
+        let seats = curve(off ? SEAT_WEEKEND : SEAT_WEEKDAY, h) + (crowd.fest ? .03 : 0) - (crowd.dow === 1 && !crowd.fest ? .02 : 0) - wet * .03;
+        if (h >= 10 && h <= 20) seats = Math.max(.7, seats);
+        crowd.seats = Math.max(.05, Math.min(.9, seats));
+        crowd.door = curve(off ? DOOR_WEEKEND : DOOR_WEEKDAY, h) * DAY[crowd.dow] * (crowd.fest ? 1.2 : 1) * [1, .8, .6][wet];
+    }
+    const seatGoal = () => Math.round(F2_SEATS.length * crowd.seats);
+    const shopCap = () => Math.max(2, Math.min(8, Math.round(1.5 + 5.5 * crowd.door)));
 
     // 取得樓層群組（同時相容 {1,2,3} 與 {F1,F2,F3} 鍵名）
     const floorGroup = lv => floors[lv] || floors[String(lv)] || floors['F' + lv] || null;
@@ -33,6 +81,14 @@ window.Crew105 = function (T, opts) {
         roaster: [[7.85, 13.35, PI, 8], [6.80, 13.25, 0, 0], [6.80, 9.50, Q, 6], [6.75, 8.70, -Q, 3], [6.80, 13.25, 0, 0]],
         // 3 樓辦公室：坐在電腦前，偶爾起來倒茶
         office: [[3.30, 8.33, 0, 45, 1], [2.50, 8.28, 0, 0], [1.45, 8.20, -Q, 6], [2.50, 8.28, 0, 0]]
+    };
+
+    // 三樓師傅做到一段落，輪流去辦公室沙發坐一下再回來。第六格是休息，不做事
+    const BREAK = {
+        baker: [[11.88, 8.42], [12.60, 8.42], [12.60, 6.95], [5.20, 6.85], [4.50, 8.20], [4.50, 10.30], [2.30, 10.40], [2.30, 12.08], [3.35, 12.08], [3.35, 11.55, 0, 100, 1, 1],
+            [3.35, 12.08], [2.30, 12.08], [2.30, 10.40], [4.50, 10.30], [4.50, 8.20], [5.20, 6.85], [12.60, 6.95], [12.60, 8.42], [11.88, 8.42]],
+        roaster: [[6.80, 13.25], [6.80, 8.42], [7.00, 7.00], [5.20, 6.85], [4.50, 8.20], [4.50, 10.30], [2.30, 10.40], [2.30, 12.08], [4.05, 12.08], [4.05, 11.55, 0, 90, 1, 1],
+            [4.05, 12.08], [2.30, 12.08], [2.30, 10.40], [4.50, 10.30], [4.50, 8.20], [5.20, 6.85], [7.00, 7.00], [6.80, 8.42], [6.80, 13.25]]
     };
 
     // 單台補貨機器人路線：3 樓充電位 → 3 樓裝貨 → 員工電梯 → 1 樓吧台旁卸貨 → 員工電梯 → 回 3 樓充電位
@@ -115,6 +171,12 @@ window.Crew105 = function (T, opts) {
             { path: [[1.75, 12.15], [8.9, 12.15], [8.9, 10.10]], yaw: PI, wait: 2.8 }  // 左台冷藏蛋糕櫃前
         ]
     ];
+    // 要買麵包的先到餐盤架拿餐盤和夾子，再開始逛
+    const TRAY_IN = [[9.20, 12.10], [9.92, 11.40]], TRAY_OUT = [[9.92, 12.10], [10.30, 12.72]];
+    // 廁所：一樓一間（走客人電梯旁的走道進去），二樓兩間，出來再到洗手台洗手
+    const WC1 = { in: [[3.45, 9.20], [3.45, 4.20], [7.80, 4.20], [7.80, 2.45]], out: [[7.80, 4.20], [3.15, 4.20], [3.10, 9.60], [4.40, 11.55], ...[[7.30, 11.55], [7.30, 14.00], [7.30, 21.75]]] };
+    const WC2 = { hall: [[3.55, 9.06], [3.55, 6.50], [3.45, 4.10]], doors: [7.80, 10.12, 12.52], back: [[3.10, 4.10], [2.85, 7.25], [2.85, 8.48]], sinks: [10.40, 11.30, 12.20] };
+    const wcUser = [-1, -1, -1];                            // 二樓每間目前是誰
     // 每一站可以拿的商品區；補貨同事正要用的區，客人先在前一站等
     const TOUR_GOODS = [['front', 'right', 'rear', ''], ['island', ''], ['gifts', 'beans', '']];
     const TOUR_NEED = [['', 'right', 'rear', ''], ['', 'right'], ['', '', '']];
@@ -142,7 +204,7 @@ window.Crew105 = function (T, opts) {
     const F2_LIFT_TO_HALL = [[1.15, 5.90], [1.15, 7.25], [2.85, 7.25], [2.85, 8.48]];
     const F2_HALL_TO_LIFT = [[3.55, 9.06], [3.55, 6.50]];
     // 客梯：在叫車鈕旁等，門前留給出來的人；車廂內站四人（先站裡面兩格，外面的先出）
-    const LIFT_WAIT = [[2.15, 6.20], [2.15, 7.00], [2.15, 7.80]];
+    const LIFT_WAIT = [[2.15, 6.20], [2.15, 6.95], [2.15, 7.70]];
     const LIFT_CAR = [[1.15, 3.92], [1.75, 3.92], [1.15, 4.62], [1.75, 4.62]];
 
     // 2 樓自助回收區（位於 x=10.75..13.35, y=5.63..6.20 正前方 y=6.68，設 3 個並排回收位避免重疊）
@@ -152,7 +214,7 @@ window.Crew105 = function (T, opts) {
         { pos: [12.45, 6.68, 0], hallX: 12.45, taken: -1 }
     ];
 
-    // 2 樓三類座位表（階梯座 6 席、三張長桌 8 席、左右雙人桌 4 席，共 18 席，座標含高度 dh）
+    // 2 樓三類座位表：階梯座 8 席、三張長桌 18 席、靠窗雙人桌 14 席（左後那張讓給等電梯的人），共 40 席；mate 是對面或隔壁那一席
     const F2_SEATS = [
         // ① 階梯座兩排：前排腳踩二樓地板，後排平台高 .6，每排前面都有自己放腳的地方
         ...[4.85, 6.05, 7.25, 8.45].map(x => ({ kind: 'step', pos: [x, 7.22, 0], yaw: 0, table: [x + .53, 7.20, .575],
@@ -161,24 +223,22 @@ window.Crew105 = function (T, opts) {
             toSeat: [[9.70, 8.48, 0], [9.70, 7.92, 0], [9.70, 7.62, .15], [9.70, 7.32, .3], [9.70, 7.02, .45], [9.70, 6.62, .6], [x, 6.62, .6], [x, 5.99, .6]], taken: -1 })),
 
         // ② 三張長桌，每側三張椅；從走道經兩張椅子中間側身入座
-        ...[[5.05, -1, 9.9], [5.05, -1, 11.7], [5.05, 1, 10.8], [8, -1, 9.9], [8, -1, 11.7], [8, 1, 10.8], [10.95, -1, 10.8], [10.95, 1, 9.9], [10.95, 1, 11.7]].map(([cx, side, y]) => {
+        ...[5.05, 8, 10.95].flatMap(cx => [9.9, 10.8, 11.7].flatMap(y => [-1, 1].map(side => {
             const x = cx + side * .72, lane = cx + side * 1.48, aisle = lane < 4 ? 3.20 : lane > 12 ? 12.80 : lane;
             return { kind: 'long', pos: [x, y, 0], yaw: -side * Q, table: [cx + side * .29, y, .75],
                 toSeat: [[aisle, 8.48, 0], [aisle, y - .42, 0], [x, y - .42, 0], [x, y, 0]], taken: -1 };
-        }),
+        }))),
 
         // ③ 左右靠窗雙人圓桌（桌中心 x=1.45 與 x=14.55，由走道 x=3.20 / x=12.80 經兩桌間隙側入座，不穿椅背）
-        { kind: 'pair', pos: [2.07, 9.40, 0], yaw: -Q, table: [1.58, 9.40, 0.75],
-          toSeat: [[3.20, 8.75, 0], [2.07, 8.75, 0], [2.07, 9.40, 0]], taken: -1 },
-        { kind: 'pair', pos: [2.07, 10.75, 0], yaw: -Q, table: [1.58, 10.75, 0.75],
-          toSeat: [[3.20, 8.75, 0], [3.20, 10.08, 0], [2.07, 10.08, 0], [2.07, 10.75, 0]], taken: -1 },
-        { kind: 'pair', pos: [13.93, 12.10, 0], yaw: Q, table: [14.42, 12.10, 0.75],
-          toSeat: [[12.80, 8.75, 0], [12.80, 11.43, 0], [13.93, 11.43, 0], [13.93, 12.10, 0]], taken: -1 },
-        { kind: 'pair', pos: [13.93, 10.75, 0], yaw: Q, table: [14.42, 10.75, 0.75],
-          toSeat: [[12.80, 8.75, 0], [12.80, 10.08, 0], [13.93, 10.08, 0], [13.93, 10.75, 0]], taken: -1 }
+        ...[[1.45, 9.4], [1.45, 10.75], [1.45, 12.1], [14.55, 8.05], [14.55, 9.4], [14.55, 10.75], [14.55, 12.1]].flatMap(([cx, y]) => [1, -1].map(near => {
+            const right = cx > 8, side = right ? -near : near, x = cx + side * .62;      // near 靠走道那席
+            return { kind: 'pair', pos: [x, y, 0], yaw: -side * Q, table: [cx + side * .135, y, .75],
+                toSeat: [[right ? 12.80 : 3.20, 8.48, 0], [right ? 12.80 : 3.20, y - .65, 0], [x, y - .65, 0], [x, y, 0]], taken: -1 };
+        }))
     ];
     // 主走道去回分流。沿階梯座前緣走到座位再轉入，避開每席右側的小几。
-    for (const s of F2_SEATS) {
+    for (const [i, s] of F2_SEATS.entries()) {
+        s.mate = i ^ 1;
         s.toSeat[0][1] = 8.48;
         s.fromSeat = s.toSeat.slice(0, -1).reverse();
     }
@@ -237,29 +297,67 @@ window.Crew105 = function (T, opts) {
 
     // 2. 四款髮型（包頭短鮑伯、深棕俐落短髮、栗棕長髮、霧黑短髮，共 4 批）
     const hairPools = [
-        makePool('髮型包頭', 10, c => {
+        makePool('髮型包頭', 40, c => {
             c.ball('black', 0, 0.272, -0.032, 0.238, 0.96);
             c.round('black', 0, 0.325, 0.115, 0.28, 0.085, 0.18, 0.04);
             for (const s of [-1, 1]) c.round('black', s * 0.195, 0.09, 0.025, 0.068, 0.21, 0.12, 0.028);
             c.ball('black', 0, 0.465, -0.105, 0.082);
         }),
-        makePool('髮型深棕短', 10, c => {
+        makePool('髮型深棕短', 40, c => {
             c.ball('coffee', 0, 0.276, -0.030, 0.236, 0.95);
             c.round('coffee', 0.025, 0.33, 0.11, 0.27, 0.08, 0.17, 0.038, -0.08);
             c.round('coffee', 0, 0.08, -0.12, 0.26, 0.14, 0.14, 0.05);
         }),
-        makePool('髮型栗棕長', 10, c => {
+        makePool('髮型栗棕長', 40, c => {
             c.ball('trunk', 0, 0.272, -0.032, 0.239, 0.96);
             c.round('trunk', -0.06, 0.325, 0.112, 0.16, 0.082, 0.17, 0.035, 0.12);
             c.round('trunk', 0.07, 0.33, 0.11, 0.15, 0.078, 0.17, 0.035, -0.12);
             c.round('trunk', 0, -0.06, -0.125, 0.37, 0.30, 0.16, 0.065);
             for (const s of [-1, 1]) c.round('trunk', s * 0.198, 0.04, 0.02, 0.068, 0.26, 0.12, 0.028);
         }),
-        makePool('髮型霧黑短', 10, c => {
+        makePool('髮型霧黑短', 40, c => {
             c.ball('matte', 0, 0.278, -0.028, 0.235, 0.94);
             c.round('matte', -0.02, 0.335, 0.108, 0.25, 0.072, 0.16, 0.034);
+        }),
+        makePool('髮型灰白短', 24, c => {                    // 長輩，額頭高一點
+            c.ball('grey', 0, 0.280, -0.045, 0.232, 0.93);
+            for (const s of [-1, 1]) c.round('grey', s * 0.2, 0.13, 0.0, 0.05, 0.13, 0.13, 0.024);
+        }),
+        makePool('髮型灰白捲', 24, c => {
+            c.ball('grey', 0, 0.285, -0.035, 0.243, 0.96);
+            for (const [x, y, z] of [[-.12, .4, .13], [0, .43, .15], [.12, .4, .13], [-.21, .25, .03], [.21, .25, .03], [-.2, .13, -.05], [.2, .13, -.05]]) c.ball('grey', x, y, z, .075);
+        }),
+        makePool('髮型馬尾', 40, c => {
+            c.ball('black', 0, 0.274, -0.032, 0.237, 0.96);
+            c.round('black', 0.03, 0.33, 0.112, 0.25, 0.08, 0.17, 0.038, -0.1);
+            c.round('black', 0, -0.05, -0.285, 0.11, 0.34, 0.10, 0.045);
+            c.ball('dark', 0, 0.30, -0.27, 0.055);
+        }),
+        makePool('髮型雙馬尾', 24, c => {
+            c.ball('coffee', 0, 0.274, -0.030, 0.237, 0.96);
+            c.round('coffee', 0, 0.33, 0.112, 0.28, 0.08, 0.17, 0.038);
+            for (const s of [-1, 1]) { c.ball('pink', s * 0.235, 0.27, -0.06, 0.045); c.round('coffee', s * 0.265, 0.02, -0.07, 0.10, 0.25, 0.10, 0.045); }
         })
     ];
+    const glassesPool = makePool('眼鏡', 40, c => {
+        for (const s of [-1, 1]) { for (const y of [.196, .262]) c.box('black', s * .083, y, .226, .088, .009, .01);
+            for (const x of [.039, .127]) c.box('black', s * x, .196, .226, .009, .075, .01); c.box('black', s * .2, .24, .11, .008, .012, .22); }
+        c.box('black', 0, .235, .232, .07, .01, .01);
+    });
+    const canePool = makePool('拐杖', 10, c => { c.cyl('black', 0, 0, 0, .012, .56, .012, 8); c.round('black', 0, .56, .02, .026, .026, .12, .01); });
+    // 客人在二樓用的東西：手機、平板、筆電、書、功課
+    const phonePool = makePool('手機', 40, c => { c.box('black', 0, -.075, 0, .075, .15, .010); c.box('screen', 0, -.066, -.006, .066, .132, .002); });
+    const tabletPool = makePool('平板', 24, c => { c.box('dark', 0, -.09, 0, .25, .18, .011); c.box('screen', 0, -.08, -.0065, .23, .16, .002); });
+    const laptopPool = makePool('筆電', 30, c => {
+        c.box('steel', 0, 0, 0, .32, .014, .22); c.box('dark', 0, .014, .02, .28, .002, .10); c.box('grey', 0, .014, -.065, .09, .002, .055);
+        c.box('steel', 0, .012, .118, .32, .21, .010); c.box('screen', 0, .022, .112, .30, .19, .002);
+    });
+    const bookPool = makePool('書', 24, c => { for (const s of [-1, 1]) { c.box('cream', s * .062, 0, 0, .12, .016, .17); c.box('dark', s * .064, -.006, 0, .126, .006, .18); } });
+    const workPool = makePool('作業本', 24, c => {
+        for (const s of [-1, 1]) { c.box('white', s * .088, 0, 0, .172, .01, .235); for (let i = 0; i < 6; i++) c.box('grey', s * .088, .01, -.085 + i * .032, .13, .001, .005); }
+        c.box('kraft', .245, 0, .02, .11, .034, .16);
+    });
+    const penPool = makePool('筆', 24, c => c.cyl('black', 0, 0, 0, .006, .13, .006, 6));
 
     // 3. 圓潤小手（1 批）
     const handPool = makePool('人物小手', MAX_PEOPLE * 2, c => {
@@ -268,17 +366,17 @@ window.Crew105 = function (T, opts) {
 
     // 4. 極簡服裝與四肢膠囊池（白、黑、淺灰、深灰、深咖、牛皮色，共 6 批；青粉絕不用於衣服）
     const pill = {};
-    for (const [m, cap] of [['white', 112], ['black', 132], ['grey', 72], ['dark', 80], ['coffee', 48], ['kraft', 48]]) {
+    for (const [m, cap] of [['white', 420], ['black', 420], ['grey', 420], ['dark', 420], ['coffee', 260], ['kraft', 260]]) {
         pill[m] = makePool('軀幹肢體-' + m, cap, c => c.round(m, 0, -0.5, 0, 1, 1, 1, 0.35));
     }
 
     // 5. 咖啡杯（白杯白蓋＋青色杯套，2 批）與內用托盤蛋糕組（鋼托盤＋白盤奶油蛋糕＋粉紅莓果點綴，3 批）
-    const cupPool = makePool('外帶內用杯', 20, c => {
+    const cupPool = makePool('外帶內用杯', 60, c => {
         c.cyl('white', 0, 0, 0, 0.034, 0.115, 0.044, 12);
         c.cyl('cyan', 0, 0.032, 0, 0.038, 0.048, 0.043, 12);
         c.cyl('white', 0, 0.115, 0, 0.047, 0.018, 0.045, 12);
     });
-    const trayPool = makePool('內用托盤蛋糕', 14, c => {
+    const trayPool = makePool('內用托盤蛋糕', 54, c => {
         c.round('steel', 0, 0, 0, 0.34, 0.016, 0.24, 0.04);
         c.cyl('white', 0.075, 0.016, 0, 0.072, 0.014, 0.078, 12);
         c.round('white', 0.075, 0.030, 0, 0.076, 0.044, 0.062, 0.018);
@@ -296,27 +394,30 @@ window.Crew105 = function (T, opts) {
         for (const y of [0.31, 0.50]) c.box('dark', 0, y, 0.277, 0.42, 0.016, 0.014);
     });
 
-    // 補貨托盤：麵包、蛋糕、咖啡豆、禮盒
-    const tray = (label, draw) => makePool('補貨托盤' + label, 3, c => { c.round('steel', 0, 0, 0, 0.40, 0.016, 0.28, 0.03); draw(c); });
-    const loadPools = {
-        bread: tray('麵包', c => { for (const x of [-0.12, 0, 0.12]) for (const z of [-0.065, 0.065]) c.round('bread', x, 0.016, z, 0.095, 0.07, 0.105, 0.03); }),
-        cake: tray('蛋糕', c => { for (const x of [-0.12, 0, 0.12]) for (const z of [-0.065, 0.065]) {
-            c.cyl('cream', x, 0.016, z, 0.052, 0.06, undefined, 10); c.cyl('pink', x, 0.076, z, 0.054, 0.016, undefined, 10);
-        } }),
-        bean: tray('咖啡豆', c => { for (const x of [-0.12, 0, 0.12]) for (const z of [-0.065, 0.065]) {
-            c.box('kraft', x, 0.016, z, 0.1, 0.15, 0.07); c.box('white', x, 0.06, z + 0.037, 0.06, 0.06, 0.006);
-        } }),
-        gift: tray('禮盒', c => { for (const y of [0.016, 0.146]) { c.box('white', 0, y, 0, 0.32, 0.1, 0.22); c.box('cyan', 0, y + 0.1, 0, 0.33, 0.025, 0.23); } })
-    };
-    // 客人手上剛挑的東西，跟架上同款
-    const heldPools = {
-        bread: makePool('手拿麵包', 14, c => { c.box('bread', 0, 0, 0, .21, .074, .145); c.cyl('kraft', 0, .074, 0, .098, .047, .069, 8); }),
-        bean: makePool('手拿豆袋', 14, c => { c.box('kraft', 0, 0, 0, .156, .224, .094); c.box('coffee', 0, .224, 0, .16, .032, .045); c.box('white', 0, .075, .05, .095, .093, .012); }),
-        gift: makePool('手拿禮盒', 14, c => { c.box('white', 0, 0, 0, .32, .1, .22); c.box('cyan', 0, .1, 0, .33, .025, .23); })
-    };
+    // 補貨托盤、客人買麵包用的餐盤和夾子；上面放的東西跟架上同一份造型，每一款一池，有人拿才畫
+    const loadPool = makePool('補貨托盤', 3, c => { c.round('steel', 0, 0, 0, 0.48, 0.016, 0.34, 0.03); c.round('dark', 0, 0.016, 0, 0.45, 0.003, 0.31, 0.025); });
+    const shopTrayPool = makePool('麵包餐盤', 20, c => { c.round('dark', 0, 0, 0, .36, .014, .27, .03); c.round('grey', 0, .014, 0, .33, .003, .24, .025); });
+    const tongsPool = makePool('麵包夾', 20, c => { for (const s of [-1, 1]) c.tube('mirror', [[s * .004, .02, -.02], [s * .022, 0, .11], [s * .008, 0, .2]], .006, true); });
+    const wares = window.Goods105 ? window.Goods105(k) : {}, warePools = {};
+    for (const n in wares) warePools[n] = makePool('手上的' + n, 40, wares[n]);
     const KIND = { cake: 'cake', beans: 'bean', gifts: 'gift' }, kindOf = key => KIND[key] || 'bread';
+    const SPARE = { cake: ['蛋糕0'], bean: ['豆袋0'], gift: ['禮盒0'], bread: ['麵包-可頌'] };       // 沒有接到貨架時的預設
+    const kindsOf = key => goods[key].kinds || SPARE[kindOf(key)];
+    // 把幾樣東西擺到托盤上，一列兩個；長棍打橫放
+    function emitWares(list, parent, y, z, sx, sz, sc) {
+        for (let i = 0; i < list.length && i < 4; i++) {
+            const long = /長棍/.test(list[i]);
+            if (warePools[list[i]]) emitPart(warePools[list[i]], parent, long ? 0 : (i % 2 ? 1 : -1) * sx, y, z + (i > 1 ? 1 : -1) * sz, 0, long ? Q : 0, 0, sc, sc, sc);
+        }
+    }
+    function emitLoad(zone, parent, y, z) {
+        emitPart(loadPool, parent, 0, y, z, 0, 0, 0, 1, 1, 1);
+        const ks = kindsOf(zone);
+        if (zone === 'gifts') for (let i = 0; i < 2; i++) { if (warePools[ks[i % ks.length]]) emitPart(warePools[ks[i % ks.length]], parent, 0, y + .019 + i * .137, z, 0, 0, 0, 1, 1, 1); }
+        else emitWares([0, 1, 2, 3].map(i => ks[i % ks.length]), parent, y + .019, z, .115, .08, .8);
+    }
     // 外帶購物袋：白袋黑提把，兩面都有標誌和品牌名稱。寬 25、高 28、厚 12 公分，放得下兩條磅蛋糕或一個禮盒
-    const bagPool = makePool('外帶購物袋', 14, c => {
+    const bagPool = makePool('外帶購物袋', 20, c => {
         c.box('white', 0, 0, 0, .12, .28, .25);
         c.box('grey', 0, .279, 0, .1, .004, .23);
         for (const x of [-.045, .045]) c.tube('black', [[x, .27, -.06], [x, .355, -.035], [x, .355, .035], [x, .27, .06]], .007, true);
@@ -337,7 +438,7 @@ window.Crew105 = function (T, opts) {
         }
         const g = new T.BufferGeometry();
         g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
-        return new T.InstancedMesh(g, k.mat.black, 14);
+        return new T.InstancedMesh(g, k.mat.black, 20);
     });
     // 2 樓回收機器人：跟旁邊分類桶同寬同高，正面一個投入口，滿了才亮燈
     const binPool = makePool('二樓回收機器人', 1, c => {
@@ -399,6 +500,7 @@ window.Crew105 = function (T, opts) {
         const sit = p.sit;
         const walk = p.walk * (1 - sit);
         const beat = p.beat;
+        const wide = p.wide || 1, deep = 1 + (wide - 1) * 1.35, limb = 1 + (wide - 1) * .7;
         const bob = Math.abs(Math.sin(beat)) * 0.026 * walk;
         const ground = BASE_Y[p.floor] + (p.dh || 0) + (p.floor === 1 && p.y >= 16 ? .02 : 0);
         const wy = ground + bob;
@@ -410,8 +512,8 @@ window.Crew105 = function (T, opts) {
 
         // 骨盆與上身（坐姿時臀部底面恰貼於 0.455~0.46m 椅墊）
         const py = 0.50 + 0.025 * sit, pz = -0.025 * sit;
-        emitPart(pill[p.pants], _rootM, 0, py, pz, 0, 0, 0, p.skirt ? 0.34 : 0.30, p.skirt ? 0.19 : 0.15, p.skirt ? 0.24 : 0.20);
-        emitPart(pill[p.shirt], _rootM, 0, 0.74 + 0.02 * sit, -0.02 * sit, 0, 0, 0, 0.33, 0.42, 0.22);
+        emitPart(pill[p.pants], _rootM, 0, py, pz, 0, 0, 0, (p.skirt ? 0.34 : 0.30) * wide, p.skirt ? 0.19 : 0.15, (p.skirt ? 0.24 : 0.20) * deep);
+        emitPart(pill[p.shirt], _rootM, 0, 0.74 + 0.02 * sit, -0.02 * sit, 0, 0, 0, 0.33 * wide, 0.42, 0.22 * deep);
 
         // 店員圍裙（與上衣外擴錯開 >= 0.012m 防閃爍）
         if (p.apron) {
@@ -424,19 +526,27 @@ window.Crew105 = function (T, opts) {
             const ph = Math.sin(beat) * s;
             const hipRx = sit > 0.5 ? -1.42 : ph * 0.45 * walk;
             const kneeRx = sit > 0.5 ? 1.48 : Math.max(0, -ph * 0.52 + 0.12) * walk;
-            setJoint(_j1, _rootM, s * 0.084, 0.50 + 0.015 * sit, -0.02 * sit, hipRx, 0, 0);
-            emitPart(pill[p.pants], _j1, 0, -0.122, 0, 0, 0, 0, 0.116, 0.255, 0.118);
+            setJoint(_j1, _rootM, s * 0.084 * limb, 0.50 + 0.015 * sit, -0.02 * sit, hipRx, 0, 0);
+            emitPart(pill[p.pants], _j1, 0, -0.122, 0, 0, 0, 0, 0.116 * limb, 0.255, 0.118 * limb);
             setJoint(_j2, _j1, 0, -0.245, 0, kneeRx, 0, 0);
-            emitPart(pill[p.pants], _j2, 0, -0.110, 0, 0, 0, 0, 0.096, 0.220, 0.098);
+            emitPart(pill[p.pants], _j2, 0, -0.110, 0, 0, 0, 0, 0.096 * limb, 0.220, 0.098 * limb);
             emitPart(pill[p.shoes], _j2, 0, -0.218, 0.024, 0, 0, 0, 0.108, 0.074, 0.162);
         }
 
         // 雙臂與小手
+        const seat = p.seatIdx >= 0 ? F2_SEATS[p.seatIdx] : null, act = sit > .5 && !p.carry ? p.act || '' : '';
+        // 聊天：對面或隔壁也坐著才聊，兩人輪流講，講的人比手勢，聽的人點頭
+        const mate = act === 'chat' && seat ? guests.find(o => o.active && !o.away && o.seatIdx === seat.mate && o.sit > .5) : null;
+        const turn = Math.sin(clock * .42 + (p.seatIdx >> 1) * 1.7), talking = mate && (p.seatIdx & 1 ? turn > 0 : turn <= 0);
+        const doing = act === 'chat' && !mate ? 'phone' : act, busy = Math.sin(clock * 5.2 + p.id * 1.3);
+        const sipping = sit > .5 && Math.sin(clock * .23 + p.id * 2.1) > .93;
         const workWave = p.work ? Math.sin(clock * 3.4 + p.id) : 0;
         for (const s of [-1, 1]) {
             let armRx = -s * Math.sin(beat) * 0.36 * walk;
             let armRz = s * 0.12;
-            if (p.carry === 'tray' || p.carry === 'load' || p.carry === 'hold') {
+            if (p.carry === 'shop' && s === 1) {              // 右手拿夾子，左手端餐盤
+                armRx = -.82 - (p.pick || 0) * .5; armRz = .02;
+            } else if (p.carry === 'tray' || p.carry === 'load' || p.carry === 'hold' || p.carry === 'shop') {
                 armRx = -1.08;
                 armRz = -s * 0.22;
             } else if ((p.carry === 'cup' || p.carry === 'cupBag') && s === -1) {
@@ -448,46 +558,73 @@ window.Crew105 = function (T, opts) {
             } else if (p.work > 0) {
                 armRx = -0.78 + s * workWave * 0.16;
                 armRz = -s * 0.14;
+            } else if (p.cane && s === 1) {
+                armRx = -.42 + Math.sin(beat) * .16 * walk; armRz = .10;
             } else if (sit > 0.5) {
-                const sip = s === -1 ? Math.max(0, Math.sin(clock * 0.9 + p.id * 2.1) - 0.55) * 0.9 : 0;
-                armRx = -0.58 - sip;
-                armRz = -s * 0.10;
+                armRx = -0.62; armRz = -s * 0.10;
+                if (sipping && s === -1) { armRx = -1.75; armRz = .34; }
+                else if (doing === 'phone') { if (s === 1) { armRx = -1.38; armRz = -.30; } else if (busy > .2) { armRx = -1.25; armRz = .42; } }
+                else if (doing === 'tablet') { armRx = -1.18 + (s === 1 ? busy * .05 : 0); armRz = -s * .16; }
+                else if (doing === 'book') { armRx = -1.22; armRz = -s * .24; }
+                else if (doing === 'laptop') { armRx = -1.02 + s * busy * .035; armRz = -s * .16; }
+                else if (doing === 'homework') { armRx = -1.02 + (s === 1 ? busy * .05 : 0); armRz = -s * (s === 1 ? .2 + busy * .03 : .12); }
+                else if (talking) { armRx = -.86 - Math.max(0, Math.sin(clock * 2.6 + s)) * .42; armRz = s * .10; }
             }
-            setJoint(_j1, _rootM, s * 0.205, 0.89 + 0.02 * sit, -0.02 * sit, armRx, 0, armRz);
-            emitPart(pill[p.shirt], _j1, 0, -0.135, 0, 0, 0, 0, 0.095, 0.270, 0.095);
+            setJoint(_j1, _rootM, s * (0.205 + (wide - 1) * .165), 0.89 + 0.02 * sit, -0.02 * sit, armRx, 0, armRz);
+            emitPart(pill[p.shirt], _j1, 0, -0.135, 0, 0, 0, 0, 0.095 * limb, 0.270, 0.095 * limb);
             emitPart(handPool, _j1, 0, -0.275, 0, 0, 0, 0, 1, 1, 1);
+            if (p.carry === 'shop' && s === 1) emitPart(tongsPool, _j1, 0, -.30, .03, .9, 0, 0, 1, 1, 1);
+            if (doing === 'phone' && s === 1 && !p.carry) emitPart(phonePool, _j1, -.02, -.34, -.02, 1.75, 0, 0, 1, 1, 1);
+            if (doing === 'homework' && s === 1) emitPart(penPool, _j1, 0, -.33, .03, .5, 0, 0, 1, 1, 1);
         }
 
         // 頭部、髮型與烘焙師白帽
-        const lookYaw = (1 - walk) * Math.sin(clock * 0.85 + p.id * 1.7) * (p.work ? 0.10 : 0.14);
-        const lookPitch = p.work ? 0.14 : sit > 0.5 ? 0.08 : 0.02;
+        const still = doing && !mate, beside = mate && seat.kind === 'step' ? (p.seatIdx & 1 ? -1 : 1) * .85 : 0;
+        const lookYaw = beside + (1 - walk) * Math.sin(clock * 0.85 + p.id * 1.7) * (p.work ? 0.10 : still ? .04 : 0.14);
+        const lookPitch = sipping ? -.08 : still ? .30 : mate ? (talking ? .02 : .06 + Math.max(0, Math.sin(clock * 2.1 + p.id)) * .10) : p.work ? 0.14 : sit > 0.5 ? 0.08 : p.old ? .10 : 0.02;
+        const hs = p.head || 1;
         setJoint(_j1, _rootM, 0, 0.96 + 0.02 * sit, -0.02 * sit, lookPitch, lookYaw, 0);
-        emitPart(headPool, _j1, 0, 0, 0, 0, 0, 0, 1, 1, 1);
-        emitPart(hairPools[p.hair], _j1, 0, 0, 0, 0, 0, 0, 1, 1, 1);
+        emitPart(headPool, _j1, 0, 0, 0, 0, 0, 0, hs, hs, hs);
+        emitPart(hairPools[p.hair], _j1, 0, 0, 0, 0, 0, 0, hs, hs, hs);
+        if (p.glasses) emitPart(glassesPool, _j1, 0, 0, 0, 0, 0, 0, hs, hs, hs);
         if (p.bakerHat) {
             emitPart(pill.white, _j1, 0, 0.51, -0.02, -0.10, 0, 0, 0.29, 0.17, 0.29);
         }
 
         // 手持物品或入座後放在桌上的杯盤
-        if (p.carry === 'load') emitPart(loadPools[kindOf(p.zone)], _rootM, 0, 0.74, 0.30, 0, 0, 0, 1, 1, 1);
-        if (p.carry === 'hold') for (let i = 0; i < p.holdN; i++) {
-            if (p.hold === 'bean') emitPart(heldPools.bean, _rootM, p.holdN > 1 ? (i - .5) * .17 : 0, .66, .29, 0, 0, 0, 1, 1, 1);
-            else emitPart(heldPools[p.hold], _rootM, 0, .70 + i * .125, .29, 0, 0, 0, 1, 1, 1);
+        if (p.carry === 'load') emitLoad(p.zone, _rootM, .74, .33);
+        if (p.carry === 'hold') for (let i = 0; i < p.picks.length && i < 2; i++) {
+            const q = warePools[p.picks[p.picks.length - 1 - i]]; if (!q) continue;
+            if (p.hold === 'bean') emitPart(q, _rootM, p.picks.length > 1 ? (i - .5) * .17 : 0, .66, .29, 0, 0, 0, 1, 1, 1);
+            else emitPart(q, _rootM, 0, .70 + i * .137, .29, 0, 0, 0, 1, 1, 1);
         }
+        if (p.carry === 'shop') {
+            emitPart(shopTrayPool, _rootM, -.05, .735, .31, 0, 0, 0, 1, 1, 1);
+            emitWares(p.picks, _rootM, .752, .31, .085, .06, .62);
+        }
+        if (p.cane && !sit && (!p.carry || p.carry === 'cup')) emitPart(canePool, _rootM, .27 + (wide - 1) * .16, .012, .15 + .1 * Math.sin(beat) * walk, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'bag' || p.carry === 'cupBag') emitPart(bagPool, _rootM, .275, .27, .03, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'tray') {
             emitPart(trayPool, _rootM, 0, 0.74, 0.28, 0, 0, 0, 1, 1, 1);
             emitPart(cupPool, _rootM, -0.085, 0.756, 0.28, 0, 0, 0, 1, 1, 1);
         } else if (p.carry === 'cup' || p.carry === 'cupBag') {
             emitPart(cupPool, _rootM, -0.12, 0.75, 0.24, 0, 0, 0, 1, 1, 1);
-        } else if (sit > 0.5 && p.seatIdx >= 0) {
-            const tb = F2_SEATS[p.seatIdx].table;
-            const ty = BASE_Y[2] + tb[2];
-            const a = p.yaw + PI;
-            const tx = tb[0] - 8, tz = tb[1] - 8;
-            emitWorld(trayPool, tx, ty, tz, a, p.fade);
-            emitWorld(cupPool, tx - 0.085 * Math.cos(a), ty + 0.016, tz + 0.085 * Math.sin(a), a, p.fade);
         }
+        if (seat && sit > .5 && !p.carry) emitTable(p, seat, doing, sipping);
+        if (sipping && !p.work) emitPart(cupPool, _rootM, -.07, .92, .27, -.5, 0, 0, 1, 1, 1);
+        if (doing === 'tablet') emitPart(tabletPool, _rootM, 0, .86, .31, .75, 0, 0, 1, 1, 1);
+        if (doing === 'book') emitPart(bookPool, _rootM, 0, .84, .30, -.65, 0, 0, 1, 1, 1);
+    }
+    // 桌上的杯盤和筆電、作業；人去廁所時東西還在桌上
+    function emitTable(p, seat, doing, sipping) {
+        const tb = seat.table, ty = BASE_Y[2] + tb[2], a = p.yaw + PI, big = doing === 'laptop' || doing === 'homework', step = seat.kind === 'step';
+        // 長桌上把托盤推到旁邊，前面放筆電或作業；階梯座的筆電放腿上
+        const shift = big && !step ? .33 : 0, ca = Math.cos(a), sa = Math.sin(a);
+        const tx = tb[0] - 8 + shift * ca, tz = tb[1] - 8 - shift * sa;
+        emitWorld(trayPool, tx, ty, tz, a, p.fade);
+        if (!sipping) emitWorld(cupPool, tx - 0.085 * ca, ty + 0.016, tz + 0.085 * sa, a, p.fade);
+        if (big) emitWorld(doing === 'laptop' ? laptopPool : workPool, step ? seat.pos[0] - 8 + .33 * Math.sin(p.yaw) : tb[0] - 8 - .03 * Math.sin(p.yaw), step ? BASE_Y[2] + seat.pos[2] + .60 : ty,
+            step ? seat.pos[1] - 8 + .33 * Math.cos(p.yaw) : tb[1] - 8 - .03 * Math.cos(p.yaw), p.yaw, 1);
     }
 
     /* ==================== 四、店員、單台補貨機器人與客人狀態機 ==================== */
@@ -500,19 +637,23 @@ window.Crew105 = function (T, opts) {
         return Math.abs(d) <= rate ? target : cur + Math.sign(d) * rate;
     }
 
-    // 外觀樣板（全用黑白灰咖牛皮極簡色系）
-    const OUTFITS = [
-        { hair: 0, shirt: 'white', pants: 'black', shoes: 'black', skirt: 1, size: 0.98 },
-        { hair: 1, shirt: 'grey', pants: 'dark', shoes: 'black', skirt: 0, size: 1.02 },
-        { hair: 2, shirt: 'kraft', pants: 'black', shoes: 'white', skirt: 0, size: 0.97 },
-        { hair: 3, shirt: 'dark', pants: 'grey', shoes: 'white', skirt: 0, size: 1.03 },
-        { hair: 2, shirt: 'white', pants: 'grey', shoes: 'white', skirt: 1, size: 0.96 },
-        { hair: 1, shirt: 'black', pants: 'kraft', shoes: 'black', skirt: 0, size: 1.01 },
-        { hair: 0, shirt: 'grey', pants: 'black', shoes: 'white', skirt: 0, size: 0.99 },
-        { hair: 3, shirt: 'white', pants: 'dark', shoes: 'black', skirt: 0, size: 1.02 },
-        { hair: 2, shirt: 'coffee', pants: 'white', shoes: 'black', skirt: 1, size: 0.97 },
-        { hair: 1, shirt: 'kraft', pants: 'dark', shoes: 'white', skirt: 0, size: 1.00 }
-    ];
+    /* 客人長相：身高體重照台灣 19 歲以上平均（男 169.9 公分、73.8 公斤，女 157.6 公分、59.1 公斤）加個人差異，
+       長輩、學生、小孩都有；衣服只用黑白灰咖牛皮。 */
+    const bell = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.73;     // 平均 0、標準差約 1
+    const pickOf = list => list[Math.floor(rnd() * list.length)];
+    function newLook(child) {
+        const f = rnd() < .55, u = rnd(), age = child ? 'kid' : u < .15 ? 'old' : u < .29 ? 'teen' : 'adult';
+        const tall = age === 'kid' ? 108 + rnd() * 34 : (f ? 157.6 : 169.9) + bell() * (f ? 5.6 : 6.2) - (age === 'old' ? 4 : 0) + (age === 'teen' ? 1 : 0);
+        const bmi = Math.max(17.5, Math.min(36, age === 'kid' ? 17.5 + bell() * 1.6 : age === 'teen' ? 21.5 + bell() * 3 : (f ? 23.8 : 25.6) + bell() * 3.9));
+        const shirt = pickOf(['white', 'white', 'grey', 'kraft', 'dark', 'black', 'coffee']);
+        return {
+            age, female: f, old: age === 'old', size: tall / 164, wide: Math.max(.84, Math.min(1.36, 1 + (bmi - 23.5) * .03)), head: age === 'kid' ? 1.14 : 1,
+            hair: age === 'old' ? (f ? 5 : 4) : age === 'kid' ? (f ? pickOf([6, 7, 7]) : pickOf([1, 3])) : f ? pickOf([0, 2, 2, 6]) : pickOf([1, 3]),
+            shirt, pants: pickOf(['black', 'dark', 'grey', 'kraft', 'white'].filter(m => m !== shirt)), shoes: pickOf(['black', 'white']), skirt: f && rnd() < .45 ? 1 : 0,
+            glasses: rnd() < (age === 'old' ? .5 : age === 'teen' ? .45 : age === 'kid' ? .1 : .3), cane: age === 'old' && rnd() < .35,
+            speed: age === 'old' ? .74 + rnd() * .14 : age === 'teen' ? 1.15 + rnd() * .15 : 1.02 + rnd() * .2
+        };
+    }
 
     // 店員：1 樓三位（結帳、咖啡製作、支援）、3 樓三位（甜點、烘豆、辦公室）。造型先用現有的，等擁有者的新人物
     const worker = (id, floor, route, look, speed) => Object.assign({
@@ -526,6 +667,7 @@ window.Crew105 = function (T, opts) {
     const cashier = worker(5, 1, ROUTES.cashier, { hair: 2, apron: 'black', size: 0.97 }, 0.9);
     const roaster = worker(6, 3, ROUTES.roaster, { hair: 3, shirt: 'dark', apron: 'black', size: 1.03 }, 1.0);
     const office = worker(7, 3, ROUTES.office, { hair: 2, pants: 'dark', size: 0.98 }, 0.95);
+    Object.assign(baker, { rest: BREAK.baker, restIn: 75, act: 'phone' }); Object.assign(roaster, { rest: BREAK.roaster, restIn: 240, act: 'phone' });
     Object.assign(helper, { job: '', path: null, wp: 0, held: 0, zone: '', fromCake: false });
 
     /* 電梯：門全關才會動，到樓才開門；沒人叫車就回一樓待命。level 用樓層小數，open 0～1 */
@@ -549,12 +691,11 @@ window.Crew105 = function (T, opts) {
         else if ((e.idle += dt) > 3) e.target = e.home;
     }
     const lift = makeLift(1, 1), staffLift = makeLift(3, 3);
-    const live = { people: Array.from({ length: MAX_PEOPLE + 4 }, () => ({ floor: 1, x: 0, y: 0 })), count: 0, lift, staff: staffLift };
+    const live = { people: Array.from({ length: MAX_PEOPLE + 12 }, () => ({ floor: 1, x: 0, y: 0 })), count: 0, lift, staff: staffLift, crowd };
     const CARGO = [14.50, 1.90];                            // 機器人在員工梯內的位置
 
     // 後場走道和員工電梯一次只讓一台機器人走，免得在門口互卡
-    let corridor = null, seed = 10509;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    let corridor = null;
 
     /* 貨架庫存：客人拿走就從架上消失，某一區剩到 low 以下就叫機器人下來補。n 是滿架數量，out 是目前少掉的 */
     const goods = {};
@@ -562,30 +703,26 @@ window.Crew105 = function (T, opts) {
         ['right', 120, .78, 14], ['beans', 65, .68, 12], ['gifts', 26, .56, 6]]) goods[key] = { key, n, low, out: 0, start: out, items: [], gone: [] };
     const zoneAt = (name, x, y) => /^蛋糕/.test(name) ? 'cake' : /^豆袋/.test(name) ? 'beans' :
         /^禮盒/.test(name) ? (y > 13 ? 'gifts' : '') : y > 13.3 ? 'front' : x < 13 && y > 11 ? 'island' : x > 15 ? 'right' : 'rear';
-    if (cfg.shop) {
-        const seen = new Map(), m4 = new T.Matrix4();
-        cfg.shop.traverse(o => {
-            if (!o.isInstancedMesh || !/^(蛋糕|出爐麵包|豆袋|禮盒)/.test(o.name)) return;
-            for (let i = 0; i < o.count; i++) {
-                o.getMatrixAt(i, m4);
-                const id = o.name + i, x = m4.elements[12] + 8, y = m4.elements[14] + 8, zone = zoneAt(o.name, x, y);
-                if (!zone) continue;
-                if (!seen.has(id)) { seen.set(id, { x, y, h: m4.elements[13], parts: [] }); goods[zone].items.push(seen.get(id)); }
-                seen.get(id).parts.push([o, i, m4.clone()]);
-            }
-        });
-        for (const key in goods) if (goods[key].items.length) goods[key].n = goods[key].items.length;
+    for (const it of cfg.shop?.userData?.goods || []) { const zone = zoneAt(it.name, it.x, it.y); if (zone) goods[zone].items.push(it); }
+    for (const key in goods) if (goods[key].items.length) {
+        goods[key].n = goods[key].items.length; goods[key].kinds = [...new Set(goods[key].items.map(it => it.name))];
     }
-    const nothing = new T.Matrix4(); if (nothing.makeScale) nothing.makeScale(0, 0, 0);
-    function showItem(it, on) { for (const [mesh, i, m] of it.parts) { mesh.setMatrixAt(i, on ? m : nothing); mesh.instanceMatrix.needsUpdate = true; } it.off = !on; }
+    function showItem(it, on) {
+        for (const [mesh, from, n] of it.parts) {
+            const p = mesh.geometry.attributes.position;
+            if (on) p.array.set(mesh.userData.full.subarray(from, from + n), from); else p.array.fill(0, from, from + n);
+            p.addUpdateRange(from, n); p.needsUpdate = true;
+        }
+        it.off = !on;
+    }
     // 從最靠近客人、手拿得到的高度先拿
     function takeGoods(key, x, y, n) {
-        const z = goods[key]; let got = 0;
-        while (got < n && z.out < z.n) {
+        const z = goods[key], got = [];
+        while (got.length < n && z.out < z.n) {
             let best = null, bd = 1e9;
-            for (const it of z.items) if (!it.off) { const d = Math.hypot(it.x - x, it.y - y) + Math.abs(it.h - 1) * .5 + rnd() * .5; if (d < bd) { bd = d; best = it; } }
+            for (const it of z.items) if (!it.off) { const d = Math.hypot(it.x - x, it.y - y) + Math.abs(it.h - 1) * .4 + rnd() * 1.3; if (d < bd) { bd = d; best = it; } }
             if (best) { showItem(best, false); z.gone.push(best); }
-            z.out++; got++;
+            z.out++; got.push(best ? best.name : pickOf(SPARE[kindOf(key)]));
         }
         return got;
     }
@@ -925,33 +1062,38 @@ window.Crew105 = function (T, opts) {
         p.work = work;
     }
     function updateWorker(p, dt) {
+        if (p.rest && p.route !== p.rest) p.restIn -= dt;
         const tgt = p.route[p.idx];
         if (!walkTo(p, tgt, dt)) return;
         if (tgt[3]) {
-            idle(p, dt, tgt[2], 1);
+            idle(p, dt, tgt[2], tgt[5] ? 0 : 1);
             if (tgt[4] && p.walk === 0) p.sit = 1;
             if ((p.timer -= dt) > 0) return;
         }
         p.idx = (p.idx + 1) % p.route.length;
+        if (p.rest && !p.idx) {                             // 走完一輪才看要不要休息；一次只休一位，下面在等貨就先不休
+            if (p.route === p.rest) { p.route = p.usual; p.restIn = 240 + rnd() * 240; }
+            else if (p.restIn <= 0 && baker.route !== BREAK.baker && roaster.route !== BREAK.roaster && robot.phase !== 'loading3F') { p.usual = p.route; p.route = p.rest; }
+        }
         p.timer = p.route[p.idx][3] || 0;
     }
 
-    /* ==================== 五、客人池（最多 14 位，涵蓋 1 樓逛商品結帳外帶與 2 樓三種座位回收下樓） ==================== */
+    /* ==================== 五、客人池（涵蓋 1 樓逛商品結帳外帶與 2 樓三種座位回收下樓） ==================== */
 
 
     const guests = Array.from({ length: MAX_GUESTS }, (_, i) => {
-        const look = OUTFITS[i % OUTFITS.length];
         return Object.assign({
             id: 10 + i, active: false, floor: 1, x: 8.3, y: 15.5, dh: 0, yaw: PI, fade: 0,
-            walk: 0, beat: i * 1.3, sit: 0, work: 0, carry: '', speed: 1.05 + (i % 4) * 0.06,
+            walk: 0, beat: i * 1.3, sit: 0, work: 0, carry: '', picks: [], act: '', away: false, wcAt: 1e9, held: 0, ghost: 0, kid: null, trail: [],
             state: 'idle', path: null, wp: 0, timer: 0, tourIdx: 0, stepIdx: 0,
             qSlot: -1, wSlot: -1, seatIdx: -1, retSlot: -1, liftSlot: -1, carSlot: -1, dest: 0, inLift: false
-        }, look);
+        }, newLook());
     });
 
     function freeGuestReservations(g) {
         if (lift.lock === g) lift.lock = null;
-        g.liftSlot = g.carSlot = -1; g.dest = 0; g.inLift = false;
+        g.liftSlot = g.carSlot = -1; g.dest = 0; g.inLift = g.away = false; g.wc = 0;
+        for (let i = 0; i < 3; i++) if (wcUser[i] === g.id) wcUser[i] = -1;
         if (g.qSlot >= 0 && F1_QUEUE[g.qSlot].taken === g.id) F1_QUEUE[g.qSlot].taken = -1;
         if (g.wSlot >= 0 && F1_WAIT[g.wSlot].taken === g.id) F1_WAIT[g.wSlot].taken = -1;
         if (g.seatIdx >= 0 && F2_SEATS[g.seatIdx].taken === g.id) F2_SEATS[g.seatIdx].taken = -1;
@@ -977,8 +1119,35 @@ window.Crew105 = function (T, opts) {
         return pick;
     }
 
+    // 一起來的坐對面或隔壁；找不到兩個連著的空位就分開坐
+    function reservePair2F(a, b2) {
+        const free = F2_SEATS.map((s, i) => i).filter(i => !(i & 1) && F2_SEATS[i].taken < 0 && F2_SEATS[i + 1].taken < 0);
+        if (!free.length) return [reserveBalancedSeat2F(a), reserveBalancedSeat2F(b2)];
+        const i = pickOf(free); F2_SEATS[i].taken = a; F2_SEATS[i + 1].taken = b2; return [i, i + 1];
+    }
+    // 坐下後做什麼。比例是估的（手機最多，筆電、平板、書、功課），結伴的大多在聊天；學生多半寫功課
+    function pickAct(g, together) {
+        const kind = F2_SEATS[g.seatIdx].kind, u = rnd();
+        if (together && u < .72) return 'chat';
+        if (g.age === 'teen' && u < .6 && kind !== 'pair') return 'homework';
+        if (g.old) return u < .45 ? 'book' : u < .8 ? 'phone' : 'tablet';
+        const work = kind !== 'pair' && crowd.dow % 6 ? .34 : kind !== 'pair' ? .24 : 0;
+        return u < work ? 'laptop' : pickOf(['phone', 'phone', 'phone', 'tablet', 'tablet', 'book', kind === 'pair' ? 'book' : 'homework']);
+    }
+    // 停留 30～75 分鐘；待得久的多半會去一次廁所
+    function settle(g, passed) {
+        const mate = guests.find(o => o !== g && o.active && o.seatIdx === F2_SEATS[g.seatIdx].mate && o.party && o.party === g.party);
+        const stay = (30 + rnd() * 45) * 60 / PACE;
+        g.act = pickAct(g, !!mate || g.party > 0 && rnd() < .8); g.timer = Math.max(8, stay * (passed ? rnd() : 1));
+        g.wcAt = rnd() < .65 ? g.timer * (.25 + rnd() * .6) : -1;     // 剩多少時間時去
+    }
+    let parties = 1;
+
     // 進門時決定這次要買什麼：有的逛架上，有的直接到櫃檯點蛋糕
-    function fresh(g) { return Object.assign(g, { shopper: rnd() < .6, items: 0, hold: '', holdN: 0, took: false, ordered: false }); }
+    function fresh(g) {
+        return Object.assign(g, newLook(), { shopper: rnd() < .6, items: 0, hold: '', picks: [], took: false, ordered: false, party: 0, kid: null, act: '',
+            away: false, wc: 0, wcAt: -1, held: 0, ghost: 0, pick: 0 });
+    }
     function setGuestPath(g, pts, nextState) {
         g.path = pts;
         g.wp = 0;
@@ -989,7 +1158,7 @@ window.Crew105 = function (T, opts) {
     // 走道交會時先到者先走，後到者停步。
     const crossing = p => p.nextState === 'browsing' && p.tourIdx === 2 && p.y >= 12 && p.y <= 12.8;
     function blocked(g, x, y) {
-        for (const o of guests) {
+        if (!(g.ghost > 0)) for (const o of guests) {
             if (o === g || !o.active || o.inLift || o.floor !== g.floor) continue;
             const dx = x - o.x, dy = y - o.y;
             if (g.floor === 1 && o.state === 'walk') {
@@ -1003,12 +1172,14 @@ window.Crew105 = function (T, opts) {
                     o.nextState === 'despawn' && o.x > 6.55 && o.y < 13.28) return true;
                 if (g.nextState === 'despawn' && g.x <= 6.55 && x > 6.55 && crossing(o) && Math.abs(o.x-7.3) <= .7) return true;
             }
-            if (dx * dx + dy * dy < .46 ** 2) return true;
+            // 已經靠太近時只擋「更靠近」，往外走一律放行，才不會黏在一起
+            const d2 = dx * dx + dy * dy;
+            if (d2 < (o.state === 'seated2F' ? .36 : .46) ** 2 && (g.x === undefined || d2 <= (g.x - o.x) ** 2 + (g.y - o.y) ** 2)) return true;
         }
         // 補貨的同事和兩台機器人要過，客人先停一下；已經靠很近時只准往外走
-        for (const o of [helper, robot, bin]) {
-            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job)) continue;
-            const d = Math.hypot(x - o.x, y - o.y), r = o === helper ? .5 : .6;
+        for (const o of [helper, robot, bin, cleaner]) {
+            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job) || (o === cleaner && o.phase === 'charging')) continue;
+            const d = Math.hypot(x - o.x, y - o.y), r = o === helper || o === cleaner ? .5 : .6;
             if (d < r && g.x !== undefined && d < Math.hypot(g.x - o.x, g.y - o.y)) return true;
         }
         return false;
@@ -1020,8 +1191,11 @@ window.Crew105 = function (T, opts) {
         if (tour === 2 && busyLeft) tour = 0;
         if (tour < 2 && pending === 'front') { if (busyLeft) return; tour = 2; }
         freeGuestReservations(g); fresh(g);
-        const look = OUTFITS[Math.floor(rnd() * OUTFITS.length)];
-        Object.assign(g, look);
+        // 帶小孩的：假日比較多，平日上學時間少
+        if ((g.age === 'adult' || g.old) && rnd() < (crowd.dow % 6 && !crowd.fest ? (crowd.hour > 16 ? .12 : .04) : .22)) {
+            g.kid = Object.assign({ id: g.id + 100, floor: 1, x: F1_ENTRY[0][0], y: F1_ENTRY[0][1] + .6, dh: 0, yaw: PI, fade: 1, walk: 0, beat: 0, sit: 0, work: 0, carry: '', picks: [], seatIdx: -1 }, newLook(true));
+            g.speed = Math.min(g.speed, 1); g.trail = [];
+        }
         g.active = true; g.floor = 1; g.inLift = false;
         g.x = F1_ENTRY[0][0]; g.y = F1_ENTRY[0][1]; g.dh = 0;
         g.timer = 0; g.yaw = PI; g.fade = 1; g.walk = 0; g.sit = 0; g.carry = '';
@@ -1032,16 +1206,7 @@ window.Crew105 = function (T, opts) {
 
     // 開場預先配置場內客人，使 calm 靜止模式與剛載入首幀時 1、2 樓皆有自然生動的營業畫面
     function seedInitialGuests() {
-        // 2 樓預置 7 位客人（階梯座 2 位、三張長桌 3 位、左右雙人桌 2 位）
-        const presetSeats = [1, 6, 8, 11, 14, 18, 19];
-        for (let k2 = 0; k2 < presetSeats.length; k2++) {
-            const g = guests[k2], si = presetSeats[k2], s = F2_SEATS[si];
-            s.taken = g.id; fresh(g);
-            g.active = true; g.floor = 2; g.seatIdx = si; g.inLift = false;
-            g.x = s.pos[0]; g.y = s.pos[1]; g.dh = s.pos[2];
-            g.yaw = s.yaw; g.fade = 1; g.sit = 1; g.walk = 0; g.carry = '';
-            g.state = 'seated2F'; g.timer = 12 + k2 * 9;
-        }
+        restoreDiningRoom();
         // 1 樓預置 5 位客人（3 位逛麵包／伴手禮／蛋糕櫃、1 位結帳、1 位等候拿餐）
         const f1Init = [
             { x: 12.55, y: 12.72, yaw: 0, state: 'browsing', tour: 0, step: 0, t: 2.2 },
@@ -1050,19 +1215,17 @@ window.Crew105 = function (T, opts) {
             { x: 6.40, y: 9.35, yaw: PI, state: 'atCheckout', q: 0, t: 2.4 },
             { x: 5.95, y: 10.60, yaw: PI, state: 'waitingDrink', w: 0, t: 1.9 }
         ];
-        for (let j = 0; j < f1Init.length; j++) {
-            const g = guests[presetSeats.length + j], st = f1Init[j];
-            fresh(g); g.active = true; g.floor = 1; g.inLift = false; g.nextState = '';
+        for (let j = 0; j < Math.min(f1Init.length, shopCap()); j++) {
+            const g = guests.find(o => !o.active), st = f1Init[j];
+            fresh(g); if (st.tour < 2 && g.shopper) g.carry = 'shop'; g.active = true; g.floor = 1; g.inLift = false; g.nextState = '';
             g.x = st.x; g.y = st.y; g.dh = 0; g.yaw = st.yaw;
-            g.fade = 1; g.sit = 0; g.walk = 0; g.carry = '';
+            g.fade = 1; g.sit = 0; g.walk = 0; if (g.carry !== 'shop') g.carry = '';
             g.tourIdx = st.tour || 0; g.stepIdx = st.step || 0;
             g.state = st.state; g.timer = st.t;
             if (st.q !== undefined) { g.qSlot = st.q; F1_QUEUE[st.q].taken = g.id; }
             if (st.w !== undefined) { g.wSlot = st.w; F1_WAIT[st.w].taken = g.id; }
         }
     }
-    seedInitialGuests();
-
     // 階梯座與回收區共用窄道，上一人走完才放行，等候時留在座位或電梯內。
     function hallBusy(g) {
         return guests.some(o => o !== g && o.active && o.floor === 2 && !o.inLift && o.state !== 'seated2F' &&
@@ -1105,26 +1268,45 @@ window.Crew105 = function (T, opts) {
     // 只看一樓很久再切回來，先在剛顯示的空位補足底數，之後一律從電梯進場。
     let shown2 = false, shown1 = false;
     function restoreDiningRoom() {
-        let n = upstairs();
-        for (const g of guests) {
-            if (n >= 7) break;
-            if (g.active) continue;
-            const si = reserveBalancedSeat2F(g.id);
-            if (si < 0) break;
+        const goal = seatGoal(); let n = upstairs();
+        for (const g of guests) if (n > goal && g.active && g.state === 'seated2F') { freeGuestReservations(g); g.active = false; g.fade = 0; n--; }
+        const put = (g, si, party) => {
             const seat = F2_SEATS[si];
-            if (blocked({floor:2}, seat.pos[0], seat.pos[1])) {
-                seat.taken = -1;
-                continue;
-            }
-            Object.assign(fresh(g), {active:true, floor:2, inLift:false, seatIdx:si, state:'seated2F',
-                x:seat.pos[0], y:seat.pos[1], dh:seat.pos[2], yaw:seat.yaw, walk:0, sit:1,
-                fade:1, carry:'', timer:12+n*9});
+            if (blocked({ floor: 2 }, seat.pos[0], seat.pos[1])) { seat.taken = -1; return; }
+            Object.assign(fresh(g), { active: true, floor: 2, inLift: false, seatIdx: si, state: 'seated2F', nextState: '',
+                x: seat.pos[0], y: seat.pos[1], dh: seat.pos[2], yaw: seat.yaw, walk: 0, sit: 1, fade: 1, carry: '', party });
             n++;
+        };
+        for (let guard = 0; n < goal && guard < 80; guard++) {
+            const [a, b2] = guests.filter(g => !g.active);
+            if (!a) break;
+            if (b2 && goal - n > 1 && rnd() < .45) {
+                const [i, j] = reservePair2F(a.id, b2.id), p = parties++;
+                if (i >= 0) put(a, i, p); if (j >= 0) put(b2, j, p);
+                for (const g of [a, b2]) if (g.active) settle(g, true);
+            } else {
+                const si = reserveBalancedSeat2F(a.id); if (si < 0) break;
+                put(a, si, 0); if (a.active) settle(a, true);
+            }
         }
     }
-    let liftTimer = 0, saleTimer = 5;
+    // 跟著大人的小孩：踩著大人走過的路，離太近就停
+    function updateKid(g, dt) {
+        const c = g.kid, last = g.trail[g.trail.length - 1];
+        if (!last || Math.hypot(g.x - last[0], g.y - last[1]) > .12) g.trail.push([g.x, g.y]);
+        while (g.trail.length > 1 && Math.hypot(g.trail[0][0] - c.x, g.trail[0][1] - c.y) < .1) g.trail.shift();
+        const d = Math.hypot(g.x - c.x, g.y - c.y), t = g.trail[0];
+        c.fade = g.nextState === 'despawn' ? Math.min(1, Math.max(0, (21.9 - c.y) / 1.5)) : 1;
+        if (d > .56 && t) {
+            const dx = t[0] - c.x, dy = t[1] - c.y, m = Math.hypot(dx, dy) || 1, sp = Math.min(m, (d > .9 ? 1.35 : .95) * dt);
+            c.x += dx / m * sp; c.y += dy / m * sp; c.yaw = turnToward(c.yaw, Math.atan2(dx, dy), dt * 8);
+            c.walk = Math.min(1, c.walk + dt * 6); c.beat += dt * 9;
+        } else { c.walk = Math.max(0, c.walk - dt * 6); if (!c.walk) c.yaw = turnToward(c.yaw, Math.atan2(g.x - c.x, g.y - c.y), dt * 2); }
+    }
+    let liftTimer = 0, saleTimer = 5, lastHour = -1;
+    seedInitialGuests();
     resetGoods();
-    let spawnTimer = 1.6;
+    let spawnTimer = 1.6, thinTimer = 25;
     let wasOpen = true;
 
     function updateGuest(g, dt, vis2) {
@@ -1139,9 +1321,18 @@ window.Crew105 = function (T, opts) {
             const tz = tgt.length > 2 ? tgt[2] : 0;
             g.sit = Math.max(0, g.sit - dt * 6);
             const advance = Math.min(1, dt * g.speed / (dist || 1));
-            if (blocked(g, g.x + dx * advance, g.y + dy * advance)) { g.walk = 0; return; }
+            if (g.ghost > 0) g.ghost -= dt;
+            if (blocked(g, g.x + dx * advance, g.y + dy * advance)) {
+                g.walk = 0;
+                if ((g.held += dt) > 7) {
+                    const end = g.path[g.path.length - 1]; g.held = 0;
+                    if (!guests.some(o => o !== g && o.active && !o.inLift && o.floor === g.floor && (Math.hypot(o.x - end[0], o.y - end[1]) < .46 || (o.walk > 0 && Math.hypot(o.x - g.x, o.y - g.y) < 1)))) g.ghost = .9;
+                }     // 互相讓太久，側身擦過去
+                return;
+            }
+            g.held = 0;
             if (dist > 0.001) {
-                const spd = g.speed;
+                const spd = g.speed * (g.ghost > 0 ? 1.4 : 1);
                 g.walk = Math.min(1, g.walk + dt * 6);
                 g.beat += dt * spd * 6.4;
                 g.yaw = turnToward(g.yaw, Math.atan2(dx, dy), dt * 8);
@@ -1163,20 +1354,32 @@ window.Crew105 = function (T, opts) {
         g.walk = Math.max(0, g.walk - dt * 6);
 
         if (g.state === 'startBrowse') {
-            const st = F1_BROWSE_TOURS[g.tourIdx][0];
-            setGuestPath(g, st.path, 'browsing');
+            // 會買麵包的先去拿餐盤夾子，餐盤架前一次一位
+            if (g.shopper && g.tourIdx < 2) {
+                if (guests.some(o => o !== g && o.active && o.floor === 1 && (o.nextState === 'takeTray' || o.state === 'takeTray'))) return;
+                setGuestPath(g, TRAY_IN, 'takeTray'); g.timer = 2.2;
+            } else setGuestPath(g, F1_BROWSE_TOURS[g.tourIdx][0].path, 'browsing');
+        } else if (g.state === 'takeTray') {
+            g.yaw = turnToward(g.yaw, Q, dt * 6); g.nextState = '';
+            if ((g.timer -= dt) < 1) g.carry = 'shop';
+            if (g.timer <= 0) { g.timer = 0; setGuestPath(g, [...TRAY_OUT, ...F1_BROWSE_TOURS[g.tourIdx][0].path.slice(1)], 'browsing'); }
         } else if (g.state === 'browsing') {
             const tour = F1_BROWSE_TOURS[g.tourIdx], st = tour[g.stepIdx];
             if (g.timer <= 0) g.timer = st.wait;
             g.yaw = turnToward(g.yaw, st.yaw, dt * 6);
             g.timer -= dt;
             const zone = TOUR_GOODS[g.tourIdx][g.stepIdx];
+            g.pick = g.carry === 'shop' && zone ? Math.max(0, 1 - Math.abs(g.timer - st.wait * .45) / .7) : 0;
             if (!g.took && g.timer < st.wait * .45) {        // 伸手拿，架上就少掉
                 g.took = true;
-                const n = zone && g.shopper && g.items < 4 ? takeGoods(zone, g.x, g.y, rnd() < .5 ? 2 : 1) : 0;
-                if (n) { g.items += n; g.hold = kindOf(zone); g.holdN = n; g.carry = 'hold'; }
+                const got = zone && g.shopper && g.items < 4 ? takeGoods(zone, g.x, g.y, Math.min(4 - g.items, rnd() < .5 ? 2 : 1)) : [];
+                if (got.length) {
+                    const h = kindOf(zone); if (h !== g.hold) g.picks = [];
+                    g.items += got.length; g.hold = h; g.picks.push(...got); g.carry = h === 'bread' ? 'shop' : 'hold';
+                }
             }
             if (g.timer <= 0) {
+                g.pick = 0;
                 const need = TOUR_NEED[g.tourIdx][g.stepIdx + 1];
                 if (need && need === pending) { g.timer = .3; return; }   // 前面正在補貨，等一下再過去
                 g.took = false;
@@ -1219,8 +1422,8 @@ window.Crew105 = function (T, opts) {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if (!g.ordered && g.timer < 1.8) {               // 沒拿東西的一定點蛋糕，其他人有時加點
                 g.ordered = true;
-                if (!g.items || rnd() < .4) g.cakes = takeGoods('cake', [7.85, 9.35, 10.85][Math.floor(rnd() * 3)], 8.5, 1 + Math.floor(rnd() * 2.4));
-                if (g.carry === 'hold') g.carry = '';        // 交給店員裝袋
+                if (!g.items || rnd() < .4) takeGoods('cake', [7.85, 9.35, 10.85][Math.floor(rnd() * 3)], 8.5, 1 + Math.floor(rnd() * 2.4));
+                if (g.carry === 'hold' || g.carry === 'shop') { g.carry = ''; g.picks = []; }        // 整盤交給店員裝袋，餐盤夾子收走
             }
             if ((g.timer -= dt) <= 0) {
                 if (guests.some(o => o.active && o !== g && o.floor === 1 &&
@@ -1250,7 +1453,7 @@ window.Crew105 = function (T, opts) {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if ((g.timer -= dt) <= 0) {
                 // 2 樓可見且有空位時只點蛋糕飲料的多半端托盤搭客梯上去；買架上商品或外帶的都提購物袋
-                const wantUp = vis2 && upstairs() < 9 && !g.items && rnd() < .85;
+                const wantUp = vis2 && upstairs() < seatGoal() + 1 && !g.items && !g.kid && rnd() < .85;
                 const si = wantUp ? reserveBalancedSeat2F(g.id) : -1;
                 if (si >= 0) {
                     g.seatIdx = si;
@@ -1258,9 +1461,24 @@ window.Crew105 = function (T, opts) {
                     goWaitLift(g, 2, F1_TO_LIFT);
                 } else {
                     g.carry = rnd() < 0.6 ? 'cupBag' : 'bag';
-                    setGuestPath(g, F1_EXIT_TAKEOUT, 'despawn');
+                    // 外帶的偶爾先去一樓廁所，一次一位
+                    if (!g.kid && rnd() < .16 && !guests.some(o => o.active && o.floor === 1 && o.wc)) { g.wc = 1; setGuestPath(g, WC1.in, 'enterWC'); }
+                    else setGuestPath(g, F1_EXIT_TAKEOUT, 'despawn');
                 }
             }
+        } else if (g.state === 'enterWC') {                 // 進了門就看不到人；時間用研究的平均：男 118 秒、女 179 秒
+            g.inLift = g.away = true; g.state = 'inWC'; g.timer = (g.female ? 179 : 118) * (.6 + rnd() * .8) / PACE;
+        } else if (g.state === 'inWC') {
+            if ((g.timer -= dt) > 0 || (g.floor === 2 && (hallBusy(g) || guests.some(o => o.active && o.inLift && o.dest === 2 && lift.level === 2)))) return;
+            g.inLift = g.away = false;
+            if (g.floor === 1) { g.wc = 0; setGuestPath(g, WC1.out, 'despawn'); return; }
+            const i = wcUser.indexOf(g.id), x = WC2.doors[i]; wcUser[i] = -1; g.sink = WC2.sinks[Math.floor(rnd() * 3)];
+            setGuestPath(g, [[x, 4.10], [g.sink, 4.42]], 'washing'); g.timer = 7;
+        } else if (g.state === 'washing') {
+            g.yaw = turnToward(g.yaw, 0, dt * 6); g.work = 1;
+            if ((g.timer -= dt) <= 0) { g.work = 0; g.wc = 0; setGuestPath(g, [[g.sink, 4.10], ...WC2.back, ...F2_SEATS[g.seatIdx].toSeat], 'backToSeat'); }
+        } else if (g.state === 'backToSeat') {
+            g.sit = 1; g.yaw = F2_SEATS[g.seatIdx].yaw; g.timer = g.left; g.state = 'seated2F';
         } else if (g.state === 'waitLift') {
             g.yaw = turnToward(g.yaw, -2.5, dt * 5);
             const inCar = riders();
@@ -1285,11 +1503,18 @@ window.Crew105 = function (T, opts) {
             g.carry = '';
             g.sit = 1;
             g.yaw = F2_SEATS[g.seatIdx].yaw;
-            g.timer = 40 + rnd() * 35;
-            g.state = 'seated2F';
+            settle(g); g.state = 'seated2F';
         } else if (g.state === 'seated2F') {
             g.sit = 1;
             g.yaw = F2_SEATS[g.seatIdx].yaw;
+            if (g.timer > 0 && g.timer < g.wcAt && !hallBusy(g) && !guests.some(o => o.active && o.inLift && o.dest === 2)) {     // 東西留在座位上，先去廁所
+                const free = [0, 1, 2].filter(i => wcUser[i] < 0);
+                if (free.length) {
+                    const i = pickOf(free), seat = F2_SEATS[g.seatIdx]; wcUser[i] = g.id;
+                    g.wcAt = -1; g.wc = 1; g.left = g.timer; g.sit = 0;
+                    setGuestPath(g, [...seat.fromSeat, ...WC2.hall, [WC2.doors[i], 4.10], [WC2.doors[i], 2.45]], 'enterWC'); return;
+                }
+            }
             if ((g.timer -= dt) <= 0) {
                 // 依用餐結束時間輪流離席，避免編號靠後的客人一直等。
                 if (hallBusy(g) || guests.some(o => o.active && ((o.inLift && o.dest === 2) ||
@@ -1338,6 +1563,7 @@ window.Crew105 = function (T, opts) {
     /* ==================== 六、每幀更新與樓層可見度裁剪 ==================== */
 
     let clock = 0;
+    const ghostSeat = { yaw: 0, fade: 1 };
 
     function resolveVisible(info) {
         const fv = info && info.floor;
@@ -1366,6 +1592,7 @@ window.Crew105 = function (T, opts) {
         }
         root.visible = true;
         if (!isCalm) clock += step;
+        readCrowd(st);
 
         // 打烊時清空所有客人，清潔機器人可再掃一圈後回充電位；重新開門時在場內補回初始客人並持續從大門進客
         if (!isOpen) {
@@ -1394,7 +1621,9 @@ window.Crew105 = function (T, opts) {
             wasOpen = true;
         }
 
-        if (isOpen && vis[2] && !shown2) restoreDiningRoom();
+        // 剛切到二樓、剛開頁面或時間被調過，先補到這個時段該有的人數
+        if (isOpen && ((vis[2] && !shown2) || Math.abs(crowd.hour - lastHour) > .4)) restoreDiningRoom();
+        lastHour = crowd.hour;
         shown2 = vis[2]; shown1 = vis[1];
 
         if (isCalm) {
@@ -1420,23 +1649,36 @@ window.Crew105 = function (T, opts) {
             if (isOpen && (vis[1] || vis[2])) {
                 let activeCount = 0;
                 for (let i = 0; i < guests.length; i++) if (guests[i].active) activeCount++;
-                if (vis[2] && (liftTimer -= moveDt) <= 0 && upstairs() <= 7 && activeCount < MAX_GUESTS &&
+                if (vis[2] && (liftTimer -= moveDt) <= 0 && upstairs() < seatGoal() && activeCount < MAX_GUESTS - 9 &&
                     lift.level === 1 && lift.target === 1 && !lift.open && !lift.lock && !riders().length) {   // 從停在一樓的空車廂上來
                     // 一次上來二到四位
-                    for (let n = Math.min(2 + Math.floor(rnd() * 3), 10 - upstairs(), MAX_GUESTS - activeCount), i = 0; i < n; i++) {
+                    for (let n = Math.min(1 + Math.floor(rnd() * 4), seatGoal() + 1 - upstairs()), i = 0, pair = 0; i < n; i++) {
                         const g = guests.find(o => !o.active);
-                        fresh(g).seatIdx = reserveBalancedSeat2F(g.id);
+                        fresh(g);
+                        if (pair) { g.seatIdx = pair.seat; g.party = pair.party; F2_SEATS[pair.seat].taken = g.id; pair = 0; }
+                        else if (i < n - 1 && rnd() < .7) {
+                            const [a, b2] = reservePair2F(g.id, -2); g.seatIdx = a;
+                            if (b2 >= 0) { pair = { seat: b2, party: g.party = parties++ }; F2_SEATS[b2].taken = 9999; }
+                        } else g.seatIdx = reserveBalancedSeat2F(g.id);
+                        if (g.seatIdx < 0) break;
                         Object.assign(g, { active:true, inLift:true, floor:1, sit:0, walk:0, fade:1, dh:0, yaw:0,
                             x:LIFT_CAR[i][0], y:LIFT_CAR[i][1], carSlot:i, dest:2, state:'riding', nextState:'', carry:'tray' });
                         activeCount++;
                     }
                     liftTimer = 9;
                 }
-                if (vis[1] && activeCount < MAX_GUESTS && activeCount - upstairs() < 6) {
+                // 越晚人越少：坐比較久的先走，一次一位
+                if (vis[2] && (thinTimer -= moveDt) <= 0) {
+                    thinTimer = 25 / PACE;
+                    if (upstairs() > seatGoal() + 1) {
+                        const g = guests.filter(o => o.active && o.state === 'seated2F').sort((a, b2) => a.timer - b2.timer)[0]; if (g) g.timer = Math.min(g.timer, 1);
+                    }
+                }
+                if (vis[1] && activeCount < MAX_GUESTS && activeCount - upstairs() < shopCap()) {
                     if ((spawnTimer -= moveDt) <= 0) {
                         const slot = guests.find(g => !g.active);
                         if (slot) spawnEnteringGuest(slot);
-                        spawnTimer = 2.6 + rnd() * 2.4;
+                        spawnTimer = (2.4 + rnd() * 3.2) / Math.max(.35, Math.min(1.3, crowd.door));
                     }
                 }
                 updateLift(moveDt);
@@ -1444,6 +1686,7 @@ window.Crew105 = function (T, opts) {
                     const g = guests[i];
                     if (!g.active) continue;
                     updateGuest(g, moveDt, vis[2]);
+                    if (g.kid) updateKid(g, moveDt);
                     if (!vis[1] && g.floor === 1 && !g.inLift && g.nextState === 'despawn') {
                         freeGuestReservations(g);
                         g.active = false;
@@ -1460,8 +1703,9 @@ window.Crew105 = function (T, opts) {
 
         live.count = 0;
         const report = p => { const q = live.people[live.count++]; q.floor = p.floor; q.x = p.x; q.y = p.y; };
-        for (const g of guests) if (g.active) report(g);
+        for (const g of guests) if (g.active && !g.away) report(g);
         for (const p of [barista, baker, helper, cashier, roaster, office, robot, bin, cleaner]) report(p);
+        live.open = isOpen;
 
         if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner, [helper, cashier, roaster, office], bin, goods);
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）
@@ -1472,7 +1716,11 @@ window.Crew105 = function (T, opts) {
         if (isOpen) {
             for (let i = 0; i < guests.length; i++) {
                 const g = guests[i];
-                if (g.active && vis[g.floor]) emitPerson(g, clock);
+                if (!g.active || !vis[g.floor]) continue;
+                if (g.floor === 2 && g.wc && g.seatIdx >= 0) { opacity = 1; emitTable(Object.assign(ghostSeat, { yaw: F2_SEATS[g.seatIdx].yaw }), F2_SEATS[g.seatIdx], g.act, false); }
+                if (g.away) continue;
+                emitPerson(g, clock);
+                if (g.kid) emitPerson(g.kid, clock);
             }
         }
 
@@ -1480,7 +1728,10 @@ window.Crew105 = function (T, opts) {
             opacity = robot.fade;
             const rx = robot.x - 8, ry = BASE_Y[robot.floor], rz = robot.y - 8;
             emitWorld(robotPool, rx, ry, rz, robot.yaw, 1);
-            if (robot.zones.length) emitWorld(loadPools[kindOf(robot.zones[0])], rx, ry + 0.882, rz, robot.yaw, 1);
+            if (robot.zones.length) {
+                _v.set(rx, ry, rz); _e.set(0, robot.yaw, 0); _q.setFromEuler(_e); _s.set(1, 1, 1);
+                emitLoad(robot.zones[0], _rootM.compose(_v, _q, _s), .882, 0);
+            }
         }
         if (!(bin.inLift && !staffLift.open) && vis[bin.floor]) {
             opacity = 1;
