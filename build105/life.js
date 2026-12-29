@@ -119,17 +119,20 @@ window.Life105 = function (T, k) {
 
     // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
     const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
-        const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, north = s*39.5 + 1.5, south = s*39.5 - 1.5;
-        const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]];
+        const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, lx = X + (x > 40 ? -s*7.55 : s*7.7);       // 靠車道遠側走，車身擺正了才進格
+        const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]], hold = s*56, tight = s < 0 && z > 26 ? 1 : 0, px = x > 40 ? lx - .75*tight : lx - s*.15 + .6*tight;     // 左邊靠出口的幾格，轉彎空間比較小
         const exit = s > 0 ? [[65, outLane, 5], ...ring(INNER, 57, -84), ...OUT_L] : [[-66.8, outLane, 5], ...ring(INNER, -68, -84), ...OUT_L];
         return { s, x:X, z, yaw:x > 40 ? -s*Math.PI/2 : s*Math.PI/2, car:null,
-            come:route([...enter, [north, inLane, 4], [north, z - 5.6]]), back:route([[north, z - 5.6], [north, z, 4.4], [X, z]]),
-            pull:route([[X, z], [south, z, 3.6], [south, outLane, 3.6], [s*57, outLane]]), off:route([[s*57, outLane], ...exit]) };
+            near:route([...enter, [hold, inLane]]), come:route([[hold, inLane], [lx, inLane, 4], [lx, z - 6.2]]), back:route([[lx, z - 6.2], [lx, z, 3.7], [X, z]]),
+            pull:route(x < 40 && s < 0 && z > 30 ? [[X, z], [X - 7.3, z, 2.5], [X - 11.5, outLane, 2.5], [-57, outLane]] : [[X, z], [px, z, x > 40 ? 3.7 - .5*tight : 2.4], [px, outLane, 3.6], [s*57, outLane]]), off:route([[s*57, outLane], ...exit]) };
     }));
 
     /* ---------- 車輛 ---------- */
     const cars = [], _a = [0, 0], _b = [0, 0];
-    function vehicle(kind, legs, o) { const v = Object.assign({kind, legs, i:0, s:0, v:0, half:kind === 'car' ? 2.35 : kind === 'bus' ? 4.8 : 3.2, axle:kind === 'bus' ? 3 : 1.5, hold:0, pass:0, x:0, z:0, yaw:0, parked:false}, o); place(v); cars.push(v); return v; }
+    function vehicle(kind, legs, o) { const v = Object.assign({kind, legs, i:0, s:0, v:0, half:kind === 'car' ? 2.35 : kind === 'bus' ? 4.8 : 3.2, axle:kind === 'bus' ? 3 : 1.5, hold:0, pass:0, x:0, z:0, yaw:0, parked:false}, o);
+        // 隧道口已經有車就排在後面，不會疊在一起出現
+        const p = legs[0].r.Q[0]; if (Math.abs(p[0]) > 110) for (const c of cars) if (!c.parked && Math.abs(c.z - p[1]) < 2 && c.x*p[0] > 0 && Math.abs(c.x) > 96) v.s = Math.min(v.s, Math.abs(p[0]) - Math.abs(c.x) - c.half - v.half - 4);
+        place(v); cars.push(v); return v; }
     function place(v) {
         const g = v.legs[v.i]; at(g.r, v.s - v.axle, _a); at(g.r, v.s + v.axle, _b);
         v.x = (_a[0] + _b[0])/2; v.z = (_a[1] + _b[1])/2;
@@ -137,21 +140,32 @@ window.Life105 = function (T, k) {
     }
     // 前面有車或有人就慢下來。回傳還有幾公尺可以走
     function room(v) {
-        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99;
+        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99;     // must：前車和行人，等再久也不能硬過
         for (const o of cars) {
             if (o === v || o.parked) continue;
             const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
-            if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) free = Math.min(free, f - v.half - o.half - 1.6);
+            if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) { const d = f - v.half - o.half - 1.6; if (Math.cos(o.yaw - v.yaw) > .7 && !g.back) must = Math.min(must, d); else free = Math.min(free, d); }
         }
-        for (const w of walkers) {
+        // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
+        const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
+        if (Math.abs(end[0]) > 110) for (const o of cars) {
+            if (o === v || o.parked || o.gone) continue; const q = o.legs[o.i], e = q.r.Q[q.r.Q.length - 1], d = rem - (q.r.len - o.s);
+            if (e[0] === end[0] && e[1] === end[1] && Math.hypot(o.x - v.x, o.z - v.z) < 24 && (d > 0 || (d === 0 && cars.indexOf(o) < cars.indexOf(v)))) must = Math.min(must, d - v.half - o.half - 1.6);
+        }
+        if (!v.inLot) for (const w of walkers) {
             const dx = w.x - 8 - v.x, dz = w.y - 8 - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
-            if (f > 0 && f < 16 && l < 1.7 && !w.wait) free = Math.min(free, f - v.half - 1.8);
+            if (f > 0 && f < 16 && l < (f < 6 ? 2.3 : 1.7) && !w.wait) must = Math.min(must, f - v.half - 1.8);
         }
-        return free;
+        return v.pass > 0 ? must : Math.min(free, must);
     }
+    // 停車場車道一次只給一台車，或給走路的人：有人在車道上車先不動；車在移動時人在外面等
+    const inAisle = (x, z, side) => x*side > 33 && x*side < 43.3 && z > 16.5 && z < 35.5;
+    const lotFree = v => { v.asking = true; return !cars.some(o => o !== v && !o.parked && o.inLot === v.lot) && !walkers.some(w => inAisle(w.x - 8, w.y - 8, v.lot)); };
+    const lotShut = side => cars.some(o => !o.parked && (o.inLot === side || (o.asking && o.lot === side)));
     const clearRing = (x, z, d) => !cars.some(o => !o.parked && o.v > .5 && Math.hypot(o.x, o.z) > 71 && Math.hypot(o.x - x, o.z - z) < d);
     function drive(v, dt) {
         const g = v.legs[v.i];
+        if (g.ask) { if (!lotFree(v)) { v.v = 0; return; } g.ask = false; v.asking = false; v.inLot = v.lot; }
         if (v.rest > 0) { v.rest -= dt; v.v = 0; if (v.rest > 0) return; if (g.done) g.done(v); next(v); return; }
         if (g.gate && v.s > g.r.len - .05 && !clearRing(...g.gate)) { v.v = 0; return; }
         // 彎道、停車場裡開慢；快到終點先煞車
@@ -162,7 +176,7 @@ window.Life105 = function (T, k) {
         const rest = g.through ? 99 : g.r.len - v.s;
         want = Math.min(want, Math.sqrt(2*1.5*Math.max(0, rest)) + .15);
         const free = room(v);
-        if (free < 14 && v.pass <= 0) want = Math.min(want, Math.max(0, free*.55));
+        if (free < 14) want = Math.min(want, Math.max(0, free*.55));
         if (want < .1 && rest > .3) { if ((v.hold += dt) > 9) { v.hold = 0; v.pass = 3; } } else v.hold = 0;       // 互相讓太久就慢慢過
         if (v.pass > 0) { v.pass -= dt; want = Math.min(want, 1.2); }
         v.v += Math.max(-3.2*dt, Math.min(1.5*dt, want - v.v)); v.v = Math.max(0, v.v);
@@ -170,7 +184,7 @@ window.Life105 = function (T, k) {
         if (v.s >= g.r.len - .06) { v.s = g.r.len; place(v); if (g.gate && !clearRing(...g.gate)) return; if (g.rest) { v.rest = g.rest; if (g.arrive) g.arrive(v); } else { if (g.done) g.done(v); next(v); } return; }
         place(v);
     }
-    function next(v) { if (++v.i >= v.legs.length) { v.gone = true; return; } v.s = 0; if (!v.legs[v.i].smooth) v.v = Math.min(v.v, 3); place(v); }
+    function next(v) { if (++v.i >= v.legs.length) { v.gone = true; return; } v.s = 0; if (v.legs[v.i].out) v.inLot = 0; if (!v.legs[v.i].smooth) v.v = Math.min(v.v, 3); place(v); }
 
     /* ---------- 走路的人：由 crew.js 畫，座標用平面圖（店中心 +8） ---------- */
     const walkers = [];
@@ -187,7 +201,12 @@ window.Life105 = function (T, k) {
         // 過環道和停車場車道前先看車
         w.fade = Math.min(1, w.fade + dt*2); w.wait = false;
         const x0 = w.x - 8, z0 = w.y - 8;
-        if (cars.some(c => !c.parked && c.v > .8 && Math.hypot(c.x - x0, c.z - z0) < 9 && (c.x - x0)*Math.sin(w.yaw) + (c.z - z0)*Math.cos(w.yaw) > .5) && (w.held = (w.held || 0) + dt) < 6) { w.walk = Math.max(0, w.walk - dt*5); return; }
+        if (Math.abs(x0) > 28 && Math.abs(x0) < 46) {
+            const side = Math.sign(x0); at(w.route, Math.min(w.route.len, w.s + .7), _a);
+            if (!inAisle(x0, z0, side) && inAisle(_a[0], _a[1], side) && lotShut(side)) { w.walk = Math.max(0, w.walk - dt*5); return; }
+        }
+        if (cars.some(c => { if (c.parked) return false; const d = Math.hypot(c.x - x0, c.z - z0);
+            if (c.v < .15) return false; return d < (c.v > 2 ? 9 : 6) && (c.x - x0)*Math.sin(w.yaw) + (c.z - z0)*Math.cos(w.yaw) > -.5; }) && (w.held = (w.held || 0) + dt) < 14) { w.walk = Math.max(0, w.walk - dt*5); return; }
         if (w.walk > .5) w.held = 0;
         w.s = Math.min(w.route.len, w.s + w.speed*dt); w.walk = Math.min(1, w.walk + dt*5); w.beat += dt*w.speed*6.4;
         at(w.route, w.s, _a); at(w.route, w.s + .6, _b);
@@ -255,10 +274,10 @@ window.Life105 = function (T, k) {
             carDue = span(35, 150)/Math.max(.4, Math.min(1.4, info.crowd));
             if (used < g) {
                 const sl = pick(slots.filter(s => !s.car)), color = pick(paint);
-                const v = vehicle('car', [{r:sl.come}, {r:sl.back, back:true, done:c => {
+                const v = vehicle('car', [{r:sl.near}, {r:sl.come, ask:true}, {r:sl.back, back:true, done:c => {
                     cars.splice(cars.indexOf(c), 1); const p = park(sl, color); p.stay = span(15, 40)*60;
                     for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {off:i ? .45 : 0, child:i > 1}); w.s = -i*1.2; }
-                }}], {color}); sl.car = v;
+                }}], {color, lot:sl.s, slotAt:sl}); sl.car = v;
             }
         }
         for (const sl of slots) {
@@ -273,7 +292,7 @@ window.Life105 = function (T, k) {
     }
     function go(sl, c) {
         cars.splice(cars.indexOf(c), 1);
-        vehicle('car', [{r:sl.pull, gate:[sl.s*66, 34, 20]}, {r:sl.off}], {color:c.color}); sl.car = null;
+        vehicle('car', [{r:sl.pull, ask:true, gate:[sl.s*66, 34, 20]}, {r:sl.off, out:true}], {color:c.color, lot:sl.s, slotAt:sl}); sl.car = null;
     }
 
     /* ---------- 鳥 ---------- */
