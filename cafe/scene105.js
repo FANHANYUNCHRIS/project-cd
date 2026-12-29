@@ -537,7 +537,7 @@ function start() {
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
-        crew=Crew105(T,{floors,kit,calm});
+        crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
     }
     // 人物檔由整合時載入，沒有該全域函式也可獨立預覽。
@@ -545,11 +545,79 @@ function start() {
     if (!crew) document.addEventListener('load',e=>{
         if (e.target.tagName==='SCRIPT' && window.Crew105) attach();
     },{capture:true,signal:off.signal});
-    const state={}, drops=new T.BufferGeometry(), xyz=new Float32Array(900*3);
-    for(let i=0;i<xyz.length;i++)xyz[i]=(Math.random()-.5)*40;
-    drops.setAttribute('position',new T.BufferAttribute(xyz,3));
-    const shower=new T.Points(drops,new T.PointsMaterial({color:0xdceaff,size:.045,transparent:true,opacity:.65}));
-    scene.add(shower);
+    const state={};
+    // 雨絲與水花：各一次繪製，位置在顯示卡上算。範圍跟著鏡頭距離縮放，外觀、室內、全景都看得到；店內與遮雨棚下不下雨。
+    const RAIN=4200, RING=420, rainU={fall:{value:new T.Vector3()},mid:{value:new T.Vector3()},span:{value:32},tilt:{value:0},px:{value:.001},
+        clock:{value:0},lid:{value:15},color:{value:new T.Color()},alpha:{value:.5}};
+    const DRY=`
+        bool dry(vec3 p){
+            // 室內剖開看的時候，鏡頭和店之間不畫雨，免得像店裡在下雨
+            return (lid>100. && dot(p.xz,cameraPosition.xz)>0.) ||
+                (abs(p.x)<8.15 && abs(p.z)<8.15 && p.y<lid) ||
+                (p.x>8. && p.x<11. && p.z>-2.6 && p.z<8.4 && p.y<2.95) ||
+                (p.x>5.3 && p.x<7.8 && p.z>-17.35 && p.z<-8.4 && p.y<2.95);
+        }`;
+    const wetMesh=(count,quad,vertexShader,fragmentShader)=>{
+        const g=new T.InstancedBufferGeometry(), seed=new Float32Array(count*4);
+        g.setAttribute('position',new T.BufferAttribute(new Float32Array(quad),3)); g.setIndex([0,1,2,0,2,3]);
+        for(let i=0;i<seed.length;i++)seed[i]=Math.random();
+        g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));
+        const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:rainU,vertexShader,fragmentShader,transparent:true,depthWrite:false,side:T.DoubleSide}));
+        m.frustumCulled=false; m.visible=false; m.renderOrder=5; scene.add(m); return m;
+    };
+    const shower=wetMesh(RAIN,[-1,0,0, 1,0,0, 1,1,0, -1,1,0],`
+        attribute vec4 seed; uniform vec3 fall,mid; uniform float span,tilt,px,lid; varying float edge,fadeR;
+        ${DRY}
+        void main(){
+            vec3 p=(fract(seed.xyz+fall*vec3(1.,.8+.4*seed.w,1.)-mid/span)-.5)*span+mid;
+            vec3 dir=normalize(vec3(tilt,-1.,0.));
+            float len=span*(.016+.014*seed.w);
+            vec3 q=p-dir*len*position.y, look=q-cameraPosition;
+            float far=length(look);
+            q+=normalize(cross(dir,look))*position.x*max(.004,far*px);
+            edge=position.y; fadeR=smoothstep(.08*span,.3*span,far);
+            gl_Position=(dry(p)||p.y<0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);
+        }`,`
+        uniform vec3 color; uniform float alpha; varying float edge,fadeR;
+        void main(){ gl_FragColor=vec4(color,alpha*fadeR*(1.-.75*edge)); }`);
+    const splash=wetMesh(RING,[-1,0,-1, 1,0,-1, 1,0,1, -1,0,1],`
+        attribute vec4 seed; uniform vec3 mid; uniform float clock,lid; varying vec2 uv2; varying float life;
+        ${DRY}
+        void main(){
+            float t=clock*(1.1+.5*seed.w)+seed.z, turn=floor(t); life=fract(t);
+            vec2 at=fract(seed.xy+vec2(.37,.61)*turn);
+            bool roof=seed.w<.3;
+            vec3 p=roof?vec3((at.x-.5)*15.,14.96,(at.y-.5)*15.):vec3((at.x-.5)*44.,.06,(at.y-.5)*44.);
+            uv2=position.xz; float r=.05+.17*life;
+            gl_Position=(!roof&&dry(p))?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p+position*r,1.);
+        }`,`
+        uniform vec3 color; uniform float alpha; varying vec2 uv2; varying float life;
+        void main(){ float d=length(uv2), ring=smoothstep(.62,.82,d)*(1.-smoothstep(.86,1.,d));
+            if(ring<.02)discard; gl_FragColor=vec4(color,alpha*1.3*ring*(1.-life)); }`);
+    function updateRain(dt){
+        shower.visible=rain>0;
+        splash.visible=rain>0 && !room() && floor!==3;
+        if(!shower.visible)return;
+        const far=camera.position.distanceTo(aim), want=Math.log2(Math.max(20,far*1.5));
+        // 範圍用固定級距，縮放鏡頭時雨不會跟著滑動。
+        if(Math.abs(want-Math.log2(rainU.span.value))>.65)rainU.span.value=2**Math.round(want);
+        const span=rainU.span.value, speed=span*(.26+.1*rain);
+        rainU.tilt.value=Math.min(.45,.04+wind*.018);
+        if(!calm){
+            const f=rainU.fall.value;
+            // 垂直方向乘上每滴不同的速度，累計值要夠大才回頭，回頭時才看不出跳動。
+            f.y-=dt*speed/span; f.x+=dt*speed/span*rainU.tilt.value;
+            if(f.y<-500)f.set(0,0,0);
+            rainU.clock.value=(rainU.clock.value+dt)%600;
+        }
+        rainU.mid.value.copy(aim); rainU.lid.value=room()?1e4:15;
+        rainU.px.value=1.5*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.clientHeight||900);
+        rainU.color.value.set('#6f8296').lerp(tint2.set('#c4d2e6'),dark);
+        rainU.alpha.value=.55+.15*rain;
+        shower.geometry.instanceCount=Math.ceil(RAIN*Math.min(1,.45+.55*rain));
+        splash.geometry.instanceCount=Math.ceil(RING*Math.min(1,.35+.65*rain));
+    }
+    const tint2=new T.Color();
     let last=performance.now();
     const eye = new T.Vector3(), aim = new T.Vector3();
     const ground=v=>Math.hypot(v.x,v.z)<93?0:world.alps.land(v.x,v.z-world.root.position.z);
@@ -613,20 +681,7 @@ function start() {
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
             projectPins();
         }
-        shower.visible=rain>0 && !room() && floor!==3;
-        if(shower.visible){
-            shower.position.copy(camera.position);
-            const count=Math.ceil(900*rain);
-            drops.setDrawRange(0,count);
-            if(!calm){
-                for(let i=0;i<count*3;i+=3){
-                    xyz[i]=(xyz[i]+20+dt*wind)%40-20;
-                    xyz[i+1]=xyz[i+1]<-20?20:xyz[i+1]-dt*18;
-                }
-                const pos=drops.attributes.position;
-                pos.clearUpdateRanges();pos.addUpdateRange(0,count*3);pos.needsUpdate=true;
-            }
-        }
+        updateRain(dt);
         renderer.render(scene,camera);
         if(!ready && prepared){
             ready=true;

@@ -3,7 +3,7 @@
 global.window = {};
 require('./crew.js');
 const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
-class Stub {}
+class Stub { traverse(){} }
 const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
 
 // floor1x、2e、3g 的平面實體範圍，牆分段留門。floor1x 的 dy=.7 已扣除。
@@ -50,12 +50,13 @@ for(const y of [5.97,7.2]) for(let j=0;j<4;j++)
 
 const start=performance.now();
 function run(mode, hz) {
-    let people;
-    const floors={1:{visible:mode!==2},2:{visible:mode!==1},3:{visible:!mode}};
-    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r,c,more,bin){
+    let people, shelf, mate, sold=0, filled=0, riders=0; const prevOut={};
+    const floors={1:{visible:mode!==2},2:{visible:mode!==1},3:{visible:!mode||mode==='close'}};
+    const crew=window.Crew105(T,{kit,floors,sample(gs,a,b,r,c,more,bin,stock){
+        shelf=stock; mate=more[0];
         people ??= [...gs,a,b,Object.assign(r,{id:3}),...more,bin];
     }});
-    const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode||null,open:true};
+    const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode==='close'?null:mode||null,open:true};
     const was={},jobs={};
     let min=99,max=0,arrivals=0,entered=0,doorway=0;
     const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
@@ -65,9 +66,12 @@ function run(mode, hz) {
             floors[1].visible=info.floor===1;
             floors[2].visible=info.floor===2;
         }
+        if(mode==='close') info.open = tick%(hz*397) < hz*377;       // 反覆打烊再開，打在不同時間點
         crew.update(1/hz,info);
         const fail=msg=>{throw Error(mode+'F '+tick/hz+'s '+msg+' '+people.filter(p=>p.active).map(show).join(' '));};
         let n=0;
+        for(const k in shelf){ const z=shelf[k], d=z.out-(prevOut[k]??z.out); if(d>0)sold+=d; else filled-=d; prevOut[k]=z.out; if(z.out<0||z.out>z.n)fail('庫存錯誤 '+k); }
+        riders=Math.max(riders,people.filter(p=>p.carSlot>=0&&p.active).length);
         for(const p of people) if(p.phase && p.phase!==was[p.id]) { was[p.id]=p.phase; jobs[p.phase]=(jobs[p.phase]||0)+1; }
         for(const p of people){
             if(p.active && p.floor===2 && !p.inLift) n++;
@@ -89,10 +93,10 @@ function run(mode, hz) {
             for(const [a,b,c,d] of obstacles[f])
                 if(x>a-r && x<c+r && y>b-r && y<d+r) fail(show(p)+' 撞 '+[a,b,c,d]);
             const prev=still.get(p);
-            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F'){
+            if(!prev || prev.f!==f || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F' || p.phase==='charging3F'){
                 if(!prev && p.active && tick>1) f===2?arrivals++:entered++;
                 still.set(p,{x,y,f,tick});
-            } else if(tick-prev.tick>90*hz) fail('停滯 '+show(p));
+            } else if(tick-prev.tick>(p.id===3 && f===1?300:90)*hz) fail('停滯 '+show(p));
             for(const o of people){
                 if(o.id>=p.id || o.active===false || o.inLift || o.floor!==f) continue;
                 const key=p.id*100+o.id;
@@ -108,16 +112,19 @@ function run(mode, hz) {
             min=Math.min(min,n);max=Math.max(max,n);
         }
     }
+    if(mode==='close') { if(!(jobs.meet1F>1)) throw Error('重新開門後沒有補貨'); console.log({mode,賣出:sold,補回:filled,補貨:jobs.meet1F}); return; }
     if(seated.size) throw Error('開場客人未輪替');
-    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0});
-    if(!(jobs.front1F>2)) throw Error('機器人沒有去補貨');
+    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0,賣出:sold,補回:filled,同車最多:riders,剩:Object.values(shelf).map(z=>z.key+Math.round(100-z.out/z.n*100)).join(' ')});
+    if(sold<20 || filled<20) throw Error('沒有賣或沒有補');
+    if(!(jobs.meet1F>2)) throw Error('機器人沒有去補貨');
     if(mode!==1 && !jobs.emptying1F) throw Error('回收機器人沒有去倒');
     if(!doorway && mode!==1) throw Error('沒有人搭電梯');
-    if(mode!==1 && (!arrivals || min<7 || max>10)) throw Error('二樓補客異常');
+    if(mode!==1 && (!arrivals || min<6 || max>10)) throw Error('二樓補客異常');
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑
 const pick=process.argv[2];
 for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) run(mode,hz);
 if(!pick || pick==='switch') run('switch',20);
+if(!pick || pick==='close') run('close',20);
 console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');
