@@ -535,8 +535,31 @@ function start() {
     }
     window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
+    let beat=0;
     const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
     if(life)scene.add(life.root);
+    // 同一個材質輪流給「單件」和「整批」模型用時，引擎每張畫面都要重新比對一次。
+    // 整批的改用一份「影子材質」：讀到的全是原本那份，改色、開燈照樣同步，只是分開記帳。
+    const shadows=new Map();
+    function splitMaterials(){
+        const owner=new Map();
+        scene.traverse(o=>{
+            const m=o.material;
+            if(!m || Array.isArray(m) || !o.isMesh || m.userData.shadowOf)return;
+            if(m.transparent && m.side===T.DoubleSide)m.forceSinglePass=true;      // 玻璃是平板，一次畫完就好，不必正反各畫一遍
+            const kind=(o.isInstancedMesh?1:0)+(o.instanceColor?2:0);
+            if(!owner.has(m))owner.set(m,kind);
+            if(owner.get(m)===kind)return;
+            const key=m.uuid+kind;
+            if(!shadows.has(key)){
+                const c=Object.create(m);
+                Object.defineProperty(c,'id',{value:1e6+shadows.size});
+                c.uuid=T.MathUtils.generateUUID(); c.userData={...m.userData,shadowOf:m};
+                shadows.set(key,c);
+            }
+            o.material=shadows.get(key);
+        });
+    }
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
@@ -644,23 +667,25 @@ function start() {
                 if(calm)w.alps.run(0,night,tint,dark,0);
                 dirty=true;
             }).catch(e=>{console.warn('遠山載入失敗',e);dispose(pending);})
-              .finally(()=>{prepared=true;grace=2;});
+              .finally(()=>{splitMaterials();prepared=true;grace=2;});
         }
         if(world){
             world.root.visible=wide;
             if(wide && !calm)world.alps.run(t*.001,night,tint,dark,0);
         }
-        if(crew){
+        // 人、車、鳥每秒更新六十到七十幾次就夠順；高更新率螢幕多出來的張數只轉鏡頭
+        beat+=dt; const live=beat>=.0115 || !ready, step=Math.min(.25,beat); if(live)beat=0;
+        if(crew && live){
             state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=open; state.night=night;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
             state.walkers=life && !floor ? life.walkers : null;
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
-            crew.update(dt,state);
+            crew.update(step,state);
         }
-        if(life){
+        if(life && live){
             Object.assign(lively,{hour,open,calm,show:wide,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
-            life.update(dt,lively);
+            life.update(step,lively);
             outdoor.river.night.value=dark; outdoor.river.sky.value.copy(tint);
         }
         front.update(dt,crew?.live,floor===0?0:crewFloors[floor],calm);
