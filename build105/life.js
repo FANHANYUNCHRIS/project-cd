@@ -51,7 +51,7 @@ window.Life105 = function (T, k) {
         c.box('black', 0, .24, 0, 1.46, .18, 3.10);
         c.geo('black', carSide(1.62, true));
         c.box('white', 0, 1.31, -.03, 1.68, .06, 1.18);
-        for (const x of [-.80, .80]) for (const z of [-1.15, 1.12]) c.box('white', x, 1.03, z, .055, .48, .07);
+        for (const x of [-.80, .80]) for (const z of [-1.15, 1.12]) c.geo('black', new T.BoxGeometry(.028, .42, .035).rotateX(-Math.sign(z)*.18).translate(x, .99, z));
         c.box('light', 0, .46, 2.24, 1.42, .06, .018); c.box('red', 0, .59, -2.211, 1.22, .045, .018);
         wheels(c, [-.78, .78], [-1.42, 1.40], .30);
     }, cap => {                                             // 車身單獨一批，每台自己的顏色
