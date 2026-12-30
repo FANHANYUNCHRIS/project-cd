@@ -6,15 +6,25 @@ const walls=new Function(src.slice(from,to)+';return obstacles')()[3];
 const kit={mat:new Proxy({},{get:()=>({clone:()=>({color:{setHex(){}}})})}),builder:()=>({group:{children:[]},many(){},done(){return {};}})}; class S{} const T={Vector3:S,Quaternion:S,Euler:S,Matrix4:S};
 function make(floor){let P,G;const floors={1:{visible:floor===1},2:{visible:false},3:{visible:floor===3}};const crew=window.Crew105(T,{kit,floors,pace:1,traceAll:true,sample(gs,a,b,r,c,more,bin,goods){P={baker:b,roaster:more[2],office:more[3],robot:r};G=goods;}});return {crew,k:crew.live.kitchen,floors,P:()=>P,G:()=>G,t:0,step(open){this.t+=.05;crew.update(.05,{open,floor, hour:open?12:22});}}}
 const fail=m=>{throw Error(m)};
-const shop=make(3);for(let i=0;i<72000;i++){shop.step(true);for(const p of Object.values(shop.P()))if(p.floor===3&&!p.hidden&&!p.inLift){for(const [a,b,c,d] of walls)if(p.x>a-.155&&p.x<c+.155&&p.y>b-.155&&p.y<d+.155&&!p.sit)fail(`${shop.t.toFixed(1)}s ${p.id} hit ${a},${b},${c},${d}`)}}
+const only3f=process.argv[2]==='3f';
+const shop=make(3);let idle=0,last={x:NaN,y:NaN,t:NaN};for(let i=0;i<72000;i++){shop.step(true);const baker=shop.P().baker,bc=baker.chef;if(!baker.hidden&&!baker.away&&!bc.step?.sit&&Math.hypot(baker.x-last.x,baker.y-last.y)<.001&&Math.abs(bc.t-last.t)<1e-8)idle+=.05;else idle=0;if(idle>6.001)fail(`${shop.t.toFixed(1)}s baker idle ${baker.x.toFixed(2)},${baker.y.toFixed(2)} at ${bc.step?.at} arrived=${bc.arrived} path=${bc.path.length} need=${JSON.stringify(bc.need)} t=${bc.t}/${last.t} step=${JSON.stringify(bc.step)} sit=${baker.sit} walk=${baker.walk} going=${bc.going} hidden=${baker.hidden} hallOwner=${JSON.stringify(shop.k.locks.hall)} self=${shop.k.locks.hall===baker}`);last={x:baker.x,y:baker.y,t:bc.t};for(const p of Object.values(shop.P()))if(p.floor===3&&!p.hidden&&!p.inLift){for(const [a,b,c,d] of walls)if(p.x>a-.155&&p.x<c+.155&&p.y>b-.155&&p.y<d+.155&&!p.sit)fail(`${shop.t.toFixed(1)}s ${p.id} hit ${a},${b},${c},${d}`)}}
 const k=shop.k, trace=k.trace.filter(e=>e.worker==='bake');
 const breadProof=k.traceStats['bake:proof:bread']||0;
-if(breadProof<2||breadProof%2)fail('bread must pass two proof stages per batch; observed '+breadProof);
+// 每批進烤箱前：放入、取出、放回、取出，剛好四次
+{let n=0,loads=0,prev='';for(const e of k.trace.filter(e=>e.worker==='bake'&&['proof','oven','island','cart','scale','mixer','decor','wrap'].includes(e.station))){if(e.station==='proof')n++;if(e.station==='oven'&&prev==='proof'){loads++;if(n!==4)fail('第 '+loads+' 批麵包進出發酵箱 '+n+' 次，應為 4');n=0;}prev=e.station;}if(loads<5)fail('一小時麵包只有 '+loads+' 批');}
 if(trace.some(e=>e.station==='proof'&&e.product==='cakes'))fail('cake entered proof box');
 const cooledCake=trace.findIndex(e=>e.station==='oven'&&e.product==='cakes'), decoratedCake=trace.findIndex(e=>e.station==='decor'&&e.product==='cakes');
 if(decoratedCake<0||cooledCake<0||decoratedCake<cooledCake)fail('cake frosting happened before cooling');
+const proofStart=trace.find(e=>e.station==='proof1-start'),proofDone=trace.find(e=>e.station==='proof1-done');
+if(!proofStart||!proofDone||proofDone.time-proofStart.time<39.95)fail('bread proof1 did not run for 40 seconds');
+if(!trace.some(e=>e.product==='cakes'&&e.time>proofStart.time&&e.time<proofDone.time&&['sink3','flour','scale','mixer','island','oven','cart','decor','fridge','cooling-start'].includes(e.station)))fail('cake work did not happen during bread proof1');
+const coolingStart=trace.find(e=>e.station==='cooling-start'&&e.product==='cakes'),decorEvent=trace.find(e=>e.station==='decor'&&e.product==='cakes');
+if(!coolingStart||!decorEvent||decorEvent.time-coolingStart.time<29.95)fail('cake cooling was shorter than 30 seconds');
 if(!(k.traceStats['roast:chaff:']||0)||!(k.traceStats['roast:sinkR:']||0))fail('roaster cleaning stages missing');
 for(const key of ['beans','bread','cakes','gifts'])if(k.stock[key]!==({beans:40,bread:54,cakes:28,gifts:12}[key])+k.made[key]-k.taken[key])fail(key+' stock does not reconcile');
+for(const [key,baseline] of Object.entries({bread:324,cakes:88,gifts:104}))if(k.made[key]<Math.ceil(baseline*.8))fail(`${key} output ${k.made[key]} below 80% of baseline ${baseline}`);
+console.log('One-hour bakery and roaster passed: bread proof stages='+breadProof+', cake proof stages=0, proof1 '+(proofDone.time-proofStart.time).toFixed(1)+'s, cake cooling '+(decorEvent.time-coolingStart.time).toFixed(1)+'s, cake preparation overlapped proof1.');
+if(!only3f){
 const counter=make(1);for(let i=0;i<72000;i++)counter.step(true);
 const orders=counter.crew.live.drinkOrders, made=counter.crew.live.drinksMade;
 if(!orders.length||!made)fail('no drinks ordered or made');
@@ -29,8 +39,8 @@ console.log('DEBUG drink share='+drinkShare.toFixed(3)+' retained='+orders.lengt
 if(avgWait>30)fail('average drink wait exceeded 30 seconds: '+avgWait.toFixed(1));
 if(orders.filter(o=>o.status==='expired').length/orders.length>.03)fail('more than 3% of retained drink tickets expired: '+orders.filter(o=>o.status==='expired').length+'/'+orders.length);
 console.log('Cashier checks='+counter.crew.live.checkoutStats.count+', maximum inactive='+counter.crew.live.checkoutStats.maxIdle.toFixed(1)+'s.');
-console.log('One-hour flow passed: bread proof stages='+breadProof+', cake proof stages=0, cooling before frosting, chaff and sink complete.');
 console.log('Drink tickets='+orders.length+', drinks completed='+made+', expired='+orders.filter(o=>o.status==='expired').length+', average wait='+avgWait.toFixed(1)+'s, maximum wait='+Math.max(...orders.map(o=>o.wait||0)).toFixed(1)+'s; stock reconciles.');
+}
 
 
 

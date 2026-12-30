@@ -8,7 +8,8 @@ window.Kitchen105 = function (opt) {
     const START = {beans:40, bread:54, cakes:28, gifts:12, raw:5, flour:2};
     const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0}, trace = [], traceStats = Object.create(null);
     const m = {};                                               // 設備現在的樣子，畫面照這個畫
-    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, warm:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartKind:'bread', boxes:0, kind:'bread'});
+    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, roasting:0, warm:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartBread:0, cartCake:0, cartKind:'bread', boxes:0, kind:'bread'});
+    const B = {bread:{stage:'none',timer:0},cake:{stage:'none',timer:0,cool:0},idleIndex:0,idleTimer:0,rackReady:false,proof1Logged:false};
 
     /* ---- 走道：節點和連線都避開家具，任何地方都找得到路去電梯 ---- */
     const N = {
@@ -31,6 +32,12 @@ window.Kitchen105 = function (opt) {
         const list = [to]; while (back[list[0]] && list[0] !== from) list.unshift(back[list[0]]);
         return list.map(n => ({x:N[n][0], y:N[n][1], n}));
     }
+    const BLOCKS = [[11.05,3.35,11.25,5.15],[7,4.68,9.3,5.12],[9.6,4.68,10.9,5.12],[11.35,4.62,13.35,5.12],[5.4,5.6,5.5,6.35],[5.4,7.35,5.5,14.4],[5.5,7.75,6.4,7.85],[7.6,7.75,11.9,7.85],[13.3,7.75,15.6,7.85],[10.3,7.85,10.4,14.4],[5.6,5.63,10.6,6.12],[10.7,5.63,12.85,6.22],[.45,7.4,1.05,9.9],[2.5,8.68,4.1,9.42],[3.05,12.3,3.95,13.2],[5.55,7.95,6.25,10.9],[7.3,8.7,8.5,10.3],[7.2,11.4,8.5,12.9],[5.6,13.35,6.5,14.2],[9.6,7.95,10.25,12.3],[14.65,7.95,15.55,11.4],[14.5,11.6,15.55,13.3],[12.4,9,13.3,11.4],[10.45,7.95,11.15,13.5],[11.9,13.75,13.9,14.2],[7.1,.5,7.6,2.6],[11.3,.45,11.65,2.9],[12.8,.45,13.15,2.9],...[5.05,8,10.95].map(x=>[x-.5,9.4,x+.5,12.2]),...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(y=>[x-.32,y-.32,x+.32,y+.32])),...[5.97,7.2].flatMap(y=>Array.from({length:4},(_,j)=>[5.23+j*1.2,y-.18,5.53+j*1.2,y+.18]))];
+    function clearLine(x,y,n) { const [tx,ty]=N[n]; for(const [a,b,c,d] of BLOCKS){ const dx=tx-x,dy=ty-y,steps=Math.ceil(Math.hypot(dx,dy)/.05); for(let i=1;i<steps;i++){const u=i/steps,px=x+dx*u,py=y+dy*u;if(px>a&&px<c&&py>b&&py<d)return false;} } return true; }
+    function routeFrom(p,node,to) { const prev=p.chef.lastSpot, off=Math.hypot(p.x-N[node][0],p.y-N[node][1]); let start=node;
+        if(off>.3 && (!prev || Math.hypot(p.x-prev.x,p.y-prev.y)>.3)){ let best=Infinity; for(const n in N){const d=Math.hypot(p.x-N[n][0],p.y-N[n][1]);if(d<best&&clearLine(p.x,p.y,n)){best=d;start=n;}} }
+        return [...(Math.hypot(p.x-N[start][0],p.y-N[start][1])>.02?[{x:N[start][0],y:N[start][1],n:start}]:[]),...route(start,to).slice(start===to?1:1)];
+    }
     const spot = (n, x, y, yaw) => ({n, x, y, yaw});
     const SPOT = {
         raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q), chaff:spot('R5',6.72,13.775,-Q), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,Q), wash:spot('B7',11.4,10.3,-Q), sink3:spot('B7',11.4,11.61,-Q), decor:spot('B7',12.1,10.4,Q),
@@ -50,47 +57,44 @@ window.Kitchen105 = function (opt) {
     /* at 站哪、t 幾秒、carry 走過去時手上拿什麼、hold 做的時候要占住、run(做到幾成) */
     const ROAST = [
         {at:'drum', t:6, skip:c => (c.roastBatches || 0) > 0, run:u => { m.warm = u; }, done:() => { m.warm = 1; }},
-        {at:'raw', t:4, out:1, done:() => { stock.raw--; }},
+        {at:'raw', t:4, out:1, done:() => { stock.raw--; m.roast=0; }},
         {at:'sort', t:12, carry:'k_beans', run:u => { m.sort = u; }, done:() => { m.sort = 0; }},
         {at:'hopper', t:4, carry:'k_beans', run:u => { m.hopper = u; }},
-        {at:'drum', t:9, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; }},
+        {at:'drum', t:9, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; m.roasting=1; }},
         {at:'drum', t:8, carry:'k_pick', run:u => { m.sample = u; }, done:() => { m.sample = 0; }},
-        {at:'drum', t:6, run:u => { m.roast = .72 + .28*u; }, done:() => { m.roast = 0; }},
-        {at:'drum', t:11, run:u => { m.cool = Math.max(.01, u); }, done:() => { m.cool = 0; m.roast = 0; }},
+        {at:'drum', t:6, run:u => { m.roast = .72 + .28*u; }, done:() => { m.roast = 1; }},
+        {at:'drum', t:11, run:u => { m.cool = Math.min(1, u); }, done:() => { m.cool = 0; m.roasting=0; }},
         {at:'chaff', t:6, skip:c => (c.roastBatches || 0) % 2 === 0, carry:'k_bucket', run:u => { m.chaff = u; }, done:() => { m.chaff = 0; }},
         {at:'sinkR', t:4, skip:c => (c.roastBatches || 0) % 2 === 0, run:u => { m.sinkR = u; }, done:() => { m.sinkR = 0; }},
         {at:'pack', t:12, carry:'k_brown', run:u => { m.bags = part(u, 12); }, done:() => { m.bags = 0; }},
         {at:'shelf', t:6, carry:'k_bags', hold:['roast'], run:(u, c) => put(c, u, {beans:12}), done:c => { c.roastBatches = (c.roastBatches || 0) + 1; }}
     ];
-    const BAKE = [
-        {at:'wash', t:4, run:u=>{m.handWash=u;}, done:()=>{m.handWash=0;}},
-        {at:'flour', t:4, done:() => { stock.flour--; m.kind = stock.bread/CAP.bread <= stock.cakes/CAP.cakes + .08 ? 'bread' : 'cakes'; }},
-        {at:'scale', t:8, carry:'k_sack', run:u => { m.weigh = u; }, done:() => { m.weigh = 0; }},
-        {at:'mixer', t:12, carry:'k_bowl', run:u => { m.mix = Math.max(.01, u); }, done:() => { m.mix = 0; }},
-        {at:'proof', t:4, skip:() => m.kind !== 'bread', carry:'k_dough', run:u => { m.proof = u; m.proofLight = 1; }, done:() => { m.proof = 0; m.proofLight = 0; }},
-        {at:'sink3', t:5, skip:() => m.kind !== 'cakes', run:u => { m.handWash=u; }, done:() => { m.handWash=0; }},
-        {at:'scale', t:6, skip:() => m.kind !== 'cakes', carry:'k_sack', run:u=>{m.weigh=u;}, done:()=>{m.weigh=0;}},
-        {at:'mixer', t:9, skip:() => m.kind !== 'cakes', carry:'k_bowl', run:u=>{m.mix=u;}, done:()=>{m.mix=0;}},
-        {at:'island', t:13, carry:'k_dough', run:u => { m.dough = Math.max(.01, u); }, done:() => { m.dough = 0; }},
-        {at:'proof', t:4, skip:() => m.kind !== 'bread', carry:'k_dough', run:u => { m.proof = u; m.proofLight = 1; }, done:() => { m.proof = 0; m.proofLight = 0; }},
-        {at:'oven', t:3, carry:'k_raw', done:() => { m.oven = m.kind; m.bake = 0; }},
-        {at:'cart', t:3, skip:() => !m.cart, run:(u, c) => { c.had ??= m.cart; m.cart = c.had - part(u, c.had); }},
-        {at:'wrap', t:9, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', skip:c => !c.had || m.cartKind === 'cakes', run:u => { m.boxes = part(u, 6); }, done:() => { m.boxes = 0; }},
-        {at:'decor', t:16, carry:'k_cakes', skip:c => !c.had || m.cartKind !== 'cakes', run:u => { m.frosting = u; m.turn = u; }, done:() => { m.frosting = 0; m.turn = 0; }},
-        {at:() => m.cartKind === 'cakes' ? 'fridge' : 'hall', t:6, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', hold:['hall'], skip:c => !c.had,
-            run:(u, c) => put(c, u, m.cartKind === 'cakes' ? {cakes:20, gifts:5} : {bread:30, gifts:7}), done:c => { c.had = undefined; }},
-        {at:'oven', t:3, wait:() => m.bake >= 1, done:() => { m.cartKind = m.oven || 'bread'; m.oven = ''; }},
-        {at:'cart', t:4, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', run:u => { m.cart = part(u, 24); }}
-    ];
+    const bakeItem = (at,t,extra={}) => ({at,t,...extra});
+    const bakePlan = (c, items) => { c.bakePlan=items; c.bakeIndex=0; };
+    function nextBake(c) {
+        if (c.bakePlan && c.bakeIndex<c.bakePlan.length) return c.bakePlan[c.bakeIndex];          // 做完才往下一步，中途被打斷會重來
+        c.bakePlan=null; c.bakeIndex=0;
+        const bread=B.bread, cake=B.cake;
+        if(m.oven && m.bake>=1) return bakeItem('oven',3,{wait:()=>m.bake>=1,done:()=>{m.cartKind=m.oven;if(m.oven==='bread')m.cartBread+=24;else m.cartCake+=24;m.cart=m.cartBread+m.cartCake;m.oven='';m.bake=0;B.rackReady=true;}});
+        if(B.rackReady) return bakeItem('cart',4,{carry:m.cartCake?'k_cakes':'k_bread',done:()=>{B.rackReady=false;if(m.cartCake){B.cake.stage='cooling';B.cake.cool=0;trace.push({worker:'bake',station:'cooling-start',product:'cakes',time:simTime});}if(m.cartBread){B.bread.stage='cooling';B.bread.timer=0;}}});
+        if(!m.oven && bread.stage==='proof2' && bread.timer>=30){bakePlan(c,[bakeItem('proof',3,{carry:'k_raw',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('oven',3,{carry:'k_raw',done:()=>{bread.stage='baking';m.oven='bread';m.bake=0;}})]);return nextBake(c);}
+        if(!m.oven && cake.stage==='molded'){bakePlan(c,[bakeItem('island',2,{carry:'k_raw'}),bakeItem('oven',3,{carry:'k_raw',done:()=>{cake.stage='baking';m.oven='cakes';m.bake=0;}})]);return nextBake(c);}
+        if(bread.stage==='proof1' && bread.timer>=40){bakePlan(c,[bakeItem('proof',3,{carry:'k_dough',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('island',13,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;bread.stage='proof2-load';m.proofLight=0;m.proof=0;}}),bakeItem('proof',3,{carry:'k_dough',done:()=>{bread.stage='proof2';bread.timer=0;m.proofLight=1;m.proof=0;trace.push({worker:'bake',station:'proof2-start',product:'bread',time:simTime});}})]);return nextBake(c);}
+        if(cake.stage==='cooling' && cake.cool>=30 && m.cartCake>0){bakePlan(c,[bakeItem('cart',3,{carry:'k_cakes'}),bakeItem('decor',16,{carry:'k_cakes',run:u=>{m.frosting=u;m.turn=u;},done:()=>{m.frosting=0;m.turn=0;}}),bakeItem('fridge',6,{carry:'k_cakes',run:(u,x)=>put(x,u,{cakes:28,gifts:8}),done:()=>{cake.stage='none';cake.cool=0;m.cartCake=0;m.cart=m.cartBread;}})]);return nextBake(c);}
+        if(m.cartBread>0 && (bread.stage==='cooling' || bread.stage==='none')){bakePlan(c,[bakeItem('cart',3,{carry:'k_bread'}),bakeItem('wrap',9,{carry:'k_bread',run:u=>m.boxes=part(u,6),done:()=>m.boxes=0}),bakeItem('hall',6,{carry:'k_bread',hold:['hall'],run:(u,x)=>put(x,u,{bread:30,gifts:7}),done:()=>{bread.stage='none';m.cartBread=0;m.cart=m.cartCake;}})]);return nextBake(c);}
+        if(bread.stage==='none' && stock.bread<CAP.bread-20 && stock.flour>0){bakePlan(c,[bakeItem('wash',4,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',4,{done:()=>{stock.flour--;m.kind='bread';}}),bakeItem('scale',7,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',10,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('proof',3,{carry:'k_dough',run:u=>{m.proof=u;m.proofLight=1;},done:()=>{bread.stage='proof1';bread.timer=0;m.proof=0;m.proofLight=1;trace.push({worker:'bake',station:'proof1-start',product:'bread',time:simTime});}})]);return nextBake(c);}
+        if(cake.stage==='none' && stock.cakes<8 && stock.flour>0){bakePlan(c,[bakeItem('sink3',5,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',3,{done:()=>{stock.flour--;m.kind='cakes';}}),bakeItem('scale',6,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',9,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('island',7,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;cake.stage='molded';}})]);return nextBake(c);}
+        const at=['sink3','island','flour'][B.idleIndex++%3];return bakeItem(at,5,{run:u=>{B.idleTimer=u;if(at==='sink3')m.handWash=u;if(at==='island')m.dough=u;},done:()=>{B.idleTimer=0;m.handWash=0;m.dough=0;}});
+    }
     const OFFICE = [{at:'desk', t:40, sit:1}, {at:'tea', t:6}];
-    const LIST = {roast:ROAST, bake:BAKE, office:OFFICE};
+    const LIST = {roast:ROAST, bake:[], office:OFFICE};
     const inRoast = n => n[0] === 'R' || n[0] === 'E';
     const chefs = [];
     function hire(p, kind) {
         const c = p.chef = {kind, i:0, step:null, path:[], node:'', t:0, put:{}, held:0, going:false, wcIn:{roast:55, bake:120, office:25}[kind], restIn:{roast:260, bake:170, office:1e9}[kind], bagIn:{roast:1e9, bake:1e9, office:95}[kind]};
         chefs.push(p); return c;
     }
-    const home = kind => SPOT[value(LIST[kind][0].at)];
+    const home = kind => kind === 'bake' ? SPOT.proof : SPOT[value(LIST[kind][0].at)];
     function value(v, c) { return typeof v === 'function' ? v(c) : v; }
     function sit(p, node) { const c = p.chef; free(p); Object.assign(c, {i:0, step:null, path:[], node, t:0, put:{}, had:undefined, held:0, going:false, arrived:false, after:null}); p.hidden = false; p.carry = ''; }
     const full = kind => kind === 'roast' ? stock.beans > CAP.beans - 12 : kind === 'bake' ? stock.bread > CAP.bread - 20 && stock.cakes > CAP.cakes - 14 && !m.cart : false;
@@ -100,23 +104,30 @@ window.Kitchen105 = function (opt) {
         const c = p.chef, list = LIST[c.kind];
         if (c.after) { const s = c.after; c.after = null; return s; }
         if (c.i >= list.length) c.i = 0;
-        if (!quick && (!c.i || c.kind === 'office')) {
+        const busy = c.kind === 'bake' && (c.bakePlan && c.bakeIndex < c.bakePlan.length || B.rackReady || m.oven && m.bake >= 1);      // 手上的事做完、烤箱沒在等，才離開
+        if (!quick && !busy && (!c.i || c.kind === 'office')) {
+            if (c.wcIn < 0 && !locks.wc3) { c.wcIn = 330 + rnd()*260; return {at:'wc', t:15 + rnd()*8, hold:['wc3'], hide:1, errand:1}; }
             const key = c.kind === 'roast' ? 'raw' : 'flour';
             if (c.kind !== 'office' && stock[key] < 1) {
-                if (locks.back || locks.hall) return {at:'scale', t:4, errand:1};
+                if (locks.back || locks.hall) return {at:c.kind === 'bake' ? 'island' : 'drum', t:4, errand:1};
                 c.after = {at:key, t:5, carry:'k_sack', done:() => { stock[key] = CAP[key]; }}; return {at:'store', t:6, hold:['back','hall'], keepWhileWorking:1, errand:1};
             }
             if (c.wcIn < 0 && !locks.wc3) { c.wcIn = 330 + rnd()*260; return {at:'wc', t:15 + rnd()*8, hold:['wc3'], hide:1, errand:1}; }
             if (c.bagIn < 0 && !locks.back) { c.bagIn = 300 + rnd()*200; c.after = {at:'desk', t:25, carry:'k_box', sit:1}; return {at:'store', t:6, hold:['back'], errand:1}; }
+            // 架子滿了也不一直坐著：休息一次，接著整理機器、洗工具，再休息
+            if (c.kind === 'roast' && full('roast') && c.restIn >= 0 && (c.tidy = (c.tidy || 0) + 1) % 4) return {at:['sort','chaff','sinkR'][c.tidy % 4 - 1], t:9, errand:1, run:c.tidy % 4 === 3 ? u => { m.sinkR = u < 1 ? u : 0; } : undefined};
             if ((c.restIn < 0 || full(c.kind)) && c.kind !== 'office' && !locks.sofa) { c.restIn = 260 + rnd()*200; return {at:c.kind === 'bake' ? 'sofa1' : 'sofa2', t:35, sit:1, hold:['sofa'], errand:1}; }
         }
         if (quick && c.kind !== 'office' && !c.i) { const key = c.kind === 'roast' ? 'raw' : 'flour'; if (stock[key] < 1) stock[key] = CAP[key]; }
+        if (c.kind === 'bake') return nextBake(c);
         if (!c.i && full(c.kind)) return {at:list[0].at, t:4, errand:1};
         for (let n = 0; n < list.length; n++) { const s = list[c.i]; if (!s.skip || !s.skip(c)) return s; c.i = (c.i + 1) % list.length; }
         return list[c.i = 0];
     }
     function begin(p, quick) {
-        const c = p.chef, s = choose(p, quick); c.step = s; c.t = 0; c.put = {}; c.held = 0;
+        const c = p.chef; let s = choose(p, quick);
+        if(c.kind==='bake' && !quick && s.hold?.includes('hall') && locks.hall && locks.hall!==p){c.after=s;s={at:'island',t:4,errand:1,run:u=>m.dough=u,done:()=>m.dough=0};}
+        c.step = s; c.t = 0; c.put = {}; c.held = 0;
         c.spot = SPOT[value(s.at, c)]; c.carry = value(s.carry, c) || '';
         c.need = [...(s.hold || [])];
         // 進出烘豆室、去右邊豆架時，跟機器人錯開
@@ -129,9 +140,9 @@ window.Kitchen105 = function (opt) {
         if (s.wait && !s.wait()) return false;
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
-        const event = {worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(value(s.at,c))?m.cartKind:value(s.at,c)==='oven'?(m.oven||m.kind):m.kind):'', station:value(s.at,c), t:c.t};
-        trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1;
-        s.done?.(c); if (s.keepWhileWorking) free(p); if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
+        const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
+        event.time=simTime; trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
+        s.done?.(c); if (s.keepWhileWorking || s.hold) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
     // 有在看三樓：真的走過去。move 是 crew.js 的走路、站定函式
@@ -141,7 +152,7 @@ window.Kitchen105 = function (opt) {
         if (!c.step) begin(p, open === false);
         if (!c.going) {
             if (!grab(c.need, p)) { move.idle(p, dt, undefined, 0); return; }
-            c.going = true; c.path = c.node === c.spot.n && Math.hypot(p.x - c.spot.x, p.y - c.spot.y) < .02 ? [] : [...route(c.node, c.spot.n), c.spot];
+            c.going = true; c.path = c.node === c.spot.n && Math.hypot(p.x - c.spot.x, p.y - c.spot.y) < .02 ? [] : [...routeFrom(p, c.node, c.spot.n), c.spot];
             p.carry = c.carry; p.hidden = false; c.arrived = false;
         }
         if (c.path.length) {
@@ -184,26 +195,27 @@ window.Kitchen105 = function (opt) {
     }
     // 下班：從現在的位置走回走廊
     function exit(p) {
-        const c = p.chef; let from = c.node, best = Infinity;
-        // Close may interrupt a walk between two graph nodes. Start the exit from the
-        // nearest real node to the worker's current position, never from the next target.
-        for (const n in N) { const d = Math.hypot(N[n][0] - p.x, N[n][1] - p.y); if (d < best) { best = d; from = n; } }
-        const list = route(from, 'C0').map(q => [q.x, q.y]); sit(p, 'H1'); p.fade = 1; return list;
+        const c = p.chef, path = routeFrom(p, c.node, 'C0').map(q => [q.x, q.y]); sit(p, 'H1'); p.fade = 1; return path;
     }
     const enter = () => ['C0','SD','HX','H1'].map(n => [...N[n]]);
 
     let open = null;
+    let simTime=0;
     function tick(dt, isOpen) {
         if (open !== isOpen) {
             open = isOpen; const beans = stock.beans; clean();
-            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cart = 24; for (const p of chefs) { free(p); Object.assign(p.chef, {i:0, step:null, after:null, put:{}, had:undefined, going:false}); } }
+            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cartBread=24; m.cartCake=0; m.cart=24; for (const p of chefs) { free(p); Object.assign(p.chef, {i:0, step:null, after:null, put:{}, had:undefined, going:false, bakePlan:null, bakeIndex:0}); if(p.chef.kind==='roast')p.chef.roastBatches=0; } Object.assign(B,{bread:{stage:'none',timer:0},cake:{stage:'none',timer:0,cool:0},idleIndex:0,idleTimer:0,rackReady:false,proof1Logged:false}); }
             else Object.assign(stock, {bread:0, cakes:0, gifts:0});              // 麵包蛋糕收走，封好的豆子留在架上
         }
         if (m.oven) m.bake = Math.min(1, m.bake + dt*pace/20);
+        simTime+=dt;
+        if(B.bread.stage==='proof1'||B.bread.stage==='proof2') { B.bread.timer+=dt*pace; m.proof=Math.min(1,B.bread.timer/(B.bread.stage==='proof1'?40:30)); m.proofLight=1; if(B.bread.stage==='proof1'&&B.bread.timer>=40&&!B.proof1Logged){B.proof1Logged=true;trace.push({worker:'bake',station:'proof1-done',product:'bread',time:simTime});} }
+        if(B.cake.stage==='cooling') B.cake.cool+=dt*pace;
+        if(B.bread.stage==='cooling') B.bread.timer+=dt*pace;
     }
     clean(); Object.assign(stock, START);
     const take = (key, n) => { n = Math.min(n, stock[key]); stock[key] -= n; taken[key] += n; return n; };
-    return {stock, made, taken, trace, traceStats, m, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
+    return {stock, made, taken, trace, traceStats, m, B, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
 };
 
 /* 三樓會變的東西。架上的貨用固定的位置、只改要畫幾個；會動的零件只在看三樓時更新。 */
@@ -224,8 +236,8 @@ window.Kitchen105View = function (T, k, K) {
     const gifts = mix(['禮盒0','禮盒1'], seq(16, i => [8.2 + (i % 4)*.3, 1.6 + (i/8 | 0)*.138, i % 8 < 4 ? 5.99 : 5.75]), .88);
     const cakes = mix(['蛋糕0','蛋糕1'], seq(36, i => [11.0 + (i % 6)*.32, [1.42,.98,.54][i/12 | 0], i % 12 < 6 ? 6.07 : 5.82]), .95);
     const bags = mix(['豆袋0','豆袋1'], seq(12, i => [7.62 + (i % 4)*.19, .9, 9.98 + (i/4 | 0)*.12, 0]));
-    const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(24, i => [10.66 + (i % 2)*.28, .167 + (9 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
-    const cartCake = mix(['蛋糕0','蛋糕1'], seq(24, i => [10.66 + (i % 2)*.28, .167 + (9 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
+    const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(24, i => [10.66 + (i % 2)*.28, .95 + (i/4 | 0)*.12, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
+    const cartCake = mix(['蛋糕0','蛋糕1'], seq(24, i => [10.66 + (i % 2)*.28, .167 + (i/4 | 0)*.12, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
     const boxes = mix(['禮盒0','禮盒1'], seq(6, i => [10.72 + (i % 2)*.02, .9, 8.16 + i*.3, Q]));
 
     /* ---- 會動的零件 ---- */
@@ -257,15 +269,20 @@ window.Kitchen105View = function (T, k, K) {
     // New kitchen effects share three instanced draw batches.
     const proofBalls = many(dough, 12, new T.SphereGeometry(.075, 10, 8));
     const turntable = many(k.mat.steel, 2, new T.CylinderGeometry(.28, .28, .025, 20));
+    const turnCake = many(dough, 1, new T.CylinderGeometry(.16, .16, .11, 18));
     const fluids = many(M('kitchen-flow', 0x8b5b3c, {transparent:true, opacity:.7}), 24, new T.SphereGeometry(.035, 8, 6));
+    const counter = new T.Group(); counter.name='一樓咖啡流與蒸氣';
+    const counterFlowMat=M('counter-flow',0x8b5b3c,{transparent:true,opacity:.7}), counterBalls=seq(12,i=>{const o=new T.Mesh(new T.SphereGeometry(.035,8,6),counterFlowMat);counter.add(o);o.visible=false;return o;});
     const fx = root.children.filter(o => o !== b.group), show = (o, on) => { if (o.visible !== on) o.visible = on; };
     let clock = 0;
     function counts() {
-        beans(S.beans); bread(S.bread); gifts(S.gifts); cakes(S.cakes); bags(m.bags); boxes(m.boxes); cartBread(m.cartKind === 'cakes' ? 0 : m.cart); cartCake(m.cartKind === 'cakes' ? m.cart : 0);
+        beans(S.beans); bread(S.bread); gifts(S.gifts); cakes(S.cakes); bags(m.bags); boxes(m.boxes); cartBread(m.cartBread); cartCake(m.cartCake);
         tubs.forEach((o, i) => { const u = Math.max(0, Math.min(1, S.raw/4 - i)); show(o, u > 0); o.position.y = Y + .36 + .44*u; });
     }
     function update(dt, floor) {
-        root.visible = floor === 3; if (!root.visible) return;
+        root.visible = floor === 3;
+        for(let i=0;i<12;i++){const coffee=i<6&&m.coffee>0,steam=i>=6&&m.steam>0,o=counterBalls[i],u=(i%6)/6,on=coffee||steam;o.visible=on;if(on){o.position.set(6.55+.025*Math.sin(clock*7+i),coffee?1.25-.2*u:1.18+.36*u,5.995+.018*Math.cos(i));const s=coffee?.55:.62;o.scale.setScalar(s);}}
+        if (!root.visible) {clock+=dt;return;}
         clock += dt; counts();
         // 挑豆機：豆子排隊往前滾，壞豆被吹到旁邊
         const on = m.sort > 0 && m.sort < 1; sorter.count = on ? 72 : 0; bad.count = on ? 9 : 0;
@@ -276,7 +293,7 @@ window.Kitchen105View = function (T, k, K) {
         }
         // 烘豆機：入料斗變少、窗裡的豆子翻滾，顏色由綠轉棕，爐火亮
         show(hop, m.hopper > .02); hop.position.y = Y + 1.56 + .31*m.hopper; const s = .52 + .48*m.hopper; hop.scale.set(s, 1, s);
-        const roasting = m.roast > 0; if (m.hopper > 0 || roasting || m.cool > 0) hot.color.copy(RAW).lerp(BROWN, Math.min(1, Math.max(m.roast,m.cool)*1.25));
+        const roasting = m.roasting > 0; if (m.hopper > 0 || m.roast > 0 || m.cool > 0) hot.color.copy(RAW).lerp(BROWN, Math.min(1, Math.max(m.roast,m.cool)*1.25));
         sight.emissiveIntensity = roasting || m.warm ? .28 + .07*Math.sin(clock*7) : 0; drum.count = roasting ? 54 : 0;
         if (roasting) {
             for (let i = 0; i < 54; i++) { const r = .15*Math.sqrt(rand[i]), a = clock*(2.6 + rand[i + 60]) + i*2.4, x = r*Math.cos(a), y = r*Math.sin(a); place(drum, i, 7.6 + x, 1.05 + (y > .03 ? .03 - (y - .03)*.5 : y) + x*.35*(y < 0 ? 1 : .3), 12.236, a, .021, .015, .010); }
@@ -297,9 +314,9 @@ window.Kitchen105View = function (T, k, K) {
         const fire = m.oven ? 1 : 0; glow.emissiveIntensity += (fire*(.55 + .06*Math.sin(clock*3)) - glow.emissiveIntensity)*Math.min(1, dt*3); for (const f of flame) show(f, glow.emissiveIntensity > .02);
         risen.count = fire*8; if (fire) { const z = .62 + .45*m.bake; for (let i = 0; i < 8; i++) place(risen, i, 14.462, .23 + .41*(1 + (i/4 | 0)) + .10, 12.2 + (i % 4)*.23, 0, .18, z, z); risen.instanceMatrix.needsUpdate = true; }
         proofBalls.count = m.proofLight ? 12 : 0; if (proofBalls.count) { const size=.55+.5*m.proof; for(let i=0;i<12;i++) place(proofBalls,i,15.08+(i%3-.95)*.13,.67+Math.floor(i/3)*.13*size,11.025+(Math.floor(i/3)-1.5)*.11,0,.55*size,.5*size,.55*size); proofBalls.instanceMatrix.needsUpdate=true; }
-        turntable.count = m.frosting ? 2 : 0; if(turntable.count){ place(turntable,0,11.65,.93,11.45,clock*1.7,1,1,1); place(turntable,1,11.65,1.02,11.45,clock*1.7,.58,.75,.58); turntable.instanceMatrix.needsUpdate=true; }
-        fluids.count = m.sinkR || m.handWash || m.steam || m.coffee ? 24 : 0; if(fluids.count){ for(let i=0;i<24;i++){ const coffee=i<6&&m.coffee, steam=i>=6&&i<12&&m.steam, hand=i>=12&&i<18&&m.handWash, water=i>=18&&m.sinkR; const u=(i%6)/6, x=coffee?6.55:steam?6.55:hand?10.8:9.925, z=coffee?6.86:steam?6.86:hand?10.3:8.225; const yy=coffee?1.25-.2*u:steam?1.18+.36*u:hand?1.17-.24*u:.98-.2*u; place(fluids,i,x+.025*Math.sin(clock*7+i),yy,z+.018*Math.cos(i),0,coffee?.55:steam?.55:.5,coffee?.55:steam?.7:.55,coffee?.55:steam?.55:.5); } fluids.instanceMatrix.needsUpdate=true; }
+        turntable.count = m.frosting ? 2 : 0; turnCake.count=m.frosting?1:0; if(turntable.count){ place(turntable,0,12.85,.93,11.02,clock*1.7,1,1,1); place(turntable,1,12.85,1.02,11.02,clock*1.7,.58,.75,.58); turntable.instanceMatrix.needsUpdate=true; place(turnCake,0,12.85,1.10,11.02,clock*1.7,1,1,1);turnCake.instanceMatrix.needsUpdate=true; }
+        fluids.count = m.sinkR || m.handWash ? 12 : 0; if(fluids.count){ for(let i=0;i<12;i++){ const hand=i<6&&m.handWash, u=(i%6)/6, x=hand?10.8:9.925, z=hand?10.3:8.225, yy=hand?1.17-.24*u:.98-.2*u; place(fluids,i,x+.025*Math.sin(clock*7+i),yy,z+.018*Math.cos(i),0,.5,.55,.5); } fluids.instanceMatrix.needsUpdate=true; }
     }
     counts(); for (const o of fx) o.castShadow = false;
-    return {root, update};
+    return {root, counter, update};
 };
