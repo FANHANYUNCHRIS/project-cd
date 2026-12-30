@@ -602,8 +602,31 @@ def job1(t):
         for n, l in items(i): put(n, [l])
     return got
 
+def clean_glasses(n, A, B):
+    # 只清掉鏡片內孤立的眼睛殘影和遠側鏡框外的碎邊。座標為各方向格內像素。
+    from scipy import ndimage as ndi
+    for d in (0, 1, 2, 6, 7):
+        a = A[:, d*432:(d+1)*432, 3]
+        m = B[:, d*432:(d+1)*432]
+        label, count = ndi.label(a > 35, np.ones((3, 3)))
+        if not count:
+            continue
+        sizes = np.bincount(label.ravel())
+        main = 1 + sizes[1:].argmax()
+        keep = label == main
+        if d in (1, 7):
+            # 遠側鏡腳不能穿出臉部，依原圖鏡框外緣裁去多餘部分。
+            if d == 1:
+                keep[:, 301 if n != '鏡-方框眼鏡' else 304:] = False
+            else:
+                keep[:, :129 if n == '鏡-眼鏡' else 128] = False
+        a[~keep] = 0
+        m[a == 0] = 0
+
 def save(t):
-    n, A, B = t; Image.fromarray(A).save(OUT + n + '.webp', quality=92, method=4); Image.fromarray(B * 20).save(OUT + n + '.png', optimize=True)
+    n, A, B = t
+    if n.startswith("鏡-"): clean_glasses(n, A, B)
+    Image.fromarray(A).save(OUT + n + '.webp', quality=92, method=4); Image.fromarray(B * 20).save(OUT + n + '.png', optimize=True)
 
 if __name__ == '__main__':
     has = lambda n: os.path.exists(RAW + n + '.jpeg') or os.path.exists(RAW + n + '.webp')

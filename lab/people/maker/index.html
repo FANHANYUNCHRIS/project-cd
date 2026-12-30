@@ -1411,7 +1411,7 @@
   PALETTES.hat = PALETTES.apron; PALETTES.mask = PALETTES.shirt; PALETTES.scarf = PALETTES.apron; PALETTES.glasses = PALETTES.apron; PALETTES.bag = PALETTES.pants;
   // 桌面版把圖都包進 OFFICE_DATA，網頁版照檔名去拿
   var OFFICE_DATA = null;
-  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/成品/' + name + '.' + ext + '?v=15'; }
+  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/成品/' + name + '.' + ext + '?v=16'; }
 
   var CHARS = [
     {
@@ -1972,7 +1972,16 @@
   function drawView(ctx, dir, x0, scale, sourceForLayer, baseOverride) {
     scale = scale || 1;
     var activeBase = baseOverride || baseImg, pose = activeBase.pose;
-    activeBase.images.forEach(function (l) {
+    var ordered = activeBase.images;
+    // 面向前方及左側時，做事的手在背帶前方。坐姿的桌面手仍在桌前層之上。
+    if ((pose === '做事' || pose === '坐著') && [0, 6, 7].includes(dir)) {
+      var bag = ordered.findIndex(function (layer) { return /^包-/.test(layer.id); });
+      if (bag > 0 && /^臂-做-/.test(ordered[bag - 1].id)) {
+        ordered = ordered.slice();
+        ordered.splice(bag - 1, 0, ordered.splice(bag, 1)[0]);
+      }
+    }
+    ordered.forEach(function (l) {
       var supplied = sourceForLayer && sourceForLayer(l);
       var cv = supplied || (canManipulatePixels ? tint(l, dir) : null);
       var from = cv || l[0], sourceCellW = supplied ? from.width : cellW * scale;
@@ -2038,7 +2047,7 @@
   function highAssetUrl(id, dir, ext) {
     var file = encodeURIComponent(id + '-' + dir + '.' + ext);
     var root = OFFICE_DATA ? 'https://fanhanyunchris.github.io/project-cd/lab/people/maker/人物/高清/' : '人物/高清/';
-    return root + file + '?v=15';
+    return root + file + '?v=16';
   }
 
   function loadHighImage(id, dir, ext, left) {      // 沒載到就再試兩次
