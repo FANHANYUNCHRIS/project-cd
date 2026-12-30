@@ -32,15 +32,31 @@ window.Life105 = function (T, k) {
     }
     const paint = ['#f4f4f2', '#c6c9cd', '#25272b', '#f4f4f2', '#8b9096', '#25272b'];
     const wheels = (c, xs, zs, r = .33) => { for (const x of xs) for (const z of zs) { c.geo('black', new T.CylinderGeometry(r, r, .22, 14).rotateZ(Math.PI/2).translate(x, r, z)); c.geo('steel', new T.CylinderGeometry(r*.55, r*.55, .25, 10).rotateZ(Math.PI/2).translate(x, r, z)); } };
+    const carSide = (width, glass = false) => {
+        const s = new T.Shape();
+        if (glass) {
+            s.moveTo(-1.55, .78); s.lineTo(-1.12, 1.08); s.quadraticCurveTo(-.96, 1.27, -.64, 1.27);
+            s.lineTo(.56, 1.27); s.quadraticCurveTo(.86, 1.27, 1.10, 1.08); s.lineTo(1.55, .80); s.closePath();
+        } else {
+            s.moveTo(-2.22, .24); s.lineTo(-1.85, .24); s.lineTo(-1.85, .34); s.absarc(-1.42, .34, .43, Math.PI, 0, true);
+            s.lineTo(.97, .34); s.absarc(1.40, .34, .43, Math.PI, 0, true);
+            s.lineTo(2.22, .26); s.lineTo(2.08, .62); s.lineTo(1.72, .77);
+            s.quadraticCurveTo(1.40, .91, 1.13, 1.12); s.quadraticCurveTo(.92, 1.30, .60, 1.30);
+            s.lineTo(-.67, 1.30); s.quadraticCurveTo(-.96, 1.28, -1.13, 1.10);
+            s.lineTo(-1.67, .74); s.lineTo(-2.10, .60); s.closePath();
+        }
+        const g = new T.ExtrudeGeometry(s, {depth:width, bevelEnabled:false, curveSegments:5});
+        g.translate(0, 0, -width/2); g.rotateY(Math.PI/2); return g;
+    };
     const bodyPaint = k.mat.white.clone(); bodyPaint.name = 'carPaint'; bodyPaint.color.set('#ffffff');
     const carPool = pool('園區轎車', 24, c => {
         c.box('footShade', 0, .012, 0, 2.05, .004, 4.75);
-        c.box('black', 0, .70, -.15, 1.54, .44, 2.35);
-        c.box('glass', 0, .73, -.15, 1.56, .36, 1.80);
+        c.box('black', 0, .24, 0, 1.46, .18, 3.10);
+        c.geo('glass', carSide(1.48, true));
         c.box('light', 0, .46, 2.24, 1.42, .06, .06); c.box('red', 0, .52, -2.24, 1.46, .06, .06);
-        wheels(c, [-.84, .84], [-1.38, 1.42]);
+        wheels(c, [-.84, .84], [-1.42, 1.40]);
     }, cap => {                                             // 車身單獨一批，每台自己的顏色
-        const b = k.builder('車身'); b.round('white', 0, .18, 0, 1.84, .54, 4.52, .32); b.box('white', 0, 1.12, -.18, 1.44, .06, 1.85);
+        const b = k.builder('車身'); b.geo('white', carSide(1.84));
         const m = new T.InstancedMesh(b.done().children[0].geometry, bodyPaint, cap); m.name = '園區轎車'; m.receiveShadow = true;
         for (let i = 0; i < cap; i++) m.setColorAt(i, tint.set(paint[0]));
         return [m];
@@ -157,7 +173,7 @@ window.Life105 = function (T, k) {
     let doorUp = 0;
 
     // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
-    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
+    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
         const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, lx = X + (x > 40 ? -s*7.55 : s*7.7);       // 靠車道遠側走，車身擺正了才進格
         const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]], hold = s*56, tight = s < 0 && z > 26 ? 1 : 0, px = x > 40 ? lx - .75*tight : lx - s*.15 + .6*tight;     // 左邊靠出口的幾格，轉彎空間比較小
         const exit = s > 0 ? [[65, outLane, 5], ...ring(INNER, 57, -84), ...OUT_L] : [[-66.8, outLane, 5], ...ring(INNER, -68, -84), ...OUT_L];
