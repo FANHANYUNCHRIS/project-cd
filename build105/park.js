@@ -314,7 +314,7 @@ window.Park105 = function (T, k) {
     const roadArrow = (x, z, dirZ) => {
         const s = dirZ;
         b.slab('lineW', [
-            [x - 0.18, z - s * 1.4], [x + 0.18, z - s * 1.4],
+            [x - 0.18, z - s * 3.5], [x + 0.18, z - s * 3.5],
             [x + 0.18, z + s * 0.4], [x + 0.55, z + s * 0.4],
             [x, z + s * 1.5],
             [x - 0.55, z + s * 0.4], [x - 0.18, z + s * 0.4]
@@ -322,6 +322,7 @@ window.Park105 = function (T, k) {
     };
     roadArrow(LX, -42.5, 1);
     roadArrow(RX, -42.5, -1);
+
 
     /* ==================== 7. 左上分區：日曬平台 (-28,-14)、咖啡樹與果樹圓弧果園 ==================== */
     for (const sx of [-1, 1]) {
@@ -870,6 +871,23 @@ window.Park105 = function (T, k) {
         (k % 2 ? shrubGreen : shrubWhite).push([sx, -0.02, -11.2, k, 0.85]);
     }
 
+    // 步道與雨水花園邊緣的低矮觀賞草，每叢高度低於 0.44 公尺。
+    const edgeGrassSpots = [];
+    let edgeSeed = 10528;
+    const edgeRng = (a, c) => { edgeSeed = (edgeSeed * 1664525 + 1013904223) >>> 0; return a + (c - a) * (edgeSeed / 4294967296); };
+    for (const x of [-4.05, 4.05]) {
+        for (const z of [15.8, 19.4, 23.0, 26.6]) edgeGrassSpots.push([x + edgeRng(-0.12, 0.12), -0.02, z + edgeRng(-0.22, 0.22), edgeRng(0, 6.28), edgeRng(0.88, 1.08)]);
+    }
+    // 雨水花園外緣草帶，避開小橋入口。
+    for (const deg of [48, 78, 108, 138, 222, 252, 282, 312]) {
+        const [x, z] = P(edgeRng(8.45, 8.85), deg, EX, EZ);
+        if (Math.hypot(x - 39.0, z - EZ) > 2.0) edgeGrassSpots.push([x, -0.02, z, edgeRng(0, 6.28), edgeRng(0.88, 1.08)]);
+    }
+    // 店後環道外側草地的成對低花帶，避開車道與卸貨迴轉區。
+    for (const deg of [120, 140]) {
+        const [x, z] = P(17.2, deg, LCX, -46.5);
+        for (const sx of [-1, 1]) edgeGrassSpots.push([sx * Math.abs(x), -0.02, z, edgeRng(0, 6.28), edgeRng(0.88, 1.08)]);
+    }
     /* ==================== 14. 園區喬木配置（6 種造型大小顏色，店的左右 20m 內絕不放針葉樹） ==================== */
     const treeBroad = [], treeBright = [], treeConifer = [], treeTier = [], treeMaple = [], treeLiquidambar = [], treeFringe = [];
     // 【修正 4】店左右 20m 內（|X|<=28，加安全餘裕至 |X|<=30）絕不配置大針葉樹；若落於此區改為矮灌木或中矮闊葉樹
@@ -960,6 +978,7 @@ window.Park105 = function (T, k) {
         shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite], 1.25), ...fit(coffeeSpots, 1.5)], grass: []
     };
     const allTrunks = Object.entries(treeSpots).filter(e => e[0] !== 'shrub' && e[0] !== 'grass').flatMap(e => e[1]);
+    allTrunks.push(...edgeGrassSpots); // 沿用 road-test.cjs 的樹幹中心鋪面檢查，確認新植栽位置。
 
     /* ==================== 15. b.many 實例模型繪製（共 29 個實例批＋20 個靜態合併批＝49 批 < 60 批） ==================== */
     // 河岸石頭（單一 stone 雙石塊造型，1 批）
@@ -1047,6 +1066,13 @@ window.Park105 = function (T, k) {
         for (const [x, y, z] of [[-1.35,1.95,1.05],[1.4,1.9,.95],[-1.05,2.35,-1.3],[1.15,2.2,-1.35],[.35,2.5,1.25],[-.5,2.75,1.1],[1.55,2.45,0],[-1.6,2.4,-.1]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }
     }, fruitSpots);
     many('tree-trunk', () => {}, allTrunks);
+    // 低矮觀賞草（新增一批，每叢高度不超過 0.44 公尺）。
+    many('low-edge-grass', c => {
+        for (const [x, z, ry] of [[-0.24, 0.04, -0.52], [0.18, -0.12, 0.36], [0.02, 0.23, 0.92], [0.34, 0.22, -0.08], [-0.38, -0.24, 0.18]]) {
+            const co = Math.cos(ry), si = Math.sin(ry);
+            c.cyl('grass2', x * co - z * si, 0.0, x * si + z * co, 0.045, 0.34, 0.018, 5);
+        }
+    }, edgeGrassSpots);
 
     // 步道、停車場和噴水池共用一批貼地柔光。
     const pools = [];
