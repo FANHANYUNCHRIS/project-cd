@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>店面預覽</title>
+<meta name="claude:search" content="咖啡甜點店的私人預覽頁。一頁看一樓的灰色新模型，另一頁看一樓和三樓店員工作的動態畫面，都可以轉動和拉近。白底黑字，上方兩個切換按鈕。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#fff;color:#1d1d1f;font:16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 20px;padding:8px 16px}
+.seg{display:flex;background:#f0f0f2;border-radius:12px;padding:3px}
+button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#fff;font-weight:700;box-shadow:0 1px 4px #0002}button:focus-visible{outline:2px solid #1d1d1f}
+p{margin:0;font-size:14px;color:#55585e}iframe{flex:1;width:100%;border:0;min-height:0}
+</style></head><body>
+<header><div class="seg"><button type="button" data-p="model.html" aria-pressed="true">一樓新模型</button><button type="button" data-p="shop.html" aria-pressed="false">店員工作</button></div><p id="t"></p></header>
+<iframe id="f" title="立體畫面" src="model.html"></iframe>
+<script>
+{const touch=matchMedia('(pointer:coarse)').matches,t=document.querySelector('#t'),tip={'model.html':touch?'單指轉動，兩指拉近和移動':'按住拖曳轉動，滾輪拉近，按住滾輪移動','shop.html':touch?'單指轉動，兩指拉近，左下選樓層':'按住右鍵轉動，滾輪拉近，左下選樓層'};
+t.textContent=tip['model.html'];const bs=[...document.querySelectorAll('button')];for(const b of bs)b.onclick=()=>{bs.forEach(q=>q.setAttribute('aria-pressed',q===b));document.querySelector('#f').src=b.dataset.p;t.textContent=tip[b.dataset.p]}}
+</script></body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>一樓新模型</title>
+<meta name="claude:search" content="咖啡甜點店一樓的灰色立體模型，可以轉動、拉近和切換位置。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#eef0f2;color:#1d1d1f;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#v{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 12px;pointer-events:none}
+button{pointer-events:auto;font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#1d1d1f;cursor:pointer;box-shadow:0 1px 4px #0002}
+button[aria-pressed=true]{background:#1d1d1f;color:#fff}button:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+#w{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
+</style></head><body>
+<canvas id="c" aria-label="一樓立體模型"></canvas><p id="w" role="status">正在載入模型</p><div id="v" role="group" aria-label="看哪裡"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+<script src="model/view.js"></script></body></html>
