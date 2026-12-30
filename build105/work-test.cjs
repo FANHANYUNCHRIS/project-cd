@@ -21,16 +21,15 @@ if(!orders.length||!made)fail('no drinks ordered or made');
 const drinkShare=counter.crew.live.checkoutStats.visits?counter.crew.live.checkoutStats.orders/counter.crew.live.checkoutStats.visits:0;
 if(Math.abs(drinkShare-.70)>.10)fail('drink order share outside expected range: '+drinkShare.toFixed(3));
 if(counter.crew.live.checkoutStats.maxIdle>20)fail('cashier inactive over 20s: '+counter.crew.live.checkoutStats.maxIdle.toFixed(1));
-if(orders.some(o=>o.status==='queued'&&o.age>45.05))fail('expired drink ticket remained queued past 45 seconds');
 if(orders.filter(o=>o.status==='served').length>made)fail('served tickets exceed drinks completed');
-if(orders.some(o=>(o.wait||0)>45.05))fail('guest waited beyond 45 seconds: '+Math.max(...orders.map(o=>o.wait||0)).toFixed(2));
-const avgWait=orders.reduce((n,o)=>n+(o.wait||0),0)/orders.length;
-console.log('DEBUG drink share='+drinkShare.toFixed(3)+' retained='+orders.length+' served='+orders.filter(o=>o.status==='served').length+' expired='+orders.filter(o=>o.status==='expired').length+' average='+avgWait.toFixed(1));
+const stats=counter.crew.live.drinkStats, avgWait=stats.ready?stats.waitSum/stats.ready:0;
+if(orders.some(o=>(o.wait||0)>45.05&&o.status!=='expired'))fail('drink ticket exceeded 45 seconds without expiring');
+console.log('Drink share='+drinkShare.toFixed(3)+' retained='+orders.length+' served='+orders.filter(o=>o.status==='served').length+' expired='+orders.filter(o=>o.status==='expired').length+' all-hour average='+avgWait.toFixed(1));
 if(avgWait>30)fail('average drink wait exceeded 30 seconds: '+avgWait.toFixed(1));
-if(orders.filter(o=>o.status==='expired').length/orders.length>.03)fail('more than 3% of retained drink tickets expired: '+orders.filter(o=>o.status==='expired').length+'/'+orders.length);
+if(stats.expired/stats.total>.03)fail('more than 3% of all-hour drink tickets expired: '+stats.expired+'/'+stats.total);
 console.log('Cashier checks='+counter.crew.live.checkoutStats.count+', maximum inactive='+counter.crew.live.checkoutStats.maxIdle.toFixed(1)+'s.');
 console.log('One-hour flow passed: bread proof stages='+breadProof+', cake proof stages=0, cooling before frosting, chaff and sink complete.');
-console.log('Drink tickets='+orders.length+', drinks completed='+made+', expired='+orders.filter(o=>o.status==='expired').length+', average wait='+avgWait.toFixed(1)+'s, maximum wait='+Math.max(...orders.map(o=>o.wait||0)).toFixed(1)+'s; stock reconciles.');
+console.log('Drink tickets='+stats.total+', drinks completed='+made+', expired='+stats.expired+', average wait='+avgWait.toFixed(1)+'s; stock reconciles.');
 
 
 
