@@ -1,0 +1,10 @@
+// 新模型：客人拿走、補回、打烊、切樓層、手機寬度
+const path=require('path');process.env.ROOT=path.join(__dirname,'flow');const{pw,gpu,serve}=require('./srv.cjs');
+(async()=>{const u=await serve(),b=await pw.chromium.launch(gpu);const mk=async(w,h,q)=>{const e=[],p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',x=>/firebase/i.test(x.message)||e.push(x.message));p.on('console',m=>/細緻|對不到/.test(m.text())&&e.push(m.text()));
+await p.route('**/*',r=>{const x=r.request().url();if(/scene105/.test(x))return r.fulfill({body:require('fs').readFileSync('flow/cafe/scene105.js','utf8').replace('fine=v;','fine=v;window.__f=[v,inside,stock];'),contentType:'text/javascript'});if(x.startsWith(u))return r.continue();if(/three/.test(x))return r.fulfill({path:path.join(__dirname,'w3/build105/three.local.js'),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});return r.abort()});
+await p.goto(u+'?cafe=1&demo=1&f1=new&'+q);await p.waitForFunction(()=>document.body.dataset.fine&&/ready/.test(document.body.className),null,{timeout:35000});return[p,e]};
+const st=()=>{const[v,I]=__f,ix=v.goods.geometry.index.array;let z=0;for(const it of I.F1.userData.goods){const q=it.parts.at(-1);if(q[0]!==v.goods)z=-1e9;const empty=ix.subarray(q[1],q[1]+q[2]).every(x=>x===0);if(empty!==!!it.off)z++}return{錯誤件數:z,拿走:I.F1.userData.goods.filter(x=>x.off).length,總:I.F1.userData.goods.length,細:v.near.visible,商品:v.goods.visible,舊:v.old.filter(o=>o.visible).length}};
+const A=(async()=>{const[p,e]=await mk(1440,860,'open=1&at=12');for(const f of [1,5,1,2,0,1]){await p.evaluate(f=>CafeScene.floor(f),f);await p.waitForTimeout(f===1?7000:1500);console.log('樓層',f,JSON.stringify(await p.evaluate(st)))}console.log('錯',e)})();
+const B=(async()=>{const[p,e]=await mk(1440,860,'open=0&at=23');await p.evaluate(()=>CafeScene.floor(1));await p.waitForTimeout(3000);console.log('打烊',JSON.stringify(await p.evaluate(st)),e)})();
+const C=(async()=>{const[p,e]=await mk(390,760,'open=1&at=12');await p.evaluate(()=>CafeScene.floor(1));await p.waitForTimeout(3000);await p.screenshot({path:'nv/r_phone.png'});console.log('手機寬',e)})();
+await Promise.all([A,B,C]);process.exit()})()
