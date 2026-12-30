@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=8">
+<link rel="stylesheet" href="fonts.css?v=9">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -263,6 +263,11 @@
     color: var(--ink-soft);
     flex-shrink: 0;
   }
+
+  /* 動作：手機直排在人物旁邊的空位，電腦橫排在人物下面 */
+  .pose-control { display: flex; gap: 4px; padding: 3px; border-radius: 25px; background: var(--surface); flex-shrink: 0; }
+  .pose-control[hidden] { display: none; }
+  .pose-control .pill-btn { height: 44px; min-height: 44px; padding: 0 12px; font-size: 14px; }
 
   /* 手機版方向列：左藥丸轉向器、右轉圈藥丸 */
   .mobile-dir-bar {
@@ -843,6 +848,8 @@
 
   @media (max-width: 1023px) {
     .stage-wrap { margin-bottom: -52px; }
+    .preview-card { position: relative; }
+    .pose-control { position: absolute; top: 0; left: 0; z-index: 1; flex-direction: column; }
     .dir-readout { min-width: 40px; padding: 0 2px; }
     .mobile-dir-bar { position: relative; z-index: 1; pointer-events: none; }
     .mobile-dir-bar button { pointer-events: auto; }
@@ -1001,6 +1008,13 @@
       display: none;
     }
 
+    .pose-control {
+      width: 100%;
+      max-width: 272px;
+    }
+
+    .pose-control .pill-btn { flex: 1; padding: 0; }
+
     .compass {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1126,7 +1140,8 @@
           <div class="stage-wrap">
             <canvas id="previewCanvas" width="240" height="256" aria-label="人物走路預覽畫面"></canvas>
           </div>
-          <p class="stage-hint" id="stageStatus">面向下 · 原地走路</p>
+          <p class="stage-hint" id="stageStatus">面向下 · 走路</p>
+          <div class="pose-control" id="poseControl" role="group" aria-label="動作"></div>
 
           <div class="mobile-dir-bar" aria-label="觀看方向與轉圈">
             <div class="dir-stepper" role="group" aria-label="觀看方向切換">
@@ -1390,7 +1405,7 @@
   PALETTES.hat = PALETTES.apron; PALETTES.mask = PALETTES.shirt; PALETTES.scarf = PALETTES.apron; PALETTES.glasses = PALETTES.apron; PALETTES.bag = PALETTES.pants;
   // 桌面版把圖都包進 OFFICE_DATA，網頁版照檔名去拿
   var OFFICE_DATA = null;
-  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/office/' + name + '.' + ext + '?v=9'; }
+  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/office/' + name + '.' + ext + '?v=13'; }
 
   var CHARS = [
     {
@@ -1400,6 +1415,7 @@
       tabs: ['hair', 'eyes', 'shirt', 'pants', 'shoes', 'acc', 'extra'],
       mapStep: 20,
       styles: {
+        pose: [{ id: '走路' }, { id: '站立' }, { id: '端東西' }],      // 端東西＝端著托盤走（圖由 人物/做動作.py 產生）
         hair: ['長直髮','短髮','雙馬尾','單馬尾','丸子頭','雙丸子頭','側邊麻花辮','及肩捲髮','狼尾短髮','公主頭'].map(function (id) { return { id: id }; }),
         eyes: ['原本','溫柔','圓眼','閃亮','長睫毛','貓眼','鳳眼','慵懶','嚴肅','笑眼','眨眼'].map(function (id) { return { id: id }; }),
         shoes: ['高跟鞋','布鞋','樂福鞋','牛津鞋','短靴','長靴','瑪莉珍鞋','高筒帆布鞋','涼鞋','平底鞋','雨靴','穆勒鞋'].map(function (id) { return { id: id }; }),
@@ -1418,16 +1434,19 @@
         var full = ['鴨舌帽', '烘焙帽', '漁夫帽', '廚師帽'].indexOf(st.hat) !== -1;      // 蓋住頭頂的帽子
         var long = ['直筒褲', '寬褲', '牛仔褲', '九分褲', '工作褲', '束口褲'].indexOf(st.pants) !== -1;       // 長褲只露腳踝
         var tuck = long && st.pants !== '寬褲' && ['短靴', '長靴', '雨靴'].indexOf(st.shoes) !== -1;            // 靴子套在褲管外面
-        var list = ['髮後-' + st.hair, long ? '膚踝' : '膚腿'];
-        list = list.concat(tuck ? ['褲-' + st.pants, '鞋-' + st.shoes] : ['鞋-' + st.shoes, '褲-' + st.pants], ['衣-' + st.shirt + '-' + st.sleeve]);
-        if (st.acc !== '不穿') list.push('圍裙-' + st.acc.slice(0, 2) + '-' + st.sleeve);
-        if (st.bag !== '不背') list.push('包-' + st.bag);
+        var tray = st.pose === '端東西';
+        var list = (tray ? ['盤後-' + st.sleeve] : []).concat([(tray ? '髮補-' : '髮後-') + st.hair, long ? '膚踝' : '膚腿']);
+        list = list.concat(tuck ? ['褲-' + st.pants, '鞋-' + st.shoes] : ['鞋-' + st.shoes, '褲-' + st.pants], [(tray ? '身-' : '衣-') + st.shirt + '-' + st.sleeve]);
+        if (st.acc !== '不穿') list.push((tray ? '身圍-' : '圍裙-') + st.acc.slice(0, 2) + '-' + st.sleeve);
+        if (tray) list.push('臂-端-' + st.sleeve);
+        if (st.bag !== '不背') list.push('包-' + st.bag + (tray ? '-端' : ''));
         list.push((full ? '髮帽-' : '髮-') + st.hair);
         if (st.eyes !== '原本') list.push('眼-' + st.eyes);
         if (st.scarf !== '不戴') list.push('頸-' + st.scarf);
         if (st.mask !== '不戴') list.push('口罩');
         if (st.glasses !== '不戴') list.push('鏡-' + st.glasses);
         if (st.hat !== '不戴') list.push('帽-' + st.hat + (st.hat === '鴨舌帽' && st.hair === '單馬尾' ? '-單馬尾' : ''));
+        if (tray) list.push('盤前-' + st.sleeve);
         return list.map(function (n) { return [office(n, 'webp'), office(n, 'png')]; });
       },
       labels: { hair: '頭髮', eyes: '眼睛', shoes: '鞋子', shirt: '上衣', pants: '裙褲', acc: '圍裙', extra: '配件', hat: '帽子', mask: '口罩', scarf: '圍巾', glasses: '眼鏡', bag:'包包' },
@@ -2039,7 +2058,7 @@
       btns[i].setAttribute('aria-pressed', bDir === state.dir ? 'true' : 'false');
     }
     spinBtn.setAttribute('aria-pressed', state.spin ? 'true' : 'false');
-    var modeText = state.spin ? '自動轉圈中' : '原地走路';
+    var modeText = (state.styles.pose || '走路') + (state.spin ? ' · 自動轉圈' : '');
     stageStatus.textContent = '面向' + DIR_NAMES[state.dir] + ' · ' + modeText;
   }
 
@@ -2268,6 +2287,24 @@
     paintExtras();
   }
 
+  // 動作：站立、走路、端東西
+  var poseControl = document.getElementById('poseControl');
+  function renderPose() {
+    var items = (char.styles && char.styles.pose) || [];
+    poseControl.hidden = !items.length;
+    poseControl.textContent = '';
+    items.forEach(function (it) {
+      poseControl.appendChild(pillButton(it.id, state.styles.pose === it.id, function (b) {
+        if (state.styles.pose === it.id && !showSheet.failed) return;
+        setStyle('pose', it.id);
+        pressOnly(poseControl, b);
+        updateDirectionUI();
+        showSheet();
+        saveState();
+      }));
+    });
+  }
+
   // 目前分頁的款式按鈕
   function renderStyles() {
     var k = state.activeTab;
@@ -2371,6 +2408,7 @@
     var prevSig = sig();
     for (var tries = 0; tries < 8; tries++) {
       Object.keys(char.styles || {}).forEach(function (k) {
+        if (k === 'pose') return;      // 動作自己選，隨機只換造型
         var off = EXTRAS.indexOf(k) !== -1 && Math.random() < 0.6;      // 配件大多不戴，免得每次都包滿滿
         state.styles[k] = char.styles[k][off ? 0 : Math.floor(Math.random() * char.styles[k].length)].id;
       });
@@ -2527,6 +2565,8 @@
         });
         updateTabDots();
         renderStyles();
+        renderPose();
+        updateDirectionUI();
         renderSwatches();
         showSheet();
         saveState();
@@ -2578,7 +2618,7 @@
     }
 
     var stepIndex = Math.floor(now / STEP_DURATION_MS) % WALK_SEQUENCE.length;
-    var rowIdx = WALK_SEQUENCE[stepIndex];
+    var rowIdx = state.styles.pose === '站立' ? 0 : WALK_SEQUENCE[stepIndex];
     var colIdx = state.dir;
 
     // 腳底淡接觸影（純色橢圓，不用漸層光暈）
@@ -2636,6 +2676,7 @@
     updateTabDots();
     renderSwatches();
     renderStyles();
+    renderPose();
     updateDirectionUI();
     charBar.querySelectorAll('.char-btn').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.char === char.id ? 'true' : 'false');

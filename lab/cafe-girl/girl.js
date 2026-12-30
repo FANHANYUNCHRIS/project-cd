@@ -1,7 +1,7 @@
 /* 試放：人物生成器存出來的角色圖（8 方向 × 3 步）代替一樓結帳同事，走位照店裡原本的程式。
    圖：girl.webp，就是人物生成器「存圖」的那一張（每格 432×700，腳底在 690）。 */
 (function () {
-  var real, SRC = 'lab/cafe-girl/girl.webp?v=2', COLS = 8, ROWS = 3, FOOT = 690 / 700, TALL = 1.72;      // TALL＝整格高度（公尺）
+  var real, SRC = 'lab/cafe-girl/girl.webp?v=4', COLS = 8, ROWS = 3, FOOT = 690 / 700, TALL = 1.72;      // TALL＝整格高度（公尺）
   var GROUND = { 1: 0, 2: 5.5, 3: 10.2, B1: -3.8 }, STEPS = [1, 0, 2, 0];
 
   function put(T, crew, who, floors) {

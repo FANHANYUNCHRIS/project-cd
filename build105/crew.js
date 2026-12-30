@@ -820,7 +820,8 @@ window.Crew105 = function (T, opts) {
                 if (n > 0) { plan[key] = (plan[key] || 0) + n; robot.cargo[zone] = n; zones.push(zone); }
             }
             if (!zones.length) { robot.cargo = {}; startPath(robot, [...ROBOT_PATHS.chargeToLoad3F].reverse(), 'charging3F'); return; }
-            if (!kitchen.grab(['hall'], robot)) { robot.cargo = {}; robot.timer = .5; return; }       // 師傅正在走廊上架，等他走
+            if (!kitchen.grab(['hall'], robot)) { robot.cargo = {}; robot.timer = .5; return; }
+            kitchen.free(robot, ['hall']);       // 師傅正在走廊上架，等他走
             robot.zones = zones; robot.got = 0; robot.at = 'load'; robot.tour = ['cakes', 'bread', 'gifts', 'beans'].filter(k2 => plan[k2]).map(key => ({ key, n: plan[key] }));
             tourOn(isOpen);
         } else if (ph === 'tour3F') {                       // 停在架子前，一個一個拿
@@ -1150,10 +1151,11 @@ window.Crew105 = function (T, opts) {
     function follow(m, dt) {
         const p = m.p; if (!m.path) return true;
         if (m.wait > 0) { m.wait -= dt; idle(p, dt, undefined, 0); return false; }
-        if (m.path.length && (m.held || 0) < 12) {          // 同事走在前面就跟著，不擠在一起；兩邊匯合時離目的地近的先走
+        if (m.path.length) {          // 同事走在前面就跟著，不擠在一起；兩邊匯合時離目的地近的先走
             const q = m.path[0], d = Math.hypot(q[0] - p.x, q[1] - p.y) || 1, x = p.x + (q[0] - p.x) / d * .1, y = p.y + (q[1] - p.y) / d * .1, mine = togo(m);
             if (team.some(o => { if (o === m || o.p.floor !== p.floor || o.p.away || o.p.hidden || o.p.inLift) return false; const near = Math.hypot(o.p.x - x, o.p.y - y);
-                return near < .5 && near < Math.hypot(o.p.x - p.x, o.p.y - p.y) && (o.path && o.path.length ? togo(o) < mine : (m.held || 0) < 4); })) { m.held = (m.held || 0) + dt; idle(p, dt, undefined, 0); return false; }
+                const theirs = o.path && o.path.length ? togo(o) : Infinity;
+                return near < .5 && near < Math.hypot(o.p.x - p.x, o.p.y - p.y) && (theirs < mine - .1 || Math.abs(theirs - mine) <= .1 && o.p.id < p.id || !o.path && (m.held || 0) < 4); })) { m.held = (m.held || 0) + dt; idle(p, dt, undefined, 0); return false; }
         }
         m.held = Math.max(0, (m.held || 0) - dt * 2);
         while (m.path.length) { if (!walkTo(p, m.path[0], dt)) return false; m.path.shift(); if (m.path.length) return false; }

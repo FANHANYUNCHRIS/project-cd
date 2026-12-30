@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>立體小人物試做</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+<script src="model.js?v=1"></script><style>html,body{margin:0;height:100%;overflow:hidden;background:#cfd8cf}canvas{display:block;touch-action:none;cursor:grab}p{position:fixed;left:0;right:0;top:max(20px,env(safe-area-inset-top));margin:0;text-align:center;font:15px/1.6 'Noto Sans TC',system-ui,sans-serif;color:#2b2f2c;pointer-events:none}</style><body><p>左右拖曳，轉著看</p><script>
+(async()=>{const T=THREE,q=new URLSearchParams(location.search),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio));document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color(0xcfd8cf);const L=new T.DirectionalLight(0xffffff,2.2);s.add(L,new T.AmbientLight(0xffffff,.95));
+const girl=await loadGirl(T,'./',{v:'?v=1'});s.add(girl);
+const c=new T.PerspectiveCamera(18,1,.05,50);let yaw=0,dist=2.6,ty=q.has('sheet')?1.38:1.2;
+const draw=(x,y,w,h,a)=>{r.setViewport(x,y,w,h);r.setScissor(x,y,w,h);r.setScissorTest(true);c.aspect=w/h;c.fov=q.has('sheet')?18:w<h?30:22;c.updateProjectionMatrix();c.position.set(Math.sin(a)*dist,ty+.02,Math.cos(a)*dist);c.lookAt(0,ty,0);L.position.set(Math.sin(a-.45)*3,ty+2.4,Math.cos(a-.45)*3);L.target.position.set(0,ty,0);L.target.updateMatrixWorld();r.render(s,c)};
+const go=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h);if(q.has('sheet')){document.querySelector('p').hidden=true;const A=[0,45,90,180],n=4;for(let i=0;i<n;i++)draw(i*w/n,0,w/n,h,A[i]*Math.PI/180)}else draw(0,0,w,h,yaw)};
+let d;addEventListener('pointerdown',e=>d=e.clientX);addEventListener('pointermove',e=>{if(d!==undefined){yaw-=(e.clientX-d)*.01;d=e.clientX;go()}});addEventListener('pointerup',()=>d=undefined);addEventListener('resize',go);go();window.ready=1})()</script></html>

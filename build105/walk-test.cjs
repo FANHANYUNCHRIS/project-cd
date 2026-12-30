@@ -1,7 +1,9 @@
 // node build105/walk-test.cjs。沿用實際狀態機，省略幾何與矩陣運算。
 'use strict';
 global.window = {};
-require('./kitchen.js'); require('./crew.js');
+require('./kitchen.js');
+const fs=require('fs'), crewSource=fs.readFileSync(require.resolve('./crew.js'),'utf8').replace('let seed = 10509;', 'let seed = '+(Number(process.env.CREW_SEED)||10509)+';');
+new Function('window',crewSource)(global.window);
 const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
 class Stub { traverse(){} }
 const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
@@ -61,7 +63,7 @@ function run(mode, hz) {
     const was={},wasState={},jobs={};
     let selfServeMax=0;
     let min=99,max=0,arrivals=0,entered=0,doorway=0;
-    const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
+    const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.stage,p.idx,p.route?.[p.idx]?.[0],p.chef?.node,p.chef?.step?.at,p.path?.[p.wp]].join('/');
     for(let tick=1;tick<=1200*hz;tick++){
         if(mode==='switch') {
             info.floor = Math.floor((tick-1)/(hz*300))%2+1;
@@ -133,8 +135,11 @@ function run(mode, hz) {
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑
-const pick=process.argv[2];
-for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) if(!process.argv[3] || +process.argv[3]===mode) run(mode,hz);
-if(!pick || pick==='switch') run('switch',20);
-if(!pick || pick==='close') run('close',20);
+const pick=process.argv[2], envMode=process.env.WALK_MODE;
+if(envMode) run(envMode==='normal'?0:envMode,Number(process.env.WALK_HZ)||20);
+else {
+    for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) if(!process.argv[3] || +process.argv[3]===mode) run(mode,hz);
+    if(!pick || pick==='switch') run('switch',20);
+    if(!pick || pick==='close') run('close',20);
+}
 console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');
