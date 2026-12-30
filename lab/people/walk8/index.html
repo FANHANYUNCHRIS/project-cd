@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>八方向走路試作</title>
+<style>*{box-sizing:border-box;margin:0}body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px;background:#fff;color:#1d1d1f;font-family:"LINE Seed TW","Noto Sans TC","Microsoft JhengHei",sans-serif}
+h1{font-size:20px;font-weight:700}
+main{flex:1;min-height:0;width:min(100%,1040px);display:grid;grid-template-columns:1fr auto;gap:16px}
+#stage{min-height:0;min-width:0;position:relative;background:#f5f5f7;border-radius:24px;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:grid;place-content:center;font-size:16px}
+button{min-height:44px;min-width:44px;padding:0 20px;border:0;border-radius:22px;background:#f0f0f3;color:#1d1d1f;font:700 16px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button[aria-pressed=true]{background:#3ccfd3}button:focus-visible{outline:3px solid #1d1d1f;outline-offset:2px}
+.side{display:flex;flex-direction:column;justify-content:center;gap:16px}.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}.pad button{height:72px;padding:0;font-size:16px;border-radius:20px}.pad i{display:block}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.side .bar button{flex:1;padding:0 8px;white-space:nowrap}
+@media(max-width:760px){body{padding:12px;gap:8px}main{grid-template-columns:1fr;grid-template-rows:1fr auto;gap:12px}.side{gap:8px}.pad{grid-template-columns:repeat(8,1fr);gap:4px}.pad i{display:none}.pad button{height:44px;min-width:0;font-size:13px;border-radius:12px}}</style>
+<h1>八方向走路</h1>
+<main><div id="stage"><canvas id="c"></canvas><p id="msg">讀取人物中</p></div>
+<div class="side"><div class="pad" role="group" aria-label="方向"></div><div class="bar"><button id="walk">走路</button><button id="stand">站立</button><button id="slow">慢動作</button></div></div></main>
+<script>
+// 方向：0 正面 1 右前 2 右 3 右後 4 背面 5 左後 6 左 7 左前；5 6 7 用 3 2 1 左右翻轉
+const $=i=>document.getElementById(i),NAME=['正面','右前','右','右後','背面','左後','左','左前'],SRC=[0,1,2,3,4,3,2,1],FLIP=[0,0,0,0,0,1,1,1],STAND=[2,2,2,2,3],W=600,H=900;
+let dir=0,walk=!matchMedia('(prefers-reduced-motion: reduce)').matches,slow=false,t=0,last=0,blink=2.4,wind=1,turn=0;
+const pad=document.querySelector('.pad'),wide=matchMedia('(min-width:761px)'),btn=[];
+const make=()=>{pad.replaceChildren();for(const d of wide.matches?[5,4,3,6,-1,2,7,0,1]:[0,1,2,3,4,5,6,7]){if(d<0){pad.append(document.createElement('i'));continue}const b=btn[d]||(btn[d]=Object.assign(document.createElement('button'),{textContent:NAME[d],onclick:()=>set(d)}));pad.append(b)}};
+const sync=()=>{btn.forEach((b,i)=>b.setAttribute('aria-pressed',i===dir));$('walk').setAttribute('aria-pressed',walk);$('stand').setAttribute('aria-pressed',!walk);$('slow').setAttribute('aria-pressed',slow)};
+const set=d=>{d=(d+8)%8;if(d!==dir){dir=d;turn=1}sync()};
+make();wide.onchange=()=>{make();sync()};sync();
+$('walk').onclick=()=>{walk=true;sync()};$('stand').onclick=()=>{walk=false;sync()};$('slow').onclick=()=>{slow=!slow;sync()};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')set(dir+7);if(e.key==='ArrowRight')set(dir+1)});
+// 按住左右拖就能轉身
+let px=null;const st=$('stage');st.onpointerdown=e=>{px=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>px=null;st.onpointermove=e=>{if(px===null)return;const n=Math.trunc((e.clientX-px)/48);if(n){set(dir+n);px+=n*48}};
+// 顯示卡繪圖：整格貼上去，再依「柔軟度圖」把頭髮左右推；一次畫一張四邊形
+const cv=$('c'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true}),msg=$('msg');
+if(!gl)msg.textContent='這個瀏覽器不能顯示這個試作';else start();
+async function start(){
+ const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o},P=gl.createProgram();
+ gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
+ uniform vec4 box;uniform float flip;out vec2 p;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);p=vec2(flip>.5?1.-q.x:q.x,1.-q.y);gl_Position=vec4(box.xy+q*box.zw,0,1);}`));
+ gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;uniform sampler2D A,V,E;uniform vec2 cell;uniform float ph,amp,lean,shut,bias;in vec2 p;out vec4 o;
+ vec2 at(vec2 q){return (cell+clamp(q,vec2(.002),vec2(.998)))/vec2(4.,2.);}
+ float w(vec2 q){return texture(V,at(q)).r;}
+ void main(){float s=amp*sin(ph-2.2*clamp((p.y-.44)/.33,0.,1.2))+lean;vec2 q=p;
+  for(int i=0;i<4;i++)q.x=p.x-s*w(q);          // 反推原本的位置
+  vec2 u=at(q),gx=dFdx(p)/vec2(4.,2.),gy=dFdy(p)/vec2(4.,2.);o=textureGrad(A,u,gx*bias,gy*bias);
+  if(shut>.5){vec4 e=textureGrad(E,u,gx*bias,gy*bias);o=e+o*(1.-e.a);}
+  if(q.x<0.||q.x>1.)o=vec4(0);}`));
+ gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),u={};for(const n of['box','flip','cell','ph','amp','lean','shut','bias','A','V','E'])u[n]=U(n);
+ gl.uniform1i(u.A,0);gl.uniform1i(u.V,1);gl.uniform1i(u.E,2);gl.bindVertexArray(gl.createVertexArray());gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const tex=async(src,mip)=>{const i=new Image;i.src=src;await i.decode();const b=await createImageBitmap(i,{premultiplyAlpha:'premultiply'}),x=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);b.close();
+  for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAX_LEVEL,3]])gl.texParameteri(gl.TEXTURE_2D,k,v);if(mip)gl.generateMipmap(gl.TEXTURE_2D);return x};
+ const T=[],load=async d=>{const[a,v,e]=await Promise.all([tex(d+'.webp',1),tex(d+'s.webp',0),d<3?tex(d+'e.webp',1):null]);T[d]={a,v,e}};
+ try{await load(0);msg.remove();await Promise.all([1,2,3,4].map(load))}catch(e){msg.textContent='人物讀取失敗，請重新整理';st.append(msg);return}
+ window.__ready=true;
+ const PULL=[0,-.6,-1,-.6,0];       // 走路時頭髮被風往後帶的量
+ let shown=0;function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt*(slow?.35:1);wind+=((walk?1:0)-wind)*Math.min(1,dt*3);turn=Math.max(0,turn-dt*2.5);
+  const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),w=r.width*q|0,h=r.height*q|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  if(T[SRC[dir]])shown=dir;const d=SRC[shown],o=T[d];gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const f=walk?Math.floor(t/.1125)%8:STAND[d],ph=walk?t/.9*Math.PI*2:t*1.5,B=walk?1:1+.0035*(1+Math.sin(t*2.1)),k=Math.min(h*.96/H,w*.98/W),X=k*W/w*2,Y=k*H*B/h*2;
+  gl.uniform4f(u.box,-X/2,-1+.03,X,Y);gl.uniform1f(u.flip,FLIP[shown]);gl.uniform2f(u.cell,f%4,f>>2);gl.uniform1f(u.ph,ph);
+  const front=d===0||d===4;gl.uniform1f(u.amp,((front?3:4)+(front?9:14)*wind+10*turn)/W);gl.uniform1f(u.lean,PULL[d]*7*wind/W);gl.uniform1f(u.bias,.75);
+  let shut=0;if(o.e&&t>blink){if(t<blink+.15)shut=1;else blink=t+2.8+Math.random()*2.2}gl.uniform1f(u.shut,shut);
+  [o.a,o.v,o.e||o.v].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ requestAnimationFrame(draw);window.__set=(d,w,tt,b)=>{set(d);turn=0;walk=w;t=tt;blink=b?tt:tt+9;wind=w?1:0;sync()}}
+</script></html>
