@@ -79,6 +79,16 @@ window.Inside105 = (T, k) => {
                 c.tube('steel',[[0,.025,-.15],[0,.24,-.15],[0,.24,0],[0,.19,0]],.016,true);
             },x,z,y,a,s);
         }
+        function wash(x,z,a=0,y=.9) {
+            add('洗手用品', c=>{
+                c.cyl('white',-.11,0,0,.035,.116,.033,14);
+                c.cyl('black',-.11,.116,0,.014,.032,.009,10);
+                c.box('black',-.11,.148,.012,.02,.012,.046);
+                c.box('white',.045,0,0,.2,.1,.11);
+                c.box('dark',.045,.1,0,.13,.002,.024);
+                c.box('cream',.045,.102,0,.11,.038,.008);
+            },x,z,y,a);
+        }
         function table(x,z,w,d,r=.14) {
             add('餐桌'+[w,d],c=>{
                 c.round('white',0,.705,0,w,.045,d,r);
@@ -158,7 +168,7 @@ window.Inside105 = (T, k) => {
             c.box('white',0,.93,.188,.075,.13,.008);
             c.box('red',0,1.4,.028,.2,.07,.008);                    // 標示
         },x,z,0,a);
-        furnish({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste});
+        furnish({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste});
         for(const [id,{draw,single,spots}] of batches) {
             if(single && spots.length===1) single(b,...spots[0]);
             else b.many(id,draw,spots);
@@ -194,7 +204,7 @@ window.Inside105 = (T, k) => {
         group.userData.goods = items;
     }
 
-    const F1 = floor('一樓',0,({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste})=>{
+    const F1 = floor('一樓',0,({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
         for(const i of range(2)) waste(9.865,1.225+i*.6);
         counter(9.865,2.425,.46,.54,.83);
         box('steel',10.103,2.425,.024,.49,.66,.11);
@@ -243,6 +253,7 @@ window.Inside105 = (T, k) => {
         sink(7.225,6.0,0,.9,.62);
         sink(9.9,6.0,0,.9,.75);
         sink(10.525,6.0,0,.9,1.4);
+        wash(11.15,6.0,0,.9);
         for(const x of [6.55,7.725,9.25,11.3,13.85]) {
             const z=x>12?8.035:6.38;
             box('steel',x,z,.56,.024,.69,.12);
@@ -328,7 +339,7 @@ window.Inside105 = (T, k) => {
         },10.77,11.405,.75);
     });
 
-    const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,table,chair,waste})=>{
+    const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,wash,table,chair,waste})=>{
         box('white',12.07,1.625,.28,.45,.52,.35,.1);
         box('steel',11.94,1.625,.08,.3,.31,.43);
         cyl('grey',12.1,1.625,.095,.015,.87);
@@ -344,6 +355,7 @@ window.Inside105 = (T, k) => {
             for(let i=0;i<8;i++) { const x=i%2?.045:-.045, z=.33+.032*i; c.box('mirror',x,.08,z,.008,.13,.012); c.box('mirror',x,.2,z,.009,.05,.026); }
         },.625,6.7,.9);
         for(const x of [10.4,11.3,12.2]) sink(x,4.88,2*Q,.8);
+        for(const x of [10.85,11.75]) wash(x,4.88,2*Q,.8);
         box('mirror',11.3,5.128,2.7,.024,.94,1.06);
         for(const i of range(4)) {
             const x=11.075+i*.65;
@@ -412,7 +424,7 @@ window.Inside105 = (T, k) => {
         }
     });
 
-    const F3 = floor('三樓',10.2,({add,box,cyl,counter,sink,table,chair,cupboard,gift,bag,rack,waste})=>{
+    const F3 = floor('三樓',10.2,({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
         // 浴廁、更衣、原料庫和走道。
         counter(9.875,.725,.45,.45,.8,'white');
         sink(9.875,.725,0,.8,.84);
@@ -555,7 +567,7 @@ window.Inside105 = (T, k) => {
             box('screen',x,z+.197,.21,.016,.048,.922);
         }
         box('black',7.9,9.85,.64,.12,.15,.9);
-        counter(9.925,8.225,.65,.55); sink(9.925,8.225,-Q);
+        counter(9.925,8.225,.65,.55); sink(9.925,8.225,-Q); wash(10.18,8.225,-Q,.9);
         for(const [z,d] of [[9.45,1.7],[11.35,1.9]])
             rack(9.925,z,.65,d,[.28,.7,1.12,1.54],()=>{});
         box('matte',7.85,12.15,1.3,1.5,.18,0,.16);
@@ -594,7 +606,7 @@ window.Inside105 = (T, k) => {
         counter(12.85,10.2,.9,2.4,.9,'steel',.28);
         box('cream',12.85,10.2,.65,1.65,.024,.9);
         counter(10.8,8.975,.7,2.05);
-        counter(10.8,10.3,.7,.5); sink(10.8,10.3,Q,.9,.85);
+        counter(10.8,10.3,.7,.5); sink(10.8,10.3,Q,.9,.85); wash(10.55,10.3,Q,.9);
         counter(10.8,11.675,.7,2.15);
         for(const z of [10.94,11.61,12.28]) sink(10.85,z,Q,.9,1.24);
         // 三格水槽的靠牆側留瀝水條。
