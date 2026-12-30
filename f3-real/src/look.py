@@ -17,6 +17,8 @@ def zone(k,x,z,y=1,m=None):
     if k=='07':return 1 if x<11.5 else 2 if x<14 else 3
     if k=='08':return int(x>11.6)
     if k=='14':
+        if 2.15<x<2.41 and 5.59<z<5.66 and .9<y<1.4:return 4
+        if 15.19<x<15.45 and 3.34<z<3.42 and .9<y<1.4:return 7
         if z<3.11 and x<5.42 and (m is None or m=='grey' or m=='floor' and y>0.02 or m in ('steel','dark') and .41<z<3.09 and .41<x<5.42):return 1
         if 7.72<z<7.89:return 2
         if x<2.46 and 3.4<z<5.27 and m not in ('floor','wall'):return 4
@@ -84,14 +86,15 @@ views=[
 ('10原料',12.35,4.87,1,3.6,(.2,1,.34)),
 ('10洗手',9.925,8.225,.6,2.1,(-1,-.3,.72)),
 ('12矮櫃',5.08,8.9,.54,2.25,(-1,-.36,.45)),
-('14客梯',1.45,5.15,2.1,7.7,(.45,-1,.35)),
+('14客梯',1.8,5.15,1.31,4.4,(.36,-1,.18)),
+('14貨梯',15.32,3.37,1.14,.84,(.38,-1,.21)),
 ('14充電',13.295,5.975,.03,.98,(.38,-1,1.14)),
 ('14消防',2.82,4.6,1.1,1.45,(1,-.45,.24)),
 ('10更衣',8.98,4.9,1,5.25,(.2,1,.4)),
 ('00全層',8,8,0,24.3,(0,0,1))]
 for name,x,z,y,w,direction in views:
     k=name[:2]
-    if args and k not in args:continue
+    if args and k not in args and name not in args:continue
     vec=Vector(direction).normalized()
     cam.location=Vector((x,-z,y))+vec*25
     cam.rotation_euler=(-vec).to_track_quat('-Z','Y').to_euler()

@@ -20,7 +20,12 @@ def part(start,end):
 exec(part('def cabinet(', "@item('03'").replace("'top'","'grey'"))
 exec(part('def toilet()', "@item('06'").replace('for x in (8.32,9.09):','for x in ((8.32,9.09) if rails else ()):').replace('def toilet():','def toilet(rails=True):'))
 exec(part('def extinguisher()', 'def lightbox('))
-exec(part('def frame(', "@item('08'").replace('    if m!=\'steel\':','    if False:').replace('2.3,5.6','2.28,5.6').replace('15.3,3.35','15.32,3.35').replace('1.036,1.15','1.02,1.26').replace('.176,.028,.41,.94','.20,.028,.44,.92').replace('1.235,.002','1.093,.002').replace('        with place(u,0,.02):','        with moving(),place(u,0,.02):').replace("    box('white',0,0,w-.058","    mark=len(OB)\n    box('white',0,0,w-.058").replace('def lift(guest):',"""    for o in OB[mark:]:o['group']='door'
+# 客梯車門於 z=5.038..5.062 橫移，側玻璃收至 5.035。
+doors_src=part('def frame(', "@item('08'")
+doors_src=doors_src[:doors_src.index('        for y in (1.036')]+doors_src[doors_src.index('    if guest:'):]
+doors_src=doors_src.replace('4.27,.04,1.66','4.2375,.04,1.595')
+doors_src=doors_src.replace('frame(a,h-.04,.05,.019)',"frame(a,h-.04,.05,.018 if m=='glass' else .019)")
+exec(doors_src.replace('    if m!=\'steel\':','    if False:').replace('2.3,5.6','2.28,5.6').replace('15.3,3.35','15.32,3.35').replace('.176,.028,.41,.94','.20,.028,.44,.92').replace('1.235,.002','1.093,.002').replace('        with place(u,0,.02):','        with moving(),place(u,0,.02):').replace("    box('white',0,0,w-.058","    mark=len(OB)\n    box('white',0,0,w-.058").replace('def lift(guest):',"""    for o in OB[mark:]:o['group']='door'
 def lift(guest):""").replace('5.5,0,.002','4.7,0,.002').replace("box('glass',14.5","box('mirror',14.5").replace("box('light',14.5,1.75,1.2,1.3,.03,2.45,.002)","pass").replace("box('steel',14.5,1.75","box('steel' if y<0 else 'white',14.5,1.75"))
 exec(part('def stairs()', 'def brand(').replace('2.57','2.17').replace('5.5/28','4.7/24').replace('/14','/12').replace('2.75','2.35').replace('range(14)','range(12)').replace('3.65','3.25').replace('0,4,7,11,14','0,3,6,9,12'))
 H=4.35
