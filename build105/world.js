@@ -22,7 +22,9 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
         const r = Math.hypot(x, z);
         if (r < 99) {
             const t = T.MathUtils.smoothstep(r, 95, 99);
-            const y = T.MathUtils.lerp(-.04, p.getY(i), t);
+            // 十二點方向的潭口保留低於水面的溪床，避免草地橫切瀑布。
+            const inlet = z < -91 && Math.abs(x) < 5.8;
+            const y = T.MathUtils.lerp(inlet ? -.45 : -.04, p.getY(i), t);
             p.setY(i, Math.abs(z) < 6 ? Math.min(-.04, y) : y);
         }
     }

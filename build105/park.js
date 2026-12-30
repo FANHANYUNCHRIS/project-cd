@@ -899,7 +899,7 @@ window.Park105 = function (T, k) {
     // 連續低花草帶：步道兩側、噴水池外圈、兩座弧形雨水花園外緣、店後半圓車道外側。
     const edgeGrassSpots = [], edgeFlowerSpots = [];
     const addGrass = (x, z, ry, flower) => { const p = [x, -0.02, z, ry, 1]; edgeGrassSpots.push(p); if (flower) edgeFlowerSpots.push(p); };
-    const lineBand = (ax, az, bx, bz, spacing = 0.40) => {
+    const lineBand = (ax, az, bx, bz, spacing = 0.44) => {
         const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),n=Math.max(1,Math.floor(len/spacing));
         const nx=-dz/len,nz=dx/len;
         for(let row=0;row<2;row++) for(let i=0;i<=n;i++) {
@@ -912,15 +912,19 @@ window.Park105 = function (T, k) {
         lineBand(side*26.5,14.9,side*26.5,23.0);
     }
     // Fountain outer edge, leaving the entry open.
-    for(let a=20;a<=340;a+=1.8){if(a>158&&a<202)continue;const q=P(13.10,a,0,FZ);addGrass(q[0],q[1],a*D,Math.round(a/1.8)%3===0);}
+    for(let a=20;a<=340;a+=1.95){if(a>158&&a<202)continue;const q=P(13.10,a,0,FZ);addGrass(q[0],q[1],a*D,Math.round(a/1.95)%3===0);}
     // Both rain-garden outer arcs, two staggered rows.
-    for(const side of [-1,1]) lineBand(...P(23.00,side*65,0,FZ),...P(23.00,side*115,0,FZ),0.40);
-    // Low planting around the rear fan-shaped lawn islands.
+    for(const side of [-1,1]) lineBand(...P(23.00,side*65,0,FZ),...P(23.00,side*115,0,FZ),0.44);
+    // 調整其他花帶的間距換取草島內圈，仍共用原有葉片與花穗批次。
     const rearIslandShrubs=[];
     for(const side of [-1,1]) {
         const cx=side*10.0,cz=-52.0;
         const a0=side===1?96:224,a1=side===1?140:264,n=Math.floor(10.7*Math.abs(a1-a0)*D/0.40);
         for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,q=P(10.4,a,LCX,-46.5);addGrass(q[0],q[1],a*D,i%3===0);}
+        for(let i=0;i<16;i++){
+            const a=a0+(a1-a0)*(i+.5)/16, q=P(9.995,a,LCX,-46.5);
+            addGrass(q[0],q[1],a*D+0.37,i%3===1);
+        }
         for(const [ox,oz,ry] of [[-3.0,1.5,0.2],[-2.2,1.0,1.3],[-2.8,0.5,2.2],[-2.0,0.2,3.1]]) rearIslandShrubs.push([cx+side*ox,-0.02,cz+oz,side*ry,0.65]);
     }
 
@@ -1133,7 +1137,25 @@ window.Park105 = function (T, k) {
         for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.439,.528,.333],[-.341,.554,-.221],[-.116,.549,-.548],[.058,.590,-.376],[.404,.537,-.329]]) c.cyl('flowerW',x,y,z,.035,.06,.022,5);
     }, [...shrubPink, ...shrubWhite]);
     many('tree-coffee', c => {
-        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.341,.554,-.221],[.058,.590,-.376],[.404,.537,-.329]]) c.cyl('red',x,y,z,.05,.1,.04,5);
+        // 錯開兩圈五邊形、收攏兩極，平滑法線的二十面體與原五邊圓柱同為 20 面。
+        const pos=[], idx=[], r=.054, h=.057, ring=r*2/Math.sqrt(5);
+        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.341,.554,-.221],[.058,.590,-.376],[.404,.537,-.329]]) {
+            const n=pos.length/3;
+            pos.push(x,y+h,z,x,y-h,z);
+            for(let i=0;i<10;i++){
+                const a=i*Math.PI/5;
+                pos.push(x+ring*Math.sin(a),y+(i%2?-1:1)*h/Math.sqrt(5),z+ring*Math.cos(a));
+            }
+            for(let i=0;i<10;i+=2){
+                const u=n+2+i, v=n+2+(i+2)%10;
+                idx.push(n,u,v,n+1,v+1,u+1,u,u+1,v,v,u+1,v+1);
+            }
+        }
+        const berries=new T.BufferGeometry();
+        berries.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+        berries.setIndex(idx);
+        berries.computeVertexNormals();
+        c.geo('red',berries);
     }, coffeeSpots);
     many('fruit-orange', c => {
         for (const [x, y, z] of [[2.085,2.807,1.265],[1.235,2.875,1.905],[-1.089,2.796,1.86],[-1.952,2.812,1.101],[-2.362,2.872,-.401],[-.796,2.811,-2.069],[.215,2.758,-2.383],[2.138,2.799,-.153]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }

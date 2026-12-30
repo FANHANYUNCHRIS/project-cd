@@ -214,7 +214,7 @@ function start() {
         real = cafeOpen(); open = crew?.live.shift.booted ? crew.live.shift.lit : real; night = s.dark; dark = 1-d; rain = w.rain;
         tint.copy(mix('#93adb8','#ffffff',d));
         world?.alps.month(month);
-        stock.forEach(o => o.visible = real);
+        stock.forEach(o => o.visible = real && open);
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
         kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;

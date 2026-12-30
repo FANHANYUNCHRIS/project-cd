@@ -202,6 +202,17 @@ window.Life105 = function (T, k) {
             const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) { const d = f - v.half - o.half - 1.6; if (Math.cos(o.yaw - v.yaw) > .7 && !g.back) must = Math.min(must, d); else free = Math.min(free, d); }
         }
+        // 西側進場車左轉前會橫越內環。距停等點 14 公尺開始減速，讓內環直行車先通過。
+        // 留 5 秒穿越空檔；一旦前進越過停等點，繼續駛離路口，不在兩線之間反覆停車。
+        if (v.lot === -1 && v.i === 0 && !g.gate && !g.crossing && v.x < -56) {
+            const toLine = g.r.len - v.s - 20;
+            if (toLine < 14) {
+                if (cars.some(o => o !== v && !o.parked && !o.gone && o.x < -34 && o.x > -72 &&
+                    o.z > 25 && o.z < 68 && Math.cos(o.yaw) < 0 && Math.abs(Math.hypot(o.x,o.z)-INNER)<1.5))
+                    must = Math.min(must, toLine);
+                else if (toLine < .5) g.crossing = true;
+            }
+        }
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
         const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
         if (Math.abs(end[0]) > 110 && !low) for (const o of cars) {
