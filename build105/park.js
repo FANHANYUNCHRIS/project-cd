@@ -726,12 +726,23 @@ window.Park105 = function (T, k) {
     const allCars = [...carWhite, ...carGrey, ...carBlack];
     for (const [cx, cy, cz, cry] of allCars) {
         const q = at(cx, cy, cz, cry);
-        q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
+        if (T.Shape && T.ExtrudeGeometry) {
+            const glass = new T.Shape();
+            glass.moveTo(-1.55, 0.78); glass.lineTo(-1.12, 1.08); glass.quadraticCurveTo(-0.96, 1.27, -0.64, 1.27);
+            glass.lineTo(0.56, 1.27); glass.quadraticCurveTo(0.86, 1.27, 1.10, 1.08); glass.lineTo(1.55, 0.80); glass.closePath();
+            const pane = new T.ExtrudeGeometry(glass, { depth: 1.48, bevelEnabled: false, curveSegments: 5 });
+            pane.translate(0, 0, -0.74); pane.rotateY(Math.PI / 2); pane.rotateY(cry); pane.translate(cx, cy, cz);
+            b.geo('glass', pane);
+        } else q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
         q.box('light', 0, 0.46, 2.24, 1.42, 0.06, 0.06);
         q.box('red', 0, 0.52, -2.24, 1.46, 0.06, 0.06);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
+        for (const wx of [-0.84, 0.84]) {
+            for (const wz of [-1.42, 1.40]) {
+                if (T.CylinderGeometry) {
+                    const hub = new T.CylinderGeometry(0.18, 0.18, 0.24, 10).rotateZ(Math.PI / 2).rotateY(cry);
+                    hub.translate(cx + wx * Math.cos(cry) + wz * Math.sin(cry), cy + 0.33, cz - wx * Math.sin(cry) + wz * Math.cos(cry));
+                    b.geo('steel', hub);
+                } else q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
             }
         }
     }
@@ -751,14 +762,20 @@ window.Park105 = function (T, k) {
     }
 
     for (const mz of [35.6, 38.0, 40.4]) pushSym(motoSpots, 31.6, 0.015, mz, Math.PI / 2, 1);
-    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, -Math.PI / 2, 1);
+    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, Math.PI / 2, 1);
     for (const [mx, my, mz, mry] of motoSpots) {
         const q = at(mx, my, mz, mry);
-        q.box('black', 0, 0.64, -0.20, 0.36, 0.12, 0.72);
         q.box('black', 0, 0.58, 0.52, 0.14, 0.44, 0.14);
         q.box('black', 0, 0.98, 0.50, 0.62, 0.05, 0.06);
-        q.box('black', 0, 0.0, -0.52, 0.16, 0.36, 0.42);
-        q.box('black', 0, 0.0, 0.54, 0.16, 0.36, 0.42);
+        b.box('light', mx + 0.78 * Math.sin(mry), my + 0.91, mz + 0.78 * Math.cos(mry), 0.20, 0.09, 0.06, mry);
+        for (const wz of [-0.62, 0.62]) {
+            if (T.CylinderGeometry) {
+                const wheel = new T.CylinderGeometry(0.31, 0.31, 0.13, 12);
+                wheel.rotateZ(Math.PI / 2); wheel.rotateY(mry);
+                wheel.translate(mx + wz * Math.sin(mry), my + 0.31, mz + wz * Math.cos(mry));
+                b.geo('black', wheel);
+            } else q.box('black', 0, 0.0, wz, 0.16, 0.36, 0.42);
+        }
     }
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
@@ -996,26 +1013,45 @@ window.Park105 = function (T, k) {
         c.box('white', 0, 0.06, 0, 0.22, 1.22, 0.14);
     }, evSpots);
 
-    // 極簡電動轎車：共用車艙輪胎（1 批）＋白、灰、霧黑三色車身（3 批）
+    // 極簡電動轎車：固定車與 life.js 共用同一套尺寸輪廓；原有底盤／車身批次不變。
     many('car-base', c => {
-        c.box('black', 0, 0.70, -0.15, 1.54, 0.44, 2.35);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
-            }
+        c.box('black', 0, 0.24, 0, 1.46, 0.18, 3.10);
+        for (const wx of [-0.84, 0.84]) for (const wz of [-1.42, 1.40]) {
+            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.33, 0.33, 0.22, 14).rotateZ(Math.PI / 2).translate(wx, 0.33, wz));
+            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
         }
     }, allCars);
     const makeCarBody = bodyMat => c => {
-        c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32);
-        c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85);
+        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85); return; }
+        const s = new T.Shape();
+        // shape x=-車輛 z、shape y=高度，擠出寬 1.84m；輪拱與連續弧頂一體成形。
+        s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
+        s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
+        s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.72, 0.77);
+        s.quadraticCurveTo(1.40, 0.91, 1.13, 1.12); s.quadraticCurveTo(0.92, 1.30, 0.60, 1.30);
+        s.lineTo(-0.67, 1.30); s.quadraticCurveTo(-0.96, 1.28, -1.13, 1.10);
+        s.lineTo(-1.67, 0.74); s.lineTo(-2.10, 0.60); s.closePath();
+        const g = new T.ExtrudeGeometry(s, { depth: 1.84, bevelEnabled: false, curveSegments: 5 });
+        g.translate(0, 0, -0.92); g.rotateY(Math.PI / 2);
+        c.geo(bodyMat, g);
     };
     many('car-white', makeCarBody('white'), carWhite);
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
 
-    // 極簡電動機車（1 批，座墊車輪併入靜態批次）
+    // 極簡電動機車：黑色車輪沿用全園區既有 black 靜態批次，白色車殼維持原 scooter 批次。
     many('scooter', c => {
-        c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
+        // 車頭朝 +z；總長 1.8m、寬 0.7m、高約 1.1m。
+        if (T.Shape && T.ExtrudeGeometry) {
+            const s = new T.Shape();
+            s.moveTo(-0.88, 0.27); s.lineTo(-0.80, 0.73); s.lineTo(-0.55, 0.91); s.lineTo(-0.30, 0.68);
+            s.lineTo(0.28, 0.50); s.lineTo(0.70, 0.37); s.lineTo(0.70, 0.27); s.closePath();
+            const shell = new T.ExtrudeGeometry(s, {depth:0.40, bevelEnabled:false, curveSegments:1});
+            shell.translate(0, 0, -0.20); shell.rotateY(Math.PI / 2); c.geo('white', shell);
+        } else c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
+        c.box('white', 0, 0.78, -0.43, 0.31, 0.10, 0.60); // 座墊
+        c.box('white', 0, 0.83, 0.53, 0.08, 0.25, 0.08); // 龍頭
+        c.box('white', 0, 1.08, 0.53, 0.68, 0.035, 0.035); // 手把
     }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
