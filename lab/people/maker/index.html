@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=9">
+<link rel="stylesheet" href="fonts.css?v=10">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -850,6 +850,7 @@
     .stage-wrap { margin-bottom: -52px; }
     .preview-card { position: relative; }
     .pose-control { position: absolute; top: 0; left: 0; z-index: 1; flex-direction: column; }
+    .device-control { left: auto; right: 0; }
     .dir-readout { min-width: 40px; padding: 0 2px; }
     .mobile-dir-bar { position: relative; z-index: 1; pointer-events: none; }
     .mobile-dir-bar button { pointer-events: auto; }
@@ -1142,6 +1143,7 @@
           </div>
           <p class="stage-hint" id="stageStatus">面向下 · 走路</p>
           <div class="pose-control" id="poseControl" role="group" aria-label="動作"></div>
+          <div class="pose-control device-control" id="deviceControl" role="group" aria-label="用品" hidden></div>
 
           <div class="mobile-dir-bar" aria-label="觀看方向與轉圈">
             <div class="dir-stepper" role="group" aria-label="觀看方向切換">
@@ -1341,6 +1343,10 @@
   // 走路動畫順序：左腳(列1) → 站(列0) → 右腳(列2) → 站(列0)
   var WALK_SEQUENCE = [1, 0, 2, 0];
   var STEP_DURATION_MS = 155;
+  var WORK_STEP_MS = 260;      // 做事：手慢慢動
+  var ARM_SHIFT = [0, -3, 2];  // 做事：三步的手各上下移幾像素
+  // 坐著：腰以下裁掉，人縮放後往下、往桌椅的位置移（數字由 人物/做桌椅.py 印出來）
+  var SIT = { scale: 0.97, dy: 36, clip: 468, dx: [0, -38, -40, -30, 0, 38, 41, 47] };
   var SPIN_STEP_MS = 620;
 
   var DIR_NAMES = ['下', '右下', '右', '右上', '上', '左上', '左', '左下'];
@@ -1405,7 +1411,7 @@
   PALETTES.hat = PALETTES.apron; PALETTES.mask = PALETTES.shirt; PALETTES.scarf = PALETTES.apron; PALETTES.glasses = PALETTES.apron; PALETTES.bag = PALETTES.pants;
   // 桌面版把圖都包進 OFFICE_DATA，網頁版照檔名去拿
   var OFFICE_DATA = null;
-  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/office/' + name + '.' + ext + '?v=13'; }
+  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/office/' + name + '.' + ext + '?v=14'; }
 
   var CHARS = [
     {
@@ -1415,7 +1421,8 @@
       tabs: ['hair', 'eyes', 'shirt', 'pants', 'shoes', 'acc', 'extra'],
       mapStep: 20,
       styles: {
-        pose: [{ id: '走路' }, { id: '站立' }, { id: '端東西' }],      // 端東西＝端著托盤走（圖由 人物/做動作.py 產生）
+        pose: [{ id: '走路' }, { id: '站立' }, { id: '做事' }, { id: '坐著' }],      // 「端東西」（端托盤走）的圖和疊法留著，以後給客人用
+        device: [{ id: '電腦' }, { id: '筆電' }, { id: '平板' }, { id: '手機' }],
         hair: ['長直髮','短髮','雙馬尾','單馬尾','丸子頭','雙丸子頭','側邊麻花辮','及肩捲髮','狼尾短髮','公主頭'].map(function (id) { return { id: id }; }),
         eyes: ['原本','溫柔','圓眼','閃亮','長睫毛','貓眼','鳳眼','慵懶','嚴肅','笑眼','眨眼'].map(function (id) { return { id: id }; }),
         shoes: ['高跟鞋','布鞋','樂福鞋','牛津鞋','短靴','長靴','瑪莉珍鞋','高筒帆布鞋','涼鞋','平底鞋','雨靴','穆勒鞋'].map(function (id) { return { id: id }; }),
@@ -1434,20 +1441,23 @@
         var full = ['鴨舌帽', '烘焙帽', '漁夫帽', '廚師帽'].indexOf(st.hat) !== -1;      // 蓋住頭頂的帽子
         var long = ['直筒褲', '寬褲', '牛仔褲', '九分褲', '工作褲', '束口褲'].indexOf(st.pants) !== -1;       // 長褲只露腳踝
         var tuck = long && st.pants !== '寬褲' && ['短靴', '長靴', '雨靴'].indexOf(st.shoes) !== -1;            // 靴子套在褲管外面
-        var tray = st.pose === '端東西';
-        var list = (tray ? ['盤後-' + st.sleeve] : []).concat([(tray ? '髮補-' : '髮後-') + st.hair, long ? '膚踝' : '膚腿']);
-        list = list.concat(tuck ? ['褲-' + st.pants, '鞋-' + st.shoes] : ['鞋-' + st.shoes, '褲-' + st.pants], [(tray ? '身-' : '衣-') + st.shirt + '-' + st.sleeve]);
-        if (st.acc !== '不穿') list.push((tray ? '身圍-' : '圍裙-') + st.acc.slice(0, 2) + '-' + st.sleeve);
-        if (tray) list.push('臂-端-' + st.sleeve);
-        if (st.bag !== '不背') list.push('包-' + st.bag + (tray ? '-端' : ''));
+        var tray = st.pose === '端東西', sit = st.pose === '坐著', act = tray || sit || st.pose === '做事';      // act：手在身體前面，手臂另外一層
+        var arm = '臂-' + (tray ? '端-' : '做-') + st.sleeve;
+        var list = [(act ? '髮補-' : '髮後-') + st.hair];
+        if (!sit) list = list.concat(long ? '膚踝' : '膚腿', tuck ? [] : '鞋-' + st.shoes);
+        list = list.concat('褲-' + st.pants, tuck && !sit ? '鞋-' + st.shoes : [], (act ? '身-' : '衣-') + st.shirt + '-' + st.sleeve);
+        if (st.acc !== '不穿') list.push((act ? '身圍-' : '圍裙-') + st.acc.slice(0, 2) + '-' + st.sleeve);
+        if (act) list.push(arm);
+        if (st.bag !== '不背') list.push('包-' + st.bag + (act ? '-端' : ''));
         list.push((full ? '髮帽-' : '髮-') + st.hair);
         if (st.eyes !== '原本') list.push('眼-' + st.eyes);
         if (st.scarf !== '不戴') list.push('頸-' + st.scarf);
         if (st.mask !== '不戴') list.push('口罩');
         if (st.glasses !== '不戴') list.push('鏡-' + st.glasses);
         if (st.hat !== '不戴') list.push('帽-' + st.hat + (st.hat === '鴨舌帽' && st.hair === '單馬尾' ? '-單馬尾' : ''));
-        if (tray) list.push('盤前-' + st.sleeve);
-        return list.map(function (n) { return [office(n, 'webp'), office(n, 'png')]; });
+        if (tray) list = ['盤後-' + st.sleeve].concat(list, '盤前-' + st.sleeve);
+        if (sit) list = ['桌後-' + st.device].concat(list, '桌前-' + st.device, '臂-坐-' + st.sleeve, '用品-' + st.device);
+        return list.map(function (n) { return [office(n, 'webp'), office(n, 'png'), n]; });
       },
       labels: { hair: '頭髮', eyes: '眼睛', shoes: '鞋子', shirt: '上衣', pants: '裙褲', acc: '圍裙', extra: '配件', hat: '帽子', mask: '口罩', scarf: '圍巾', glasses: '眼鏡', bag:'包包' },
       icons: {
@@ -1962,12 +1972,22 @@
   var fillTimer = 0;
 
   function drawView(ctx, dir, x0) {
+    var pose = baseImg.pose;
     baseImg.images.forEach(function (l) {
       var cv = canManipulatePixels ? tint(l, dir) : null;
-      var h = l[0].naturalHeight;
-      for (var y = 0; y < sheetH; y += h) {
-        if (cv) ctx.drawImage(cv, x0, y);
-        else ctx.drawImage(l[0], dir * cellW, 0, cellW, h, x0, y, cellW, h);
+      var h = l[0].naturalHeight, from = cv || l[0], sx = cv ? 0 : dir * cellW;
+      for (var r = 0; r < ROWS; r++) {
+        var sy = pose === '做事' || pose === '坐著' || h <= cellH ? 0 : r * cellH, y = r * cellH;
+        if (pose === '坐著' && !/^(桌|用品)/.test(l.id)) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x0, y, cellW, cellH);
+          ctx.clip();
+          ctx.drawImage(from, sx, 0, cellW, SIT.clip, x0 + cellW / 2 * (1 - SIT.scale) + SIT.dx[dir], y + 690 * (1 - SIT.scale) + SIT.dy, cellW * SIT.scale, SIT.clip * SIT.scale);
+          ctx.restore();
+        } else {
+          ctx.drawImage(from, sx, sy, cellW, cellH, x0, y + (pose === '做事' && /^臂/.test(l.id) ? ARM_SHIFT[r] : 0), cellW, cellH);
+        }
       }
     });
   }
@@ -2058,7 +2078,7 @@
       btns[i].setAttribute('aria-pressed', bDir === state.dir ? 'true' : 'false');
     }
     spinBtn.setAttribute('aria-pressed', state.spin ? 'true' : 'false');
-    var modeText = (state.styles.pose || '走路') + (state.spin ? ' · 自動轉圈' : '');
+    var modeText = (state.styles.pose || '走路') + (state.styles.pose === '坐著' ? ' · ' + state.styles.device : '') + (state.spin ? ' · 自動轉圈' : '');
     stageStatus.textContent = '面向' + DIR_NAMES[state.dir] + ' · ' + modeText;
   }
 
@@ -2287,21 +2307,25 @@
     paintExtras();
   }
 
-  // 動作：站立、走路、端東西
+  // 動作，坐著時多一排桌上的用品
   var poseControl = document.getElementById('poseControl');
+  var deviceControl = document.getElementById('deviceControl');
   function renderPose() {
-    var items = (char.styles && char.styles.pose) || [];
-    poseControl.hidden = !items.length;
-    poseControl.textContent = '';
-    items.forEach(function (it) {
-      poseControl.appendChild(pillButton(it.id, state.styles.pose === it.id, function (b) {
-        if (state.styles.pose === it.id && !showSheet.failed) return;
-        setStyle('pose', it.id);
-        pressOnly(poseControl, b);
-        updateDirectionUI();
-        showSheet();
-        saveState();
-      }));
+    [['pose', poseControl], ['device', deviceControl]].forEach(function (p) {
+      var k = p[0], box = p[1], items = (char.styles && char.styles[k]) || [];
+      box.hidden = !items.length || (k === 'device' && state.styles.pose !== '坐著');
+      box.textContent = '';
+      items.forEach(function (it) {
+        box.appendChild(pillButton(it.id, state.styles[k] === it.id, function (b) {
+          if (state.styles[k] === it.id && !showSheet.failed) return;
+          setStyle(k, it.id);
+          pressOnly(box, b);
+          deviceControl.hidden = state.styles.pose !== '坐著';
+          updateDirectionUI();
+          showSheet();
+          saveState();
+        }));
+      });
     });
   }
 
@@ -2408,7 +2432,7 @@
     var prevSig = sig();
     for (var tries = 0; tries < 8; tries++) {
       Object.keys(char.styles || {}).forEach(function (k) {
-        if (k === 'pose') return;      // 動作自己選，隨機只換造型
+        if (k === 'pose' || k === 'device') return;      // 動作和用品自己選，隨機只換造型
         var off = EXTRAS.indexOf(k) !== -1 && Math.random() < 0.6;      // 配件大多不戴，免得每次都包滿滿
         state.styles[k] = char.styles[k][off ? 0 : Math.floor(Math.random() * char.styles[k].length)].id;
       });
@@ -2617,36 +2641,40 @@
       updateDirectionUI();
     }
 
-    var stepIndex = Math.floor(now / STEP_DURATION_MS) % WALK_SEQUENCE.length;
-    var rowIdx = state.styles.pose === '站立' ? 0 : WALK_SEQUENCE[stepIndex];
+    var pose = baseImg.pose;
+    var stepIndex = Math.floor(now / (pose === '做事' ? WORK_STEP_MS : STEP_DURATION_MS)) % WALK_SEQUENCE.length;
+    var rowIdx = pose === '站立' || pose === '坐著' ? 0 : WALK_SEQUENCE[stepIndex];
     var colIdx = state.dir;
 
     // 腳底淡接觸影（純色橢圓，不用漸層光暈）
     var padY = ch * 0.03;
     var availH = ch - padY * 2;
     var availW = cw * 0.92;
-    var scale = Math.min(availW / cellW, availH / cellH);
+    var small = pose === '坐著' && window.innerWidth < 1024;
+    var scale = Math.min(availW / cellW, availH / cellH) * (small ? 0.87 : 1);      // 手機坐著縮一點，桌角才不會被方向鈕蓋到
     var drawW = cellW * scale;
     var drawH = cellH * scale;
     var drawX = (cw - drawW) * 0.5;
     // 走路踏步時極輕微的上下起伏，讓原地踏步更自然
-    var bob = (rowIdx !== 0 ? -ch * 0.008 : 0);
-    var drawY = (ch - drawH) * 0.5 + bob;
+    var bob = (rowIdx !== 0 && pose !== '做事' ? -ch * 0.008 : 0);
+    var drawY = (small ? padY : (ch - drawH) * 0.5) + bob;
 
-    previewCtx.save();
-    previewCtx.fillStyle = 'rgba(29, 29, 31, 0.08)';
-    previewCtx.beginPath();
-    previewCtx.ellipse(
-      cw * 0.5,
-      drawY + drawH * 0.975 - bob,
-      drawW * 0.24,
-      Math.max(3, drawH * 0.028),
-      0,
-      0,
-      Math.PI * 2
-    );
-    previewCtx.fill();
-    previewCtx.restore();
+    if (pose !== '坐著') {      // 坐著時桌椅已經站在地上
+      previewCtx.save();
+      previewCtx.fillStyle = 'rgba(29, 29, 31, 0.08)';
+      previewCtx.beginPath();
+      previewCtx.ellipse(
+        cw * 0.5,
+        drawY + drawH * 0.975 - bob,
+        drawW * 0.24,
+        Math.max(3, drawH * 0.028),
+        0,
+        0,
+        Math.PI * 2
+      );
+      previewCtx.fill();
+      previewCtx.restore();
+    }
 
     previewCtx.imageSmoothingEnabled = true;
     previewCtx.imageSmoothingQuality = 'high';
@@ -2705,22 +2733,22 @@
 
   function loadLayers(files, maps) {
     return Promise.all(files.map(function (f) {
-      return Promise.all(maps ? [loadImage(f[0]), loadImage(f[1])] : [loadImage(f[0])]).then(function (l) { l.name = f[0].length > 200 ? f[0].slice(-80) + f[0].length : f[0]; return l; });
+      return Promise.all(maps ? [loadImage(f[0]), loadImage(f[1])] : [loadImage(f[0])]).then(function (l) { l.name = f[0].length > 200 ? f[0].slice(-80) + f[0].length : f[0]; l.id = f[2] || ''; return l; });
     }));
   }
 
   // 顯示目前人物、目前搭配；圖還沒到以前先留著原本的畫面
   function showSheet() {
     var c = char;
-    var files = filesOf(c, state.styles);
-    var key = files.map(function (f) { return f[0]; }).join('|');
+    var files = filesOf(c, state.styles), pose = state.styles.pose;
+    var key = files.map(function (f) { return f[0]; }).join('|') + pose;
     showSheet.want = key;
     showSheet.failed = false;
     saveImgBtn.disabled = true;      // 新款式還沒到，先不能存圖
     if (baseImg && baseImg.char !== c) baseImg = null;
     loadLayers(files, recolored()).then(function (layers) {
       if (showSheet.want !== key) return;          // 載入途中又換了別的
-      useSheet(c, key, layers);
+      useSheet(c, key, layers, pose);
     }, function () {
       if (showSheet.want !== key) return;
       showSheet.failed = true;
@@ -2732,9 +2760,9 @@
 
   function nextFrame() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
 
-  function useSheet(c, key, layers) {
+  function useSheet(c, key, layers, pose) {
     sheetW = layers[0][0].naturalWidth;
-    sheetH = Math.max.apply(null, layers.map(function (l) { return l[0].naturalHeight; }));      // 只有一列的圖三步共用
+    sheetH = c.layers ? 700 * ROWS : Math.max.apply(null, layers.map(function (l) { return l[0].naturalHeight; }));      // 只有一列的圖三步共用
     cellW = Math.floor(sheetW / COLS);
     cellH = Math.floor(sheetH / ROWS);
     errorBanner.hidden = true;
@@ -2756,7 +2784,7 @@
     }
     ready.then(function () {
       if (showSheet.want !== key) return;
-      baseImg = { key: key, char: c, images: layers };
+      baseImg = { key: key, char: c, images: layers, pose: pose };
       saveImgBtn.disabled = !canManipulatePixels;
       applyRecolor();
     });
