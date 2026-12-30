@@ -371,6 +371,16 @@ def iris0(i):
 JAW = {0: (290, 335), 1: (300, 335), 2: (330, 335), 3: (320, 345), 5: (250, 350), 6: (240, 330), 7: (260, 335)}      # 臉頰上的一點（R2 那張）
 MORE = {1: [(256, 300), (268, 300), (268, 351), (256, 343)], 2: [(296, 300), (314, 300), (314, 363), (296, 358)], 3: [(338, 300), (356, 300), (356, 341), (345, 352), (338, 354)],
         5: [(242, 300), (224, 300), (224, 335), (236, 346), (242, 351)], 6: [(262, 300), (278, 300), (278, 356), (262, 361)]}      # 被垂下的髮束遮住的部分補出來
+def sdf(g, s=1.6):
+    """平滑後離邊線幾像素（裡面正、外面負），放大三倍算，邊線才不會有鋸齒。"""
+    r = np.full(g.shape, -20.); ys, xs = np.where(g)
+    if not len(ys): return r
+    z = np.s_[max(ys.min() - 14, 0):ys.max() + 15, max(xs.min() - 14, 0):xs.max() + 15]; q = nd.gaussian_filter(g * 1., s)[z]; h, w = q.shape
+    b = np.asarray(Image.fromarray(q.astype(np.float32)).resize((w * 3, h * 3), Image.BICUBIC)) > .5; d = (nd.distance_transform_edt(b) - nd.distance_transform_edt(~b)) / 3; r[z] = d.reshape(h, 3, w, 3).mean((1, 3)); return r
+def flip(x, i, j, fill=0):
+    """方向 j 的圖照身體中線鏡射成方向 i。"""
+    sh = (CX[i] + CX[j]) * K; X = np.arange(576); src = np.round(sh - X).astype(int); ok = (src >= 0) & (src < 576); r = np.full_like(x, fill); r[:, ok] = x[:, src[ok]]; return r
+
 def jaw(i):
     """大家共用的下半臉（單馬尾那張的線條最完整）：(顏色, 柔邊, 面積)。邊線自己畫，粗細一致。"""
     if ('jaw', i) in _s: return _s['jaw', i]
@@ -380,8 +390,11 @@ def jaw(i):
     g = nd.binary_dilation(nd.binary_propagation((YS == y) & (XS == x), mask=nd.binary_erosion(f, W8)), W8) & f; g = nd.binary_fill_holes(g)
     if i in MORE:
         im = Image.new('1', (576, 864)); ImageDraw.Draw(im).polygon(MORE[i], fill=1); skin = near(nd.binary_erosion(g, W8, iterations=3), p)[0]; ex = np.asarray(im) & ~g; p = np.where(ex[..., None], nd.gaussian_filter(skin, (2, 2, 0)), p); g = g | ex
-    g = nd.gaussian_filter(nd.binary_dilation(g, W8) * 1., 1.6) > .5; core = nd.binary_erosion(g, W8, iterations=2) & (lum > 185) | nd.binary_erosion(g, W8, iterations=5); c = near(core, p)[0]
-    d = nd.distance_transform_edt(~g); w = np.clip(d, 0, 1)[..., None]; _s['jaw', i] = r = (c * (1 - w) + np.array([52, 34, 38]) * w, np.clip(3 - d, 0, 1), g); return r
+    g = nd.gaussian_filter(nd.binary_dilation(g, W8) * 1., 1.6) > .5; tick = nd.binary_erosion(g, W8, iterations=5)
+    if i in MORE: m_ = np.zeros(g.shape, bool); xs_ = [q[0] for q in MORE[i]]; m_[295:, max(min(xs_) - 16, 0):max(xs_) + 16] = True; tick &= ~m_      # 鬢髮旁的短線不要
+    core = nd.binary_erosion(g, W8, iterations=2) & (lum > 185) | tick; c = near(core, p)[0]
+    if i in MORE: z = nd.gaussian_filter(m_ * 1., 3)[..., None]; sm = nd.gaussian_filter(near(nd.binary_erosion(g, W8, iterations=3) & (lum > 205) & (p[..., 0] - p[..., 1] < 45) & ~nd.binary_dilation(g & (lum < 170), W8, iterations=3), p)[0], (4, 4, 0)); c = c * (1 - z) + sm * z
+    _s['jaw', i] = r = (*line(c, g), g); return r
 
 EAR = {1: [[(240, 293), (229, 293), (222, 295), (216, 304), (215, 314), (219, 325), (226, 333), (235, 337), (240, 334)]], 2: [[(277, 292), (270, 292), (262, 295), (257, 304), (257, 314), (261, 324), (268, 331), (277, 332)]],
        3: [[(346, 291), (336, 293), (329, 305), (326, 317), (331, 328), (340, 337), (346, 336)]], 5: [[(235, 290), (243, 292), (250, 305), (254, 320), (248, 330), (243, 336), (235, 334)]],
@@ -392,15 +405,19 @@ def shape(P):
     im = Image.new('1', (576, 864)); ImageDraw.Draw(im).polygon(P, fill=1); return nd.gaussian_filter(np.asarray(im) * 1., 1.6) > .5
 def line(c, g):
     """一塊面積＋自己畫的邊線。"""
-    d = nd.distance_transform_edt(~g); w = np.clip(d, 0, 1)[..., None]; return c * (1 - w) + np.array([52, 34, 38]) * w, np.clip(3 - d, 0, 1)
+    d = sdf(g); w = np.clip(.5 - d, 0, 1)[..., None]; return c * (1 - w) + np.array([52, 34, 38]) * w, np.clip(2.9 + d, 0, 1)
 def face(i):
     """共用的下半臉＋耳朵：(顏色, 柔邊, 臉的面積, 耳朵的面積)。"""
+    if i == 5 and ('face', 5) not in _s: _s['face', 5] = tuple(flip(x, 5, 3) for x in face(3))      # 左上的原圖很亂，用右上的鏡射
     if ('face', i) not in _s:
         p = cell('R2', i)
         if i == 4: g = shape(JAW4); jc, ja = line(np.ones((864, 576, 3)) * (233, 176, 158), g)
-        else: jc, ja, g = jaw(i); y0 = 308 if i in (3, 5) else 329; ja = ja * np.clip((YS - y0) / 3, 0, 1)
+        else: jc, ja, g = jaw(i); y0 = {2: 297, 3: 308, 5: 308, 6: 297}.get(i, 329); ja = ja * np.clip((YS - y0) / 3, 0, 1)
         E = np.zeros(g.shape, bool)
-        for P in EAR.get(i, []):
+        if i in (6, 7):                                    # 左邊的耳朵用右邊的鏡射，移到原來的位置
+            j = 8 - i; jj, aa, gg, ee = face(j); e = flip(ee, i, j); o = shape(EAR[i][0]); v = [int(np.where(o)[k].max() - np.where(e)[k].max()) for k in (0, 1)]; mv = lambda x: np.roll(x, v, (0, 1))
+            m = mv(flip(sdf(ee), i, j, -20.)); ec = mv(flip(jj, i, j)); ea = np.clip(2.9 + m, 0, 1); jc = jc * (1 - ea[..., None]) + ec * ea[..., None]; ja = np.maximum(ja, ea); E = mv(e)
+        for P in EAR.get(i, []) if i not in (6, 7) else []:
             e = shape(P); E |= e; skin = nd.binary_erosion(e, W8, iterations=2) & (p @ LUM > 120) & (p[..., 0] - p[..., 2] > 4); ln = nd.binary_erosion(e, W8, iterations=4) & (hairmask('R2', i) == 0)
             ec, ea = line(near(skin | ln, p)[0], e); jc = jc * (1 - ea[..., None]) + ec * ea[..., None]; ja = np.maximum(ja, ea)
         _s['face', i] = jc, ja, g, E
@@ -409,9 +426,20 @@ def face(i):
 def withjaw(c, a, lb, h, p, i):
     """這款髮型的頭，下巴和臉頰換成共用的。"""
     if i not in JAW and i != 4: return c, a, lb
-    jc, ja, g, E = face(i); y0 = {3: 338, 5: 338, 4: 326}.get(i, 333); hair = h | (nd.binary_dilation(h, W8, iterations=2) & (p @ LUM < 110)); hair = keep(hair, 150)
-    own = hair | ((YS < y0) | (nd.distance_transform_edt(~g) > 8)) & (nd.distance_transform_edt(~E) > 6 if E.any() else True); w = np.where(hair, 1, nd.gaussian_filter(own * 1., 1.1)) * a
-    A = w + ja * (1 - w); C = (c * w[..., None] + jc * (ja * (1 - w))[..., None]) / np.maximum(A, 1e-3)[..., None]; return C, A, np.where(w > .5, lb, 0)
+    jc, ja, g, E = face(i); y0 = {3: 338, 5: 338, 4: 326}.get(i, 333); hair = h | (nd.binary_dilation(h, W8, iterations=2) & (p @ LUM < 110)); lum = p @ LUM
+    zone = (YS > 300) & (sdf(g) > -4) if i not in (3, 4, 5) else np.zeros(g.shape, bool)
+    fat = nd.binary_dilation(nd.binary_opening(np.pad(hair, 8), DISK)[8:-8, 8:-8], W8, iterations=1); hair &= ~zone | fat      # 臉頰上落單的細線
+    hair = keep(hair, 150); near_ = nd.binary_dilation(g | E, W8, iterations=7) & (YS > 292); near_ &= ~(eyebox(i, 232, 298, 14) & ~locks(h) | eyebox(i, 232, 298, 5)) if EYES[i] else True; hair = np.where(near_, nd.gaussian_filter(hair * 1., 1.1) > .5, hair)
+    own = hair | ((YS < y0) | (nd.distance_transform_edt(~g) > 8)) & (nd.distance_transform_edt(~E) > 6 if E.any() else True)
+    if i in (2, 6): own &= hair | ~((YS > 298) & (np.abs(sdf(g)) < 4.5) & (nd.distance_transform_edt(~hair) > 3))      # 側臉的輪廓線從鼻子上方就用畫的
+    if i in (0, 1, 7): gx = np.where(g)[1]; bits = own & ~hair & (YS > 304) & ((XS < gx.min() + 5) | (XS > gx.max() - 5)) & ~nd.binary_dilation(g, W8, iterations=3); own &= ~(bits & (~keep(bits, 260) | (i == 0) & (YS > 297)))      # 鬢髮和臉頰間的碎片
+    ja = np.maximum(ja * np.clip((YS - {2: 297, 6: 297, 3: 308, 5: 308, 4: 300}.get(i, 326)) / 3, 0, 1), ja * nd.binary_dilation(E, W8, iterations=3))
+    w = np.where(hair, 1, nd.gaussian_filter(own * 1., 1.1)) * a; hs = sdf(hair, 1.3); w = np.where(near_ & (nd.distance_transform_edt(~hair) < 3), np.clip(hs + .8, 0, 1) * a, w)
+    A = w + ja * (1 - w); C = (c * w[..., None] + jc * (ja * (1 - w))[..., None]) / np.maximum(A, 1e-3)[..., None]; L = np.where(w > .5, lb, 0)
+    skin = (g | E) & (A > .5); edge = near_ & hair & (nd.distance_transform_edt(~(skin & ~hair)) < 3.2); t = (np.clip(2.4 - hs, 0, 1) * edge)[..., None]; C = C * (1 - t) + np.array([40, 32, 36]) * t      # 頭髮和臉交界補一條邊線
+    hole = nd.binary_closing(np.pad(A > .5, 20), DISK, iterations=2)[20:-20, 20:-20] & (A < .9) & ~eyebox(i, 226, 298, 8) & (YS > 300) & (YS < 344) & (nd.distance_transform_edt(~g) < 16) & (nd.distance_transform_edt(~hair) < 9)      # 臉頰和鬢髮之間透光的小縫
+    if i in (0, 1, 7): C = np.where(hole[..., None], C * A[..., None] + np.array([38, 31, 35]) * (1 - A[..., None]), C); A = np.where(hole, 1, A); L = np.where(hole & (w < .5) & ~skin, 1, L)
+    return C, A, L
 
 def head(n, i):
     """頭髮＋臉（不含脖子、衣服）。"""
@@ -425,6 +453,10 @@ def head(n, i):
     dp = nd.distance_transform_edt(h); md = nd.median_filter(l_, 13); ey = eyebox(i, 236, 300, 16); pale = (lb == 1) & (((l_ > 118) | (l_ > 80) & (p[..., 0] - p[..., 2] > 20)) & (dp < 6) | (l_ > md + 34) & (l_ > 84) & (YS > 215 * K) | ey & (l_ > 105)); lb[pale & ey] = 0; pale &= ~ey & (YS > 215 * K)      # 髮絲邊緣沾到的白底、膚色
     c = np.where(pale[..., None], near(nd.binary_erosion(h, W8, iterations=3) & ~nd.binary_dilation(pale, W8) & (l_ < 100), c)[0], c); 
     if (n, i) == ('L10', 6): h = h & ~((XS > 300) & (XS < 312.5) & (YS > 336) & (YS < 360)); a = np.where((XS > 300) & (XS < 312.5) & (YS > 336) & (YS < 360), 0, a)      # 脖子上落單的一小撮
+    l2 = c @ LUM; base = nd.percentile_filter(np.where(h, l2, 40), 35, 9); eye_ = eyebox(i, 226, 300, 16) & ~locks(h) if EYES[i] else np.zeros(h.shape, bool); spot = h & (lb == 1) & ~eye_ & (YS > 236) & (nd.distance_transform_edt(np.pad(h, 1))[1:-1, 1:-1] < 6) & (l2 > base + 14) & (l2 > 56)      # 髮緣、髮尾的亮點
+    ok_ = (h & (lb == 1) & ~nd.binary_dilation(spot, W8) & (l2 < 85)) * 1.; g_ = nd.gaussian_filter(ok_, 2.5)[..., None]; c = np.where(spot[..., None], nd.gaussian_filter(c * ok_[..., None], (2.5, 2.5, 0)) / np.maximum(g_, 1e-4) * (g_ > 1e-4) + 38 * (g_ <= 1e-4), c); lb = np.where(spot, 1, lb)
+    dg = c[..., 1] - c[..., 0]; grey = (lb == 0) & (a > .3) & (YS > 225 * K) & ((YS < 252 * K) & (l2 > 62) & (l2 < 205) & (dg > -6) | (YS < 262 * K) & (l2 > 32) & (l2 < 200) & (dg > 3))
+    if i in EYES and EYES[i] and grey.any(): c = np.where((nd.binary_dilation(grey, W8) & (lb == 0) & (l2 > 48) | grey)[..., None], near((lb == 0) & (a > .9) & (l2 > 190) & (c[..., 0] - c[..., 2] > 8) & (YS < 345 * K), c)[0], c)
     c, a, lb = withjaw(c, a, lb, h, p, i); return c, a, (lb * (a > .02)).astype(np.uint8)
 
 def behind(n, i):
@@ -490,7 +522,9 @@ def hathead1(hair, i):
 def eyes(name, i):
     p, fg, al, s, lab = seg('眼-' + name, i); o = brown(seg('長直髮', i)[0], i); p = brown(p, i); d = nd.gaussian_filter(np.abs(p - o).max(2), .8)
     box = eyebox(i, 238, 294, 10); m = nd.binary_dilation(keep((d > 20) & box, 12), W8, iterations=5)
-    if name == '嚴肅': m |= nd.binary_dilation((d > 22) & (YS > 292 * K) & (YS < 316 * K) & nd.binary_erosion(fg, W8, iterations=8), W8, iterations=4)
+    if name == '嚴肅' and i in JAW:                          # 這款連嘴巴一起換；只取臉中間，不要帶到鬢髮、脖子
+        f_ = nd.binary_erosion(jaw(i)[2], W8, iterations=6); x_ = [q[0] for q in MORE.get(i, [])]; f_ &= ~((XS > min(x_) - 14) & (XS < max(x_) + 14)) if x_ else True
+        m |= f_ & nd.binary_dilation((d > 22) & (YS > 292 * K) & (YS < 316 * K) & nd.binary_erosion(fg, W8, iterations=8), W8, iterations=4)
     m = nd.binary_closing(np.pad(m, 9), W8, iterations=4)[9:-9, 9:-9]; h = hairmask('眼-' + name, i); h0 = h; h = h & ~(eyebox(i, 255, 292, 6) & ~locks(h)); h = nd.binary_opening(h, np.ones((4, 4))); lb = np.where(iris(p, i, h0) & m, 10, 0); return p, np.minimum(soft(m, 1.6), al) * (1 - soft(h, 1)), lb.astype(np.uint8)
 
 def apron(kind, sl, i):
