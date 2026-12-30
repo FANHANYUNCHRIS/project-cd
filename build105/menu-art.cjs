@@ -1,4 +1,4 @@
-// 產生 build105/menu.webp（品項螢幕、麵包名牌的字）。改字後重跑：NODE_PATH=<playwright 的 node_modules> node build105/menu-art.cjs
+// 產生品項螢幕與麵包名牌用的 menu.webp;牆面圖示由 menu.js 以幾何繪製.
 'use strict';
 const path = require('path'), fs = require('fs'), { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), names = require('./menu.js').NAMES;
