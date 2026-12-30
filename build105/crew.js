@@ -933,7 +933,7 @@ window.Crew105 = function (T, opts) {
             o.wait += dt;
             if (o.wait > 45) { o.status='expired'; drinkStats.expired++; }
         }
-        if (!activeDrink) for (let i=drinkOrders.length-1;i>=0;i--) if (drinkOrders[i].status==='expired') drinkOrders.splice(i,1);
+        for (let i=drinkOrders.length-1;i>=0;i--) if (drinkOrders[i].status==='expired') drinkOrders.splice(i,1);
         const canPauseForDrink = (!p.job || p.job==='met' || p.job==='meet' || (p.job==='home' || p.job==='homeFromMeet' || p.job==='out' || (p.job==='back' && (p.fromCake || p.wp>=p.path.length))));
         if (activeDrink || (canPauseForDrink && drinkOrders.length)) {
             if (!activeDrink) {

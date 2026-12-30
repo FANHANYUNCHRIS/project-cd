@@ -150,7 +150,7 @@ window.Kitchen105 = function (opt) {
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
         const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?s.product||(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
-        event.time=simTime; event.load=s.load; trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
+        event.time=simTime; event.load=s.load; trace.push(event); if (!opt?.traceAll) while (trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
         s.done?.(c); if (!s.hide && (s.keepWhileWorking || s.hold)) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
