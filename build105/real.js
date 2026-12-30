@@ -39,6 +39,9 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     near.add(goods);
     for (const [it, from, n] of ranges) { it.parts.push([goods, from, n]); if (it.off) I.fill(0, from, from + n); }
     for (const o of gone) o.removeFromParent();
+    // 叫車鈕平常的灰箭頭（和 front.js 同位置、同形狀）
+    { const g = new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-.05,-.035), new T.Vector2(.05,-.035), new T.Vector2(0,.05)]), {depth:.012, bevelEnabled:false});
+        for (const [x,z] of [[-5.72,-2.366],[7.32,-4.616]]) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, 1.14, z); a.scale.setScalar(1.35); a.name = '叫車鈕'; shell.F1.add(a); } }
     inside.F1.add(near);
     const swap = on => { near.visible = on; for (const o of oldIn) o.visible = !on; };
     changed({near, goods, goodsMat, swap, old:oldIn});

@@ -184,7 +184,7 @@ function start() {
     for (const g of Object.values(inside)) g.traverse(o => {
         if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
     });
-    let fine = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
+    let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
     const tint = new T.Color();
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
@@ -340,6 +340,7 @@ function start() {
             g.visible = room() ? key===room() || key==='surface' : key!=='B1';
             g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
         }
+        more?.show(room());
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
@@ -574,6 +575,7 @@ function start() {
         });
     }
     if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new'; more=Real23(T,{kit,shell,inside,walls,on:{F2:k||q.get('f2')==='new',F3:k||q.get('f3')==='new'},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
