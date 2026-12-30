@@ -316,8 +316,7 @@ window.Inside105 = (T, k) => {
         rack(14.75,9.165,1.5,.57,levels,(y,j)=>{
             for(const i of range(6)) for(const z of [9.06,9.28]) loaf(['山形吐司','貝果','紅豆','蔥花','肉鬆'][j],14.08+i*.25,z,y);
         });
-        // 後側與兩端加透明片，朝客人的麵包夾取面保持全開.
-        for(const x of [14.01,15.49]) box('glass',x,9.165,.57,.014,1.86);
+        // 麵包架僅留後側玻璃，夾取面與兩端保持開放.
         box('glass',14.75,8.885,1.5,.014,1.86);
         rack(15.265,11.415,.57,3.67,levels,(y,j)=>{
             for(const i of range(12)) {
@@ -325,7 +324,6 @@ window.Inside105 = (T, k) => {
                 for(const x of [15.16,15.37]) loaf(['鄉村圓麵包','扭結','','奶油捲','磅蛋糕'][j],x,9.78+i*.296,y,Q);
             }
         });
-        for(const z of [9.59,13.24]) box('glass',15.265,z,.57,.014,1.86);
         box('glass',15.545,11.415,.014,3.67,1.86);
         rack(.735,11.725,.57,3.05,levels,(y,j)=>{
             for(const i of range(13)) bag(.86,10.39+i*.22,y,Q,i>6?1:0);
@@ -336,8 +334,7 @@ window.Inside105 = (T, k) => {
             for(const i of range(17)) loaf(i<6?'甜甜圈':i<12?'肉桂捲':'水果丹麥',10.48+i*.3,z,.75);
         }
         counter(12.075,11.405,2.25,1.05,.85,'white',.35);
-        // 中島只加後側與兩端短片，前側保持開放供客人取用.
-        for(const x of [10.96,13.19]) box('glass',x,11.405,.35,.014,.36,1.02);
+        // 中島只留後側玻璃，前側與兩端保持開放供客人取用.
         box('glass',12.075,10.885,2.25,.014,.36,1.02);
         for(const i of range(7)) for(const j of range(4)) loaf(i<4?'可頌':'菠蘿',11.22+i*.285,11.08+j*.21,.85);
         counter(10.575,11.405,.55,.55,.75,'steel',.1);
@@ -406,7 +403,7 @@ window.Inside105 = (T, k) => {
         for(const i of range(3)) box('glass',10.13,7.62-i*.3,.03,.3,1,.15*(i+1));
         for(const x of [5.05,8,10.95]) {
             table(x,10.8,1,2.8,.3);
-            for(const z of [9.9,10.8,11.7]) { chair(x-.72,z,Q); chair(x+.72,z,-Q); }   // 一邊三席
+            for(const z of [9.9,11.7]) { chair(x-.72,z,Q); chair(x+.72,z,-Q); }
         }
         function cafe(x,z,r) {
             add('圓桌'+r,c=>{
