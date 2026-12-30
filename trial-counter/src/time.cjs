@@ -1,0 +1,9 @@
+const path=require('path'),fs=require('fs'),http=require('http');const{pw,gpu}=require('../srv.cjs');
+const T={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp'};
+http.createServer((q,a)=>{let f=path.join(__dirname,'page',q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,b)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});a.end(b)})}).listen(0,'127.0.0.1',async function(){
+const b=await pw.chromium.launch({...gpu,args:[...gpu.args,'--disable-gpu-vsync','--disable-frame-rate-limit']}),[w,h]=(process.argv[3]||'1600x900').split('x').map(Number),p=await b.newPage({viewport:{width:w,height:h}});p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.text().slice(0,600)));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://127.0.0.1:'+this.address().port+'/'+(process.argv[4]||''));await p.waitForFunction('window.READY',null,{timeout:25000});
+
+const r=await p.evaluate(async()=>{const o={},G={};const one=(k,ms)=>{const s=TEST.sides[k],gl=s.R.getContext(),px=new Uint8Array(4);s.R.setPixelRatio(1);s.R.setSize(1920,1080,false);TEST.cam.aspect=16/9;TEST.cam.updateProjectionMatrix();let n=0,a=0,t=performance.now();while(performance.now()-t<ms){TEST.pose({...TEST.VIEW.整座,a:-22+(a+=.3)%40});s.R.render(s.S,TEST.cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);n++}return(performance.now()-t)/n};
+one('A',1500);one('B',1500);for(let i=0;i<8;i++)for(const k of i%2?['A','B']:['B','A'])(G[k]??=[]).push(one(k,1200));
+for(const k of['A','B']){const s=G[k].sort((a,b)=>a-b);o[k]={毫秒:+s[4].toFixed(2),最小最大:[+s[0].toFixed(2),+s[7].toFixed(2)],繪製批數:TEST.sides[k].R.info.render.calls,三角面:TEST.sides[k].R.info.render.triangles}}return o});console.log(JSON.stringify(r));process.exit()});
