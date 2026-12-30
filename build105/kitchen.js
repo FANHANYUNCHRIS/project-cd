@@ -6,9 +6,9 @@ window.Kitchen105 = function (opt) {
     const Q = Math.PI/2, PI = Math.PI, pace = opt?.pace || 1, rnd = opt?.rnd || Math.random;
     const CAP = {beans:56, bread:72, cakes:36, gifts:16, raw:8, flour:4};
     const START = {beans:40, bread:54, cakes:28, gifts:12, raw:5, flour:2};
-    const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0};
+    const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0}, trace = [];
     const m = {};                                               // 設備現在的樣子，畫面照這個畫
-    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, cool:0, bags:0, weigh:0, mix:0, dough:0, oven:'', bake:0, cart:0, cartKind:'bread', boxes:0, kind:'bread'});
+    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartKind:'bread', boxes:0, kind:'bread'});
 
     /* ---- 走道：節點和連線都避開家具，任何地方都找得到路去電梯 ---- */
     const N = {
@@ -33,7 +33,7 @@ window.Kitchen105 = function (opt) {
     }
     const spot = (n, x, y, yaw) => ({n, x, y, yaw});
     const SPOT = {
-        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q),
+        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q), chaff:spot('R5',6.72,13.775,PI), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,PI), wash:spot('B7',11.4,10.3,Q), sink3:spot('B7',11.4,11.61,Q), decor:spot('B7',11.65,11.45,-Q),
         flour:spot('B3',14.35,8.42,Q), scale:spot('B4',14.35,9.275,Q), mixer:spot('B5',14.3,10.15,Q), island:spot('B5',13.6,10.2,-Q), oven:spot('B6',14.2,12.3,Q),
         cart:spot('B7',11.45,13.3,-Q), wrap:spot('B2',11.45,8.975,-Q), hall:spot('H3',8.65,6.55,PI), fridge:spot('H4',12,6.6,PI),
         desk:spot('O0',3.3,8.33,0), tea:spot('D',1.45,8.2,-Q), sofa1:spot('S1',3.35,11.55,0), sofa2:spot('S2',4.05,11.55,0), wc:spot('W2',10.25,2.75,PI), store:spot('C2',12.22,2,PI)
@@ -52,21 +52,32 @@ window.Kitchen105 = function (opt) {
         {at:'raw', t:4, out:1, done:() => { stock.raw--; }},
         {at:'sort', t:12, carry:'k_beans', run:u => { m.sort = u; }, done:() => { m.sort = 0; }},
         {at:'hopper', t:4, carry:'k_beans', run:u => { m.hopper = u; }},
-        {at:'drum', t:22, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; }, done:() => { m.roast = 0; }},
+        {at:'drum', t:9, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; }, done:() => { m.roast = 0; }},
+        {at:'drum', t:8, carry:'k_pick', run:u => { m.sample = u; }, done:() => { m.sample = 0; }},
+        {at:'drum', t:6, run:u => { m.roast = .72 + .28*u; }, done:() => { m.roast = 0; }},
         {at:'drum', t:11, run:u => { m.cool = Math.max(.01, u); }, done:() => { m.cool = 0; }},
+        {at:'chaff', t:6, skip:c => (c.roastBatches || 0) % 2 === 0, carry:'k_bucket', run:u => { m.chaff = u; }, done:() => { m.chaff = 0; }},
+        {at:'sinkR', t:4, skip:c => (c.roastBatches || 0) % 2 === 0, run:u => { m.sinkR = u; }, done:() => { m.sinkR = 0; }},
         {at:'pack', t:12, carry:'k_brown', run:u => { m.bags = part(u, 12); }, done:() => { m.bags = 0; }},
-        {at:'shelf', t:6, carry:'k_bags', hold:['roast'], run:(u, c) => put(c, u, {beans:12})}
+        {at:'shelf', t:6, carry:'k_bags', hold:['roast'], run:(u, c) => put(c, u, {beans:12}), done:c => { c.roastBatches = (c.roastBatches || 0) + 1; }}
     ];
     const BAKE = [
+        {at:'wash', t:4, run:u=>{m.handWash=u;}, done:()=>{m.handWash=0;}},
         {at:'flour', t:4, done:() => { stock.flour--; m.kind = stock.bread/CAP.bread <= stock.cakes/CAP.cakes + .08 ? 'bread' : 'cakes'; }},
         {at:'scale', t:8, carry:'k_sack', run:u => { m.weigh = u; }, done:() => { m.weigh = 0; }},
         {at:'mixer', t:12, carry:'k_bowl', run:u => { m.mix = Math.max(.01, u); }, done:() => { m.mix = 0; }},
+        {at:'proof', t:4, skip:() => m.kind !== 'bread', carry:'k_dough', run:u => { m.proof = u; m.proofLight = 1; }, done:() => { m.proof = 0; m.proofLight = 0; }},
+        {at:'sink3', t:5, skip:() => m.kind !== 'cakes', run:u => { m.handWash=u; }, done:() => { m.handWash=0; }},
+        {at:'scale', t:6, skip:() => m.kind !== 'cakes', carry:'k_sack', run:u=>{m.weigh=u;}, done:()=>{m.weigh=0;}},
+        {at:'mixer', t:9, skip:() => m.kind !== 'cakes', carry:'k_bowl', run:u=>{m.mix=u;}, done:()=>{m.mix=0;}},
         {at:'island', t:13, carry:'k_dough', run:u => { m.dough = Math.max(.01, u); }, done:() => { m.dough = 0; }},
+        {at:'proof', t:4, skip:() => m.kind !== 'bread', carry:'k_dough', run:u => { m.proof = u; m.proofLight = 1; }, done:() => { m.proof = 0; m.proofLight = 0; }},
         {at:'oven', t:3, carry:'k_raw', done:() => { m.oven = m.kind; m.bake = 0; }},
         {at:'cart', t:3, skip:() => !m.cart, run:(u, c) => { c.had ??= m.cart; m.cart = c.had - part(u, c.had); }},
-        {at:'wrap', t:9, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', skip:c => !c.had, run:u => { m.boxes = part(u, 6); }, done:() => { m.boxes = 0; }},
+        {at:'wrap', t:9, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', skip:c => !c.had || m.cartKind === 'cakes', run:u => { m.boxes = part(u, 6); }, done:() => { m.boxes = 0; }},
+        {at:'decor', t:16, carry:'k_cakes', skip:c => !c.had || m.cartKind !== 'cakes', run:u => { m.frosting = u; m.turn = u; }, done:() => { m.frosting = 0; m.turn = 0; }},
         {at:() => m.cartKind === 'cakes' ? 'fridge' : 'hall', t:6, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', hold:['hall'], skip:c => !c.had,
-            run:(u, c) => put(c, u, m.cartKind === 'cakes' ? {cakes:20, gifts:3} : {bread:30, gifts:5}), done:c => { c.had = undefined; }},
+            run:(u, c) => put(c, u, m.cartKind === 'cakes' ? {cakes:20, gifts:5} : {bread:30, gifts:7}), done:c => { c.had = undefined; }},
         {at:'oven', t:3, wait:() => m.bake >= 1, done:() => { m.cartKind = m.oven || 'bread'; m.oven = ''; }},
         {at:'cart', t:4, carry:() => m.cartKind === 'cakes' ? 'k_cakes' : 'k_bread', run:u => { m.cart = part(u, 24); }}
     ];
@@ -117,6 +128,7 @@ window.Kitchen105 = function (opt) {
         if (s.wait && !s.wait()) return false;
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
+        trace.push({worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(value(s.at,c))?m.cartKind:value(s.at,c)==='oven'?(m.oven||m.kind):m.kind):'', station:value(s.at,c), t:c.t});
         s.done?.(c); if (s.keepWhileWorking) free(p); if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
@@ -186,7 +198,7 @@ window.Kitchen105 = function (opt) {
     }
     clean(); Object.assign(stock, START);
     const take = (key, n) => { n = Math.min(n, stock[key]); stock[key] -= n; taken[key] += n; return n; };
-    return {stock, made, taken, m, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
+    return {stock, made, taken, trace, m, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
 };
 
 /* 三樓會變的東西。架上的貨用固定的位置、只改要畫幾個；會動的零件只在看三樓時更新。 */
@@ -237,6 +249,10 @@ window.Kitchen105View = function (T, k, K) {
     const lump = new T.Mesh(new T.SphereGeometry(.2, 18, 12), dough); lump.position.set(.02, .06, 0); lump.scale.y = .5; hook.add(lump);
     const slab = mesh(new T.SphereGeometry(.2, 20, 12), dough, 12.85, .93, 9.62), balls = many(dough, 12, new T.SphereGeometry(.075, 12, 8));
     const flame = seq(4, i => mesh(new T.BoxGeometry(.012, .2, 1.13), glow, 14.474, .23 + .41*i + .155, 12.55)), risen = many(k.mat.bread, 8, new T.SphereGeometry(.062, 10, 7));
+    // New kitchen effects share three instanced draw batches.
+    const proofBalls = many(dough, 12, new T.SphereGeometry(.075, 10, 8));
+    const turntable = many(k.mat.steel, 2, new T.CylinderGeometry(.28, .28, .025, 20));
+    const fluids = many(M('kitchen-flow', 0x8b5b3c, {transparent:true, opacity:.7}), 24, new T.SphereGeometry(.035, 8, 6));
     const fx = root.children.filter(o => o !== b.group), show = (o, on) => { if (o.visible !== on) o.visible = on; };
     let clock = 0;
     function counts() {
@@ -275,6 +291,9 @@ window.Kitchen105View = function (T, k, K) {
         for (let i = 0; i < balls.count; i++) place(balls, i, 12.69 + (i % 2)*.32, .945, 9.98 + (i/2 | 0)*.15, 0, 1, .72, 1); if (balls.count) balls.instanceMatrix.needsUpdate = true;
         const fire = m.oven ? 1 : 0; glow.emissiveIntensity += (fire*(.55 + .06*Math.sin(clock*3)) - glow.emissiveIntensity)*Math.min(1, dt*3); for (const f of flame) show(f, glow.emissiveIntensity > .02);
         risen.count = fire*8; if (fire) { const z = .62 + .45*m.bake; for (let i = 0; i < 8; i++) place(risen, i, 14.462, .23 + .41*(1 + (i/4 | 0)) + .10, 12.2 + (i % 4)*.23, 0, .18, z, z); risen.instanceMatrix.needsUpdate = true; }
+        proofBalls.count = m.proofLight ? 12 : 0; if (proofBalls.count) { const size=.55+.5*m.proof; for(let i=0;i<12;i++) place(proofBalls,i,15.08+(i%3-.95)*.13,.67+Math.floor(i/3)*.13*size,11.025+(Math.floor(i/3)-1.5)*.11,0,.55*size,.5*size,.55*size); proofBalls.instanceMatrix.needsUpdate=true; }
+        turntable.count = m.frosting ? 2 : 0; if(turntable.count){ place(turntable,0,11.65,.93,11.45,clock*1.7,1,1,1); place(turntable,1,11.65,1.02,11.45,clock*1.7,.58,.75,.58); turntable.instanceMatrix.needsUpdate=true; }
+        fluids.count = m.sinkR || m.handWash || m.steam || m.coffee ? 24 : 0; if(fluids.count){ for(let i=0;i<24;i++){ const coffee=i<6&&m.coffee, steam=i>=6&&i<12&&m.steam, hand=i>=12&&i<18&&m.handWash, water=i>=18&&m.sinkR; const u=(i%6)/6, x=coffee?6.55:steam?6.55:hand?10.8:9.925, z=coffee?6.86:steam?6.86:hand?10.3:8.225; const yy=coffee?1.25-.2*u:steam?1.18+.36*u:hand?1.17-.24*u:.98-.2*u; place(fluids,i,x+.025*Math.sin(clock*7+i),yy,z+.018*Math.cos(i),0,coffee?.55:steam?.55:.5,coffee?.55:steam?.7:.55,coffee?.55:steam?.55:.5); } fluids.instanceMatrix.needsUpdate=true; }
     }
     counts(); for (const o of fx) o.castShadow = false;
     return {root, update};
