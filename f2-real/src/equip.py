@@ -145,7 +145,9 @@ def recovery():
             cabinet(0,0,.635,.57,.9,0,2)
             OB[-7]['m']='steel'
             OB[-7].data.materials[0]=mat('steel')
+    n0=len(OB)
     with place(12.375,5.915):bin_unit()
+    OB[n0+2]['m']='matte'
     for i in range(6):
         with place(11.075,5.915,.9+i*.022):
             rounded('grey',.45,.35,.032,[(0,.014),(.002,.011),(.019,0),(.022,.001),(.022,.005),(.005,.016)],5)

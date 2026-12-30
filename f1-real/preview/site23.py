@@ -1,0 +1,52 @@
+# 把二、三樓細緻素模轉成官網用的檔案：外殼、設備各依店裡的材質分塊。用法：blender -b -P site23.py -- f2.blend f2.bin.gz 5.5
+import bpy,sys,json,gzip,re,math,bmesh,numpy as np
+from collections import defaultdict
+src,out,base=sys.argv[-3:];base=float(base)
+bpy.ops.wm.open_mainfile(filepath=src);S=bpy.context.scene
+MAP={'top':'grey','edge':'white','cup':'white','plate':'white','warm':'lightWarm','menu':'black','shell':'wall','satin':'white','hopper':'glass'}
+KEEP={'white','wall','floor','black','matte','grey','dark','steel','mirror','glass','frost','screen','light','lightWarm','green','red','cyan','pink','coffee','cream','kraft'}
+G=None
+def mesh(o):
+    m=o.data
+    if not o.modifiers:
+        w=o.modifiers.new('w','WEIGHTED_NORMAL');w.keep_sharp=True;w.weight=100
+    m=o.evaluated_get(G).data;m.calc_loop_triangles();n=len(m.loop_triangles)
+    v=np.empty(len(m.vertices)*3,np.float32);m.vertices.foreach_get('co',v);v=v.reshape(-1,3)
+    nr=np.empty(len(m.loops)*3,np.float32);m.corner_normals.foreach_get('vector',nr);nr=nr.reshape(-1,3)
+    L=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('loops',L);V=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('vertices',V)
+    return v,nr,L,V
+buf=b'';J=[];tot=0
+def pack(meta,p,q,c=None):
+    global buf,tot
+    lo=p.min(0);s=float((p.max(0)-lo).max());cols=[np.round((p-lo)/s*65535),np.round(q*24)*5]
+    if c is not None:cols.append(c)
+    a=np.concatenate(cols,1).astype(np.int32);u,i=np.unique(a,axis=0,return_inverse=True);i=i.reshape(-1,3);i=i[(i[:,0]!=i[:,1])&(i[:,1]!=i[:,2])&(i[:,0]!=i[:,2])]
+    f=i.ravel();_,first=np.unique(f,return_index=True);order=f[np.sort(first)];rm=np.zeros(len(u),np.int64);rm[order]=np.arange(len(order));u=u[order];i=rm[i]
+    d=dict(meta,lo=[round(float(x),5) for x in lo],s=round(s,5),nv=len(u),ni=int(i.size));w=len(u)>65535
+    arrs=[('p',u[:,:3].astype(np.uint16)),('n',u[:,3:6].astype(np.int8)),('i',i.astype(np.uint32 if w else np.uint16))]
+    if c is not None:arrs.append(('c',u[:,6:9].astype(np.uint8)))
+    if w:d['w']=1
+    for k,x in arrs:buf+=b'\0'*(-len(buf)%4);d[k]=len(buf);buf+=x.tobytes()
+    J.append(d);tot+=len(i)
+
+P=defaultdict(list);N=defaultdict(list);odd=set();drop=0
+for o in S.objects:
+    if o.type=='MESH' and not o.modifiers:
+        w=o.modifiers.new('w','WEIGHTED_NORMAL');w.keep_sharp=True;w.weight=100
+bpy.context.view_layer.update();G=bpy.context.evaluated_depsgraph_get()
+for o in S.objects:
+    if o.type!='MESH':continue
+    if o['group']=='door':drop+=1;continue
+    v,nr,L,V=mesh(o);M=np.array(o.matrix_world);W=v@M[:3,:3].T+M[:3,3]
+    m=o['m'];k=MAP.get(m,m)
+    c=(W.max(0)+W.min(0))/2;e=np.ptp(W,axis=0)   # 叫車鈕的圓鈕不要，網站自己畫箭頭
+    if m=='steel' and e.max()<.09 and .98<c[2]<1.3 and (abs(c[0]-2.3)<.02 and abs(c[1]+5.63)<.05 or abs(c[0]-15.3)<.02 and abs(c[1]+3.38)<.05):drop+=1;continue
+    if k not in KEEP:odd.add(m);k='white'
+    R=np.linalg.inv(M[:3,:3]).T
+    if np.linalg.det(M[:3,:3])<0:L=L.reshape(-1,3)[:,::-1].ravel();V=V.reshape(-1,3)[:,::-1].ravel()
+    q=nr[L]@R.T;q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9
+    P[o['group'],k].append(W[V][:,[0,2,1]]*[1,1,-1]+[-8,base,-8]);N[o['group'],k].append(q[:,[0,2,1]]*[1,1,-1])
+for g,k in P:pack({'g':g,'m':k},np.concatenate(P[g,k]),np.concatenate(N[g,k]))
+print('OUT 固定',tot,'門片略過',drop,'未知材質',odd,sorted((k,sum(len(x) for x in P[k])//3) for k in P))
+h=json.dumps(J,ensure_ascii=False,separators=(',',':')).encode();h+=b' '*(-len(h)%4);z=gzip.compress(np.uint32([len(h)]).tobytes()+h+buf,9,mtime=0)
+open(out,'wb').write(z);print('OUT 檔案 MB',len(buf)/1e6,'壓縮後',len(z)/1e6)
