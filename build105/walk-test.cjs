@@ -131,7 +131,7 @@ function run(mode, hz) {
     if(!(jobs.meet1F>2)) throw Error('機器人沒有去補貨');
     if(mode!==1 && !jobs.emptying1F) throw Error('回收機器人沒有去倒');
     if(!doorway && mode!==1) throw Error('沒有人搭電梯');
-    if(mode!==1 && (!arrivals || min<24 || max>37)) throw Error('二樓補客異常');
+    if(mode!==1 && (!arrivals || min<20 || max>32)) throw Error('二樓補客異常');
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑

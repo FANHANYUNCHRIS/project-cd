@@ -76,14 +76,23 @@ window.Kitchen105 = function (opt) {
         c.bakePlan=null; c.bakeIndex=0;
         const bread=B.bread, cake=B.cake;
         if(m.oven && m.bake>=1) return bakeItem('oven',3,{wait:()=>m.bake>=1,done:()=>{m.cartKind=m.oven;if(m.oven==='bread')m.cartBread+=24;else m.cartCake+=24;m.cart=m.cartBread+m.cartCake;m.oven='';m.bake=0;B.rackReady=true;}});
-        if(B.rackReady) return bakeItem('cart',4,{carry:m.cartCake?'k_cakes':'k_bread',done:()=>{B.rackReady=false;if(m.cartCake){B.cake.stage='cooling';B.cake.cool=0;trace.push({worker:'bake',station:'cooling-start',product:'cakes',time:simTime});}if(m.cartBread){B.bread.stage='cooling';B.bread.timer=0;}}});
+        if(B.rackReady) return bakeItem('cart',4,{carry:m.cartCake?'k_cakes':'k_bread',done:()=>{B.rackReady=false;if(m.cartKind==='cakes'){B.cake.stage='cooling';B.cake.cool=0;trace.push({worker:'bake',station:'cooling-start',product:'cakes',time:simTime});}if(m.cartKind==='bread'){B.bread.stage='cooling';B.bread.timer=0;}}});
         if(!m.oven && bread.stage==='proof2' && bread.timer>=30){bakePlan(c,[bakeItem('proof',3,{carry:'k_raw',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('oven',3,{load:'bread',carry:'k_raw',done:()=>{bread.stage='baking';m.oven='bread';m.bake=0;}})]);return nextBake(c);}
         if(!m.oven && cake.stage==='molded'){bakePlan(c,[bakeItem('island',2,{carry:'k_raw'}),bakeItem('oven',3,{carry:'k_raw',done:()=>{cake.stage='baking';m.oven='cakes';m.bake=0;}})]);return nextBake(c);}
         if(bread.stage==='proof1' && bread.timer>=40){bakePlan(c,[bakeItem('proof',3,{carry:'k_dough',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('island',13,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;bread.stage='proof2-load';m.proofLight=0;m.proof=0;}}),bakeItem('proof',3,{carry:'k_dough',done:()=>{bread.stage='proof2';bread.timer=0;m.proofLight=1;m.proof=0;trace.push({worker:'bake',station:'proof2-start',product:'bread',time:simTime});}})]);return nextBake(c);}
         if(cake.stage==='cooling' && cake.cool>=30 && m.cartCake>0){bakePlan(c,[bakeItem('cart',3,{carry:'k_cakes'}),bakeItem('decor',16,{carry:'k_cakes',run:u=>{m.frosting=u;m.turn=u;},done:()=>{m.frosting=0;m.turn=0;}}),bakeItem('fridge',6,{carry:'k_cakes',run:(u,x)=>put(x,u,{cakes:28,gifts:8}),done:()=>{cake.stage='none';cake.cool=0;m.cartCake=0;m.cart=m.cartBread;}})]);return nextBake(c);}
         if(m.cartBread>0 && (bread.stage==='cooling' || bread.stage==='none')){bakePlan(c,[bakeItem('cart',3,{carry:'k_bread'}),bakeItem('wrap',9,{carry:'k_bread',run:u=>m.boxes=part(u,6),done:()=>m.boxes=0}),bakeItem('hall',6,{carry:'k_bread',hold:['hall'],run:(u,x)=>put(x,u,{bread:30,gifts:7}),done:()=>{bread.stage='none';m.cartBread=0;m.cart=m.cartCake;}})]);return nextBake(c);}
-        if(bread.stage==='none' && stock.bread<CAP.bread-20 && stock.flour>0){bakePlan(c,[bakeItem('wash',4,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',4,{done:()=>{stock.flour--;m.kind='bread';}}),bakeItem('scale',7,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',10,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('proof',3,{carry:'k_dough',run:u=>{m.proof=u;m.proofLight=1;},done:()=>{bread.stage='proof1';bread.timer=0;m.proof=0;m.proofLight=1;B.proof1Logged=false;trace.push({worker:'bake',station:'proof1-start',product:'bread',time:simTime});}})]);return nextBake(c);}
-        if(cake.stage==='none' && stock.cakes<(/^proof|baking/.test(bread.stage)?16:4) && stock.flour>0){bakePlan(c,[bakeItem('sink3',5,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',3,{done:()=>{stock.flour--;m.kind='cakes';}}),bakeItem('scale',6,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',9,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('island',7,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;cake.stage='molded';}})]);return nextBake(c);}
+        if(bread.stage==='none' && (stock.bread<CAP.bread-20 || stock.cakes<8) && stock.flour>0){bakePlan(c,[bakeItem('wash',4,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',4,{done:()=>{stock.flour--;m.kind='bread';}}),bakeItem('scale',7,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',10,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('proof',3,{carry:'k_dough',run:u=>{m.proof=u;m.proofLight=1;},done:()=>{bread.stage='proof1';bread.timer=0;m.proof=0;m.proofLight=1;B.proof1Logged=false;trace.push({worker:'bake',station:'proof1-start',product:'bread',time:simTime});}})]);return nextBake(c);}
+        if(cake.stage==='none' && stock.cakes<20 && /^proof/.test(bread.stage) && stock.flour>0){bakePlan(c,[bakeItem('sink3',5,{run:u=>m.handWash=u,done:()=>m.handWash=0}),bakeItem('flour',3,{done:()=>{stock.flour--;m.kind='cakes';}}),bakeItem('scale',6,{carry:'k_sack',run:u=>m.weigh=u,done:()=>m.weigh=0}),bakeItem('mixer',9,{carry:'k_bowl',run:u=>m.mix=u,done:()=>m.mix=0}),bakeItem('island',7,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;cake.stage='molded';}})]);return nextBake(c);}
+        // Use otherwise idle proofing/baking time to box pastries at the wrapping bench.
+        if(bread.stage!=='proof1' && stock.gifts<=CAP.gifts/2 && !locks.hall){
+            const count=4;
+            bakePlan(c,[
+                bakeItem('wrap',count*1.5,{product:'gifts',carry:'k_bread',run:u=>m.boxes=part(u,count),done:()=>m.boxes=0}),
+                bakeItem('hall',4,{product:'gifts',carry:'k_box',hold:['hall'],run:(u,x)=>put(x,u,{gifts:count})})
+            ]);
+            return nextBake(c);
+        }
         const at=['sink3','island','flour'][B.idleIndex++%3];return bakeItem(at,5,{run:u=>{B.idleTimer=u;if(at==='sink3')m.handWash=u;if(at==='island')m.dough=u;},done:()=>{B.idleTimer=0;m.handWash=0;m.dough=0;}});
     }
     const OFFICE = [{at:'desk', t:40, sit:1}, {at:'tea', t:6}];
@@ -140,9 +149,9 @@ window.Kitchen105 = function (opt) {
         if (s.wait && !s.wait()) return false;
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
-        const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
+        const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?s.product||(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
         event.time=simTime; event.load=s.load; trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
-        s.done?.(c); if (s.keepWhileWorking || s.hold) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
+        s.done?.(c); if (!s.hide && (s.keepWhileWorking || s.hold)) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
     // 有在看三樓：真的走過去。move 是 crew.js 的走路、站定函式
@@ -168,6 +177,8 @@ window.Kitchen105 = function (opt) {
             }
             if (hold && !passing) { c.held += dt; move.idle(p, dt, undefined, 0); return; }
             if (!move.walk(p, [q.x, q.y], dt)) return;
+            // 人走出門口才讓下一位進來，避免烘豆師等工作區時堵在門內。
+            if (q.n==='W2' && locks.wc3===p && !c.step.hide) locks.wc3=null;
             c.path.shift(); if (q.n) c.node = q.n; c.held = 0;
             if (c.path.length) return;
         }
@@ -177,7 +188,7 @@ window.Kitchen105 = function (opt) {
         if (s.hide) { if (!p.hidden && (p.fade -= dt*3) <= 0) { p.fade = 1; p.hidden = true; } if (!p.hidden) { move.idle(p, dt, c.spot.yaw, 0); return; } }
         else { move.idle(p, dt, c.spot.yaw, s.sit || s.wait && !s.wait() ? 0 : 1); if (s.sit && p.walk === 0) p.sit = 1; }
         p.carry = '';
-        if (work(p, dt) && s.hide) { p.hidden = false; free(p); }
+        if (work(p, dt) && s.hide) p.hidden = false;
     }
     // 沒在看三樓：不走路，流程照樣往前，每步加上走路的時間
     function away(p, dt) {

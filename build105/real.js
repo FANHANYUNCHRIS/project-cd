@@ -2,7 +2,7 @@
    外殼、設備用店裡原本的材質，白天晚上、打烊、剖面都跟著原本的規則；商品合成一塊，客人拿走時只收掉那一件的面。
    從建築外面看時設備用原本的簡單版，進一樓才換細的。 */
 window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) {
-    const r = await fetch('build105/real/f1.bin.gz?v=1'); if (!r.ok) throw Error('模型 ' + r.status);
+    const r = await fetch('build105/real/f1.bin.gz?v=2'); if (!r.ok) throw Error('模型 ' + r.status);
     const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at0 = 4 + len;
     const read = d => { const q = new Uint16Array(buf, at0 + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
