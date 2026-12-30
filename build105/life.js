@@ -453,12 +453,18 @@ window.Life105 = function (T, k) {
     function fleetStep(dt) {
         for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.kind !== 'staff') continue; drive(c, dt); if (c.gone) { cars.splice(i, 1); c.fleet.v = null; c.fleet.state = c.fleet.state === 'in' ? 'home' : 'away'; } }
     }
+    let calendarDay = NaN, calendarMonth = 0, weekend = false;
     function update(dt, info) {
         root.visible = info.show !== false; dt = Math.min(.1, Math.max(0, dt));
         if (!info.calm) fleetStep(dt);
         drawFleet(info.calm ? 1 : dt, root.visible || !!info.basement);
         if (!root.visible) return;
-        const d = new Date(info.now), off = !(d.getUTCDay()%6), month = d.getUTCMonth() + 1, minutes = info.now/60000;
+        const day = Math.floor(info.now / 864e5);
+        if (day !== calendarDay) {
+            const d = new Date(day * 864e5);
+            calendarDay = day; calendarMonth = d.getUTCMonth() + 1; weekend = !(d.getUTCDay()%6);
+        }
+        const off = weekend, month = calendarMonth, minutes = info.now/60000;
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
         primed = info.hour;
         if (info.calm) { draw(); return; }
