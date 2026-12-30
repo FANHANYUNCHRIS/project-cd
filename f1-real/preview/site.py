@@ -6,8 +6,9 @@ bpy.ops.wm.open_mainfile(filepath=src);S=bpy.context.scene
 MAP={'top':'grey','edge':'white','cup':'white','plate':'white','warm':'lightWarm','menu':'black','shell':'wall','satin':'white','hopper':'glass'}
 KEEP={'white','wall','floor','black','matte','grey','dark','steel','mirror','glass','frost','screen','light','lightWarm','green','red','cyan','pink','coffee','cream','kraft'}
 DOORS=[(6.75,9.25,14.45,2.68),(11.95,12.95,8.8,2.3),(12.25,13.35,5.375,2.3),(10.13,11,3.225,2.3),(7.3,8.3,3.225,2.3),(.9,2,5.15,2.3),(13.95,15.05,3.2,2.3)]
+G=None
 def mesh(o):
-    m=o.data;m.calc_loop_triangles();n=len(m.loop_triangles)
+    m=(o.evaluated_get(G) if G and o.modifiers else o).data;m.calc_loop_triangles();n=len(m.loop_triangles)
     v=np.empty(len(m.vertices)*3,np.float32);m.vertices.foreach_get('co',v);v=v.reshape(-1,3)
     nr=np.empty(len(m.loops)*3,np.float32);m.corner_normals.foreach_get('vector',nr);nr=nr.reshape(-1,3)
     L=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('loops',L);V=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('vertices',V)
@@ -26,6 +27,11 @@ def pack(meta,p,q,c=None):
     for k,x in arrs:buf+=b'\0'*(-len(buf)%4);d[k]=len(buf);buf+=x.tobytes()
     J.append(d);tot+=len(i)
 P=defaultdict(list);N=defaultdict(list);odd=set();drop=0
+# 大平面的反光照面積加權，倒角才不會讓整片櫃門忽白忽灰
+for o in S.objects:
+    if o.type=='MESH' and o['item']!='G' and not o.modifiers:
+        w=o.modifiers.new('w','WEIGHTED_NORMAL');w.keep_sharp=True;w.weight=100
+bpy.context.view_layer.update();G=bpy.context.evaluated_depsgraph_get()
 for o in S.objects:
     if o.type!='MESH' or o['item']=='G':continue
     v,nr,L,V=mesh(o);M=np.array(o.matrix_world);W=v@M[:3,:3].T+M[:3,3]
@@ -42,6 +48,7 @@ for o in S.objects:
     q=nr[L]@R.T;q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9
     P[g,k].append(W[V][:,[0,2,1]]*[1,1,-1]-[8,0,8]);N[g,k].append(q[:,[0,2,1]]*[1,1,-1])
 for g,k in P:pack({'g':g,'m':k},np.concatenate(P[g,k]),np.concatenate(N[g,k]))
+G=None
 print('OUT 固定',tot,'門片略過',drop,'未知材質',odd,sorted((k,sum(len(x) for x in P[k])//3) for k in P))
 ns={};t=open(goodspy,encoding='utf8').read();i=t.index('COLORS = {');exec(t[i:t.index('\n}',i)+2],ns);COL={k:v[0] for k,v in ns['COLORS'].items()}
 COL.update({'cream':(.93,.86,.72),'sponge':(.72,.45,.2),'choco':(.09,.035,.016),'berry':(.62,.03,.05),'glaze':(.05,.018,.009),'plate':(.85,.85,.85),'frost':(.9,.92,.93),'white':(.9,.91,.92),'black':(.009,.009,.011),'matte':(.02,.02,.022),'dark':(.105,.117,.138),'cyan':(.045,.62,.65),'pink':(.91,.48,.58),'coffee':(.069,.028,.014),'steel':(.58,.6,.63),'grey':(.55,.58,.62),'glass':(.8,.9,.92)})
