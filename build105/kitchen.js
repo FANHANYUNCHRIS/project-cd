@@ -116,7 +116,7 @@ window.Kitchen105 = function (opt) {
             if (c.bagIn < 0 && !locks.back) { c.bagIn = 300 + rnd()*200; c.after = {at:'desk', t:25, carry:'k_box', sit:1}; return {at:'store', t:6, hold:['back'], errand:1}; }
             // 架子滿了也不一直坐著：休息一次，接著整理機器、洗工具，再休息
             if (c.kind === 'roast' && full('roast') && c.restIn >= 0 && (c.tidy = (c.tidy || 0) + 1) % 4) return {at:['sort','chaff','sinkR'][c.tidy % 4 - 1], t:9, errand:1, run:c.tidy % 4 === 3 ? u => { m.sinkR = u < 1 ? u : 0; } : undefined};
-            if ((c.restIn < 0 || full(c.kind)) && c.kind !== 'office' && !locks.sofa) { c.restIn = 260 + rnd()*200; return {at:c.kind === 'bake' ? 'sofa1' : 'sofa2', t:35, sit:1, hold:['sofa'], errand:1}; }
+            if ((c.restIn < 0 || c.kind === 'roast' && full('roast')) && c.kind !== 'office' && !locks.sofa) { c.restIn = 260 + rnd()*200; return {at:c.kind === 'bake' ? 'sofa1' : 'sofa2', t:35, sit:1, hold:['sofa'], errand:1}; }
         }
         if (quick && c.kind !== 'office' && !c.i) { const key = c.kind === 'roast' ? 'raw' : 'flour'; if (stock[key] < 1) stock[key] = CAP[key]; }
         if (c.kind === 'bake') return nextBake(c);
@@ -204,7 +204,7 @@ window.Kitchen105 = function (opt) {
     function tick(dt, isOpen) {
         if (open !== isOpen) {
             open = isOpen; const beans = stock.beans; clean();
-            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cartBread=24; m.cartCake=0; m.cart=24; for (const p of chefs) { free(p); Object.assign(p.chef, {i:0, step:null, after:null, put:{}, had:undefined, going:false, bakePlan:null, bakeIndex:0}); if(p.chef.kind==='roast')p.chef.roastBatches=0; } Object.assign(B,{bread:{stage:'none',timer:0},cake:{stage:'none',timer:0,cool:0},idleIndex:0,idleTimer:0,rackReady:false,proof1Logged:false}); }
+            if (isOpen) { Object.assign(stock, START); stock.beans = Math.max(START.beans, beans || 0); m.cartBread=24; m.cartCake=0; m.cart=24; for (const p of chefs) { free(p); Object.assign(p.chef, {i:0, step:null, after:null, put:{}, had:undefined, going:false, bakePlan:null, bakeIndex:0}); if(p.chef.kind==='roast')p.chef.roastBatches=0; } Object.assign(B,{bread:{stage:'proof1',timer:12},cake:{stage:'none',timer:0,cool:0},idleIndex:0,idleTimer:0,rackReady:false,proof1Logged:false}); }
             else Object.assign(stock, {bread:0, cakes:0, gifts:0});              // 麵包蛋糕收走，封好的豆子留在架上
         }
         if (m.oven) m.bake = Math.min(1, m.bake + dt*pace/20);

@@ -10,8 +10,8 @@ const only3f=process.argv[2]==='3f';
 const shop=make(3);let idle=0,last={x:NaN,y:NaN,t:NaN};for(let i=0;i<72000;i++){shop.step(true);const baker=shop.P().baker,bc=baker.chef;if(!baker.hidden&&!baker.away&&!bc.step?.sit&&Math.hypot(baker.x-last.x,baker.y-last.y)<.001&&Math.abs(bc.t-last.t)<1e-8)idle+=.05;else idle=0;if(idle>6.001)fail(`${shop.t.toFixed(1)}s baker idle ${baker.x.toFixed(2)},${baker.y.toFixed(2)} at ${bc.step?.at} arrived=${bc.arrived} path=${bc.path.length} need=${JSON.stringify(bc.need)} t=${bc.t}/${last.t} step=${JSON.stringify(bc.step)} sit=${baker.sit} walk=${baker.walk} going=${bc.going} hidden=${baker.hidden} hallOwner=${JSON.stringify(shop.k.locks.hall)} self=${shop.k.locks.hall===baker}`);last={x:baker.x,y:baker.y,t:bc.t};for(const p of Object.values(shop.P()))if(p.floor===3&&!p.hidden&&!p.inLift){for(const [a,b,c,d] of walls)if(p.x>a-.155&&p.x<c+.155&&p.y>b-.155&&p.y<d+.155&&!p.sit)fail(`${shop.t.toFixed(1)}s ${p.id} hit ${a},${b},${c},${d}`)}}
 const k=shop.k, trace=k.trace.filter(e=>e.worker==='bake');
 const breadProof=k.traceStats['bake:proof:bread']||0;
-// 每批進烤箱前：放入、取出、放回、取出，剛好四次
-{let n=0,loads=0;for(const e of k.trace.filter(e=>e.worker==='bake'&&['proof','oven','island','cart','scale','mixer','decor','wrap'].includes(e.station))){if(e.station==='proof')n++;if(e.load==='bread'){loads++;if(n!==4)fail('第 '+loads+' 批麵包進出發酵箱 '+n+' 次，應為 4');n=0;}}if(loads<5)fail('一小時麵包只有 '+loads+' 批');}
+// 每批進烤箱前：放入、取出、放回、取出，剛好四次（開店第一批已在箱內，少一次放入）
+{let n=0,loads=0;for(const e of k.trace.filter(e=>e.worker==='bake'&&['proof','oven','island','cart','scale','mixer','decor','wrap'].includes(e.station))){if(e.station==='proof')n++;if(e.load==='bread'){loads++;if(n!==(loads===1?3:4))fail('第 '+loads+' 批麵包進出發酵箱 '+n+' 次');n=0;}}if(loads<5)fail('一小時麵包只有 '+loads+' 批');}
 if(trace.some(e=>e.station==='proof'&&e.product==='cakes'))fail('cake entered proof box');
 const cooledCake=trace.findIndex(e=>e.station==='oven'&&e.product==='cakes'), decoratedCake=trace.findIndex(e=>e.station==='decor'&&e.product==='cakes');
 if(decoratedCake<0||cooledCake<0||decoratedCake<cooledCake)fail('cake frosting happened before cooling');
