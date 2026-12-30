@@ -733,7 +733,7 @@ window.Crew105 = function (T, opts) {
     }
     function showItem(it, on) {
         for (const [mesh, from, n] of it.parts) {
-            const p = mesh.geometry.attributes.position;
+            const p = mesh.geometry.index || mesh.geometry.attributes.position;
             if (on) p.array.set(mesh.userData.full.subarray(from, from + n), from); else p.array.fill(0, from, from + n);
             p.addUpdateRange(from, n); p.needsUpdate = true;
         }
