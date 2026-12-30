@@ -293,7 +293,7 @@ window.Front105 = function (T, k, out, shell, park) {
     park.add(shelters);
 
     /* ---------- 每格更新 ---------- */
-    let first = true, wantRoof = 0, last = -1, lastOpen = -1;
+    let first = true, wantRoof = 0, last = -1, lastOpen = -1, lastCurtain = -1;
     const near = (d, p) => {
         const u = d.v ? p.y : p.x, w = d.v ? p.x : p.y;
         return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
@@ -302,7 +302,10 @@ window.Front105 = function (T, k, out, shell, park) {
     function update(dt, live, room, still, close) {
         let moved = first;
         const curtain = close ? 1 : 0;
-        for (const m of frameLights) m.material.emissiveIntensity = close ? .12 : 1.4;
+        if (lastCurtain !== curtain) {
+            for (const m of frameLights) m.material.emissiveIntensity = close ? .12 : 1.4;
+            lastCurtain = curtain;
+        }
         if (shut !== curtain) { blind(first || still ? curtain : shut < curtain ? Math.min(1, shut + dt/4.5) : Math.max(0, shut - dt/4.5)); moved = true; }
         const speed = still ? 1 : Math.min(1, dt/.55);
         for (const d of doors) {

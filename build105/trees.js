@@ -817,18 +817,16 @@ float treeLeafMask105(vec4 lf, out float rel) {
         cedar: 10507, shrub: 10508, grass: 10509
     };
 
-    function getSpeciesGeos(T) {
+    function getSpeciesGeos(T, keys) {
         let map = geoBank.get(T);
-        if (map) return map;
-        map = {};
-        for (let i = 0; i < ORDER.length; i++) {
-            const key = ORDER[i];
+        if (!map) { map = {}; geoBank.set(T, map); }
+        for (const key of keys) {
+            if (map[key]) continue;
             const bark = createBarkCollector(T);
             const crown = createCrownCollector(T);
             SPECIES[key](bark, crown, makeRng(SEEDS[key]), T);
             map[key] = { trunk: bark.build(), crown: crown.build() };
         }
-        geoBank.set(T, map);
         return map;
     }
 
@@ -841,7 +839,8 @@ float treeLeafMask105(vec4 lf, out float rel) {
 
         const wind = (k && k.wind) || (window.Kit105 && window.Kit105.wind) || { time: { value: 0 }, power: { value: 0 } };
         const mats = getMaterials(THREE_REF, wind);
-        const geos = getSpeciesGeos(THREE_REF);
+        const keys = ORDER.filter(key => Array.isArray(spots[key]) && spots[key].length);
+        const geos = getSpeciesGeos(THREE_REF, keys);
         const dummy = new THREE_REF.Object3D();
         const cast = o.castShadow !== false;
         const receive = o.receiveShadow !== false;
