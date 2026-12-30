@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>往右走試作</title>
+<style>*{box-sizing:border-box;margin:0}body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 16px;background:#fff;color:#1d1d1f;font-family:"LINE Seed TW","Noto Sans TC","Microsoft JhengHei",sans-serif}
+h1{font-size:20px;font-weight:700}.pair{flex:1;min-height:0;width:min(100%,960px);display:grid;grid-template-columns:1fr 1fr;gap:16px}.v{min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#f5f5f7;border-radius:24px;padding:16px 8px}.v b{font-size:16px}.v canvas{flex:1;min-height:0;width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{min-height:44px;padding:0 24px;border:0;border-radius:22px;background:#f0f0f3;color:#1d1d1f;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}button[aria-pressed=true]{background:#3ccfd3}button:focus-visible{outline:3px solid #1d1d1f;outline-offset:2px}</style>
+<h1>往右走</h1><div class="pair"><div class="v"><b>現在</b><canvas id="a"></canvas></div><div class="v"><b>試作</b><canvas id="b"></canvas></div></div>
+<div class="bar"><button id="walk" aria-pressed="true">走路</button><button id="stand" aria-pressed="false">站立</button><button id="slow" aria-pressed="false">慢動作</button></div>
+<script>const D=/*DATA*/;
+const im=s=>{const i=new Image;i.src=s;return i},$=i=>document.getElementById(i),body=D.body.map(im),hair=im(D.hair),eyes=D.eyes.map(e=>im(e[0])),cur=D.cur.map(im);
+let walk=!matchMedia('(prefers-reduced-motion: reduce)').matches,slow=false,t=0,last=0,blink=2.4,wind=1;
+const sync=()=>{$('walk').setAttribute('aria-pressed',walk);$('stand').setAttribute('aria-pressed',!walk);$('slow').setAttribute('aria-pressed',slow)};sync();
+$('walk').onclick=()=>{walk=true;sync()};$('stand').onclick=()=>{walk=false;sync()};$('slow').onclick=()=>{slow=!slow;sync()};
+const S=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function fit(id,H){const c=$(id),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width*d|0,h=r.height*d|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';const k=Math.min(h*.96/H,w/760);g.setTransform(k,0,0,k,w/2,h*.97);return g}
+const shadow=g=>{g.fillStyle='rgba(0,0,0,.1)';g.beginPath();g.ellipse(0,-12,190,22,0,0,7);g.fill()};
+const hc=document.createElement('canvas');hc.width=D.w;hc.height=D.y1;const hg=hc.getContext('2d');
+function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt*(slow?.35:1);wind+=((walk?1:0)-wind)*Math.min(1,dt*3);
+ // 現在的版本
+ let g=fit('a',1330);shadow(g);const q=1.0;const ci=walk?[0,1,0,2][Math.floor(t/.155)%4]:0;if(cur[ci].complete)g.drawImage(cur[ci],-432*q,-1392*q,864*q,1400*q);
+ // 試作
+ g=fit('b',1330);shadow(g);const i=walk?Math.floor(t/.1125)%8:2,[ox,oy]=D.off[i],X=-(450),Y=-D.h+38,ph=walk?t/.9*Math.PI*2:t*1.5;
+ const amp=5+21*wind,lean=-8*wind,B=walk?1:1+.0035*(1+Math.sin(t*2.1));
+ // 頭髮先在原尺寸逐列位移，再一次縮放，邊緣才平順
+ hg.clearRect(0,0,D.w,D.y1);for(let y=D.y0;y<D.y1;y++){const v=Math.max(0,(y-D.v0)/480),dx=Math.pow(v,1.5)*(amp*Math.sin(ph-2.2*v)+lean);hg.drawImage(hair,0,y,D.w,1,dx,y,D.w,1)}
+ g.scale(1,B);g.drawImage(hc,X+ox,Y+oy);g.drawImage(body[i],X,Y);
+ if(t>blink){if(t<blink+.15)g.drawImage(eyes[i],X+D.eyes[i][1],Y+D.eyes[i][2]);else blink=t+2.8+Math.random()*2.2}}
+requestAnimationFrame(draw);window.__set=(w,tt)=>{walk=w;t=tt;blink=tt};</script></html>
