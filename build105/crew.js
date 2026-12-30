@@ -8,9 +8,9 @@ window.Crew105 = function (T, opts) {
     const PI = Math.PI, Q = PI / 2;
     const BASE_Y = { 1: 0, 2: 5.5, 3: 10.2, B1: -3.8 };
     const MAX_GUESTS = 52;
-    const MAX_PEOPLE = 90;                                  // 6 位店員、客人、跟著大人的小孩、園區裡走路的人
+    const MAX_PEOPLE = 90;                                  // 5 位店員、客人、跟著大人的小孩、園區裡走路的人
     const PACE = cfg.pace || 1;                             // 測試用：把停留時間縮短幾倍
-    const drinkOrders = [], allDrinkOrders = [], checkoutStats={last:null,maxGap:0,count:0,idle:0,maxIdle:0}; let drinkSeq = 0, activeDrink = null, drinkStage = 0, drinkTimer = 0;
+    const drinkOrders = [], allDrinkOrders = [], checkoutStats={last:null,maxGap:0,count:0,orders:0,visits:0,idle:0,maxIdle:0}; let drinkSeq = 0, activeDrink = null, drinkStage = 0, drinkTimer = 0;
 
     let seed = 10509;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -71,8 +71,7 @@ window.Crew105 = function (T, opts) {
         cashier: [[6.40, 7.52, 0, 9], [5.15, 7.52, 0, 4]],
         // 1 樓咖啡製作：後排機器和蛋糕櫃後面，不走進結帳的位置
         barista: [[6.55, 6.86, PI, 6], [8.40, 6.86, PI, 3.2], [9.90, 6.86, PI, 3], [9.40, 7.50, 0, 3.4], [7.90, 6.86, 0, 0]],
-        // 1 樓支援：平常顧右側外帶，補貨機器人到了就一起去前台（見 updateHelper）
-        // 3 樓三位走哪裡由 kitchen.js 照流程決定，這裡只放第一站
+        // 乙負責飲料與補貨；3 樓三位走哪裡由 kitchen.js 照流程決定
         baker: [[14.35, 8.42, Q, 3]], roaster: [[6.50, 8.70, -Q, 3]], office: [[3.30, 8.33, 0, 3, 1]]
     };
 
@@ -665,7 +664,7 @@ window.Crew105 = function (T, opts) {
         };
     }
 
-    // 店員：1 樓三位（結帳、咖啡製作、支援）、3 樓三位（甜點、烘豆、辦公室）。造型先用現有的，等擁有者的新人物
+    // 店員：1 樓兩位（結帳、咖啡與補貨）、3 樓三位（甜點、烘豆、辦公室）
     const worker = (id, floor, route, look, speed) => Object.assign({
         id, floor, route, speed, x: route[0][0], y: route[0][1], dh: 0, yaw: route[0][2], fade: 1, size: 1,
         shirt: 'white', pants: 'black', shoes: 'black', skirt: 0, bakerHat: 0, seatIdx: -1,
@@ -679,7 +678,7 @@ window.Crew105 = function (T, opts) {
     const office = worker(7, 3, ROUTES.office, { hair: 2, pants: 'dark', size: 0.98 }, 0.95);
     baker.act = roaster.act = 'phone';
     // 三樓的流程、庫存、走道都在 kitchen.js
-    const kitchen = window.Kitchen105({ pace: PACE, rnd: (n => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; })(777) }), CHEFS = [[roaster, 'roast'], [baker, 'bake'], [office, 'office']];
+    const kitchen = window.Kitchen105({ pace: PACE, traceAll: !!cfg.traceAll, rnd: (n => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; })(777) }), CHEFS = [[roaster, 'roast'], [baker, 'bake'], [office, 'office']];
     for (const [p, kind] of CHEFS) { kitchen.hire(p, kind); kitchen.sit(p, kitchen.home(kind).n); }
     Object.assign(helper, { job: '', path: null, wp: 0, held: 0, zone: '', fromCake: false });
 
@@ -712,8 +711,8 @@ window.Crew105 = function (T, opts) {
 
     /* 貨架庫存：客人拿走就從架上消失，某一區剩到 low 以下就叫機器人下來補。n 是滿架數量，out 是目前少掉的 */
     const goods = {};
-    const DRINK_STEPS = [{name:'grind',t:4,spot:[6.02,6.86],carry:'filter'},{name:'extract',t:5,spot:[6.55,6.86],carry:'handle'},{name:'milk',t:3,spot:[8.40,6.86],carry:'pitcher'}, {name:'steam',t:7,spot:[6.55,6.86],carry:'pitcher'}, {name:'wipe',t:2,spot:[6.55,6.86],carry:'cloth'}, {name:'pour',t:4,spot:[9.40,7.50],carry:'cup'},{name:'pickup',t:2,spot:[7.90,6.86],carry:'cup'},{name:'rinse',t:3,spot:[7.225,6.86],carry:'pitcher'}];
-    function queueDrink(g) { if(checkoutStats.last!==null) checkoutStats.maxGap=Math.max(checkoutStats.maxGap,clock-checkoutStats.last); checkoutStats.last=clock; checkoutStats.count++; const o={id:++drinkSeq, guest:g.id, latte:rnd()<.68, age:0, status:'queued'}; drinkOrders.push(o); allDrinkOrders.push(o); g.drinkOrder=o; return o; }
+    const DRINK_STEPS = [{name:'grind',t:4,spot:[6.02,6.86],yaw:PI,carry:'filter'},{name:'extract',t:5,spot:[6.55,6.86],yaw:PI,carry:'handle'},{name:'milk',t:3,spot:[8.40,6.86],yaw:PI,carry:'pitcher'}, {name:'steam',t:7,spot:[6.55,6.86],yaw:PI,carry:'pitcher'}, {name:'wipe',t:2,spot:[6.55,6.86],yaw:PI,carry:'cloth'}, {name:'pour',t:4,spot:[5.15,7.52],yaw:PI,carry:'cup'},{name:'pickup',t:2,spot:[5.15,7.52],yaw:PI,carry:'cup'},{name:'rinse',t:3,spot:[7.225,6.86],yaw:0,carry:'pitcher'}];
+    function queueDrink(g) { if(checkoutStats.last!==null) checkoutStats.maxGap=Math.max(checkoutStats.maxGap,clock-checkoutStats.last); checkoutStats.last=clock; checkoutStats.count++; checkoutStats.orders++; const o={id:++drinkSeq, guest:g.id, latte:rnd()<.68, age:0, wait:0, status:'queued'}; drinkOrders.push(o); allDrinkOrders.push(o); if(allDrinkOrders.length>50) allDrinkOrders.shift(); g.drinkOrder=o; return o; }
     for (const [key, n, low, out] of [['cake', 90, .64, 28], ['island', 28, .56, 9], ['front', 34, .56, 9], ['rear', 60, .68, 10],
         ['right', 120, .78, 14], ['beans', 65, .68, 12], ['gifts', 26, .56, 6]]) goods[key] = { key, n, low, out: 0, start: out, items: [], gone: [] };
     const zoneAt = (name, x, y) => /^蛋糕/.test(name) ? 'cake' : /^豆袋/.test(name) ? 'beans' :
@@ -910,14 +909,14 @@ window.Crew105 = function (T, opts) {
     }
     function updateHelper(dt) {
         const p = barista;
-        for (const o of drinkOrders) if ((o.age += dt) > 45) o.status='expired';
+        for (const o of drinkOrders) if (o.status==='queued' && (o.age += dt) > 45) o.status='expired';
         while (!activeDrink && drinkOrders.length && drinkOrders[0].status==='expired') drinkOrders.shift();
         if (activeDrink || (!p.job && drinkOrders.length)) {
             if (!activeDrink) { activeDrink=drinkOrders.shift(); drinkStage=0; drinkTimer=0; activeDrink.status='making'; }
-            const o=activeDrink, step=DRINK_STEPS[drinkStage]; o.age+=dt;
-            const skipMilk=!o.latte && drinkStage>=2 && drinkStage<=4;
-            if (skipMilk) { drinkStage=5; drinkTimer=0; }
-            const q=DRINK_STEPS[drinkStage]; if(!walkTo(p,q.spot,dt)) return; p.x=q.spot[0]; p.y=q.spot[1]; p.yaw=PI; p.walk=0; p.work=1; p.carry=q.carry; p.act=q.name; kitchen.m.coffee=drinkStage===1?Math.min(1,drinkTimer/(q.t/PACE)):0; kitchen.m.steam=drinkStage===3?Math.min(1,drinkTimer/(q.t/PACE)):0;
+            const o=activeDrink;
+            const skipMilk=(!o.latte && drinkStage>=2 && drinkStage<=4) || drinkStage===2;
+            if (skipMilk) { drinkStage=o.latte?3:5; drinkTimer=0; }
+            const q=DRINK_STEPS[drinkStage]; if(!walkTo(p,q.spot,dt)) return; p.x=q.spot[0]; p.y=q.spot[1]; p.yaw=q.yaw ?? PI; p.walk=0; p.work=1; p.carry=q.carry; p.act=drinkStage===1?'extract-and-get-milk':q.name; kitchen.m.coffee=drinkStage===1?Math.min(1,drinkTimer/(q.t/PACE)):0; kitchen.m.steam=drinkStage===3?Math.min(1,drinkTimer/(q.t/PACE)):0;
             drinkTimer+=dt; if (drinkTimer>=q.t/PACE) { drinkTimer=0; drinkStage++; if (drinkStage>=DRINK_STEPS.length) { if(o.status!=='expired') o.status='ready'; o.age=0; live.drinksMade=(live.drinksMade||0)+1; activeDrink=null; kitchen.m.coffee=kitchen.m.steam=0; p.carry=''; p.work=0; p.act='phone'; } }
             return;
         }
@@ -1321,7 +1320,7 @@ window.Crew105 = function (T, opts) {
 
     // 進門時決定這次要買什麼：有的逛架上，有的直接到櫃檯點蛋糕
     function fresh(g) {
-        return Object.assign(g, newLook(), { shopper: rnd() < .6, items: 0, hold: '', picks: [], took: false, ordered: false, party: 0, kid: null, act: '',
+        return Object.assign(g, newLook(), { shopper: rnd() < .6, items: 0, hold: '', picks: [], took: false, ordered: false, drinkOrder: null, party: 0, kid: null, act: '',
             away: false, wc: 0, wcAt: -1, held: 0, ghost: 0, pick: 0 });
     }
     function setGuestPath(g, pts, nextState) {
@@ -1603,11 +1602,12 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'atCheckout') {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if (!g.ordered && g.timer < 1.8) {               // 沒拿東西的一定點蛋糕，其他人有時加點
-                g.ordered = true; queueDrink(g);
+                g.ordered = true; checkoutStats.visits++; if (rnd() < .70) queueDrink(g);
                 if (!g.items || rnd() < .4) takeGoods('cake', [7.85, 9.35, 10.85][Math.floor(rnd() * 3)], 8.5, 1 + Math.floor(rnd() * 2.4));
                 if (g.carry === 'hold' || g.carry === 'shop') { g.carry = ''; g.picks = []; }        // 整盤交給店員裝袋，餐盤夾子收走
             }
             if ((g.timer -= dt) <= 0) {
+                if (!g.drinkOrder) { setGuestPath(g, [F1_PICKUP], 'atPickup'); g.timer = 1.1; return; }
                 if (guests.some(o => o.active && o !== g && o.floor === 1 &&
                     (o.wSlot >= 0 || o.state === 'atPickup' || (o.state === 'walk' && o.nextState === 'atPickup')))) return;
                 let wPick = -1;

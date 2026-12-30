@@ -6,9 +6,9 @@ window.Kitchen105 = function (opt) {
     const Q = Math.PI/2, PI = Math.PI, pace = opt?.pace || 1, rnd = opt?.rnd || Math.random;
     const CAP = {beans:56, bread:72, cakes:36, gifts:16, raw:8, flour:4};
     const START = {beans:40, bread:54, cakes:28, gifts:12, raw:5, flour:2};
-    const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0}, trace = [];
+    const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0}, trace = [], traceStats = Object.create(null);
     const m = {};                                               // 設備現在的樣子，畫面照這個畫
-    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartKind:'bread', boxes:0, kind:'bread'});
+    const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, warm:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartKind:'bread', boxes:0, kind:'bread'});
 
     /* ---- 走道：節點和連線都避開家具，任何地方都找得到路去電梯 ---- */
     const N = {
@@ -33,7 +33,7 @@ window.Kitchen105 = function (opt) {
     }
     const spot = (n, x, y, yaw) => ({n, x, y, yaw});
     const SPOT = {
-        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q), chaff:spot('R5',6.72,13.775,PI), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,PI), wash:spot('B7',11.4,10.3,Q), sink3:spot('B7',11.4,11.61,Q), decor:spot('B7',11.65,11.45,-Q),
+        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q), chaff:spot('R5',6.72,13.775,-Q), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,Q), wash:spot('B7',11.4,10.3,-Q), sink3:spot('B7',11.4,11.61,-Q), decor:spot('B7',12.1,10.4,Q),
         flour:spot('B3',14.35,8.42,Q), scale:spot('B4',14.35,9.275,Q), mixer:spot('B5',14.3,10.15,Q), island:spot('B5',13.6,10.2,-Q), oven:spot('B6',14.2,12.3,Q),
         cart:spot('B7',11.45,13.3,-Q), wrap:spot('B2',11.45,8.975,-Q), hall:spot('H3',8.65,6.55,PI), fridge:spot('H4',12,6.6,PI),
         desk:spot('O0',3.3,8.33,0), tea:spot('D',1.45,8.2,-Q), sofa1:spot('S1',3.35,11.55,0), sofa2:spot('S2',4.05,11.55,0), wc:spot('W2',10.25,2.75,PI), store:spot('C2',12.22,2,PI)
@@ -49,13 +49,14 @@ window.Kitchen105 = function (opt) {
 
     /* at 站哪、t 幾秒、carry 走過去時手上拿什麼、hold 做的時候要占住、run(做到幾成) */
     const ROAST = [
+        {at:'drum', t:6, skip:c => (c.roastBatches || 0) > 0, run:u => { m.warm = u; }, done:() => { m.warm = 1; }},
         {at:'raw', t:4, out:1, done:() => { stock.raw--; }},
         {at:'sort', t:12, carry:'k_beans', run:u => { m.sort = u; }, done:() => { m.sort = 0; }},
         {at:'hopper', t:4, carry:'k_beans', run:u => { m.hopper = u; }},
-        {at:'drum', t:9, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; }, done:() => { m.roast = 0; }},
+        {at:'drum', t:9, run:u => { m.hopper = Math.max(0, 1 - u*8); m.roast = u; }},
         {at:'drum', t:8, carry:'k_pick', run:u => { m.sample = u; }, done:() => { m.sample = 0; }},
         {at:'drum', t:6, run:u => { m.roast = .72 + .28*u; }, done:() => { m.roast = 0; }},
-        {at:'drum', t:11, run:u => { m.cool = Math.max(.01, u); }, done:() => { m.cool = 0; }},
+        {at:'drum', t:11, run:u => { m.cool = Math.max(.01, u); }, done:() => { m.cool = 0; m.roast = 0; }},
         {at:'chaff', t:6, skip:c => (c.roastBatches || 0) % 2 === 0, carry:'k_bucket', run:u => { m.chaff = u; }, done:() => { m.chaff = 0; }},
         {at:'sinkR', t:4, skip:c => (c.roastBatches || 0) % 2 === 0, run:u => { m.sinkR = u; }, done:() => { m.sinkR = 0; }},
         {at:'pack', t:12, carry:'k_brown', run:u => { m.bags = part(u, 12); }, done:() => { m.bags = 0; }},
@@ -128,7 +129,8 @@ window.Kitchen105 = function (opt) {
         if (s.wait && !s.wait()) return false;
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
-        trace.push({worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(value(s.at,c))?m.cartKind:value(s.at,c)==='oven'?(m.oven||m.kind):m.kind):'', station:value(s.at,c), t:c.t});
+        const event = {worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(value(s.at,c))?m.cartKind:value(s.at,c)==='oven'?(m.oven||m.kind):m.kind):'', station:value(s.at,c), t:c.t};
+        trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1;
         s.done?.(c); if (s.keepWhileWorking) free(p); if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
@@ -182,7 +184,10 @@ window.Kitchen105 = function (opt) {
     }
     // 下班：從現在的位置走回走廊
     function exit(p) {
-        const c = p.chef, next = c.path[0]; const from = c.going && next?.n ? next.n : c.node;
+        const c = p.chef; let from = c.node, best = Infinity;
+        // Close may interrupt a walk between two graph nodes. Start the exit from the
+        // nearest real node to the worker's current position, never from the next target.
+        for (const n in N) { const d = Math.hypot(N[n][0] - p.x, N[n][1] - p.y); if (d < best) { best = d; from = n; } }
         const list = route(from, 'C0').map(q => [q.x, q.y]); sit(p, 'H1'); p.fade = 1; return list;
     }
     const enter = () => ['C0','SD','HX','H1'].map(n => [...N[n]]);
@@ -198,7 +203,7 @@ window.Kitchen105 = function (opt) {
     }
     clean(); Object.assign(stock, START);
     const take = (key, n) => { n = Math.min(n, stock[key]); stock[key] -= n; taken[key] += n; return n; };
-    return {stock, made, taken, trace, m, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
+    return {stock, made, taken, trace, traceStats, m, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
 };
 
 /* 三樓會變的東西。架上的貨用固定的位置、只改要畫幾個；會動的零件只在看三樓時更新。 */
@@ -271,8 +276,8 @@ window.Kitchen105View = function (T, k, K) {
         }
         // 烘豆機：入料斗變少、窗裡的豆子翻滾，顏色由綠轉棕，爐火亮
         show(hop, m.hopper > .02); hop.position.y = Y + 1.56 + .31*m.hopper; const s = .52 + .48*m.hopper; hop.scale.set(s, 1, s);
-        const roasting = m.roast > 0; if (m.hopper > 0 || roasting) hot.color.copy(RAW).lerp(BROWN, Math.min(1, m.roast*1.25));
-        sight.emissiveIntensity = roasting ? .28 + .07*Math.sin(clock*7) : 0; drum.count = roasting ? 54 : 0;
+        const roasting = m.roast > 0; if (m.hopper > 0 || roasting || m.cool > 0) hot.color.copy(RAW).lerp(BROWN, Math.min(1, Math.max(m.roast,m.cool)*1.25));
+        sight.emissiveIntensity = roasting || m.warm ? .28 + .07*Math.sin(clock*7) : 0; drum.count = roasting ? 54 : 0;
         if (roasting) {
             for (let i = 0; i < 54; i++) { const r = .15*Math.sqrt(rand[i]), a = clock*(2.6 + rand[i + 60]) + i*2.4, x = r*Math.cos(a), y = r*Math.sin(a); place(drum, i, 7.6 + x, 1.05 + (y > .03 ? .03 - (y - .03)*.5 : y) + x*.35*(y < 0 ? 1 : .3), 12.236, a, .021, .015, .010); }
             drum.instanceMatrix.needsUpdate = true;
