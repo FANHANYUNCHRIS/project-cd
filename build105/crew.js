@@ -1664,7 +1664,7 @@ window.Crew105 = function (T, opts) {
                 lift.lock = g; g.inLift = false; g.carSlot = -1; g.dh = 0; g.floor = g.dest; g.dest = 0;
                 const out = [[1.45, 5.00], [1.45, 5.95]];
                 if (g.floor === 2) {
-                    if (((selfServeArrivals++ + 7) % 10) < 3) {
+                    if (selfServeArrivals++ % 10 < 3) {
                         setGuestPath(g, [...out, F2_SELF_SERVE], 'selfServe2F');
                         g.timer = 3.2;
                     } else setGuestPath(g, [...out, ...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
