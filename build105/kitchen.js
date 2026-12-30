@@ -129,7 +129,16 @@ window.Kitchen105 = function (opt) {
         }
         if (c.path.length) {
             const q = c.path[0], d = Math.hypot(q.x - p.x, q.y - p.y) || 1, x = p.x + (q.x - p.x)/d*.12, y = p.y + (q.y - p.y)/d*.12;
-            if (c.held < 2.5 && others.some(o => o !== p && !o.hidden && !o.away && o.floor === 3 && !o.inLift && Math.hypot(o.x - x, o.y - y) < .62 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - p.x, o.y - p.y))) { c.held += dt; move.idle(p, dt, undefined, 0); return; }
+            // 走廊會車：編號小的先走；已經貼著站定的人就一口氣走過去，不在旁邊停；同方向的排在後面跟
+            let hold = false, passing = false; const limit = p.id === 7 ? 2.6 : p.id === 6 ? 1.6 : .6;
+            for (const o of others) {
+                if (o === p || o.hidden || o.away || o.floor !== 3 || o.inLift) continue;
+                const near = Math.hypot(o.x - x, o.y - y), now = Math.hypot(o.x - p.x, o.y - p.y), same = o.walk > .3 && Math.cos(o.yaw - p.yaw) > .3;
+                if (now > .42) hold ||= near < .62 && near < now && c.held < (same ? 6 : limit);
+                else if (same) hold ||= o.id < p.id && c.held < 6;
+                else passing = true;
+            }
+            if (hold && !passing) { c.held += dt; move.idle(p, dt, undefined, 0); return; }
             if (!move.walk(p, [q.x, q.y], dt)) return;
             c.path.shift(); if (q.n) c.node = q.n; c.held = 0;
             if (c.path.length) return;

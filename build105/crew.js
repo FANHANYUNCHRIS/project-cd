@@ -198,6 +198,7 @@ window.Crew105 = function (T, opts) {
 
     // 2 樓主幹道：客梯口 (1.45, 5.75) → 電梯前轉角 (3.20, 6.75) → 東西向主橫走道 y=8.75（介於階梯座 y<=8.18 與長桌 y>=9.40 之間）
     const F2_LIFT_TO_HALL = [[1.15, 5.90], [1.15, 7.25], [2.85, 7.25], [2.85, 8.48]];
+    const F2_SELF_SERVE = [1.15, 6.70];
     const F2_HALL_TO_LIFT = [[3.55, 9.06], [3.55, 6.50]];
     // 客梯：在叫車鈕旁等，門前留給出來的人；車廂內站四人（先站裡面兩格，外面的先出）
     const LIFT_WAIT = [[2.15, 6.20], [2.15, 6.95], [2.15, 7.70]];
@@ -1204,7 +1205,7 @@ window.Crew105 = function (T, opts) {
             if (s.t < 0) return false;
             for (const m of team) {
                 const p = m.p;
-                if (!m.stage) { if (p === helper && helper.job || p.chef && robot.floor === 3 && robot.phase !== 'charging3F' && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
+                if (!m.stage) { if (p === helper && helper.job || ((m.floor === 1 || robot.floor === 3) && robot.phase !== 'charging3F' || m.floor === 1 && bin.phase !== 'docked2F') && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
                 if (m.stage === 'hall' && follow(m, dt)) { idle(p, dt, PI, 0); m.ready = true; }
                 if (m.stage === 'out' && s.trip?.phase !== 'enter' && follow(m, dt)) {       // 走到車旁，上車
                     idle(p, dt, m.side < 0 ? Q : -Q, 0);
@@ -1248,6 +1249,7 @@ window.Crew105 = function (T, opts) {
             qSlot: -1, wSlot: -1, seatIdx: -1, retSlot: -1, liftSlot: -1, carSlot: -1, dest: 0, inLift: false
         }, newLook());
     });
+    let selfServeArrivals = 0;           // 十位裡有三位先去自助檯；走道一次只放一人，所以不會兩人同時用
 
     function freeGuestReservations(g) {
         if (lift.lock === g) lift.lock = null;
@@ -1661,9 +1663,17 @@ window.Crew105 = function (T, opts) {
             if (!lift.lock && !(g.carSlot < 2 && riders().some(o => o.carSlot > 1)) && lift.level === g.dest && lift.open >= 1 && !(g.dest === 2 && hallBusy(g))) {
                 lift.lock = g; g.inLift = false; g.carSlot = -1; g.dh = 0; g.floor = g.dest; g.dest = 0;
                 const out = [[1.45, 5.00], [1.45, 5.95]];
-                if (g.floor === 2) setGuestPath(g, [...out, ...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
+                if (g.floor === 2) {
+                    if (((selfServeArrivals++ + 7) % 10) < 3) {
+                        setGuestPath(g, [...out, F2_SELF_SERVE], 'selfServe2F');
+                        g.timer = 3.2;
+                    } else setGuestPath(g, [...out, ...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
+                }
                 else setGuestPath(g, [...out, ...F1_LIFT_TO_EXIT.slice(1)], 'despawn');
             }
+        } else if (g.state === 'selfServe2F') {
+            g.yaw = turnToward(g.yaw, -Math.PI / 2, dt * 6);
+            if ((g.timer -= dt) <= 0) setGuestPath(g, [...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
         } else if (g.state === 'sitDown2F') {
             g.carry = '';
             g.sit = 1;

@@ -58,7 +58,8 @@ function run(mode, hz) {
         people ??= [...gs,a,b,Object.assign(r,{id:3}),...more,bin];
     }});
     const still=new Map(), near=new Map(), lift=new Map(), seated=new Set(), info={floor:mode==='close'?null:mode||null,open:true};
-    const was={},jobs={};
+    const was={},wasState={},jobs={};
+    let selfServeMax=0;
     let min=99,max=0,arrivals=0,entered=0,doorway=0;
     const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
     for(let tick=1;tick<=1200*hz;tick++){
@@ -74,7 +75,10 @@ function run(mode, hz) {
         for(const k in shelf){ const z=shelf[k], d=z.out-(prevOut[k]??z.out); if(d>0)sold+=d; else filled-=d; prevOut[k]=z.out; if(z.out<0||z.out>z.n)fail('庫存錯誤 '+k); }
         riders=Math.max(riders,people.filter(p=>p.carSlot>=0&&p.active).length);
         for(const p of people) if(p.phase && p.phase!==was[p.id]) { was[p.id]=p.phase; jobs[p.phase]=(jobs[p.phase]||0)+1; }
-        for(const p of people) if(p.active && p.state!==was[p.id]) { was[p.id]=p.state; if(p.state==='inWC') jobs['wc'+(p.floor===1?1:'')]=(jobs['wc'+(p.floor===1?1:'')]||0)+1; if(p.state==='takeTray') jobs.tray=(jobs.tray||0)+1; }
+        for(const p of people) if(p.active && p.state!==wasState[p.id]) { wasState[p.id]=p.state; if(p.state==='inWC') jobs['wc'+(p.floor===1?1:'')]=(jobs['wc'+(p.floor===1?1:'')]||0)+1; if(p.state==='takeTray') jobs.tray=(jobs.tray||0)+1; if(p.state==='selfServe2F') jobs.selfServe=(jobs.selfServe||0)+1; }
+        const selfServing=people.filter(p=>p.active && p.state==='selfServe2F');
+        selfServeMax=Math.max(selfServeMax,selfServing.length);
+        if(selfServing.length>1) throw Error(mode+'F '+tick/hz+'s 同時兩人使用二樓自助檯 '+selfServing.map(show).join(' '));
         for(const p of people){
             if(p.active && p.floor===2 && !p.inLift) n++;
             if(p.active && p.inLift && !p.away) {
@@ -115,10 +119,12 @@ function run(mode, hz) {
         }
     }
     if(mode==='close') { if(!(jobs.meet1F>1)) throw Error('重新開門後沒有補貨'); console.log({mode,賣出:sold,補回:filled,補貨:jobs.meet1F}); return; }
+    if(mode!==1 && mode!=='switch' && !jobs.selfServe) throw Error(mode+' 二樓觀察期間沒有人使用自助檯');
+    if(selfServeMax>1) throw Error(mode+' 二樓自助檯同時使用人數超過一人');
     if(mode!==1 && seated.size>20) throw Error('開場客人未輪替');
     if(mode!==1 && !jobs.wc) throw Error('二樓沒有人去廁所');
     if(mode!==2 && !jobs.tray) throw Error('沒有人拿餐盤');
-    console.log({mode,hz,min,max,arrivals,entered,doorway,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0,二樓廁所:jobs.wc||0,一樓廁所:jobs.wc1||0,拿餐盤:jobs.tray||0,賣出:sold,補回:filled,同車最多:riders,剩:Object.values(shelf).map(z=>z.key+Math.round(100-z.out/z.n*100)).join(' ')});
+    console.log({mode,hz,min,max,arrivals,entered,doorway,自助檯:jobs.selfServe||0,自助檯同時最多:selfServeMax,前台補貨:jobs.front1F||0,倒廚餘:jobs.emptying1F||0,二樓廁所:jobs.wc||0,一樓廁所:jobs.wc1||0,拿餐盤:jobs.tray||0,賣出:sold,補回:filled,同車最多:riders,剩:Object.values(shelf).map(z=>z.key+Math.round(100-z.out/z.n*100)).join(' ')});
     if(sold<20 || filled<20) throw Error('沒有賣或沒有補');
     if(!(jobs.meet1F>2)) throw Error('機器人沒有去補貨');
     if(mode!==1 && !jobs.emptying1F) throw Error('回收機器人沒有去倒');
