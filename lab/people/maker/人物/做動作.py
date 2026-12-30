@@ -22,7 +22,7 @@ def skin(p, fg, i):      # 手（和短袖的手臂）：高度在領口以下�
     for q, b in enumerate(nd.find_objects(L), 1): ok[q] = b[0].start / K > 318 and b[0].stop / K < 520 and (L[b] == q).sum() > 25
     return nd.binary_dilation(ok[L], W8, iterations=1) & s & (YS < 505 * K) & ~nd.binary_dilation(keep(pink(p), 60), W8, iterations=2)
 def fgof(n, i):
-    p = cell(n, i); bg = back(p, i); ye = yellow(p, np.ones(bg.shape, bool)); mk = nd.binary_dilation(pink(p) | keep(ye, 60), W8, iterations=45); hand = (p[..., 0] - p[..., 2] > 20) & (p[..., 0] > 205) & mk & (YS > 318 * K) & (YS < 520 * K); hand = nd.binary_closing(nd.binary_opening(hand, W8), W8, iterations=2); fg = ~bg | pink(p) | ye | hand      # 手的亮面顏色淺，去背會誤刪
+    p = cell(n, i); bg = back(p, i); ye = yellow(p, np.ones(bg.shape, bool)); mk = nd.binary_dilation(pink(p) | keep(ye, 60), W8, iterations=45 if n[0] != '做' else 200); hand = (p[..., 0] - p[..., 2] > 20) & (p[..., 0] > 205) & mk & (YS > 318 * K) & (YS < 520 * K); hand = nd.binary_closing(nd.binary_opening(hand, W8), W8, iterations=2); fg = ~bg | pink(p) | ye | hand      # 手的亮面顏色淺，去背會誤刪
     L, k = nd.label(fg, W8); fg = L == nd.sum(fg, L, range(k + 1)).argmax(); return p, fg
 def ringed(m, p, fg, n=4): return m | (nd.binary_dilation(m, W8, iterations=n) & ink(p, fg))
 TRAY = (205, 208, 214)
@@ -50,6 +50,13 @@ def one(t):
     q, f2 = fgof('臂' + X, i); y2 = yellow(q, f2); s2 = skin(q, f2, i); old = nd.binary_dilation(nd.binary_closing(y2 | s2, W8, iterations=3), W8, iterations=1); old = ringed(old, q, f2, 5)
     green = part('端' + X, i, 3, 9) & ~arm      # 端盤圖裡看得到的身體
     return i, sl, {k: out(*v, CX[i]) for k, v in ex.items() if k != '手'}, up(ex['手'], i), up(old, i), out(paint(p, green, WHITE), green * 1., np.full((864, 576), 3, np.uint8), CX[i])[0], up(green, i), info
+
+def work_one(t):
+    """「做事」的手臂（原圖/做L、做S）：沒有托盤，手依袖子附近的膚色找。"""
+    i, sl = t; p, fg = fgof('做' + ('L' if sl == '長袖' else 'S'), i); ye = yellow(p, fg); ye = keep(nd.binary_opening(ye, W8) | ye, 60)
+    sk = skin(p, fg, i) & nd.binary_dilation(ye, W8, iterations=60 if sl == '長袖' else 230) & ~ye; arm = ye | sk; c, a, m = layer(paint(p, ye, WHITE), soft(fg, .8), arm, ink(p, fg) & nd.binary_dilation(arm, W8, iterations=2))
+    return (i, sl) + tuple(out(c, a, (near(arm, np.where(ye, 3, 0))[0] * m).astype(np.uint8), CX[i]))
+
 def put(name, A, B): Image.fromarray(A).save(OUT + name + '.webp', quality=92, method=4); Image.fromarray(B).save(OUT + name + '.png', optimize=True)
 def cellxy(x, y, i): return CW / 2 + (x - CX[i] * K) * Z, BASE + (y - 730 * K) * Z
 def body(t):
@@ -162,4 +169,6 @@ if __name__ == '__main__':
             zero = np.zeros((CH, CW8), np.uint8); put('盤前-' + s, front_, zero); put('盤後-' + s, behind_, zero)
             J += [('衣-%s-%s' % (t, s), '身-%s-%s' % (t, s), E, G, GA, False) for t in TOPS] + [('圍裙-%s-%s' % (k, s), '身圍-%s-%s' % (k, s), E, G, GA, True) for k in ('咖啡', '烘焙')]
             EE = np.maximum(EE, E) if s != SL[0] else E
+        WR = P.map(work_one, [(i, sl) for sl in SL for i in range(8)], 1)
+        for sl in SL: Q = [r for r in WR if r[1] == sl]; put('臂-做-' + sl, np.concatenate([r[2] for r in Q], 1), np.concatenate([r[3] for r in Q], 1) * 20)
         print(len(P.map(body, J, 1)) + bag() + len(P.map(pants, HOLE)) + len(P.map(hair, [(h, EE) for h in HAIRS], 1)), '張')

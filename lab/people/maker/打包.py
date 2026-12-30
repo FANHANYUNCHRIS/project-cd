@@ -6,7 +6,7 @@ def data(path, mime):
     with open(os.path.join(H, path), 'rb') as f:
         return 'data:%s;base64,%s' % (mime, base64.b64encode(f.read()).decode())
 h = open(os.path.join(H, 'index.html'), encoding='utf-8').read()
-D = os.path.join('人物', 'office')
+D = os.path.join('人物', '成品')
 files = sorted(f for f in os.listdir(os.path.join(H, D)) if f.endswith(('.webp', '.png')))
 assert len(files) > 100 and len(files) % 2 == 0, len(files)
 slot = 'var OFFICE_DATA = null;'
