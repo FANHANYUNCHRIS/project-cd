@@ -751,13 +751,14 @@ float treeLeafMask105(vec4 lf, out float rel) {
             const vFwd = new T.Vector3(), vUp = new T.Vector3(), pBase = new T.Vector3();
             const cA = new T.Color(), cB = new T.Color();
             for (let i = 0; i < 8; i++) {
-                const a = i * TAU / 8 + 0.18, len = 0.33 + (i % 4) * 0.025;
+                const a = i * TAU / 8 + 0.18, len = 0.38 + (i % 4) * 0.025;
                 const bend = a + (i % 2 ? 0.22 : -0.18);
                 pBase.set(0, 0.01, 0);
                 vFwd.set(Math.cos(bend) * 0.62, 0.78 + (i % 3) * 0.06, Math.sin(bend) * 0.62).normalize();
                 vUp.set(Math.cos(a + 0.85) * 0.72, 0.62, Math.sin(a + 0.85) * 0.72).normalize();
-                cA.setHex(i % 2 ? 0x2f7049 : 0x4f9a4c);
-                cB.setHex(i % 2 ? 0x6da94b : 0x8abd58);
+                const greens = [[0x2f7049,0x6da94b],[0x3d8244,0x82b653],[0x4f9a4c,0x9ac65a]][i % 3];
+                cA.setHex(greens[0]);
+                cB.setHex(greens[1]);
                 crown.addCard(pBase, vFwd, vUp, 0.105, len, 0.018, 0.018, vUp, [cA, cB],
                     { bw: 0.78, bp: a, fw: 0.84, lp: rng() * TAU },
                     { shape: 3.0, seed: rng() });

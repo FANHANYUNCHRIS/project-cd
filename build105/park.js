@@ -855,22 +855,31 @@ window.Park105 = function (T, k) {
 
     // 連續低花草帶：步道兩側、噴水池外圈、兩座弧形雨水花園外緣、店後半圓車道外側。
     const edgeGrassSpots = [], edgeFlowerSpots = [];
-    let edgeSeed = 10528;
-    const edgeRng = (a, c) => { edgeSeed = (edgeSeed * 1664525 + 1013904223) >>> 0; return a + (c - a) * (edgeSeed / 4294967296); };
     const addGrass = (x, z, ry, flower) => { const p = [x, -0.02, z, ry, 1]; edgeGrassSpots.push(p); if (flower) edgeFlowerSpots.push(p); };
-    // 步道兩側，沿外緣連續到兩端；端部小弧帶位於長椅後方。
-    for (const side of [-1, 1]) {
-        for (let i = 0; i < 25; i++) { const z = 14.8 + i * 0.72; if (z > 23.0 && z < 27.0) continue; addGrass(side * (14.75 + edgeRng(-0.04, 0.04)), z, side * 0.08, i % 3 === 0); }
-        // 長椅背側連到噴水池外圈。
-        for (let i = 0; i < 8; i++) { const a = 75 + i * 57 / 7, q = P(26.8, side * a, 0, FZ); addGrass(q[0], q[1], side * a * D, (i + 1) % 3 === 0); }
+    const lineBand = (ax, az, bx, bz, spacing = 0.40) => {
+        const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),n=Math.max(1,Math.floor(len/spacing));
+        const nx=-dz/len,nz=dx/len;
+        for(let row=0;row<2;row++) for(let i=0;i<=n;i++) {
+            const t=(i+(row?0.5:0))/n,off=row?0.19:-0.19,x=ax+dx*t+nx*off,z=az+dz*t+nz*off;
+            addGrass(x,z,Math.atan2(dx,dz),((i+row*2)%3)===0);
+        }
+    };
+    // Front walk beds in two rows.
+    for(const side of [-1,1]) {
+        lineBand(side*26.5,14.9,side*26.5,23.0);
     }
-    // 噴水池廣場外圈：半徑約 12.75m、叢距約 0.82m。
-    for (let i = 0; i < 96; i++) { const a = i * 360 / 96; if ((a > 158 && a < 202) || a < 18 || a > 342) continue; const p = P(12.75 + edgeRng(-0.08, 0.08), a, 0, FZ); addGrass(p[0], p[1], a * D, i % 3 === 1); }
-    // 左右弧形雨水花園外緣：半徑約 21.25m。
-    for (const side of [-1, 1]) for (let i = 0; i < 27; i++) { const a = 63 + i * 54 / 26, p = P(21.25 + edgeRng(-0.06, 0.06), a, 0, FZ); addGrass(side * Math.abs(p[0]), p[1], side * a * D, i % 3 === 2); }
-    // 店後半圓車道外側：半徑約 17.25m。
-    for (let i = 0; i < 72; i++) { const a = 90 + i * 180 / 71; if (a > 154 && a < 206) continue; const p = P(17.25 + edgeRng(-0.05, 0.05), a, LCX, -46.5); addGrass(p[0], p[1], a * D, i % 3 === 0); }
-    const lightGrassSpots = edgeGrassSpots.filter((_, i) => i % 2 === 0), darkGrassSpots = edgeGrassSpots.filter((_, i) => i % 2 === 1);
+    // Fountain outer edge, leaving the entry open.
+    for(let a=20;a<=340;a+=1.8){if(a>158&&a<202)continue;const q=P(13.10,a,0,FZ);addGrass(q[0],q[1],a*D,Math.round(a/1.8)%3===0);}
+    // Both rain-garden outer arcs, two staggered rows.
+    for(const side of [-1,1]) lineBand(...P(23.00,side*65,0,FZ),...P(23.00,side*115,0,FZ),0.40);
+    // Low planting around the rear fan-shaped lawn islands.
+    const rearIslandShrubs=[];
+    for(const side of [-1,1]) {
+        const cx=side*10.0,cz=-52.0;
+        const a0=side===1?96:224,a1=side===1?140:264,n=Math.floor(10.7*Math.abs(a1-a0)*D/0.40);
+        for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,q=P(10.4,a,LCX,-46.5);addGrass(q[0],q[1],a*D,i%3===0);}
+        for(const [ox,oz,ry] of [[-3.0,1.5,0.2],[-2.2,1.0,1.3],[-2.8,0.5,2.2],[-2.0,0.2,3.1]]) rearIslandShrubs.push([cx+side*ox,-0.02,cz+oz,side*ry,0.65]);
+    }
 
     /* ==================== 14. 園區喬木配置（6 種造型大小顏色，店的左右 20m 內絕不放針葉樹） ==================== */
     const treeBroad = [], treeBright = [], treeConifer = [], treeTier = [], treeMaple = [], treeLiquidambar = [], treeFringe = [];
@@ -959,13 +968,14 @@ window.Park105 = function (T, k) {
     const treeSpots = {
         camphor: fit([...treeBroad, ...odd(treeMaple, 0)], 1), koelreuteria: fit([...treeBright, ...odd(treeMaple, 1)], 1), liquidambar: fit(treeLiquidambar, 1),
         ash: fit(treeTier, 1), cedar: fit(odd(treeConifer, 0), 1), bald: fit(odd(treeConifer, 1), 1), fringe: [...treeFringe, ...fit(fruitSpots, .8)],
-        shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite], 1.0), ...fit(coffeeSpots, 1.0)], grass: edgeGrassSpots
+        shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite, ...rearIslandShrubs], 1.0), ...fit(coffeeSpots, 1.0)], grass: edgeGrassSpots
     };
     const allTrunks = Object.entries(treeSpots).filter(e => e[0] !== 'shrub' && e[0] !== 'grass').flatMap(e => e[1]);
     // road-test.cjs 以縮放後冠幅半徑檢查灌木、咖啡樹與新花草帶。
     allTrunks.push(...[...shrubGreen, ...shrubPink, ...shrubWhite].map(s => [s[0], s[1], s[2], s[3], s[4], 1.05 * s[4]]));
     allTrunks.push(...coffeeSpots.map(s => [s[0], s[1], s[2], s[3], s[4], 1.25 * s[4]]));
-    allTrunks.push(...edgeGrassSpots.map(s => [s[0], s[1], s[2], s[3], s[4], 0]));
+    allTrunks.push(...edgeGrassSpots.map(s => [s[0], s[1], s[2], s[3], s[4], -1]));
+    allTrunks.push(...rearIslandShrubs.map(s => [s[0], s[1], s[2], s[3], s[4], 0.55]));
 
     /* ==================== 15. b.many 實例模型繪製（共 29 個實例批＋20 個靜態合併批＝49 批 < 60 批） ==================== */
     // 河岸石頭（單一 stone 雙石塊造型，1 批）
@@ -1044,14 +1054,14 @@ window.Park105 = function (T, k) {
 
     // 三種矮花灌木叢（共 4 批）
     many('shrub-flower', c => {
-        for (const [x, y, z] of [[-.42,.86,.3],[.4,.84,.34],[.02,1.12,.1],[-.3,.94,-.34],[.36,.92,-.32],[.1,.74,.62],[-.62,.66,-.05],[.66,.62,0]]) c.cyl('flowerW', x, y, z, .06, .08, .03, 5);
+        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.439,.528,.333],[-.341,.554,-.221],[-.116,.549,-.548],[.058,.590,-.376],[.404,.537,-.329]]) c.cyl('flowerW',x,y,z,.035,.06,.022,5);
     }, [...shrubPink, ...shrubWhite]);
     many('tree-coffee', c => {
-        for (const [x, y, z] of [[-.6,.72,.42],[.58,.7,.46],[0,1.18,-.3],[.1,.62,.78],[-.52,.86,-.4],[.56,.8,-.42]]) c.cyl('red', x, y, z, .05, .1, .04, 5);
+        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.341,.554,-.221],[.058,.590,-.376],[.404,.537,-.329]]) c.cyl('red',x,y,z,.05,.1,.04,5);
     }, coffeeSpots);
     many('fruit-orange', c => {
-        for (const [x, y, z] of [[-1.35,1.95,1.05],[1.4,1.9,.95],[-1.05,2.35,-1.3],[1.15,2.2,-1.35],[.35,2.5,1.25],[-.5,2.75,1.1],[1.55,2.45,0],[-1.6,2.4,-.1]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }
-    }, fruitSpots);
+        for (const [x, y, z] of [[2.085,2.807,1.265],[1.235,2.875,1.905],[-1.089,2.796,1.86],[-1.952,2.812,1.101],[-2.362,2.872,-.401],[-.796,2.811,-2.069],[.215,2.758,-2.383],[2.138,2.799,-.153]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }
+    }, fit(fruitSpots,.8));
     many('tree-trunk', () => {}, allTrunks);
     // 白色小花穗約占三分之一叢；葉片已交給 Trees105 共用風擺批次。
     many('grass-band-flowers', c => {
