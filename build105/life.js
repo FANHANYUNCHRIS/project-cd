@@ -32,15 +32,30 @@ window.Life105 = function (T, k) {
     }
     const paint = ['#f4f4f2', '#c6c9cd', '#25272b', '#f4f4f2', '#8b9096', '#25272b'];
     const wheels = (c, xs, zs, r = .33) => { for (const x of xs) for (const z of zs) { c.geo('black', new T.CylinderGeometry(r, r, .22, 14).rotateZ(Math.PI/2).translate(x, r, z)); c.geo('steel', new T.CylinderGeometry(r*.55, r*.55, .25, 10).rotateZ(Math.PI/2).translate(x, r, z)); } };
+    const carSide = (width, glass = false) => {
+        const s = new T.Shape();
+        if (glass) {
+            s.moveTo(-1.55, .79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-.92, 1.29, -.60, 1.29);
+            s.lineTo(.58, 1.29); s.quadraticCurveTo(.88, 1.28, 1.10, 1.08); s.lineTo(1.55, .79); s.closePath();
+        } else {
+            s.moveTo(-2.22, .24); s.lineTo(-1.85, .24); s.lineTo(-1.85, .34); s.absarc(-1.42, .34, .43, Math.PI, 0, true);
+            s.lineTo(.97, .34); s.absarc(1.40, .34, .43, Math.PI, 0, true);
+            s.lineTo(2.22, .26); s.lineTo(2.08, .62); s.lineTo(1.55, .79); s.lineTo(-1.55, .79); s.lineTo(-2.10, .60); s.closePath();
+        }
+        const g = new T.ExtrudeGeometry(s, {depth:width, bevelEnabled:false, curveSegments:5});
+        g.translate(0, 0, -width/2); g.rotateY(Math.PI/2); return g;
+    };
     const bodyPaint = k.mat.white.clone(); bodyPaint.name = 'carPaint'; bodyPaint.color.set('#ffffff');
     const carPool = pool('園區轎車', 24, c => {
         c.box('footShade', 0, .012, 0, 2.05, .004, 4.75);
-        c.box('black', 0, .70, -.15, 1.54, .44, 2.35);
-        c.box('glass', 0, .73, -.15, 1.56, .36, 1.80);
-        c.box('light', 0, .46, 2.24, 1.42, .06, .06); c.box('red', 0, .52, -2.24, 1.46, .06, .06);
-        wheels(c, [-.84, .84], [-1.38, 1.42]);
+        c.box('black', 0, .24, 0, 1.46, .18, 3.10);
+        c.geo('black', carSide(1.62, true));
+        c.box('white', 0, 1.31, -.03, 1.68, .06, 1.18);
+        for (const x of [-.80, .80]) for (const z of [-1.15, 1.12]) c.geo('black', new T.BoxGeometry(.028, .42, .035).rotateX(-Math.sign(z)*.18).translate(x, .99, z));
+        c.box('light', 0, .46, 2.24, 1.42, .06, .018); c.box('red', 0, .59, -2.211, 1.22, .045, .018);
+        wheels(c, [-.78, .78], [-1.42, 1.40], .30);
     }, cap => {                                             // 車身單獨一批，每台自己的顏色
-        const b = k.builder('車身'); b.round('white', 0, .18, 0, 1.84, .54, 4.52, .32); b.box('white', 0, 1.12, -.18, 1.44, .06, 1.85);
+        const b = k.builder('車身'); b.geo('white', carSide(1.84));
         const m = new T.InstancedMesh(b.done().children[0].geometry, bodyPaint, cap); m.name = '園區轎車'; m.receiveShadow = true;
         for (let i = 0; i < cap; i++) m.setColorAt(i, tint.set(paint[0]));
         return [m];
@@ -157,7 +172,7 @@ window.Life105 = function (T, k) {
     let doorUp = 0;
 
     // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
-    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
+    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
         const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, lx = X + (x > 40 ? -s*7.55 : s*7.7);       // 靠車道遠側走，車身擺正了才進格
         const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]], hold = s*56, tight = s < 0 && z > 26 ? 1 : 0, px = x > 40 ? lx - .75*tight : lx - s*.15 + .6*tight;     // 左邊靠出口的幾格，轉彎空間比較小
         const exit = s > 0 ? [[65, outLane, 5], ...ring(INNER, 57, -84), ...OUT_L] : [[-66.8, outLane, 5], ...ring(INNER, -68, -84), ...OUT_L];
@@ -186,6 +201,17 @@ window.Life105 = function (T, k) {
             if (o === v || o.parked || deep(o) !== low) continue;
             const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) { const d = f - v.half - o.half - 1.6; if (Math.cos(o.yaw - v.yaw) > .7 && !g.back) must = Math.min(must, d); else free = Math.min(free, d); }
+        }
+        // 西側進場車左轉前會橫越內環。距停等點 14 公尺開始減速，讓內環直行車先通過。
+        // 留 5 秒穿越空檔；一旦前進越過停等點，繼續駛離路口，不在兩線之間反覆停車。
+        if (v.lot === -1 && v.i === 0 && !g.gate && !g.crossing && v.x < -56) {
+            const toLine = g.r.len - v.s - 20;
+            if (toLine < 14) {
+                if (cars.some(o => o !== v && !o.parked && !o.gone && o.x < -34 && o.x > -72 &&
+                    o.z > 25 && o.z < 68 && Math.cos(o.yaw) < 0 && Math.abs(Math.hypot(o.x,o.z)-INNER)<1.5))
+                    must = Math.min(must, toLine);
+                else if (toLine < .5) g.crossing = true;
+            }
         }
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
         const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
@@ -453,12 +479,18 @@ window.Life105 = function (T, k) {
     function fleetStep(dt) {
         for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.kind !== 'staff') continue; drive(c, dt); if (c.gone) { cars.splice(i, 1); c.fleet.v = null; c.fleet.state = c.fleet.state === 'in' ? 'home' : 'away'; } }
     }
+    let calendarDay = NaN, calendarMonth = 0, weekend = false;
     function update(dt, info) {
         root.visible = info.show !== false; dt = Math.min(.1, Math.max(0, dt));
         if (!info.calm) fleetStep(dt);
         drawFleet(info.calm ? 1 : dt, root.visible || !!info.basement);
         if (!root.visible) return;
-        const d = new Date(info.now), off = !(d.getUTCDay()%6), month = d.getUTCMonth() + 1, minutes = info.now/60000;
+        const day = Math.floor(info.now / 864e5);
+        if (day !== calendarDay) {
+            const d = new Date(day * 864e5);
+            calendarDay = day; calendarMonth = d.getUTCMonth() + 1; weekend = !(d.getUTCDay()%6);
+        }
+        const off = weekend, month = calendarMonth, minutes = info.now/60000;
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
         primed = info.hour;
         if (info.calm) { draw(); return; }

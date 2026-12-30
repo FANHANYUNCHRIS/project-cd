@@ -214,7 +214,7 @@ function start() {
         real = cafeOpen(); open = crew?.live.shift.booted ? crew.live.shift.lit : real; night = s.dark; dark = 1-d; rain = w.rain;
         tint.copy(mix('#93adb8','#ffffff',d));
         world?.alps.month(month);
-        stock.forEach(o => o.visible = real);
+        stock.forEach(o => o.visible = real && open);
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
         kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;
@@ -725,8 +725,9 @@ function start() {
         }
         // 人、車、鳥每秒更新六十到七十幾次就夠順；高更新率螢幕多出來的張數只轉鏡頭
         beat+=dt; const live=beat>=.0115 || !ready, step=Math.min(.25,beat); if(live)beat=0;
+        const skyNow=live && (crew || life) ? (cafeSky().now||Date.now())+288e5 : 0;
         if(crew && live){
-            state.now=(cafeSky().now||Date.now())+288e5; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=real; state.night=night;
+            state.now=skyNow; state.rain=window.cafeWeather?.rain||0; state.hour=hour; state.open=real; state.night=night;
             if(state.leave===undefined){ const q=new URLSearchParams(location.search); state.leave=q.has('leave'); state.come=real && (q.has('come') || (!q.has('open') && !!window.cafeFresh?.())); }
             state.garage=!floor && !!life && life.garage.door>.02;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
@@ -737,7 +738,7 @@ function start() {
             if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
         }
         if(life && live){
-            Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:(cafeSky().now||Date.now())+288e5,wind:wind||0,rain:window.cafeWeather?.rain||0,
+            Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:skyNow,wind:wind||0,rain:window.cafeWeather?.rain||0,
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
             life.update(step,lively);
             const gate=shell.surface.userData.door, up=life.garage.door;       // 車庫門往上捲

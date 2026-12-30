@@ -1,6 +1,7 @@
 /* 全景專用。山路仍在舊座標建造，整組搬到園區中心。 */
 window.World105 = async function (T, scene, kit, live = false, calm = true) {
     const root = new T.Group();
+    scene.add(root); // 先掛入待建群組；中途失敗時呼叫端可完整清理。
     // 首頁沿用舊山路的柔光貼圖，以免夜間光點變成方塊。
     const glow = {map:null};
     if (live) {
@@ -21,7 +22,9 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
         const r = Math.hypot(x, z);
         if (r < 99) {
             const t = T.MathUtils.smoothstep(r, 95, 99);
-            const y = T.MathUtils.lerp(-.04, p.getY(i), t);
+            // 十二點方向的潭口保留低於水面的溪床，避免草地橫切瀑布。
+            const inlet = z < -91 && Math.abs(x) < 5.8;
+            const y = T.MathUtils.lerp(inlet ? -.45 : -.04, p.getY(i), t);
             p.setY(i, Math.abs(z) < 6 ? Math.min(-.04, y) : y);
         }
     }
@@ -92,6 +95,5 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
         };
     });
     if (!live) root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關
-    scene.add(root);
     return {root, alps};
 };

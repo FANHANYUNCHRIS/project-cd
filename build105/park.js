@@ -105,9 +105,10 @@ window.Park105 = function (T, k) {
     /* ==================== 2. 圓圈車道（中線 76、寬 7）與左右隧道口道路（x=±110） ==================== */
     pArcSym('asphalt', 72.5, 79.5, 0, 180, -0.10, 0.10);
     boxSym('asphalt', 102.0, -0.10, 0, 16.0, 0.10, 7.0);
+    const flareN = qBez(P(79.5, 75), [82.5, 4.3], [94.0, 3.5], 10);
+    const flareS = qBez([94.0, -3.5], [82.5, -4.3], P(79.5, 105), 10);
     {
-        const fN = qBez(P(79.5, 75), [82.5, 4.3], [94.0, 3.5], 10);
-        const fS = qBez([94.0, -3.5], [82.5, -4.3], P(79.5, 105), 10);
+        const fN = flareN, fS = flareS;
         const inner = [];
         for (let i = 1; i < 10; i++) inner.push(P(79.5, 105 - 30 * i / 10));
         slabSym('asphalt', [...fN, ...fS, ...inner], -0.10, 0.10);
@@ -121,12 +122,20 @@ window.Park105 = function (T, k) {
     }
     boxSym('curb', 102.0, 0.0, 3.675, 16.0, 0.10, 0.35);
     boxSym('curb', 102.0, 0.0, -3.675, 16.0, 0.10, 0.35);
-    boxSym('curb', 87.8, -0.22, 0, 8.2, 0.14, 7.8);
-    for (const sz of [-1, 1]) {
-        boxSym('white', 87.8, 0.0, sz * 3.95, 8.2, 0.55, 0.32);
-        boxSym('steel', 87.8, 0.88, sz * 3.95, 8.2, 0.07, 0.14);
-        for (const px of [84.1, 86.0, 87.8, 89.6, 91.5]) {
-            boxSym('black', px, 0.55, sz * 3.95, 0.10, 0.33, 0.10);
+    // 橋面跟隨兩側喇叭口收束，覆蓋河岸至河心的實際車道寬度。
+    const bridgeNorth = flareN.filter(p => p[0] >= 83.7 && p[0] <= 91.9).map(([x,z]) => [x,z + 0.25]);
+    const bridgeSouth = flareS.filter(p => p[0] >= 83.7 && p[0] <= 91.9).map(([x,z]) => [x,z - 0.25]);
+    slabSym('curb', [...bridgeNorth, ...bridgeSouth.reverse()], -0.22, 0.14);
+    for (const side of [bridgeNorth, bridgeSouth]) {
+        for (let j = 1; j < side.length; j++) {
+            const [x0,z0] = side[j - 1], [x1,z1] = side[j];
+            const x = (x0+x1)/2, z = (z0+z1)/2, len = Math.hypot(x1-x0,z1-z0), yaw = -Math.atan2(z1-z0,x1-x0);
+            b.box('white', x, 0.58, z, len, 0.32, 0.32, yaw);
+            b.box('steel', x, 0.91, z, len, 0.07, 0.14, yaw);
+        }
+        for (const i of [...new Set([1, Math.floor(side.length / 3), Math.floor(side.length * 2 / 3), side.length - 2])]) {
+            const [px, pz] = side[i];
+            b.box('black', px, 0.27, pz, 0.10, 0.62, 0.10);
         }
     }
     boxSym('lineY', 96.0, 0.01, 0, 28.0, 0.012, 0.24);
@@ -137,13 +146,13 @@ window.Park105 = function (T, k) {
     pArcSym('curb', 79.5, 79.85, 40.0, 75.0, 0.0, 0.10);
     pArcSym('curb', 79.5, 79.85, 105.0, 180.0, 0.0, 0.10);
     pArcSym('curb', 72.15, 72.5, 2.5, 16.0, 0.0, 0.10);
-    // 半徑 3 公尺的轉角同時與直線車道、環道內緣相切。
+    // 6m rounded corners connect the straight approach to the half-ring.
     const mouth = (z, side) => {
-        const r = 3, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
+        const r = 6, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
         const cx = Math.sqrt((72.5 - r) ** 2 - cz ** 2);
         const start = side > 0 ? 180 : 0;
-        const curve = radius => Array.from({length: 13}, (_, i) =>
-            P(radius, start + (angle - start) * i / 12, cx, cz));
+        const curve = radius => Array.from({length: 17}, (_, i) =>
+            P(radius, start + (angle - start) * i / 16, cx, cz));
         const edge = curve(r);
         slabSym('curb', [[48, z], ...edge, ...curve(r - 0.35).reverse(), [48, z + side * 0.35]], 0, 0.10);
         return { angle, edge };
@@ -314,7 +323,7 @@ window.Park105 = function (T, k) {
     const roadArrow = (x, z, dirZ) => {
         const s = dirZ;
         b.slab('lineW', [
-            [x - 0.18, z - s * 1.4], [x + 0.18, z - s * 1.4],
+            [x - 0.18, z - s * 3.5], [x + 0.18, z - s * 3.5],
             [x + 0.18, z + s * 0.4], [x + 0.55, z + s * 0.4],
             [x, z + s * 1.5],
             [x - 0.55, z + s * 0.4], [x - 0.18, z + s * 0.4]
@@ -322,6 +331,7 @@ window.Park105 = function (T, k) {
     };
     roadArrow(LX, -42.5, 1);
     roadArrow(RX, -42.5, -1);
+
 
     /* ==================== 7. 左上分區：日曬平台 (-28,-14)、咖啡樹與果樹圓弧果園 ==================== */
     for (const sx of [-1, 1]) {
@@ -507,7 +517,7 @@ window.Park105 = function (T, k) {
     boxSym('paving', 33.5, -0.07, 29.0, 6.0, 0.08, 30.0);
     boxSym('paving', 45.25, -0.07, 23.0, 5.5, 0.08, 15.0);
     boxSym('paving', 45.25, -0.07, 40.2, 5.5, 0.08, 5.2);
-    for (const gz of [16.75, 19.25, 21.75, 24.25, 26.75, 29.25, 38.95, 41.45]) {
+    for (const gz of [16.75, 19.25, 21.75, 29.25, 38.95, 41.45]) {
         boxSym('turf', 45.05, 0.010, gz, 4.9, 0.008, 2.3);
     }
     for (const gz of [27.75, 30.25, 32.75]) {
@@ -529,14 +539,15 @@ window.Park105 = function (T, k) {
     }
 
     boxSym('paving', 33.5, 0.010, 25.1, 6.0, 0.010, 2.4);
+    boxSym('paving', 43.75, 0.010, 25.1, 2.5, 0.010, 2.4);
     for (let k = 0; k < 6; k++) {
         boxSym('lineW', 36.95 + k * 0.95, 0.010, 25.1, 0.50, 0.012, 2.1);
     }
     // 兩端警示帶與斑馬線同寬，貼齊人行鋪面並低於標線頂面。
-    boxSym('tactile', 35.85, 0.012, 25.1, 0.60, 0.012, 3.0);
-    boxSym('tactile', 43.15, 0.012, 25.1, 0.60, 0.012, 3.0);
+    boxSym('tactile', 35.85, 0.012, 25.1, 0.60, 0.012, 2.1);
+    boxSym('tactile', 43.15, 0.012, 25.1, 0.60, 0.012, 2.1);
 
-    for (const lz of [15.5, 18.0, 20.5, 23.0, 25.5, 28.0, 30.5, 37.6, 40.1, 42.6]) {
+    for (const lz of [15.5, 18.0, 20.5, 23.0, 28.0, 30.5, 37.6, 40.1, 42.6]) {
         boxSym('lineW', 45.25, 0.012, lz, 5.4, 0.012, 0.16);
     }
     const evSpots = [];
@@ -551,15 +562,15 @@ window.Park105 = function (T, k) {
     boxSym('lineW', 30.6, 0.022, 19.65, 0.16, 0.012, 3.5);
     for (const sgn of [1, -1]) {
         const wx = sgn * 33.5;
-        pArc('lineW', 0.55, 0.72, 20, 290, 0.022, 0.012, wx, 19.85);
-        b.cyl('lineW', wx, 0.022, 18.85, 0.22, 0.012, 0.22, 12);
-        b.box('lineW', wx, 0.022, 19.45, 0.16, 0.012, 0.75);
-        b.box('lineW', wx + sgn * 0.35, 0.022, 19.75, 0.65, 0.012, 0.15);
-        b.box('lineW', wx + sgn * 0.62, 0.022, 20.10, 0.15, 0.012, 0.60);
+        pArc('lineW', 0.16, 0.28, 0, 360, 0.022, 0.012, wx - 0.34, 20.03);
+        b.cyl('lineW', wx + 0.24, 0.022, 19.22, 0.10, 0.012, 0.10, 12);
+        b.box('lineW', wx + 0.12, 0.022, 19.58, 0.12, 0.012, 0.58);
+        b.box('lineW', wx + 0.16, 0.022, 19.94, 0.48, 0.012, 0.12);
+        b.box('lineW', wx - 0.08, 0.022, 20.28, 0.54, 0.012, 0.12, -0.48);
     }
     boxSym('lineY', 33.5, 0.012, 23.85, 5.9, 0.012, 0.14);
     for (let k = 0; k < 6; k++) {
-        boxSym('lineY', 31.1 + k * 0.95, 0.012, 22.65, 0.14, 0.012, 2.2, 0.35);
+        boxSym('lineW', 31.1 + k * 0.95, 0.012, 22.65, 0.10, 0.012, 2.0, 0.35);
     }
     boxSym('blue', 30.8, 0.02, 19.65, 0.22, 1.25, 0.28);
     boxSym('white', 30.8, 0.95, 19.65, 0.24, 0.24, 0.24);
@@ -588,6 +599,19 @@ window.Park105 = function (T, k) {
 
     /* ==================== 11. 公車站四個（內圈兩站、外圈兩站，完全左右對稱，候車亭合併進靜態材質） ==================== */
     const shelterSpots = [];
+    // 月台兩端接人行步道的 1.5m 緩坡，底部與周圍鋪面齊平。
+    const stopRamp = (radius, deg, mirror, extend) => {
+        const a = deg * D, endpoint = P(radius, deg), tx = Math.cos(a) * extend * 0.75 * mirror, tz = -Math.sin(a) * extend * 0.75;
+        const rx = Math.sin(a) * mirror, rz = Math.cos(a), half = 0.75, rise = 0.12;
+        const pos = [];
+        for (const along of [-1, 1]) for (const across of [-half, half]) {
+            const x = endpoint[0] * mirror + tx * (along + 1) + rx * across, z = endpoint[1] + tz * (along + 1) + rz * across;
+            const h = along < 0 ? rise : 0;
+            pos.push(x, 0.02, z, x, 0.02 + h, z);
+        }
+        const idx = [1,3,7,1,7,5, 0,6,4,0,4,2, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,2,3,0,3,1, 4,5,7,4,7,6];
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.geo('deck', g);
+    };
     {
         const bayInPts = [
             P(72.5, 16), P(69.5, 22),
@@ -603,6 +627,7 @@ window.Park105 = function (T, k) {
         pArcSym('lineY', 68.95, 69.20, 22, 34, 0.14, 0.012);
         const [sx, sz] = P(67.95, 28);
         pushSym(shelterSpots, sx, 0.14, sz, 28 * D, 1);
+        for (const mirror of [-1, 1]) for (const end of [21.5, 34.5]) stopRamp(68.175, end, mirror, end === 21.5 ? -1 : 1);
     }
     {
         const bayOutPts = [
@@ -619,6 +644,7 @@ window.Park105 = function (T, k) {
         pArcSym('lineY', 82.60, 82.85, 22, 34, 0.14, 0.012);
         const [sx, sz] = P(83.35, 28);
         pushSym(shelterSpots, sx, 0.14, sz, (28 + 180) * D, 1);
+        for (const mirror of [-1, 1]) for (const end of [21.5, 34.5]) stopRamp(83.325, end, mirror, end === 21.5 ? -1 : 1);
     }
     for (const [sx, sy, sz, sry] of shelterSpots) {
         const q = at(sx, sy, sz, sry);
@@ -630,12 +656,12 @@ window.Park105 = function (T, k) {
         q.box('light', 0, 2.62, 0.25, 5.8, 0.03, 0.12);
         q.box('glass', -1.6, 0.15, -0.55, 2.95, 2.40, 0.04);
         q.box('glass', 1.6, 0.15, -0.55, 2.95, 2.40, 0.04);
-        q.box('black', -3.05, 0.20, 0.15, 0.12, 2.25, 1.15);
-        q.box('glass', -2.98, 0.75, 0.15, 0.02, 1.35, 0.85);
-        q.box('light', -2.97, 2.02, 0.15, 0.02, 0.08, 0.78);
-        q.box('black', 3.05, 0.20, 0.15, 0.12, 2.25, 1.15);
-        q.box('glass', 2.98, 0.75, 0.15, 0.02, 1.35, 0.85);
-        q.box('light', 2.97, 2.02, 0.15, 0.02, 0.08, 0.78);
+        q.box('black', -3.05, 0.20, -0.20, 0.12, 2.25, 0.65);
+        q.box('glass', -2.98, 0.75, -0.20, 0.02, 1.35, 0.54);
+        q.box('light', -2.97, 2.02, -0.20, 0.02, 0.08, 0.48);
+        q.box('black', 3.05, 0.20, -0.20, 0.12, 2.25, 0.65);
+        q.box('glass', 2.98, 0.75, -0.20, 0.02, 1.35, 0.54);
+        q.box('light', 2.97, 2.02, -0.20, 0.02, 0.08, 0.48);
         q.round('white', 0, 0.42, -0.22, 4.4, 0.06, 0.44, 0.05);
         q.box('steel', -1.6, 0, -0.22, 0.08, 0.42, 0.34);
         q.box('steel', 1.6, 0, -0.22, 0.08, 0.42, 0.34);
@@ -726,12 +752,23 @@ window.Park105 = function (T, k) {
     const allCars = [...carWhite, ...carGrey, ...carBlack];
     for (const [cx, cy, cz, cry] of allCars) {
         const q = at(cx, cy, cz, cry);
-        q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
+        if (T.Shape && T.ExtrudeGeometry) {
+            const glass = new T.Shape();
+            glass.moveTo(-1.55, 0.78); glass.lineTo(-1.12, 1.08); glass.quadraticCurveTo(-0.96, 1.27, -0.64, 1.27);
+            glass.lineTo(0.56, 1.27); glass.quadraticCurveTo(0.86, 1.27, 1.10, 1.08); glass.lineTo(1.55, 0.80); glass.closePath();
+            const pane = new T.ExtrudeGeometry(glass, { depth: 1.48, bevelEnabled: false, curveSegments: 5 });
+            pane.translate(0, 0, -0.74); pane.rotateY(Math.PI / 2); pane.rotateY(cry); pane.translate(cx, cy, cz);
+            b.geo('glass', pane);
+        } else q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
         q.box('light', 0, 0.46, 2.24, 1.42, 0.06, 0.06);
         q.box('red', 0, 0.52, -2.24, 1.46, 0.06, 0.06);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
+        for (const wx of [-0.84, 0.84]) {
+            for (const wz of [-1.42, 1.40]) {
+                if (T.CylinderGeometry) {
+                    const hub = new T.CylinderGeometry(0.18, 0.18, 0.24, 10).rotateZ(Math.PI / 2).rotateY(cry);
+                    hub.translate(cx + wx * Math.cos(cry) + wz * Math.sin(cry), cy + 0.33, cz - wx * Math.sin(cry) + wz * Math.cos(cry));
+                    b.geo('steel', hub);
+                } else q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
             }
         }
     }
@@ -751,14 +788,21 @@ window.Park105 = function (T, k) {
     }
 
     for (const mz of [35.6, 38.0, 40.4]) pushSym(motoSpots, 31.6, 0.015, mz, Math.PI / 2, 1);
-    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, -Math.PI / 2, 1);
+    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, Math.PI / 2, 1);
     for (const [mx, my, mz, mry] of motoSpots) {
         const q = at(mx, my, mz, mry);
-        q.box('black', 0, 0.64, -0.20, 0.36, 0.12, 0.72);
         q.box('black', 0, 0.58, 0.52, 0.14, 0.44, 0.14);
         q.box('black', 0, 0.98, 0.50, 0.62, 0.05, 0.06);
-        q.box('black', 0, 0.0, -0.52, 0.16, 0.36, 0.42);
-        q.box('black', 0, 0.0, 0.54, 0.16, 0.36, 0.42);
+        q.round('black', 0, 0.67, -0.43, 0.28, 0.12, 0.56, 0.05);
+        b.box('light', mx + 0.78 * Math.sin(mry), my + 0.91, mz + 0.78 * Math.cos(mry), 0.20, 0.09, 0.06, mry);
+        for (const wz of [-0.62, 0.62]) {
+            if (T.CylinderGeometry) {
+                const wheel = new T.CylinderGeometry(0.31, 0.31, 0.13, 12);
+                wheel.rotateZ(Math.PI / 2); wheel.rotateY(mry);
+                wheel.translate(mx + wz * Math.sin(mry), my + 0.31, mz + wz * Math.cos(mry));
+                b.geo('black', wheel);
+            } else q.box('black', 0, 0.0, wz, 0.16, 0.36, 0.42);
+        }
     }
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
@@ -831,32 +875,14 @@ window.Park105 = function (T, k) {
 
     // 花灌木叢（最高約 0.85m < 1.2m，並於店左右 20m 內側面綠地替換原本高針葉樹）
     const shrubGreen = [], shrubPink = [], shrubWhite = [];
-    for (let i = 0; i < 5; i++) {
-        const sz = -35.2 + i * 2.7;
-        const arr = i % 2 === 0 ? shrubGreen : shrubWhite;
-        arr.push([-2.3, -0.02, sz, i, 0.92], [4.55, -0.02, sz, i + 1, 0.92]);
-    }
     // 【修正 4】店左右 20m 內（|X|=18～27）側面綠帶改配置對稱矮灌木群，不遮擋側面寬窗視線
     for (const [sx, sz, arr] of [
         [18.5, 4.8, shrubGreen], [21.2, 5.6, shrubWhite], [24.0, 4.6, shrubPink], [26.8, 5.5, shrubGreen],
-        [24.8, 16.6, shrubWhite], [27.0, 18.2, shrubPink]
+        [27.0, 18.2, shrubPink]
     ]) pushSym(arr, sx, -0.02, sz, sx * 0.4, 0.95);
     shrubGreen.push([23.2, -0.02, -5.2, 0.4, 0.95], [26.0, -0.02, -4.6, 1.5, 0.95]);
     shrubWhite.push([24.6, -0.02, -6.4, 2.2, 0.92]);
 
-    const fgList = [
-        [65, 15.2, shrubPink], [73, 15.2, shrubGreen], [81, 20.1, shrubWhite],
-        [89, 15.2, shrubGreen], [97, 20.1, shrubPink], [105, 15.2, shrubWhite],
-        [113, 20.1, shrubGreen], [70, 20.1, shrubPink], [116, 15.5, shrubGreen]
-    ];
-    for (const [deg, r, arr] of fgList) {
-        const [sx, sz] = P(r, deg, 0, FZ);
-        pushSym(arr, sx, 0.03, sz, deg * 0.1, 0.95);
-    }
-    for (const [sx, sz, arr] of [
-        [52.5, 29.2, shrubPink], [54.6, 29.5, shrubGreen], [56.7, 29.2, shrubWhite],
-        [52.0, 38.9, shrubGreen], [54.1, 38.6, shrubWhite], [56.2, 39.0, shrubPink]
-    ]) pushSym(arr, sx, -0.02, sz, sx, 1.0);
     for (let k = 0; k < 16; k++) {
         const q = (k / 16) * Math.PI * 2 + 0.15;
         const dx = 8.4 * Math.cos(q), dz = 8.4 * Math.sin(q);
@@ -868,6 +894,38 @@ window.Park105 = function (T, k) {
         const sx = 35.8 + k * 1.8;
         (k % 2 ? shrubPink : shrubGreen).push([sx, -0.02, -15.2, k, 0.85]);
         (k % 2 ? shrubGreen : shrubWhite).push([sx, -0.02, -11.2, k, 0.85]);
+    }
+
+    // 連續低花草帶：步道兩側、噴水池外圈、兩座弧形雨水花園外緣、店後半圓車道外側。
+    const edgeGrassSpots = [], edgeFlowerSpots = [];
+    const addGrass = (x, z, ry, flower) => { const p = [x, -0.02, z, ry, 1]; edgeGrassSpots.push(p); if (flower) edgeFlowerSpots.push(p); };
+    const lineBand = (ax, az, bx, bz, spacing = 0.44) => {
+        const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),n=Math.max(1,Math.floor(len/spacing));
+        const nx=-dz/len,nz=dx/len;
+        for(let row=0;row<2;row++) for(let i=0;i<=n;i++) {
+            const t=(i+(row?0.5:0))/n,off=row?0.19:-0.19,x=ax+dx*t+nx*off,z=az+dz*t+nz*off;
+            addGrass(x,z,Math.atan2(dx,dz),((i+row*2)%3)===0);
+        }
+    };
+    // Front walk beds in two rows.
+    for(const side of [-1,1]) {
+        lineBand(side*26.5,14.9,side*26.5,23.0);
+    }
+    // Fountain outer edge, leaving the entry open.
+    for(let a=20;a<=340;a+=1.95){if(a>158&&a<202)continue;const q=P(13.10,a,0,FZ);addGrass(q[0],q[1],a*D,Math.round(a/1.95)%3===0);}
+    // Both rain-garden outer arcs, two staggered rows.
+    for(const side of [-1,1]) lineBand(...P(23.00,side*65,0,FZ),...P(23.00,side*115,0,FZ),0.44);
+    // 調整其他花帶的間距換取草島內圈，仍共用原有葉片與花穗批次。
+    const rearIslandShrubs=[];
+    for(const side of [-1,1]) {
+        const cx=side*10.0,cz=-52.0;
+        const a0=side===1?96:224,a1=side===1?140:264,n=Math.floor(10.7*Math.abs(a1-a0)*D/0.40);
+        for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,q=P(10.4,a,LCX,-46.5);addGrass(q[0],q[1],a*D,i%3===0);}
+        for(let i=0;i<16;i++){
+            const a=a0+(a1-a0)*(i+.5)/16, q=P(9.995,a,LCX,-46.5);
+            addGrass(q[0],q[1],a*D+0.37,i%3===1);
+        }
+        for(const [ox,oz,ry] of [[-3.0,1.5,0.2],[-2.2,1.0,1.3],[-2.8,0.5,2.2],[-2.0,0.2,3.1]]) rearIslandShrubs.push([cx+side*ox,-0.02,cz+oz,side*ry,0.65]);
     }
 
     /* ==================== 14. 園區喬木配置（6 種造型大小顏色，店的左右 20m 內絕不放針葉樹） ==================== */
@@ -957,9 +1015,14 @@ window.Park105 = function (T, k) {
     const treeSpots = {
         camphor: fit([...treeBroad, ...odd(treeMaple, 0)], 1), koelreuteria: fit([...treeBright, ...odd(treeMaple, 1)], 1), liquidambar: fit(treeLiquidambar, 1),
         ash: fit(treeTier, 1), cedar: fit(odd(treeConifer, 0), 1), bald: fit(odd(treeConifer, 1), 1), fringe: [...treeFringe, ...fit(fruitSpots, .8)],
-        shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite], 1.25), ...fit(coffeeSpots, 1.5)], grass: []
+        shrub: [...fit([...shrubGreen, ...shrubPink, ...shrubWhite, ...rearIslandShrubs], 1.0), ...fit(coffeeSpots, 1.0)], grass: edgeGrassSpots
     };
     const allTrunks = Object.entries(treeSpots).filter(e => e[0] !== 'shrub' && e[0] !== 'grass').flatMap(e => e[1]);
+    // road-test.cjs 以縮放後冠幅半徑檢查灌木、咖啡樹與新花草帶。
+    allTrunks.push(...[...shrubGreen, ...shrubPink, ...shrubWhite].map(s => [s[0], s[1], s[2], s[3], s[4], 1.05 * s[4]]));
+    allTrunks.push(...coffeeSpots.map(s => [s[0], s[1], s[2], s[3], s[4], 1.25 * s[4]]));
+    allTrunks.push(...edgeGrassSpots.map(s => [s[0], s[1], s[2], s[3], s[4], -1]));
+    allTrunks.push(...rearIslandShrubs.map(s => [s[0], s[1], s[2], s[3], s[4], 0.55]));
 
     /* ==================== 15. b.many 實例模型繪製（共 29 個實例批＋20 個靜態合併批＝49 批 < 60 批） ==================== */
     // 河岸石頭（單一 stone 雙石塊造型，1 批）
@@ -996,26 +1059,59 @@ window.Park105 = function (T, k) {
         c.box('white', 0, 0.06, 0, 0.22, 1.22, 0.14);
     }, evSpots);
 
-    // 極簡電動轎車：共用車艙輪胎（1 批）＋白、灰、霧黑三色車身（3 批）
+    // 極簡電動轎車：固定車與 life.js 共用同一套尺寸輪廓；原有底盤／車身批次不變。
+
+    const carProfile = (glass = false) => {
+        const s = new T.Shape();
+        if (glass) {
+            s.moveTo(-1.55, 0.79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-0.92, 1.29, -0.60, 1.29);
+            s.lineTo(0.58, 1.29); s.quadraticCurveTo(0.88, 1.28, 1.10, 1.08); s.lineTo(1.55, 0.79); s.closePath();
+        } else {
+            s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.55, 0.79); s.lineTo(-1.55, 0.79); s.lineTo(-2.10, 0.60); s.closePath();
+        }
+        const width = glass ? 1.62 : 1.84;
+        const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false, curveSegments: 5 });
+        g.translate(0, 0, -width / 2); g.rotateY(Math.PI / 2); return g;
+    };
     many('car-base', c => {
-        c.box('black', 0, 0.70, -0.15, 1.54, 0.44, 2.35);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
-            }
+        c.box('black', 0, 0.24, 0, 1.46, 0.18, 3.10);
+        if (T.Shape && T.ExtrudeGeometry) c.geo('black', carProfile(true));
+        else c.box('black', 0, 1.0, 0, 1.62, 0.42, 2.85);
+        for (const wx of [-0.84, 0.84]) for (const wz of [-1.42, 1.40]) {
+            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.30, 0.30, 0.22, 14).rotateZ(Math.PI/2).translate(wx, 0.30, wz));
+            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.60);
         }
     }, allCars);
     const makeCarBody = bodyMat => c => {
-        c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32);
-        c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85);
+        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box('glass', 0, 0.98, -0.03, 1.62, 0.42, 2.85); c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18); return; }
+        c.geo(bodyMat, carProfile(false));
+        c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18);
+        for (const x of [-0.80, 0.80]) for (const z of [-1.15, 1.12]) c.box(bodyMat, x, 1.03, z, 0.055, 0.48, 0.07);
     };
     many('car-white', makeCarBody('white'), carWhite);
+    for (const [x, y, z, yaw] of carWhite) at(x, y, z, yaw).box('red', 0, 0.59, -2.211, 1.22, 0.045, 0.018);
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
 
-    // 極簡電動機車（1 批，座墊車輪併入靜態批次）
+    // Integrated step-through scooter with a low saddle and a rounded shell.
     many('scooter', c => {
-        c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
+        if (T.Shape && T.ExtrudeGeometry) {
+            const s = new T.Shape();
+            s.moveTo(-0.84, 0.27); s.quadraticCurveTo(-0.68, 0.31, -0.55, 0.46);
+            s.lineTo(-0.48, 0.83); s.quadraticCurveTo(-0.42, 0.94, -0.31, 0.90);
+            s.lineTo(-0.23, 0.48); s.lineTo(0.24, 0.42); s.quadraticCurveTo(0.42, 0.43, 0.55, 0.52);
+            s.quadraticCurveTo(0.79, 0.56, 0.84, 0.38); s.quadraticCurveTo(0.82, 0.27, 0.70, 0.27); s.closePath();
+            const shell = new T.ExtrudeGeometry(s, {depth:0.42, bevelEnabled:false, curveSegments:5});
+            shell.translate(0, 0, -0.21); shell.rotateY(Math.PI / 2); c.geo('white', shell);
+        } else c.box('white', 0, 0.28, 0, 0.42, 0.38, 1.62);
+        c.box('white', 0, 0.482, -0.30, 0.34, 0.10, 0.76);
+        for (const z of [-0.72, 0.72]) {
+            if (T.CylinderGeometry) c.geo('white', new T.CylinderGeometry(0.21, 0.21, 0.12, 14).rotateZ(Math.PI/2).translate(0, 0.21, z));
+            else c.box('white', 0, 0.21, z, 0.12, 0.42, 0.42);
+        }
+        c.box('white', 0, 0.98, -0.48, 0.48, 0.045, 0.045);
     }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
@@ -1038,15 +1134,38 @@ window.Park105 = function (T, k) {
 
     // 三種矮花灌木叢（共 4 批）
     many('shrub-flower', c => {
-        for (const [x, y, z] of [[-.42,.86,.3],[.4,.84,.34],[.02,1.12,.1],[-.3,.94,-.34],[.36,.92,-.32],[.1,.74,.62],[-.62,.66,-.05],[.66,.62,0]]) c.cyl('flowerW', x, y, z, .06, .08, .03, 5);
+        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.439,.528,.333],[-.341,.554,-.221],[-.116,.549,-.548],[.058,.590,-.376],[.404,.537,-.329]]) c.cyl('flowerW',x,y,z,.035,.06,.022,5);
     }, [...shrubPink, ...shrubWhite]);
     many('tree-coffee', c => {
-        for (const [x, y, z] of [[-.6,.72,.42],[.58,.7,.46],[0,1.18,-.3],[.1,.62,.78],[-.52,.86,-.4],[.56,.8,-.42]]) c.cyl('red', x, y, z, .05, .1, .04, 5);
+        // 錯開兩圈五邊形、收攏兩極，平滑法線的二十面體與原五邊圓柱同為 20 面。
+        const pos=[], idx=[], r=.054, h=.057, ring=r*2/Math.sqrt(5);
+        for (const [x,y,z] of [[.389,.565,.038],[.271,.503,.479],[-.312,.585,.422],[-.341,.554,-.221],[.058,.590,-.376],[.404,.537,-.329]]) {
+            const n=pos.length/3;
+            pos.push(x,y+h,z,x,y-h,z);
+            for(let i=0;i<10;i++){
+                const a=i*Math.PI/5;
+                pos.push(x+ring*Math.sin(a),y+(i%2?-1:1)*h/Math.sqrt(5),z+ring*Math.cos(a));
+            }
+            for(let i=0;i<10;i+=2){
+                const u=n+2+i, v=n+2+(i+2)%10;
+                idx.push(n,u,v,n+1,v+1,u+1,u,u+1,v,v,u+1,v+1);
+            }
+        }
+        const berries=new T.BufferGeometry();
+        berries.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+        berries.setIndex(idx);
+        berries.computeVertexNormals();
+        c.geo('red',berries);
     }, coffeeSpots);
     many('fruit-orange', c => {
-        for (const [x, y, z] of [[-1.35,1.95,1.05],[1.4,1.9,.95],[-1.05,2.35,-1.3],[1.15,2.2,-1.35],[.35,2.5,1.25],[-.5,2.75,1.1],[1.55,2.45,0],[-1.6,2.4,-.1]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }
-    }, fruitSpots);
+        for (const [x, y, z] of [[2.085,2.807,1.265],[1.235,2.875,1.905],[-1.089,2.796,1.86],[-1.952,2.812,1.101],[-2.362,2.872,-.401],[-.796,2.811,-2.069],[.215,2.758,-2.383],[2.138,2.799,-.153]]) { c.cyl('orange', x, y - .05, z, .055, .1, .11, 7); c.cyl('orange', x, y + .045, z, .11, .09, .05, 7); }
+    }, fit(fruitSpots,.8));
     many('tree-trunk', () => {}, allTrunks);
+    // 白色小花穗約占三分之一叢；葉片已交給 Trees105 共用風擺批次。
+    many('grass-band-flowers', c => {
+        const pos=[]; for(let i=0;i<4;i++){const a=i*Math.PI/2+0.2,x=Math.cos(a)*0.07,z=Math.sin(a)*0.07;pos.push(x-0.035,0.30,z,x+0.035,0.30,z,x,0.40,z+0.015);}
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();c.geo('flowerW',g);
+    }, edgeFlowerSpots);
 
     // 步道、停車場和噴水池共用一批貼地柔光。
     const pools = [];

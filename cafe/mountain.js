@@ -12,7 +12,13 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
     const TOWN = -210;   // 山腳下的城市比店低多少
     /* 整條公路（擁有者 2026-12-27：店在山頂，是整條公路的起點，一路開下去到城市；坡度漸進、不要太陡；不要再看到山的後半部）。
        由山下往山上排：城市 → 三趟橫越整面山坡的長彎 → 店的左邊隧道口 → 繞過店後面 → 右邊隧道口旁的起點廣場。改路線只改這裡，山的高低會跟著路走 */
-    const LOOP = 6.5, WAY = [[-78, 552], [-70, 540], [-30, 522], [40, 516], [120, 520], [200, 530], [290, 534], [350, 526], [370, 492], [330, 464], [260, 458], [190, 462], [140, 441], [90, 462], [40, 441], [-10, 462], [-60, 441], [-105, 459], [-160, 446], [-230, 438], [-300, 456], [-366, 462], [-381, 448], [-366, 434], [-318, 434], [-303, 420], [-318, 406], [-378, 406], [-393, 392], [-378, 378], [-312, 378], [-297, 364], [-312, 350], [-362, 350], [-377, 336], [-362, 322], [-300, 320], [-220, 326], [-140, 330], [-60, 322], [20, 332], [100, 336], [180, 318], [250, 312], [320, 318], [384, 319], [418, 313], [436, 292], [432, 262], [404, 239], [362, 232], [290, 236], [225, 236], [160, 238], [90, 246], [10, 248], [-70, 240], [-150, 216], [-225, 176], [-290, 158], [-350, 150], [-384, 112], [-372, 60], [-320, 14], [-250, -8], [-190, -14], [-150, -34], [-120, -76], [-70, -112], [0, -126], [70, -112], [120, -76], [150, -42], [185, -38], [215, -30]];
+    const LOOP = 6.5, WAY = [[-78, 552], [0, 558], [130, 555], [210, 546], [245, 525], [260, 500], [245, 480], [250, 455], [235, 435], [180, 420], [100, 423], [20, 416], [-60, 420], [-140, 407], [-210, 412], [-270, 395], [-300, 370], [-290, 345], [-220, 330], [-130, 335], [-40, 325], [50, 330], [140, 326], [230, 315], [300, 318], [335, 302], [340, 280], [320, 260], [270, 252], [200, 252], [100, 250], [0, 248], [-100, 245], [-200, 240], [-290, 232],
+        // 每個回頭彎補齊半圓兩端切線，避免內緣反折。
+        ...Array.from({length:5}, (_,i) => {
+            const side=i%2?1:-1, x=side>0?-280:-350, z=215-30*i;
+            return Array.from({length:7},(_,n)=>[x+side*15*Math.sin(n*PI/6),z+15*Math.cos(n*PI/6)]);
+        }).flat(),
+        [-280, 80], [-248, 72], [-236, 54], [-245, 34], [-273, 24], [-345, 22], [-400, 0], [-430, -70], [-380, -135], [-300, -160], [-220, -165], [-140, -160], [-60, -155], [20, -150], [100, -145], [180, -125], [240, -95], [265, -60], [255, -38], [215, -30]];
     const ROAD = (() => {   // 路的高低：從山頂到城市一路均勻往下，頭尾慢慢變平，沒有突然的陡坡
         const line = new T.CatmullRomCurve3(WAY.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); line.arcLengthDivisions = 4000; const C = line.getSpacedPoints(Math.round(line.getLength() / STEP)), top = C.reduce((m, p, i) => Math.hypot(p.x + 150, p.z + 34) < Math.hypot(C[m].x + 150, C[m].z + 34) ? i : m, 0), ease = t => t < 0.06 ? t * t / 0.12 : t > 0.94 ? 0.94 - (1 - t) ** 2 / 0.12 : t - 0.03;
         C.forEach((p, i) => { p.y = TOWN + 0.86 + (-4 - TOWN - 0.86) * ease(Math.min(1, i / top)) / 0.94; if (p.z > 300 && p.z < 345) p.y += 0.22 * Math.sin(p.x / 5.7) * S(-165, -140, p.x) * S(25, 0, p.x); }); return C; })();   // 林蔭那段路面微微起伏
@@ -110,6 +116,14 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         const V = ([x, z, y]) => Object.assign(new T.Vector3(x, y, z), { wide: 2.6, hide: false }), src = spaced([[0, -84], [0, -74], [0, cz - R - 1]]); let y = 1e9;
         const under = p => { const [d, r] = near(p.x, p.z); p.hide = d < 6.5; p.road = r; return d < 13 ? r - 2.5 : 1e9; };   // 過馬路走箱涵：水面一定比路低，路底下才有空間讓水過
         src.forEach((p, i) => { y = Math.max(-0.42, Math.min(y - 0.03, land0(p.x, p.z) - 0.5, under(p))); p.y = y; p.wide = 2.6; });
+        // 園區裁切線在 z=-55.48，將跌水落點留在上游，潭尾接回原河線。
+        for (const p of src) {
+            if (p.z < -70 || p.z > -55) continue;
+            const pool = Math.max(0, 1 - ((p.z + 61) / 5) ** 2);
+            p.wide = 2.6 + 2.6 * pool;
+            if (!p.hide && p.z < -65) p.y = Math.max(p.y, 2.45);
+            if (p.z > -65) p.y = -.42;
+        }
         const out = spaced([[0, cz + R], [0, 140], [0, 170], [-3, 194], [-2, 222], [2, 248], [12, 270], [50, 284], [110, 288], [180, 280], [258, 272]]); y = -1.7; out.forEach(p => { const h = land0(p.x, p.z) - 0.5, r = under(p); if (h > y + 2.4 && p.z < 192) p.hide = true; else if (p.z > cz + cr) y = Math.min(y - 0.03, h, r); p.y = y; p.wide = 2.6; });
         return [[...src, ...half(1).map(V)], half(-1).map(V), out]; })();
     const REACH = RILL.map(l => { const v = l.filter(p => !p.hide && p.wide > 0.3); return { v, a: Math.min(...v.map(p => p.x)) - 14, b: Math.max(...v.map(p => p.x)) + 14, c: Math.min(...v.map(p => p.z)) - 14, d: Math.max(...v.map(p => p.z)) + 14 }; });
@@ -127,6 +141,10 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         }
         if (x > 42 && x <= GATE_IN + 2 && Math.abs(z-36)<12)
             h += (0.18-h)*S(12,6,Math.abs(z-36));
+        if (z > -66 && z < -56 && Math.abs(x)<8) {
+            const r = Math.hypot(x/5.6,(z+61)/5);
+            h = Math.min(h, -1.3 + 2.6 * S(.82,1.32,r));
+        }
         return d < 14 ? Math.min(h, y - 0.7 + Math.max(0, d - 1.8) * 0.8) : h; };
 
     /* 客人山洞上面蓋的山坡（擁有者 2026-12-26：把山洞埋進山裡）：從洞口門框往後長成一座小丘，兩側斜斜落到地面，只露出洞口。t＝往山裡多深、s＝離路中心多遠；回傳比原本地面高多少 */
@@ -144,7 +162,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
     [ground, leaf, petal].forEach(m => { m.onBeforeCompile = q => { q.uniforms.uEye = eye; q.vertexShader = 'uniform vec4 uEye;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + AWAY); if (m === petal) return; q.vertexShader = 'varying vec3 vFar;\n' + q.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vec4 far4 = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n far4 = instanceMatrix * far4;\n #endif\n vFar = (modelMatrix * far4).xyz;');
         q.fragmentShader = 'varying vec3 vFar;\n' + q.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n #ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, 0.7 * smoothstep(800.0, 1250.0, length(vFar.xz)) * (1.0 - smoothstep(-40.0, 130.0, vFar.y + 30.0 * sin(vFar.x * 0.006) + 24.0 * sin(vFar.z * 0.008 + 1.0))));\n #endif'); }; });
     const river = z => 222 + 34 * Math.sin((z - 566) / 210) + 0.05 * (z - 566);   // 市區的河：從山裡的溪接下來
-    /* 一到十二月（擁有者 2026-12-26：模擬春夏秋冬）：不多加任何模型，只在上色時調整。HUE＝整片綠的偏色、turn＝幾成的樹轉黃褐、bloom＝幾成的樹開淡花、snow＝高山頂的薄雪 */
+    /* 一到十二月（擁有者 2026-12-26：模擬春夏秋冬）：不多加任何模型，只在上色時調整。HUE＝整片綠的偏色、turn＝幾成的樹轉黃綠、bloom＝幾成的樹開淡花、snow＝高山頂的薄雪 */
     // 日系動漫四季鮮明色盤：四季都有清透漂亮的色彩層次，不灰暗枯髒
     const YEAR = [
         [[1.02, 1.08, 1.06], 0.08, 0, 0.85], [[1.05, 1.12, 1.04], 0.04, 0.08, 0.45],
@@ -182,7 +200,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
                 ? 'float gr = sin(vSea.x * 2.1 + sin(vSea.z * 1.7)) * cos(vSea.z * 2.3 - sin(vSea.x * 1.9)); float rb = sin(vSea.y * 1.85 + 2.2 * sin(vSea.x * 0.14 + vSea.z * 0.14)); float rk = 1.0 - smoothstep(0.02, 0.12, k.g - max(k.r, k.b * 0.92)); diffuseColor.rgb *= 1.0 + gr * mix(0.055, 0.035, rk) + rb * rk * 0.065; '
                 : 'float rim = vTop * (1.0 - uNight) * (1.0 - cSh * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.16 + uSkyRef * 0.17, rim * 0.36); ';
             q.vertexShader = (gale ? 'uniform float uGale;\n' : '') + 'uniform float uTime; varying vec3 vSea; varying float vDie, vTop;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + wind).replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 s4 = vec4(transformed, 1.0); vDie = -1.0;\n#ifdef USE_INSTANCING\ns4 = instanceMatrix * s4; vDie = fract(sin(dot(floor(instanceMatrix[3].xz * 3.0), vec2(12.98, 78.23))) * 43758.5);\n#endif\nvSea = (modelMatrix * s4).xyz; }\n');
-            q.fragmentShader = 'varying vec3 vSea; varying float vDie, vTop; uniform vec3 uHue, uSea, uSkyRef; uniform float uTime, uNight;\n' + q.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 k = diffuseColor.rgb, to = k * uHue; float green = smoothstep(0.0, 0.04, k.g - k.r) * smoothstep(-0.05, 0.02, k.g - k.b * 0.9), lum = dot(k, vec3(0.25, 0.6, 0.15)), part = 0.5 + 0.5 * sin(vSea.x * 0.021 + 2.0 * sin(vSea.z * 0.017)), odd = fract(vDie * 37.0);\nif (vDie >= 0.0) { if (vDie < uSea.x * (0.3 + 1.4 * part)) to = mix(to, lum * mix(vec3(1.75, 1.0, 0.36), vec3(1.6, 1.25, 0.42), odd), 0.7); else if (1.0 - vDie < uSea.y * (0.3 + 1.4 * part)) to = mix(to, lum * vec3(2.5, 2.2, 2.2), 0.75); } else to = mix(to, lum * vec3(1.35, 1.08, 0.5), uSea.x * 0.8);\nk = mix(k, to, green); float line = mix(200.0, 62.0, uSea.z), snow = step(0.01, uSea.z) * smoothstep(line, line + 75.0, vSea.y + 16.0 * sin(vSea.x * 0.05) + 12.0 * sin(vSea.z * 0.07 + 1.0)); diffuseColor.rgb = mix(k, diffuse * vec3(0.92, 0.96, 1.0), snow * (vDie >= 0.0 ? 0.34 : 0.7)); float c1 = sin(vSea.x * 0.0055 - uTime * 0.08 + sin(vSea.z * 0.0042 + uTime * 0.04)), c2 = cos(vSea.z * 0.0062 - uTime * 0.06 - sin(vSea.x * 0.0038)), cSh = smoothstep(0.32, 0.88, c1 * 0.55 + c2 * 0.45); diffuseColor.rgb *= 1.0 - cSh * 0.16 * (1.0 - uNight); ' + detail + '}\n'); };
+            q.fragmentShader = 'varying vec3 vSea; varying float vDie, vTop; uniform vec3 uHue, uSea, uSkyRef; uniform float uTime, uNight;\n' + q.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 k = diffuseColor.rgb, to = k * uHue; float green = smoothstep(0.0, 0.04, k.g - k.r) * smoothstep(-0.05, 0.02, k.g - k.b * 0.9), lum = dot(k, vec3(0.25, 0.6, 0.15)), part = 0.5 + 0.5 * sin(vSea.x * 0.021 + 2.0 * sin(vSea.z * 0.017)), odd = fract(vDie * 37.0);\nif (vDie >= 0.0) { if (vDie < uSea.x * (0.3 + 1.4 * part)) to = mix(to, lum * mix(vec3(0.82, 1.26, 0.42), vec3(0.52, 1.21, 0.62), odd), 0.7); else if (1.0 - vDie < uSea.y * (0.3 + 1.4 * part)) to = mix(to, lum * vec3(2.5, 2.2, 2.2), 0.75); } else to = mix(to, lum * vec3(0.86, 1.13, 0.58), uSea.x * 0.8);\nk = mix(k, to, green); float line = mix(200.0, 62.0, uSea.z), snow = step(0.01, uSea.z) * smoothstep(line, line + 75.0, vSea.y + 16.0 * sin(vSea.x * 0.05) + 12.0 * sin(vSea.z * 0.07 + 1.0)); diffuseColor.rgb = mix(k, diffuse * vec3(0.92, 0.96, 1.0), snow * (vDie >= 0.0 ? 0.34 : 0.7)); float c1 = sin(vSea.x * 0.0055 - uTime * 0.08 + sin(vSea.z * 0.0042 + uTime * 0.04)), c2 = cos(vSea.z * 0.0062 - uTime * 0.06 - sin(vSea.x * 0.0038)), cSh = smoothstep(0.32, 0.88, c1 * 0.55 + c2 * 0.45); diffuseColor.rgb *= 1.0 - cSh * 0.16 * (1.0 - uNight); ' + detail + '}\n'); };
         return m;
     }
     season(ground, 'ground'); season(leaf, 'leaf'); season(petal, 'petal');
@@ -208,6 +226,9 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
              const ck = cliff(k); if (ck > 0.01) { const rk = noise(x / 18 + 12, z / 18 + H[k] / 12), rmk = noise(x / 7, z / 7 + 33); c.lerp(c2.copy(STONE).lerp(STONE2, rk).lerp(MOSS, 0.48 * rmk).multiplyScalar(m), 0.78 * ck * (1 - 0.5 * corner(x, z))); } const e = yard(x, z); if (e < 1.5) { const p = pond(x, z); c.lerp(c2.copy(LAWN).multiplyScalar(m), 0.55 * S(1.15, 0.8, e) * (1 - ck)); const n = noise(x / 9 + 70, z / 7 + 4), o = S(0.6, 0.72, n) * S(1.6, 1.8, p) * S(1.05, 0.9, e) * S(84, 90, Math.hypot(x, z - CIRCLE.z)) * (1 - ck) * S(16, 24, z); c.lerp(c2.copy(noise(x / 16 + 9, z / 16) > 0.5 ? BLOOM : SNOW).multiplyScalar(m), 0.6 * o);  }
              const grass = meadow(x, z, H[k]);
              if (grass) c.lerp(c2.set('#86bd58').multiplyScalar(m), grass * 0.88);
+             const broad = noise(x / 92 + 23, z / 92 + 41), gully = S(0.61, 0.76, noise(x / 21 + 8, z / 21 + 17) - 0.12 * noise(x / 73, z / 73));
+             c.lerp(c2.set(broad > 0.53 ? '#426c55' : '#8bae65').multiplyScalar(m), 0.12 * S(0.48, 0.72, broad));
+             c.multiplyScalar(1 - 0.14 * gully * (1 - ck));
              col.push(c.r, c.g, c.b); }); }
         g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const hill = new T.Mesh(g, ground); hill.frustumCulled = false; hill.receiveShadow = true; all.add(hill);
         { const cp = [], cc = [], ci = [], A = [-9, -7.5, -6, -4.5, -3, -2, -1, -0.4, 0.05, 0.1, 1.5, 3, 5, 7, 9.5, 12, 15, 18, 21, 24, 27, 30, 32], B = [-20, -18, -16, -14, -12.5, -11, -9.8, -8.6, -7.6, -7.3, -5, -2.5, 0, 2.5, 5, 7.3, 7.6, 8.6, 9.8, 11, 12.5, 14, 16, 18, 20];
@@ -221,7 +242,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         // 只在已有兩種樹的分區換樹，避免多開繪製批次。闊葉每棵多六個三角形。
         const forestCells = new Map(), changes = [];
         let extraBroadleaf = 0;
-        const plant = function* (x0, x1, z0, z1, gap, size, skip) { for (let x = x0, i = 0; x < x1; x += gap, i++, yield) for (let z = z0, j = 0; z < z1; z += gap, j++) { const q = i * 517 + j * 3.3 + gap, px = x + (dice(q) - 0.5) * gap * 0.8 + (j % 2) * gap * 0.5, pz = z + (dice(q + 1) - 0.5) * gap * 0.8; if (skip && skip(px, pz)) continue; const y = land(px, pz), m = wood(px, pz, y); const wild = corner(px, pz) > 0.6; if (m < 0.35 + 0.4 * dice(q + 2)) continue; if ((FARM.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 4) || LODGE.some(([a, b]) => Math.hypot(px - a, pz - b) < 10))) continue; const d = near(px, pz)[0]; if (pz > 550 && (inCity(px, pz) || inCity(px + 9, pz) || inCity(px - 9, pz) || inCity(px, pz + 9) || inCity(px, pz - 9) || Math.abs(px - CITY.x) < 24 && pz < 580) || pz > 540 && Math.abs(px - river(pz)) < 24 || d < 14 || cliff(find(X, px) * J + find(Z, pz)) > (wild ? 2 : 0.55) || below(px, pz, 12) < 1e8 || GATE.some(g => Math.hypot(g.x - px, g.z - pz) < 13) || BROOK.some(p => Math.abs(p.x - px) < 9 && Math.abs(p.z - pz) < 9) || Math.hypot(px, pz) < 64 || yard(px, pz) < 0.98 || (Math.abs(px) < 80 && pz > -15 && pz < 60) || rill(px, pz)[0] < 9 || COURSE[0].ends.some(p => Math.hypot(p.x - px, p.z - pz) < 14) || KEEP.some(([a, b, q]) => Math.hypot(px - a, pz - b) < q) || PYLONS.some(([a, b]) => Math.hypot(px - a, pz - b) < 14) || INNS.some(p => Math.hypot(p[0] - px, p[1] - pz) < 13) || px > 186 && px < 316 && Math.abs(pz - 133) < 15) continue;
+        const plant = function* (x0, x1, z0, z1, gap, size, skip) { for (let x = x0, i = 0; x < x1; x += gap, i++, yield) for (let z = z0, j = 0; z < z1; z += gap, j++) { const q = i * 517 + j * 3.3 + gap, clustered = gap <= 8.4, span = gap * 0.68, px = clustered ? x0 + Math.floor(i / 3) * gap * 3 + (i % 3) * span + (dice(Math.floor(i / 3) * 71 + Math.floor(j / 3)) - 0.5) * gap * .65 + (dice(q + .15) - .5) * gap * .55 : x + (dice(q) - 0.5) * gap * 0.8 + (j % 2) * gap * 0.5, pz = clustered ? z0 + Math.floor(j / 3) * gap * 3 + (j % 3) * span + (dice(Math.floor(j / 3) * 91 + Math.floor(i / 3)) - 0.5) * gap * .65 + (dice(q + .47) - .5) * gap * .55 : z + (dice(q + 1) - 0.5) * gap * 0.8; if (skip && skip(px, pz)) continue; const y = land(px, pz), m = wood(px, pz, y); const wild = corner(px, pz) > 0.6; if (m < 0.35 + 0.4 * dice(q + 2)) continue; if ((FARM.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 4) || LODGE.some(([a, b]) => Math.hypot(px - a, pz - b) < 10))) continue; const d = near(px, pz)[0]; if (pz > 550 && (inCity(px, pz) || inCity(px + 9, pz) || inCity(px - 9, pz) || inCity(px, pz + 9) || inCity(px, pz - 9) || Math.abs(px - CITY.x) < 24 && pz < 580) || pz > 540 && Math.abs(px - river(pz)) < 24 || d < 14 || cliff(find(X, px) * J + find(Z, pz)) > (wild ? 2 : 0.55) || below(px, pz, 12) < 1e8 || GATE.some(g => Math.hypot(g.x - px, g.z - pz) < 13) || BROOK.some(p => Math.abs(p.x - px) < 9 && Math.abs(p.z - pz) < 9) || Math.hypot(px, pz) < 64 || yard(px, pz) < 0.98 || (Math.abs(px) < 80 && pz > -15 && pz < 60) || rill(px, pz)[0] < 9 || COURSE[0].ends.some(p => Math.hypot(p.x - px, pz - p.z) < 14) || KEEP.some(([a, b, q]) => Math.hypot(px - a, pz - b) < q) || PYLONS.some(([a, b]) => Math.hypot(px - a, pz - b) < 14) || INNS.some(p => Math.hypot(p[0] - px, p[1] - pz) < 13) || px > 186 && px < 316 && Math.abs(pz - 133) < 15) continue;
             if (meadow(px, pz, y) > 0.25) continue;
             // 只調主山林相，保留遠山與園區的配置。低處偏闊葉，中段偏柳杉。
             const band = inner(px, pz) && Math.hypot(px, pz) > 150;
@@ -250,12 +271,54 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         SPUR.forEach(s => s.C.forEach((p, i) => { if (Math.abs(p.x) < 27 || p.z > -9 || i % 6) return; for (const e of [-1, 1]) { const o = e * 6.8, x = p.x - Math.sin(s.way[i]) * o, z = p.z + Math.cos(s.way[i]) * o; if (K0.C.some(q => Math.hypot(q.x - x, q.z - z) < 6.2) || rill(x, z)[0] < 4.5) continue; spots[1].push([x, land(x, z) - 0.5, z, 0.95 + 0.2 * dice(i * 3 + e), i + e, 0.9, 1]); } }));
         const profile = (l, n) => { const g = new T.LatheGeometry(l.map(([r, y]) => new T.Vector2(r, y)), n); const P = g.attributes.position, N = g.attributes.normal, k = []; for (let i = 0; i < P.count; i++) { const v = new T.Vector3(N.getX(i) * 0.55, Math.abs(N.getY(i)) * 0.5 + 0.8, N.getZ(i) * 0.55).normalize(); N.setXYZ(i, v.x, v.y, v.z); const h = Math.max(0, Math.min(1, P.getY(i) / l[l.length - 1][1])); // 日系動漫樹冠明暗：頂端陽光暖金嫩綠、底部清透青翠陰影
             k.push(0.48 + 0.72 * h * h, 0.74 + 0.42 * h, 1.02 - 0.34 * h); } g.setAttribute('color', new T.Float32BufferAttribute(k, 3)); return g; };
-        const pine = profile([[1.55, 0.2], [2.03, 1.7], [1.22, 3.6], [0, 5.8]], 6), ball = profile([[1.45, 0.2], [2.55, 1.7], [2.05, 3.25], [0, 4.0]], 7); leaf.vertexColors = true; leaf.side = T.DoubleSide;
-        const zone = (l, cell) => { const g = new Map(); l.forEach(q => { const k = Math.floor(q[0] / cell) + ',' + Math.floor(q[2] / cell); if (!g.has(k)) g.set(k, []); g.get(k).push(q); }); return [...g.values()]; }; for (const [t, geo] of [pine, ball].entries()) for (const part of zone(spots[t], 300)) { yield; const m = new T.InstancedMesh(geo, leaf, part.length); for (const [n, [x, y, z, s, i, w, k]] of part.entries()) { const w1 = 0.84 + 0.32 * dice(i + 0.7); obj.position.set(x, y, z); obj.rotation.set(0.13 * (dice(i + 0.8) - 0.5), i, 0.13 * (dice(i + 0.9) - 0.5)); obj.scale.set(s * w1, s * (0.8 + dice(i + 0.2) * 0.5) * (!t && y > -145 && y < -45 && inner(x, z) && Math.hypot(x, z) > 150 ? 1.48 : 1), s * (1.95 - w1) * 0.98); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, k * (1.02 + 0.14 * (dice(i + 0.4) - 0.5) + (t ? 0.07 : -0.03))); m.setColorAt(n, c); } m.computeBoundingSphere(); all.add(m); }
         const merge = list => { const g = new T.BufferGeometry(), l = list.map(q => q.index ? q.toNonIndexed() : q); for (const n of ['position', 'normal', 'color']) g.setAttribute(n, new T.Float32BufferAttribute(l.flatMap(q => [...q.attributes[n].array]), 3)); return g; };
+        // 合併枝幹和分層冠幅，每一分區仍各用一批。葉色隨季節在青綠和黃綠之間變化。
+        const tintPart=(g,k)=>{
+            const a=[];
+            for(let j=0;j<g.attributes.position.count;j++)a.push(...k);
+            g.setAttribute('color',new T.Float32BufferAttribute(a,3)); return g;
+        };
+        const stem=(h,r=.22)=>tintPart(new T.CylinderGeometry(r*.65,r,h,3,1,true).translate(0,h*.5-.6,0),[2.7,.24,.16]);
+        const tier=(r,h,y,a,n=6)=>{
+            // 每條裙邊只需一個面，避免圓錐頂部重複零面積三角形。
+            const g=new T.BufferGeometry(), pos=[], rgb=[];
+            for(let i=0;i<n;i++){
+                const theta=a+i*2*PI/n, next=a+(i+1)*2*PI/n;
+                pos.push(r*Math.cos(theta),y,r*Math.sin(theta), .08*a,y+h,0, r*Math.cos(next),y,r*Math.sin(next));
+                rgb.push(.67+.18*a,.76+.12*a,.82,1.18,1.24,.72,.67+.18*a,.76+.12*a,.82);
+            }
+            g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+            g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+            g.computeVertexNormals();return g;
+        };
+        const pine=merge([stem(3.8),tier(2.05,2.42,1.54,0),tier(1.68,2.4,2.62,.66),tier(1.24,2.4,3.82,1.31)]);
+        const broadTree=(w,h)=>merge([stem(4,.26),...[[0,3.65,0,1.65],[-1,2.77,.39,1.4],[.92,3,.52,1.3],[.2,3.22,-1,1.29]].map(([x,y,z,r],j)=>{
+            const g=new T.OctahedronGeometry(1).scale(w*r,r*h,r).rotateY(j*1.72).translate(x*w,y,z);
+            const a=[];
+            for(let i=0;i<g.attributes.position.count;i++){
+                const q=g.attributes.position.getY(i)*.2;
+                a.push(.49+.53*q,.53+.54*q,.78-.1*q);
+            }
+            g.setAttribute('color',new T.Float32BufferAttribute(a,3));return g;
+        })]);
+        const ball=broadTree(1,.9), acacia=broadTree(1.2,.64);
+        const bamboo=merge([-1,0,1].flatMap(i=>[stem(5,.12),tier(1,2.7,3.12,.8,4)].map(g=>g.rotateZ(i*.17).translate(-i*.36,0,i*.55))));
+        const fern=merge([stem(4.33,.18),...Array.from({length:8},(_,i)=>{
+            const g=new T.BufferGeometry(), y=4.16+.34*Math.sin(i*4);
+            g.setAttribute('position',new T.Float32BufferAttribute([0,3.64,0,1,y,.45,1,y,-.45,2.26,y-.88,0],3));
+            g.setIndex([0,1,2,2,1,3]);g.computeVertexNormals();
+            return tintPart(g.rotateY(i*2.4),[.95,1.15,.64]);
+        })]);
+        leaf.vertexColors=true; leaf.side=T.DoubleSide;
+        const zone = (l, cell) => { const g = new Map(); l.forEach(q => { const k = Math.floor(q[0] / cell) + ',' + Math.floor(q[2] / cell); if (!g.has(k)) g.set(k, []); g.get(k).push(q); }); return [...g.values()]; }; for (const t of [0,1]) for (const part of zone(spots[t], 360)) {
+            yield;
+            const ix=Math.floor(part[0][0]/360), iz=Math.floor(part[0][2]/360);
+            const geo = t===0 ? (ix===-1 && iz===0 ? bamboo : pine)
+                              : ix===0 && iz===0 ? fern : iz>=1 ? acacia : ball;
+            const m = new T.InstancedMesh(geo, leaf, part.length); for (const [n, [x, y, z, s, i, w, k]] of part.entries()) { const w1 = 0.84 + 0.32 * dice(i + 0.7); obj.position.set(x, y, z); obj.rotation.set(0.13 * (dice(i + 0.8) - 0.5), i, 0.13 * (dice(i + 0.9) - 0.5)); obj.scale.set(s * w1, s * (0.8 + dice(i + 0.2) * 0.5) * (!t && y > -145 && y < -45 && inner(x, z) && Math.hypot(x, z) > 150 ? 1.48 : 1), s * (1.95 - w1) * 0.98); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, k * (1.02 + 0.14 * (dice(i + 0.4) - 0.5) + (t ? 0.07 : -0.03))); m.setColorAt(n, c); } m.computeBoundingSphere(); all.add(m); }
         yield;
         {   // 左右和後面的遠山：一叢五棵，省效能又看得出是樹林（擁有者 2026-12-26：這邊也要設計）
-            const one = profile([[1.75, 0.2], [1.2, 2.6], [0, 6]], 5), two = profile([[1.8, 0.3], [2, 2], [0, 4]], 5), clump = merge([[0, 0, 1.1, one], [3, 1.3, 0.9, two], [-2.6, 2, 0.95, one], [1.4, -3, 1, one], [-2.4, -1.9, 0.85, two]].map(([x, z, k, g]) => g.clone().scale(k, k, k).translate(x, 0, z))); for (const part of zone(FAR, 900)) { yield; const m = new T.InstancedMesh(clump, leaf, part.length); part.forEach(([x, y, z, k, i, , sh], n) => { obj.position.set(x, y - 1.5, z); obj.rotation.set(0, i, 0); obj.scale.set(k, k * (0.9 + dice(i + 0.2) * 0.35), k); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, sh * (1 + 0.16 * (dice(i + 0.4) - 0.5))); m.setColorAt(n, c); }); m.computeBoundingSphere(); all.add(m); } }
+            const one = profile([[1.75, 0.2], [1.2, 2.6], [0, 6]], 4), two = profile([[1.8, 0.3], [2, 2], [0, 4]], 4), clump = merge([[0, 0, 1.1, one], [3, 1.3, 0.9, two], [-2.6, 2, 0.95, one], [1.4, -3, 1, one], [-2.4, -1.9, 0.85, two]].map(([x, z, k, g]) => g.clone().scale(k, k, k).translate(x, 0, z))); for (const part of zone(FAR, 900)) { yield; const m = new T.InstancedMesh(clump, leaf, part.length); part.forEach(([x, y, z, k, i, , sh], n) => { obj.position.set(x, y - 1.5, z); obj.rotation.set(0, i, 0); obj.scale.set(k, k * (0.9 + dice(i + 0.2) * 0.35), k); obj.updateMatrix(); m.setMatrixAt(n, obj.matrix); paint(c, x, y, z, 1, sh * (1 + 0.16 * (dice(i + 0.4) - 0.5))); m.setColorAt(n, c); }); m.computeBoundingSphere(); all.add(m); } }
         yield;
         // 湖邊、溪邊、店兩側的大樹：幾乎全是綠的，只有幾棵淡淡的花（擁有者 2026-12-26：不要花花綠綠）；店正前方留空
         { const at = [], put = (x, z, k, q) => { if (Math.abs(x) < 100 && z > 28 && z < 42 || Math.abs(x) < 54 && z > 8 && z < 41 || Math.abs(x) < 31 && z > 8 && z < 46.5 || (onVisit(x, z) || [])[2] || VISIT.gates.some((g, i) => Math.hypot(g.x - g.dx * 7 - x, g.z - g.dz * 7 - z) < (i ? 9 : 12)) || VISIT.C.some((p, i) => i < VISIT.a && Math.hypot(p.x - x, p.z - z) < 7) || yard(x, z) > 1.05 && z > 0 || pond(x, z) < 1.17 || rill(x, z)[0] < 4.2 || near(x, z)[0] < 9 || lot(x, z, 1.8) || Math.abs(x) < 29 && z < 21 || Math.abs(x) < 24 && z < 41 || walk.some(p => Math.hypot(p.x - x, p.z - z) < 2.6) || at.some(p => Math.hypot(p[0] - x, p[2] - z) < 4.4)) return; at.push([x, land(x, z) + buried(x, z) - 0.35, z, k, q]); };
@@ -265,10 +328,14 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
             const PETAL = ['#4dc46a', '#34ad62', '#6bd46e', '#eaf7dc', '#3eb87a'].map(v => new T.Color(v)), dark = new T.Color('#685648'); [crown, bark].forEach((geo, t) => { const m = new T.InstancedMesh(geo, t ? leaf : petal, at.length); at.forEach(([x, y, z, k, q], i) => { obj.position.set(x, y, z); obj.rotation.set(0, q * 1.7, 0); obj.scale.setScalar(k); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, t ? dark : PETAL[q % 5]); }); m.frustumCulled = false; all.add(m); });
             // 湖邊、溪邊、瀑布底下的石頭
             const rocks = [];
-            for (let i=0;i<36;i++) {
-                const x=(i%2 ? 1 : -1)*(6+18*dice(70+i)), z=i%4<2 ? 18+0.6*dice(i) : 25.65+0.45*dice(i);
+            for (const side of [-1,1]) for (let i=0;i<6;i++)
+                rocks.push([side*(3.35+2.25*S(0,4,i)), -68+1.45*i, 1.15+.72*dice(827+i+side), i]);
+            for (let i=0;rocks.length<36&&i<360;i++) {
+                const a=dice(70+i)*2*PI, r=124+96*dice(170+i), x=Math.cos(a)*r, z=36+Math.sin(a)*r;
+                if(near(x,z)[0]<12||rill(x,z)[0]<10||yard(x,z)<1.08||onVisit(x,z))continue;
                 rocks.push([x,z,0.33+0.45*dice(212+i),i]);
             }
+            for(let i=0;rocks.length<36;i++)rocks.push([(i%2?1:-1)*(6+18*dice(70+i)),i%4<2?18+0.6*dice(i):25.65+0.45*dice(i),0.33+0.45*dice(212+i),i]);
              for (let i = 0; i < 0; i++) { const [x, z] = shore(i / 46 * 2 * PI + 0.1 * dice(i), 1.08 + 0.05 * dice(i + 40)); if (dice(i + 60) > 0.35 && rill(x, z)[0] > 3) rocks.push([x, z, 0.5 + 0.7 * dice(i + 80), i]); } RILL.forEach(l => l.forEach((p, i) => { if (p.wide < 0.8 || p.hide) return; const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], w = Math.hypot(b.x - a.x, b.z - a.z); for (const e of [-1, 1]) if (dice(i * 3 + e) > 0.45) { const o = e * (3.1 + 0.9 * dice(i + 7 * e)); const x = p.x - (b.z - a.z) / w * o, z = p.z + (b.x - a.x) / w * o; if (!(x>29 && Math.abs(z-36)<5) && near(x, z)[0] > 4.5) rocks.push([x, z, 0.5 + 0.8 * dice(i + 9 * e), i]); } }));
             const stone = new T.IcosahedronGeometry(1, 0); stone.setAttribute('color', new T.Float32BufferAttribute(new Array(stone.attributes.position.count * 3).fill(1), 3)); const m = new T.InstancedMesh(stone, leaf, rocks.length); rocks.forEach(([x, z, k, q], i) => { obj.position.set(x, land(x, z) - 0.25, z); obj.rotation.set(q, q * 2.3, 0); obj.scale.set(k * 1.3, k * 0.8, k); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, c.set(['#b9bfba', '#a3aaa4', '#cdd2cd'][q % 3])); }); m.frustumCulled = false; all.add(m); }
         yield;
@@ -278,7 +345,7 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
             for (let i = 0; i < (small ? 200 : 520); i++) { const a = dice(i + 1000) * 2 * PI, r = 34 + 62 * Math.sqrt(dice(i + 2000)), x = Math.cos(a) * r, z = Math.sin(a) * r - 6; if (ok(x, z, 0.8) && rill(x, z)[0] > 4 && noise(x / 11, z / 11 + 60) > 0.42) (i % 19 ? sit : log).push([x, z, 0.6 + 0.7 * dice(i + 3000), i]); }
             RILL.concat([BROOK]).forEach((l, n) => l.forEach((p, i) => { for (const s of [-1, 1]) { const q = i * 11 + s + n * 500; if (dice(q) < 0.45 || p.hide) continue; const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], w = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = s * ((n === 2 ? 6.6 : 3.6) + 1.6 * dice(q + 1)), x = p.x - (b.z - a.z) / w * o, z = p.z + (b.x - a.x) / w * o; if (!(x>29 && Math.abs(z-36)<5) && near(x, z)[0] > 5 && z < 350 && below(x, z, 9) > 1e8) reed.push([x, z, 0.7 + 0.6 * dice(q + 2), q]); } })); for (let i = 0; i < 0; i++) { if (noise(i / 7, 33) < 0.45) continue; const [x, z] = shore(i / 90 * 2 * PI, 1.13); if (rill(x, z)[0] > 3 && Math.hypot(x + 25, z - 39) > 9) reed.push([x, z, 0.6 + 0.4 * dice(i), i]); }
             const dome = new T.IcosahedronGeometry(1, 0), tinted = g => { g = g.index ? g.toNonIndexed() : g; const P = g.attributes.position, k = []; for (let i = 0; i < P.count; i++) { const v = 0.74 + 0.3 * Math.max(0, Math.min(1, P.getY(i))); k.push(v, v, v); } g.setAttribute('color', new T.Float32BufferAttribute(k, 3)); return g; }, shrub = merge([[0, 0, 0, 1], [0.95, -0.1, 0.35, 0.68], [-0.7, -0.1, 0.65, 0.6]].map(([x, y, z, k], i) => tinted(dome.clone().rotateY(i * 1.3).scale(k, k * 0.78, k).translate(x, 0.35 + y, z)))), blades = merge([0, 1, 2, 3, 4, 5].map(i => tinted(new T.ConeGeometry(0.07, 1.5, 3, 1, true).translate(0, 0.7, 0).rotateZ(0.18 + 0.2 * dice(i)).rotateY(i * 1.1).translate(0.16 * Math.cos(i * 1.1), 0, -0.16 * Math.sin(i * 1.1))))), trunk = merge([new T.CylinderGeometry(0.26, 0.36, 5.4, 7).rotateZ(PI / 2 - 0.05).translate(0, 0.2, 0), new T.CylinderGeometry(0.07, 0.1, 1.1, 5).rotateX(0.7).translate(0.9, 0.55, 0.3)].map(g => { g.setAttribute('color', new T.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; }));
-            for (const [geo, list, sink, tint, cell] of [[shrub, sit, 0.42, ['#48b862', '#5ec968', '#349c5e', '#76d66e'], 160], [blades, reed, 0.4, ['#76cc68', '#5ec066', '#94dc74'], 160], [trunk, log, 0.32, ['#7a6d5e', '#6b6154'], 900]]) for (const part of zone(list, cell)) { const m = new T.InstancedMesh(geo, leaf, part.length); part.forEach(([x, z, k, q, y], i) => { obj.position.set(x, (y ?? land(x, z)) - sink, z); obj.rotation.set(0, q * 1.9, 0); obj.scale.set(k, k * (0.85 + 0.4 * dice(q + 0.3)), k); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, c.set(tint[q % tint.length] || tint[0])); }); m.computeBoundingSphere(); all.add(m); } }
+            for (const [geo, list, sink, tint, cell] of [[shrub, sit, 0.42, ['#48b862', '#5ec968', '#349c5e', '#76d66e'], 360], [blades, reed, 0.4, ['#76cc68', '#5ec066', '#94dc74'], 360], [trunk, log, 0.32, ['#7a6d5e', '#6b6154'], 900]]) for (const part of zone(list, cell)) { const m = new T.InstancedMesh(geo, leaf, part.length); part.forEach(([x, z, k, q, y], i) => { obj.position.set(x, (y ?? land(x, z)) - sink, z); obj.rotation.set(0, q * 1.9, 0); obj.scale.set(k, k * (0.85 + 0.4 * dice(q + 0.3)), k); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix); m.setColorAt(i, c.set(tint[q % tint.length] || tint[0])); }); m.computeBoundingSphere(); all.add(m); } }
         yield;
         // 路面、白邊線、中間虛線、護欄；兩側往下包住，不會露出空隙
         const rp = [], rc = [], rn = [], strip = (k, i, a0, ya, b0, yb, tint) => { const q = [0, 1].flatMap(e => { const j = Math.min(i + e, k.N - 1), p = k.C[j], s = -Math.sin(k.way[j]), t = Math.cos(k.way[j]), g = k.grow ? k.grow[j] : 0, a = Math.abs(a0) > 2 ? a0 + Math.sign(a0) * g : a0, b = Math.abs(b0) > 2 ? b0 + Math.sign(b0) * g : b0; return [[p.x + s * a, p.y + ya, p.z + t * a], [p.x + s * b, p.y + yb, p.z + t * b]]; }); c.set(tint); for (const v of [0, 1, 2, 2, 1, 3]) { rp.push(...q[v]); rn.push(0, 1, 0); rc.push(c.r, c.g, c.b); } };
@@ -315,15 +382,8 @@ window.cafeAlps = function ({ T, scene, many, split, lights, glow, pole, bulb, c
         yield;
         // 溪水與湖泊：日系動漫清透湛藍／翡翠水色、越陡越白、帶水光反射
         { const wp = [], wc = [], wr = [], run = l => { let s = 0; return l.map((p, i) => s += i ? p.distanceTo(l[i - 1]) : 0); }, BR = run(BROOK), deep = new T.Color('#22b4dc'), foam = new T.Color('#f4feff'); for (let i = 0; i < BROOK.length - 1 && BROOK[i].z < 574; i++) { const q = [0, 1].flatMap(e => { const j = i + e, p = BROOK[j], o = BROOK[Math.max(0, j - 1)], n = BROOK[Math.min(BROOK.length - 1, j + 1)], l = Math.hypot(n.x - o.x, n.z - o.z), w = 4.4 * S(0, 14, j) + 1.2, u = BROOK[Math.max(0, j - 5)], v = BROOK[Math.min(BROOK.length - 1, j + 5)], k = S(0.15, 0.95, (u.y - v.y) / Math.hypot(u.x - v.x, u.z - v.z)); c.copy(deep).lerp(foam, k); return [-1, 1].map(s => [p.x - (n.z - o.z) / l * w * s, p.y + 0.9, p.z + (n.x - o.x) / l * w * s, c.r, c.g, c.b, BR[j], s * w, k]); }); for (const v of [0, 1, 2, 2, 1, 3]) { wp.push(...q[v].slice(0, 3)); wc.push(...q[v].slice(3, 6)); wr.push(...q[v].slice(6)); } }
-            RILL.forEach(l => { const LR = run(l); for (let i = 0; i < l.length - 1; i++) { if (l[i].hide && l[i + 1].hide) continue; const q = [i, i + 1].flatMap(j => { const p = l[j], a = l[Math.max(0, j - 1)], b = l[Math.min(l.length - 1, j + 1)], w = Math.hypot(b.x - a.x, b.z - a.z), u = l[Math.max(0, j - 2)], v = l[Math.min(l.length - 1, j + 2)], k = S(0.12, 0.7, (u.y - v.y) / Math.hypot(u.x - v.x, u.z - v.z)), o = p.wide; c.copy(deep).lerp(foam, k); return [-1, 1].map(s => [p.x - (b.z - a.z) / w * o * s, p.y - 0.28 + 0.75 * k, p.z + (b.x - a.x) / w * o * s, c.r, c.g, c.b, LR[j], s * o, k]); }); for (const v of [0, 1, 2, 2, 1, 3]) { wp.push(...q[v].slice(0, 3)); wc.push(...q[v].slice(3, 6)); wr.push(...q[v].slice(6)); } } });
-            // 橋下與岸邊顏色分層，併入原有水面。
-            for (let x = -30; x < 30; x += 2) for (const [a,b] of [[17,20],[20,23],[23,27]]) {
-                for (const [u,v] of [[0,a],[0,b],[2,a],[2,a],[0,b],[2,b]]) {
-                    wp.push(x+u, -0.84, v);
-                    c.set(v === 17 || v === 27 ? '#6cf0e8' : '#1ca8d4').multiplyScalar(Math.abs(x+u) < 4 ? 0.68 : 1);
-                    wc.push(c.r,c.g,c.b);
-                }
-            }
+            RILL.forEach(l => { const LR = run(l); for (let i = 0; i < l.length - 1; i++) { if (l[i].hide && l[i + 1].hide) continue; const q = [i, i + 1].flatMap(j => { const p = l[j], a = l[Math.max(0, j - 1)], b = l[Math.min(l.length - 1, j + 1)], w = Math.hypot(b.x - a.x, b.z - a.z), u = l[Math.max(0, j - 2)], v = l[Math.min(l.length - 1, j + 2)], k = S(0.12, 0.7, (u.y - v.y) / Math.hypot(u.x - v.x, u.z - v.z)), o = p.wide; c.copy(deep).lerp(foam, k); return [-1, 1].map(s => [p.x - (b.z - a.z) / w * o * s, p.z < -54 && p.z > -66 && Math.abs(p.x)<1 ? -.07 + .12*S(-56,-64,p.z) : p.y - 0.28 + 0.75 * k, p.z + (b.x - a.x) / w * o * s, c.r, c.g, c.b, LR[j], s * o, k]); }); for (const v of [0, 1, 2, 2, 1, 3]) { wp.push(...q[v].slice(0, 3)); wc.push(...q[v].slice(3, 6)); wr.push(...q[v].slice(6)); } } });
+            // 舊店橋下水片已完全位在新版園區內，改由 park.js 繪製。
             while (wr.length < wp.length) wr.push(0, 0, -1); const g = new T.BufferGeometry(); g.setAttribute('aRun', new T.Float32BufferAttribute(wr, 3)); g.setAttribute('position', new T.Float32BufferAttribute(wp, 3)); g.setAttribute('color', new T.Float32BufferAttribute(wc, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(wp.map((_, i) => +(i % 3 === 1)), 3)); stream = new T.Mesh(g, flow(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0.12, side: T.DoubleSide }), 'stream')); stream.frustumCulled = false; all.add(stream); }
         yield;
         // 園子裡的小路：從店門口走到湖邊，再繞湖一圈；湖邊一座白色的薄頂涼亭
@@ -599,13 +659,13 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
                 quad([at(0, o, -0.8), at(0, q, H[0]), at(1, o, -0.8), at(1, q, H[1])], n, face); quad([at(0, q, H[0]), at(0, far, g[0]), at(1, q, H[1]), at(1, far, g[1])], [0, 1, 0], '#3f9a5c'); quad([at(0, q - s * 0.12, H[0]), at(0, q + s * 0.35, H[0] + 0.02), at(1, q - s * 0.12, H[1]), at(1, q + s * 0.35, H[1] + 0.02)], [0, 1, 0], '#e4e7e8');
                 for (let r = 1; r * 1.15 < Math.min(...H); r++) { const w = y => o + (q - o) * (y + 0.8) / (h + 0.8) - s * 0.05, y = r * 1.15; quad([at(0, w(y), y - 0.06), at(0, w(y + 0.12), y + 0.06), at(1, w(y), y - 0.06), at(1, w(y + 0.12), y + 0.06)], n, line); } if (H[0] > 1.2) { const [x, z] = pos(i, (o + q) / 2 - s * 0.12); block(x, k.C[i].y - 0.6, z, k.way[i], 0.14, H[0] + 0.55, 0.3, line); } } };
             // 落石棚：靠山一道牆、靠谷一排柱子、上面一片斜頂，車子從底下穿過去，外面看得到
-            { const m = idx(-238, 172), s = up(m); shed = [m - 10, m + 10]; for (let i = m - 9; i < m + 9; i++) { strip(k, i, s * 4.5, -0.6, s * 4.5, 6.2, '#b9bfc3'); strip(k, i, s * 5, 6.7, -s * 4.9, 5.5, '#e6e9ea'); strip(k, i, s * 5, 6.2, -s * 4.9, 5, '#9aa1a7'); strip(k, i, -s * 4.9, 4.9, -s * 4.9, 5.75, '#f4f5f5'); strip(k, i, s * 5, 6.7, s * 13, land(...pos(i, s * 13)) - k.C[i].y + 0.1, '#3f9a5c'); if ((i - m + 9) % 2 === 0) { const [x, z] = pos(i, -s * 4.4); block(x, k.C[i].y - 1.2, z, k.way[i], 0.55, 6.3, 0.55, '#dfe3e5'); } } for (const [i, e] of [[m - 9, -1], [m + 9, 1]]) { const [x, z] = pos(i, s * 0.05), y = k.C[i].y; block(x, y + 4.9, z, k.way[i], 0.5, 1.75, 10, '#f4f5f5'); } }
+            { const m = idx(245, 480), s = up(m); shed = [m - 10, m + 10]; for (let i = m - 9; i < m + 9; i++) { strip(k, i, s * 4.5, -0.6, s * 4.5, 6.2, '#b9bfc3'); strip(k, i, s * 5, 6.7, -s * 4.9, 5.5, '#e6e9ea'); strip(k, i, s * 5, 6.2, -s * 4.9, 5, '#9aa1a7'); strip(k, i, -s * 4.9, 4.9, -s * 4.9, 5.75, '#f4f5f5'); strip(k, i, s * 5, 6.7, s * 13, land(...pos(i, s * 13)) - k.C[i].y + 0.1, '#3f9a5c'); if ((i - m + 9) % 2 === 0) { const [x, z] = pos(i, -s * 4.4); block(x, k.C[i].y - 1.2, z, k.way[i], 0.55, 6.3, 0.55, '#dfe3e5'); } } for (const [i, e] of [[m - 9, -1], [m + 9, 1]]) { const [x, z] = pos(i, s * 0.05), y = k.C[i].y; block(x, y + 4.9, z, k.way[i], 0.5, 1.75, 10, '#f4f5f5'); } }
             // 避車彎：直線旁邊多一塊鋪面，讓慢車靠邊
-            { const m = idx(180, 237), s = -up(m); for (let i = m - 7; i < m + 7; i++) { const w = j => 3 * Math.min(1, (7 - Math.abs(j - m)) / 3), a = w(i), b = w(i + 1), at = (e, d, y) => { const [x, z] = pos(i + e, d); return [x, k.C[i + e].y + y, z]; }; quad([at(0, s * WIDE, 0.03), at(0, s * (WIDE + a), 0.03), at(1, s * WIDE, 0.03), at(1, s * (WIDE + b), 0.03)], [0, 1, 0], '#747a83'); quad([at(0, s * (WIDE + a - 0.2), 0.05), at(0, s * (WIDE + a), 0.05), at(1, s * (WIDE + b - 0.2), 0.05), at(1, s * (WIDE + b), 0.05)], [0, 1, 0], '#ffffff'); quad([at(0, s * (WIDE + a), 0.03), at(0, s * (WIDE + a + 0.7), -0.6), at(1, s * (WIDE + b), 0.03), at(1, s * (WIDE + b + 0.7), -0.6)], [0, 1, 0], '#a19c8b'); } }
-            { const m = idx(335, 318); bank(m - 11, m + 11, up(m), 4.4, '#8f9a94', '#c9d0cd'); }   // 落石網護坡
+            { const m = idx(160, 326), s = -up(m); for (let i = m - 7; i < m + 7; i++) { const w = j => 3 * Math.min(1, (7 - Math.abs(j - m)) / 3), a = w(i), b = w(i + 1), at = (e, d, y) => { const [x, z] = pos(i + e, d); return [x, k.C[i + e].y + y, z]; }; quad([at(0, s * WIDE, 0.03), at(0, s * (WIDE + a), 0.03), at(1, s * WIDE, 0.03), at(1, s * (WIDE + b), 0.03)], [0, 1, 0], '#747a83'); quad([at(0, s * (WIDE + a - 0.2), 0.05), at(0, s * (WIDE + a), 0.05), at(1, s * (WIDE + b - 0.2), 0.05), at(1, s * (WIDE + b), 0.05)], [0, 1, 0], '#ffffff'); quad([at(0, s * (WIDE + a), 0.03), at(0, s * (WIDE + a + 0.7), -0.6), at(1, s * (WIDE + b), 0.03), at(1, s * (WIDE + b + 0.7), -0.6)], [0, 1, 0], '#a19c8b'); } }
+            { const m = idx(-210, 412); bank(m - 11, m + 11, up(m), 4.4, '#8f9a94', '#c9d0cd'); }   // 落石網護坡
             // 灰岩掛網沿用護坡斷面，在格梁間另拉交叉鋼索。
             {
-                const m=idx(-114,228), s=up(m), h=6.4;
+                const m=idx(-140,407), s=up(m), h=6.4;
                 bank(m-9,m+9,s,h,'#929992','#606e68');
                 const anchor=(i,t)=>{
                     const [x,z]=pos(i,s*(WIDE+1.7+0.4*(t+0.8)/(h+0.8)-0.09));
@@ -617,7 +677,11 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
                 }
             }
             // 牌面朝行車方向，避開洞口、橋與加寬路面。里程以白色刻度表示。
-            [[-342,151],[-173,204],[-58,242],[109,244],[380,233],[431,285],[381,319],[172,320],[-12,328],[-278,320],[-138,450],[314,461],[310,534],[157,525]].forEach(([u,v],j)=>{
+            // Five stacked switchbacks: cement inside drains and outer reflectors stay in the shared road mesh.
+            for (const [x, z] of [[-365, 215], [-265, 185], [-365, 155], [-265, 125], [-365, 95]]) { const m = idx(x, z), a = k.way[m - 4], b = k.way[m + 4], turn = Math.atan2(Math.sin(b - a), Math.cos(b - a)), s = Math.sign(turn); for (let i = m - 4; i < m + 4; i++) { const o = s * (WIDE + 0.34); strip(k, i, o, 0.02, o, 0.13, '#aeb4b8'); strip(k, i, o + s * 0.18, 0.04, o + s * 0.18, 0.1, '#dfe3e5'); } }
+            // Drainage outlets and restrained moss tint on the existing creek-side retaining wall.
+            { const m = idx(235, 435), s = up(m); for (let j = 0; j < 9; j++) { const i = m - 9 + j * 2, [x, z] = pos(i, s * (WIDE + 2.05)); block(x, k.C[i].y + 0.7, z, k.way[i], 0.26, 0.14, 0.07, '#323a38'); if (j % 2 === 0) strip(k, i, s * (WIDE + 2.15), 0.12, s * (WIDE + 2.22), 0.14, '#526b55'); } }
+            [[180,-125],[0,-150],[-350,157],[-285,185],[-350,212],[-280,240],[140,326],[-100,410],[235,435],[245,480],[245,525],[-60,558]].forEach(([u,v],j)=>{
                 const i=idx(u,v), p=k.C[i], a=k.way[i], s=-up(i);
                 if(k.kind.slice(i-3,i+4).some(Boolean) || Math.hypot(p.x,p.z)<210) return;
                 const [x,z]=pos(i,s*(WIDE+k.grow[i]+2.2)), y=p.y, warn=j%2===0;
@@ -637,14 +701,14 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
                     for(const w of [-0.2,0,0.2]) rect(w-0.04,w+0.04,1.34,w?1.52:1.7,0.13,'#f7faf3');
                 }
             });
-            { const m = idx(-215, 326); const s = up(m); bank(m - 13, m + 13, s, 3.6, '#a4abb0', '#d9dde0'); for (let i = m - 12; i < m + 12; i++) { strip(k, i, -s * 4.3, -0.9, -s * 4.3, 1.5, '#a4abb0'); strip(k, i, -s * 4.8, -1.6, -s * 4.8, 1.5, '#b4babe'); strip(k, i, -s * 4.2, 1.5, -s * 4.9, 1.5, '#e4e7e8'); } for (const i of [m - 12, m + 12]) { const [x, z] = pos(i, -s * 4.55); block(x, k.C[i].y - 1.6, z, k.way[i], 0.5, 3.35, 0.8, '#e4e7e8'); } }   // 山壁夾道：靠山高牆、靠谷矮石牆，看起來最窄
+            { const m = idx(235,435); const s = up(m); bank(m - 13, m + 13, s, 3.6, '#a4abb0', '#d9dde0'); for (let i = m - 12; i < m + 12; i++) { strip(k, i, -s * 4.3, -0.9, -s * 4.3, 1.5, '#a4abb0'); strip(k, i, -s * 4.8, -1.6, -s * 4.8, 1.5, '#b4babe'); strip(k, i, -s * 4.2, 1.5, -s * 4.9, 1.5, '#e4e7e8'); } for (const i of [m - 12, m + 12]) { const [x, z] = pos(i, -s * 4.55); block(x, k.C[i].y - 1.6, z, k.way[i], 0.5, 3.35, 0.8, '#e4e7e8'); } }   // 山壁夾道：靠山高牆、靠谷矮石牆，看起來最窄
             // 林蔭路：補過的路面、濕掉的深色塊、幾片落葉；都平貼路面
-            { const m = idx(-50, 322), flat = (i, o, l, w, tint, y) => { const [x, z] = pos(i, o), a = k.way[i], u = [Math.cos(a) * l / 2, Math.sin(a) * l / 2], v = [-Math.sin(a) * w / 2, Math.cos(a) * w / 2], g = (k.C[i + 1].y - k.C[i - 1].y) / (2 * STEP) * l / 2, e = k.C[i].y + y; quad([[x - u[0] - v[0], e - g, z - u[1] - v[1]], [x - u[0] + v[0], e - g, z - u[1] + v[1]], [x + u[0] - v[0], e + g, z + u[1] - v[1]], [x + u[0] + v[0], e + g, z + u[1] + v[1]]], [0, 1, 0], tint); };
+            { const m = idx(-60,420), flat = (i, o, l, w, tint, y) => { const [x, z] = pos(i, o), a = k.way[i], u = [Math.cos(a) * l / 2, Math.sin(a) * l / 2], v = [-Math.sin(a) * w / 2, Math.cos(a) * w / 2], g = (k.C[i + 1].y - k.C[i - 1].y) / (2 * STEP) * l / 2, e = k.C[i].y + y; quad([[x - u[0] - v[0], e - g, z - u[1] - v[1]], [x - u[0] + v[0], e - g, z - u[1] + v[1]], [x + u[0] - v[0], e + g, z + u[1] - v[1]], [x + u[0] + v[0], e + g, z + u[1] + v[1]]], [0, 1, 0], tint); };
                 for (let j = 0; j < 9; j++) flat(m - 16 + j * 4, (j % 2 ? 1 : -1) * 1.25, 3 + 2.4 * dice(j + 3), 1.5 + 0.5 * dice(j + 9), j % 3 ? '#565c66' : '#7b8089', 0.035); for (let j = 0; j < 46; j++) flat(m - 18 + Math.floor(dice(j + 40) * 37), (dice(j + 77) < 0.5 ? -1 : 1) * (1.5 + 1.15 * dice(j + 5)), 0.34, 0.24, ['#b98a4a', '#8f7a3e', '#6f8a48'][j % 3], 0.09); }
             // 反光鏡：每個急彎外側一面，看得到彎後面有沒有車
             { let last = -99; for (let i = 24; i < k.N - 24; i++) { const turn = Math.atan2(Math.sin(k.way[i + 6] - k.way[i - 6]), Math.cos(k.way[i + 6] - k.way[i - 6])); if (Math.abs(turn) < 1.25 || k.kind[i] || i - last < 16) continue; last = i + 4; const j = i + 3, [x, z] = pos(j, -Math.sign(turn) * (WIDE + 1.9 + k.grow[j])), y = k.C[j].y; block(x, y - 1, z, k.way[j], 0.12, 4.1, 0.12, '#e8862e'); block(x, y + 2.7, z, k.way[j], 1.25, 1.25, 0.12, '#e8862e'); block(x, y + 2.8, z, k.way[j], 1.02, 1.05, 0.2, '#dfeef5'); } }
             // 連續 S 彎的低處：一層很淡的薄霧，不動、不蓋住路
-            { const a = idx(-80, 450), b = idx(150, 446), at = []; for (let i = Math.min(a, b); i < Math.max(a, b); i += 5) { const [x, z] = pos(i, (i % 2 ? 1 : -1) * (9 + 5 * dice(i))); at.push(x, k.C[i].y + 1.5, z); } haze = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ map: glow.map, color: '#ffffff', size: 46, transparent: true, opacity: 0.16, depthWrite: false, fog: false })); haze.frustumCulled = false; all.add(haze); } }
+            { const a = idx(-60, 420), b = idx(140, 423), at = []; for (let i = Math.min(a, b); i < Math.max(a, b); i += 5) { const [x, z] = pos(i, (i % 2 ? 1 : -1) * (9 + 5 * dice(i))); at.push(x, k.C[i].y + 1.5, z); } haze = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ map: glow.map, color: '#ffffff', size: 46, transparent: true, opacity: 0.16, depthWrite: false, fog: false })); haze.frustumCulled = false; all.add(haze); } }
         {   // 路邊的反光貓眼：晚上沿著路兩側一點一點
             const at = []; K0.C.forEach((p, i) => { if (i % 3 || K0.kind[i] === 1) return; for (const s of [-1, 1]) at.push(p.x - Math.sin(K0.way[i]) * s * (WIDE - 0.05 + K0.grow[i]), p.y + 0.2, p.z + Math.cos(K0.way[i]) * s * (WIDE - 0.05 + K0.grow[i])); }); const e = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ map: glow.map, color: '#ffffff', size: 1.5, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); e.frustumCulled = false; all.add(e); lamps.push(e); }
         yield;
@@ -678,7 +742,7 @@ for (let i = 0; i < 8; i++) { const p = LINK[i], q = LINK[i + 1], w = 3.4 + 3.3 
           breeze = new T.Points(g, new T.PointsMaterial({ map: glow.map, color: '#fffbe6', size: 1.45, transparent: true, opacity: 0.62, depthWrite: false, blending: T.AdditiveBlending }));
           breeze.userData.seed = seed; breeze.frustumCulled = false; all.add(breeze); }
         // 瀑布底部細微水霧（單一 Points，36 顆柔霧點，1 Draw Call）
-        { const NM = small ? 20 : 36, mp = new Float32Array(NM * 3), mseed = [], fEnd = [0, -53], rEnd = RILL[1][RILL[1].length - 1], fBase = 0.5, rBase = land(rEnd.x, rEnd.z);
+        { const NM = small ? 20 : 36, mp = new Float32Array(NM * 3), mseed = [], fEnd = [0, -63], rEnd = RILL[1][RILL[1].length - 1], fBase = .08, rBase = land(rEnd.x, rEnd.z);
           for (let i = 0; i < NM; i++) { const isLong = i % 2 === 0, cx = isLong ? fEnd[0] : rEnd.x, cz = isLong ? fEnd[1] : rEnd.z, cy = isLong ? fBase : rBase; mseed.push([cx + (dice(i * 3 + 1) - 0.5) * 8, cy, cz + (dice(i * 3 + 2) - 0.5) * 8, dice(i * 3 + 3), 8]); }
           const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(mp, 3));
           mist = new T.Points(g, new T.PointsMaterial({ map: glow.map, color: '#eefcff', size: 14, transparent: true, opacity: 0.24, depthWrite: false }));

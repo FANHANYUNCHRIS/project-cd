@@ -725,87 +725,43 @@ float treeLeafMask105(vec4 lf, out float rel) {
             for (const c of pads) { c.shape = 2.5; c.droop = 0.24; c.cardScale = 1.06; crown.addCluster(c, pal, rng); }
         },
 
-        // 8. 灌木：自然高低錯落的多團矮灌叢（高約 1.05m，非圓球）
+        // 8. 灌木：低矮緊湊的多團葉冠（高約 0.82m）
         shrub(bark, crown, rng) {
-            const bCol = 0x6d5a4a, bTop = 0x5c4b3d;
-            const twigs = [
-                { p: [[0.03, -0.04, 0.02], [0.22, 0.22, 0.15], [0.44, 0.48, 0.28]], r: [0.046, 0.028, 0], ph: 0.6 },
-                { p: [[-0.03, -0.04, 0.03], [-0.24, 0.24, 0.16], [-0.46, 0.52, 0.30]], r: [0.044, 0.026, 0], ph: 2.1 },
-                { p: [[0.02, -0.04, -0.03], [0.18, 0.25, -0.22], [0.36, 0.54, -0.42]], r: [0.042, 0.025, 0], ph: 3.6 },
-                { p: [[-0.02, -0.04, -0.02], [-0.20, 0.22, -0.18], [-0.38, 0.46, -0.35]], r: [0.042, 0.025, 0], ph: 5.0 }
+            const bCol=0x66584b,bTop=0x51483e;
+            const twigs=[
+                {p:[[0.02,-0.04,0.01],[0.13,0.18,0.10],[0.25,0.38,0.20]],r:[0.034,0.022,0],ph:0.6},
+                {p:[[-0.02,-0.04,0.02],[-0.14,0.18,0.10],[-0.27,0.39,0.18]],r:[0.034,0.022,0],ph:2.1},
+                {p:[[0.01,-0.04,-0.02],[0.12,0.18,-0.12],[0.22,0.40,-0.23]],r:[0.032,0.021,0],ph:3.6},
+                {p:[[-0.01,-0.04,-0.02],[-0.12,0.18,-0.11],[-0.23,0.38,-0.20]],r:[0.032,0.021,0],ph:5.0}
             ];
-            for (const t of twigs) bark.addTube(t.p, t.r, 6, { color: bCol, topColor: bTop, bw0: 0, bw1: 0.55, phase: t.ph });
-            const pal = { inner: 0x245a37, mid: 0x3f8444, outer: 0x589e4d, top: 0x76b453, y0: 0.08, y1: 1.05 };
-            const pads = [
-                { x: 0.38, y: 0.48, z: 0.24, rx: 0.44, ry: 0.34, rz: 0.42, n: 13, bp: 0.6, bw: 0.55 },
-                { x: -0.40, y: 0.52, z: 0.26, rx: 0.45, ry: 0.36, rz: 0.42, n: 13, bp: 2.1, bw: 0.55 },
-                { x: 0.30, y: 0.55, z: -0.34, rx: 0.42, ry: 0.35, rz: 0.40, n: 13, bp: 3.6, bw: 0.55 },
-                { x: -0.32, y: 0.46, z: -0.28, rx: 0.42, ry: 0.32, rz: 0.40, n: 13, bp: 5.0, bw: 0.55 },
-                { x: -0.02, y: 0.68, z: 0.02, rx: 0.46, ry: 0.36, rz: 0.44, n: 14, bp: 1.3, bw: 0.65 }
+            for(const t of twigs)bark.addTube(t.p,t.r,6,{color:bCol,topColor:bTop,bw0:0,bw1:0.55,phase:t.ph});
+            const pal={inner:0x1c4a30,mid:0x347340,outer:0x4d9148,top:0x78b653,y0:0.08,y1:0.82};
+            const pads=[
+                {x:0.22,y:0.38,z:0.13,rx:0.34,ry:0.25,rz:0.32,n:12,bp:0.6,bw:0.55},
+                {x:-0.23,y:0.40,z:0.16,rx:0.35,ry:0.26,rz:0.32,n:12,bp:2.1,bw:0.55},
+                {x:0.18,y:0.42,z:-0.20,rx:0.33,ry:0.25,rz:0.31,n:12,bp:3.6,bw:0.55},
+                {x:-0.18,y:0.37,z:-0.17,rx:0.33,ry:0.23,rz:0.30,n:12,bp:5.0,bw:0.55},
+                {x:-0.01,y:0.55,z:0.01,rx:0.37,ry:0.25,rz:0.36,n:13,bp:1.3,bw:0.65}
             ];
-            for (const c of pads) { c.shape = 0.35; c.cardScale = 1.08; crown.addCluster(c, pal, rng); }
+            for(const c of pads){c.shape=0.35;c.cardScale=1.02;crown.addCluster(c,pal,rng);}
         },
 
-        // 9. 芒草叢：外拱翠綠草葉叢＋細長花穗莖稈與柔和米褐羽狀芒穗（高約 1.55m）
+        // 9. 低花草叢：8 片外張細葉，透過共用樹葉材質沿用風擺（每叢 16 三角形）。
         grass(bark, crown, rng, T) {
-            const cStem = 0x8d8765, cStemTop = 0xb5ab88;
             const vFwd = new T.Vector3(), vUp = new T.Vector3(), pBase = new T.Vector3();
             const cA = new T.Color(), cB = new T.Color();
-
-            // 5 支微拱花穗莖稈，頂端直接銜接同相位的 3 片羽狀芒穗卡片
-            for (let k = 0; k < 5; k++) {
-                const ang = (k / 5) * TAU + 0.35 + (rng() - 0.5) * 0.35;
-                const cs = Math.cos(ang), sn = Math.sin(ang);
-                const arch = 0.18 + 0.12 * rng();
-                const topH = 1.16 + 0.24 * rng();
-                const ph = k * 1.25 + 0.4;
-                const tipX = cs * arch, tipZ = sn * arch;
-                bark.addTube(
-                    [[cs * 0.04, -0.03, sn * 0.04], [cs * arch * 0.48, topH * 0.52, sn * arch * 0.48], [tipX, topH, tipZ]],
-                    [0.018, 0.010, 0],
-                    6,
-                    { color: cStem, topColor: cStemTop, bw0: 0, bw1: 1.25, phase: ph }
-                );
-                for (let m = 0; m < 3; m++) {
-                    const pAng = ang + (m - 1) * 0.95 + (rng() - 0.5) * 0.25;
-                    pBase.set(tipX, topH - 0.01, tipZ);
-                    vFwd.set(Math.cos(pAng) * 0.34, 0.94, Math.sin(pAng) * 0.34).normalize();
-                    vUp.set(Math.cos(pAng) * 0.55, 0.72, Math.sin(pAng) * 0.55).normalize();
-                    cA.setHex(0xb8ac8e).multiplyScalar(0.92 + 0.12 * rng());
-                    cB.setHex(0xdad1ba).multiplyScalar(0.94 + 0.10 * rng());
-                    crown.addCard(
-                        pBase, vFwd, vUp, 0.30 + 0.06 * rng(), 0.44 + 0.10 * rng(), 0.05, 0.08, vUp,
-                        [cA, cB],
-                        { bw: 1.25, bp: ph, fw: 0.75, lp: rng() * TAU },
-                        { shape: 3.5, seed: rng() }
-                    );
-                }
-            }
-
-            // 49 片三層噴泉狀外拱修長芒草葉
-            for (let i = 0; i < 49; i++) {
-                const ring = i < 13 ? 0 : (i < 30 ? 1 : 2);
-                const ang = i * 2.39996323 + (rng() - 0.5) * 0.22;
-                const cs = Math.cos(ang), sn = Math.sin(ang);
-                const r0 = (0.04 + ring * 0.085) * (0.85 + 0.35 * rng());
-                const tilt = ring === 0 ? 0.36 : (ring === 1 ? 0.68 : 0.98);
-                pBase.set(cs * r0, 0.01 + ring * 0.015, sn * r0);
-                vFwd.set(cs * tilt, 1.0 - ring * 0.16, sn * tilt).normalize();
-                vUp.set(cs * 0.52, 0.85, sn * 0.52).normalize();
-
-                const shade = 0.88 + 0.20 * rng();
-                cA.setHex(ring === 2 ? 0x356e3b : 0x3e7c42).multiplyScalar(shade * 0.82);
-                cB.setHex(ring === 0 ? 0x88c25a : 0x76b554).multiplyScalar(shade);
-
-                const w = 0.42 + 0.12 * rng();
-                const len = (ring === 0 ? 0.96 : (ring === 1 ? 0.88 : 0.78)) * (0.90 + 0.22 * rng());
-                const ph = (ang % TAU);
-                crown.addCard(
-                    pBase, vFwd, vUp, w, len, w * 0.16, len * (0.16 + ring * 0.11), vUp,
-                    [cA, cB],
-                    { bw: 0.75 + ring * 0.18, bp: ph, fw: 0.95, lp: rng() * TAU },
-                    { shape: 3.0, seed: rng() }
-                );
+            for (let i = 0; i < 8; i++) {
+                const a = i * TAU / 8 + 0.18, len = 0.38 + (i % 4) * 0.025;
+                const bend = a + (i % 2 ? 0.22 : -0.18);
+                pBase.set(0, 0.01, 0);
+                vFwd.set(Math.cos(bend) * 0.62, 0.78 + (i % 3) * 0.06, Math.sin(bend) * 0.62).normalize();
+                vUp.set(Math.cos(a + 0.85) * 0.72, 0.62, Math.sin(a + 0.85) * 0.72).normalize();
+                const greens = [[0x2f7049,0x6da94b],[0x3d8244,0x82b653],[0x4f9a4c,0x9ac65a]][i % 3];
+                cA.setHex(greens[0]);
+                cB.setHex(greens[1]);
+                crown.addCard(pBase, vFwd, vUp, 0.105, len, 0.018, 0.018, vUp, [cA, cB],
+                    { bw: 0.78, bp: a, fw: 0.84, lp: rng() * TAU },
+                    { shape: 3.0, seed: rng() });
             }
         }
     };
@@ -817,18 +773,16 @@ float treeLeafMask105(vec4 lf, out float rel) {
         cedar: 10507, shrub: 10508, grass: 10509
     };
 
-    function getSpeciesGeos(T) {
+    function getSpeciesGeos(T, keys) {
         let map = geoBank.get(T);
-        if (map) return map;
-        map = {};
-        for (let i = 0; i < ORDER.length; i++) {
-            const key = ORDER[i];
+        if (!map) { map = {}; geoBank.set(T, map); }
+        for (const key of keys) {
+            if (map[key]) continue;
             const bark = createBarkCollector(T);
             const crown = createCrownCollector(T);
             SPECIES[key](bark, crown, makeRng(SEEDS[key]), T);
             map[key] = { trunk: bark.build(), crown: crown.build() };
         }
-        geoBank.set(T, map);
         return map;
     }
 
@@ -841,7 +795,8 @@ float treeLeafMask105(vec4 lf, out float rel) {
 
         const wind = (k && k.wind) || (window.Kit105 && window.Kit105.wind) || { time: { value: 0 }, power: { value: 0 } };
         const mats = getMaterials(THREE_REF, wind);
-        const geos = getSpeciesGeos(THREE_REF);
+        const keys = ORDER.filter(key => Array.isArray(spots[key]) && spots[key].length);
+        const geos = getSpeciesGeos(THREE_REF, keys);
         const dummy = new THREE_REF.Object3D();
         const cast = o.castShadow !== false;
         const receive = o.receiveShadow !== false;
