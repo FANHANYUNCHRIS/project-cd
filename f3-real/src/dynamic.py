@@ -1,4 +1,4 @@
-"""Check Kitchen105View anchors against actual triangle intersections, in metres."""
+﻿"""Check Kitchen105View anchors against actual triangle intersections, in metres."""
 from pathlib import Path
 import json
 import numpy as np
@@ -68,4 +68,6 @@ lines.extend([
 '- 生豆液面中心高 .36～.8，進豆面中心高 1.5662～1.87，均只畫上層。散熱豆層繞 (7.85,.755,12.45) 轉，半徑 .375，盤內半徑 .395。攪拌臂半長 .35，高 .80。熱氣由高 .8 起，距豆層頂 .035；煙由煙管頂上方 .01 起。',
 '- 兩處水嘴下緣分別為 .991、1.181，與最上水滴頂相接；表列最低水滴到排水蓋的距離。三格盆外底 .67184，高於櫃底。第一樓咖啡流和蒸氣不屬三樓。',
 '- 此為固定位置、動畫極值和局部幾何抽樣，未載入網站逐幀測試。'])
+exec((root/'src/motion.py').read_text(encoding='utf-8-sig'))
 (root/'out/會動的東西.md').write_text(chr(10).join(lines)+chr(10),encoding='utf8')
+

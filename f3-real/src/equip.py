@@ -47,8 +47,32 @@ def roaster():
         for y in [.88,1.19]:
             B('steel',-.466,.051,.043,.038,.094,y,.006)
             cyl('steel',-.466,.073,.014,.08,y+.007,n=16)
-        hopper(0,-.32,1.4,.37,.48)
-        disc(-.4,-.61,1.34,.118,.1)
+        # Subtract a cavity with a larger pipe recess to retain a 12 mm wall.
+        funnel=L('steel',0,-.32,1.4,[(.1295,0),(.1295,.045),(.364,.445),(.37,.45),(.37,.48)],64)
+        cavity=L('steel',0,-.32,1.4,[(.1184,.048),(.358,.449),(.358,.51)],64)
+        for o,r in [(funnel,.12),(cavity,.132)]:
+            cut(o,-.3,-.32,2*r,2*r,1.39,.55,r-.001)
+        OB.remove(cavity)
+        mod=funnel.modifiers.new('Hollow','BOOLEAN')
+        mod.object=cavity
+        mod.operation='DIFFERENCE'
+        mod.solver='EXACT'
+        bpy.context.view_layer.objects.active=funnel
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cavity,do_unlink=True)
+        disc(0,-.32,1.448,.1184,.002,'dark')
+        disc(-.3,-.32,1.396,.124,.029)
+        for side in [-1,1]:
+            B('dark',side*.541,-.32,.004,.46,.71,.415,.001)
+            B('black',side*.544,-.32,.004,.45,.70,.420,.001)
+            for j in range(9):
+                B('matte',side*.548,-.32,.008,.34,.017,.805+j*.03,.002,2)
+            B('steel',side*.548,-.154,.006,.019,.084,.555,.001)
+        # Discharge throat and folded chute below the rotating bed.
+        B('dark',0,.706,.224,.032,.134,.514,.006)
+        B('steel',0,.771,.228,.144,.012,.507,.003,rot=RX(.20))
+        for side in [-1,1]:
+            B('steel',side*.11,.771,.009,.144,.071,.515,.002,rot=RX(.20))
         L('steel',0,.30,.18,[(.38,0),(.408,.018),(.41,.525),(.416,.531),(.416,.57),(.395,.57),(.39,.52)],64)
         plate=disc(0,.3,.718,.39,.018,'steel',64)
         drill=bmesh.new()
@@ -72,13 +96,13 @@ def dust():
     for y in [.1,.54,1.73]:cyl('steel',6.05,13.775,.388,.034,y,n=56)
     disc(5.85,13.775,1.85,.095,2.5,n=32)
     for y in [1.86,2.9,4.29]:disc(5.85,13.775,y,.108,.044)
-    pts=[(7.45,1.35,11.54),(7.45,1.94,11.54),(7.55,2.24,11.83)]
+    pts=[(7.55,1.35,11.83)]
     for a in np.linspace(0,Q,12):pts.append((7.35+.2*math.cos(a),2.5+.2*math.sin(a),11.83))
     for a in np.linspace(0,Q,12):pts.append((6.25-.2*math.sin(a),2.7,12.03-.2*math.cos(a)))
     for a in np.linspace(0,Q,12):pts.append((6.05,2.5+.2*math.cos(a),13.575+.2*math.sin(a)))
-    pts.append((6.05,1.84,13.775))
+    pts.append((6.05,1.8,13.775))
     loft('steel',[[(x+.11*(u[0]*math.cos(a)+v[0]*math.sin(a)),z+.11*(u[1]*math.cos(a)+v[1]*math.sin(a)),y+.11*(u[2]*math.cos(a)+v[2]*math.sin(a))) for a in np.arange(32)*math.pi/16] for (x,y,z),u,v in pipe_axes(pts)])
-    for y in [1.48,2.43]:disc(7.45 if y<2 else 7.55,11.54 if y<2 else 11.83,y,.123,.04)
+    for y in [1.94,2.43]:disc(7.55,11.83,y,.123,.04)
     for z in [12.06,12.86,13.48]:disc(6.05,z,2.7,.123,.04,t=RX(Q))
     for x in [6.31,7.25]:disc(x,11.83,2.7,.123,.04,t=Matrix.Rotation(Q,4,'Y'))
     for y in [1.86,2.44]:disc(6.05,13.775,y,.123,.04)
@@ -202,10 +226,8 @@ def cold():
 def wet(x,z,w,d,basins,h=.9,a=0):
     start=len(OB)
     deep=len(basins)==3
-    water=z in (10.3,8.225)
     depth=.17 if deep else .149
-    with place(0 if deep or water else x,0 if deep or water else z,0,0 if deep or water else a):
-        cabinet(0,0,w,d,h,0,max(1,round(w/.52)))
+    cabinet(0,0,w,d,h,0,max(1,round(w/.52)))
     # 布林切削在櫃體本地座標完成
     for u,v,s,ang in basins:
         for o in OB[start+1:start+4]:cut(o,u,v,.46*s,.34*s,h-(depth+.021)*s,(depth+.101)*s,.046*s)
@@ -221,9 +243,6 @@ def wet(x,z,w,d,basins,h=.9,a=0):
             T('steel',[(0,.024,ang*.15),(0,tip+.056,ang*.15),(0,tip+.056,0),(0,tip+.006,0)],.016,16)
             disc(0,0,tip,.013,.009,'dark')
             for o in OB[i:]:o.matrix_world=Matrix.Scale(s,4)@o.matrix_world
-        if not (deep or water):
-            for o in OB[i:]:o.matrix_world=Matrix.Translation((x,-z,0))@Matrix.Rotation(a,4,'Z')@o.matrix_world
-    if not (deep or water):return
     for o in OB[start:]:o.matrix_world=Matrix.Translation((x,-z,0))@Matrix.Rotation(a,4,'Z')@o.matrix_world
 def soap(x,z,a):
     with place(x,z,.9,a):
@@ -489,7 +508,8 @@ def building():
     with place(10.225,.132,2.7):frame(5.55,.8)
     for a,b in [(8.65,9.8),(10.85,13)]:box('dark',(a+b)/2,.28,b-a,.24,.8,2.7,0)
     for l,p in [(0,.012),(15.6,15.988)]:
-        wall_run(0,16,l,l+.4,[(3.5,4.85,0,H),(6,13.05,2.8 if l else .9,3.8)],Q)
+        wall_run(0,16,l,l+.4,[(3.5,4.85,0,H),*([(5.035,5.065,0,2.465)] if not l else []),(6,13.05,2.8 if l else .9,3.8)],Q)
+        if not l:B('wall',.07,5.05,.14,.03,2.465,0,0)
         box('wall',l+.095,4.175,.19,1.35,.06,-.06,0)
         box('glass',p,4.175,.024,1.35,.29,-.35,0)
         pane(p,4.175,1.35,0,H,Q)
@@ -503,7 +523,7 @@ def building():
 
     for a,b in [(.4,5.43),(5.87,10.13),(10.57,15.6)]:pane((a+b)/2,14.45,b-a,0,H,d=.03)
     for a,b in [(6.8,7.05),(9.15,9.6),(11.05,11.25),(13.2,13.4)]:wall_run(.4,3.1,a,b,(),Q)
-    wall_run(3.35,5.3,2.5,2.7,(),Q)
+    wall_run(3.35,5.3,2.5,2.7,[(5.035,5.065,0,2.465)],Q)
     wall_run(3.35,5.15,11.05,11.25,(),Q)
     wall_run(.4,15.6,3.1,3.35,[(a,b,0,2.3) for a,b in [(5.8,6.7),(7.75,8.75),(9.8,10.7),(11.75,12.7),(13.95,15.05)]])
     wall_run(.4,2.7,5.3,5.6,[(.9,2,0,2.3)])

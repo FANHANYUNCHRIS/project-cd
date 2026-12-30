@@ -57,6 +57,7 @@ bpy.ops.object.camera_add()
 cam=S.camera=bpy.context.object
 cam.data.type='ORTHO'
 views=[
+('01\u6392\u6c23',7.7,11.83,1.68,1.78,(-.65,-.4,1)),
 ('01烘豆',7.85,12.12,.96,3.45,(.48,-1,.53)),
 ('02集塵',6.36,12.9,2.1,7.45,(-.8,-1,.38)),
 ('03挑豆',6,9.5,.77,3.85,(1,-.45,.65)),
@@ -100,10 +101,10 @@ for name,x,z,y,w,direction in views:
     cam.rotation_euler=(-vec).to_track_quat('-Z','Y').to_euler()
     if k=='00':cam.rotation_euler=(0,0,0)
     cam.data.ortho_scale=w
-    cam.data.clip_start=25-w*.7
-    cam.data.clip_end=25+w*.7
+    cam.data.clip_start=25-(3 if name=='01\u6392\u6c23' else w*.7)
+    cam.data.clip_end=25+(3 if name=='01\u6392\u6c23' else w*.7)
     for label,show,hide in [('原始',old,new),('重建',new,old)]:
         for o in hide:o.hide_render=True
-        for o in show:o.hide_render=k!='00' and (o['item']!=k or (name!='12桌' and o['zone']!=zone(k,x,z)))
+        for o in show:o.hide_render=k!='00' and ((o['item']!=k and not (name=='01\u6392\u6c23' and o['item']=='02')) or (name!='12桌' and o['zone']!=zone(k,x,z)))
         S.render.filepath=str(root/'out/看圖'/(name+label+'.png'))
         bpy.ops.render.render(write_still=True)
