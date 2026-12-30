@@ -4,7 +4,7 @@ const vm = require('vm');
 const { execFileSync } = require('child_process');
 const source = fs.readFileSync(require('path').join(__dirname, 'park.js'), 'utf8');
 const roads = [], trees = [];
-const roadMats = new Set(['asphalt', 'parking', 'paving', 'deck', 'curb', 'tactile']);
+const roadMats = new Set(['asphalt', 'parking', 'paving', 'deck', 'curb', 'tactile', 'water']);
 const fakeBuilder = name => {
   const b = { mat: { river: {} }, box(m,x,y,z,w,h,d,ry=0) { if (roadMats.has(m)) { const c=Math.cos(ry),s=Math.sin(ry),pts=[]; for(const [a,q] of [[-1,-1],[1,-1],[1,1],[-1,1]]) pts.push([x+a*w*c/2+q*d*s/2,z-a*w*s/2+q*d*c/2]); roads.push({m,pts,top:y+h}); } return b; },
     round(m,x,y,z,w,h,d,r,ry=0) { return b.box(m,x,y,z,w,h,d,ry); },
@@ -12,7 +12,7 @@ const fakeBuilder = name => {
     slab(m,pts,y=0,h=0) { if(roadMats.has(m)) roads.push({m,pts,top:y+h}); return b; },
     arc(m,cx,cz,r0,r1,a0,a1,y=0,h=0) { const n=Math.max(6,Math.ceil(Math.abs(a1-a0)*r1)),pts=[]; for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;pts.push([cx+r1*Math.cos(a),cz+r1*Math.sin(a)]);} for(let i=n;i>=0;i--){const a=a0+(a1-a0)*i/n;pts.push([cx+r0*Math.cos(a),cz+r0*Math.sin(a)]);} return b.slab(m,pts,y,h); },
     tube(){return b;}, ball(){return b;}, ring(){return b;}, geo(){return b;}, plan(){return b;}, done(){return {userData:{},children:[],add(){}};},
-    many(label,draw,spots){ if(/^tree-trunk$/.test(label)) trees.push(...spots.map(p=>[p[0],p[2],p[4]||1])); draw(fakeBuilder(label)); return b; }
+    many(label,draw,spots){ if(/^tree-trunk$/.test(label)) trees.push(...spots.map(p=>[p[0],p[2],p[5]||0])); draw(fakeBuilder(label)); return b; }
   }; return b;
 };
 class Attr { constructor(array,itemSize){this.array=array;this.itemSize=itemSize;} }
@@ -24,9 +24,9 @@ context.window.Park105(T,{builder:fakeBuilder,mat:{river:{}}});
 function insidePoly(x,z,p){let yes=false; for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,zi]=p[i],[xj,zj]=p[j],dx=xj-xi,dz=zj-zi,l2=dx*dx+dz*dz,t=l2?Math.max(0,Math.min(1,((x-xi)*dx+(z-zi)*dz)/l2)):0; if(Math.hypot(x-(xi+t*dx),z-(zi+t*dz))<.01)return true; if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)yes=!yes;} return yes;}
 function interiorAt(x,z,r){if(r.circle)return Math.hypot(x-r.circle[0],z-r.circle[1])<r.circle[2]-.01;let yes=false;for(let i=0,j=r.pts.length-1;i<r.pts.length;j=i++){const [xi,zi]=r.pts[i],[xj,zj]=r.pts[j],dx=xj-xi,dz=zj-zi,l2=dx*dx+dz*dz,t=l2?Math.max(0,Math.min(1,((x-xi)*dx+(z-zi)*dz)/l2)):0;if(Math.hypot(x-(xi+t*dx),z-(zi+t*dz))<.01)return false;if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)yes=!yes;}return yes;}
 function surfacesAt(x,z){return roads.filter(r=>r.circle?Math.hypot(x-r.circle[0],z-r.circle[1])<=r.circle[2]:insidePoly(x,z,r.pts));}
-function covered(x,z){return surfacesAt(x,z).length>0;}
-const collisions=trees.filter(([x,z,s])=>covered(x,z));
-if(collisions.length) throw new Error(`樹幹中心落在鋪面內：${collisions.slice(0,8).map(p=>p.slice(0,2).join(',')).join('；')}（共 ${collisions.length} 棵）`);
+function covered(x,z,r=0){return roads.some(q=>{if(q.circle)return Math.hypot(x-q.circle[0],z-q.circle[1])<=q.circle[2]+r;if(insidePoly(x,z,q.pts))return true;if(!r)return false;for(let i=0;i<q.pts.length;i++){const [ax,az]=q.pts[i],[bx,bz]=q.pts[(i+1)%q.pts.length],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz,t=l2?Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2)):0;if(Math.hypot(x-(ax+t*dx),z-(az+t*dz))<=r)return true;}return false;});}
+const collisions=trees.filter(([x,z,r])=>r>0&&covered(x,z,r));
+if(collisions.length) throw new Error(`樹冠／植栽半徑與道路或步道重疊：${collisions.map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)} r=${p[2].toFixed(2)}`).join('；')}（共 ${collisions.length} 叢）`);
 // 每 0.5 公尺走完整段路口、停車場出入口與步道交界，取樣線兩側及中心。
 const paths=[
   ['中央步道／廣場',[-3,64.5],[3,64.5]],['中央步道／環道',[-3,72.2],[3,72.2]],
