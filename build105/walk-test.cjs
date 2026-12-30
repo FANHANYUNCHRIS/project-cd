@@ -1,7 +1,9 @@
 // node build105/walk-test.cjs。沿用實際狀態機，省略幾何與矩陣運算。
 'use strict';
 global.window = {};
-require('./kitchen.js'); require('./crew.js');
+require('./kitchen.js');
+const fs=require('fs'), crewSource=fs.readFileSync(require.resolve('./crew.js'),'utf8').replace('let seed = 10509;', 'let seed = '+(Number(process.env.CREW_SEED)||10509)+';');
+new Function('window',crewSource)(global.window);
 const kit = {builder:()=>({group:{children:[]},many(){},done(){return {};}})};
 class Stub { traverse(){} }
 const T = {Vector3:Stub, Quaternion:Stub, Euler:Stub, Matrix4:Stub};
@@ -11,7 +13,7 @@ const obstacles = [[], [
     [4.25,5.62,11.75,6.37],[4.35,7.9,11.75,8.85],[4.31,6.4,4.39,7.98],[10.75,4.69,12.19,5.13],
     [13.4,5.62,15,6.3],[13.1,8.05,14.6,8.7],[15.05,5.9,15.75,8.6],
     [11.75,8.75,11.95,8.85],[12.95,8.75,15.6,8.85],
-    [13.1,8.88,15.55,9.45],[14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],
+    [14.0,8.88,15.5,9.45],[14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],
     [10.95,10.88,13.2,11.93],[10.3,11.13,10.85,11.68],[.45,10.2,1.02,13.25],
     [.45,13.35,5.8,13.95],[9.8,15.15,10.9,15.45],[9.15,4.45,9.6,5.15],
     [11.28,.44,12.55,.92],[12.58,.44,13.18,1.3],[9.63,.95,10.1,2.75]
@@ -61,7 +63,7 @@ function run(mode, hz) {
     const was={},wasState={},jobs={};
     let selfServeMax=0;
     let min=99,max=0,arrivals=0,entered=0,doorway=0;
-    const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.nextState,p.path?.[p.wp]].join('/');
+    const show=p=>[p.id,p.floor,p.x.toFixed(2),p.y.toFixed(2),p.state||p.phase,p.stage,p.idx,p.route?.[p.idx]?.[0],p.chef?.node,p.chef?.step?.at,p.path?.[p.wp]].join('/');
     for(let tick=1;tick<=1200*hz;tick++){
         if(mode==='switch') {
             info.floor = Math.floor((tick-1)/(hz*300))%2+1;
@@ -133,8 +135,11 @@ function run(mode, hz) {
     if(mode!==2 && !entered) throw Error('一樓沒有進客');
 }
 // 可加參數分批平行跑：node walk-test.cjs 10　20　30　60　switch；不加就全部跑
-const pick=process.argv[2];
-for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) if(!process.argv[3] || +process.argv[3]===mode) run(mode,hz);
-if(!pick || pick==='switch') run('switch',20);
-if(!pick || pick==='close') run('close',20);
+const pick=process.argv[2], envMode=process.env.WALK_MODE;
+if(envMode) run(envMode==='normal'?0:envMode,Number(process.env.WALK_HZ)||20);
+else {
+    for(const hz of [10,20,30,60]) if(!pick || +pick===hz) for(const mode of [0,1,2]) if(!process.argv[3] || +process.argv[3]===mode) run(mode,hz);
+    if(!pick || pick==='switch') run('switch',20);
+    if(!pick || pick==='close') run('close',20);
+}
 console.log('通過，耗時 '+((performance.now()-start)/1000).toFixed(2)+' 秒');

@@ -3,6 +3,27 @@ const fs = require('fs');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const source = fs.readFileSync(require('path').join(__dirname, 'park.js'), 'utf8');
+// Build with the production kit and reject invalid vertex coordinates.
+const threeModule = { exports: {} };
+const threePath = require('path').join(__dirname, 'three.local.js');
+new Function('module', 'exports', 'self', fs.readFileSync(threePath, 'utf8') + ';if(typeof THREE!=="undefined")module.exports=THREE;')
+  .call(globalThis, threeModule, threeModule.exports, globalThis);
+const THREE = Object.keys(threeModule.exports).length ? threeModule.exports : globalThis.THREE;
+const geometryWindow = {}, geometryContext = { window: geometryWindow, THREE, console, Math };
+vm.runInNewContext(fs.readFileSync(require('path').join(__dirname, 'kit.js'), 'utf8'), geometryContext);
+vm.runInNewContext(source, geometryContext);
+const parkGeometry = geometryWindow.Park105(THREE, geometryWindow.Kit105(THREE));
+const invalidGeometry = [];
+parkGeometry.traverse(o => {
+  if (!o.isMesh) return;
+  const position = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+  if (!position) return;
+  for (let i = 0; i < position.array.length; i++) if (!Number.isFinite(position.array[i])) {
+    invalidGeometry.push(`${o.name || '(unnamed)'}[${i}]=${position.array[i]}`);
+    break;
+  }
+});
+if (invalidGeometry.length) throw new Error(`Invalid geometry positions: ${invalidGeometry.slice(0, 12).join('; ')} (${invalidGeometry.length} meshes)`);
 const roads = [], trees = [], decorationSpots = { fruit: [], flower: [], coffee: [] }, bandFlowerSpots = [];
 const roadMats = new Set(['asphalt', 'parking', 'paving', 'deck', 'curb', 'tactile', 'water']);
 const fakeBuilder = name => {
@@ -16,7 +37,7 @@ const fakeBuilder = name => {
   }; return b;
 };
 class Attr { constructor(array,itemSize){this.array=array;this.itemSize=itemSize;} }
-class Geo { setAttribute(){return this;} computeVertexNormals(){return this;} }
+class Geo { setAttribute(){return this;} setIndex(){return this;} computeVertexNormals(){return this;} }
 class Mesh { constructor(){this.name='';} }
 const T={BufferGeometry:Geo,Float32BufferAttribute:Attr,Mesh};
 const context={window:{},Math,Array,console}; vm.runInNewContext(source,context);
@@ -94,3 +115,5 @@ const before=measure(execFileSync('git',['show','HEAD:build105/kit.js'],{cwd:roo
 const after=measure(fs.readFileSync(require('path').join(__dirname,'kit.js'),'utf8'),source);
 if(after.tris>before.tris*1.15||after.calls>before.calls*1.15)throw new Error(`效能超過 15%：三角形 ${before.tris}→${after.tris}；繪圖批次 ${before.calls}→${after.calls}\n${JSON.stringify(after.parts)}`);
 console.log(`0.5m grid ${gridWidth}x${gridDepth}, ${cellMap.size} paved cells; ${sampled} junction samples passed; ${trees.filter(p=>p[2]>0).length} tree/shrub centers clear; grass tufts ${grassSpots.length}, white flower tufts ${bandFlowerSpots.length}, nearest gap ${minPlantGap.toFixed(2)}-${maxPlantGap.toFixed(2)}m, ${grassTris} triangles each; orange fruit, coffee fruit, and shrub flowers <0.06m from leaves; triangles ${before.tris}->${after.tris} (+${((after.tris/before.tris-1)*100).toFixed(2)}%), draw batches ${before.calls}->${after.calls} (+${((after.calls/before.calls-1)*100).toFixed(2)}%).`);
+console.log(`全園區 0.5m 網格 ${gridWidth}×${gridDepth}，${cellMap.size} 格路面／步道最高表面已盤點；${sampled} 個選定接縫與環道樣點通過；${trees.length} 個樹幹中心未落在鋪面；三角形 ${before.tris}→${after.tris}（+${((after.tris/before.tris-1)*100).toFixed(2)}%）、繪圖批次 ${before.calls}→${after.calls}（+${((after.calls/before.calls-1)*100).toFixed(2)}%）。`);
+if (after.calls !== before.calls) console.log(`批次名稱（新增）：${Object.keys(after.parts).filter(k=>!Object.hasOwn(before.parts,k)).join('、') || '同名 mesh 數量增加'}`);

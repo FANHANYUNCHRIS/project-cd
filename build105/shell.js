@@ -100,11 +100,13 @@ window.Shell105 = (T, k) => {
             }
             // 扶手沿踏鼻連線，一路到平台。
             const last=n-1;
-            const point=i=>[start+dir*edge(i),base+(i+1)*step+.9,rail];
-            b.tube('steel',split?[point(0),point(2),point(last)]:[point(0),point(last)],.026,true);
-            for(let i=0;i<=4;i++) {
-                const [x,y]=point(Math.round(last*i/4));
-                b.tube('steel',[[x,y-.94,rail],[x,y,rail]],.018);
+            for(const railZ of [rail,rail+(rail<z?1.15:-1.15)]) {
+                const point=i=>[start+dir*edge(i),base+i*step+.9,railZ];
+                b.tube('steel',split?[point(0),point(2),point(n)]:[point(0),point(n)],.026,true);
+                for(let i=0;i<=4;i++) {
+                    const [x,y]=point(Math.round(n*i/4));
+                    b.tube('steel',[[x,y-.94,railZ],[x,y,railZ]],.018);
+                }
             }
         }
     }
@@ -429,6 +431,12 @@ window.Shell105 = (T, k) => {
         for(const x of [.4,15.57]) b.plan('lightWarm',x,.7,x+.03,15.3,.3,.035);
         for(const y of [.4,15.57]) b.plan('lightWarm',.7,y,15.3,y+.03,.3,.035);
         b.plan('white',9.1,.8,15.1,3,0,1.1);
+        // Roof stair opening side guards; the exit edge stays clear.
+        for(const y of [1.8,3.15]) {
+            b.plan('steel',2.2,y,5.4,y+.06,.02,1.08);
+            b.many('railing post',c=>c.box('steel',0,0,0,.04,1.08,.04),
+                [2.2,3,3.8,4.6,5.4].map(x=>[x-8,.56,y-8+.03]));
+        }
         b.many('散熱',c=>{
             c.cyl('dark',0,0,0,.62,.015);
             c.cyl('white',0,.015,0,.12,.03);

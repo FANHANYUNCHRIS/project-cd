@@ -90,7 +90,10 @@ window.Kitchen105 = function (opt) {
         if (c.i >= list.length) c.i = 0;
         if (!quick && (!c.i || c.kind === 'office')) {
             const key = c.kind === 'roast' ? 'raw' : 'flour';
-            if (c.kind !== 'office' && stock[key] < 1) { c.after = {at:key, t:5, carry:'k_sack', done:() => { stock[key] = CAP[key]; }}; return {at:'store', t:6, hold:['back'], errand:1}; }
+            if (c.kind !== 'office' && stock[key] < 1) {
+                if (locks.back || locks.hall) return {at:'scale', t:4, errand:1};
+                c.after = {at:key, t:5, carry:'k_sack', done:() => { stock[key] = CAP[key]; }}; return {at:'store', t:6, hold:['back','hall'], keepWhileWorking:1, errand:1};
+            }
             if (c.wcIn < 0 && !locks.wc3) { c.wcIn = 330 + rnd()*260; return {at:'wc', t:15 + rnd()*8, hold:['wc3'], hide:1, errand:1}; }
             if (c.bagIn < 0 && !locks.back) { c.bagIn = 300 + rnd()*200; c.after = {at:'desk', t:25, carry:'k_box', sit:1}; return {at:'store', t:6, hold:['back'], errand:1}; }
             if ((c.restIn < 0 || full(c.kind)) && c.kind !== 'office' && !locks.sofa) { c.restIn = 260 + rnd()*200; return {at:c.kind === 'bake' ? 'sofa1' : 'sofa2', t:35, sit:1, hold:['sofa'], errand:1}; }
@@ -114,7 +117,7 @@ window.Kitchen105 = function (opt) {
         if (s.wait && !s.wait()) return false;
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
-        s.done?.(c); if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
+        s.done?.(c); if (s.keepWhileWorking) free(p); if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
     // 有在看三樓：真的走過去。move 是 crew.js 的走路、站定函式
@@ -144,7 +147,7 @@ window.Kitchen105 = function (opt) {
             if (c.path.length) return;
         }
         if (open === false) { c.arrived = true; free(p); return; }
-        if (!c.arrived) { c.arrived = true; free(p, c.step.hold); }
+        if (!c.arrived) { c.arrived = true; free(p, c.step.keepWhileWorking ? undefined : c.step.hold); }
         const s = c.step;
         if (s.hide) { if (!p.hidden && (p.fade -= dt*3) <= 0) { p.fade = 1; p.hidden = true; } if (!p.hidden) { move.idle(p, dt, c.spot.yaw, 0); return; } }
         else { move.idle(p, dt, c.spot.yaw, s.sit || s.wait && !s.wait() ? 0 : 1); if (s.sit && p.walk === 0) p.sit = 1; }

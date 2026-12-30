@@ -36,5 +36,21 @@
             for (const a of [0, Math.PI]) tags.add(x, y + h/2, z + (a ? -.004 : .004), w, h, a, cell(n));
         tags.done(card, '麵包名牌', F1);
         const self = sheet(); self.add(.842, 5.5 + .74, 6.7, .5, .5*72/256, Q, cell('請自行取用')); self.done(card, '自助檯牌', F2);
+
+        // 二樓階梯座後面的白牆：咖啡、麵包、蛋糕三個單色線條圖示，每條線是 [點…, 是否封口]
+        const P = [], S = 1.5, thick = .035, WALL = [7.2, 8.75, 5.615];
+        const stroke = (x, a, b) => {
+            const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy), ux = dx/l*thick/2, uy = dy/l*thick/2;
+            const c = (p, e, n) => [x-8 + p[0]*S + ux*e - uy*n, WALL[1] + p[1]*S + uy*e + ux*n, WALL[2]-8], q = [c(a,-1,1), c(a,-1,-1), c(b,1,-1), c(b,1,1)];
+            for (const n of [0,1,2,0,2,3]) P.push(...q[n]);
+        };
+        const icons = [
+            [[[-.26,.14],[.26,.14],[.2,-.24],[-.2,-.24],1], [[.25,.07],[.37,.05],[.35,-.1],[.225,-.12]], [[-.1,.22],[-.06,.28],[-.1,.34]], [[.08,.22],[.12,.28],[.08,.34]]],
+            [[[-.36,-.2],[-.36,.02],[-.26,.16],[-.1,.22],[.1,.22],[.26,.16],[.36,.02],[.36,-.2],1], [[-.2,.1],[-.12,-.04]], [[-.04,.12],[.04,-.02]], [[.12,.1],[.2,-.04]]],
+            [[[-.32,-.24],[.32,-.24],[.32,.1],[-.32,.1],1], [[-.32,-.07],[.32,-.07]], [[0,.1],[0,.2]], [[-.05,.2],[.05,.2],[.05,.3],[-.05,.3],1]]
+        ];
+        icons.forEach((paths, n) => { for (const p of paths) { const closed = p[p.length-1] === 1, pts = closed ? [...p.slice(0,-1), p[0]] : p; for (let i = 1; i < pts.length; i++) stroke(WALL[0] + (n-1)*1.7, pts[i-1], pts[i]); } });
+        const art = new T.BufferGeometry(); art.setAttribute('position',new T.Float32BufferAttribute(P,3)); art.computeVertexNormals();
+        const wallIcons = new T.Mesh(art,k.mat.dark); wallIcons.name = '二樓牆面線條圖示'; F2.add(wallIcons);
     };
 })();

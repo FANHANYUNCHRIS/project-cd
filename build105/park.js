@@ -105,9 +105,10 @@ window.Park105 = function (T, k) {
     /* ==================== 2. 圓圈車道（中線 76、寬 7）與左右隧道口道路（x=±110） ==================== */
     pArcSym('asphalt', 72.5, 79.5, 0, 180, -0.10, 0.10);
     boxSym('asphalt', 102.0, -0.10, 0, 16.0, 0.10, 7.0);
+    const flareN = qBez(P(79.5, 75), [82.5, 4.3], [94.0, 3.5], 10);
+    const flareS = qBez([94.0, -3.5], [82.5, -4.3], P(79.5, 105), 10);
     {
-        const fN = qBez(P(79.5, 75), [82.5, 4.3], [94.0, 3.5], 10);
-        const fS = qBez([94.0, -3.5], [82.5, -4.3], P(79.5, 105), 10);
+        const fN = flareN, fS = flareS;
         const inner = [];
         for (let i = 1; i < 10; i++) inner.push(P(79.5, 105 - 30 * i / 10));
         slabSym('asphalt', [...fN, ...fS, ...inner], -0.10, 0.10);
@@ -121,12 +122,20 @@ window.Park105 = function (T, k) {
     }
     boxSym('curb', 102.0, 0.0, 3.675, 16.0, 0.10, 0.35);
     boxSym('curb', 102.0, 0.0, -3.675, 16.0, 0.10, 0.35);
-    boxSym('curb', 87.8, -0.22, 0, 8.2, 0.14, 7.8);
-    for (const sz of [-1, 1]) {
-        boxSym('white', 87.8, 0.0, sz * 3.95, 8.2, 0.55, 0.32);
-        boxSym('steel', 87.8, 0.88, sz * 3.95, 8.2, 0.07, 0.14);
-        for (const px of [84.1, 86.0, 87.8, 89.6, 91.5]) {
-            boxSym('black', px, 0.55, sz * 3.95, 0.10, 0.33, 0.10);
+    // 橋面跟隨兩側喇叭口收束，覆蓋河岸至河心的實際車道寬度。
+    const bridgeNorth = flareN.filter(p => p[0] >= 83.7 && p[0] <= 91.9).map(([x,z]) => [x,z + 0.25]);
+    const bridgeSouth = flareS.filter(p => p[0] >= 83.7 && p[0] <= 91.9).map(([x,z]) => [x,z - 0.25]);
+    slabSym('curb', [...bridgeNorth, ...bridgeSouth.reverse()], -0.22, 0.14);
+    for (const side of [bridgeNorth, bridgeSouth]) {
+        for (let j = 1; j < side.length; j++) {
+            const [x0,z0] = side[j - 1], [x1,z1] = side[j];
+            const x = (x0+x1)/2, z = (z0+z1)/2, len = Math.hypot(x1-x0,z1-z0), yaw = -Math.atan2(z1-z0,x1-x0);
+            b.box('white', x, 0.58, z, len, 0.32, 0.32, yaw);
+            b.box('steel', x, 0.91, z, len, 0.07, 0.14, yaw);
+        }
+        for (const i of [...new Set([1, Math.floor(side.length / 3), Math.floor(side.length * 2 / 3), side.length - 2])]) {
+            const [px, pz] = side[i];
+            b.box('black', px, 0.27, pz, 0.10, 0.62, 0.10);
         }
     }
     boxSym('lineY', 96.0, 0.01, 0, 28.0, 0.012, 0.24);
@@ -137,13 +146,13 @@ window.Park105 = function (T, k) {
     pArcSym('curb', 79.5, 79.85, 40.0, 75.0, 0.0, 0.10);
     pArcSym('curb', 79.5, 79.85, 105.0, 180.0, 0.0, 0.10);
     pArcSym('curb', 72.15, 72.5, 2.5, 16.0, 0.0, 0.10);
-    // 半徑 3 公尺的轉角同時與直線車道、環道內緣相切。
+    // 6m rounded corners connect the straight approach to the half-ring.
     const mouth = (z, side) => {
-        const r = 3, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
+        const r = 6, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
         const cx = Math.sqrt((72.5 - r) ** 2 - cz ** 2);
         const start = side > 0 ? 180 : 0;
-        const curve = radius => Array.from({length: 13}, (_, i) =>
-            P(radius, start + (angle - start) * i / 12, cx, cz));
+        const curve = radius => Array.from({length: 17}, (_, i) =>
+            P(radius, start + (angle - start) * i / 16, cx, cz));
         const edge = curve(r);
         slabSym('curb', [[48, z], ...edge, ...curve(r - 0.35).reverse(), [48, z + side * 0.35]], 0, 0.10);
         return { angle, edge };
@@ -508,7 +517,7 @@ window.Park105 = function (T, k) {
     boxSym('paving', 33.5, -0.07, 29.0, 6.0, 0.08, 30.0);
     boxSym('paving', 45.25, -0.07, 23.0, 5.5, 0.08, 15.0);
     boxSym('paving', 45.25, -0.07, 40.2, 5.5, 0.08, 5.2);
-    for (const gz of [16.75, 19.25, 21.75, 24.25, 26.75, 29.25, 38.95, 41.45]) {
+    for (const gz of [16.75, 19.25, 21.75, 29.25, 38.95, 41.45]) {
         boxSym('turf', 45.05, 0.010, gz, 4.9, 0.008, 2.3);
     }
     for (const gz of [27.75, 30.25, 32.75]) {
@@ -530,14 +539,15 @@ window.Park105 = function (T, k) {
     }
 
     boxSym('paving', 33.5, 0.010, 25.1, 6.0, 0.010, 2.4);
+    boxSym('paving', 43.75, 0.010, 25.1, 2.5, 0.010, 2.4);
     for (let k = 0; k < 6; k++) {
         boxSym('lineW', 36.95 + k * 0.95, 0.010, 25.1, 0.50, 0.012, 2.1);
     }
     // 兩端警示帶與斑馬線同寬，貼齊人行鋪面並低於標線頂面。
-    boxSym('tactile', 35.85, 0.012, 25.1, 0.60, 0.012, 3.0);
-    boxSym('tactile', 43.15, 0.012, 25.1, 0.60, 0.012, 3.0);
+    boxSym('tactile', 35.85, 0.012, 25.1, 0.60, 0.012, 2.1);
+    boxSym('tactile', 43.15, 0.012, 25.1, 0.60, 0.012, 2.1);
 
-    for (const lz of [15.5, 18.0, 20.5, 23.0, 25.5, 28.0, 30.5, 37.6, 40.1, 42.6]) {
+    for (const lz of [15.5, 18.0, 20.5, 23.0, 28.0, 30.5, 37.6, 40.1, 42.6]) {
         boxSym('lineW', 45.25, 0.012, lz, 5.4, 0.012, 0.16);
     }
     const evSpots = [];
@@ -552,11 +562,11 @@ window.Park105 = function (T, k) {
     boxSym('lineW', 30.6, 0.022, 19.65, 0.16, 0.012, 3.5);
     for (const sgn of [1, -1]) {
         const wx = sgn * 33.5;
-        pArc('lineW', 0.55, 0.72, 20, 290, 0.022, 0.012, wx, 19.85);
-        b.cyl('lineW', wx, 0.022, 18.85, 0.22, 0.012, 0.22, 12);
-        b.box('lineW', wx, 0.022, 19.45, 0.16, 0.012, 0.75);
-        b.box('lineW', wx + sgn * 0.35, 0.022, 19.75, 0.65, 0.012, 0.15);
-        b.box('lineW', wx + sgn * 0.62, 0.022, 20.10, 0.15, 0.012, 0.60);
+        pArc('lineW', 0.55, 0.72, sgn > 0 ? -200 : -380, sgn > 0 ? 70 : -110, 0.022, 0.012, wx, 19.85);
+        b.cyl('lineW', wx + sgn * 0.50, 0.022, 19.85, 0.22, 0.012, 0.22, 12);
+        b.box('lineW', wx + sgn * 0.40, 0.022, 19.45, 0.75, 0.012, 0.16);
+        b.box('lineW', wx + sgn * 0.10, 0.022, 19.75, 0.15, 0.012, 0.65);
+        b.box('lineW', wx - sgn * 0.25, 0.022, 20.10, 0.60, 0.012, 0.15);
     }
     boxSym('lineY', 33.5, 0.012, 23.85, 5.9, 0.012, 0.14);
     for (let k = 0; k < 6; k++) {
@@ -589,6 +599,19 @@ window.Park105 = function (T, k) {
 
     /* ==================== 11. 公車站四個（內圈兩站、外圈兩站，完全左右對稱，候車亭合併進靜態材質） ==================== */
     const shelterSpots = [];
+    // 月台兩端接人行步道的 1.5m 緩坡，底部與周圍鋪面齊平。
+    const stopRamp = (radius, deg, mirror, extend) => {
+        const a = deg * D, endpoint = P(radius, deg), tx = Math.cos(a) * extend * 0.75 * mirror, tz = -Math.sin(a) * extend * 0.75;
+        const rx = Math.sin(a) * mirror, rz = Math.cos(a), half = 0.75, rise = 0.12;
+        const pos = [];
+        for (const along of [-1, 1]) for (const across of [-half, half]) {
+            const x = endpoint[0] * mirror + tx * (along + 1) + rx * across, z = endpoint[1] + tz * (along + 1) + rz * across;
+            const h = along < 0 ? rise : 0;
+            pos.push(x, 0.02, z, x, 0.02 + h, z);
+        }
+        const idx = [1,3,7,1,7,5, 0,6,4,0,4,2, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,2,3,0,3,1, 4,5,7,4,7,6];
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.geo('deck', g);
+    };
     {
         const bayInPts = [
             P(72.5, 16), P(69.5, 22),
@@ -604,6 +627,7 @@ window.Park105 = function (T, k) {
         pArcSym('lineY', 68.95, 69.20, 22, 34, 0.14, 0.012);
         const [sx, sz] = P(67.95, 28);
         pushSym(shelterSpots, sx, 0.14, sz, 28 * D, 1);
+        for (const mirror of [-1, 1]) for (const end of [21.5, 34.5]) stopRamp(68.175, end, mirror, end === 21.5 ? -1 : 1);
     }
     {
         const bayOutPts = [
@@ -620,6 +644,7 @@ window.Park105 = function (T, k) {
         pArcSym('lineY', 82.60, 82.85, 22, 34, 0.14, 0.012);
         const [sx, sz] = P(83.35, 28);
         pushSym(shelterSpots, sx, 0.14, sz, (28 + 180) * D, 1);
+        for (const mirror of [-1, 1]) for (const end of [21.5, 34.5]) stopRamp(83.325, end, mirror, end === 21.5 ? -1 : 1);
     }
     for (const [sx, sy, sz, sry] of shelterSpots) {
         const q = at(sx, sy, sz, sry);
@@ -631,12 +656,12 @@ window.Park105 = function (T, k) {
         q.box('light', 0, 2.62, 0.25, 5.8, 0.03, 0.12);
         q.box('glass', -1.6, 0.15, -0.55, 2.95, 2.40, 0.04);
         q.box('glass', 1.6, 0.15, -0.55, 2.95, 2.40, 0.04);
-        q.box('black', -3.05, 0.20, 0.15, 0.12, 2.25, 1.15);
-        q.box('glass', -2.98, 0.75, 0.15, 0.02, 1.35, 0.85);
-        q.box('light', -2.97, 2.02, 0.15, 0.02, 0.08, 0.78);
-        q.box('black', 3.05, 0.20, 0.15, 0.12, 2.25, 1.15);
-        q.box('glass', 2.98, 0.75, 0.15, 0.02, 1.35, 0.85);
-        q.box('light', 2.97, 2.02, 0.15, 0.02, 0.08, 0.78);
+        q.box('black', -3.05, 0.20, -0.20, 0.12, 2.25, 0.65);
+        q.box('glass', -2.98, 0.75, -0.20, 0.02, 1.35, 0.54);
+        q.box('light', -2.97, 2.02, -0.20, 0.02, 0.08, 0.48);
+        q.box('black', 3.05, 0.20, -0.20, 0.12, 2.25, 0.65);
+        q.box('glass', 2.98, 0.75, -0.20, 0.02, 1.35, 0.54);
+        q.box('light', 2.97, 2.02, -0.20, 0.02, 0.08, 0.48);
         q.round('white', 0, 0.42, -0.22, 4.4, 0.06, 0.44, 0.05);
         q.box('steel', -1.6, 0, -0.22, 0.08, 0.42, 0.34);
         q.box('steel', 1.6, 0, -0.22, 0.08, 0.42, 0.34);
@@ -727,12 +752,23 @@ window.Park105 = function (T, k) {
     const allCars = [...carWhite, ...carGrey, ...carBlack];
     for (const [cx, cy, cz, cry] of allCars) {
         const q = at(cx, cy, cz, cry);
-        q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
+        if (T.Shape && T.ExtrudeGeometry) {
+            const glass = new T.Shape();
+            glass.moveTo(-1.55, 0.78); glass.lineTo(-1.12, 1.08); glass.quadraticCurveTo(-0.96, 1.27, -0.64, 1.27);
+            glass.lineTo(0.56, 1.27); glass.quadraticCurveTo(0.86, 1.27, 1.10, 1.08); glass.lineTo(1.55, 0.80); glass.closePath();
+            const pane = new T.ExtrudeGeometry(glass, { depth: 1.48, bevelEnabled: false, curveSegments: 5 });
+            pane.translate(0, 0, -0.74); pane.rotateY(Math.PI / 2); pane.rotateY(cry); pane.translate(cx, cy, cz);
+            b.geo('glass', pane);
+        } else q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
         q.box('light', 0, 0.46, 2.24, 1.42, 0.06, 0.06);
         q.box('red', 0, 0.52, -2.24, 1.46, 0.06, 0.06);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
+        for (const wx of [-0.84, 0.84]) {
+            for (const wz of [-1.42, 1.40]) {
+                if (T.CylinderGeometry) {
+                    const hub = new T.CylinderGeometry(0.18, 0.18, 0.24, 10).rotateZ(Math.PI / 2).rotateY(cry);
+                    hub.translate(cx + wx * Math.cos(cry) + wz * Math.sin(cry), cy + 0.33, cz - wx * Math.sin(cry) + wz * Math.cos(cry));
+                    b.geo('steel', hub);
+                } else q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
             }
         }
     }
@@ -752,14 +788,21 @@ window.Park105 = function (T, k) {
     }
 
     for (const mz of [35.6, 38.0, 40.4]) pushSym(motoSpots, 31.6, 0.015, mz, Math.PI / 2, 1);
-    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, -Math.PI / 2, 1);
+    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, Math.PI / 2, 1);
     for (const [mx, my, mz, mry] of motoSpots) {
         const q = at(mx, my, mz, mry);
-        q.box('black', 0, 0.64, -0.20, 0.36, 0.12, 0.72);
         q.box('black', 0, 0.58, 0.52, 0.14, 0.44, 0.14);
         q.box('black', 0, 0.98, 0.50, 0.62, 0.05, 0.06);
-        q.box('black', 0, 0.0, -0.52, 0.16, 0.36, 0.42);
-        q.box('black', 0, 0.0, 0.54, 0.16, 0.36, 0.42);
+        q.round('black', 0, 0.67, -0.43, 0.28, 0.12, 0.56, 0.05);
+        b.box('light', mx + 0.78 * Math.sin(mry), my + 0.91, mz + 0.78 * Math.cos(mry), 0.20, 0.09, 0.06, mry);
+        for (const wz of [-0.62, 0.62]) {
+            if (T.CylinderGeometry) {
+                const wheel = new T.CylinderGeometry(0.31, 0.31, 0.13, 12);
+                wheel.rotateZ(Math.PI / 2); wheel.rotateY(mry);
+                wheel.translate(mx + wz * Math.sin(mry), my + 0.31, mz + wz * Math.cos(mry));
+                b.geo('black', wheel);
+            } else q.box('black', 0, 0.0, wz, 0.16, 0.36, 0.42);
+        }
     }
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
@@ -1012,26 +1055,59 @@ window.Park105 = function (T, k) {
         c.box('white', 0, 0.06, 0, 0.22, 1.22, 0.14);
     }, evSpots);
 
-    // 極簡電動轎車：共用車艙輪胎（1 批）＋白、灰、霧黑三色車身（3 批）
+    // 極簡電動轎車：固定車與 life.js 共用同一套尺寸輪廓；原有底盤／車身批次不變。
+
+    const carProfile = (glass = false) => {
+        const s = new T.Shape();
+        if (glass) {
+            s.moveTo(-1.55, 0.79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-0.92, 1.29, -0.60, 1.29);
+            s.lineTo(0.58, 1.29); s.quadraticCurveTo(0.88, 1.28, 1.10, 1.08); s.lineTo(1.55, 0.79); s.closePath();
+        } else {
+            s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.55, 0.79); s.lineTo(-1.55, 0.79); s.lineTo(-2.10, 0.60); s.closePath();
+        }
+        const width = glass ? 1.62 : 1.84;
+        const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false, curveSegments: 5 });
+        g.translate(0, 0, -width / 2); g.rotateY(Math.PI / 2); return g;
+    };
     many('car-base', c => {
-        c.box('black', 0, 0.70, -0.15, 1.54, 0.44, 2.35);
-        for (const wx of [-0.86, 0.86]) {
-            for (const wz of [-1.38, 1.42]) {
-                c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
-            }
+        c.box('black', 0, 0.24, 0, 1.46, 0.18, 3.10);
+        if (T.Shape && T.ExtrudeGeometry) c.geo('black', carProfile(true));
+        else c.box('black', 0, 1.0, 0, 1.62, 0.42, 2.85);
+        for (const wx of [-0.84, 0.84]) for (const wz of [-1.42, 1.40]) {
+            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.30, 0.30, 0.22, 14).rotateZ(Math.PI/2).translate(wx, 0.30, wz));
+            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.60);
         }
     }, allCars);
     const makeCarBody = bodyMat => c => {
-        c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32);
-        c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85);
+        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box('glass', 0, 0.98, -0.03, 1.62, 0.42, 2.85); c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18); return; }
+        c.geo(bodyMat, carProfile(false));
+        c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18);
+        for (const x of [-0.80, 0.80]) for (const z of [-1.15, 1.12]) c.box(bodyMat, x, 1.03, z, 0.055, 0.48, 0.07);
     };
     many('car-white', makeCarBody('white'), carWhite);
+    for (const [x, y, z, yaw] of carWhite) at(x, y, z, yaw).box('red', 0, 0.59, -2.211, 1.22, 0.045, 0.018);
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
 
-    // 極簡電動機車（1 批，座墊車輪併入靜態批次）
+    // Integrated step-through scooter with a low saddle and a rounded shell.
     many('scooter', c => {
-        c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
+        if (T.Shape && T.ExtrudeGeometry) {
+            const s = new T.Shape();
+            s.moveTo(-0.84, 0.27); s.quadraticCurveTo(-0.68, 0.31, -0.55, 0.46);
+            s.lineTo(-0.48, 0.83); s.quadraticCurveTo(-0.42, 0.94, -0.31, 0.90);
+            s.lineTo(-0.23, 0.48); s.lineTo(0.24, 0.42); s.quadraticCurveTo(0.42, 0.43, 0.55, 0.52);
+            s.quadraticCurveTo(0.79, 0.56, 0.84, 0.38); s.quadraticCurveTo(0.82, 0.27, 0.70, 0.27); s.closePath();
+            const shell = new T.ExtrudeGeometry(s, {depth:0.42, bevelEnabled:false, curveSegments:5});
+            shell.translate(0, 0, -0.21); shell.rotateY(Math.PI / 2); c.geo('white', shell);
+        } else c.box('white', 0, 0.28, 0, 0.42, 0.38, 1.62);
+        c.box('white', 0, 0.482, -0.30, 0.34, 0.10, 0.76);
+        for (const z of [-0.72, 0.72]) {
+            if (T.CylinderGeometry) c.geo('white', new T.CylinderGeometry(0.21, 0.21, 0.12, 14).rotateZ(Math.PI/2).translate(0, 0.21, z));
+            else c.box('white', 0, 0.21, z, 0.12, 0.42, 0.42);
+        }
+        c.box('white', 0, 0.98, -0.48, 0.48, 0.045, 0.045);
     }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
