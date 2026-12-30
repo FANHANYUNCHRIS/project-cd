@@ -226,6 +226,7 @@ function start() {
         for (const [m,c] of wet) m.color.copy(c).multiplyScalar(1-.28*wetness);
         for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
         kit.mat.screen.emissiveIntensity=open ? .5 : .02;
+        if (kit.mat.menu) kit.mat.menu.emissiveIntensity=open ? .95 : 0;
         if (walls.has(kit.mat.screen)) walls.get(kit.mat.screen).emissiveIntensity=kit.mat.screen.emissiveIntensity;
         for (const m of [kit.mat.light, kit.mat.lightWarm]) walls.get(m).emissiveIntensity = m.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
