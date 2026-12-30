@@ -577,7 +577,7 @@ function start() {
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
-        if(window.Kitchen105View){kitchenView=Kitchen105View(T,kit,crew.live.kitchen);scene.add(kitchenView.root);}
+        if(window.Kitchen105View){kitchenView=Kitchen105View(T,kit,crew.live.kitchen);scene.add(kitchenView.root);inside.F1.add(kitchenView.counter);}
         if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
         if(shadows.done)splitMaterials();
     }

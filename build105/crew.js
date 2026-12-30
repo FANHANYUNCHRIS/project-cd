@@ -70,7 +70,7 @@ window.Crew105 = function (T, opts) {
         // 1 樓結帳：櫃檯內側前排，結帳和左邊取餐
         cashier: [[6.40, 7.52, 0, 9]],
         // 1 樓咖啡製作：後排機器和蛋糕櫃後面，不走進結帳的位置
-        barista: [[6.55, 6.86, PI, 6], [8.40, 6.86, PI, 3.2], [9.90, 6.86, PI, 3], [9.40, 7.50, 0, 3.4], [7.90, 6.86, 0, 0]],
+        barista: [[6.55, 6.86, PI, 6], [8.40, 6.86, PI, 3.2], [9.90, 6.86, PI, 3], [9.40, 6.86, PI, 3.4], [7.90, 6.86, 0, 0]],
         // 乙負責飲料與補貨；3 樓三位走哪裡由 kitchen.js 照流程決定
         baker: [[14.35, 8.42, Q, 3]], roaster: [[6.50, 8.70, -Q, 3]], office: [[3.30, 8.33, 0, 3, 1]]
     };
@@ -892,7 +892,11 @@ window.Crew105 = function (T, opts) {
     }
 
     // 支援同事：配合機器人補貨時走這套，平常走自己的路線
-    function helperGo(job, path) { helper.job = job; helper.path = path || HELP[job]; helper.wp = 0; helper.timer = 0; helper.held = 0; }
+    // 人還在櫃檯裡面（剛做完飲料）就先沿後排走出來，再接原本的路
+    function helperGo(job, path) {
+        path = path || HELP[job];
+        if (helper.x < 11.7 && helper.y < 7.7 && path[0][0] > 11.7) path = [...(helper.x < 6.6 && helper.y > 6.95 ? [[6.55, 6.86]] : []), [11.95, 6.80], [12.60, 7.20], ...path];
+        helper.job = job; helper.path = path; helper.wp = 0; helper.timer = 0; helper.held = 0; }
     function helperTake() {                                 // 從機器人拿一盤，去缺貨的那一區
         helper.zone = robot.zones.shift(); helper.load = robot.cargo[helper.zone] || 0; delete robot.cargo[helper.zone]; helper.carry = 'load';
         helperGo('drops', HELP[helper.zone]);
@@ -928,7 +932,7 @@ window.Crew105 = function (T, opts) {
             if (o.wait > 45) { o.status='expired'; drinkStats.expired++; }
         }
         if (!activeDrink) for (let i=drinkOrders.length-1;i>=0;i--) if (drinkOrders[i].status==='expired') drinkOrders.splice(i,1);
-        const canPauseForDrink = !p.job || p.job==='met' || p.job==='meet' || (p.job==='back' && p.path && p.wp>=p.path.length);
+        const canPauseForDrink = (!p.job || p.job==='met' || p.job==='meet' || (p.job==='back' && p.path && p.wp>=p.path.length));
         if (activeDrink || (canPauseForDrink && drinkOrders.length)) {
             if (!activeDrink) {
                 activeDrink=drinkOrders.shift(); drinkStage=0; drinkTimer=0; activeDrink.status='making';
@@ -950,7 +954,7 @@ window.Crew105 = function (T, opts) {
                     if (o.status!=='expired') { o.status='ready'; drinkStats.ready++; drinkStats.waitSum+=o.wait; live.drinksMade=(live.drinksMade||0)+1; }
                     rinseCount++;
                     activeDrink=null; kitchen.m.coffee=kitchen.m.steam=0; p.carry=''; p.work=0; p.act='phone';
-                    p.job=p.drinkReturn; p.drinkReturn='';
+                    p.job=p.drinkReturn; p.drinkReturn=''; if(p.job==='meet')helperGo('meet');
                 }
                 drinkStage++;
             }
@@ -1201,7 +1205,7 @@ window.Crew105 = function (T, opts) {
         }
         p.speed=.9;p.cashierMode='idle';p.cashierTimer=(p.cashierTimer||0)+dt;
         if(p.cashierTimer>=9){p.cashierTimer-=9;p.cashierWipe=3;}
-        if(!walkTo(p,[p.cashierWipe>0?6.05:6.40,7.52],dt)){p.work=0;return;}
+        if(!walkTo(p,[p.cashierWipe>0?6.75:6.40,7.52],dt)){p.work=0;return;}
         p.yaw=0;p.walk=0;
         if(p.cashierWipe>0){p.cashierWipe-=dt;p.work=1;p.carry='cloth';p.act='wipe';}else{p.work=0;p.carry='';p.act='phone';}
     }
@@ -1333,7 +1337,7 @@ window.Crew105 = function (T, opts) {
         walk(p, t, dt) {
             const tx=Array.isArray(t)?t[0]:t.x, ty=Array.isArray(t)?t[1]:t.y, dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy), step=Math.min(d,p.speed*dt);
             const wcSofaConflict=o=>((p.chef?.step?.at==='wc'&&o.chef?.step?.at==='sofa2')||(p.chef?.step?.at==='sofa2'&&o.chef?.step?.at==='wc'));
-            if(d>.001&&chefRoom.some(o=>o!==p&&o.floor===p.floor&&!o.inLift&&wcSofaConflict(o)&&Math.hypot(p.x+dx/d*step-o.x,p.y+dy/d*step-o.y)<.42)){p.walk=Math.max(0,p.walk-dt*6);return false;}
+            if(d>.001&&chefRoom.some(o=>o!==p&&o.id<p.id&&o.floor===p.floor&&!o.inLift&&wcSofaConflict(o)&&Math.hypot(p.x+dx/d*step-o.x,p.y+dy/d*step-o.y)<.42)){p.walk=Math.max(0,p.walk-dt*6);return false;}
             return walkTo(p,t,dt);
         },
         idle, coming: () => shift.mode === 'come'
@@ -1421,9 +1425,11 @@ window.Crew105 = function (T, opts) {
         if (g.qSlot >= 0 && F1_QUEUE[g.qSlot].taken === g.id) F1_QUEUE[g.qSlot].taken = -1;
         g.qSlot = -1;
     }
+    // 取餐點一次一位：先做好的先領，只買麵包的排在領飲料的後面
     function pickupBusy(g) {
+        const done = o => o.state === 'waitingDrink' && o.drinkOrder && o.drinkOrder.status !== 'queued' && o.drinkOrder.status !== 'making';
         return guests.some(o => o.active && o !== g && o.floor === 1 &&
-            (o.state === 'atPickup' || (o.state === 'walk' && o.nextState === 'atPickup')));
+            (o.state === 'atPickup' || (o.state === 'walk' && o.nextState === 'atPickup') || (done(o) && !(done(g) && (g.drinkOrder.id || 0) < (o.drinkOrder.id || 0)))));
     }
 
     // 走道交會時先到者先走，後到者停步。
@@ -1699,7 +1705,7 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'atCheckout') {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if (!g.ordered && g.timer < 1.8) {               // 沒拿東西的一定點蛋糕，其他人有時加點
-                g.ordered = true; checkoutStats.visits++; if (rnd() < .70) queueDrink(g);
+                g.ordered = true; checkoutStats.visits++; if (rnd() < .50) queueDrink(g);
                 if (!g.items || rnd() < .4) { const cakeX=[8.0,9.35,10.8][Math.floor(rnd()*3)]; if(takeGoods('cake',cakeX,8.5,1+Math.floor(rnd()*2.4)).length) g.cakeAt=cakeX; }
                 if (g.carry === 'hold' || g.carry === 'shop') { g.carry = ''; g.picks = []; }        // 整盤交給店員裝袋，餐盤夾子收走
             }
@@ -1714,7 +1720,7 @@ window.Crew105 = function (T, opts) {
                 if (wPick >= 0) {
                     F1_WAIT[wPick].taken = g.id;
                     g.wSlot = wPick;
-                    setGuestPath(g, [...F1_PICKUP_ROUTE.slice(0, 2), F1_WAIT[wPick].pos], 'arriveWait');
+                    setGuestPath(g, [...F1_PICKUP_ROUTE.slice(0, 2), [F1_WAIT[wPick].pos[0], 11.10], F1_WAIT[wPick].pos], 'arriveWait');  // 走後排再進等候位，不從別人身邊擠過
                 }
             }
         } else if (g.state === 'arriveWait') {
@@ -1726,7 +1732,7 @@ window.Crew105 = function (T, opts) {
             const ready=order?.status==='ready';
             if ((ready || order?.status==='expired') && !pickupBusy(g)) { if (order && ready) order.status='served';
                 if (g.wSlot >= 0) { F1_WAIT[g.wSlot].taken = -1; g.wSlot = -1; }
-                setGuestPath(g, [F1_PICKUP], 'atPickup');
+                setGuestPath(g, [[g.x, 9.48], F1_PICKUP], 'atPickup');
                 g.timer = 1.1;
             }
         } else if (g.state === 'atPickup') {
