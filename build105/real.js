@@ -1,4 +1,4 @@
-/* 一樓細緻模型（測試中，網址加 ?f1=new 才會載入）。檔案由分支 claude/f1-real 的 f1-real/preview/site.py 從 Blender 轉出。
+/* 一樓細緻模型（v119 起正式使用；手機、平板還沒實測，先用原本的，網址加 ?f1=new 可試。加 ?f1=old 看原本的）。檔案由分支 claude/f1-real 的 f1-real/preview/site.py 從 Blender 轉出。
    外殼、設備用店裡原本的材質，白天晚上、打烊、剖面都跟著原本的規則；商品合成一塊，客人拿走時只收掉那一件的面。
    從建築外面看時設備用原本的簡單版，進一樓才換細的。 */
 window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) {
