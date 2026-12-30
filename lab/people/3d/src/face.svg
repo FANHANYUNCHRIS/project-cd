@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-850 -5900 1700 1700" width="2048" height="2048">
+<defs>
+<radialGradient id="blush"><stop offset="0" stop-color="#f29a8e" stop-opacity=".62"/><stop offset=".55" stop-color="#f4a89c" stop-opacity=".3"/><stop offset="1" stop-color="#f4a89c" stop-opacity="0"/></radialGradient>
+<linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1712"/><stop offset=".45" stop-color="#5b382b"/><stop offset=".8" stop-color="#9a6a50"/><stop offset="1" stop-color="#c39a7c"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc3c6"/><stop offset=".4" stop-color="#fbf6f3"/><stop offset="1" stop-color="#fffdfb"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a58f" stop-opacity=".75"/><stop offset="1" stop-color="#e2a58f" stop-opacity="0"/></linearGradient>
+<clipPath id="open"><path d="M172-4893C196-4962 262-5008 340-5008C424-5008 490-4966 520-4890C500-4808 440-4752 344-4746C256-4746 196-4808 172-4893Z"/></clipPath>
+<g id="eye">
+ <g clip-path="url(#open)"><rect x="150" y="-5030" width="400" height="300" fill="url(#white)"/>
+  <ellipse cx="328" cy="-4884" rx="112" ry="138" fill="#24120e"/><ellipse cx="328" cy="-4884" rx="102" ry="128" fill="url(#iris)"/>
+  <ellipse cx="328" cy="-4892" rx="42" ry="62" fill="#1d0e0b"/>
+  <ellipse cx="328" cy="-4796" rx="62" ry="26" fill="#e0bb9b" opacity=".55"/>
+  <path d="M160-5030H540V-4950C450-4992 240-4992 160-4930Z" fill="#1c0f10" opacity=".38"/></g>
+ <path d="M160-4880C184-4968 254-5030 345-5032C440-5032 506-4990 540-4932C552-4930 562-4936 572-4944C568-4914 556-4894 538-4882L524-4868C502-4926 430-4974 342-4972C262-4972 208-4934 176-4884C172-4874 162-4872 160-4880Z" fill="#1d1213"/>
+ 
+ <path d="M236-4758C290-4732 392-4730 462-4778C484-4794 500-4816 510-4840C502-4796 474-4756 430-4738C360-4714 280-4724 236-4758Z" fill="#6d443b"/>
+ <path d="M214-5042C280-5082 400-5088 482-5044" fill="none" stroke="#b9796a" stroke-width="9" stroke-linecap="round"/>
+ <path d="M168-5150C250-5184 400-5196 520-5136C410-5170 270-5164 172-5134C162-5132 158-5144 168-5150Z" fill="#3a2826"/>
+</g></defs>
+<rect x="-850" y="-5900" width="1700" height="1700" fill="#fbe3d3"/>
+<rect x="-850" y="-5900" width="1700" height="620" fill="#e9b7a2"/><rect x="-850" y="-5280" width="1700" height="330" fill="url(#top)"/>
+<ellipse cx="-405" cy="-4625" rx="150" ry="112" fill="url(#blush)"/><ellipse cx="405" cy="-4625" rx="150" ry="112" fill="url(#blush)"/>
+<use xlink:href="#eye" transform="translate(4 -590) scale(1 .88)"/><use xlink:href="#eye" transform="translate(-4 -590) scale(-1 .88)"/>
+<g fill="#fff"><ellipse cx="290" cy="-4925" rx="28" ry="31"/><ellipse cx="368" cy="-4826" rx="14" ry="17" opacity=".9"/><ellipse cx="-366" cy="-4925" rx="28" ry="31"/><ellipse cx="-288" cy="-4826" rx="14" ry="17" opacity=".9"/></g>
+<path d="M-6-4694Q6-4680 16-4692" fill="none" stroke="#cf8172" stroke-width="11" stroke-linecap="round"/>
+<path d="M-92-4538C-50-4514 50-4514 92-4538" fill="none" stroke="#a04f46" stroke-width="13" stroke-linecap="round"/>
+<path d="M-34-4484Q0-4474 34-4484" fill="none" stroke="#e5a593" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+</svg>
