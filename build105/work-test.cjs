@@ -15,9 +15,10 @@ const breadProof=k.traceStats['bake:proof:bread']||0;
 if(trace.some(e=>e.station==='proof'&&e.product==='cakes'))fail('cake entered proof box');
 const cooledCake=trace.findIndex(e=>e.station==='oven'&&e.product==='cakes'), decoratedCake=trace.findIndex(e=>e.station==='decor'&&e.product==='cakes');
 if(decoratedCake<0||cooledCake<0||decoratedCake<cooledCake)fail('cake frosting happened before cooling');
-const proofStart=trace.find(e=>e.station==='proof1-start'),proofDone=trace.find(e=>e.station==='proof1-done');
+const proofStart=trace.find(e=>e.station==='proof1-start'),proofDone=trace.find(e=>e.time>proofStart?.time&&e.station==='proof1-done');
 if(!proofStart||!proofDone||proofDone.time-proofStart.time<39.95)fail('bread proof1 did not run for 40 seconds');
-if(!trace.some(e=>e.product==='cakes'&&e.time>proofStart.time&&e.time<proofDone.time&&['sink3','flour','scale','mixer','island','oven','cart','decor','fridge','cooling-start'].includes(e.station)))fail('cake work did not happen during bread proof1');
+// 蛋糕備料（秤、打、入模）要排在麵包發酵或烘烤、師傅空出手的時候
+{let on=false,n=0,hit=0;for(const e of trace){if(e.station==='proof1-start'||e.station==='proof2-start')on=true;if(e.product==='bread'&&['scale','island','cart','wrap'].includes(e.station))on=false;if(e.product==='cakes'&&e.station==='mixer'){n++;if(on)hit++;}}console.log('蛋糕 '+n+' 批，其中 '+hit+' 批趁麵包發酵或烘烤時做');if(!n||hit<n*.6)fail('cake prep not interleaved '+hit+'/'+n);}
 const coolingStart=trace.find(e=>e.station==='cooling-start'&&e.product==='cakes'),decorEvent=trace.find(e=>e.station==='decor'&&e.product==='cakes');
 if(!coolingStart||!decorEvent||decorEvent.time-coolingStart.time<29.95)fail('cake cooling was shorter than 30 seconds');
 if(!(k.traceStats['roast:chaff:']||0)||!(k.traceStats['roast:sinkR:']||0))fail('roaster cleaning stages missing');
