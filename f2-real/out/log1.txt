@@ -1,0 +1,2849 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a2c81a-b609-7cd0-8bbd-b0e4738707db
+--------
+user
+照 f2-real/工作單.md 把二樓細緻素模全部做完，先讀 共用規則-二三樓.md。如果 f2-real/src 已有檔案，是前一輪額度用完中斷留下的，檢查後接著做，不要重來。只改 f2-real/。Blender 在 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'，用 -b --factory-startup -P 腳本 -- 參數。不要執行 git pull、quota.py、sync.py。
+codex
+我會先讀共用規則和工作單，再檢查前一輪留下的檔案，沿用已完成的部分。所有修改都限定在 `f2-real/`。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content 共用規則-二三樓.md -Encoding UTF8; Get-Content f2-real/工作單.md -Encoding UTF8; Get-ChildItem f2-real -Recurse | Select-Object FullName,Length | Format-Table -HideTableHeaders | Out-String -Width 240 | Select-Object -First 1; Get-ChildItem -Name' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 738ms:
+# 二、三樓細模共用規則（只建模型，不打光、不上材質、不烘焙）
+
+一樓已經用同一套方法做完並放上網站，照同樣的精細程度和做法繼續：先讀 `f1-real/src/equip.py`、`build.py`、`f1_build.py`、`f1_look.py`、`check.py`、`list.py`。樓板、樓梯、電梯門、滑門、平開門、牆板分割、窗框、水槽、馬桶、滅火器、檯櫃等，一樓已有函式的直接沿用或加參數，不要另外發明。
+
+## 資料來源
+- `f{2,3}-real/now/now.json`：目前這一層每個三角面，世界座標（平面 x=pos.x+8、z=pos.z+8，高度含樓層高：二樓 5.5、三樓 10.2），每塊有名稱、材質、是否隱藏。轉 Blender 是 (x,-z,y)。
+- `f{2,3}-real/now/placements.json`：每件家具名稱、位置、角度、樓內高度。
+- 尺寸以 `build105/inside.js`（該層那一段）、`build105/shell.js`（storey）、`build105/front.js` 為準，誤差 1 公分內。**不可搬家、不可新增或刪除家具、不可加文字招牌、不可改高度**（層板、檯面、椅面的上表面高度要一模一樣，人和商品會放在上面）。
+
+## 不要做（網站會動、會亮或另外處理，做了會重疊）
+天花板（shell/ceiling）、燈具發光面、窗簾、燈牌面與燈牌底、外窗燈框、叫車鈕亮圈、門片以外的門感應燈、三架機器人、麵團、豆子、商品、鍋上的燈、人、植物。`build105/kitchen.js` 和 `crew.js` 畫的東西一律不做。
+門片要做，但標成 `ob['group']='door'`。
+
+## 每個物件要標
+`ob['item']`（項次）、`ob['m']`（材質名，只用網站有的：white wall floor black matte grey dark steel mirror glass frost screen light cream cyan coffee red green）、`ob['group']`：`shell`（牆、地、梯、窗、固定門框、電梯框）、`inside`（家具設備）、`door`（會移動的門片）。
+
+## 面數
+要直接在網頁上跑：二樓全部 ≤ 350,000 面，三樓全部 ≤ 450,000 面。椅子每張 1,500–3,500；桌子 ≤ 2,000；一般櫃 ≤ 3,000；主要機器 6,000–20,000。看不到的背面、櫃內不要加細。圓的東西要看起來圓，但小零件段數要省。相同東西共用同一份網格。地磚縫：畫成薄溝可以，但一塊磚不要超過 12 面。
+
+## 外觀方向
+極簡、蘋果和特斯拉那種乾淨：大面平整、縫細而齊、倒角小而一致、五金收斂。不要裝飾條、假按鈕堆滿、復古造型、品牌標誌、文字。機器要一眼認得出是什麼。
+
+## 交付（放在該樓層資料夾）
+- `src/equip.py`（新函式）、`src/build.py`（產生 `out/f2.blend` 或 `out/f3.blend`、`now/built.json`、`now/counts.json`）。共用的一樓檔案只能讀，不能改。
+- `src/check.py`：位置雙向比對 ≥ 97%，排除上面「不要做」的物件後計算；不合的逐項列原因到 `out/位置差異.md`。
+- `src/list.py`：每項「舊面數 → 新面數、函式名」到 `out/三角面.md`。直接匯入舊三角面＝沒做，要寫「沒做」。
+- `src/look.py`：Workbench 素模，同鏡頭「原始」「重建」各一張，1120×760，兩邊真的互相隱藏，存 `out/看圖/`。每項至少一張近照，再加整層俯視兩張（從上往下看，天花不要擋住）。**每張自己打開看**，破面、穿插、浮空、比例怪就修再拍。
+- 檢查非流形、法線反向、負體積（可沿用 `mesh_audit.py`）。
+- `回報.md`：做了什麼、數字、沒做到什麼。照實寫，不可把沒做的寫成完成。
+
+## 規矩
+只改這次指定的樓層資料夾。不要 commit、git pull、quota、sync、開瀏覽器、上網下載模型。每做兩三項就存檔並看圖，全部做完才結束。最後只回 10 行內摘要。
+# 二樓（客人座位區，樓高 4.7 公尺）
+先讀上一層的 `共用規則-二三樓.md`。括號是必須看得到的細節。
+
+1. 圓背椅，全部（薄椅墊與椅架分件、弧形椅背是連續曲面有厚度、腳管與椅座接合件、腳墊）。這是全層數量最多的東西，先把單張做到好看再複製。
+2. 三張長桌、前方短桌（桌面薄邊倒角與底部斜削、桌腳接板、腳墊）
+3. 圓桌 r.32、r.27、r.2（桌面邊緣、立柱上下法蘭、圓盤底座倒角）
+4. 兩排階梯座（座體面板分縫、坐墊有鼓面和車縫邊、靠墊、兩席中間小几、靠背兼護欄收邊、三階踏步與防滑條、玻璃欄板與夾具）
+5. 兩座窗邊長椅與坐墊
+6. 回收檯、三個水槽、鏡子、洗手用品、分類桶（檯面、內凹水槽與排水孔、感應龍頭、鏡框、投入口、櫃門縫）；餐盤疊、餐盤碟疊、兩個圓罐
+7. 靠窗自助檯（飲水龍頭、接水盤格柵、杯疊、紙巾盒、叉匙盒）
+8. 廁所：馬桶、洗手盆、鏡子、扶手，全部隔間，有幾間就做幾間（隔板厚度、門鉸鏈）
+9. 清潔機器人停放處的水箱小設備（12.07,1.625 那一組）
+10. 滅火器、樓梯（折返梯，往三樓那一段也要）、欄杆玻璃
+11. 客梯、貨梯門框與按鍵板、滑門、平開門、後側逃生門
+12. 牆板、踢腳、地磚、窗框、玻璃外牆；其餘在 now.json 裡、不在「不要做」清單的都要補齊
+
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\now                        
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out                        
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\src                        
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\工作單.md              1482   
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\now\now.json        1632865
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\now\placements.json 12609  
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖                     
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\log1.txt        950    
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\最後訊息.md         0      
+
+
+
+.claude
+.github
+build105
+building
+cafe
+css
+design
+f1-real
+f2-real
+f3-real
+fonts
+images
+js
+lab
+notes
+reviews
+shop
+tools
+v2
+.gitignore
+admin.html
+admin.webmanifest
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+HANDOFF.md
+index.html
+latte.html
+manifest.webmanifest
+recipes.html
+robots.txt
+sitemap.xml
+sw.js
+共用規則-二三樓.md
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content HANDOFF.md,CLAUDE.md -Encoding UTF8 | Select-String '"'^#'"' | Select-Object -First 25; Get-ChildItem f1-real/src -Name; Get-ChildItem f3-real/src -Name; Get-Content f2-real/now/placements.json -Encoding UTF8 -TotalCount 2 | ForEach-Object {"'$_.Substring(0,[math]::Min(350,$_.Length))}; rg -n '"'"'^def |''^class '"' f1-real/src -g '*.py' | Select-Object -First 120" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 614ms:
+
+# 交接筆記
+## 117 正式發布：四人工作流程（Claude，12/31，擁有者已說「上傳」）
+## 新網站「手繪小店」已停用，不要接著做（12/30 晚）
+## 一樓櫃檯擬真試作，等擁有者看（Claude，12/30 晚）
+## 116 店面、園區、山路（12/30，下一版 117）
+## 往右走動態試作，等擁有者看（12/31）
+## 人物生成器服裝搭配檢查（12/30 GPT，待原圖重畫和逐格複查）
+## 人物生成器：動作選擇（Claude，12/30）
+## 115 正式發布（Claude，12/30，擁有者已說「上傳」）
+## 店還缺什麼（12/30，GPT 與 Gemini Pro 網頁版檢查，Claude 核對；**①②③④已做，其餘還沒**）
+## 114 正式發布（Claude，12/30，擁有者已說「上傳」）
+## 113 正式發布（12/30）
+## 112 四選單正式發布（12/30，完成後自動部署）
+## 111 正式發布（12/30）
+## 110 正式發布（12/30，擁有者已同意）
+## 109 四主選單（Codex，12/30 經擁有者同意發布至 main）
+## 109 園區交接（12/30，codex/review109，基於 Claude be8ac72）
+## 歷史紀錄：108（2026-12-29 深夜，在分支 `claude/build-105`，已上線）
+## 最新：107 版已上線（2026-12-29 夜，店面修改；**先看這段**）
+## 前一版：106 版已上線（2026-12-29 晚上，店的質感和清潔機器人；105 版同日 12:10 上線）
+### 已接進網站（2026-12-29 中午）
+## 較早的 105 版紀錄（2026-12-28，Claude；**全部做完、擁有者看過才一起上線**，正式網站仍是 104 版）
+## 1 樓滿滿商品、洗碗區、2 樓新動線、地下室捲門（2026-12-28，版號 104，Claude）
+## 16×16×16 正方體、地下 1 樓＋地上 3 層（2026-12-27，版號 103，Claude）
+### 103 版評估（2026-12-28；建議先改的已在 104 版做完）
+all.sh
+audit.py
+bake.py
+build.py
+cakes.json
+check.py
+common.py
+cull.py
+differences.py
+dn.py
+equip.py
+ext.cjs
+f1_build.py
+f1_look.py
+f1_prev.py
+goods.py
+list.py
+mesh_audit.py
+pack.py
+pair.py
+prep.py
+quick.py
+record.cjs
+record23.cjs
+shot.cjs
+srv.cjs
+tex.py
+time.cjs
+[{"floor":2,"name":"馬桶","x":8.7,"z":0.4,"h":0,"angle":0,"scale":1},{"floor":2,"name":"馬桶","x":10.12,"z":0.4,"h":0,"angle":0,"scale":1},{"floor":2,"name":"馬桶","x":11.27,"z":0.4,"h":0,"angle":0,"scale":1},{"floor":2,"name":"馬桶","x":12.8,"z":0.4,"h":0,"angle":0,"scale":1},{"floor":2,"name":"white/0.6/0.45/0.11/0","x":7.4,"z":0.675,"h":0.69,"angle":0,"
+f1-real/src\build.py:12:def mat(n):
+f1-real/src\build.py:23:def put(bm,m,bake=True,smooth=True):
+f1-real/src\build.py:27:def box(m,x,z,w,d,h,y=0,r=.004,seg=2,R=0,rot=None,bake=True,rs=8):
+f1-real/src\build.py:37:def lathe(m,x,z,y,prof,n=28,T=None,bake=True,cap=True):
+f1-real/src\build.py:44:def cyl(m,x,z,r,h,y,top=None,b=.004,n=28,T=None,bake=True):
+f1-real/src\build.py:46:def tube(m,pts,r,n=12,bake=True):   # pts：平面 x,高,z
+f1-real/src\build.py:59:def cut(ob,x,z,w,d,y,h,R=.03):
+f1-real/src\build.py:66:def slab(m,x0,z0,x1,z1,y0,y1):return box(m,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,y1-y0,y0,0,bake=False)
+f1-real/src\build.py:74:def body(x,z,w,d,h,top,R=0,th=.05):
+f1-real/src\build.py:110:def sink(x,s):
+f1-real/src\build.py:173:def cake(t,x,z,y):
+f1-real/src\check.py:6:def raster(tris):
+f1-real/src\check.py:33:def near_count(a,b):
+f1-real/src\equip.py:7:def approved(name,params,start,end,skip=0):
+f1-real/src\equip.py:30:def place(x=0,z=0,y=0,a=0):
+f1-real/src\equip.py:37:def item(key,label):
+f1-real/src\equip.py:43:def handle(x,z,y,w=.24):
+f1-real/src\equip.py:46:def sealer(x,z):
+f1-real/src\equip.py:61:def service():
+f1-real/src\equip.py:72:def self_service():
+f1-real/src\equip.py:85:def shelf(w,back,tag):
+f1-real/src\equip.py:115:def racks():
+f1-real/src\equip.py:120:def cabinet(x,z,w,d,h,r,n):
+f1-real/src\equip.py:130:def counters():
+f1-real/src\equip.py:154:def utensils():
+f1-real/src\equip.py:174:def refrigerated():
+f1-real/src\equip.py:194:def toilet():
+f1-real/src\equip.py:215:def basin():
+f1-real/src\equip.py:235:def bin_unit():
+f1-real/src\equip.py:245:def washroom():
+f1-real/src\equip.py:255:def extinguisher():
+f1-real/src\equip.py:277:def lightbox(w,h):
+f1-real/src\equip.py:284:def safety():
+f1-real/src\equip.py:296:def frame(w,h,d=.06,b=.024):
+f1-real/src\equip.py:300:def sliding(w,h,m,n):
+f1-real/src\equip.py:316:def hinged(w):
+f1-real/src\equip.py:326:def lift(guest):
+f1-real/src\equip.py:353:def doors():
+f1-real/src\equip.py:366:def stairs():
+f1-real/src\equip.py:388:def pane(x,z,w,y,t,a=0,d=.024):
+f1-real/src\equip.py:399:def brand():
+f1-real/src\equip.py:430:def facade():
+f1-real/src\equip.py:454:def wall_run(l,r,p,q,gaps=(),a=0,top=H):
+f1-real/src\equip.py:476:def tile_floor():
+f1-real/src\equip.py:497:def interior():
+f1-real/src\equip.py:521:def ancillary():
+f1-real/src\equip.py:555:def menu_screen():
+f1-real/src\f1_build.py:16:def mat(n):
+f1-real/src\f1_build.py:22:def finish(ob,key,fn,label):
+f1-real/src\f1_look.py:12:def mat(c):
+f1-real/src\goods.py:57:def _catmull(ctrl, sub, cyclic=False):
+f1-real/src\goods.py:98:def _frames(pts, api, cyclic=False, up_hint=(0.0, 1.0, 0.0)):
+f1-real/src\goods.py:130:def _loft(api, mat_name, rings, cyclic=False, cap=True, fan0=False, fan1=False,
+f1-real/src\goods.py:168:def _sweep_data(api, ctrl, sub=3, cyclic=False, up_hint=(0.0, 1.0, 0.0)):
+f1-real/src\goods.py:175:def _sweep(api, mat_name, ctrl, sub=3, n=12, cyclic=False, twist0=0.0, twist1=0.0,
+f1-real/src\goods.py:210:def _cuff(api, mat_name, smp, frs, i0, i1, n_arc=5, a0=0.45, a1=2.69,
+f1-real/src\goods.py:235:def _rrect(w, d, y, r, nc=4, cx=0.0, cz=0.0, pleat=0.0, pleat_n=12):
+f1-real/src\goods.py:257:def _oval_dome(api, mat_name, rx, rz, y0, h, n=24, m=5, cx=0.0, cz=0.0,
+f1-real/src\goods.py:277:def _seed_piece(api, mat_name, cx, cy, cz, yaw, pitch, lx, ly, lz, n=6):
+f1-real/src\goods.py:296:def _cube_chip(api, mat_name, cx, cy, cz, sx, sy, sz, yaw=0.0, tilt=0.0):
+f1-real/src\goods.py:317:def _croissant(api):
+f1-real/src\goods.py:361:def _pineapple_bun(api):
+f1-real/src\goods.py:409:def _donut(api):
+f1-real/src\goods.py:477:def _cinnamon_roll(api):
+f1-real/src\goods.py:520:def _fruit_danish(api):
+f1-real/src\goods.py:577:def _mountain_toast(api):
+f1-real/src\goods.py:629:def _bagel(api):
+f1-real/src\goods.py:687:def _red_bean_bun(api):
+f1-real/src\goods.py:714:def _scallion_bun(api):
+f1-real/src\goods.py:785:def _pork_floss_bun(api):
+f1-real/src\goods.py:827:def _baguette(api):
+f1-real/src\goods.py:873:def _country_boule(api):
+f1-real/src\goods.py:919:def _pretzel(api):
+f1-real/src\goods.py:975:def _butter_roll(api):
+f1-real/src\goods.py:1037:def _pound_cake(api):
+f1-real/src\goods.py:1101:def _bean_bag(api, variant):
+f1-real/src\goods.py:1196:def _ribbon_strap(api, mat_name, path_2d, width, thick, along_z=True):
+f1-real/src\goods.py:1219:def _gift_box(api, variant):
+f1-real/src\goods.py:1374:def make(name, api):
+f1-real/src\list.py:6:def classify(name,x,y,z):
+f1-real/src\pack.py:11:def add(name,P,N,uv0,uv1,col,rm,**kw):
+f1-real/src\pack.py:23:def bycol(sel,ns):
+f1-real/src\pack.py:42:def enc(a,R,f,q,size=None):
+f1-real/src\tex.py:4:def blur(a,sx,sy):
+f1-real/src\tex.py:6:def nz(sx,sy):
+f1-real/src\tex.py:8:def save(h,k,name,rough=None):
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'function Read-Part($n,$a,$b){(Get-Content "f1-real/src/$n.py" -Encoding UTF8)[$a..$b]}; Read-Part build 0 65; Read-Part equip 0 42; Read-Part equip 295 398; Read-Part equip 453 496; Read-Part f1_build 0 76; Read-Part check 0 70; Read-Part list 0 10; Read-Part f1_look 0 40; rg -n '"'二樓|2F|圓背|階梯座|12.07' build105/inside.js; python -c \"import numpy,PIL\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 761ms:
+import bpy,bmesh,math,json,os,sys,random
+import numpy as np
+from mathutils import Matrix,Vector
+HERE=os.path.dirname(os.path.abspath(__file__));A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+FAST='fast' in A
+bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
+random.seed(3)
+C={'white':(.86,.865,.87),'top':(.60,.62,.645),'steel':(.56,.57,.58),'black':(.018,.019,.022),'matte':(.03,.031,.034),'dark':(.09,.10,.115),'wall':(.88,.88,.88),'floor':(.88,.885,.89),
+ 'screen':(.01,.013,.016),'coffee':(.07,.03,.013),'cup':(.86,.86,.85),'cyan':(.045,.61,.65),'light':(1,1,1),'warm':(1,.9,.75),'menu':(.02,.02,.022),'shell':(.85,.85,.85),'glass':(.8,.9,.9),'edge':(.3,.55,.5),
+ 'cream':(.93,.86,.72),'sponge':(.72,.45,.2),'choco':(.09,.035,.016),'berry':(.62,.03,.05),'pink':(.90,.52,.56),'plate':(.85,.85,.85),'glaze':(.05,.018,.009)}
+M={}
+def mat(n):
+    if n in M:return M[n]
+    m=bpy.data.materials.new(n);m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();o=nt.nodes.new('ShaderNodeOutputMaterial')
+    if n in('light','warm','menu'):
+        s=nt.nodes.new('ShaderNodeEmission');s.inputs['Color'].default_value=(*C[n],1);s.inputs['Strength'].default_value={'light':9,'warm':16,'menu':.03}[n]
+        s=s
+    else:
+        s=nt.nodes.new('ShaderNodeBsdfDiffuse');s.inputs['Color'].default_value=(*C[n],1)
+    nt.links.new(s.outputs[0],o.inputs[0]);M[n]=m;return m
+OB=[]
+# plan x,z,高 → Blender (x,-z,y)
+def put(bm,m,bake=True,smooth=True):
+    me=bpy.data.meshes.new(m);bm.to_mesh(me);bm.free();me.materials.append(mat(m));ob=bpy.data.objects.new(m,me);S.collection.objects.link(ob)
+    if smooth:me.shade_smooth()
+    ob['bake']=bake;ob['m']=m;OB.append(ob);return ob
+def box(m,x,z,w,d,h,y=0,r=.004,seg=2,R=0,rot=None,bake=True,rs=8):
+    bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.scale(bm,vec=(w,d,h),verts=bm.verts)
+    if R:
+        e=[e for e in bm.edges if abs(e.verts[0].co.z-e.verts[1].co.z)>h*.5];bmesh.ops.bevel(bm,geom=e,offset=min(R,w/2-.001,d/2-.001),segments=rs,profile=.5,affect='EDGES')
+    r=min(r,w*.3,d*.3,h*.3)
+    if r>.0008:
+        e=[e for e in bm.edges if e.is_manifold and e.calc_face_angle(0)>.9];bmesh.ops.bevel(bm,geom=e,offset=r,segments=seg,profile=.5,affect='EDGES')
+    M_=Matrix.Translation((x,-z,y+h/2))
+    if rot:M_=M_@rot
+    bm.transform(M_);return put(bm,m,bake)
+def lathe(m,x,z,y,prof,n=28,T=None,bake=True,cap=True):
+    bm=bmesh.new();rings=[]
+    for r,h in prof:rings.append([bm.verts.new((r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n),h)) for i in range(n)])
+    for a,b in zip(rings,rings[1:]):
+        for i in range(n):bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i]))
+    if cap:bm.faces.new(rings[0][::-1]);bm.faces.new(rings[-1])
+    bm.transform(Matrix.Translation((x,-z,y))@(T or Matrix()));return put(bm,m,bake)
+def cyl(m,x,z,r,h,y,top=None,b=.004,n=28,T=None,bake=True):
+    t=r if top is None else top;b=min(b,h*.3,r*.4);return lathe(m,x,z,y,[(r-b,0),(r-b*.3,b*.3),(r+(t-r)*b/h,b),(t-(t-r)*b/h,h-b),(t-b*.3,h-b*.3),(t-b,h)],n,T,bake)
+def tube(m,pts,r,n=12,bake=True):   # pts：平面 x,高,z
+    P=[Vector((a,-c,b)) for a,b,c in pts];Q=[P[0]]
+    for i in range(1,len(P)-1):
+        a,b,c=P[i-1],P[i],P[i+1];k=min((a-b).length,(c-b).length,.05)*.9;p0=b+(a-b).normalized()*k;p1=b+(c-b).normalized()*k
+        for t in np.linspace(0,1,6):Q.append(p0*(1-t)**2+b*2*t*(1-t)+p1*t*t)
+    Q.append(P[-1]);bm=bmesh.new();rings=[];up=None
+    for i,p in enumerate(Q):
+        d=(Q[min(i+1,len(Q)-1)]-Q[max(i-1,0)]).normalized()
+        if up is None:up=d.orthogonal().normalized()
+        s=d.cross(up).normalized();up=s.cross(d).normalized();rings.append([bm.verts.new(p+(s*math.cos(2*math.pi*k/n)+up*math.sin(2*math.pi*k/n))*r) for k in range(n)])
+    for a,b in zip(rings,rings[1:]):
+        for i in range(n):bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i]))
+    bm.faces.new(rings[0][::-1]);bm.faces.new(rings[-1]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);return put(bm,m,bake)
+def cut(ob,x,z,w,d,y,h,R=.03):
+    k=box('dark',x,z,w,d,h,y,0,R=R,bake=False);OB.remove(k);mo=ob.modifiers.new('b','BOOLEAN');mo.object=k;mo.operation='DIFFERENCE';mo.solver='EXACT'
+    bpy.context.view_layer.objects.active=ob;bpy.ops.object.modifier_apply(modifier='b');bpy.data.objects.remove(k)
+    while len(ob.data.materials)>1:ob.data.materials.pop()
+RX=lambda a:Matrix.Rotation(a,4,'X')
+# ───── 環境（不輸出，只參與光線）
+H=5.15
+def slab(m,x0,z0,x1,z1,y0,y1):return box(m,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,y1-y0,y0,0,bake=False)
+"""F1 詳模。沿用 build.py 的幾何工具。所有平面座標為 x,z，垂直為 y。"""
+from contextlib import contextmanager
+from textwrap import indent
+Q=math.pi/2
+H=5.15
+# 把已核准的連續建模區塊包成可重用的函式。排除環境、吊燈、烘焙。
+def approved(name,params,start,end,skip=0):
+    body=source.split(start,1)[1].split(end,1)[0].splitlines()[skip:]
+    # 原試作只看得到正面。補杯內壁與杯底，豆槽加 3 mm 內壁並封底。
+    if name=='backline':
+        # 櫃芯須讓出盆體與排水孔的空間。
+        body=[line.replace("box('dark',x,z0-.01,w2,.68,.75,.09,0)", """core=box('dark',x,z0-.01,w2,.68,.75,.09,0)
+    for sx,scale in ((7.225,.62),(9.9,.75),(10.525,1.3)):
+        if abs(x-sx)<.001:cut(core,x,6.03,.44*scale+.016,min(.34*scale,.42)+.016,.733,.13,.038)""") for line in body]
+    if name=='espresso':
+        body=[line.replace('(.041,.085)],32,cap=False)','(.041,.085),(.031,.006)],32)') for line in body]
+    if name=='grinder':
+        body=[line.replace('(.115,.165)],32,bake=False,cap=False)', '(.115,.165),(.112,.165),(.11,.106),(.058,.004)],32,bake=False)') for line in body]
+    exec('def '+name+'('+params+'):\n'+indent('\n'.join(body),'    '),globals())
+exec('def body('+source.split('def body(',1)[1].split('body(5.725',1)[0])
+approved('front_counter','','# 取餐托盤：薄邊、內凹、止滑面','# 收銀機',1)
+approved('pos_terminal','','# 收銀機','# 員工矮門',1)
+approved('gate','','# 員工矮門','# ───── 後排',1)
+approved('backline','','# ───── 後排','# 義式機',1)
+approved('espresso','X,Z,Y=.9','X,Z,Y=6.55,5.995,.9','# 磨豆機',1)
+approved('grinder','gx,gz,Y=.9','gx,gz=6.02,5.995','# ───── 三台蛋糕櫃',1)
+approved('cases','','# ───── 三台蛋糕櫃','# ───── 吊燈',1)
+
+@contextmanager
+def place(x=0,z=0,y=0,a=0):
+    start=len(OB)
+    yield
+    T=Matrix.Translation((x,-z,y)) @ Matrix.Rotation(a,4,'Z')
+    for ob in OB[start:]: ob.matrix_world=T @ ob.matrix_world
+
+jobs={}
+def item(key,label):
+    def register(fn):
+        jobs[key]=(label,fn)
+        return fn
+    return register
+
+def handle(x,z,y,w=.24):
+def frame(w,h,d=.06,b=.024):
+    for s in (-1,1):box('steel',s*(w-b)/2,0,b,d,h,0,.003)
+    for y in (0,h-b):box('steel',0,0,w-2*b,d,b,y,.003)
+
+def sliding(w,h,m,n):
+    frame(w,h,.054,.015)
+    for i in range(n):
+        u=(i-(n-1)/2)*(w-.03)/n
+        with place(u,0,.02):
+            a=(w-.03)/n-.005
+            box(m,0,0,a-.035,.024 if m=='glass' else .047,h-.06,.019,.003)
+            frame(a,h-.04,.05,.019)
+            for s in (-1,1):
+                for y in (.014,h-.087):box('steel',s*a*.33,0,.084,.055,.033,y,.004)
+    for y in (.004,h-.014):
+        for s in (-1,1):box('steel',0,s*.029,w,.008,.01,y,.002)
+    if m!='steel':
+        box('dark',0,.034,.156,.036,.048,h-.052,.011,3)
+        box('screen',0,.054,.094,.009,.028,h-.042,.004)
+
+def hinged(w):
+    frame(w,2.3,.104,.025)
+    box('white',0,0,w-.058,.08,2.24,.03,.005)
+    for y in (.24,1.1,1.96):cyl('steel',-.5*w+.026,.042,.01,.104,y,n=12)
+    for s in (-1,1):
+        x=w/2-.105
+        box('steel',x,s*.043,.038,.009,.25,.92,.004)
+        cyl('steel',x,s*.045,.016,.023,1.05,T=RX(Q*s),n=16)
+        box('steel',x-.05,s*.068,.13,.016,.021,1.04,.007,3)
+
+def lift(guest):
+    x,z=(1.45,5.15) if guest else (14.5,3.2)
+    with place(x,z):sliding(1.1,2.3,'glass' if guest else 'steel',2)
+    px,pz=(2.3,5.6) if guest else (15.3,3.35)
+    with place(px,pz):
+        box('steel',0,.014,.176,.028,.41,.94,.007)
+        box('dark',0,.03,.15,.005,.088,1.235,.002)
+        for y in (1.036,1.15):
+            for r,d in ((.037,.028),(.029,.036)):cyl('steel',0,d,r,.009,y,T=RX(Q),n=24)
+    if guest:
+        # front.js 客梯門上樓層燈，保留空白面板。
+        box('black',1.45,5.615,.62,.03,.2,2.4,.005,3)
+        box('screen',1.45,5.631,.592,.004,.172,2.414,.001)
+        for u in (1.148,1.752):
+            for h in (2.41,2.59):cyl('steel',u,5.63,.003,.002,h,T=RX(Q),n=12)
+        for u in (.69,2.21):box('steel',u,5.15,.42,.06,H,0,.004)
+        box('steel',1.45,5.15,1.1,.06,H-2.3,2.3,.004)
+        for u in (.5,2.4):box('glass',u,4.27,.04,1.66,5.5,0,.002)
+        box('glass',1.45,3.455,1.86,.03,5.5,0,.002)
+    else:
+        for y in (-.08,2.48):box('steel',14.5,1.75,1.6,1.7,.08,y,.003)
+        for u in (13.715,15.285):box('steel',u,1.75,.03,1.7,2.48,0,.003)
+        box('glass',14.5,.915,1.54,.03,2.48,0,.002)
+        box('light',14.5,1.75,1.2,1.3,.03,2.45,.002)
+        box('steel',15.255,2.35,.03,.2,.46,1,.003)
+
+@item('08','電梯、自動門、後門')
+def doors():
+    lift(True)
+    lift(False)
+    for x,z,w,h,m,n in [(8,14.45,2.5,2.68,'glass',2),(12.45,8.8,1,2.3,'glass',1),(12.8,5.375,1.1,2.3,'white',1),(10.565,3.225,.87,2.3,'white',1),(7.8,3.225,1,2.3,'white',1)]:
+        with place(x,z):sliding(w,h,m,n)
+    box('steel',8,14.45,2.56,.12,.075,2.7,.006)
+    box('steel',8,14.45,2.49,.055,.02,2.68,.002)
+    for i in range(14):cyl('white',8+(i-6.5)*.17,14.462,.026,.012,1.35,n=12,T=RX(Q))
+    for x,z,w,a in [(6.1,.04,1.2,0),(14.5,.04,1.1,0),(10.25,.04,1,0),(6.2,3.225,1,0),(12.675,3.225,.85,0),(9.375,4.025,.85,Q)]:
+        with place(x,z,0,a):hinged(w)
+
+
+@item('09','折返梯')
+def stairs():
+    box('floor',1.025,1.75,1.25,2.7,.18,2.57,.003)
+    rise=5.5/28
+    run=3.75/14
+    for start,direction,base,z in ((5.4,-1,0,1.025),(1.65,1,2.75,2.475)):
+        for i in range(14):
+            x=start+direction*(i+.5)*run
+            h=base+(i+1)*rise
+            box('wall',x,z,run,1.25,rise+.03,h-rise-.06,.002,1)
+            box('floor',x,z,run,1.25,.03,h-.03,.003)
+            for offset in (.026,.043):
+                box('dark',x-direction*(run/2-offset),z,.009,1.12,.002,h,0)
+        for v in (z-.575,z+.575):
+            tube('steel',[(start,base+.9,v),(start+direction*3.75,base+3.65,v)],.026,20)
+            for i in (0,4,7,11,14):
+                x=start+direction*run*i
+                y=base+rise*i
+                cyl('steel',x,v,.018,.9,y,n=16)
+                cyl('steel',x,v,.041,.009,y,n=16)
+                cyl('steel',x,v,.024,.021,y+.008,n=12)
+
+
+def pane(x,z,w,y,t,a=0,d=.024):
+    with place(x,z,y,a):
+        h=t-y
+        box('glass',0,0,w,d,h,0,0)
+        frame(w,h,d+.014,.035)
+        for s in (-1,1):
+            with place(0,s*(d/2+.003),.035):
+                frame(w-.07,h-.07,.007,.012)
+            with place(0,s*(d/2+.001),.047):
+                frame(w-.094,h-.094,.003,.005)
+
+def brand():
+def wall_run(l,r,p,q,gaps=(),a=0,top=H):
+    # 以牆芯為底，兩面各 4 mm 飾板，在板間露出 4 mm 接縫。
+    def section(u,v,y,t):
+        if v<=u or t<=y:return
+        w,d,h=v-u,q-p,t-y
+        x,z=(p+q)/2,(u+v)/2
+        if not a:x,z=z,x
+        with place(x,z,y,a):
+            box('wall',0,0,w,d-.008,h,0,0)
+            n=math.ceil(w/1.2)
+            for s in (-1,1):
+                for i in range(n):
+                    box('wall',w*((i+.5)/n-.5),s*(d/2-.002),w/n-.004,.004,h,0,0)
+                if y==0:box('steel',0,s*(d/2+.003),w,.006,.08,0,.001,1)
+                if t==H:box('edge',0,s*(d/2+.006),w,.012,.022,h-.022,.002,1)
+    for u,v,y,t in gaps:
+        section(l,u,0,top)
+        section(u,v,0,y)
+        section(u,v,t,top)
+        l=v
+    section(l,r,0,top)
+
+def tile_floor():
+    # 保留兩處井口，逐塊裁去開口內的部分。
+    wells=[(.4,.4,5.4,3.1),(13.55,.65,15.45,2.6)]
+    def pieces(x,z,u,v):
+        for l,b,r,t in wells:
+            if u<=l or x>=r or v<=b or z>=t:continue
+            yield x,z,min(l,u),v
+            yield max(x,r),z,u,v
+            yield max(x,l),z,min(u,r),min(b,v)
+            yield max(x,l),max(t,z),min(u,r),v
+            return
+        yield x,z,u,v
+    # 2 mm 深的灰縫；地磚上表面為零。
+    for l,b,r,t in [(0,0,16,.4),(0,.4,.4,3.1),(5.4,.4,13.55,3.1),(13.55,.4,15.45,.65),(13.55,2.6,15.45,3.1),(15.45,.4,16,3.1),(0,3.1,16,16)]:
+        box('floor',(l+r)/2,(b+t)/2,r-l,t-b,.348,-.35,0)
+    for i in range(27):
+        for j in range(27):
+            for x,z,u,v in pieces(i*.6+.001,j*.6+.001,min(16,i*.6+.599),min(16,j*.6+.599)):
+                if u>x and v>z:box('floor',(x+u)/2,(z+v)/2,u-x,v-z,.002,-.002,0)
+
+@item('11','牆板、天花收邊、地磚')
+def interior():
+import bpy,json,os,sys,importlib.util
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+source=(root/'src/build.py').read_text(encoding='utf8')
+exec(compile(source.split('H=5.15',1)[0],str(root/'src/build.py'),'exec'))
+HERE=str(root)
+DATA=json.loads((root/'now/parts.json').read_text(encoding='utf8'))
+# add() 樓內高度 h 第二次呼叫馬桶即二樓
+all_spots=DATA['goodsPlacements']
+first=all_spots[:next(i for i,g in enumerate(all_spots) if i and g['name']=='馬桶')]
+preview='preview' in A
+S.render.engine='BLENDER_WORKBENCH'
+S.display.shading.color_type='SINGLE'
+S.display.shading.single_color=(.76,.76,.76)
+# 只用素模
+def mat(n):
+    if n not in M:M[n]=bpy.data.materials.new(n)
+    return M[n]
+exec(compile((root/'src/equip.py').read_text(encoding='utf8'),str(root/'src/equip.py'),'exec'))
+stats={}
+cache={}
+def finish(ob,key,fn,label):
+    me=ob.data
+    ob['item']=key
+    ob['source']='equip.py / '+fn
+    ob.name=key+' '+label+' '+ob['m']
+    # 相同零件共用網格
+    v=np.empty(len(me.vertices)*3,'f')
+    me.vertices.foreach_get('co',v)
+    v=v.reshape(-1,3)
+    base=v.min(0)
+    idx=np.empty(len(me.loops),'i')
+    me.loops.foreach_get('vertex_index',idx)
+    token=(ob['m'],np.rint((v-base)*100000).astype('i').tobytes(),idx.tobytes())
+    if token in cache:
+        shared,origin=cache[token]
+        ob.data=shared
+        ob.matrix_world=ob.matrix_world @ Matrix.Translation(Vector(base-origin))
+        bpy.data.meshes.remove(me)
+    else:
+        cache[token]=(me,base)
+        me.set_sharp_from_angle(angle=math.radians(30))
+    return len(ob.data.loops)-2*len(ob.data.polygons)
+for key,(label,fn) in jobs.items():
+    start=len(OB)
+    fn()
+    total=sum(finish(ob,key,fn.__name__,label) for ob in OB[start:])
+    stats[key]=[label,fn.__name__,total]
+    print(key,fn.__name__,total,flush=True)
+spec=importlib.util.spec_from_file_location('f1_goods',HERE+'/src/goods.py'); goods=importlib.util.module_from_spec(spec); spec.loader.exec_module(goods)
+for material_name,(rgb,_roughness) in goods.COLORS.items():
+    if material_name not in C:C[material_name]=rgb
+api={'put':put,'lathe':lathe,'bmesh':bmesh,'Matrix':Matrix,'Vector':Vector}
+placements=[g for g in first if g['h']<4.6 and g['name'].startswith(('麵包-','豆袋','禮盒'))]
+prototypes={}; counts={}
+for g in placements:
+    name=g['name']; counts[name]=counts.get(name,0)+1
+    if name not in prototypes: prototypes[name]=goods.make(name,api)
+    proto=prototypes[name]
+    for part_i,source_ob in enumerate(proto):
+        if counts[name]==1:
+            ob=source_ob
+        else:
+            ob=bpy.data.objects.new(source_ob.name,source_ob.data); S.collection.objects.link(ob)
+        ob.name=f'{name}_{counts[name]:03d}_{part_i:02d}'; ob.location=(g['x'],-g['z'],g['h']); ob.rotation_euler[2]=g.get('angle',0.0)
+        ob['source'] = 'goods.py / '+name; ob['placement_source']='build105/inside.js'
+# Cake instances are rebuilt by the existing build.py cake(t,x,z,y) helper.
+# Their positions and type formula are copied directly from build105/inside.js:307-310.
+cake_source=open(HERE+'/src/build.py',encoding='utf8').read().split('def cake(',1)[1].split('cakes=json.load',1)[0]
+cake_source='def cake('+cake_source
+exec(compile(cake_source,HERE+'/src/build.py','exec'))
+cakes={}
+for x in (7.85,9.35,10.85):
+    for j in range(3):
+        for i in range(5):
+            for z in (8.22,8.52):
+                t=(i+j)%3
+import json, math, os
+HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+step=.05
+src=json.load(open(HERE+'/now/now.json',encoding='utf8'))
+new=json.load(open(HERE+'/now/built.json',encoding='utf8'))
+def raster(tris):
+    cells={}
+    for name,a,b,c in tris:
+        ab=math.dist(a,b);bc=math.dist(b,c);ca=math.dist(c,a);n=max(1,min(120,math.ceil(max(ab,bc,ca)/step)))
+        for i in range(n+1):
+            for j in range(n+1-i):
+                u=i/n;v=j/n;w=1-u-v
+                p=(a[0]*w+b[0]*u+c[0]*v,a[1]*w+b[1]*u+c[1]*v,a[2]*w+b[2]*u+c[2]*v)
+                k=tuple(round(q/step) for q in p)
+                cells.setdefault(k,name)
+    return cells
+oldtris=[]
+for o in src['out']:
+    p=o['pos']
+    for i in range(0,len(p)-8,9):
+        pts=[(p[j]+8,p[j+1],p[j+2]+8) for j in (i,i+3,i+6)]
+        x=sum(q[0] for q in pts)/3;z=sum(q[2] for q in pts)/3;y=sum(q[1] for q in pts)/3
+        # ext.cjs original capture omitted triangles above y=4.6; compare its
+        # shared measurable range without pretending absent source data exists.
+        if 0<=x<=16 and 0<=z<=16 and -.12<=y<=4.6: oldtris.append((o['name'],*pts))
+newtris=[]
+for o in new['out']:
+    p=o['pos']
+    for i in range(0,len(p)-8,9):
+        pts=[(p[j]+8,p[j+1],p[j+2]+8) for j in (i,i+3,i+6)]
+        if sum(q[1] for q in pts)/3<=4.6:newtris.append((o['name'],*pts))
+A=raster(oldtris);B=raster(newtris)
+def near_count(a,b):
+    miss=[]
+    for k,n in a.items():
+        if not any((k[0]+dx,k[1]+dy,k[2]+dz) in b for dx in (-1,0,1) for dy in (-1,0,1) for dz in (-1,0,1)):
+            miss.append((k,n))
+    return miss
+missing=near_count(A,B);extra=near_count(B,A)
+score=100*(1-(len(missing)+len(extra))/(len(A)+len(B)))
+print(f'原始三角面={len(oldtris)} 新模型三角面={len(newtris)} 原格={len(A)} 新格={len(B)}')
+print(f'雙向格一致率={score:.3f}% 原有漏格={len(missing)} 新增格={len(extra)}')
+for title,items in [('漏掉',missing),('多出',extra)]:
+    for k,n in items[:100]:print(f'{title}: {n} x={k[0]*step:.2f} y={k[1]*step:.2f} z={k[2]*step:.2f}')
+print(f'check.py 原樣輸出結束；格差容許半徑=1格 ({step:.2f}m)')
+"""Count the original triangles by group and centroid, and the new instances by job."""
+from pathlib import Path
+from collections import Counter
+import json
+root=Path(__file__).resolve().parents[1]
+def classify(name,x,y,z):
+    kind=name.split('/')[0]
+    if kind.startswith('商品'):return 'G'
+    if kind.startswith(('燈牌','滅火器')):return '07'
+    if kind.startswith(('自動門',)):return '08'
+    if kind.startswith(('入口門框','店招','外窗燈框')):return '10'
+# 素模檢查圖：不打光、不上材質。左邊只留原始，右邊只留重建，兩邊確實互相隱藏。
+import bpy, os, json
+from mathutils import Vector
+HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+quick='preview' in args
+if not quick:bpy.ops.wm.open_mainfile(filepath=HERE+'/out/f1.blend')
+S=bpy.context.scene
+new=[o for o in S.objects if o.type=='MESH']
+src=json.load(open(HERE+'/now/now.json',encoding='utf8')); old=[]; mats={}
+def mat(c):
+    if c not in mats:
+        m=bpy.data.materials.new('o'+c); m.diffuse_color=tuple(int(c[j:j+2],16)/255 for j in (0,2,4))+(1,); mats[c]=m
+    return mats[c]
+for i,p in enumerate(src['out']):
+    if p.get('op',1)<1: continue
+    a=p['pos']; v=[(a[j]+8,-a[j+2]-8,a[j+1]) for j in range(0,len(a),3)]
+    me=bpy.data.meshes.new('o%d'%i); me.from_pydata(v,[],[(j,j+1,j+2) for j in range(0,len(v),3)]); me.materials.append(mat(p.get('color','ffffff')))
+    ob=bpy.data.objects.new('o%d'%i,me); S.collection.objects.link(ob); old.append(ob)
+glass={o for o in new if o.get('m')=='glass'}
+S.render.engine='BLENDER_WORKBENCH'; d=S.display.shading; d.light='STUDIO'; d.color_type='SINGLE'; d.single_color=(.76,.76,.76); d.show_cavity=True; d.cavity_type='BOTH'; d.show_shadows=False; S.render.film_transparent=False
+S.render.resolution_x=1120; S.render.resolution_y=760; S.render.resolution_percentage=100; S.display.render_aa='8' if quick else '8'
+S.view_settings.view_transform='Standard'; S.view_settings.exposure=0; S.render.image_settings.file_format='PNG'
+V=[
+('00後排設備',(5.16,-8,1.79),(6.35,-6,1),37),
+('00水槽與儲豆罐',(9.6,-8,1.93),(9.66,-6,.98),23),
+('00排水孔',(10.14,-6.53,1.68),(10.525,-6.03,.765),46),
+('01右後自助檯',(13.34,-8.02,1.72),(14.18,-5.95,.83),35),
+('02麵包層架',(12.45,-10.04,1.65),(15.1,-10.88,1),25),
+('02豆袋架',(3.16,-10.8,1.6),(.735,-11.72,1),25),
+('03中島玻璃夾',(11.72,-10,1.32),(11.43,-10.89,1.04),39),
+('03長檯與中島',(8.6,-9.63,3.1),(12,-12.41,.56),23),
+('03結帳檯',(13,-6.7,1.7),(14.65,-8.1,.8),29),
+('04餐盤夾子',(10.08,-11.99,1.25),(10.62,-11.42,.854),38),
+('05展示櫃',(6.66,-10.6,1.64),(8.62,-8.37,.68),34),
+('05玻璃門',(9.18,-6.63,1.54),(8.46,-8.37,.7),31),
+('06廁所內',(8.25,-2.99,1.7),(8.05,-.55,.77),31),
+('06洗手盆',(7.97,-1.42,1.52),(7.4,-.68,.8),44),
+('06分類桶',(10.92,-2.77,1.64),(9.93,-1.55,.62),33),
+('07滅火器',(3.53,-4.15,1.44),(2.8,-4.6,1.12),26),
+100:            add('圓背椅',c=>{
+138:        // 一、二樓共用親子廁所，一樓套用圖中的 dx = -0.15。
+336:        counter(12.075,11.405,2.25,1.05,.85,'white',.35);
+338:        box('glass',12.075,10.885,2.25,.014,.36,1.02);
+349:    const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,wash,table,chair,waste})=>{
+350:        box('white',12.07,1.625,.28,.45,.52,.35,.1);
+383:        // 兩排階梯座：每排前面各有放腳的地方，後排不會踩到前排的椅子。
+390:        for(const [z,h] of [[5.97,.6],[7.2,0]]) for(const i of range(4)) add('階梯座',c=>{
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content build105/inside.js -Encoding UTF8)[75..157+348..416]; rg -n 'storey|二樓|5\\.5|4\\.7' build105/shell.js build105/front.js; python -c \"import json,collections; d=json.load(open('f2-real/now/now.json',encoding='utf8'))['out']; print(d[0].keys()); print(collections.Counter(o['name'].split('/')[0] for o in d));print(collections.Counter(o['name'] for o in json.load(open('f2-real/now/placements.json',encoding='utf8'))))\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 648ms:
+                c.box('steel',0,0,0,.48,.025,.36);
+                c.cyl('dark',0,.025,.02,.14,.012,.14,16);
+                c.cyl('steel',0,.037,.02,.035,.012);
+                c.tube('steel',[[0,.025,-.15],[0,.24,-.15],[0,.24,0],[0,.19,0]],.016,true);
+            },x,z,y,a,s);
+        }
+        function wash(x,z,a=0,y=.9) {
+            add('洗手用品', c=>{
+                c.cyl('white',-.11,0,0,.035,.116,.033,14);
+                c.cyl('black',-.11,.116,0,.014,.032,.009,10);
+                c.box('black',-.11,.148,.012,.02,.012,.046);
+                c.box('white',.045,0,0,.2,.1,.11);
+                c.box('dark',.045,.1,0,.13,.002,.024);
+                c.box('cream',.045,.102,0,.11,.038,.008);
+            },x,z,y,a);
+        }
+        function table(x,z,w,d,r=.14) {
+            add('餐桌'+[w,d],c=>{
+                c.round('white',0,.705,0,w,.045,d,r);
+                for(const i of [-1,1]) for(const j of [-1,1])
+                    c.box('black',i*(w/2-.12),0,j*(d/2-.12),.04,.705,.04);
+            },x,z);
+        }
+        function chair(x,z,a) {
+            add('圓背椅',c=>{
+                c.cyl('black',0,.415,0,.19,.045,.19,16);
+                for(const i of [-1,1]) for(const j of [-1,1])
+                    c.box('black',i*.122,0,j*.12,.026,.415,.026);
+                for(const i of [-1,1]) c.box('black',i*.12,.46,-.13,.024,.19,.024);
+                c.arc('black',0,0,.158,.194,-2.85,-.29,.65,.17);
+            },x,z,0,a);
+        }
+        function cupboard(x,z,w,d,a=0,h=1.9) {
+            add('櫃'+[w,d,h],c=>{
+                c.box('dark',0,0,0,w-.07,.09,d-.09);
+                c.box('grey',0,.09,0,w-.02,h-.09,d-.04);
+                c.box('white',0,.09,d/2-.014,w-.035,h-.125,.028);
+                c.box('black',w*.3,.85,d/2+.012,.024,.21,.024);
+                for(let i=0;i<3;i++) c.box('steel',0,h-.15-i*.045,d/2+.006,w*.5,.012,.012);
+            },x,z,0,a);
+        }
+        function gift(x,z,y,i=0) {
+            add('禮盒'+i,goods['禮盒'+i],x,z,y);
+        }
+        function bag(x,z,y,a,i) {
+            add('豆袋'+i,goods['豆袋'+i],x,z,y,a);
+        }
+        function rack(x,z,w,d,levels,fill) {
+            for(const i of [-1,1]) for(const j of [-1,1])
+                box('steel',x+i*(w/2-.024),z+j*(d/2-.024),.036,.036,2);
+            levels.forEach((y,i)=>{
+                box('white',x,z,w,d,.04,y-.04);
+                fill(y,i);
+            });
+        }
+        function waste(x,z) {
+            add('分類桶',c=>{
+                c.box('steel',0,0,0,.45,.77,.51);
+                c.box('matte',0,.77,0,.46,.04,.52);
+                c.box('dark',0,.81,0,.31,.012,.2);
+            },x,z);
+        }
+        // 一、二樓共用親子廁所，一樓套用圖中的 dx = -0.15。
+        for(const x of base===0?[8.7]:base===5.5?[8.7,10.12,11.27,12.8]:[10.6]) {
+            add('馬桶',c=>{
+                c.box('white',0,0,.1,.43,.78,.17);
+                c.cyl('white',0,0,.37,.135,.4,.21,20);
+                c.cyl('white',0,.4,.37,.211,.014);
+                c.cyl('grey',0,.414,.37,.133,.012);
+                c.cyl('steel',0,.78,.1,.032,.013);
+            },x,.4);
+        }
+        if(base<10) {
+            box('white',7.4,.675,.6,.45,.11,.69);
+            box('steel',7.4,.45,.45,.1,.17,.57);
+            sink(7.4,.675,0,.8);
+            box('white',7.21,1.325,.3,.65,.1,.81,.04);
+            box('steel',7.09,1.325,.08,.58,.16,.65);
+            for(const x of [8.32,9.09]) b.tube('steel',[[x-8,base+.75,-7.6],[x-8,base+.75,-6.79],[x-8,base+.57,-6.79]],.025,true);
+        }
+        // 滅火器掛在牆上（x, z, 朝向），底離地約 80 公分，不放地上、不擋門
+        const safety=base===0?[[2.7,4.6,Q],[11.6,3.35,0],[15.6,14.16,-Q]]:
+            base===5.5?[[2.7,4.6,Q],[10.42,5.6,0]]:
+    const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,wash,table,chair,waste})=>{
+        box('white',12.07,1.625,.28,.45,.52,.35,.1);
+        box('steel',11.94,1.625,.08,.3,.31,.43);
+        cyl('grey',12.1,1.625,.095,.015,.87);
+        counter(11.3,4.885,2.8,.47,.8,'white');
+        // 自助檯：電梯旁靠窗，放水、杯子、紙巾、叉子湯匙。乾淨的跟右邊回收檯分開
+        counter(.625,6.7,.42,1.5,.9,'white',.08);
+        add('自助檯用品',c=>{
+            c.round('dark',0,0,-.48,.24,.014,.3,.03);                                                  // 接水盤和水龍頭
+            c.tube('black',[[-.1,0,-.48],[-.1,.34,-.48],[.03,.34,-.48],[.03,.27,-.48]],.018,true);
+            for(const z of [-.24,-.13]) { c.cyl('white',-.03,0,z,.036,.2,.044,14); c.cyl('grey',-.03,.2,z,.044,.006,.044,14); }
+            c.round('white',0,0,.1,.2,.13,.24,.03); c.box('dark',0,.13,.1,.03,.002,.17); c.box('cream',0,.13,.1,.008,.05,.13);
+            c.round('steel',0,0,.44,.22,.1,.34,.03);
+            for(let i=0;i<8;i++) { const x=i%2?.045:-.045, z=.33+.032*i; c.box('mirror',x,.08,z,.008,.13,.012); c.box('mirror',x,.2,z,.009,.05,.026); }
+        },.625,6.7,.9);
+        for(const x of [10.4,11.3,12.2]) sink(x,4.88,2*Q,.8);
+        for(const x of [10.85,11.75]) wash(x,4.88,2*Q,.8);
+        box('mirror',11.3,5.128,2.7,.024,.94,1.06);
+        for(const i of range(4)) {
+            const x=11.075+i*.65;
+            if(i===3) continue;                              // 這格是回收機器人的位置（crew.js）
+            if(i===2) waste(x,5.915);
+            else {
+                counter(x,5.915,.635,.57);
+                for(const j of range(6)) {
+                    if(i) cyl('white',x-.105,5.915,.14,.026,.9+j*.026);
+                    else box('grey',x,5.915,.45,.35,.022,.9+j*.022);
+                }
+            }
+        }
+        for(const z of [5.81,6.02]) {
+            cyl('white',11.9,z,.06,.12,.9,.078);
+            cyl('grey',11.9,z,.065,.012,1.02);
+        }
+        // 兩排階梯座：每排前面各有放腳的地方，後排不會踩到前排的椅子。
+        box('grey',7.2,6.25,5.8,1.24,.6);                            // 後排平台
+        box('grey',6.775,5.93,4.95,.6,.395,.6);                      // 後排長椅
+        box('grey',6.775,5.665,4.95,.07,.85,.6);
+        box('grey',6.775,7.22,4.95,.5,.395);                         // 前排長椅
+        box('white',6.775,6.92,4.95,.1,.95);                         // 前排靠背兼後排護欄
+        box('light',6.775,6.976,4.75,.012,.02,.885);
+        for(const [z,h] of [[5.97,.6],[7.2,0]]) for(const i of range(4)) add('階梯座',c=>{
+            c.round('black',0,.395,0,.52,.06,.46,.08);
+            c.round('black',0,.52,-.215,.5,.3,.07,.03);               // 靠墊
+            c.box('white',.6,.395,0,.3,.18,.36);                      // 兩席中間的小几
+        },4.85+1.2*i,z,h);
+        for(const i of range(3)) {
+            const z=7.62-i*.3;
+            box('white',9.7,z,.79,.3,.15*(i+1));
+            box('light',9.7,z+.154,.64,.01,.02,.15*(i+1)-.045);
+        }
+        box('light',9.7,6.874,.64,.01,.02,.555);
+        box('glass',4.27,6.27,.03,1.28,1.6);
+        box('glass',10.13,6.25,.03,1.24,1.05,.6);
+        for(const i of range(3)) box('glass',10.13,7.62-i*.3,.03,.3,1,.15*(i+1));
+        for(const x of [5.05,8,10.95]) {
+            table(x,10.8,1,2.8,.3);
+            for(const z of [9.9,11.7]) { chair(x-.72,z,Q); chair(x+.72,z,-Q); }
+        }
+        function cafe(x,z,r) {
+            add('圓桌'+r,c=>{
+                c.cyl('black',0,0,0,r*.69,.035);
+                c.cyl('black',0,.035,0,.036,.67);
+                c.cyl('white',0,.705,0,r,.045);
+            },x,z);
+        }
+        for(const x of [1.45,14.55]) for(const z of [8.05,9.4,10.75,12.1]) {
+            cafe(x,z,.32);
+            chair(x-.62,z,Q); chair(x+.62,z,-Q);
+build105/front.js:5:    const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
+build105/front.js:105:    /* ---------- 窗簾：打烊從上面捲下來，開店前升起（擁有者 2026-12-25：正面和側邊，一樓二樓都要） ---------- */
+build105/front.js:108:        [1, [[.45, 5.4, 14.33, .02, 4.9], [5.9, 6.7, 14.33, .02, 4.9], [6.74, 9.26, 14.27, .02, 2.72], [9.3, 10.1, 14.33, .02, 4.9], [10.6, 15.55, 14.33, .02, 4.9], [6.55, 9.35, 15.56, .7, 2.65, 1]]],
+build105/front.js:109:        [2, [[.45, 3.05, 13.08, .02, 4.2], [3.08, 4.62, 13.08, .02, 4.2], [4.65, 8, 13.08, .02, 4.2], [8.03, 11.35, 13.08, .02, 4.2], [11.38, 12.92, 13.08, .02, 4.2], [12.95, 15.55, 13.08, .02, 4.2], [5.95, 13, .44, .85, 3.85, 1], [5.95, 13, 15.56, .85, 3.85, 1]]],
+build105/front.js:110:        [3, [[.45, 5.4, 14.33, .02, 4.2], [5.9, 10.1, 14.33, .02, 4.2], [10.6, 15.55, 14.33, .02, 4.2], [5.95, 13.1, .44, .85, 3.85, 1], [5.95, 13.1, 15.56, 2.75, 3.85, 1]]]
+build105/front.js:221:        for (const y of [sill - .013, sill + .813]) b.box('light', backMid, y, -8.006, 5.575, .025, .012);
+build105/front.js:301:    const height = lv => lv <= 1 ? 0 : lv <= 2 ? (lv - 1)*5.5 : 5.5 + (lv - 2)*4.7;
+build105/shell.js:91:            [total-lower,-6.35,1,mid,-5.525,-6.1]
+build105/shell.js:157:    function storey(i,Y,rise) {
+build105/shell.js:183:        if(first) rear.push([5.5,6.7,0,2.3,'white',.04],[13.95,15.05,0,2.3,'white',.04]);
+build105/shell.js:204:            b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
+build105/shell.js:206:        b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
+build105/shell.js:299:            c.tube('steel',[[0,.9,.3],[0,.9,0],[0,4.7,-5.05],[0,4.7,-5.35]],.02,true);
+build105/shell.js:360:        for(const q of [[2.7,4.93,2.95,5.07],[15.28,5.53,15.65,5.94],
+build105/shell.js:371:            for(const y of [14.75,20.75]) b.plan('lineW',x-w+.025,y-.025,x+w-.025,y+.025,.012,.01);
+build105/shell.js:381:        b.plan('black',5.475,5.57,5.825,5.63,1.78,.34);
+build105/shell.js:382:        for(const [x,m] of [[5.57,'red'],[5.73,'green']]) b.ball(m,x-8,1.95,-2.36,.066);
+build105/shell.js:431:        for(const x of [.4,15.57]) b.plan('lightWarm',x,.7,x+.03,15.3,.3,.035);
+build105/shell.js:432:        for(const y of [.4,15.57]) b.plan('lightWarm',.7,y,15.3,y+.03,.3,.035);
+build105/shell.js:463:    return {surface:yard, B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
+dict_keys(['name', 'mat', 'visible', 'color', 'op', 'pos'])
+Counter({'shell': 28, 'inside': 14})
+Counter({'��I��': 36, '����y': 8, '���0.32': 8, 'black/0.41/0.4/0.06/0.06': 8, 'grey/0.45/0.35/0.022/0': 6, 'white/0.14/0.026/0.14': 6, '����': 4, '�~���': 4, 'light/0.64/0.01/0.02/0': 4, '���0.2': 4, 'glass/0.03/0.3/1/0': 3, '�\��1,2.8': 3, '������': 2, '�~��Ϋ~': 2, 'dark/0.545/0.48/0.09/0': 2, 'white/0.605/0.5399999999999999/0.76/0': 2, 'steel/0.635/0.57/0.05/0': 2, 'white/0.06/0.12/0.078': 2, 'grey/0.065/0.012/0.065': 2, 'grey/2.4/0.48/0.4/0.12': 2, '���0.27': 2, 'white/0.6/0.45/0.11/0': 1, 'steel/0.45/0.1/0.17/0': 1, 'white/0.3/0.65/0.1/0.04': 1, 'steel/0.08/0.58/0.16/0': 1, 'white/0.28/0.45/0.52/0.1': 1, 'steel/0.08/0.3/0.31/0': 1, 'grey/0.095/0.015/0.095': 1, 'dark/2.71/0.38/0.09/0': 1, 'white/2.77/0.43999999999999995/0.66/0': 1, 'grey/2.8/0.47/0.05/0': 1, 'dark/0.32999999999999996/1.41/0.09/0.08': 1, 'white/0.39/1.47/0.76/0.08': 1, 'grey/0.42/1.5/0.05/0.08': 1, '�ۧU�i�Ϋ~': 1, 'mirror/2.7/0.024/0.94/0': 1, '������': 1, 'grey/5.8/1.24/0.6/0': 1, 'grey/4.95/0.6/0.395/0': 1, 'grey/4.95/0.07/0.85/0': 1, 'grey/4.95/0.5/0.395/0': 1, 'white/4.95/0.1/0.95/0': 1, 'light/4.75/0.012/0.02/0': 1, 'white/0.79/0.3/0.15/0': 1, 'white/0.79/0.3/0.3/0': 1, 'white/0.79/0.3/0.44999999999999996/0': 1, 'glass/0.03/1.28/1.6/0': 1, 'glass/0.03/1.24/1.05/0': 1, '�\��1,1.25': 1})
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Content build105/inside.js -Encoding UTF8)[417..430]; (Get-Content build105/shell.js -Encoding UTF8)[156..282]; (Get-Content f1-real/src/equip.py -Encoding UTF8)[119..128+214..253]; $env:PYTHONIOENCODING='"'utf-8'; python -c \"import json;[print(o['name'],o['mat'],len(o['pos'])//9) for o in json.load(open('f2-real/now/now.json',encoding='utf8'))['out']]\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 409ms:
+        }
+        for(const a of [.55,13.05]) {
+            box('grey',a+1.2,13.61,2.4,.48,.4,0,.12);
+            for(const j of range(4)) box('black',a+.35+j*.57,13.6,.41,.4,.06,.4,.06);
+            for(const j of [0,1]) cafe(a+.62+j*1.14,14.15,.2);
+        }
+        for(const x of [5.65,10.35]) {
+            cafe(x,13.75,.27);
+            chair(x-.6,13.75,Q); chair(x+.6,13.75,-Q);
+        }
+        table(8,13.975,1,1.25,.3);
+        for(const z of [13.68,14.25]) {
+            chair(7.22,z,Q); chair(8.78,z,-Q);
+        }
+    function storey(i,Y,rise) {
+        const b=k.builder('F'+i), H=rise-.35, wall=panels(b,H);
+        const first=i===1, second=i===2, front=second?13.2:14.45;
+        // 只退縮玻璃前的板邊，室內樓板仍厚 35 公分。
+        const outline=first?rect(0,0,16,16):recessed();
+        plate(b,outline,first?wells:upper);
+        if(!first) {
+            b.plan('wall',.8,0,5.3,.19,-.06,.06);
+            b.plan('glass',.8,.12,5.3,.144,-.35,.29);
+            for(const x of [0,15.6]) {
+                b.plan('wall',x,3.5,x+.19,4.85,-.06,.06);
+                const p=x?15.988:.012;
+                b.plan('glass',p-.012,3.5,p+.012,4.85,-.35,.29);
+            }
+        }
+        const ceiling=k.builder('ceiling');
+        ceiling.slab('ceil',rect(.4,.4,15.6,15.6),H-.025,.025,i===3?[hatch]:upper);
+        beams(ceiling,H);
+        lighting(ceiling,i,H);
+        b.group.add(ceiling.done());
+        structure(b,H,false);
+        stair(b,rise,i===3);
+        landing(b,i===3?H:rise,first,i===3);
+        lift(b,false,first);
+        // 背面與兩側窗洞
+        const rear=[[.8,5.3,0,H,'glass',.012]];
+        if(first) rear.push([5.5,6.7,0,2.3,'white',.04],[13.95,15.05,0,2.3,'white',.04]);
+        const windows=first?[[7.45,8.75],[11.5,12.8]]:second?
+            [[7.45,8.65],[9.75,10.45],[10.9,11.6],[12.05,13]]:[[7.45,8.65],[9.8,10.85]];
+        const sill=first?3.4:2.7;
+        // 同一跨的門和高窗分高度切，避免窗台牆把門封住。
+        rear.push([7.45,13,0,sill+.8,null]);
+        panels(b,sill)(7.45,13,0,.4,first?[[9.75,10.75,0,2.3,'white',.04]]:[]);
+        b.plan('frost',7.45,.12,13,.144,sill,.8);
+        // 霧面帶後方僅在圖示窗位透光。
+        let edge=7.45;
+        for(const [l,r] of [...windows,[13,13]]) {
+            if(l>edge) b.plan('dark',edge,.16,l,.4,sill,.8);
+            edge=r;
+        }
+        wall(.4,15.6,0,.4,rear.sort((a,b)=>a[0]-b[0]));
+        for(const x of [0,15.6]) {
+            const p=x?15.988:.012;
+            const gaps=[[3.5,4.85,first ? .3:0,H,'glass',p]];
+            if(first && x) gaps.push([6.6,9.3,.75,2.6,'glass',p]);
+            if(!first) gaps.push([6,13.05,i===3&&x?2.8:.9,3.8,'glass',p]);
+            wall(0,16,x,x+.4,gaps,'wall',true);
+            b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
+        }
+        b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
+        if(first) {
+            b.plan('steel',11.1,15.24,11.9,15.3,0,.75);
+            // 以細金屬筆畫拼出 Project.CD，局部座標由左上往下。
+            const stroke=(u,v)=>[3.18+u*.014,.45-v*.018,7.305];
+            const paths=['06 00 20 31 32 23 03','06 02 /03 12 22','12 22 33 35 26 16 05 03 12','10 11 /12 17 08','04 34 33 22 12 03 05 16 36','32 12 03 05 16 36','10 15 26 36 /02 32','05 06','31 20 10 01 05 16 26 35','00 06 26 35 31 20 00'];
+            paths.forEach((path,i)=>{
+                for(const line of path.split('/')) b.tube('black',line.trim().split(' ').map(([u,v])=>stroke(i*5+Number(u),Number(v))),.005,true);
+            });
+        }
+        const doors=second?[[3.08,4.62],[11.38,12.92]]:first?[[6.75,9.25]]:[];
+        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,second?2.7:2.3,second?'glass':null]);
+        // 正面玻璃在圓柱處斷開
+        const cuts=first?[[6.75,9.25,0,2.7,null]]:glassDoors(doors);
+        if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
+        wall(.4,15.6,front-.015,front+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
+        if(first) {
+            b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
+            b.many('防撞點',c=>c.tube('white',[[0,0,0],[0,0,.012]],.026),
+                seq(14,i=>[(i-6.5)*.17,1.35,6.462]));
+        }
+        if(second) {
+            b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
+            b.plan('wall',.4,15.86,15.6,15.94,0,.065);
+        }
+        // 核心區及衛浴
+        const partitions=[[6.8,.4,7.05,3.1],[2.5,3.35,2.7,5.3],[13.2,.4,13.4,3.1]];
+        if(second) partitions.push([10.65,.4,10.75,3.1],[11.8,.4,11.9,3.1],[13.2,3.35,13.4,5.15]);
+        else partitions.push([11.05,.4,11.25,3.1]);
+        if(i===3) partitions.push([11.05,3.35,11.25,5.15]);
+        for(const q of partitions) b.plan('wall',...q,0,H);
+        wall(.4,3.1,9.15,9.6,[],'wall',true);
+        if(first) wall(3.35,5.15,9.15,9.6,[[3.6,4.45]],'wall',true);
+        const rooms=first?[[7.3,8.3,0,2.3,null],[10.13,11,0,2.3,null],[12.25,13.1]]:
+            second?[[7.3,8.3,0,2.3,null],[9.72,10.52,0,2.3,null],[10.87,11.67],[12.1,12.95,0,2.3,null]]:[[7.75,8.75],[9.8,10.7,0,2.3,null],[11.75,12.7,0,2.3,null]];
+        wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,null]]);
+        wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
+        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,null]]);
+        if(first) {
+            // 補貨門依圖上偏移量退後，右端轉折避開較長的外帶低檯。
+            wall(11.75,14.98,8.78,8.82,glassDoors([[11.95,12.95]]),'glass');
+            b.plan('glass',14.94,8.82,14.98,9.48,0,H);
+            b.plan('glass',14.94,9.48,15.6,9.52,0,H);
+        }
+        if(i===3) {
+            wall(5.6,14.32,5.43,5.47,glassDoors([[6.35,7.35]]),'glass',true);
+            wall(5.47,15.6,7.78,7.82,glassDoors([[6.4,7.6],[11.9,13.3]]),'glass');
+            b.plan('glass',10.33,7.82,10.37,14.21,0,H);
+        }
+        return finish(b,Y);
+    }
+    function ramp(b) {
+        // 距後牆 0、4、24、28 公尺，頭尾坡度為中段的一半。
+        const profile=[[0,0],[4,3.8/12],[24,3.8*11/12],[28,3.8]];
+        for(let i=1;i<profile.length;i++) {
+            const [s,a]=profile[i-1], [t,d]=profile[i];
+            const deck=k.builder('坡面');
+            deck.box('asphalt',0,-.18,0,4.15,.18,Math.hypot(t-s,d-a));
+            const g=deck.done();
+            g.rotation.x=Math.atan2(d-a,t-s);
+            g.position.set(1.125,(a+d)/2,-8-(s+t)/2);
+            b.group.add(g);
+        }
+        b.plan('wall',6.8,-28,7.05,0,0,3.8);
+        b.plan('wall',11.2,-28,11.4,0,0,3.8);
+        // 蓋板縮短至後牆外 2.5 公尺，接齊店後 2.3 公尺步道，蓋板下最低淨高約 3.39 公尺。
+        const lid=k.builder('ceiling');
+        lid.plan('ceil',7.05,-2.5,11.2,0,3.6,.2);
+        lid.plan('paving',7.05,-2.5,11.2,-.01,3.8,.02);
+        lid.plan('curb',7.05,-2.49,11.265,-2.32,3.81,1.03);
+        // 店面以外的車庫頂板，頂面退到園區鋪面下。
+        for(const q of [[-4,5.2,0,16],[16,5.2,20,16],[-4,16,20,21.2]])
+            lid.plan('ceil',...q,3.45,.32);
+        b.group.add(lid.done());
+        // 延伸坡道兩側護欄，左接蓋板外緣、右接第二逃生梯玻璃欄杆。
+        b.plan('curb',6.78,-10.1,6.96,-2.32,3.79,1.05);
+        b.plan('curb',6.96,-2.49,7.04,-2.32,3.79,1.05);
+        b.plan('curb',11.29,-10.1,11.47,-6.51,3.79,1.05);
+def cabinet(x,z,w,d,h,r,n):
+    body(x,z,w,d,h,'top',r)
+    pitch=(w-2*r-.04)/n
+    for i in range(n):
+        with place(x+pitch*(i-(n-1)/2),z-d/2+.011):
+            box('white',0,0,pitch-.004,.009,h-.158,.094,.002)
+            box('steel',0,-.006,pitch*.42,.005,.017,h-.104,.002)
+            box('steel',0,-.01,pitch*.42,.008,.005,h-.092,.001)
+
+@item('03','長檯、中島、右側收銀及餐盤檯')
+def basin():
+    with place(7.4,.675):
+        top=box('white',0,0,.6,.45,.11,.69,.012,3,R=.034)
+        cut(top,0,.038,.474,.286,.713,.13,.087)
+        box('steel',0,-.225,.45,.1,.17,.57,.008)
+        cyl('steel',0,.038,.032,.004,.713)
+        cyl('dark',0,.038,.021,.003,.717)
+        cyl('steel',0,.038,.018,.004,.72)
+        for i in range(8):
+            a=i*math.pi/4
+            cyl('dark',.026*math.cos(a),.038+.026*math.sin(a),.002,.001,.717,n=8)
+        cyl('steel',0,-.158,.028,.009,.8)
+        tube('steel',[(0,.808,-.158),(0,.99,-.158),(0,.99,-.015),(0,.95,-.015)],.013,20)
+        cyl('steel',0,-.015,.015,.016,.94)
+        box('steel',.027,-.158,.065,.017,.012,.898,.003)
+        box('steel',0,-.264,.58,.022,.78,1.065,.008)
+        box('mirror',0,-.25,.557,.008,.756,1.077,.003)
+    box('white',7.21,1.325,.3,.65,.1,.81,.008,R=.04)
+    box('steel',7.09,1.325,.08,.58,.16,.65,.007)
+
+def bin_unit():
+    box('dark',0,0,.42,.48,.035,0,.005,R=.035)
+    box('steel',0,0,.45,.51,.735,.035,.008,R=.03)
+    lid=box('steel',0,0,.46,.52,.05,.77,.008,R=.032)
+    cut(lid,0,0,.31,.2,.768,.06,.04)
+    box('dark',0,0,.32,.21,.002,.77,.001)
+    box('steel',.225,0,.007,.448,.67,.065,.002)
+    box('steel',.23,0,.006,.15,.026,.65,.002)
+
+@item('06','親子廁所、分類桶')
+def washroom():
+    toilet()
+    basin()
+    for z in (1.225,1.825):
+        with place(9.865,z):bin_unit()
+    body(9.865,2.425,.46,.54,.83,'steel')
+    box('steel',10.103,2.425,.024,.49,.66,.11,.006)
+    box('screen',10.123,2.425,.016,.24,.062,.68,.004)
+
+
+shell/ceiling/ceiling-ceil ceil 220
+shell/ceiling/ceiling-light light 192
+shell/ceiling/ceiling-lightWarm lightWarm 732
+shell/ceiling/ceiling-black black 108
+shell/F2-floor floor 96
+shell/F2-glass glass 228
+shell/F2-white white 36
+shell/F2-light light 48
+shell/F2-mirror mirror 12
+shell/F2-frost frost 12
+shell/F2-wall wall 924
+shell/踏階 grey 288
+shell/叫車鈕/叫車鈕-black black 12
+shell/F2-steel steel 1152
+shell/F2-dark dark 104
+shell/自動門 glass 24
+shell/自動門 white 48
+shell/自動門 steel 192
+shell/窗簾 white 96
+shell/窗簾 steel 96
+shell/叫車鈕 lightCyan 8
+shell/叫車鈕 lightCyan 8
+shell/叫車鈕 lightCyan 8
+shell/叫車鈕 lightCyan 8
+shell/外窗燈框/外窗燈框-light frameLight 180
+shell/燈牌底/燈牌底-black black 36
+shell/燈牌底/燈牌底-green green 12
+shell/燈牌面 燈牌 14
+inside/滅火器 red 280
+inside/分類桶 matte 12
+inside/圓背椅 black 6768
+inside/二樓-white white 4728
+inside/二樓-grey grey 1432
+inside/二樓-steel steel 1780
+inside/二樓-dark dark 748
+inside/滅火器 black 8184
+inside/自助檯用品 cream 36
+inside/二樓-mirror mirror 204
+inside/二樓-light light 60
+inside/二樓-glass glass 60
+inside/自助檯牌 名牌 2
+inside/二樓牆面線條圖示 dark 64
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content build105/shell.js -Encoding UTF8)[0..111]; (Get-Content f1-real/src/equip.py -Encoding UTF8)[193..213+254..275]; (Get-Content f1-real/src/build.py -Encoding UTF8)[73..81]; rg -n '2,|2:|二樓' build105/front.js | Select-Object -First 17; Get-Content f1-real/src/mesh_audit.py -TotalCount 35; Test-Path 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 352ms:
+/* 平面座標沿用圖紙，各組高度以該層完成面為零。 */
+window.Shell105 = (T, k) => {
+    const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
+    const rect = (x,y,u,v) => [[x-8,y-8],[u-8,y-8],[u-8,v-8],[x-8,v-8]];
+    const hatch = rect(2.2,1.8,5.4,3.15);
+    const wells = [rect(.4,.4,5.4,3.1),rect(13.55,.65,15.45,2.95)];
+    const upper = [...wells,rect(.48,3.44,2.42,5.2)];
+    // 外皮：樓板邊改用牆的材質，整棟從上到下同一個顏色、沒有分層線。
+    const inset = pts => pts.map(([x,y]) => [x*.996,y*.996]);
+    function plate(b,outline,holes) {
+        b.slab('floor',inset(outline),-.35,.35,holes);
+        b.slab('wall',outline,-.35,.35,[inset(outline)]);
+    }
+    function finish(b,y) {
+        const g = b.done();
+        window.Shell105.batch(T,g);
+        g.position.y = y;
+        return g;
+    }
+    // 依開口切牆，保留窗台與過梁。欄位為起、迄、下緣、上緣、材質、面板位置。
+    function panels(b,H) {
+        return (a,z,c,d,holes=[],m='wall',vertical=false) => {
+            const put = (mat,l,r,h,t,p=c,q=d) => {
+                if(r<=l || t<=h) return;
+                if(vertical) b.plan(mat,p,l,q,r,h,t-h);
+                else b.plan(mat,l,p,r,q,h,t-h);
+            };
+            let start=a;
+            for(const [l,r,h=0,t=2.3,mat='white',p=(c+d)/2] of holes) {
+                put(m,start,l,0,H);
+                put(m,l,r,0,h);
+                put(m,l,r,t,H);
+                if(mat) {
+                    const door=h===0 && t<H;
+                    const depth=mat==='white' ? .04 : .012;
+                    put(mat,l,r,h,t,p-depth,p+depth);
+                    if(door) {
+                        const jamb=p===14.45 ? l-.025 : l;
+                        put('steel',jamb,jamb+.025,0,t,p-depth-.012,p+depth+.012);
+                        if(mat==='glass') put('steel',(l+r)/2-.01,(l+r)/2+.01,0,t,p-.025,p+.025);
+                        else put('dark',r-.12,r-.09,.92,1.17,p-.06,p+.06);
+                    }
+                }
+                start=r;
+            }
+            put(m,start,z,0,H);
+        };
+    }
+    function lift(b,guest,loading) {
+        const [x,y,u,v]=guest?[.55,3.5,2.35,5.1]:[13.7,.9,15.3,2.6];
+        b.plan('steel',x,y,u,v,guest?-.07:-.08,.08);
+        b.plan(guest?'steel':'white',x,y,u,v,2.48,.08);
+        if(!guest) b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
+        b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
+        b.plan('steel',u-.03,y,u,v,0,2.48);
+        b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
+        b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
+    }
+    // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、9.9（只有兩側）、14.44。
+    // 店面梁柱沿用同一個牆色，從玻璃看得到完整骨架。僅示意，實際斷面要由結構技師計算。
+    const COLS=[5.65,10.35];
+    function structure(b,H,garage) {
+        if(garage) {
+            b.many('前柱',c=>c.cyl('white',0,0,0,.25,H),COLS.map(x=>[x-8,0,6.44]));
+            b.many('暗柱',c=>c.box('grey',0,0,0,.35,H,.35),COLS.map(x=>[x-8,0,-2.605]));
+            return;
+        }
+        b.many('前柱',c=>c.cyl('wall',0,0,0,.25,H,.25,32),COLS.map(x=>[x-8,0,6.44]));
+        b.many('核心柱',c=>c.box('wall',0,0,0,.5,H,.46),COLS.map(x=>[x-8,0,-2.62]));
+        // 角柱和側柱略凸出牆面
+        b.many('側柱',c=>c.box('wall',0,0,0,.14,H,.5),[-1,1].flatMap(s=>[5.4,14.6].map(y=>[s*7.53,0,y-8])));
+        if(b.group.name!=='F1') for(const x of [.2,15.68]) b.plan('wall',x,9.65,x+.12,10.05,0,H);   // 長窗中間的柱
+    }
+    // 梁跟著天花板一起收起，俯看室內時不會擋住。
+    function beams(c,H) {
+        for(const x of COLS) c.plan('ceil',x-.2,5.6,x+.2,14.4,H-.6,.6);                  // 主梁，跨距 9 公尺
+        for(const y of [8.4,11.4]) for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]])
+            c.plan('ceil',l,y-.13,r,y+.13,H-.4,.4);                                      // 次梁
+        for(const [l,r] of [[.4,5.45],[5.85,10.15],[10.55,15.6]]) c.plan('ceil',l,14.02,r,14.3,H-.45,.45);   // 前緣梁
+        for(const x of [.4,15.4]) c.plan('ceil',x,5.6,x+.2,14.02,H-.45,.45);               // 側梁
+    }
+    // 折返梯，兩跑共用左側平台，右側接各樓層。
+    function stair(b,rise,roofExit=false) {
+        // 屋頂開孔前有 55 公分實板，降低平台保留淨高。
+        const total=Math.ceil(rise/.2), lower=roofExit?10:Math.floor(total/2);
+        const step=rise/total, mid=lower*step;
+        b.plan(b.group.name==='B1'?'stone':'floor',.4,.4,1.65,3.1,mid-.18,.18);
+        if(b.group.name==='B1') b.plan('wall',1.65,1.65,5.4,1.85,0,rise-.35);
+        for(const [n,start,dir,base,z,rail] of [
+            [lower,-2.6,-1,0,-6.975,-6.4],
+            [total-lower,-6.35,1,mid,-5.525,-6.1]
+        ]) {
+            // 開孔前兩階共走 56 公分，第三階完全進入洞口。
+            const split=roofExit && dir===1;
+            const edge=i=>split ? Math.min(i,2)*.28+Math.max(0,i-2)*3.19/12 : i*3.75/n;
+            for(const [from,to] of split?[[0,2],[2,n]]:[[0,n]]) {
+                const run=edge(from+1)-edge(from);
+                b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),
+                    seq(to-from,j=>[start+dir*(edge(from+j)+run/2),base+(from+j+1)*step,z]));
+            }
+            // 扶手沿踏鼻連線，一路到平台。
+            const last=n-1;
+            for(const railZ of [rail,rail+(rail<z?1.15:-1.15)]) {
+                const point=i=>[start+dir*edge(i),base+i*step+.9,railZ];
+                b.tube('steel',split?[point(0),point(2),point(n)]:[point(0),point(n)],.026,true);
+                for(let i=0;i<=4;i++) {
+                    const [x,y]=point(Math.round(n*i/4));
+                    b.tube('steel',[[x,y-.94,railZ],[x,y,railZ]],.018);
+                }
+            }
+        }
+    }
+def toilet():
+    with place(8.7,.4):
+        box('white',0,.1,.43,.17,.759,0,.012,3,R=.04)
+        box('white',0,.1,.43,.17,.02,.76,.006,3,R=.04)
+        cyl('steel',0,.1,.032,.009,.78,n=32)
+        for x in (-.012,.012):cyl('steel',x,.1,.011,.004,.789,n=20)
+        lathe('white',0,.37,0,[(.13,0),(.136,.008),(.136,.018),(.128,.038),(.117,.135),(.121,.19),(.137,.218),(.178,.25),(.198,.28),(.209,.33),(.21,.382),(.205,.39),(.161,.39),(.149,.374),(.126,.3),(.085,.25),(.04,.24)],48)
+        seat=lathe('white',0,.37,.394,[(.14,0),(.2,0),(.21,.006),(.211,.015),(.205,.022),(.146,.022),(.137,.017),(.135,.009),(.14,0)],48,cap=False)
+        bm=bmesh.new()
+        bm.from_mesh(seat.data)
+        bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.00001)
+        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+        bm.to_mesh(seat.data)
+        bm.free()
+        cyl('white',0,.37,.207,.012,.418,n=48)
+        for x in (-.075,.075):box('steel',x,.192,.034,.048,.034,.392,.005)
+    for x in (8.32,9.09):
+        tube('steel',[(x,.75,.4),(x,.75,1.21),(x,.57,1.21)],.025,20)
+        cyl('steel',x,.4,.054,.02,.75,T=RX(Q))
+        cyl('steel',x,1.21,.026,.014,.57)
+
+def extinguisher():
+    box('white',0,.012,.26,.024,.78,.72,.004)
+    box('steel',0,.07,.17,.13,.02,.79,.004)
+    box('steel',0,.04,.12,.06,.05,1.05,.004)
+    box('red',0,.028,.2,.008,.07,1.4,.002)
+    lathe('red',0,.115,.81,[(.064,0),(.074,.005),(.075,.018),(.072,.024),(.075,.035),(.075,.39),(.073,.406),(.065,.422),(.046,.438),(.028,.445),(.028,.45)],40)
+    cyl('steel',0,.115,.027,.035,1.255)
+    for h in (1.28,1.307):box('black',-.044,.115,.133,.034,.012,h,.004,rot=Matrix.Rotation((1.29-h)*6,4,'Y'))
+    box('steel',0,.115,.018,.024,.035,1.285,.003)
+    tube('black',[(.02,1.273,.12),(.1,1.26,.12),(.1,.945,.12)],.012)
+    cyl('black',.1,.12,.018,.069,.887,top=.014)
+    box('steel',.083,.12,.054,.034,.016,.973,.004)
+    for z,r,d in ((.132,.025,.038),(.17,.022,.004),(.174,.019,.002)):
+        cyl('steel',0,z,r,d,1.267,T=RX(Q),n=24)
+    tube('dark',[(0,1.267,.177),(.009,1.278,.177)],.0014)
+    for j in range(9):
+        a=j*math.pi/8
+        cyl('dark',.015*math.cos(a),.176,.001,.001,1.267+.015*math.sin(a),T=RX(Q),n=8)
+    box('white',0,.188,.075,.008,.13,.93,.003)
+    for h in (.75,1.47):
+        for x in (-.105,.105):cyl('steel',x,.024,.006,.003,h,T=RX(Q),n=12)
+
+def body(x,z,w,d,h,top,R=0,th=.05):
+    box('dark',x,z,w-.09,d-.09,.09,0,.003,R=max(0,R-.045))
+    box('white',x,z,w-.03,d-.03,h-.148,.088,.004,R=R)
+    box('dark',x,z,w-.05,d-.05,.01,h-.061,0,R=max(0,R-.01))
+    return box(top,x,z,w,d,th,h-th,.007,3,R=R,rs=12)
+body(5.725,8.375,2.75,.79,.85,'top',.14)
+# 取餐托盤：薄邊、內凹、止滑面
+box('matte',5.1,8.4,.8,.42,.008,.85,.003,R=.05)
+t=box('black',5.1,8.4,.8,.42,.018,.85,.004,R=.05);cut(t,5.1,8.4,.772,.392,.8585,.03,.038)
+5:    const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
+29:            b.box('light', x - Math.sign(x)*.29, .08, 7.86, .02, 2.86, .03);
+31:        b.box('wall', 0, 2.95, 7.2, 4.16, 2.2, 1.48);
+33:        b.box('light', 0, 2.925, 6.85, 2.6, .02, .1);
+44:        top.position.set(0, .02, 8.0);
+51:        {id:'main',  f:1, a:6.75, z:9.25,  p:14.45, h:2.68, n:2, m:'glass', reach:1.7},
+57:        {id:'wc2a',  f:2, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+58:        {id:'wc2b',  f:2, a:9.72, z:10.52, p:3.225, h:2.3,  n:1, m:'white', reach:.95},
+59:        {id:'wc2c',  f:2, a:12.1, z:12.95, p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+62:        {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+65:        {id:'roast', f:3, a:6.4,  z:7.6,   p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+66:        {id:'bake',  f:3, a:11.9, z:13.3,  p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+67:        ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
+68:        ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
+69:        {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
+70:        {id:'roof',  f:'R', a:5.75, z:6.95, p:3.3, h:2.2, n:2, m:'glass', manual:1}
+73:    for (const f of [1, 2, 3, 'B1', 'R']) for (const m of ['glass', 'white', 'steel']) {
+"""Inspect saved Workbench geometry independently of builder counters."""
+import bpy,bmesh
+from pathlib import Path
+from collections import Counter
+root=Path(__file__).resolve().parents[1]
+bpy.ops.wm.open_mainfile(filepath=str(root/'out/f1.blend'))
+seen=set()
+issues=Counter()
+counts=Counter()
+uses=Counter()
+for ob in bpy.context.scene.objects:
+    me=ob.data
+    key=ob['item']
+    me.calc_loop_triangles()
+    counts[key]+=len(me.loop_triangles)
+    uses[me]+=1
+    if me in seen or key=='G':continue
+    seen.add(me)
+    bm=bmesh.new()
+    bm.from_mesh(me)
+    if any(not e.is_manifold for e in bm.edges):issues[key,'open',ob['m']]+=1
+    if any(not e.is_contiguous for e in bm.edges if e.is_manifold):issues[key,'winding',ob['m']]+=1
+    if bm.calc_volume(signed=True)<0:issues[key,'inverted',ob['m']]+=1
+    bm.free()
+report=[str(counts),str(issues),f'total={sum(counts.values())} objects={sum(uses.values())} meshes={len(uses)} shared={sum(n>1 for n in uses.values())}']
+print(*report,sep='\n')
+(root/'out/mesh-audit.txt').write_text('\n'.join(report),encoding='utf8')
+True
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content build105/shell.js -Encoding UTF8)[112..133]; rg 'recessed' build105/shell.js; (Get-Content build105/inside.js -Encoding UTF8)[430..435]; (Get-Content build105/front.js -Encoding UTF8)[74..91]; python -c \"import json,numpy as n; d=json.load(open('f2-real/now/now.json',encoding='utf8'))['out']; 
+for i in [5,6,12,15,16,17,40,41]:
+ a=n.array(d[i]['pos']).reshape(-1,3)+[8,-5.5,8];print(i,a.min(0),a.max(0)); 
+ if i in [5,6,12]:
+  for b in a.reshape(-1,36,3):print(b.min(0).round(3),b.max(0).round(3))\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 556ms:
+    function landing(b,h,first,top) {
+        // 首層客梯前已有完整地坪，上層補至井口前緣。
+        b.plan('floor',13.55,2.7,15.45,2.95,-.35,.35);
+        b.plan('steel',13.55,2.6,15.45,2.7,-.35,.35);
+        if(!first) b.plan('steel',.48,5.1,2.42,5.2,-.35,.35);
+        const frontHeight=top?h:h-.35;
+        for(const x of [.48,2.38]) b.plan('glass',x,3.44,x+.04,5.1,0,h);
+        b.plan('glass',.52,3.44,2.38,3.47,0,h);
+        for(const [l,r] of [[.48,.9],[2,2.42]]) b.plan('steel',l,5.12,r,5.18,0,frontHeight);
+        b.plan('steel',.9,5.12,2,5.18,2.3,frontHeight-2.3);
+    }
+    // 室內燈光：天花板柔光線條打底，重點區用筒燈和吊燈。暖光給客人區，中性白給工作區。
+    function lighting(c,i,H) {
+        const spot=(m,x,y,h=H-.045)=>c.cyl(m,x-8,h,y-8,.075,.03,.075,14);
+        const line=(m,x0,y0,x1,y1,h=H-.04)=>c.plan(m,x0,y0,x1,y1,h,.025);
+        const hang=(m,x,y,w,d,h)=>{                          // 細線吊燈
+            c.plan('black',x-w/2,y-d/2,x+w/2,y+d/2,h+.03,.045);
+            c.plan(m,x-w/2+.02,y-d/2+.02,x+w/2-.02,y+d/2-.02,h,.03);
+            for(const s of [-1,1]) c.plan('black',x-.008+(w>d?s*w*.4:0),y-.008+(d>w?s*d*.4:0),x+.008+(w>d?s*w*.4:0),y+.008+(d>w?s*d*.4:0),h+.075,H-h-.075);
+        };
+        line('light',2.9,4.2,15.2,4.26); line('light',7.4,1.6,13,1.66);         // 後場走道
+        for(const x of [.62,15.36]) line('lightWarm',x,5.8,x+.03,13.9,H-.47);   // 側梁下緣洗牆光
+    const recessed=()=>rect(0,0,16,16);
+        const outline=first?rect(0,0,16,16):recessed();
+        plate(b,recessed(),[hatch]);
+        }
+    });
+
+    const F3 = floor('三樓',10.2,({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
+        // 浴廁、更衣、原料庫和走道。
+        counter(9.875,.725,.45,.45,.8,'white');
+        for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
+            const w = (d.z - d.a)/d.n, c = d.a + w*(i + .5), dir = d.n === 2 ? (i ? 1 : -1) : d.dir || -1;
+            const add = (u, y, pw, ph, t) => parts.push({d, c:c + u, y, w:pw, h:ph, t, slide:dir*(w - .04)});
+            if (d.m === m) add(0, .02, w - .012, d.h - .02, d.m === 'glass' ? .024 : .05);
+            if (m === 'steel' && d.m !== 'steel') {
+                add(0, .02, w - .012, .07, .04);                        // 下緣
+                add(0, d.h - .06, w - .012, .06, .04);                  // 上緣
+                if (d.m === 'glass') add(-dir*(w/2 - .02), .09, .025, d.h - .15, .04);   // 對開邊
+            }
+        }
+        if (!parts.length) continue;
+        const mesh = new T.InstancedMesh(box, k.mat[m], parts.length);
+        mesh.name = '自動門'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
+        laterDoors.push([f, mesh]);
+        batches.push({mesh, parts, f});
+    }
+    function place() {
+        for (const {mesh, parts} of batches) {
+5 [ 0.   -0.35  0.  ] [16.    4.7  15.92]
+[ 0.8  -0.35  0.12] [ 5.3   -0.06   0.144]
+[ 0.   -0.35  3.5 ] [ 0.024 -0.06   4.85 ]
+[15.976 -0.35   3.5  ] [16.   -0.06  4.85]
+[0.48 0.   3.44] [0.52 4.7  5.1 ]
+[2.38 0.   3.44] [2.42 4.7  5.1 ]
+[0.52 0.   3.44] [2.38 4.7  3.47]
+[0.8 0.  0. ] [5.3   4.35  0.024]
+[0.  0.  3.5] [0.024 4.35  4.85 ]
+[0.  0.9 6. ] [ 0.024  3.8   13.05 ]
+[15.976  0.     3.5  ] [16.    4.35  4.85]
+[15.976  0.9    6.   ] [16.    3.8  13.05]
+[ 0.4    0.    13.185] [ 3.08   4.35  13.215]
+[ 3.08   2.7   13.185] [ 4.62   4.35  13.215]
+[ 3.08   0.    13.188] [ 4.62   2.7   13.212]
+[ 4.62   0.    13.185] [11.38   4.35  13.215]
+[11.38   2.7   13.185] [12.92   4.35  13.215]
+[11.38   0.    13.188] [12.92   2.7   13.212]
+[12.92   0.    13.185] [15.6    4.35  13.215]
+[ 0.4   0.   15.88] [15.6   1.1  15.92]
+6 [5.8 0.  0.9] [15.3    2.56   3.265]
+[13.7   2.48  0.9 ] [15.3   2.56  2.6 ]
+[5.8   0.    3.185] [6.7   2.3   3.265]
+[10.87   0.     3.185] [11.67   2.3    3.265]
+12 [1.14 2.4  5.6 ] [1.76 2.6  5.63]
+[1.14 2.4  5.6 ] [1.76 2.6  5.63]
+15 [0.906 0.02  5.138] [1.994 2.3   5.162]
+16 [7.306 0.02  3.2  ] [14.644  2.3    5.4  ]
+17 [0.906 0.02  3.175] [15.044  2.3    5.395]
+40 [0.842  0.6697 6.45  ] [0.842  0.8103 6.95  ]
+41 [5.09  2.87  5.615] [9.3975 3.7843 5.615 ]
+
+codex
+`f2-real/src` 是空的，前一輪只留下紀錄。我已核對二樓配置，共有 36 張圓背椅、4 張長短桌、14 張圓桌和 4 間廁所。會先做單椅和桌子，拍近照確認後再鋪開。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+import sys,json,os
+root=Path(__file__).resolve().parents[1]
+lib=root.parent/'f1-real/src'
+read=lambda p:p.read_text(encoding='utf-8-sig')
+source=read(lib/'build.py')
+exec(source.split('H=5.15')[0])
+def mat(n):
+    if n not in M:M[n]=bpy.data.materials.new(n)
+    return M[n]
+S.render.engine='BLENDER_WORKBENCH'
+S.display.shading.color_type='SINGLE'
+S.display.shading.single_color=(.76,)*3
+bpy.context.preferences.filepaths.save_version=0
+spots=json.loads(read(root/'now/placements.json'))
+shared=read(lib/'equip.py')
+exec(shared[:shared.index(\"@item('01'\")])
+def part(start,end):
+    return shared[shared.index(start):shared.index(end,shared.index(start))]
+exec(part('def cabinet(', \"@item('03'\").replace(\"'top'\",\"'grey'\"))
+exec(part('def toilet()', \"@item('06'\").replace('for x in (8.32,9.09):','for x in ((8.32,9.09) if rails else ()):').replace('def toilet():','def toilet(rails=True):'))
+exec(part('def extinguisher()', 'def lightbox('))
+exec(part('def frame(', \"@item('08'\").replace('    if m"'!='"\\'steel\\':','    if False:').replace('        a=(w-', '        a=(w-').replace('        with place(u,0,.02):','        with moving(),place(u,0,.02):').replace(\"    box('white',0,0,w-.058\",\"    mark=len(OB)\\n    box('white',0,0,w-.058\").replace('def lift(guest):',\"\"\"    for o in OB[mark:]:o['group']='door'
+def lift(guest):\"\"\").replace('5.5,0,.002','4.7,0,.002').replace(\"box('glass',14.5\",\"box('mirror',14.5\").replace(\"box('light',14.5,1.75,1.2,1.3,.03,2.45,.002)\",\"pass\").replace(\"box('steel',14.5,1.75\",\"box('steel' if y<0 else 'white',14.5,1.75\"))
+exec(part('def stairs()', 'def brand(').replace('2.57','2.17').replace('5.5/28','4.7/24').replace('/14','/12').replace('2.75','2.35').replace('range(14)','range(12)').replace('3.65','3.25').replace('0,4,7,11,14','0,3,6,9,12'))
+H=4.35
+exec(part('def wall_run(', 'def tile_floor(').replace(\"'edge'\",\"'steel'\"))
+jobs={}
+exec(read(root/'src/equip.py'))
+exec('stats={}\\n'+read(lib/'f1_build.py').split('stats={}\\n')[1].split('for key,(label,fn)')[0])
+out=[]
+for key,(label,fn) in jobs.items():
+    if A and key not in A:continue
+    start=len(OB)
+    fn()
+    total=0
+    for ob in OB[start:]:
+        if 'group' not in ob:ob['group']='shell' if key in ('11','12') or key=='10' and ob.get('stair') else 'inside'
+        total+=finish(ob,key,fn.__name__,label)
+    stats[key]=[label,fn.__name__,total]
+    print(key,fn.__name__,total,flush=True)
+bpy.context.view_layer.update()
+for o in OB:
+    me=o.data
+    me.calc_loop_triangles()
+    v=np.array([p.co[:] for p in me.vertices])
+    T=np.array(o.matrix_world)
+    v=(v@T[:3,:3].T+T[:3,3])*[1,-1,1]+[-8,-8,5.5]
+    idx=np.empty(len(me.loop_triangles)*3,'i')
+    me.loop_triangles.foreach_get('vertices',idx)
+    out.append(dict(name=o.name,item=o['item'],group=o['group'],mat=o['m'],pos=v[idx][:,[0,2,1]].round(6).flatten().tolist()))
+for name,data in [('built',dict(out=out)),('counts',stats)]:
+    (root/f'now/{name}.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf8')
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'out/f2.blend'),compress=True)
+'@ | Set-Content -Encoding UTF8 f2-real/src/build.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 252ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n \"@item|def service\" f1-real/src/equip.py; python -c \"import json;print(json.load(open('f2-real/now/placements.json',encoding='utf8'))[-5]['angle'])\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 147ms:
+60:@item('00','後排與前櫃檯')
+61:def service():
+71:@item('01','右後自助檯')
+114:@item('02','麵包架兩座與豆袋架')
+129:@item('03','長檯、中島、右側收銀及餐盤檯')
+153:@item('04','餐盤與夾子')
+173:@item('05','三座冷藏櫃與後門')
+244:@item('06','親子廁所、分類桶')
+283:@item('07','消防與燈牌')
+352:@item('08','電梯、自動門、後門')
+365:@item('09','折返梯')
+429:@item('10','門廊、窗框與品牌字')
+496:@item('11','牆板、天花收邊、地磚')
+520:@item('13','既有員工區家具及名牌座')
+554:@item('12','菜單螢幕')
+0
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+@contextmanager
+def moving():
+    i=len(OB)
+    yield
+    for o in OB[i:]:o['group']='door'
+
+def loft(m,rings):
+    bm=bmesh.new()
+    rows=[[bm.verts.new(p) for p in ring] for ring in rings]
+    for a,b in zip(rows,rows[1:]):
+        for i in range(len(a)):bm.faces.new((a[i-1],a[i],b[i],b[i-1]))
+    for row in (rows[0],rows[-1]):bm.faces.new(row)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    return put(bm,m)
+
+def rounded(m,w,d,r,profile,n=6):
+    def ring(y,inset):
+        for k,(sx,sz) in enumerate([(1,1),(-1,1),(-1,-1),(1,-1)]):
+            for a in np.linspace(k*Q,(k+1)*Q,n+1):
+                yield (sx*(w/2-r)+(r-inset)*math.cos(a),sz*(d/2-r)+(r-inset)*math.sin(a),y)
+    return loft(m,[ring(y,i) for y,i in profile])
+
+def chair():
+    lathe('black',0,0,.415,[(.16,0),(.182,.003),(.19,.012),(.19,.021),(.186,.023)],36)
+    lathe('matte',0,0,.438,[(.182,0),(.188,.003),(.189,.01),(.186,.017),(.176,.021),(.145,.022)],36)
+    for s in (-1,1):
+        for t in (-1,1):
+            x,z=s*.122,t*.12
+            tube('black',[(x,.012,z),(x,.418,z)],.013,12)
+            lathe('dark',x,z,0,[(.012,0),(.014,.003),(.014,.014)],12)
+            lathe('black',x,z,.393,[(.014,0),(.017,.016),(.023,.021),(.023,.026)],12)
+        tube('black',[(s*.12,.432,-.13),(s*.12,.66,-.13)],.012)
+        cyl('dark',s*.12,-.13,.016,.02,.634,n=10)
+    # 椅背沿圓弧掃掠圓角斷面，兩端收口
+    prof=[(.158,.66),(.161,.653),(.168,.65),(.184,.65),(.191,.653),(.194,.66),(.194,.81),(.191,.817),(.184,.82),(.168,.82),(.161,.817),(.158,.81)]
+    loft('black',[[(r*math.cos(a),-r*math.sin(a),h) for r,h in prof] for a in np.linspace(-2.85,-.29,33)])
+
+@item('01','圓背椅')
+def chairs():
+    for p in spots:
+        if p['name']=='圓背椅':
+            with place(p['x'],p['z'],0,p['angle']):chair()
+
+@item('02','長桌與短桌')
+def tables():
+    for p in spots:
+        if not p['name'].startswith('餐桌'):continue
+        d=float(p['name'].split(',')[1])
+        with place(p['x'],p['z']):
+            rounded('white',1,d,.3,[(.705,.035),(.725,.003),(.73,0),(.746,0),(.749,.001),(.75,.004)],10)
+            for s in (-1,1):
+                for t in (-1,1):
+                    with place(s*.38,t*(d/2-.12)):
+                        box('black',0,0,.04,.04,.687,.01,.003)
+                        box('black',0,0,.088,.088,.008,.697,.002)
+                        box('dark',0,0,.041,.041,.01,0,.003)
+
+@item('03','圓桌')
+def cafe():
+    for p in spots:
+        if not p['name'].startswith('圓桌'):continue
+        r=float(p['name'][2:])
+        with place(p['x'],p['z']):
+            b=r*.69
+            lathe('black',0,0,0,[(b-.005,0),(b,.005),(b,.021),(b-.004,.028),(b-.02,.035)],40)
+            tube('black',[(0,.035,0),(0,.705,0)],.036,28)
+            for y,k in [(.035,1),(.705,-1)]:
+                lathe('black',0,0,y,sorted([(.079,0),(.079,k*.006),(.073,k*.01),(.044,k*.014),(.037,k*.024)],key=lambda a:a[1]),28)
+            lathe('white',0,0,.705,[(r-.024,0),(r-.003,.016),(r,.021),(r,.04),(r-.002,.044),(r-.005,.045)],48)
+'@ | Set-Content -Encoding UTF8 f2-real/src/equip.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 252ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/build.py -- 01 02 03" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 2754ms:
+01 chairs 97488
+02 tables 7280
+03 cafe 22792
+Info: Saved as "f2.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import json,numpy as np
+for i,o in enumerate(json.load(open('f2-real/now/now.json',encoding='utf8'))['out']):
+ a=np.array(o['pos']).reshape(-1,3)+[8,-5.5,8];print(i,o['mat'] if i not in [27,40] else '-',a.min(0).round(2),a.max(0).round(2))\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 327ms:
+0 ceil [0.4  3.75 0.4 ] [15.6   4.35 15.6 ]
+1 light [2.9 4.3 1.6] [15.2   4.34  6.38]
+2 lightWarm [0.62 2.1  5.8 ] [15.39  4.34 13.9 ]
+3 black [5.   2.13 9.6 ] [11.    4.35 12.  ]
+4 floor [ 0.03 -0.35  0.03] [15.97  2.35 15.97]
+5 glass [ 0.   -0.35  0.  ] [16.    4.7  15.92]
+6 white [5.8 0.  0.9] [15.3   2.56  3.26]
+7 light [0.4 0.  1.1] [15.6   4.35 15.88]
+8 mirror [13.73  0.    0.9 ] [15.27  2.48  0.93]
+9 frost [7.45 2.7  0.12] [13.    3.5   0.14]
+10 wall [ 0.   -0.35  0.  ] [16.    4.35 16.  ]
+11 grey [ 1.65 -0.06  0.4 ] [5.4 4.7 3.1]
+12 black [1.14 2.4  5.6 ] [1.76 2.6  5.63]
+13 steel [ 0.48 -0.35  0.42] [15.45  5.62 13.22]
+14 dark [2.21 0.92 0.16] [15.39  3.5   5.65]
+15 glass [0.91 0.02 5.14] [1.99 2.3  5.16]
+16 white [7.31 0.02 3.2 ] [14.64  2.3   5.4 ]
+17 steel [0.91 0.02 3.18] [15.04  2.3   5.4 ]
+18 white [0.43 3.84 5.96] [15.57  4.2  13.09]
+19 steel [0.42 3.84 5.96] [15.58  4.23 13.1 ]
+20 lightCyan [2.21 1.2  5.63] [2.35 1.32 5.65]
+21 lightCyan [2.21 0.96 5.63] [2.35 1.08 5.65]
+22 lightCyan [1.38 2.45 5.63] [1.51 2.56 5.65]
+23 lightCyan [1.38 2.43 5.63] [1.51 2.55 5.65]
+24 frameLight [-0.01  0.   -0.01] [16.01  4.39 13.06]
+25 black [7.31 2.36 3.35] [13.02  2.62  3.38]
+26 green [6.   2.48 3.39] [6.5  2.82 3.41]
+27 - [6.02 2.38 3.38] [13.    2.8   3.41]
+28 red [2.72 0.81 4.5 ] [10.52  1.47  5.79]
+29 matte [12.14  0.77  5.65] [12.6   0.81  6.18]
+30 black [0.64 0.   7.86] [15.36  0.82 14.44]
+31 white [0.43 0.   0.42] [15.01  1.5  14.6 ]
+32 grey [0.42 0.   0.64] [15.45  1.45 13.85]
+33 steel [0.51 0.   0.4 ] [12.83  1.1   7.31]
+34 dark [0.46 0.   0.55] [12.66  1.03  7.4 ]
+35 black [0.51 0.   4.49] [15.32  1.42 14.5 ]
+36 cream [0.62 0.9  4.88] [11.76  1.08  6.86]
+37 mirror [0.58 0.98 5.12] [12.65  2.    7.27]
+38 light [4.4  0.11 6.87] [10.02  0.91  7.78]
+39 glass [4.26 0.   5.63] [10.14  1.65  7.77]
+40 - [0.84 0.67 6.45] [0.84 0.81 6.95]
+41 dark [5.09 2.87 5.62] [9.4  3.78 5.62]
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import json,numpy as np;d=json.load(open('f2-real/now/now.json',encoding='utf8'))['out']
+for i in [30,35,41]:
+ a=np.array(d[i]['pos']).reshape(-1,3)+[8,-5.5,8];print(a[:6]);print(np.unique(a[:,1],return_counts=True)[0][:40])\"; rg -n '牆面線條|自助檯牌' build105" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 415ms:
+[[4.52   0.46   9.9   ]
+ [4.52   0.415  9.9   ]
+ [4.5055 0.46   9.8273]
+ [4.52   0.415  9.9   ]
+ [4.5055 0.415  9.8273]
+ [4.5055 0.46   9.8273]]
+[0.    0.415 0.46  0.65  0.82 ]
+[[2.89   1.31   4.5775]
+ [2.89   1.26   4.5775]
+ [2.76   1.31   4.5775]
+ [2.89   1.26   4.5775]
+ [2.76   1.26   4.5775]
+ [2.76   1.31   4.5775]]
+[0.     0.035  0.395  0.4    0.455  0.46   0.52   0.705  0.82   0.9
+ 0.916  0.948  0.96   0.995  1.055  1.12   1.17   1.1919 1.195  1.2
+ 1.205  1.2081 1.2229 1.2294 1.24   1.2506 1.2571 1.26   1.2619 1.265
+ 1.27   1.275  1.2781 1.31   1.42  ]
+[[5.0925 3.4775 5.615 ]
+ [5.0925 3.4425 5.615 ]
+ [5.9075 3.4425 5.615 ]
+ [5.0925 3.4775 5.615 ]
+ [5.9075 3.4425 5.615 ]
+ [5.9075 3.4775 5.615 ]]
+[2.87   2.8725 2.8754 2.9075 2.9325 2.9675 3.05   3.0803 3.0845 3.085
+ 3.0855 3.12   3.1275 3.1625 3.1661 3.1835 3.1961 3.2135 3.2556 3.2759
+ 3.2975 3.3049 3.3394 3.34   3.3406 3.3447 3.3751 3.3825 3.4065 3.4175
+ 3.4239 3.4365 3.4425 3.4539 3.4675 3.4746 3.4775 3.48   3.4941 3.5002]
+build105\menu.js:38:        const self = sheet(); self.add(.842, 5.5 + .74, 6.7, .5, .5*72/256, Q, cell('請自行取用')); self.done(card, '自助檯牌', F2);
+build105\menu.js:54:        const wallIcons = new T.Mesh(art,k.mat.dark); wallIcons.name = '二樓牆面線條圖示'; F2.add(wallIcons);
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+import json,numpy as np
+root=Path(__file__).resolve().parents[1]
+def classify(name,m,x,y,z):
+    if name.startswith('shell'):
+        if '踏階' in name or (m=='floor' and y>1) or (m=='steel' and z<3.1 and x<5.6):return '10'
+        if m=='glass' and z>13.18 and z<13.22 and y<2.7 and (3.08<=x<=4.62 or 11.38<=x<=12.92):return '11'
+        if m=='glass' and .47<x<2.43 and 3.43<z<5.11:return '11'
+        if m=='wall' and .39<z<3.11 and 6.79<x<13.41 and y>0:return '08'
+        if m in ('steel','white','mirror','black') or '自動門' in name or m=='dark' and z>.5:return '11'
+        return '12'
+    if '圓背椅' in name:return '01'
+    if '線條' in name:return '12'
+    if z<3:return '09' if 11.89<x<12.25 and z>1.3 else '08'
+    if 2.65<x<3.1 or 10.24<x<10.57 and 5.59<z<5.82:return '10'
+    if x<1 and z<7.6:return '07'
+    if z<7.8:return '04' if x<10.2 and z>5.61 else '06'
+    if z>13.3 and z<13.86 and (x<3 or x>13):return '05'
+    if 9.35<z<12.25 and 4<x<12 or 7.45<x<8.55 and z>13.3:return '02'
+    return '03'
+def original():
+    for o in json.loads((root/'now/now.json').read_text(encoding='utf8'))['out']:
+        name,m=o['name'],o['mat']
+        if name.startswith(('shell/ceiling','shell/窗簾','shell/外窗','shell/燈牌','inside/自助檯牌')) or m in ('light','lightCyan'):continue
+        for t in np.array(o['pos']).reshape(-1,3,3)+[8,-5.5,8]:
+            yield classify(name,m,*t.mean(0)),t
+'@ | Set-Content -Encoding UTF8 f2-real/src/groups.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 603ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy,sys
+from pathlib import Path
+from mathutils import Vector
+sys.path.insert(0,str(Path(__file__).parent))
+sys.dont_write_bytecode=True
+from groups import *
+args=sys.argv[sys.argv.index('--')+1:]
+bpy.ops.wm.open_mainfile(filepath=str(root/'out/f2.blend'))
+S=bpy.context.scene
+new=list(S.objects)
+old=[]
+by={}
+for k,t in original():by.setdefault(k,[]).extend(t[:,[0,2,1]]*[1,-1,1])
+for k,v in by.items():
+    me=bpy.data.meshes.new(k)
+    me.from_pydata(v,[],[(i,i+1,i+2) for i in range(0,len(v),3)])
+    o=bpy.data.objects.new(k,me)
+    S.collection.objects.link(o)
+    o['item']=k
+    old.append(o)
+S.render.engine='BLENDER_WORKBENCH'
+d=S.display.shading
+d.light='STUDIO'
+d.color_type='SINGLE'
+d.single_color=(.76,)*3
+d.show_cavity=True
+d.cavity_type='BOTH'
+S.render.resolution_x=1120
+S.render.resolution_y=760
+S.render.resolution_percentage=100
+S.display.render_aa='8'
+S.view_settings.view_transform='Standard'
+bpy.ops.object.camera_add()
+cam=S.camera=bpy.context.object
+cam.data.type='ORTHO'
+views=[
+('01椅',4.33,9.9,.41,1.5,(1,-1,.6)),
+('02桌',5.05,10.8,.4,3.8,(1,-.45,.65)),
+('03圓',1.45,8.05,.37,1.55,(1,-1,.7)),
+('04階梯',7.2,6.6,.79,6.9,(.35,-1,.6)),
+('05窗椅',1.75,13.6,.26,3.1,(.4,-1,.65)),
+('06水槽',11.3,4.88,1,3.7,(-.3,1,.55)),
+('06餐盤',11.73,5.92,.65,2.65,(.35,-1,.6)),
+('07自助',.625,6.7,.75,2.25,(1,-.45,.6)),
+('08衛浴',8.15,.83,.83,2.98,(.22,-1,.6)),
+('09水箱',12.07,1.625,.61,1.05,(1,-1,.6)),
+('10梯',2.95,1.75,2.55,8.4,(.3,-1,.7)),
+('10消防',10.42,5.72,1.11,1.38,(.4,-1,.2)),
+('11客梯',1.45,5.2,1.34,4.45,(.35,-1,.25)),
+('11門',10.7,3.22,1.18,6,(.25,-1,.25)),
+('12窗',.2,9.6,2,8.9,(1,-.12,.25)),
+('00全層',8,8,0,24.3,(0,0,1))]
+for name,x,z,y,w,direction in views:
+    k=name[:2]
+    if args and k not in args:continue
+    vec=Vector(direction).normalized()
+    cam.location=Vector((x,-z,y))+vec*25
+    cam.rotation_euler=(-vec).to_track_quat('-Z','Y').to_euler()
+    cam.data.ortho_scale=w
+    cam.data.clip_start=25-w*.7
+    cam.data.clip_end=25+w*.7
+    for label,show,hide in [('原始',old,new),('重建',new,old)]:
+        for o in hide:o.hide_render=True
+        for o in show:o.hide_render=k"'!='"'00' and o['item']"'!=k
+        S.render.filepath=str(root/'"'out/看圖'/(name+label+'.png'))
+        bpy.ops.render.render(write_still=True)
+'@ | Set-Content -Encoding UTF8 f2-real/src/look.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 680ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- 01 02 03" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 5914ms:
+00:02.765  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\f2.blend"
+00:04.125  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\01椅原始.png'
+00:04.312  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\01椅重建.png'
+00:04.468  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\02桌原始.png'
+00:04.625  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\02桌重建.png'
+00:04.750  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\03圓原始.png'
+00:04.875  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\03圓重建.png'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '01 02 03'.split());w=330;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 866ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+codex
+前三項已拍照比對。每張椅子 2,708 面，長短桌每張 1,820 面，圓桌每張 1,628 面，都在工作單上限內。接著做階梯座、窗邊長椅和回收檯。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Content f1-real/src/build.py -Encoding UTF8)[109..128];(Get-Content build105/menu.js -Encoding UTF8)[39..54];(Get-Content build105/inside.js -Encoding UTF8)[60..75]' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 726ms:
+def sink(x,s):
+    w,d=.44*s,.34*s;w=min(w,.6);d=min(d,.42);cut(topb,x,6.03,w,d,.80,.2,.035)
+    b=box('steel',x,6.03,w+.012,d+.012,.17,.735,.003,R=.04);cut(b,x,6.03,w-.006,d-.006,.745,.3,.035)
+    cyl('dark',x,6.03,.03,.004,.744,n=20);cyl('steel',x,6.03,.036,.003,.744,n=20)
+    H1=.26 if s<1 else .34;cyl('steel',x,5.80,.024,.03,.9,n=20)
+    tube('steel',[(x,.91,5.80),(x,.9+H1,5.80),(x,.9+H1,5.985),(x,.9+H1-.07,5.985)],.0115)
+    tube('steel',[(x+.02,.935,5.80),(x+.06,.95,5.80)],.006,8)
+sink(7.225,.62);sink(9.9,.75);sink(10.525,1.3)
+# 洗手用品
+cyl('cup',11.04,6,.035,.116,.9,.033);cyl('black',11.04,6,.014,.032,1.016,n=16);tube('black',[(11.04,1.04,6),(11.04,1.058,6),(11.04,1.058,6.045)],.006,8)
+b=box('white',11.195,6,.2,.11,.1,.9,.012,3);cut(b,11.195,6,.13,.026,.985,.1,.012);box('cream',11.195,6,.11,.004,.04,.985,.001)
+# 儲豆罐
+for x in(8.25,8.56):
+    lathe('steel',x,6,.9,[(.118,0),(.124,.006),(.124,.02),(.1215,.024),(.1215,.33),(.124,.334),(.124,.36)],40)
+    lathe('matte',x,6,1.258,[(.124,0),(.13,.003),(.13,.024),(.126,.032),(.1,.035)],40);cyl('matte',x,6,.02,.022,1.292,.024,n=20)
+    tube('steel',[(x-.05,1.17,6.12),(x-.03,1.17,6.145),(x+.03,1.17,6.145),(x+.05,1.17,6.12)],.004,8)
+# 義式機（外框 72×49×56.5 公分不變）
+X,Z,Y=6.55,5.995,.9
+for i in(-1,1):
+    for j in(-1,1):cyl('black',X+i*.31,Z+j*.19,.022,.03,Y,n=16)
+        // 二樓階梯座後面的白牆：咖啡、麵包、蛋糕三個單色線條圖示，每條線是 [點…, 是否封口]
+        const P = [], S = 1.5, thick = .035, WALL = [7.2, 8.75, 5.615];
+        const stroke = (x, a, b) => {
+            const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy), ux = dx/l*thick/2, uy = dy/l*thick/2;
+            const c = (p, e, n) => [x-8 + p[0]*S + ux*e - uy*n, WALL[1] + p[1]*S + uy*e + ux*n, WALL[2]-8], q = [c(a,-1,1), c(a,-1,-1), c(b,1,-1), c(b,1,1)];
+            for (const n of [0,1,2,0,2,3]) P.push(...q[n]);
+        };
+        const icons = [
+            [[[-.26,.14],[.26,.14],[.2,-.24],[-.2,-.24],1], [[.25,.07],[.37,.05],[.35,-.1],[.225,-.12]], [[-.1,.22],[-.06,.28],[-.1,.34]], [[.08,.22],[.12,.28],[.08,.34]]],
+            [[[-.36,-.2],[-.36,.02],[-.26,.16],[-.1,.22],[.1,.22],[.26,.16],[.36,.02],[.36,-.2],1], [[-.2,.1],[-.12,-.04]], [[-.04,.12],[.04,-.02]], [[.12,.1],[.2,-.04]]],
+            [[[-.32,-.24],[.32,-.24],[.32,.1],[-.32,.1],1], [[-.32,-.07],[.32,-.07]], [[0,.1],[0,.2]], [[-.05,.2],[.05,.2],[.05,.3],[-.05,.3],1]]
+        ];
+        icons.forEach((paths, n) => { for (const p of paths) { const closed = p[p.length-1] === 1, pts = closed ? [...p.slice(0,-1), p[0]] : p; for (let i = 1; i < pts.length; i++) stroke(WALL[0] + (n-1)*1.7, pts[i-1], pts[i]); } });
+        const art = new T.BufferGeometry(); art.setAttribute('position',new T.Float32BufferAttribute(P,3)); art.computeVertexNormals();
+        const wallIcons = new T.Mesh(art,k.mat.dark); wallIcons.name = '二樓牆面線條圖示'; F2.add(wallIcons);
+    };
+            const id = [m,w,d,h,r].join('/');
+            const draw = (c,u=0,v=0,t=0) => r ? c.round(m,u,v,t,w,h,d,r) : c.box(m,u,v,t,w,h,d);
+            add(id,draw,x,z,y,0,1,draw);
+        }
+        function cyl(m,x,z,r,h,y=0,top=r) {
+            const draw = (c,u=0,v=0,t=0)=>c.cyl(m,u,v,t,r,h,top,16);
+            add([m,r,h,top].join('/'),draw,x,z,y,0,1,draw);
+        }
+        function counter(x,z,w,d,h=.9,m='steel',r=0) {
+            box('dark',x,z,w-.09,d-.09,.09,0,Math.min(r,(d-.1)/2,(w-.1)/2));
+            box('white',x,z,w-.03,d-.03,h-.14,.09,r);
+            box(m==='white'?'grey':m,x,z,w,d,.05,h-.05,r);
+        }
+        function sink(x,z,a=0,y=.9,s=1) {
+            add('洗手盆', c=>{
+                c.box('steel',0,0,0,.48,.025,.36);
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+def cushion(w,d,r):
+    rounded('black',w,d,r,[(0,.015),(.005,.006),(.013,.002),(.029,.001),(.031,0),(.033,.001),(.043,.003),(.05,.009),(.056,.024),(.06,r*.83)],5)
+
+@item('04','階梯座與欄板')
+def tiers():
+    for x,z,w,d,h,y,n,m in [(7.2,6.25,5.8,1.24,.6,0,5,'grey'),(6.775,5.93,4.95,.6,.395,.6,4,'grey'),(6.775,5.665,4.95,.07,.455,.995,4,'grey'),(6.775,7.22,4.95,.5,.395,0,4,'grey'),(6.775,6.92,4.95,.1,.95,0,4,'white')]:
+        for i in range(n):box(m,x+w*((i+.5)/n-.5),z,w/n-.002,d,h,y,.003)
+        if d<=.1:box('steel',x,z,w,d+.004,.012,y+h-.009,.003)
+    for p in spots:
+        if p['name']"'!='"'階梯座':continue
+        with place(p['x'],p['z'],p['h']):
+            with place(0,0,.395):cushion(.52,.46,.08)
+            box('black',0,-.215,.5,.07,.3,.52,.02,4,R=.03,rs=4)
+            box('dark',0,-.258,.39,.026,.2,.56,.005)
+            box('white',.6,0,.28,.34,.16,.395,.006,R=.024,rs=4)
+            box('white',.6,0,.3,.36,.02,.555,.005,R=.025,rs=4)
+    def guard(x,z,d,h,y):
+        box('glass',x,z,.03,d-.002,h,y,.002)
+        for s in (-1,1):box('steel',x,z+s*d*.31,.052,.055,.092,y,.005)
+    guard(4.27,6.27,1.28,1.6,0)
+    guard(10.13,6.25,1.24,1.05,.6)
+    for i in range(3):
+        z=7.62-i*.3
+        h=.15*(i+1)
+        box('white',9.7,z,.79,.3,h,0,.004)
+        for a in (.092,.114):box('dark',9.7,z+a,.71,.009,.002,h,0)
+        guard(10.13,z,.3,1,h)
+
+@item('05','窗邊長椅')
+def benches():
+    for x in (1.75,14.25):
+        box('dark',x,13.61,2.28,.39,.04,0,.005,R=.09)
+        box('grey',x,13.61,2.4,.48,.36,.04,.008,3,R=.12)
+    for p in spots:
+        if p['name'].startswith('black/0.41'):
+            with place(p['x'],p['z'],.4):cushion(.41,.4,.06)
+
+def tissue():
+    box('white',0,0,.2,.11,.1,0,.008,3)
+    box('dark',0,0,.13,.024,.002,.1,.001)
+    box('cream',0,0,.11,.008,.038,.102,.002)
+
+def sink2(x):
+    # 一樓 sink 的盆壁和底孔，改為二樓檯面及後置感應龍頭
+    z=4.86
+    for ob in sinkParts:cut(ob,x,z,.448,.308,.633,.2,.05)
+    bowl=box('steel',x,z,.458,.318,.185,.64,.004,R=.055)
+    cut(bowl,x,z,.435,.295,.65,.2,.045)
+    cyl('steel',x,z,.036,.004,.65)
+    cyl('dark',x,z,.026,.002,.654)
+    cyl('steel',x,z,.021,.003,.656)
+    for i in range(8):cyl('dark',x+.03*math.cos(i*Q/2),z+.03*math.sin(i*Q/2),.002,.001,.654,n=8)
+    cyl('steel',x,5.03,.022,.025,.8,n=20)
+    tube('steel',[(x,.82,5.03),(x,1.04,5.03),(x,1.04,4.88),(x,.99,4.88)],.016,16)
+    cyl('dark',x,4.88,.012,.006,.984,n=16)
+    box('screen',x,5.014,.014,.004,.024,.877,.001)
+
+@item('06','洗手與回收檯')
+def recovery():
+    global sinkParts
+    i=len(OB)
+    cabinet(11.3,4.885,2.8,.47,.8,0,6)
+    sinkParts=OB[i+1:i+4]
+    for x in (10.4,11.3,12.2):sink2(x)
+    for x in (10.85,11.75):
+        with place(x,4.88,.8,2*Q):
+            cyl('white',-.11,0,.035,.116,0,.033,n=20)
+            cyl('black',-.11,0,.014,.032,.116,n=12)
+            box('black',-.11,.012,.02,.046,.012,.148,.003)
+            with place(.045):tissue()
+    box('steel',11.3,5.132,2.7,.016,.94,1.06,.005)
+    box('mirror',11.3,5.12,2.676,.008,.916,1.072,.002)
+    for x in (11.075,11.725):
+        with place(x,5.915,0,2*Q):
+            cabinet(0,0,.635,.57,.9,0,2)
+            OB[-7]['m']='steel'
+    with place(12.375,5.915):bin_unit()
+    for i in range(6):
+        with place(11.075,5.915,.9+i*.022):
+            rounded('grey',.45,.35,.032,[(0,.014),(.002,.011),(.019,0),(.022,.001),(.022,.005),(.005,.016)],5)
+        lathe('white',11.62,5.915,.9+i*.026,[(.084,0),(.086,.003),(.12,.014),(.14,.024),(.139,.026),(.132,.026),(.114,.016),(.088,.006)],36)
+    for z in (5.81,6.02):
+        cyl('white',11.9,z,.06,.12,.9,.078,n=32)
+        cyl('grey',11.9,z,.065,.012,1.02,n=32)
+
+'@ | Add-Content -Encoding UTF8 f2-real/src/equip.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 602ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/build.py -- 04 05 06; if ("'$LASTEXITCODE -eq 0) { & '"'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- 04 05 06 | Out-Null }" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 10942ms:
+04 tiers 16116
+05 benches 5808
+06 recovery 25784
+Info: Saved as "f2.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '04 05 06'.split());w=350;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 976ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+codex
+看圖時發現，原始窗邊長椅的右端少了一塊。查過後是比對腳本把部分三角面分到圓桌，重建的長椅完整。我會修正分組、重拍，並讓回收檯近照避開後方洗手區。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/groups.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"if 2.65<x<3.1\",\"if 2.65<x<3.1 and z<5\"],[\"if z>13.3\",\"if z>13.3\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 655ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/look.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"25+w*.7\",\"25+(.57 if name==\\\"06餐盤\\\" else w*.7)\"],[\".83,2.98,(.22,-1,.6)\",\".83,2.98,(.12,-1,.6)\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 604ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+@item('07','窗邊自助檯')
+def water():
+    with place(.625,6.7,0,Q):cabinet(0,0,1.5,.42,.9,.08,3)
+    with place(.625,6.7,.9):
+        box('dark',0,-.48,.24,.3,.011,0,.003,R=.03)
+        for j in range(13):box('steel',.01,-.6+j*.02,.18,.009,.003,.011,.001,1)
+        tube('black',[(-.1,0,-.48),(-.1,.34,-.48),(.03,.34,-.48),(.03,.27,-.48)],.018,20)
+        cyl('steel',.03,-.48,.018,.018,.266,n=20)
+        cyl('black',-.1,-.48,.024,.018,.012,n=20)
+        for z in (-.24,-.13):
+            lathe('white',-.03,z,0,[(.034,0),(.036,.003),(.042,.198),(.044,.202),(.044,.206),(.04,.206),(.038,.12),(.032,.117)],24)
+            for i in range(7):
+                r=.039+.0007*i
+                lathe('white',-.03,z,.06+i*.02,[(r-.002,0),(r,.002),(r,.005),(r-.002,.006)],20)
+        box('white',0,.1,.2,.24,.13,0,.007,R=.03)
+        box('dark',0,.1,.03,.17,.002,.13,.001)
+        box('cream',0,.1,.008,.13,.05,.13,.002)
+        c=box('steel',0,.44,.22,.34,.1,0,.005,R=.03)
+        for x in (-.049,.049):cut(c,x,.44,.084,.31,.012,.11,.018)
+        for i in range(8):
+            x,z=(.045 if i%2 else -.045),.33+.032*i
+            box('mirror',x,z,.008,.012,.19,.012,.002)
+            if i%2:
+                box('mirror',x,z,.008,.026,.018,.198,.003)
+                for j in range(4):box('mirror',x,z+.007*(j-1.5),.005,.003,.035,.215,.001,1)
+            else:
+                with place(x,z,.224):
+                    ob=cyl('mirror',0,0,.014,.007,-.0035,n=20,T=Matrix.Rotation(Q,4,'Y'))
+                    ob.data.transform(Matrix.Diagonal((1,1,1.82,1)))
+
+@item('08','四間衛浴')
+def wc():
+    for x in (8.7,10.12,11.27,12.8):
+        with place(x-8.7):toilet(x==8.7)
+    basin()
+    for a,b in [(6.8,7.05),(9.15,9.6),(10.65,10.75),(11.8,11.9),(13.2,13.4)]:
+        i=len(OB)
+        wall_run(.4,3.1,a,b,(),Q)
+        for ob in OB[i:]:ob['group']='shell'
+
+@item('09','清潔設備水箱')
+def tank():
+    with place(12.07,1.625):
+        box('steel',-.13,0,.08,.3,.31,.43,.007)
+        box('white',0,0,.28,.45,.484,.35,.011,3,R=.1)
+        box('dark',0,0,.275,.445,.004,.834,.001,R=.097)
+        box('white',0,0,.28,.45,.032,.838,.007,R=.1)
+        cyl('grey',.03,0,.095,.015,.87,n=40)
+        box('steel',.03,0,.024,.114,.004,.885,.001)
+        for z in (-.107,.107):
+            cyl('steel',-.126,z,.022,.018,.416,n=16)
+            tube('steel',[(-.126,.419,z),(-.126,.37,z),(-.09,.37,z)],.009)
+
+'@ | Add-Content -Encoding UTF8 f2-real/src/equip.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 475ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/build.py -- 07 08 09; if ("'$LASTEXITCODE -eq 0) { & '"'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- 07 08 09 | Out-Null }" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 10363ms:
+07 water 11978
+08 wc 28618
+09 tank 2872
+Info: Saved as "f2.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '07 08 09'.split());w=330;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 908ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content build105/inside.js -Encoding UTF8)[157..172]; python -c \"import json,numpy as np;d=json.load(open('f2-real/now/now.json',encoding='utf8'))['out']
+for i in [13,14]:
+ a=np.array(d[i]['pos']).reshape(-1,3)+[8,-5.5,8]
+ for j in range(0,len(a),36):
+  b=a[j:j+36]
+  if b[:,0].max()>5.6 or b[:,2].max()>3.2:print(b.min(0).round(3),b.max(0).round(3))\" | Select-Object -Last 28" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 1345ms:
+            base===5.5?[[2.7,4.6,Q],[10.42,5.6,0]]:
+            [[2.7,4.6,Q],[15.15,5.6,0],[15.6,13.85,-Q]];
+        for(const [x,z,a] of safety) add('滅火器',c=>{
+            c.box('white',0,.72,.012,.26,.78,.024);                 // 背板
+            c.box('steel',0,1.05,.04,.12,.05,.06);                  // 掛勾
+            c.box('steel',0,.79,.07,.17,.02,.13);                   // 托架
+            c.cyl('red',0,.81,.115,.075,.4,.075,16);
+            c.cyl('red',0,1.21,.115,.075,.05,.028,16);
+            c.box('black',0,1.26,.125,.045,.05,.13);
+            c.tube('black',[[.03,1.27,.12],[.1,1.2,.12],[.1,.9,.12]],.012,true);
+            c.box('white',0,.93,.188,.075,.13,.008);
+            c.box('red',0,1.4,.028,.2,.07,.008);                    // 標示
+        },x,z,0,a);
+        furnish({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste});
+        for(const [id,{draw,single,spots}] of batches) {
+            if(single && spots.length===1) single(b,...spots[0]);
+[13.55 -0.35  2.6 ] [15.45  0.    2.7 ]
+[ 0.48 -0.35  5.1 ] [2.42 0.   5.2 ]
+[0.48 0.   5.12] [0.9  4.35 5.18]
+[2.   0.   5.12] [2.42 4.35 5.18]
+[0.9  2.3  5.12] [2.   4.35 5.18]
+[13.7  -0.08  0.9 ] [15.3  0.   2.6]
+[13.7  0.   0.9] [13.73  2.48  2.6 ]
+[15.27  0.    0.9 ] [15.3   2.48  2.6 ]
+[ 3.08   0.    13.176] [ 3.105  2.7   13.224]
+[ 3.84   0.    13.175] [ 3.86   2.7   13.225]
+[11.38   0.    13.176] [11.405  2.7   13.224]
+[12.14   0.    13.175] [12.16   2.7   13.225]
+[5.8   0.    3.173] [5.825 2.3   3.277]
+[10.87   0.     3.173] [10.895  2.3    3.277]
+[2.18 0.92 5.6 ] [2.38 1.36 5.63]
+[15.22  0.92  3.35] [15.42  1.36  3.38]
+[15.24  1.    2.25] [15.27  1.46  2.45]
+[8.65 2.7  0.16] [9.75 3.5  0.4 ]
+[10.45  2.7   0.16] [10.9  3.5  0.4]
+[11.6   2.7   0.16] [12.05  3.5   0.4 ]
+[6.58  0.92  3.165] [6.61  1.17  3.285]
+[11.55   0.92   3.165] [11.58   1.17   3.285]
+[2.213 0.963 5.63 ] [2.348 1.318 5.646]
+[2.213 0.963 3.38 ] [15.388  1.318  5.646]
+[15.253  0.963  3.38 ] [15.388  1.077  3.396]
+
+codex
+自助檯、四間衛浴和水箱已建好並看過對照圖。網站二樓後側的逃生門在樓梯間，外牆沒有另一扇門。我會依原圖保留樓梯間那扇，並把活動門片和固定門框分開標記。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+@item('10','消防與往三樓折返梯')
+def safety():
+    for x,z,a in [(2.7,4.6,Q),(10.42,5.6,0)]:
+        with place(x,z,0,a):extinguisher()
+    i=len(OB)
+    stairs()
+    for o in OB[i:]:o['stair']=True
+
+@item('11','電梯、滑門與平開門')
+def doors():
+    for guest in (True,False):lift(guest)
+    for x,z,w in [(7.8,3.225,1),(10.12,3.225,.8),(12.525,3.225,.85),(14.15,5.375,1)]:
+        with place(x,z):sliding(w,2.3,'white',1)
+    for x in (3.85,12.15):
+        with place(x,13.2):sliding(1.54,2.7,'glass',2)
+    for x,w in [(6.25,.9),(11.27,.8)]:
+        with place(x,3.225):hinged(w)
+    box('steel',14.5,2.65,1.9,.1,.35,-.35,0)
+    box('steel',1.45,5.15,1.94,.1,.35,-.35,0)
+
+# 同一樓切磚法，新增客梯井並依二樓貨梯門檻裁切底板
+tile=part('def tile_floor()', \"@item('11'\")
+tile=tile.replace('15.45,2.6)','15.45,2.7),(.48,3.44,2.42,5.2)').replace('13.55,2.6,','13.55,2.7,').replace('(0,3.1,16,16)','(0,3.1,16,3.44),(0,3.44,.48,5.2),(2.42,3.44,16,5.2),(0,5.2,16,16)')
+exec(tile)
+
+def icons():
+    # 依 menu.js 原線稿重建有厚度的圖示
+    raw=read(root.parent/'build105/menu.js').split('const icons = ')[1].split(';')[0]
+    import ast
+    for x,paths in zip((5.5,7.2,8.9),ast.literal_eval(raw)):
+        for path in paths:
+            if path[-1]==1:path[-1]=path[0]
+            for (u,v),(s,t) in zip(path,path[1:]):
+                box('dark',x+.75*(u+s),5.608,1.5*math.hypot(s-u,t-v)+.035,.015,.035,3.25+.75*(v+t)-.0175,.001,1,rot=Matrix.Rotation(-math.atan2(t-v,s-u),4,'Y'))
+
+@item('12','樓板、牆板、外窗與欄杆')
+def shell():
+    tile_floor()
+    wall_run(.4,15.6,0,.4,[(.8,5.3,0,H),(7.45,13,2.7,3.5)])
+    pane(3.05,.012,4.5,0,H)
+    box('wall',3.05,.095,4.5,.19,.06,-.06,0)
+    box('glass',3.05,.132,4.5,.024,.29,-.35,0)
+    box('frost',10.225,.132,5.55,.024,.8,2.7,0)
+    with place(10.225,.132,2.7):frame(5.55,.8)
+    for a,b in [(8.65,9.75),(10.45,10.9),(11.6,12.05)]:box('dark',(a+b)/2,.28,b-a,.24,.8,2.7,0)
+    for l,p in [(0,.012),(15.6,15.988)]:
+        wall_run(0,16,l,l+.4,[(3.5,4.85,0,H),(6,13.05,.9,3.8)],Q)
+        box('wall',l+.095,4.175,.19,1.35,.06,-.06,0)
+        box('glass',p,4.175,.024,1.35,.29,-.35,0)
+        pane(p,4.175,1.35,0,H,Q)
+        pane(p,9.525,7.05,.9,3.8,Q)
+        box('wall',l+.26 if l==0 else 15.74,9.85,.12,.4,H,0,.002)
+    for x in (5.65,10.35):
+        cyl('wall',x,14.44,.25,H,0,n=48)
+        box('wall',x,5.38,.5,.46,H,0,.002)
+    for x in (.47,15.53):
+        for z in (5.4,14.6):box('wall',x,z,.14,.5,H,0,.003)
+    for a,b in [(.4,3.08),(3.08,4.62),(4.62,11.38),(11.38,12.92),(12.92,15.6)]:
+        pane((a+b)/2,13.2,b-a,2.7 if a in (3.08,11.38) else 0,H,d=.03)
+    box('wall',8,15.9,15.2,.08,.065,0,.003)
+    for i in range(10):
+        x=1.16+1.52*i
+        box('glass',x,15.9,1.518,.04,1.035,.065,.002)
+        for s in (-1,1):box('steel',x+s*.52,15.9,.07,.056,.1,.055,.004)
+    box('steel',8,15.9,15.2,.045,.012,1.088,.003)
+    wall_run(3.35,5.3,2.5,2.7,(),Q)
+    wall_run(3.35,5.15,13.2,13.4,(),Q)
+    wall_run(.4,15.6,3.1,3.35,[(a,b,0,2.3) for a,b in [(5.8,6.7),(7.3,8.3),(9.72,10.52),(10.87,11.67),(12.1,12.95),(13.95,15.05)]])
+    wall_run(.4,2.7,5.3,5.6,[(.9,2,0,2.3)])
+    wall_run(4.2,15.6,5.15,5.6,[(13.65,14.65,0,2.3)])
+    icons()
+'@ | Add-Content -Encoding UTF8 f2-real/src/equip.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 497ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/equip.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\".625,6.7,0,Q\",\".625,6.7,0,-Q\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 736ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/build.py --" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 14738ms:
+01 chairs 97488
+02 tables 7280
+03 cafe 22792
+04 tiers 16116
+05 benches 5808
+06 recovery 25784
+07 water 11978
+08 wc 28618
+09 tank 2872
+10 safety 24924
+11 doors 27312
+12 shell 45276
+Info: Saved as "f2.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$a=(Get-Content f1-real/src/mesh_audit.py -Raw -Encoding UTF8).Replace('"'f1.blend','f2.blend'); Set-Content f2-real/src/mesh_audit.py "'$a -Encoding UTF8' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 387ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/mesh_audit.py --; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- | Select-Object -Last 3" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -c "import scipy"; Get-Content f2-real/out/mesh-audit.txt; Get-ChildItem f2-real/now' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 718ms:
+Counter({'01': 97488, '12': 45276, '08': 28618, '11': 27312, '06': 25784, '10': 24924, '03': 22792, '04': 16116, '07': 11978, '02': 7280, '05': 5808, '09': 2872})
+Counter()
+total=316248 objects=3031 meshes=467 shared=305
+
+
+    目錄: C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-
+    real\now
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026/12/31  上午 02:05       22306949 built.json                                                           
+-a----        2026/12/31  上午 02:05            499 counts.json                                                          
+-a----        2026/12/31  上午 01:53        1632865 now.json                                                             
+-a----        2026/12/31  上午 01:53          12609 placements.json                                                      
+
+
+
+codex
+第一版整層模型已存檔，共 316,248 個三角面，低於 35 萬上限。Blender 重新開檔檢查了 467 份網格，沒有發現非流形、法線方向不一致或負體積。接下來會核對雙向位置和整層照片。
+ succeeded in 20799ms:
+00:01.703  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\f2.blend"
+Counter({'01': 97488, '12': 45276, '08': 28618, '11': 27312, '06': 25784, '10': 24924, '03': 22792, '04': 16116, '07': 11978, '02': 7280, '05': 5808, '09': 2872})
+Counter()
+total=316248 objects=3031 meshes=467 shared=305
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import sys
+sys.dont_write_bytecode=True
+from groups import *
+from scipy.spatial import cKDTree
+from collections import defaultdict
+old,new=defaultdict(list),defaultdict(list)
+for k,t in original():old[k].append(t)
+for ob in json.loads((root/'now/built.json').read_text(encoding='utf8'))['out']:
+    new[ob['item']].extend(np.array(ob['pos']).reshape(-1,3,3)+[8,-5.5,8])
+def raster(tri):
+    tri=np.array(tri)
+    n=np.maximum(1,np.ceil(np.linalg.norm(tri-np.roll(tri,1,axis=1),axis=2).max(1)*20).astype(int))
+    cells=[]
+    for m in np.unique(n):
+        a=tri[n==m]
+        i,j=np.tril_indices(m+1)
+        weights=np.column_stack((m-i,i-j,j))/m
+        for b in np.array_split(a,1+len(a)*len(i)//250000):
+            v=np.rint((weights@b).reshape(-1,3)*20).astype('i')
+            cells.append(np.unique(v@np.array([1000000,1000,1])+100100100))
+    u=np.unique(np.concatenate(cells))
+    return np.stack([u//1000000,u//1000%1000,u%1000],axis=1)-100
+def compare(a,b,title):
+    ref=cKDTree(np.unique(np.vstack(list(b.values())),axis=0))
+    cells=np.unique(np.vstack(list(a.values())),axis=0)
+    misses=ref.query(cells,p=np.inf,distance_upper_bound=1.01)[0]>1
+    lines.append(f'## {title}　{100*(1-misses.mean()):.3f}%（{misses.sum()} / {len(cells)} 格未合）')
+    for k,v in sorted(a.items()):
+        diff=v[ref.query(v,p=np.inf,distance_upper_bound=1.01)[0]>1]
+        if not len(diff):continue
+        lo,hi=diff.min(0)/20,diff.max(0)/20
+        lines.append(f'- {k}　{len(diff)} 格，範圍 {lo} 至 {hi}。{reasons[int(k)-1]}')
+    return len(cells),misses.sum()
+reasons=['椅背圓角、座框與腳管接頭','桌板削邊、腳座接板','底座與法蘭收邊','軟墊鼓面、背墊支架與玻璃夾具','長椅內縮底腳及軟墊','實挖盆腔、排水孔、分類桶開口及餐盤凹面','杯口、餐具槽與格柵','馬桶內腔及工作單指定的鏡框、扶手','水箱接管與檢修蓋','扶手腳座、滅火器細件及踏鼻','門框、把手、按鈕及門軌','牆芯與飾板、窗框和地磚分縫']
+lines=['# 二樓位置差異','沿用一樓 5 公分表面格、相鄰一格容差，長邊依實長加密。座標為 x、樓內高度、z（公尺）。逐項範圍可重疊，總分以整層去重。排除天花、光源、窗簾、燈框、亮圈及標牌。']
+a,b=[{k:raster(t) for k,t in d.items()} for d in (old,new)]
+n,m=compare(a,b,'原始 → 重建')
+p,q=compare(b,a,'重建 → 原始')
+lines.insert(1,f'雙向合計 {100*(1-(m+q)/(n+p)):.3f}%')
+(root/'out/位置差異.md').write_text('\\n\\n'.join(lines),encoding='utf8')
+print(*lines,sep='\\n')
+'@ | Set-Content -Encoding UTF8 f2-real/src/check.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 437ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import sys
+sys.dont_write_bytecode=True
+from groups import *
+from collections import Counter
+counts=Counter(k for k,t in original())
+stats=json.loads((root/'now/counts.json').read_text(encoding='utf8'))
+rows=['# 二樓三角面','|項目|原始 → 重建|函式|','|---|---:|---|']
+for k,(label,fn,n) in stats.items():rows.append(f'|{k} {label}|{counts[k]} → {n}|{fn}()|')
+rows.append(f'|合計|{sum(counts.values())} → {sum(x[2] for x in stats.values())}| |')
+rows.append('\\n原始合併網格依名稱、材質與空間分區推算，跨區邊界可能有少量歸類誤差。重建逐件計入共用網格的每次使用。')
+(root/'out/三角面.md').write_text('\\n'.join(rows),encoding='utf8')
+'@ | Set-Content -Encoding UTF8 f2-real/src/list.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 357ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'; python f2-real/src/list.py; python f2-real/src/check.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '00 10 11 12'.split());w=375;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 820ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+ succeeded in 12105ms:
+# 二樓位置差異
+雙向合計 99.606%
+沿用一樓 5 公分表面格、相鄰一格容差，長邊依實長加密。座標為 x、樓內高度、z（公尺）。逐項範圍可重疊，總分以整層去重。排除天花、光源、窗簾、燈框、亮圈及標牌。
+## 原始 → 重建　99.956%（309 / 703148 格未合）
+- 06　135 格，範圍 [10.3   0.75  4.8 ] 至 [12.3   0.85  4.9 ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　34 格，範圍 [7.25 0.8  0.65] 至 [7.55 0.85 0.75]。馬桶內腔及工作單指定的鏡框、扶手
+- 12　140 格，範圍 [13.65 -0.25  2.95] 至 [15.35 -0.1   2.95]。牆芯與飾板、窗框和地磚分縫
+## 重建 → 原始　99.258%（5256 / 708832 格未合）
+- 04　1056 格，範圍 [5.45 0.1  5.75] 至 [8.95 0.9  7.35]。軟墊鼓面、背墊支架與玻璃夾具
+- 06　198 格，範圍 [10.15  0.65  4.75] 至 [12.45  0.65  5.  ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　22 格，範圍 [8.65 0.25 0.7 ] 至 [12.85  0.25  0.8 ]。馬桶內腔及工作單指定的鏡框、扶手
+- 12　3980 格，範圍 [ 0.15 -0.25  0.4 ] 至 [15.85  0.    5.2 ]。牆芯與飾板、窗框和地磚分縫
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '01 02 03 04 05 06 07 08 09'.split());w=260;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 775ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content f2-real/out/三角面.md -Encoding UTF8; python -c \"import json,collections;d=json.load(open('f2-real/now/built.json',encoding='utf8'))['out'];print(collections.Counter(o['mat'] for o in d),collections.Counter(o['group'] for o in d))\"; (Get-Content f2-real/src/build.py -Encoding UTF8)[16..29]" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 810ms:
+# 二樓三角面
+|項目|原始 → 重建|函式|
+|---|---:|---|
+|01 圓背椅|6768 → 97488|chairs()|
+|02 長桌與短桌|1008 → 7280|tables()|
+|03 圓桌|4012 → 22792|cafe()|
+|04 階梯座與欄板|3526 → 16116|tiers()|
+|05 窗邊長椅|2040 → 5808|benches()|
+|06 洗手與回收檯|2042 → 25784|recovery()|
+|07 窗邊自助檯|1784 → 11978|water()|
+|08 四間衛浴|2283 → 28618|wc()|
+|09 清潔設備水箱|280 → 2872|tank()|
+|10 消防與往三樓折返梯|1820 → 24924|safety()|
+|11 電梯、滑門與平開門|652 → 27312|doors()|
+|12 樓板、牆板、外窗與欄杆|1209 → 45276|shell()|
+|合計|27424 → 316248| |
+
+原始合併網格依名稱、材質與空間分區推算，跨區邊界可能有少量歸類誤差。重建逐件計入共用網格的每次使用。
+Counter({'steel': 776, 'floor': 730, 'black': 559, 'dark': 407, 'wall': 287, 'white': 122, 'glass': 37, 'matte': 36, 'mirror': 35, 'grey': 30, 'screen': 4, 'red': 4, 'cream': 3, 'frost': 1}) Counter({'shell': 1653, 'inside': 1250, 'door': 128})
+exec(shared[:shared.index("@item('01'")])
+def part(start,end):
+    return shared[shared.index(start):shared.index(end,shared.index(start))]
+exec(part('def cabinet(', "@item('03'").replace("'top'","'grey'"))
+exec(part('def toilet()', "@item('06'").replace('for x in (8.32,9.09):','for x in ((8.32,9.09) if rails else ()):').replace('def toilet():','def toilet(rails=True):'))
+exec(part('def extinguisher()', 'def lightbox('))
+exec(part('def frame(', "@item('08'").replace('    if m!=\'steel\':','    if False:').replace('        a=(w-', '        a=(w-').replace('        with place(u,0,.02):','        with moving(),place(u,0,.02):').replace("    box('white',0,0,w-.058","    mark=len(OB)\n    box('white',0,0,w-.058").replace('def lift(guest):',"""    for o in OB[mark:]:o['group']='door'
+def lift(guest):""").replace('5.5,0,.002','4.7,0,.002').replace("box('glass',14.5","box('mirror',14.5").replace("box('light',14.5,1.75,1.2,1.3,.03,2.45,.002)","pass").replace("box('steel',14.5,1.75","box('steel' if y<0 else 'white',14.5,1.75"))
+exec(part('def stairs()', 'def brand(').replace('2.57','2.17').replace('5.5/28','4.7/24').replace('/14','/12').replace('2.75','2.35').replace('range(14)','range(12)').replace('3.65','3.25').replace('0,4,7,11,14','0,3,6,9,12'))
+H=4.35
+exec(part('def wall_run(', 'def tile_floor(').replace("'edge'","'steel'"))
+jobs={}
+exec(read(root/'src/equip.py'))
+exec('stats={}\n'+read(lib/'f1_build.py').split('stats={}\n')[1].split('for key,(label,fn)')[0])
+
+codex
+雙向位置初測為 99.606%。差異集中在實挖水槽、階梯座分板和樓板接縫。我也發現一樓的切磚函式遇到第一個井口就會停止，二樓有地磚可能同時跨到樓梯口與客梯井。我會改成逐個井口裁切，再跑完整驗收。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/equip.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"exec(tile)\",\"tile=tile.replace('def pieces(x,z,u,v):','def clip_one(x,z,u,v,wells):')\\ntile=tile.replace('    # 保留','    # 保留').replace('    # 2 mm',\\\"\\\"\\\"    def pieces(x,z,u,v):\\n        parts=[(x,z,u,v)]\\n        for well in wells:\\n            parts=[q for p in parts for q in clip_one(*p,[well]) if q[2]>q[0] and q[3]>q[1]]\\n        return parts\\n    # 2 mm\\\"\\\"\\\")\\ntile=tile.replace('(5.4,.4,13.55,3.1)','(5.4,.4,13.55,3.1)').replace('(13.55,2.7,15.45,3.1)','(13.55,2.7,15.45,2.95),(13.55,2.95,15.45,3.1)')\\nexec(tile)\"],[\"OB[-7]['m']='steel'\",\"OB[-7]['m']='steel'\\n            OB[-7].data.materials[0]=mat('steel')\"],[\"box('dark',0,-.258,.39,.026,.2,.56,.005)\",\"if p['h']:box('dark',0,-.26,.39,.022,.2,.56,.005)\"],[\"box('steel',x,z+s*d*.31,.052,.055,.092,y,.005)\",\"box('steel',x,z+s*d*.31,.081,.055,.092,y,.005)\"],[\"(.029,.001),(.031,0),(.033,.001)\",\"(.027,.002),(.029,0),(.032,0),(.034,.002)\"],[\"(.435,\",\"(.435,\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 320ms:
+missing '(.435,'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/groups.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"if m=='wall' and .39<z<3.11 and 6.79<x<13.41 and y>0:return '08'\",\"if m=='wall' and .4<=z<=3.1 and any(a<=x<=b for a,b in [(6.8,7.05),(9.15,9.6),(10.65,10.75),(11.8,11.9),(13.2,13.4)]):return '08'\"],[\"if z<3:return '09'\",\"if z<3:return '09'\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 375ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/check.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"軟墊鼓面、背墊支架與玻璃夾具\",\"平台和座體分成獨立板件，分縫兩側新增垂直端面\"],[\"牆芯與飾板、窗框和地磚分縫\",\"樓板分塊產生的內部端面及井口收邊，原板為整片挖孔\"],[\"馬桶內腔及工作單指定的鏡框、扶手\",\"原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 426ms:
+missing '??????????????'
+missing '?????????????'
+missing '????????????????'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('f2-real/src/look.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"cam.data.ortho_scale=w\",\"if k=='00':cam.rotation_euler=(0,0,0)\\n    cam.data.ortho_scale=w\"],[\"25+(.57 if name==\\\"06餐盤\\\" else w*.7)\",\"25+(.36 if name=='06餐盤' else .65 if k=='03' else w*.7)\"],[\"(1,-.45,.65)\",\"(1,-.19,.65)\"],[\"('00全層'\",\"('04坐墊',5.15,7.2,.53,1.68,(.5,-1,.46)),\\n('06排水',11.3,4.88,.825,.99,(-.2,1,1.55)),\\n('08隔間',10.32,1.75,1.7,9.6,(.01,-.3,1)),\\n('11貨梯',14.5,3.2,1.28,4,(.45,-1,.32)),\\n('12圖示',7.2,5.62,3.25,5.4,(.03,-1,.06)),\\n('00全層'\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 371ms:
+missing "('00??'"
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/look.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"'06??'\",\"'06餐盤'\"],[\"('00全層'\",\"('04坐墊',5.15,7.2,.53,1.68,(.5,-1,.46)),\\n('06排水',11.3,4.88,.825,.99,(-.2,1,1.55)),\\n('08隔間',10.32,1.75,1.7,9.6,(.01,-.3,1)),\\n('11貨梯',14.5,3.2,1.28,4,(.45,-1,.32)),\\n('12圖示',7.2,5.62,3.25,5.4,(.03,-1,.06)),\\n('00全層'\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 722ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path f2-real/src/equip.py -Pattern '\\?\\?|clip_one|2 mm'; Get-Content f2-real/src/look.py -Encoding UTF8 | Select-Object -Last 21" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 368ms:
+
+f2-real\src\equip.py:235:tile=tile.replace('def pieces(x,z,u,v):','def clip_one(x,z,u,v,wells):')
+f2-real\src\equip.py:236:tile=tile.replace('    # ??','    # ??').replace('    # 2 mm',"""    def pieces(x,z,u,v):
+f2-real\src\equip.py:239:            parts=[q for p in parts for q in clip_one(*p,[well]) if q[2]>q[0] and q[3]>q[1]]
+f2-real\src\equip.py:241:    # 2 mm""")
+('04坐墊',5.15,7.2,.53,1.68,(.5,-1,.46)),
+('06排水',11.3,4.88,.825,.99,(-.2,1,1.55)),
+('08隔間',10.32,1.75,1.7,9.6,(.01,-.3,1)),
+('11貨梯',14.5,3.2,1.28,4,(.45,-1,.32)),
+('12圖示',7.2,5.62,3.25,5.4,(.03,-1,.06)),
+('00全層',8,8,0,24.3,(0,0,1))]
+for name,x,z,y,w,direction in views:
+    k=name[:2]
+    if args and k not in args:continue
+    vec=Vector(direction).normalized()
+    cam.location=Vector((x,-z,y))+vec*25
+    cam.rotation_euler=(-vec).to_track_quat('-Z','Y').to_euler()
+    if k=='00':cam.rotation_euler=(0,0,0)
+    cam.data.ortho_scale=w
+    cam.data.clip_start=25-w*.7
+    cam.data.clip_end=25+(.36 if name=='06餐盤' else .65 if k=='03' else w*.7)
+    for label,show,hide in [('原始',old,new),('重建',new,old)]:
+        for o in hide:o.hide_render=True
+        for o in show:o.hide_render=k!='00' and o['item']!=k
+        S.render.filepath=str(root/'out/看圖'/(name+label+'.png'))
+        bpy.ops.render.render(write_still=True)
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/equip.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\".replace('    # ??','    # ??')\",\"\"],[\".replace('(5.4,.4,13.55,3.1)','(5.4,.4,13.55,3.1)')\",\"\"],[\"cut(ob,x,z,.448,.308\",\"cut(ob,x,z,.458,.318\"],[\".458,.318,.185,.64\",\".458,.318,.185,.64\"],[\"cut(bowl,x,z,.435\",\"box('steel',x,z,.48,.36,.012,.8,.003,R=.055) if False else None\\n    cut(bowl,x,z,.435\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 327ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/equip.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"    box('steel',x,z,.48,.36,.012,.8,.003,R=.055) if False else None\\n\",\"\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 295ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/build.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\".replace('        a=(w-', '        a=(w-')\",\".replace('2.3,5.6','2.28,5.6').replace('15.3,3.35','15.32,3.35').replace('1.036,1.15','1.02,1.26').replace('.176,.028,.41,.94','.20,.028,.44,.92').replace('1.235,.002','1.093,.002')\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 375ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/build.py --" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/check.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"軟墊鼓面、背墊支架與玻璃夾具\",\"平台和座體分成獨立板件，分縫兩側新增垂直端面\"],[\"牆芯與飾板、窗框和地磚分縫\",\"樓板分塊產生的內部端面及井口收邊，原板為整片挖孔\"],[\"馬桶內腔及工作單指定的鏡框、扶手\",\"原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 502ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content f2-real/src/equip.py -Encoding UTF8 | Select-String 'tile=|sinkParts|clip_one'; Get-Content f2-real/src/groups.py -Encoding UTF8 | Select-String '08'" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 468ms:
+
+    for ob in sinkParts:cut(ob,x,z,.458,.318,.633,.2,.05)
+    global sinkParts
+    sinkParts=OB[i+1:i+4]
+tile=part('def tile_floor()', "@item('11'")
+tile=tile.replace('15.45,2.6)','15.45,2.7),(.48,3.44,2.42,5.2)').replace('13.55,2.6,','13.55,2.7,').replace('(0,3.1,16,
+16)','(0,3.1,16,3.44),(0,3.44,.48,5.2),(2.42,3.44,16,5.2),(0,5.2,16,16)')
+tile=tile.replace('def pieces(x,z,u,v):','def clip_one(x,z,u,v,wells):')
+tile=tile.replace('    # 2 mm',"""    def pieces(x,z,u,v):
+            parts=[q for p in parts for q in clip_one(*p,[well]) if q[2]>q[0] and q[3]>q[1]]
+tile=tile.replace('(13.55,2.7,15.45,3.1)','(13.55,2.7,15.45,2.95),(13.55,2.95,15.45,3.1)')
+        if m=='glass' and z>13.18 and z<13.22 and y<2.7 and (3.08<=x<=4.62 or 11.38<=x<=12.92):return '11'
+        if m=='wall' and .4<=z<=3.1 and any(a<=x<=b for a,b in [(6.8,7.05),(9.15,9.6),(10.65,10.75),(11.8,11.9),(13.2,1
+3.4)]):return '08'
+    if z<3:return '09' if 11.89<x<12.25 and z>1.3 else '08'
+
+
+
+ succeeded in 9240ms:
+01 chairs 97488
+02 tables 7280
+03 cafe 22792
+04 tiers 16068
+05 benches 6192
+06 recovery 25786
+07 water 11978
+08 wc 28618
+09 tank 2872
+10 safety 24924
+11 doors 27312
+12 shell 45312
+Info: Saved as "f2.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/mesh_audit.py --; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- | Select-Object -Last 4" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'; python f2-real/src/list.py; python f2-real/src/check.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content f2-real/out/mesh-audit.txt; Get-Content f2-real/out/三角面.md -Encoding UTF8; Get-ChildItem f2-real/out/看圖 -Name' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 692ms:
+Counter({'01': 97488, '12': 45312, '08': 28618, '11': 27312, '06': 25786, '10': 24924, '03': 22792, '04': 16068, '07': 11978, '02': 7280, '05': 6192, '09': 2872})
+Counter()
+total=316622 objects=3030 meshes=472 shared=310
+# 二樓三角面
+|項目|原始 → 重建|函式|
+|---|---:|---|
+|01 圓背椅|6768 → 97488|chairs()|
+|02 長桌與短桌|1008 → 7280|tables()|
+|03 圓桌|4012 → 22792|cafe()|
+|04 階梯座與欄板|3526 → 16068|tiers()|
+|05 窗邊長椅|2040 → 6192|benches()|
+|06 洗手與回收檯|2042 → 25786|recovery()|
+|07 窗邊自助檯|1784 → 11978|water()|
+|08 四間衛浴|2276 → 28618|wc()|
+|09 清潔設備水箱|280 → 2872|tank()|
+|10 消防與往三樓折返梯|1820 → 24924|safety()|
+|11 電梯、滑門與平開門|652 → 27312|doors()|
+|12 樓板、牆板、外窗與欄杆|1216 → 45312|shell()|
+|合計|27424 → 316622| |
+
+原始合併網格依名稱、材質與空間分區推算，跨區邊界可能有少量歸類誤差。重建逐件計入共用網格的每次使用。
+00全層原始.png
+00全層重建.png
+01椅原始.png
+01椅重建.png
+02桌原始.png
+02桌重建.png
+03圓原始.png
+03圓重建.png
+04階梯原始.png
+04階梯重建.png
+05窗椅原始.png
+05窗椅重建.png
+06水槽原始.png
+06水槽重建.png
+06餐盤原始.png
+06餐盤重建.png
+07自助原始.png
+07自助重建.png
+08衛浴原始.png
+08衛浴重建.png
+09水箱原始.png
+09水箱重建.png
+10梯原始.png
+10梯重建.png
+10消防原始.png
+10消防重建.png
+11客梯原始.png
+11客梯重建.png
+11門原始.png
+11門重建.png
+12窗原始.png
+12窗重建.png
+
+ succeeded in 13032ms:
+# 二樓位置差異
+雙向合計 99.621%
+沿用一樓 5 公分表面格、相鄰一格容差，長邊依實長加密。座標為 x、樓內高度、z（公尺）。逐項範圍可重疊，總分以整層去重。排除天花、光源、窗簾、燈框、亮圈及標牌。
+## 原始 → 重建　99.976%（169 / 703148 格未合）
+- 06　135 格，範圍 [10.3   0.75  4.8 ] 至 [12.3   0.85  4.9 ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　34 格，範圍 [7.25 0.8  0.65] 至 [7.55 0.85 0.75]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+## 重建 → 原始　99.268%（5186 / 708953 格未合）
+- 04　1056 格，範圍 [5.45 0.1  5.75] 至 [8.95 0.9  7.35]。平台和座體分成獨立板件，分縫兩側新增垂直端面
+- 06　198 格，範圍 [10.15  0.65  4.75] 至 [12.45  0.65  5.  ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　22 格，範圍 [8.65 0.25 0.7 ] 至 [12.85  0.25  0.8 ]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+- 12　3910 格，範圍 [ 0.15 -0.25  0.4 ] 至 [15.85 -0.1   5.2 ]。樓板分塊產生的內部端面及井口收邊，原板為整片挖孔
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+import json,numpy as np
+root=Path(__file__).resolve().parents[1]
+read=lambda s:json.loads((root/'now'/s).read_text(encoding='utf8'))
+parts=[]
+for o in read('built.json')['out']:
+    a=np.array(o['pos']).reshape(-1,3)+[8,-5.5,8]
+    lo,hi=a.min(0),a.max(0)
+    parts.append((o['item'],(lo+hi)/2,hi[1],hi-lo))
+    assert o['group'] in ('inside','shell','door')
+    assert o['mat'] in 'white wall floor black matte grey dark steel mirror glass frost screen light cream cyan coffee red green'.split()
+    if o['item']=='12' and o['mat']=='floor' and hi[1]==0:
+        assert len(a)<=36
+        for l,b,r,t in [(.4,.4,5.4,3.1),(13.55,.65,15.45,2.7),(.48,3.44,2.42,5.2)]:
+            assert hi[0]<=l or lo[0]>=r or hi[2]<=b or lo[2]>=t
+tests=[]
+for p in read('placements.json'):
+    name=p['name']
+    for prefix,k,y in [('圓背椅','01',.46),('餐桌','02',.75),('圓桌','03',.75),('階梯座','04',.455),('black/0.41','05',.06)]:
+        if name.startswith(prefix):tests.append((k,p['x'],p['z'],p['h']+y))
+tests.extend([('06',11.3,4.885,.8),('06',11.075,5.915,.9),('06',11.725,5.915,.9),('07',.625,6.7,.9)])
+for k,x,z,y in tests:
+    assert any(k==j and max(abs(c[0]-x),abs(c[2]-z),abs(h-y))<.0001 for j,c,h,d in parts),(k,x,z,y)
+print(len(tests),'seat and work surfaces passed; tile openings and tags passed')
+'@ | Set-Content -Encoding UTF8 f2-real/src/heights.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 315ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python f2-real/src/heights.py; Get-Content f2-real/out/位置差異.md -Encoding UTF8' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 1332ms:
+Traceback (most recent call last):
+  File "C:\Users\�S�~��\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\src\heights.py", line 15, in <module>
+    assert hi[0]<=l or lo[0]>=r or hi[2]<=b or lo[2]>=t
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+# 二樓位置差異
+
+雙向合計 99.621%
+
+沿用一樓 5 公分表面格、相鄰一格容差，長邊依實長加密。座標為 x、樓內高度、z（公尺）。逐項範圍可重疊，總分以整層去重。排除天花、光源、窗簾、燈框、亮圈及標牌。
+
+## 原始 → 重建　99.976%（169 / 703148 格未合）
+
+- 06　135 格，範圍 [10.3   0.75  4.8 ] 至 [12.3   0.85  4.9 ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+
+- 08　34 格，範圍 [7.25 0.8  0.65] 至 [7.55 0.85 0.75]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+
+## 重建 → 原始　99.268%（5186 / 708953 格未合）
+
+- 04　1056 格，範圍 [5.45 0.1  5.75] 至 [8.95 0.9  7.35]。平台和座體分成獨立板件，分縫兩側新增垂直端面
+
+- 06　198 格，範圍 [10.15  0.65  4.75] 至 [12.45  0.65  5.  ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+
+- 08　22 格，範圍 [8.65 0.25 0.7 ] 至 [12.85  0.25  0.8 ]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+
+- 12　3910 格，範圍 [ 0.15 -0.25  0.4 ] 至 [15.85 -0.1   5.2 ]。樓板分塊產生的內部端面及井口收邊，原板為整片挖孔
+
+ succeeded in 26460ms:
+00:01.750  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\f2.blend"
+Counter({'01': 97488, '12': 45312, '08': 28618, '11': 27312, '06': 25786, '10': 24924, '03': 22792, '04': 16068, '07': 11978, '02': 7280, '05': 6192, '09': 2872})
+Counter()
+total=316622 objects=3030 meshes=472 shared=310
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+00:23.203  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\00全層重建.png'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"exec(open('f2-real/src/heights.py',encoding='utf-8-sig').read().replace('Path(__file__)',\\\"Path('f2-real/src/heights.py')\\\").replace('assert hi[0]<=l or lo[0]>=r or hi[2]<=b or lo[2]>=t','if hi[0]>l and lo[0]<r and hi[2]>b and lo[2]<t:print(lo,hi,l,b,r,t)'))\" | Select-Object -First 8" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 390ms:
+  File "<string>", line 1
+    exec(open('f2-real/src/heights.py',encoding='utf-8-sig').read().replace('Path(__file__)',\
+                                                                           ^
+SyntaxError: '(' was never closed
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+__file__='f2-real/src/heights.py'
+exec(open(__file__,encoding='utf-8-sig').read().replace('assert hi[0]<=l or lo[0]>=r or hi[2]<=b or lo[2]>=t','if hi[0]>l and lo[0]<r and hi[2]>b and lo[2]<t:print(lo,hi,l,b,r,t)'))
+'@ | python - | Select-Object -First 8" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 1058ms:
+[ 0.001 -0.002  0.001] [0.4   0.    0.599] 0.4 0.4 5.4 3.1
+[ 0.4   -0.002  0.001] [0.599 0.    0.4  ] 0.4 0.4 5.4 3.1
+[ 0.001 -0.002  0.601] [0.4   0.    1.199] 0.4 0.4 5.4 3.1
+[ 1.000e-03 -2.000e-03  1.201e+00] [0.4   0.    1.799] 0.4 0.4 5.4 3.1
+[ 1.000e-03 -2.000e-03  1.801e+00] [0.4   0.    2.399] 0.4 0.4 5.4 3.1
+[ 1.000e-03 -2.000e-03  2.401e+00] [0.4   0.    2.999] 0.4 0.4 5.4 3.1
+[ 1.000e-03 -2.000e-03  3.001e+00] [0.4   0.    3.599] 0.4 0.4 5.4 3.1
+[ 4.0e-01 -2.0e-03  3.1e+00] [0.48  0.    3.599] 0.4 0.4 5.4 3.1
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/heights.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"lo,hi=a.min(0),a.max(0)\",\"lo,hi=a.min(0).round(5),a.max(0).round(5)\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 322ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python f2-real/src/heights.py' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 799ms:
+74 seat and work surfaces passed; tile openings and tags passed
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '00 01 02 03 04 05 06'.split());w=298;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 762ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '07 08 09 10 11 12'.split());w=290;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 749ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+codex
+最後一版已通過 74 處座面、桌面與檯面的中心位置和高度檢查，地磚也沒有跨進井口。看圖時還有幾張近照拍到旁邊的物件，我會把兩邊鏡頭都限定在同一組家具，重拍後再交付。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/groups.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"yield classify(name,m,*t.mean(0)),t\",\"k=classify(name,m,*t.mean(0))\\n            if m=='wall' and name.startswith('shell'):\\n                x,y,z=t.T\\n                k='08' if z.min()>=.4-1e-5 and z.max()<=3.10001 and y.min()>=0 and any(x.min()>=a-1e-5 and x.max()<=b+1e-5 for a,b in [(6.8,7.05),(9.15,9.6),(10.65,10.75),(11.8,11.9),(13.2,13.4)]) else '12'\\n            yield k,t\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 353ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new(); @'"'
+from pathlib import Path
+p=Path('f2-real/src/look.py')
+s=p.read_text(encoding='utf-8-sig')
+for a,b in [[\"for k,t in original():by.setdefault(k,[]).extend(t[:,[0,2,1]]*[1,-1,1])\",\"def zone(k,x,z):\\n    if k=='02':return int(x<6)\\n    if k=='03':return int(x<2 and z<8.6)\\n    if k=='06':return int(z>5.4)\\n    if k=='10':return int(z>3.3)\\n    if k=='11':return 1 if x<3 else 2 if x>13.5 and z<4 else 3\\n    return 0\\nfor k,t in original():\\n    x,_,z=t.mean(0)\\n    by.setdefault((k,zone(k,x,z)),[]).extend(t[:,[0,2,1]]*[1,-1,1])\\nfor o in new:\\n    x,v,_=o.matrix_world@(sum((Vector(pt) for pt in o.bound_box),Vector())/8)\\n    o['zone']=zone(o['item'],x,-v)\"],[\"for k,v in by.items():\",\"for (k,section),v in by.items():\"],[\"o['item']=k\",\"o['item']=k\\n    o['zone']=section\"],[\"k"'!='"'00' and o['item']"'!=k","k!='"'00' and (o['item']"'!=k or o['"'zone']"'!=zone(k,x,z))"],["25+(.36 if name=='"'06餐盤' else .65 if k=='03' else w*.7)\",\"25+w*.7\"],[\"('11門',10.7,3.22,1.18,6\",\"('11門',9.44,3.22,1.18,8.4\"],[\"('07自助',.625,6.7,.75,2.25\",\"('07自助',.625,6.7,.64,2.55\"],[\"('10梯',2.95,1.75,2.55,8.4\",\"('10梯',2.95,1.75,2.65,9.3\"]]:
+ if a not in s:print('missing',ascii(a))
+ s=s.replace(a,b)
+p.write_text(s,encoding='utf8')
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 407ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Set-Location f2-real; & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P src/look.py -- 02 03 06 07 08 10 11 | Select-Object -Last 7" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 14835ms:
+00:12.593  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\08隔間原始.png'
+00:12.937  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\08隔間重建.png'
+00:13.453  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\11貨梯原始.png'
+00:13.890  render           | Saved: 'C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\看圖\11貨梯重建.png'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONIOENCODING='"'utf-8'; python f2-real/src/list.py; python f2-real/src/check.py; python f2-real/src/heights.py; (Get-ChildItem f2-real/out/看圖).Count" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image;from pathlib import Path; p=sorted(i for i in Path('f2-real/out/看圖').glob('*.png') if i.name[:2] in '02 03 06 07 08 10 11'.split());w=225;h=round(w*760/1120);s=Image.new('RGB',(w*2,h*len(p)//2));[s.paste(Image.open(i).resize((w,h)),(j%2*w,j//2*h)) for j,i in enumerate(p)];s.save('f2-real/out/review.png')\"; (Resolve-Path f2-real/out/review.png).Path" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 1067ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\f2-real\out\review.png
+
+ succeeded in 11150ms:
+# 二樓位置差異
+雙向合計 99.621%
+沿用一樓 5 公分表面格、相鄰一格容差，長邊依實長加密。座標為 x、樓內高度、z（公尺）。逐項範圍可重疊，總分以整層去重。排除天花、光源、窗簾、燈框、亮圈及標牌。
+## 原始 → 重建　99.976%（169 / 703148 格未合）
+- 06　135 格，範圍 [10.3   0.75  4.8 ] 至 [12.3   0.85  4.9 ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　34 格，範圍 [7.25 0.8  0.65] 至 [7.55 0.85 0.75]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+## 重建 → 原始　99.268%（5186 / 708953 格未合）
+- 04　1056 格，範圍 [5.45 0.1  5.75] 至 [8.95 0.9  7.35]。平台和座體分成獨立板件，分縫兩側新增垂直端面
+- 06　198 格，範圍 [10.15  0.65  4.75] 至 [12.45  0.65  5.  ]。實挖盆腔、排水孔、分類桶開口及餐盤凹面
+- 08　22 格，範圍 [8.65 0.25 0.7 ] 至 [12.85  0.25  0.8 ]。原洗手盆平面改為內凹，馬桶底座依一樓曲面收腰
+- 12　3910 格，範圍 [ 0.15 -0.25  0.4 ] 至 [15.85 -0.1   5.2 ]。樓板分塊產生的內部端面及井口收邊，原板為整片挖孔
+74 seat and work surfaces passed; tile openings and tags passed
+42
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+# 二樓細緻素模驗收
+
+Blender 5.3 已產生並重新開啟 out/f2.blend。樓內完成面設為 0，平面採 (x, -z)，now/built.json 已轉回網站座標並補回 5.5 公尺樓高。開工時 src 為空，保留原有輸入與紀錄。
+
+## 建模範圍
+
+- 01–03　36 張分件圓背椅、3 張長桌、1 張短桌、14 張三種尺寸圓桌。單張分別為 2,708、1,820、1,628 面。
+- 04–05　兩排共 8 席階梯座、靠墊與小几、踏步止滑條、玻璃及夾座，兩座窗椅與 8 枚座墊。
+- 06–09　三個挖槽的洗手位、鏡框與用品、餐盤碟疊及雙罐、分類桶、窗邊飲水餐具檯、四間隔間與馬桶、親子間盆鏡扶手和水箱。
+- 10–12　兩具滅火器、24 階往三樓折返梯及扶手、客貨梯、活動門片與固定框、牆板、地磚、井口、窗框、玻璃牆和露台欄板。沿用一樓函式調整尺寸。後側逃生門依 shell.js 設於 x=6.25、z=3.225，二樓後外牆沒另開門。牆上三個既有線條圖示依 menu.js 路徑重建，無文字。
+- 原始三角面只用於統計、對照和位置比對。依規則排除天花、光源、窗簾、燈框、亮圈、標牌和另行處理的動態內容。未打光、貼圖、烘焙或接入網站。
+
+## 實測
+
+- 316,622 / 350,000 三角面，3,030 個物件，472 份網格，其中 310 份多次使用。網格檢查未發現非流形邊、相鄰面方向不一致或負體積。詳見 out/mesh-audit.txt、out/三角面.md。
+- 5 公分表面格相鄰一格比對，原始到重建 99.976%，重建到原始 99.268%，合計 99.621%。差異見 out/位置差異.md。這項分數不能證明每個細部誤差都在 1 公分內。另以 heights.py 檢查 74 處座面、桌檯中心及高度、地磚井口、材質與群組，均通過。
+- out/看圖 共 21 組同鏡頭原始與重建圖，1120×760，含整層俯視。逐張開啟後用縮圖並排檢視，調整近照取景及舊模型分組。近照只顯示目標組，玻璃在素模中為不透明。原模型合併過，分項舊面數為空間歸類估算。
+- 未做全物件兩兩干涉檢測、網站效能測試或法規認證。門片已分組，未製作動畫。
+
+## 重跑
+
+於 f2-real 下，以 Blender -b --factory-startup -P src/build.py -- 建模；同參數改跑 src/mesh_audit.py 與 src/look.py 驗收。一般 Python 執行 src/check.py、src/heights.py、src/list.py，需要 NumPy 及 SciPy。建模依賴同層的一樓原始腳本與 build105/menu.js。
+'@ | Set-Content -Encoding UTF8 f2-real/回報.md" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 261ms:
+codex
+二樓 12 項細緻素模已完成，僅修改 `f2-real/`。
+
+- [Blender 模型](f2-real/out/f2.blend)｜316,622 面，低於 35 萬面上限。
+- 雙向位置一致率 **99.621%**，超過要求的 97%。
+- 74 處座面、桌面與檯面位置及高度檢查通過。
+- 非流形、法線方向異常、負體積均為 0。
+- [原始與重建對照圖](f2-real/out/看圖/) 共 42 張，已檢視。
+- [完整回報](f2-real/回報.md)｜未接入網站、未測網頁效能、未提交 Git。
+tokens used
+104,218
+二樓 12 項細緻素模已完成，僅修改 `f2-real/`。
+
+- [Blender 模型](f2-real/out/f2.blend)｜316,622 面，低於 35 萬面上限。
+- 雙向位置一致率 **99.621%**，超過要求的 97%。
+- 74 處座面、桌面與檯面位置及高度檢查通過。
+- 非流形、法線方向異常、負體積均為 0。
+- [原始與重建對照圖](f2-real/out/看圖/) 共 42 張，已檢視。
+- [完整回報](f2-real/回報.md)｜未接入網站、未測網頁效能、未提交 Git。
