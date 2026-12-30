@@ -173,7 +173,7 @@ window.Life105 = function (T, k) {
     let doorUp = 0;
 
     // 停車格：左右各九格，車頭朝車道；倒車入庫、往前開出去
-    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 24.25, 26.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
+    const slots = [1, -1].flatMap(s => [...[16.75, 19.25, 21.75, 29.25].map(z => [45.1, z]), ...[27.75, 30.25, 32.75].map(z => [33.6, z])].map(([x, z]) => {
         const X = s*x, inLane = s > 0 ? 32.4 : 35.9, outLane = s > 0 ? 35.9 : 32.4, lx = X + (x > 40 ? -s*7.55 : s*7.7);       // 靠車道遠側走，車身擺正了才進格
         const enter = s > 0 ? [...IN_R, ...ring(INNER, 84, 68), [66.8, inLane, 5]] : [...IN_L, ...ring(OUTER, -80, -68), [-69, inLane, 5]], hold = s*56, tight = s < 0 && z > 26 ? 1 : 0, px = x > 40 ? lx - .75*tight : lx - s*.15 + .6*tight;     // 左邊靠出口的幾格，轉彎空間比較小
         const exit = s > 0 ? [[65, outLane, 5], ...ring(INNER, 57, -84), ...OUT_L] : [[-66.8, outLane, 5], ...ring(INNER, -68, -84), ...OUT_L];
