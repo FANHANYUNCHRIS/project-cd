@@ -1,45 +1,57 @@
-import bpy, json, os, sys, importlib.util
-from mathutils import Vector
-HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA=json.load(open(HERE+'/now/parts.json',encoding='utf8'))
-# Reuse the approved build.py geometry/material helpers without executing its
-# old hand-placed counter scene. The split is at the first scene-building line.
-base_source=open(HERE+'/src/build.py',encoding='utf8').read().split('H=5.15',1)[0]
-exec(compile(base_source,HERE+'/src/build.py','exec'))
-HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S=bpy.context.scene
-S.render.engine='CYCLES'; S.cycles.samples=4; S.cycles.use_denoising=True
-S.render.resolution_x=1200; S.render.resolution_y=760; S.render.resolution_percentage=100
-S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGBA'
-S.view_settings.view_transform='Standard'; S.view_settings.look='Medium High Contrast'; S.view_settings.exposure=.1
-S.world=bpy.data.worlds.new('F1 review sky'); S.world.use_nodes=True
-S.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.72,.72,.72,1)
-S.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.35
-MAT={}
-def material(p):
-    key=(p['mat'],p['color'],p['roughness'],p['metalness'],p['opacity'])
-    if key in MAT:return MAT[key]
-    m=bpy.data.materials.new(p['mat']+'_'+p['color']); m.diffuse_color=tuple(int(p['color'][i:i+2],16)/255 for i in (0,2,4))+(p['opacity'],); m.use_nodes=True
-    bs=m.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=m.diffuse_color
-    bs.inputs['Roughness'].default_value=p['roughness']; bs.inputs['Metallic'].default_value=p['metalness']
-    if p['opacity']<1:
-        alpha=.045 if p['mat']=='glass' else p['opacity']
-        bs.inputs['Alpha'].default_value=alpha; m.surface_render_method='BLENDED'
-    MAT[key]=m; return m
-for p in DATA['parts']:
-    if p['name'].startswith('商品-'): continue
-    src=p['positions']; verts=[(src[i],-src[i+2],src[i+1]) for i in range(0,len(src),3)]
-    faces=[(i,i+1,i+2) for i in range(0,len(verts),3)]
-    me=bpy.data.meshes.new(p['name'][:60]); me.from_pydata(verts,[],faces); me.materials.append(material(p)); me.update()
-    ob=bpy.data.objects.new(p['name'][:60],me); S.collection.objects.link(ob); ob['source']=p['name']; ob['material']=p['mat']
-    for poly in me.polygons: poly.use_smooth=True
-# Swap only the source-model goods for the approved higher-detail goods.py
-# meshes. Locations and rotations come from instrumented add() calls in inside.js.
+import bpy,json,os,sys,importlib.util
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+source=(root/'src/build.py').read_text(encoding='utf8')
+exec(compile(source.split('H=5.15',1)[0],str(root/'src/build.py'),'exec'))
+HERE=str(root)
+DATA=json.loads((root/'now/parts.json').read_text(encoding='utf8'))
+# add() 樓內高度 h 第二次呼叫馬桶即二樓
+all_spots=DATA['goodsPlacements']
+first=all_spots[:next(i for i,g in enumerate(all_spots) if i and g['name']=='馬桶')]
+preview='preview' in A
+S.render.engine='BLENDER_WORKBENCH'
+S.display.shading.color_type='SINGLE'
+S.display.shading.single_color=(.76,.76,.76)
+# 只用素模
+def mat(n):
+    if n not in M:M[n]=bpy.data.materials.new(n)
+    return M[n]
+exec(compile((root/'src/equip.py').read_text(encoding='utf8'),str(root/'src/equip.py'),'exec'))
+stats={}
+cache={}
+def finish(ob,key,fn,label):
+    me=ob.data
+    ob['item']=key
+    ob['source']='equip.py / '+fn
+    ob.name=key+' '+label+' '+ob['m']
+    # 相同零件共用網格
+    v=np.empty(len(me.vertices)*3,'f')
+    me.vertices.foreach_get('co',v)
+    v=v.reshape(-1,3)
+    base=v.min(0)
+    idx=np.empty(len(me.loops),'i')
+    me.loops.foreach_get('vertex_index',idx)
+    token=(ob['m'],np.rint((v-base)*100000).astype('i').tobytes(),idx.tobytes())
+    if token in cache:
+        shared,origin=cache[token]
+        ob.data=shared
+        ob.matrix_world=ob.matrix_world @ Matrix.Translation(Vector(base-origin))
+        bpy.data.meshes.remove(me)
+    else:
+        cache[token]=(me,base)
+        me.set_sharp_from_angle(angle=math.radians(30))
+    return len(ob.data.loops)-2*len(ob.data.polygons)
+for key,(label,fn) in jobs.items():
+    start=len(OB)
+    fn()
+    total=sum(finish(ob,key,fn.__name__,label) for ob in OB[start:])
+    stats[key]=[label,fn.__name__,total]
+    print(key,fn.__name__,total,flush=True)
 spec=importlib.util.spec_from_file_location('f1_goods',HERE+'/src/goods.py'); goods=importlib.util.module_from_spec(spec); spec.loader.exec_module(goods)
 for material_name,(rgb,_roughness) in goods.COLORS.items():
     if material_name not in C:C[material_name]=rgb
 api={'put':put,'lathe':lathe,'bmesh':bmesh,'Matrix':Matrix,'Vector':Vector}
-placements=[g for g in DATA.get('goodsPlacements',[]) if g['name'].startswith(('麵包-','豆袋','禮盒'))]
+placements=[g for g in first if g['h']<4.6 and g['name'].startswith(('麵包-','豆袋','禮盒'))]
 prototypes={}; counts={}
 for g in placements:
     name=g['name']; counts[name]=counts.get(name,0)+1
@@ -57,30 +69,43 @@ for g in placements:
 cake_source=open(HERE+'/src/build.py',encoding='utf8').read().split('def cake(',1)[1].split('cakes=json.load',1)[0]
 cake_source='def cake('+cake_source
 exec(compile(cake_source,HERE+'/src/build.py','exec'))
+cakes={}
 for x in (7.85,9.35,10.85):
     for j in range(3):
         for i in range(5):
             for z in (8.22,8.52):
-                cake((i+j)%3,x+(i-2)*.27,z,.335+.28*j)
-sun_data=bpy.data.lights.new('source sun','SUN'); sun_data.energy=1.15; sun_data.angle=.03
-sun=bpy.data.objects.new('source sun',sun_data); S.collection.objects.link(sun); sun.location=(0,-8,10); sun.rotation_euler=(.35,-.4,-.25)
-hemi_data=bpy.data.lights.new('soft fill','AREA'); hemi_data.energy=240; hemi_data.shape='DISK'; hemi_data.size=12
-hemi=bpy.data.objects.new('soft fill',hemi_data); S.collection.objects.link(hemi); hemi.location=(8,-8,10); hemi.rotation_euler=(Vector((8,-8,0))-hemi.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.wm.save_as_mainfile(filepath=HERE+'/out/f1.blend')
-print('BUILT',len(DATA['parts']),sum(len(p['positions'])//9 for p in DATA['parts']),'goods',sum(counts.values()),'types',len(counts))
-# Independent mesh dump used by check.py after goods replacement.
-built=[]
+                t=(i+j)%3
+                if t not in cakes: cakes[t]=cake(t,0,0,0)
+                for ref in cakes[t]:
+                    ob=ref if not ref.get('source') else bpy.data.objects.new('cake',ref.data)
+                    if ob!=ref:S.collection.objects.link(ob)
+                    ob.location=(x+(i-2)*.27,-z,.335+.28*j)
+                    ob['source']='build.py / cake'
+                    ob['m']=ref['m']
+
+bpy.context.view_layer.update()
 for ob in S.objects:
-    if ob.type!='MESH':continue
-    me=ob.data; me.calc_loop_triangles(); pos=[]
-    for tri in me.loop_triangles:
-        pts=[]
-        for vi in tri.vertices:
-            v=ob.matrix_world @ me.vertices[vi].co
-            pts.append((v.x-8,v.z,-v.y-8))
-        cx=sum(v[0] for v in pts)/3; cy=sum(v[1] for v in pts)/3; cz=sum(v[2] for v in pts)/3
-        if -8<=cx<=8 and -8<=cz<=8 and -.12<=cy<=4.6:
-            for v in pts:pos.extend(round(q,5) for q in v)
-    if pos:built.append({'name':ob.name,'mat':ob.get('material',ob.name),'pos':pos})
-json.dump({'out':built},open(HERE+'/now/built.json','w',encoding='utf8'),separators=(',',':'))
-print('CHECK_MESH',len(built),sum(len(o['pos'])//9 for o in built))
+    if 'item' not in ob:ob['item']='G'
+stats['G']=['既有商品','goods.make / cake',sum(len(o.data.loops)-2*len(o.data.polygons) for o in S.objects if o['item']=='G')]
+print('TOTAL',sum(r[2] for r in stats.values()),flush=True)
+if preview:
+    exec(compile((root/'src/f1_look.py').read_text(encoding='utf8'),str(root/'src/f1_look.py'),'exec'))
+else:
+    (root/'now/counts.json').write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding='utf8')
+    bpy.ops.wm.save_as_mainfile(filepath=HERE+'/out/f1.blend')
+    built=[]
+    for ob in S.objects:
+        me=ob.data
+        me.calc_loop_triangles()
+        verts=np.empty(3*len(me.vertices),'f')
+        me.vertices.foreach_get('co',verts)
+        T=np.array(ob.matrix_world)
+        pts=verts.reshape(-1,3)@T[:3,:3].T+T[:3,3]
+        pts=pts[:,[0,2,1]]*[1,1,-1]-[8,0,8]
+        ids=np.empty(3*len(me.loop_triangles),'i')
+        me.loop_triangles.foreach_get('vertices',ids)
+        triangles=pts[ids].reshape(-1,3,3)
+        mid=triangles.mean(1)
+        keep=((mid>=[-8,-.12,-8])&(mid<=[8,4.6,8])).all(1)
+        if keep.any():built.append(dict(name=ob.name,item=ob['item'],pos=triangles[keep].round(5).ravel().tolist()))
+    (root/'now/built.json').write_text(json.dumps({'out':built},ensure_ascii=False,separators=(',',':')),encoding='utf8')
