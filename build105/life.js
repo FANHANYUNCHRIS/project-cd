@@ -35,15 +35,12 @@ window.Life105 = function (T, k) {
     const carSide = (width, glass = false) => {
         const s = new T.Shape();
         if (glass) {
-            s.moveTo(-1.55, .78); s.lineTo(-1.12, 1.08); s.quadraticCurveTo(-.96, 1.27, -.64, 1.27);
-            s.lineTo(.56, 1.27); s.quadraticCurveTo(.86, 1.27, 1.10, 1.08); s.lineTo(1.55, .80); s.closePath();
+            s.moveTo(-1.55, .79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-.92, 1.29, -.60, 1.29);
+            s.lineTo(.58, 1.29); s.quadraticCurveTo(.88, 1.28, 1.10, 1.08); s.lineTo(1.55, .79); s.closePath();
         } else {
             s.moveTo(-2.22, .24); s.lineTo(-1.85, .24); s.lineTo(-1.85, .34); s.absarc(-1.42, .34, .43, Math.PI, 0, true);
             s.lineTo(.97, .34); s.absarc(1.40, .34, .43, Math.PI, 0, true);
-            s.lineTo(2.22, .26); s.lineTo(2.08, .62); s.lineTo(1.72, .77);
-            s.quadraticCurveTo(1.40, .91, 1.13, 1.12); s.quadraticCurveTo(.92, 1.30, .60, 1.30);
-            s.lineTo(-.67, 1.30); s.quadraticCurveTo(-.96, 1.28, -1.13, 1.10);
-            s.lineTo(-1.67, .74); s.lineTo(-2.10, .60); s.closePath();
+            s.lineTo(2.22, .26); s.lineTo(2.08, .62); s.lineTo(1.55, .79); s.lineTo(-1.55, .79); s.lineTo(-2.10, .60); s.closePath();
         }
         const g = new T.ExtrudeGeometry(s, {depth:width, bevelEnabled:false, curveSegments:5});
         g.translate(0, 0, -width/2); g.rotateY(Math.PI/2); return g;
@@ -52,9 +49,11 @@ window.Life105 = function (T, k) {
     const carPool = pool('園區轎車', 24, c => {
         c.box('footShade', 0, .012, 0, 2.05, .004, 4.75);
         c.box('black', 0, .24, 0, 1.46, .18, 3.10);
-        c.geo('glass', carSide(1.48, true));
-        c.box('light', 0, .46, 2.24, 1.42, .06, .06); c.box('red', 0, .52, -2.24, 1.46, .06, .06);
-        wheels(c, [-.84, .84], [-1.42, 1.40]);
+        c.geo('black', carSide(1.62, true));
+        c.box('white', 0, 1.31, -.03, 1.68, .06, 1.18);
+        for (const x of [-.80, .80]) for (const z of [-1.15, 1.12]) c.box('white', x, 1.03, z, .055, .48, .07);
+        c.box('light', 0, .46, 2.24, 1.42, .06, .018); c.box('red', 0, .59, -2.211, 1.22, .045, .018);
+        wheels(c, [-.78, .78], [-1.42, 1.40], .30);
     }, cap => {                                             // 車身單獨一批，每台自己的顏色
         const b = k.builder('車身'); b.geo('white', carSide(1.84));
         const m = new T.InstancedMesh(b.done().children[0].geometry, bodyPaint, cap); m.name = '園區轎車'; m.receiveShadow = true;

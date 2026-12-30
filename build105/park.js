@@ -146,13 +146,13 @@ window.Park105 = function (T, k) {
     pArcSym('curb', 79.5, 79.85, 40.0, 75.0, 0.0, 0.10);
     pArcSym('curb', 79.5, 79.85, 105.0, 180.0, 0.0, 0.10);
     pArcSym('curb', 72.15, 72.5, 2.5, 16.0, 0.0, 0.10);
-    // 半徑 3 公尺的轉角同時與直線車道、環道內緣相切。
+    // 6m rounded corners connect the straight approach to the half-ring.
     const mouth = (z, side) => {
-        const r = 3, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
+        const r = 6, cz = z + side * r, angle = Math.acos(cz / (72.5 - r)) / D;
         const cx = Math.sqrt((72.5 - r) ** 2 - cz ** 2);
         const start = side > 0 ? 180 : 0;
-        const curve = radius => Array.from({length: 13}, (_, i) =>
-            P(radius, start + (angle - start) * i / 12, cx, cz));
+        const curve = radius => Array.from({length: 17}, (_, i) =>
+            P(radius, start + (angle - start) * i / 16, cx, cz));
         const edge = curve(r);
         slabSym('curb', [[48, z], ...edge, ...curve(r - 0.35).reverse(), [48, z + side * 0.35]], 0, 0.10);
         return { angle, edge };
@@ -1040,41 +1040,58 @@ window.Park105 = function (T, k) {
     }, evSpots);
 
     // 極簡電動轎車：固定車與 life.js 共用同一套尺寸輪廓；原有底盤／車身批次不變。
+
+    const carProfile = (glass = false) => {
+        const s = new T.Shape();
+        if (glass) {
+            s.moveTo(-1.55, 0.79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-0.92, 1.29, -0.60, 1.29);
+            s.lineTo(0.58, 1.29); s.quadraticCurveTo(0.88, 1.28, 1.10, 1.08); s.lineTo(1.55, 0.79); s.closePath();
+        } else {
+            s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
+            s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.55, 0.79); s.lineTo(-1.55, 0.79); s.lineTo(-2.10, 0.60); s.closePath();
+        }
+        const width = glass ? 1.62 : 1.84;
+        const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false, curveSegments: 5 });
+        g.translate(0, 0, -width / 2); g.rotateY(Math.PI / 2); return g;
+    };
     many('car-base', c => {
         c.box('black', 0, 0.24, 0, 1.46, 0.18, 3.10);
+        if (T.Shape && T.ExtrudeGeometry) c.geo('black', carProfile(true));
+        else c.box('black', 0, 1.0, 0, 1.62, 0.42, 2.85);
         for (const wx of [-0.84, 0.84]) for (const wz of [-1.42, 1.40]) {
-            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.33, 0.33, 0.22, 14).rotateZ(Math.PI / 2).translate(wx, 0.33, wz));
-            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.64);
+            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.30, 0.30, 0.22, 14).rotateZ(Math.PI/2).translate(wx, 0.30, wz));
+            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.60);
         }
     }, allCars);
     const makeCarBody = bodyMat => c => {
-        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box(bodyMat, 0, 1.12, -0.18, 1.44, 0.06, 1.85); return; }
-        const s = new T.Shape();
-        // shape x=-車輛 z、shape y=高度，擠出寬 1.84m；輪拱與連續弧頂一體成形。
-        s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
-        s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
-        s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.72, 0.77);
-        s.quadraticCurveTo(1.40, 0.91, 1.13, 1.12); s.quadraticCurveTo(0.92, 1.30, 0.60, 1.30);
-        s.lineTo(-0.67, 1.30); s.quadraticCurveTo(-0.96, 1.28, -1.13, 1.10);
-        s.lineTo(-1.67, 0.74); s.lineTo(-2.10, 0.60); s.closePath();
-        const g = new T.ExtrudeGeometry(s, { depth: 1.84, bevelEnabled: false, curveSegments: 5 });
-        g.translate(0, 0, -0.92); g.rotateY(Math.PI / 2);
-        c.geo(bodyMat, g);
+        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box('glass', 0, 0.98, -0.03, 1.62, 0.42, 2.85); c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18); return; }
+        c.geo(bodyMat, carProfile(false));
+        c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18);
+        for (const x of [-0.80, 0.80]) for (const z of [-1.15, 1.12]) c.box(bodyMat, x, 1.03, z, 0.055, 0.48, 0.07);
     };
     many('car-white', makeCarBody('white'), carWhite);
+    for (const [x, y, z, yaw] of carWhite) at(x, y, z, yaw).box('red', 0, 0.59, -2.211, 1.22, 0.045, 0.018);
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
 
-    // 極簡電動機車：黑色輪胎、座墊與把手，前叉接到底盤前端。
+    // Integrated step-through scooter with a low saddle and a rounded shell.
     many('scooter', c => {
-        // 車頭朝 +z；總長 1.8m、寬 0.7m、高約 1.1m。
         if (T.Shape && T.ExtrudeGeometry) {
             const s = new T.Shape();
-            s.moveTo(-0.88, 0.27); s.lineTo(-0.80, 0.73); s.lineTo(-0.55, 0.91); s.lineTo(-0.30, 0.68);
-            s.lineTo(0.28, 0.50); s.lineTo(0.70, 0.37); s.lineTo(0.70, 0.27); s.closePath();
-            const shell = new T.ExtrudeGeometry(s, {depth:0.40, bevelEnabled:false, curveSegments:1});
-            shell.translate(0, 0, -0.20); shell.rotateY(Math.PI / 2); c.geo('white', shell);
-        } else c.box('white', 0, 0.22, 0, 0.46, 0.42, 1.55);
+            s.moveTo(-0.84, 0.27); s.quadraticCurveTo(-0.68, 0.31, -0.55, 0.46);
+            s.lineTo(-0.48, 0.83); s.quadraticCurveTo(-0.42, 0.94, -0.31, 0.90);
+            s.lineTo(-0.23, 0.48); s.lineTo(0.24, 0.42); s.quadraticCurveTo(0.42, 0.43, 0.55, 0.52);
+            s.quadraticCurveTo(0.79, 0.56, 0.84, 0.38); s.quadraticCurveTo(0.82, 0.27, 0.70, 0.27); s.closePath();
+            const shell = new T.ExtrudeGeometry(s, {depth:0.42, bevelEnabled:false, curveSegments:5});
+            shell.translate(0, 0, -0.21); shell.rotateY(Math.PI / 2); c.geo('white', shell);
+        } else c.box('white', 0, 0.28, 0, 0.42, 0.38, 1.62);
+        c.box('white', 0, 0.482, -0.30, 0.34, 0.10, 0.76);
+        for (const z of [-0.72, 0.72]) {
+            if (T.CylinderGeometry) c.geo('white', new T.CylinderGeometry(0.21, 0.21, 0.12, 14).rotateZ(Math.PI/2).translate(0, 0.21, z));
+            else c.box('white', 0, 0.21, z, 0.12, 0.42, 0.42);
+        }
+        c.box('white', 0, 0.98, -0.48, 0.48, 0.045, 0.045);
     }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
