@@ -11,7 +11,7 @@ const shop=make(3);let idle=0,last={x:NaN,y:NaN,t:NaN};for(let i=0;i<72000;i++){
 const k=shop.k, trace=k.trace.filter(e=>e.worker==='bake');
 const breadProof=k.traceStats['bake:proof:bread']||0;
 // 每批進烤箱前：放入、取出、放回、取出，剛好四次
-{let n=0,loads=0,prev='';for(const e of k.trace.filter(e=>e.worker==='bake'&&['proof','oven','island','cart','scale','mixer','decor','wrap'].includes(e.station))){if(e.station==='proof')n++;if(e.station==='oven'&&prev==='proof'){loads++;if(n!==4)fail('第 '+loads+' 批麵包進出發酵箱 '+n+' 次，應為 4');n=0;}prev=e.station;}if(loads<5)fail('一小時麵包只有 '+loads+' 批');}
+{let n=0,loads=0;for(const e of k.trace.filter(e=>e.worker==='bake'&&['proof','oven','island','cart','scale','mixer','decor','wrap'].includes(e.station))){if(e.station==='proof')n++;if(e.load==='bread'){loads++;if(n!==4)fail('第 '+loads+' 批麵包進出發酵箱 '+n+' 次，應為 4');n=0;}}if(loads<5)fail('一小時麵包只有 '+loads+' 批');}
 if(trace.some(e=>e.station==='proof'&&e.product==='cakes'))fail('cake entered proof box');
 const cooledCake=trace.findIndex(e=>e.station==='oven'&&e.product==='cakes'), decoratedCake=trace.findIndex(e=>e.station==='decor'&&e.product==='cakes');
 if(decoratedCake<0||cooledCake<0||decoratedCake<cooledCake)fail('cake frosting happened before cooling');

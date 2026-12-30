@@ -77,7 +77,7 @@ window.Kitchen105 = function (opt) {
         const bread=B.bread, cake=B.cake;
         if(m.oven && m.bake>=1) return bakeItem('oven',3,{wait:()=>m.bake>=1,done:()=>{m.cartKind=m.oven;if(m.oven==='bread')m.cartBread+=24;else m.cartCake+=24;m.cart=m.cartBread+m.cartCake;m.oven='';m.bake=0;B.rackReady=true;}});
         if(B.rackReady) return bakeItem('cart',4,{carry:m.cartCake?'k_cakes':'k_bread',done:()=>{B.rackReady=false;if(m.cartCake){B.cake.stage='cooling';B.cake.cool=0;trace.push({worker:'bake',station:'cooling-start',product:'cakes',time:simTime});}if(m.cartBread){B.bread.stage='cooling';B.bread.timer=0;}}});
-        if(!m.oven && bread.stage==='proof2' && bread.timer>=30){bakePlan(c,[bakeItem('proof',3,{carry:'k_raw',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('oven',3,{carry:'k_raw',done:()=>{bread.stage='baking';m.oven='bread';m.bake=0;}})]);return nextBake(c);}
+        if(!m.oven && bread.stage==='proof2' && bread.timer>=30){bakePlan(c,[bakeItem('proof',3,{carry:'k_raw',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('oven',3,{load:'bread',carry:'k_raw',done:()=>{bread.stage='baking';m.oven='bread';m.bake=0;}})]);return nextBake(c);}
         if(!m.oven && cake.stage==='molded'){bakePlan(c,[bakeItem('island',2,{carry:'k_raw'}),bakeItem('oven',3,{carry:'k_raw',done:()=>{cake.stage='baking';m.oven='cakes';m.bake=0;}})]);return nextBake(c);}
         if(bread.stage==='proof1' && bread.timer>=40){bakePlan(c,[bakeItem('proof',3,{carry:'k_dough',done:()=>{m.proof=0;m.proofLight=0;}}),bakeItem('island',13,{carry:'k_dough',run:u=>m.dough=u,done:()=>{m.dough=0;bread.stage='proof2-load';m.proofLight=0;m.proof=0;}}),bakeItem('proof',3,{carry:'k_dough',done:()=>{bread.stage='proof2';bread.timer=0;m.proofLight=1;m.proof=0;trace.push({worker:'bake',station:'proof2-start',product:'bread',time:simTime});}})]);return nextBake(c);}
         if(cake.stage==='cooling' && cake.cool>=30 && m.cartCake>0){bakePlan(c,[bakeItem('cart',3,{carry:'k_cakes'}),bakeItem('decor',16,{carry:'k_cakes',run:u=>{m.frosting=u;m.turn=u;},done:()=>{m.frosting=0;m.turn=0;}}),bakeItem('fridge',6,{carry:'k_cakes',run:(u,x)=>put(x,u,{cakes:28,gifts:8}),done:()=>{cake.stage='none';cake.cool=0;m.cartCake=0;m.cart=m.cartBread;}})]);return nextBake(c);}
@@ -141,7 +141,7 @@ window.Kitchen105 = function (opt) {
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
         const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
-        event.time=simTime; trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
+        event.time=simTime; event.load=s.load; trace.push(event); if (!opt?.traceAll && trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
         s.done?.(c); if (s.keepWhileWorking || s.hold) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
@@ -236,8 +236,8 @@ window.Kitchen105View = function (T, k, K) {
     const gifts = mix(['禮盒0','禮盒1'], seq(16, i => [8.2 + (i % 4)*.3, 1.6 + (i/8 | 0)*.138, i % 8 < 4 ? 5.99 : 5.75]), .88);
     const cakes = mix(['蛋糕0','蛋糕1'], seq(36, i => [11.0 + (i % 6)*.32, [1.42,.98,.54][i/12 | 0], i % 12 < 6 ? 6.07 : 5.82]), .95);
     const bags = mix(['豆袋0','豆袋1'], seq(12, i => [7.62 + (i % 4)*.19, .9, 9.98 + (i/4 | 0)*.12, 0]));
-    const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(24, i => [10.66 + (i % 2)*.28, .95 + (i/4 | 0)*.12, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
-    const cartCake = mix(['蛋糕0','蛋糕1'], seq(24, i => [10.66 + (i % 2)*.28, .167 + (i/4 | 0)*.12, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
+    const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(20, i => [10.66 + (i % 2)*.28, .167 + (9 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
+    const cartCake = mix(['蛋糕0','蛋糕1'], seq(20, i => [10.66 + (i % 2)*.28, .167 + (4 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
     const boxes = mix(['禮盒0','禮盒1'], seq(6, i => [10.72 + (i % 2)*.02, .9, 8.16 + i*.3, Q]));
 
     /* ---- 會動的零件 ---- */
@@ -270,9 +270,12 @@ window.Kitchen105View = function (T, k, K) {
     const proofBalls = many(dough, 12, new T.SphereGeometry(.075, 10, 8));
     const turntable = many(k.mat.steel, 2, new T.CylinderGeometry(.28, .28, .025, 20));
     const turnCake = many(dough, 1, new T.CylinderGeometry(.16, .16, .11, 18));
-    const fluids = many(M('kitchen-flow', 0x8b5b3c, {transparent:true, opacity:.7}), 24, new T.SphereGeometry(.035, 8, 6));
+    const fluids = many(M('水流', 0xd6e8ee, {transparent:true, opacity:.7}), 12, new T.SphereGeometry(.02, 8, 6));
     const counter = new T.Group(); counter.name='一樓咖啡流與蒸氣';
-    const counterFlowMat=M('counter-flow',0x8b5b3c,{transparent:true,opacity:.7}), counterBalls=seq(12,i=>{const o=new T.Mesh(new T.SphereGeometry(.035,8,6),counterFlowMat);counter.add(o);o.visible=false;return o;});
+    // 一樓義式機：左右兩道咖啡流（杯子上方）和右側蒸氣管，只在做飲料時畫
+    const wet = (name, color, opacity, n, r) => { const o = new T.InstancedMesh(new T.SphereGeometry(r, 8, 6), M(name, color, {transparent:true, opacity, depthWrite:false}), n); o.frustumCulled = false; o.count = 0; counter.add(o); return o; };
+    const stream = wet('咖啡流', 0x4a2a18, .95, 12, .006), vapour = wet('蒸氣', 0xffffff, .3, 8, .05);
+    const put1 = (o, i, x, y, z, s, tall = 1) => { O.position.set(x - 8, y, z - 8); O.rotation.set(0, 0, 0); O.scale.set(s, s*tall, s); O.updateMatrix(); o.setMatrixAt(i, O.matrix); };
     const fx = root.children.filter(o => o !== b.group), show = (o, on) => { if (o.visible !== on) o.visible = on; };
     let clock = 0;
     function counts() {
@@ -281,7 +284,9 @@ window.Kitchen105View = function (T, k, K) {
     }
     function update(dt, floor) {
         root.visible = floor === 3;
-        for(let i=0;i<12;i++){const coffee=i<6&&m.coffee>0,steam=i>=6&&m.steam>0,o=counterBalls[i],u=(i%6)/6,on=coffee||steam;o.visible=on;if(on){o.position.set(6.55+.025*Math.sin(clock*7+i),coffee?1.25-.2*u:1.18+.36*u,5.995+.018*Math.cos(i));const s=coffee?.55:.62;o.scale.setScalar(s);}}
+        stream.count = m.coffee > 0 ? 12 : 0; vapour.count = m.steam > 0 ? 8 : 0;
+        if (stream.count) { for (let i = 0; i < 12; i++) put1(stream, i, 6.55 + (i % 2 ? .18 : -.18), 1.18 - ((i >> 1)/6 + clock*1.2) % 1*.10, 6.115, 1, 2.2); stream.instanceMatrix.needsUpdate = true; }
+        if (vapour.count) { for (let i = 0; i < 8; i++) { const u = (i/8 + clock*.7) % 1; put1(vapour, i, 6.94 + .03*Math.sin(clock*3 + i), 1.12 + .4*u, 6.2, .4 + u); } vapour.instanceMatrix.needsUpdate = true; }
         if (!root.visible) {clock+=dt;return;}
         clock += dt; counts();
         // 挑豆機：豆子排隊往前滾，壞豆被吹到旁邊
