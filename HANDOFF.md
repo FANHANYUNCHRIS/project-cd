@@ -4,6 +4,15 @@
 
 > 擁有者 12/30 已授權官網後續修改完成、基本測試通過後直接發布，確認 GitHub Pages 部署與線上版本，不必逐次詢問。若另指定只做預覽，依當次指示。
 
+## 正在做：人物生成器服裝搭配檢查（交給 GPT，擁有者直接跟 GPT 說；Claude 暫停，12/30 下午）
+- 目標：全部服裝搭配看過，破圖修好，修完上傳並更新桌面版（擁有者 12/30：「讓他修啊」「做完就上傳，更新桌面版」）。
+- 完整步驟和要看的範圍：`scratch/act/工作單4.md`（只在這台電腦，沒進 GitHub）。
+- 做到哪：GPT 只產了檢查用的拼圖 `scratch/act/view-*.png`、`pose-做事.png`，**還沒改任何人物圖或程式**，也沒有寫下問題清單。`scratch/act/pose_checks.py` 的坐著會停在缺 `device`，預設造型補上 `device='筆電'` 就好。
+- 已知要修：眼鏡斜前方（方向 1、7）鏡腳伸出臉外、邊緣有毛。需要重畫的不要自己畫，寫進 `scratch/act/要重畫.md` 交給 Gemini Pro。
+- 修圖順序：改 `人物/office/`（.webp 和同名 .png）→ 用 ComfyUI 的 python 跑 `做高清.py 零件名開頭` → `index.html` 兩處 `?v=15` 加一 → 有新字才跑 `包字.py`。
+- 上傳前：看修前修後對照圖；瀏覽器測 1440×900、1180×760、390×664 和存圖（`python -X utf8 scratch/srv.py` 開 8790，`node scratch/cdp.mjs 網址 寬x高 scratch/r2.js 圖.png`，功能測 `scratch/p5.js`，存圖測 `scratch/h2.js`，**原色也要測**）。在 Codex 沙盒裡開不了 Chrome 就照實說沒測。
+- 上傳：只加 `lab/people/maker` 和 HANDOFF.md，不要加 `lab/people/3d`、`tools/cake`。桌面版：在 `lab/people/maker` 執行 `python -X utf8 打包.py ~/Desktop/人物生成器.html`。
+
 ## 人物生成器：動作選擇（Claude，12/30）
 - **分工（擁有者 12/30）**：畫圖＝Gemini Pro 網頁版，生成器程式與完整檢查＝GPT，Claude 負責核對。
 - 員工動作：走路、站立、做事（咖啡、甜點、結帳共用）、坐著（電腦、筆電、平板、手機）。端托盤是客人的動作：按鈕拿掉，圖和 `layers` 裡的疊法留著以後用。
