@@ -22,7 +22,8 @@ def skin(p, fg, i):      # 手（和短袖的手臂）：高度在領口以下�
     for q, b in enumerate(nd.find_objects(L), 1): ok[q] = b[0].start / K > 318 and b[0].stop / K < 520 and (L[b] == q).sum() > 25
     return nd.binary_dilation(ok[L], W8, iterations=1) & s & (YS < 505 * K) & ~nd.binary_dilation(keep(pink(p), 60), W8, iterations=2)
 def fgof(n, i):
-    p = cell(n, i); bg = back(p, i); fg = ~bg | pink(p) | yellow(p, np.ones(bg.shape, bool)); L, k = nd.label(fg, W8); fg = L == nd.sum(fg, L, range(k + 1)).argmax(); return p, fg
+    p = cell(n, i); bg = back(p, i); ye = yellow(p, np.ones(bg.shape, bool)); mk = nd.binary_dilation(pink(p) | keep(ye, 60), W8, iterations=45); hand = (p[..., 0] - p[..., 2] > 20) & (p[..., 0] > 205) & mk & (YS > 318 * K) & (YS < 520 * K); hand = nd.binary_closing(nd.binary_opening(hand, W8), W8, iterations=2); fg = ~bg | pink(p) | ye | hand      # 手的亮面顏色淺，去背會誤刪
+    L, k = nd.label(fg, W8); fg = L == nd.sum(fg, L, range(k + 1)).argmax(); return p, fg
 def ringed(m, p, fg, n=4): return m | (nd.binary_dilation(m, W8, iterations=n) & ink(p, fg))
 TRAY = (205, 208, 214)
 def one(t):
@@ -35,12 +36,15 @@ def one(t):
     ex['臂-端-' + sl] = (c, a, lb.astype(np.uint8))
     # 托盤：桃紅改成亮灰的鋼托盤
     tr = ringed(pk, p, fg, 4); ct = near(pk | (tr & dark), paint(p, pk, TRAY, .8))[0] if pk.sum() > 80 and i != 4 else p; tr = tr & (i != 4)
+    if i in (2, 6):      # 側面的托盤會超出格子：從靠身體那端往內縮窄，手不動
+        xs = np.where(tr)[1]; x0, x1 = (xs.min(), xs.max()) if i == 2 else (xs.max(), xs.min()); lim = CX[i] * K + (1 if i == 2 else -1) * (CW / 2 - 7) / Z; q = min(1, (lim - x0) / (x1 - x0)); print('托盤', i, sl, x0, x1, round(lim), round(q, 2))
+        gx = np.clip(np.round(x0 + (np.arange(576) - x0) / q).astype(int), 0, 575); full = nd.binary_closing(tr | hand & (nd.distance_transform_edt(~tr) < 14), W8, iterations=6); ct = near(tr & ~hand, ct)[0]; tr = full[:, gx]; ct = ct[:, gx]; pk = pk[:, gx]
     if i in BACK:      # 被身體擋住的那半邊補成完整的橢圓
         ys, xs = np.where(tr); info = None
         if len(ys) > 80: info = (xs.max() if i == 3 else xs.min(), (ys.min() + ys.max()) / 2)
     else:
-        ys, xs = np.where(tr); info = (xs.min(), xs.max(), ys.min(), ys.max())
-    top = tr | hand; gy = ct @ LUM; ct = np.where((pk | tr)[..., None], np.clip(gy[..., None] * np.array([.985, .995, 1.02]), 0, 255), ct); cc = np.where(hand[..., None], c, ct); ta = np.minimum(soft(top, .8), np.where(fg, 1, 0) * 1.); ta = soft(top, .8)
+        ys, xs = np.where(tr); info = (xs.min(), xs.max(), ys.min(), ys.max(), q if i in (2, 6) else 1)
+    top = tr | hand; gy = ct @ LUM; ct = np.where((pk | tr)[..., None], np.clip(gy[..., None] * np.array([.985, .995, 1.02]), 0, 255), ct); cc = np.where(hand[..., None], c, ct); ta = soft(top, .8)
     ex['盤-' + sl] = (cc, ta, np.zeros((864, 576), np.uint8)); ex['手'] = hand * a
     # 舊手臂的位置
     q, f2 = fgof('臂' + X, i); y2 = yellow(q, f2); s2 = skin(q, f2, i); old = nd.binary_dilation(nd.binary_closing(y2 | s2, W8, iterations=3), W8, iterations=1); old = ringed(old, q, f2, 5)
@@ -143,7 +147,7 @@ if __name__ == '__main__':
                 for k, (A, B) in d.items(): lay.setdefault(k, (np.zeros((CH, CW8, 4), np.uint8), np.zeros((CH, CW8), np.uint8))); lay[k][0][:, i * CW:i * CW + CW] = A; lay[k][1][:, i * CW:i * CW + CW] = B * 20
             E, G, GA, HD = [np.concatenate([r[k] for r in Q], 1) for k in (4, 5, 6, 3)]
             put('臂-端-' + s, *lay['臂-端-' + s]); tray = lay['盤-' + s][0]; front_ = tray.copy(); behind_ = np.zeros_like(tray)
-            side = next(r[7] for r in Q if r[0] == 2); W = (side[1] - side[0]) * Z
+            side = next(r[7] for r in Q if r[0] == 2); W = (side[1] - side[0]) * Z / side[4]
             for i, *_, info in Q:
                 z = np.s_[:, i * CW:i * CW + CW]
                 if i in BACK: behind_[z] = front_[z]; front_[z] = 0
