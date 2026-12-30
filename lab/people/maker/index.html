@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>人物生成器</title>
-<link rel="stylesheet" href="fonts.css?v=10">
+<link rel="stylesheet" href="fonts.css?v=11">
 <style>
   :root {
     --bg: #FFFFFF;
@@ -1411,7 +1411,7 @@
   PALETTES.hat = PALETTES.apron; PALETTES.mask = PALETTES.shirt; PALETTES.scarf = PALETTES.apron; PALETTES.glasses = PALETTES.apron; PALETTES.bag = PALETTES.pants;
   // 桌面版把圖都包進 OFFICE_DATA，網頁版照檔名去拿
   var OFFICE_DATA = null;
-  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/office/' + name + '.' + ext + '?v=14'; }
+  function office(name, ext) { return OFFICE_DATA ? OFFICE_DATA[name + '.' + ext] : '人物/成品/' + name + '.' + ext + '?v=15'; }
 
   var CHARS = [
     {
@@ -1906,6 +1906,43 @@
   // 一件衣服、一個方向換好色的畫布。原色就回傳 null，直接用原圖，一個像素都不動
   var tinted = new Map();
   var TINT_MAX = 24;      // 一張約 3.5 MB，手機放得下
+  function recolorPixels(src, map, w, h, info, parts, colors, mapStep) {
+    var n = w * h;
+    partStats = info.values;
+    var tables = [], hsls = [], darks = [];
+    parts.forEach(function (k) {
+      var id = PART_KEYS.indexOf(k) + 1;
+      hsls[id] = rgbToHsl.apply(null, hexToRgb(colors[k]));
+      tables[id] = colorTable(k, hsls[id]);
+      darks[id] = !!darkPart[k];
+    });
+    var out = new ImageData(w, h), dst = out.data;
+    dst.set(src);
+    for (var i = 0; i < n; i++) {
+      var o = i * 4;
+      if (!src[o + 3]) continue;
+      var id = Math.round(map[o] / mapStep), lut = tables[id];
+      if (!lut) continue;
+      var luma = 0.299 * src[o] + 0.587 * src[o + 1] + 0.114 * src[o + 2];
+      if (darks[id]) {
+        var keep = 0, x = i % w;
+        for (var dy = -2; dy <= 2 && keep < 0.8; dy++) for (var dx = -2; dx <= 2; dx++) {
+          var q = i + dy * w + dx;
+          if (x + dx < 0 || x + dx >= w || q < 0 || q >= n || src[q * 4 + 3] >= 155) continue;
+          keep = Math.max(keep, Math.abs(dx) < 2 && Math.abs(dy) < 2 ? 0.80 : 0.32);
+        }
+        if (keep) {
+          var c = hslToRgb(hsls[id][0], Math.min(1, hsls[id][1] * (1 - keep * 0.55)), mapDarkLightness(PART_KEYS[id - 1], luma / 255, hsls[id][2], keep));
+          dst[o] = c[0]; dst[o + 1] = c[1]; dst[o + 2] = c[2];
+          continue;
+        }
+      }
+      var at = Math.min(255, Math.round(luma)) * 3;
+      dst[o] = lut[at]; dst[o + 1] = lut[at + 1]; dst[o + 2] = lut[at + 2];
+    }
+    return out;
+  }
+
   function tint(l, dir) {
     if (!l[1]) return null;
     var info = measure(l);
@@ -1915,49 +1952,10 @@
     var hit = tinted.get(key);
     if (hit) { tinted.delete(key); tinted.set(key, hit); return hit; }
 
-    var w = cellW, h = l[0].naturalHeight, n = w * h;
+    var w = cellW, h = l[0].naturalHeight;
     var src = readPixels(l[0], dir * cellW, 0, w, h, w, h);
     var map = readPixels(l[1], dir * cellW, 0, w, h, w, h);
-    partStats = info.values;
-    var tables = [], hsls = [], darks = [];
-    parts.forEach(function (k) {
-      var id = PART_KEYS.indexOf(k) + 1;
-      hsls[id] = rgbToHsl.apply(null, hexToRgb(state.colors[k]));
-      tables[id] = colorTable(k, hsls[id]);
-      darks[id] = !!darkPart[k];
-    });
-    var out = new ImageData(w, h);
-    var dst = out.data;
-    dst.set(src);
-    for (var i = 0; i < n; i++) {
-      var o = i * 4;
-      if (!src[o + 3]) continue;
-      var id = Math.round(map[o] / char.mapStep);
-      var lut = tables[id];
-      if (!lut) continue;
-      var luma = 0.299 * src[o] + 0.587 * src[o + 1] + 0.114 * src[o + 2];
-      if (darks[id]) {
-        // 深色部位最外圈保留深色描線，換成淺色褲也有邊線
-        var keep = 0;
-        var x = i % w;
-        for (var dy = -2; dy <= 2 && keep < 0.8; dy++) {
-          for (var dx = -2; dx <= 2; dx++) {
-            var q = i + dy * w + dx;
-            if (x + dx < 0 || x + dx >= w || q < 0 || q >= n || src[q * 4 + 3] >= 155) continue;
-            keep = Math.max(keep, Math.abs(dx) < 2 && Math.abs(dy) < 2 ? 0.80 : 0.32);
-          }
-        }
-        if (keep) {
-          var c = hslToRgb(hsls[id][0], Math.min(1, hsls[id][1] * (1 - keep * 0.55)), mapDarkLightness(PART_KEYS[id - 1], luma / 255, hsls[id][2], keep));
-          dst[o] = c[0]; dst[o + 1] = c[1]; dst[o + 2] = c[2];
-          continue;
-        }
-      }
-      var at = Math.min(255, Math.round(luma)) * 3;
-      dst[o] = lut[at];
-      dst[o + 1] = lut[at + 1];
-      dst[o + 2] = lut[at + 2];
-    }
+    var out = recolorPixels(src, map, w, h, info, parts, state.colors, char.mapStep);
     var cv = document.createElement('canvas');
     cv.width = w;
     cv.height = h;
@@ -1971,22 +1969,27 @@
   var views = [];
   var fillTimer = 0;
 
-  function drawView(ctx, dir, x0) {
-    var pose = baseImg.pose;
-    baseImg.images.forEach(function (l) {
-      var cv = canManipulatePixels ? tint(l, dir) : null;
-      var h = l[0].naturalHeight, from = cv || l[0], sx = cv ? 0 : dir * cellW;
+  function drawView(ctx, dir, x0, scale, sourceForLayer, baseOverride) {
+    scale = scale || 1;
+    var activeBase = baseOverride || baseImg, pose = activeBase.pose;
+    activeBase.images.forEach(function (l) {
+      var supplied = sourceForLayer && sourceForLayer(l);
+      var cv = supplied || (canManipulatePixels ? tint(l, dir) : null);
+      var from = cv || l[0], sourceCellW = supplied ? from.width : cellW * scale;
+      var sourceCellH = supplied ? from.height / (from.height > cellH * scale ? ROWS : 1) : cellH * scale;
+      var h = supplied ? from.height : l[0].naturalHeight;
+      var sx = cv ? 0 : dir * cellW;
       for (var r = 0; r < ROWS; r++) {
-        var sy = pose === '做事' || pose === '坐著' || h <= cellH ? 0 : r * cellH, y = r * cellH;
+        var sy = pose === '做事' || pose === '坐著' || h <= cellH * scale ? 0 : r * sourceCellH, y = r * cellH * scale;
         if (pose === '坐著' && !/^(桌|用品)/.test(l.id)) {
           ctx.save();
           ctx.beginPath();
-          ctx.rect(x0, y, cellW, cellH);
+          ctx.rect(x0, y, cellW * scale, cellH * scale);
           ctx.clip();
-          ctx.drawImage(from, sx, 0, cellW, SIT.clip, x0 + cellW / 2 * (1 - SIT.scale) + SIT.dx[dir], y + 690 * (1 - SIT.scale) + SIT.dy, cellW * SIT.scale, SIT.clip * SIT.scale);
+          ctx.drawImage(from, sx, 0, sourceCellW, SIT.clip * scale, x0 + (cellW / 2 * (1 - SIT.scale) + SIT.dx[dir]) * scale, y + (690 * (1 - SIT.scale) + SIT.dy) * scale, cellW * SIT.scale * scale, SIT.clip * SIT.scale * scale);
           ctx.restore();
         } else {
-          ctx.drawImage(from, sx, sy, cellW, cellH, x0, y + (pose === '做事' && /^臂/.test(l.id) ? ARM_SHIFT[r] : 0), cellW, cellH);
+          ctx.drawImage(from, sx, sy, sourceCellW, sourceCellH, x0, y + (pose === '做事' && /^臂/.test(l.id) ? ARM_SHIFT[r] * scale : 0), cellW * scale, cellH * scale);
         }
       }
     });
@@ -2032,6 +2035,70 @@
     return cv;
   }
 
+  function highAssetUrl(id, dir, ext) {
+    var file = encodeURIComponent(id + '-' + dir + '.' + ext);
+    var root = OFFICE_DATA ? 'https://fanhanyunchris.github.io/project-cd/lab/people/maker/人物/高清/' : '人物/高清/';
+    return root + file + '?v=15';
+  }
+
+  function loadHighImage(id, dir, ext, left) {      // 沒載到就再試兩次
+    return fetch(highAssetUrl(id, dir, ext)).then(function (res) {
+      if (!res.ok) throw new Error('high image');
+      return res.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.onload = function () { if (im.decode) im.decode().then(function () { URL.revokeObjectURL(url); resolve(im); }, function () { URL.revokeObjectURL(url); resolve(im); }); else { URL.revokeObjectURL(url); resolve(im); } };
+        im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('high image decode')); };
+        im.src = url;
+      });
+    }).catch(function (e) {
+      left = left === undefined ? 2 : left;
+      if (!left) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 400); }).then(function () { return loadHighImage(id, dir, ext, left - 1); });
+    });
+  }
+
+  function highLayer(l, dir, image, map, colors, mapStep) {
+    if (!map) return image;      // 全部原色時沒有載部位圖，直接用
+    var info = measure(l);
+    var parts = info.parts.filter(function (k) { return colors[k] !== normalizeHex(DEFAULT_COLORS[k]); });
+    if (!parts.length) return image;
+    var w = image.naturalWidth, h = image.naturalHeight;
+    if (w !== cellW * 2 || (h !== cellH * 2 && h !== cellH * ROWS * 2)) throw new Error('high dimensions');
+    var src = readPixels(image, 0, 0, w, h, w, h);
+    var pixels = readPixels(map, 0, 0, w, h, w, h);
+    var out = recolorPixels(src, pixels, w, h, info, parts, colors, mapStep);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').putImageData(out, 0, 0);
+    return cv;
+  }
+
+  function highDirection(dir, snapshot) {
+    var sources = new Map();
+    return Promise.all(snapshot.images.map(function (l) {
+      return Promise.all([loadHighImage(l.id, dir, 'webp'), l[1] ? loadHighImage(l.id, dir, 'png') : null]).then(function (pair) {
+          sources.set(l, highLayer(l, dir, pair[0], pair[1], snapshot.colors, snapshot.char.mapStep));
+        });
+    })).then(function () { return sources; });
+  }
+
+  function highWholeSheet(snapshot) {
+    var cv = document.createElement('canvas');
+    cv.width = sheetW * 2; cv.height = sheetH * 2;
+    var g = cv.getContext('2d');
+    if (!g) throw new Error('canvas');
+    var chain = Promise.resolve();
+    for (var d = 0; d < COLS; d++) (function (dir) {
+      chain = chain.then(function () { return highDirection(dir, snapshot); }).then(function (sources) {
+        drawView(g, dir, dir * cellW * 2, 2, function (l) { return sources.get(l); }, snapshot);
+        sources.clear();
+      });
+    })(d);
+    return chain.then(function () { return cv; });
+  }
+
   /* =========================================================
      6. 介面元件與互動綁定
      ========================================================= */
@@ -2044,6 +2111,7 @@
   var randomBtn = document.getElementById('randomBtn');
   var resetBtn = document.getElementById('resetBtn');
   var saveImgBtn = document.getElementById('saveImgBtn');
+  var savingImage = false;
   var saveJsonBtn = document.getElementById('saveJsonBtn');
   var loadJsonBtn = document.getElementById('loadJsonBtn');
   var jsonFileInput = document.getElementById('jsonFileInput');
@@ -2506,21 +2574,38 @@
       return;
     }
     var filename = safeFileBaseName() + '.png';
-    var whole = wholeSheet();
-    if (whole.toBlob) {
-      whole.toBlob(function (blob) {
+    var snapshot = { char: baseImg.char, images: baseImg.images.slice(), pose: baseImg.pose, key: baseImg.key, colors: Object.assign({}, state.colors) };
+    if (savingImage) return;
+    savingImage = true;
+    saveImgBtn.disabled = true;
+    saveImgBtn.textContent = '存圖中';
+    var fallback = wholeSheet();
+    var highOk = window.innerWidth >= 1024 && (sheetW * 2 <= 8192) && (sheetH * 2 <= 8192);
+    (highOk ? highWholeSheet(snapshot).catch(function () { return fallback; }) : Promise.resolve(fallback)).then(function (whole) {
+      var high = whole.width === sheetW * 2;
+      var done = function (blob) {
         if (!blob) {
           showToast('圖片匯出失敗');
           return;
         }
         var url = URL.createObjectURL(blob);
         triggerDownload(url, filename, true);
-        showToast('已下載整張人物圖');
+        showToast(high ? '已下載高畫質整張人物圖' : '已下載整張人物圖');
+      };
+      if (whole.toBlob) whole.toBlob(function (blob) {
+        if (!blob && high) {
+          fallback.toBlob(function (fallbackBlob) { done(fallbackBlob); }, 'image/png');
+          showToast('高畫質無法匯出，改存原尺寸');
+          return;
+        }
+        done(blob);
       }, 'image/png');
-    } else {
-      triggerDownload(whole.toDataURL('image/png'), filename, false);
-      showToast('已下載整張人物圖');
-    }
+      else { triggerDownload(whole.toDataURL('image/png'), filename, false); showToast(high ? '已下載高畫質整張人物圖' : '已下載整張人物圖'); }
+    }).catch(function () { showToast('圖片匯出失敗'); }).then(function () {
+      savingImage = false;
+      saveImgBtn.disabled = !baseImg || !canManipulatePixels;
+      saveImgBtn.textContent = '存圖';
+    });
   });
 
   saveJsonBtn.addEventListener('click', function () {
@@ -2785,12 +2870,13 @@
     ready.then(function () {
       if (showSheet.want !== key) return;
       baseImg = { key: key, char: c, images: layers, pose: pose };
-      saveImgBtn.disabled = !canManipulatePixels;
+      saveImgBtn.disabled = savingImage || !canManipulatePixels;
       applyRecolor();
     });
   }
 
   function switchChar(c) {
+    if (savingImage) return;
     saveState();
     useLook(c);
     refreshAll();
