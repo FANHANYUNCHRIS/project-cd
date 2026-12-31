@@ -242,19 +242,27 @@ window.Park105 = function (T, k) {
     }
 
     /* ==================== 6. 店後專業車道（擁有者 2027-01-01：「後半部我只希望有專業的車道，(包含送貨，)收垃圾，員工車隊進出，我希望車庫是雙線道，其他都先改森林」）
-       環道 → 7 公尺雙線道 → 卸貨坪 → 中間接雙線坡道，右邊送貨車倒車道，左邊垃圾車倒車道。靠右行駛：進場 x=0.6、出場 x=3.65 ==================== */
+       環道 → 7 公尺雙線道 → 中間接雙線坡道；右邊一圈給送貨車、左邊一圈給收運車（擁有者 2027-01-01：「動線都要很符合現實」，三個 AI 查過）。靠右行駛：進場 x=0.6、出場 x=3.65 ==================== */
     const RCX = 2.125, EL = RCX - 3.5, ER = RCX + 3.5, DOCK = [[-5, -1], [10.2, 1]];
     {
         const mouthR = qBez([ER, -65], [ER, -72.2], [12, -71.4], 12), mouthL = qBez([EL, -65], [EL, -72.2], [-7.9, -71.85], 12);
-        const padR = [[ER, -56], ...qBez([ER, -53.5], [ER, -51], [8.2, -51], 6), ...qBez([19, -51], [21.5, -51], [21.5, -48.5], 6), ...qBez([21.5, -45], [21.5, -42.5], [19, -42.5], 6), ...qBez([14.8, -42.5], [12.4, -42.5], [12.4, -40], 6), [12.4, -12.9], [8, -12.9], ...qBez([8, -40.5], [8, -42], [6.6, -42], 5), [ER, -42]];
-        const padL = [[EL, -56], ...qBez([EL, -53.5], [EL, -51], [-3.9, -51], 6), ...qBez([-14, -51], [-16.5, -51], [-16.5, -48.5], 6), ...qBez([-16.5, -45], [-16.5, -42.5], [-14, -42.5], 6), ...qBez([-9.6, -42.5], [-7.2, -42.5], [-7.2, -40], 6), [-7.2, -12.9], [-2.8, -12.9], ...qBez([-2.8, -41], [-2.8, -42], [-2.2, -42], 4), [EL, -42]];
+        // 左右各一圈單行道：右邊送貨、左邊收運。彎道中心線半徑 7.6、車道寬 4.6（內側半徑 5.3），繞一圈車頭就朝外，直線倒車約 11.5 公尺到門前
+        const LOOP = DOCK.map(([x, s]) => {
+            const cx = x + s * 7.6, q = (r, z, a0, a1) => Array.from({ length: 33 }, (_, i) => { const d = (a0 + (a1 - a0) * i / 32) * D; return [cx + s * r * Math.sin(d), z + r * Math.cos(d)]; });
+            const edge = s > 0 ? ER : EL, side = x - s * 2.3, far = x + s * 2.3, cut = -Math.asin(5.3 / 9.9) / D;
+            const pts = [...qBez([edge, -57], [edge, -49.3], [edge + s * 7.7, -49.3], 10), ...q(9.9, -39.4, 180, 90), ...q(9.9, -27, 90, cut + 14), ...qBez([cx + s * 9.9 * Math.sin((cut + 14) * D), -27 + 9.9 * Math.cos((cut + 14) * D)], [far, -27 + 9.9 * Math.cos(cut * D)], [far, -15.6], 8), [far, -12.9], [side, -12.9], ...qBez([side, -41], [side, -42.2], [edge + s * .9, -42.2], 5), [edge, -42.2]];
+            return { x, s, cx, pts, isle: [...q(5.3, -39.4, 270, 90), ...q(5.3, -27, 90, -90)] };
+        });
+        const [padL, padR] = LOOP.map(l => l.pts);
         const ringBack = Array.from({ length: 7 }, (_, i) => P(72.6, 170.5 + 15.75 * i / 6));
         b.slab('asphalt', [[RCX, -36], [ER - .35, -36], [ER, -42], [ER, -65], ...mouthR, ...ringBack, ...mouthL.slice().reverse(), [EL, -65], [EL, -42], [EL + .35, -36]], -0.10, 0.10);
         b.slab('asphalt', padR, -0.10, 0.10); b.slab('asphalt', padL, -0.10, 0.10);
         // 路緣石沿著外緣走，跟柏油接在一起
-        const kerb = (pts, side) => { for (let i = 1; i < pts.length; i++) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < .02) continue;
+        const kerb = (pts, side) => { for (let i = 1; i < pts.length; i++) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < .02 || z0 === -12.9 && z1 === -12.9) continue;      // 裝卸位跟門口步道齊平，推車才過得去
+           
             const nx = -dz / L * .15 * side, nz = dx / L * .15 * side; b.box('curb', (x0 + x1) / 2 + nx, 0, (z0 + z1) / 2 + nz, .3, .10, L + .06, Math.atan2(dx, dz)); } };
         kerb([...mouthR.slice().reverse(), ...padR.slice(0, -1)], -1); kerb([...mouthL.slice().reverse(), ...padL.slice(0, -1)], 1);
+        for (const l of LOOP) { b.slab('grass2', l.isle, -0.02, 0.10); kerb([...l.isle, l.isle[0]], l.s); }      // 中島只種矮的，不擋駕駛視線
         // 標線：雙黃中線、白邊線、停止線、方向箭頭
         for (const u of [-.11, .11]) b.box('lineY', RCX + u, 0.01, -60.6, .1, .012, 17.6);
         for (const u of [-.11, .11]) b.box('lineY', RCX + u, 0.01, -39.2, .1, .012, 6.4);
@@ -262,14 +270,16 @@ window.Park105 = function (T, k) {
         for (const u of [-2.9, 2.9]) b.box('lineW', RCX + u, 0.01, -39.2, .12, .012, 6.4);
         b.box('lineW', 3.7, 0.01, -70.4, 2.9, .012, .4);           // 出去讓環道先走
         b.box('lineW', .55, 0.01, -42.6, 2.9, .012, .4);           // 進坡道前先停
-        const arrow = (x, z, d) => b.slab('lineW', [[x - .16, z - d * 1.7], [x + .16, z - d * 1.7], [x + .16, z + d * .3], [x + .48, z + d * .3], [x, z + d * 1.7], [x - .48, z + d * .3], [x - .16, z + d * .3]], .01, .012);
-        arrow(.55, -58, 1); arrow(3.7, -58, -1); arrow(.55, -46.5, 1); arrow(3.7, -46.5, -1);
-        for (const [x] of DOCK) {                                    // 倒車道：邊線、車尾擋輪座、門口黃斜線
-            for (const u of [-1.75, 1.75]) b.box('lineW', x + u, 0.01, -26.5, .12, .012, 26);
-            b.box('lineW', x, 0.01, -39.6, 3.62, .012, .2);
-            for (const u of [-.72, .72]) b.round('curb', x + u, 0, -14.85, .62, .14, .2, .04);
+        const arrow = (x, z, a) => { const c = Math.cos(a), n = Math.sin(a); b.slab('lineW', [[-.16, -1.7], [.16, -1.7], [.16, .3], [.48, .3], [0, 1.7], [-.48, .3], [-.16, .3]].map(([u, v]) => [x + u * c + v * n, z - u * n + v * c]), .01, .012); };      // a：朝哪邊，0 是朝店
+        arrow(.55, -59, 0); arrow(3.7, -59, Math.PI); arrow(.55, -45.5, 0); arrow(3.7, -45.5, Math.PI);
+        for (const { x, s, cx } of LOOP) {                            // 單行箭頭、裝卸位（7.5 × 3.5）、車尾擋輪座、門口黃斜線、人車分開的短柱
+            arrow(cx, -47, s * Math.PI / 2); arrow(cx + s * 7.6, -33.2, 0); arrow(cx, -19.4, -s * Math.PI / 2); arrow(x, -33.2, Math.PI);
+            for (const u of [-1.75, 1.75]) b.box('lineW', x + u, 0.01, -17.75, .12, .012, 7.5);
+            b.box('lineW', x, 0.01, -21.5, 3.62, .012, .12);
+            for (const u of [-.72, .72]) b.round('curb', x + u, 0, -14.97, .62, .14, .2, .04);
             for (let i = 0; i < 6; i++) b.box('lineY', x - 1.45 + i * .58, 0.01, -13.45, .12, .012, .9, .6);
             b.box('paving', x, -0.08, -11.65, 4.4, 0.10, 2.7);
+            for (const u of [-2, -.95, .95, 2]) { b.cyl('black', x + u, 0, -12.5, .09, .95, .09, 12); b.cyl('white', x + u, .72, -12.5, .094, .12, .094, 12); }
         }
         for (const [x, m] of [[EL - .75, 'red'], [ER + .75, 'green']]) { b.cyl('black', x, 0, -37.2, .12, 1.05, .12, 12); b.cyl(m, x, .85, -37.2, .125, .14, .125, 12); }
     }
@@ -755,16 +765,18 @@ window.Park105 = function (T, k) {
     for (const x of [11.4, 13.3, ...Array.from({ length: 18 }, (_, i) => 18.3 + i * 2.7)]) if (Math.abs(x - GATE) > 1.9) for (const s of [-1, 1]) screen.push([s * x, -0.02, x < 14 ? -1.85 : -2.4, x * 1.7 + s, x < 14 ? .56 : rng(.76, .92)]);      // 枝葉不能穿過圍牆
     // (E) 後半部全部是森林，只讓開車道、坡道、店後步道和逃生梯出口
     {
-        const placed = [], keep = [[-5.2, 9.4, -73, -34], [-2.5, 6.8, -37, -8], [-9.2, -1, -53, -8], [6, 14.4, -53, -8], [-18.6, 23.6, -53, -40.4], [-18.2, 18.2, -12.8, 0], [13.9, 17.3, -9, 0], [-17.3, -13.9, -9, 0], [-13.4, -7.6, -13.4, 0]];
+        const placed = [], keep = [[-5.2, 9.4, -73, -34], [-2.5, 6.8, -37, -8], [-7.4, -1, -30, -8], [6, 12.6, -30, -8], [-12.6, 17.8, -51, -38], [-18.2, 18.2, -12.8, 0], [13.9, 17.3, -9, 0], [-17.3, -13.9, -9, 0], [-13.4, -7.6, -13.4, 0]];
         const ok = (x, z, r) => {
             if (z > -3.9 - r * .6 || Math.hypot(x, z) > 65.6 - r) return false;
             for (const [a, c, d, e] of keep) if (x > a - r * .75 && x < c + r * .75 && z > d - r * .75 && z < e + r * .75) return false;
+            for (const cx of [17.8, -12.6]) if (Math.hypot(x - cx, z - Math.max(-39.4, Math.min(-27, z))) < 10.3 + r * 1.15) return false;      // 兩圈單行道
             return placed.every(p => Math.hypot(x - p[0], z - p[1]) > (r + p[2]) * 0.98);
         };
         for (let tries = 0; tries < 9000 && placed.length < 230; tries++) {
             const x = rng(-64, 64), z = rng(-64, -4), r = rng(1.9, 2.7);
             if (ok(x, z, r)) { placed.push([x, z, r]); [treeBroad, treeConifer, treeBright, treeConifer, treeTier, treeBroad, treeLiquidambar][placed.length % 7].push([x, -0.02, z, rng(0, 6.28), r / 1.95]); }
         }
+        for (const cx of [17.8, -12.6]) for (let i = 0; i < 30; i++) shrubGreen.push([cx + (i % 3 - 1) * 1.55 + (i % 2 ? .3 : -.3), -0.02, -25.2 - Math.floor(i / 3) * 1.78 - (i % 2) * .5, i * 1.9, .72 + .07 * (i % 4)]);      // 中島矮灌木
         // 林下灌木，靠車道那一側看起來不會只有樹幹
         for (let tries = 0, n = 0; tries < 3000 && n < 120; tries++) { const x = rng(-40, 44), z = rng(-66, -13); if (ok(x, z, .35) ) { n++; shrubGreen.push([x, -0.02, z, rng(0, 6.28), rng(.9, 1.3)]); } }
     }

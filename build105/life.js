@@ -176,15 +176,16 @@ window.Life105 = function (T, k) {
     const IN = .6, OUT = 3.65;
     const rear = [[122, -1.75], [82, -1.75, 8], ...ring(OUTER, 99, 174), [IN, -77.4, 6], [IN, -64]];
     const away = [[OUT, -69.5], [OUT, -77.2, 6], ...ring(OUTER, 186, 260), [-82, -1.75, 8], [-122, -1.75]];
-    // 送貨車停右邊倒車道（靠貨梯門），收運車停左邊（靠廚餘門）：開進卸貨坪，再倒車到門前，車尾對著店。
+    // 送貨車停右邊倒車道（靠貨梯門），收運車停左邊（靠廚餘門）：往前繞一圈單行道，車頭就朝外，再直線倒車約 11.5 公尺到門前。
     // walk：下車 → 車尾；haul：車尾 → 門口
+    const loop = (x, s) => { const cx = x + s*7.6; return [
+        [...rear, [IN, -47, 9], ...arc(cx, -39.4, 7.6, s*180, s*90, 6), ...arc(cx, -27, 7.6, s*90, -s*90, 6), [x, -28.8]],
+        [[x, -28.8], [x, -17.3]], [[x, -17.3], [x, -43, 6], [OUT, -53, 6], [OUT, -69.5]], away]; };
     const JOBS = {
         goods: { cab:[[8.75, -19], [8.7, -13.3, .5], [10.2, -12.9]], haul:[[10.2, -12.9], [10.2, -9.3, 1], [6.5, -9.3, .6], [6.5, -8.4]],
-            legs:[[...rear, [IN, -46.8, 6], [17.3, -46.8]], [[17.3, -46.8], [10.2, -46.8, 6], [10.2, -17.3]],
-                [[10.2, -17.3], [10.2, -42, 5], [OUT, -51, 5], [OUT, -69.5]], away] },
+            legs:loop(10.2, 1) },
         waste: { cab:[[-6.45, -19], [-6.5, -13.3, .5], [-5, -12.9]], haul:[[-5, -12.9], [-5, -9.3, 1], [2.25, -9.3, .6], [2.25, -8.4]],
-            legs:[[...rear, [IN, -46.8, 6], [-12.3, -46.8]], [[-12.3, -46.8], [-5, -46.8, 6], [-5, -17.3]],
-                [[-5, -17.3], [-5, -41, 5], [OUT, -51, 5], [OUT, -69.5]], away] }
+            legs:loop(-5, -1) }
     };
     // 時刻表（台北時間，days 0 是星期日）。slip 是每天前後差幾分鐘，同一天固定；inside 是司機每趟在門裡幾秒（乾貨、生豆要上三樓）。
     // 收運趁員工還在、廚房收完時來，才有人交接（GPT 建議，Claude 採用）
@@ -228,9 +229,22 @@ window.Life105 = function (T, k) {
         { const s = v.s + (g.back ? -v.axle : v.axle); at(g.r, s - .5, _c); at(g.r, s + .5, _d); const w = Math.atan2(_d[0] - _c[0], _d[1] - _c[1]) + (g.back ? Math.PI : 0) - v.yaw; v.steer = Math.max(-.6, Math.min(.6, Math.atan2(Math.sin(w), Math.cos(w)))); }
         if (v.kind === 'staff') { const p = depth(_a[1]), q = depth(_b[1]); v.y = (p + q)/2; v.pitch = -Math.atan2(q - p, 2*v.axle)*(g.back ? -1 : 1); }
     }
+    // 中間那段路口一次只讓一邊過：貨車轉進、轉出單行道時員工車在外面等，員工車經過時貨車等（GPT 複查抓到會擦撞）
+    function junction(v) {
+        const g = v.legs[v.i]; let stop = 99;
+        if (v.kind === 'van' || v.kind === 'staff') {
+            const van = v.kind === 'van', out = van ? v.i === 2 : v.fleet.state === 'out', go = van ? v.i === (out ? 2 : 0) : v.i === (out ? 1 : 0);
+            const e = !go ? 99 : out ? v.z + (van ? 36 : 35) - v.half : Math.abs(v.x - IN) < 1.2 ? -58 - v.z - v.half : 99;       // 還有幾公尺進卸貨坪
+            if (v.yard && (out ? v.z < -62 : van ? v.z > -56 && Math.abs(v.x - 2.1) > 11 : v.z > -35)) { v.yard = false; v.passed = v.i; }
+            else if (!v.yard && v.passed !== v.i && e < 14 && e > -20) {
+                if (cars.some(o => o.yard && o.kind !== v.kind && !o.gone)) stop = Math.max(0, e); else if (e < 5) v.yard = true;
+            }
+        }
+        return stop;
+    }
     // 前面有車或有人就慢下來。回傳還有幾公尺可以走
     function room(v) {
-        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99; if (!root.visible) return 99;
+        const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99; if (!root.visible) return junction(v);
         const deep = o => o.kind === 'staff' && o.z > -38, low = deep(v);     // 在坡道、地下室裡的，跟地面上的互不相干     // must：前車和行人，等再久也不能硬過
         for (const o of cars) {
             if (o === v || o.parked || deep(o) !== low || g.crossing && Math.cos(o.yaw - v.yaw) < .3) continue;       // 已經開始左轉就一次轉完，不停在路中間
@@ -250,15 +264,7 @@ window.Life105 = function (T, k) {
                 else must = Math.min(must, toLine + 3);      // 沒車也先慢下來，突然有直行車才煞得住
             }
         }
-        // 卸貨坪一次只讓一邊過：貨車在倒車、離場時員工車在外面等，員工車經過時貨車等（GPT 複查抓到會擦撞）
-        if (v.kind === 'van' || v.kind === 'staff') {
-            const van = v.kind === 'van', out = van ? v.i === 2 : v.fleet.state === 'out', go = van ? v.i === (out ? 2 : 0) : v.i === (out ? 1 : 0);
-            const e = !go ? 99 : out ? (van ? (v.s < .5 ? 0 : -99) : v.z + 35 - v.half) : Math.abs(v.x - IN) < 1.2 ? -58 - v.z - v.half : 99;       // 還有幾公尺進卸貨坪
-            if (v.yard && (out ? v.z < -62 : van ? v.i === 1 && v.s > g.r.len - .3 : v.z > -35)) { v.yard = false; v.passed = v.i; }
-            else if (!v.yard && v.passed !== v.i && e < 14 && e > -20) {
-                if (cars.some(o => o.yard && o.kind !== v.kind && !o.gone)) must = Math.min(must, Math.max(0, e)); else if (e < 5) v.yard = true;
-            }
-        }
+        must = Math.min(must, junction(v));
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
         const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
         if (Math.abs(end[0]) > 110 && !low) for (const o of cars) {
