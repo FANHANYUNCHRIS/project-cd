@@ -6,6 +6,15 @@ bpy.ops.wm.open_mainfile(filepath=src);S=bpy.context.scene
 MAP={'top':'grey','edge':'white','cup':'white','plate':'white','warm':'lightWarm','menu':'black','shell':'wall','satin':'white','hopper':'glass'}
 KEEP={'white','wall','floor','black','matte','grey','dark','steel','mirror','glass','frost','screen','light','lightWarm','green','red','cyan','pink','coffee','cream','kraft'}
 DOORS=[(6.75,9.25,14.45,2.68),(11.95,12.95,8.8,2.3),(12.25,13.35,5.375,2.3),(10.13,11,3.225,2.3),(7.3,8.3,3.225,2.3),(.9,2,5.15,2.3),(13.95,15.05,3.2,2.3)]
+def finish(o,k):
+    if o['m'] in ('cup','plate'):return 'ceramic'
+    item=o['item']
+    d=tuple(round(x,3) for x in o.dimensions)
+    name=o.name
+    if item=='06' and '親子廁所' in name and k=='white' and d in WC:return 'ceramic'
+    return k
+# 水箱、蓋、馬桶、座圈、座蓋、洗手盆。排除旁邊的櫃體及隔板。
+WC={(.43,.17,.759),(.43,.17,.02),(.42,.42,.39),(.422,.422,.022),(.414,.414,.012),(.6,.45,.11)}
 G=None
 def mesh(o):
     m=(o.evaluated_get(G) if G and o.modifiers else o).data;m.calc_loop_triangles();n=len(m.loop_triangles)
@@ -14,15 +23,22 @@ def mesh(o):
     L=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('loops',L);V=np.empty(n*3,np.int32);m.loop_triangles.foreach_get('vertices',V)
     return v,nr,L,V
 buf=b'';J=[];tot=0
-def pack(meta,p,q,c=None):
+def pack(meta,p,q,c=None,grid=None):
     global buf,tot
-    lo=p.min(0);s=float((p.max(0)-lo).max());cols=[np.round((p-lo)/s*65535),np.round(q*24)*5]
+    if grid is None:lo=p.min(0);s=float((p.max(0)-lo).max())
+    else:lo,s=grid
+    cols=[np.round((p-lo)/s*65535),np.round(q*24)*5]
     if c is not None:cols.append(c)
+    # 合併前記下鋼件各軸長度排名，供著色器沿面上較長的方向拉絲。
+    if meta['m']=='steel':
+        rank=[np.argsort(np.argsort(np.ptp(x,axis=0))) for x in P[key]]
+        cols.append(np.concatenate([np.broadcast_to(r,x.shape) for r,x in zip(rank,P[key])]))
     a=np.concatenate(cols,1).astype(np.int32);u,i=np.unique(a,axis=0,return_inverse=True);i=i.reshape(-1,3);i=i[(i[:,0]!=i[:,1])&(i[:,1]!=i[:,2])&(i[:,0]!=i[:,2])]
     f=i.ravel();_,first=np.unique(f,return_index=True);order=f[np.sort(first)];rm=np.zeros(len(u),np.int64);rm[order]=np.arange(len(order));u=u[order];i=rm[i]
     d=dict(meta,lo=[round(float(x),5) for x in lo],s=round(s,5),nv=len(u),ni=int(i.size));w=len(u)>65535
     arrs=[('p',u[:,:3].astype(np.uint16)),('n',u[:,3:6].astype(np.int8)),('i',i.astype(np.uint32 if w else np.uint16))]
     if c is not None:arrs.append(('c',u[:,6:9].astype(np.uint8)))
+    if meta['m']=='steel':arrs.append(('grain',u[:,6:9].astype(np.uint8)))
     if w:d['w']=1
     for k,x in arrs:buf+=b'\0'*(-len(buf)%4);d[k]=len(buf);buf+=x.tobytes()
     J.append(d);tot+=len(i)
@@ -46,8 +62,18 @@ for o in S.objects:
     R=np.linalg.inv(M[:3,:3]).T
     if np.linalg.det(M[:3,:3])<0:L=L.reshape(-1,3)[:,::-1].ravel();V=V.reshape(-1,3)[:,::-1].ravel()
     q=nr[L]@R.T;q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9
-    P[g,k].append(W[V][:,[0,2,1]]*[1,1,-1]-[8,0,8]);N[g,k].append(q[:,[0,2,1]]*[1,1,-1])
-for g,k in P:pack({'g':g,'m':k},np.concatenate(P[g,k]),np.concatenate(N[g,k]))
+    key=(g,k,finish(o,k))
+    P[key].append(W[V][:,[0,2,1]]*[1,1,-1]-[8,0,8]);N[key].append(q[:,[0,2,1]]*[1,1,-1])
+# 分出新材質仍使用原分組的量化範圍，保留每一個頂點的位置。
+bounds={}
+for (g,k,m),parts3d in P.items():
+    for points in parts3d:
+        lo,hi=bounds.get((g,k),(np.inf,-np.inf))
+        bounds[g,k]=np.minimum(lo,points.min(0)),np.maximum(hi,points.max(0))
+for key in P:
+    g,k,m=key
+    lo,hi=bounds[g,k]
+    pack({'g':g,'m':m},np.concatenate(P[key]),np.concatenate(N[key]),grid=(lo,float((hi-lo).max())))
 G=None
 print('OUT 固定',tot,'門片略過',drop,'未知材質',odd,sorted((k,sum(len(x) for x in P[k])//3) for k in P))
 ns={};t=open(goodspy,encoding='utf8').read();i=t.index('COLORS = {');exec(t[i:t.index('\n}',i)+2],ns);COL={k:v[0] for k,v in ns['COLORS'].items()}
