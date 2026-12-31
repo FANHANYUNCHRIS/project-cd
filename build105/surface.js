@@ -223,6 +223,8 @@ if (sfActive > 0.) {
         }
         cars.white=make('white','carPaintWhite',0xe7e9ec,.145,.24,'ceramic',.85);
         cars.paint=make('black','carPaintBlack',0x111418,.13,.36,'ceramic',1.25);
+        cars.silver=make('grey','carPaintSilver',0xa7acb3,.2,.55,'ceramic',1.1);
+        cars.slate=make('dark','carPaintSlate',0x353c44,.16,.32,'ceramic',1.1);
         cars.black=make('black','carRubber',0x191a1c,.93,0,'stone');
         cars.black.envMap=null;
         cars.glass=make('glass','carGlass',0x202830,.06,.12,'glass',.78);

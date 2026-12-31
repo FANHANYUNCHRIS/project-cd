@@ -751,7 +751,7 @@ window.Park105 = function (T, k) {
     }
 
     // 停放車輛（共用底盤與車輪減少重複材質批次，車窗與車燈併入靜態批次）
-    const carWhite = [], carGrey = [], carBlack = [], truckSpots = [], motoSpots = [];
+    const carWhite = [], carGrey = [], carBlack = [], truckSpots = [];
     // 只留最外側這兩台固定的，其他車格由 life.js 的車進進出出；兩台貨車也改成會動的
     pushSym(carWhite, 45.1, 0.015, 38.85, -Math.PI / 2, 1);
     const allCars = [...carWhite, ...carGrey, ...carBlack];
@@ -792,23 +792,6 @@ window.Park105 = function (T, k) {
         }
     }
 
-    for (const mz of [35.6, 38.0, 40.4]) pushSym(motoSpots, 31.6, 0.015, mz, Math.PI / 2, 1);
-    for (const mz of [36.8, 39.2]) pushSym(motoSpots, 35.3, 0.015, mz, Math.PI / 2, 1);
-    for (const [mx, my, mz, mry] of motoSpots) {
-        const q = at(mx, my, mz, mry);
-        q.box('black', 0, 0.58, 0.52, 0.14, 0.44, 0.14);
-        q.box('black', 0, 0.98, 0.50, 0.62, 0.05, 0.06);
-        q.round('black', 0, 0.67, -0.43, 0.28, 0.12, 0.56, 0.05);
-        b.box('light', mx + 0.78 * Math.sin(mry), my + 0.91, mz + 0.78 * Math.cos(mry), 0.20, 0.09, 0.06, mry);
-        for (const wz of [-0.62, 0.62]) {
-            if (T.CylinderGeometry) {
-                const wheel = new T.CylinderGeometry(0.31, 0.31, 0.13, 12);
-                wheel.rotateZ(Math.PI / 2); wheel.rotateY(mry);
-                wheel.translate(mx + wz * Math.sin(mry), my + 0.31, mz + wz * Math.cos(mry));
-                b.geo('black', wheel);
-            } else q.box('black', 0, 0.0, wz, 0.16, 0.36, 0.42);
-        }
-    }
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
     // 位置在 lamp-spots.js，亮度照法規算好（lamps.js）；這裡只畫燈桿和矮柱
@@ -1086,24 +1069,6 @@ window.Park105 = function (T, k) {
 
     // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
 
-    // Integrated step-through scooter with a low saddle and a rounded shell.
-    many('scooter', c => {
-        if (T.Shape && T.ExtrudeGeometry) {
-            const s = new T.Shape();
-            s.moveTo(-0.84, 0.27); s.quadraticCurveTo(-0.68, 0.31, -0.55, 0.46);
-            s.lineTo(-0.48, 0.83); s.quadraticCurveTo(-0.42, 0.94, -0.31, 0.90);
-            s.lineTo(-0.23, 0.48); s.lineTo(0.24, 0.42); s.quadraticCurveTo(0.42, 0.43, 0.55, 0.52);
-            s.quadraticCurveTo(0.79, 0.56, 0.84, 0.38); s.quadraticCurveTo(0.82, 0.27, 0.70, 0.27); s.closePath();
-            const shell = new T.ExtrudeGeometry(s, {depth:0.42, bevelEnabled:false, curveSegments:5});
-            shell.translate(0, 0, -0.21); shell.rotateY(Math.PI / 2); c.geo('white', shell);
-        } else c.box('white', 0, 0.28, 0, 0.42, 0.38, 1.62);
-        c.box('white', 0, 0.482, -0.30, 0.34, 0.10, 0.76);
-        for (const z of [-0.72, 0.72]) {
-            if (T.CylinderGeometry) c.geo('white', new T.CylinderGeometry(0.21, 0.21, 0.12, 14).rotateZ(Math.PI/2).translate(0, 0.21, z));
-            else c.box('white', 0, 0.21, z, 0.12, 0.42, 0.42);
-        }
-        c.box('white', 0, 0.98, -0.48, 0.48, 0.045, 0.045);
-    }, motoSpots);
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
     many('street-light', c => {

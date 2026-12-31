@@ -240,7 +240,7 @@ function start() {
         real = cafeOpen(); open = crew?.live.shift.booted ? crew.live.shift.lit : real; night = s.dark; dark = 1-d; rain = w.rain;
         tint.copy(mix('#93adb8','#ffffff',d));
         world?.alps.month(month);
-        stock.forEach(o => o.visible = real && open && !(fine && room()==='F1' && !o.userData.fine));
+        stock.forEach(o => o.visible = open && !(fine && room()==='F1' && !o.userData.fine));
         kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
         kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
         outdoor.mat.light.emissiveIntensity = 2*dark;
@@ -394,9 +394,9 @@ function start() {
         }
         more?.show(room());
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
-            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=4').then(() => { dirty = true; }); }
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=5').then(() => { dirty = true; }); }
             glow.show(k); }
-        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
+        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
         backing.visible = !!room() && n!==4;
@@ -636,7 +636,7 @@ function start() {
         const group=new T.Group();
         group.add(near);
         const seen=new Set();
-        for (const parts of fleet) for (const [g,m] of parts) if (!seen.has(m)) {
+        for (const [g,m] of fleet) if (!seen.has(m)) {
             seen.add(m);
             group.add(new T.InstancedMesh(g,m,1));
         }
@@ -644,7 +644,7 @@ function start() {
         catch (e) { console.warn('B1 compileAsync',e); }
         finally { group.remove(near); for (const o of group.children) o.dispose(); }
     }
-    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,finishGarage,prepareGarage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:desktopGarage && use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,finishGarage,prepareGarage,cars:(m,dry)=>life?.dressCars(m,dry) || [],on:{F2:use('f2'),F3:use('f3'),B1:desktopGarage && use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;

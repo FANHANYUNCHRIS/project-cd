@@ -308,32 +308,6 @@ window.Shell105 = (T, k) => {
         for(const [a,d] of [[11.325,11.8],[12.8,13.275]]) b.plan('glass',a,-6.5,d,-6.46,3.8,1.1);
         b.plan('glass',11.8,-6.45,12.8,-6.41,3.8,1.1);
     }
-    function bikes(b) {
-        function draw(c,motor) {
-            const r=motor ? .24:.31, L=motor ? .62:.5;
-            const bar=(m,x,y,u,v,w)=>c.tube(m,[[x,y,0],[u,v,0]],w);
-            for(const x of [-L,L]) {
-                const pts=seq(17,i=>[x+(r-.025)*Math.cos(i*Math.PI/8),r+(r-.025)*Math.sin(i*Math.PI/8),0]);
-                c.tube('black',pts,motor ? .06:.025,true);
-                for(let i=0;i<8;i++) c.tube('steel',[[x,r,0],pts[i*2]],motor ? .018:.007);
-            }
-            bar('dark',-L,r,0,.29,.032);
-            bar('steel',0,.29,-.18,.78,.03);
-            bar('steel',-L,r,-.18,.71,.025);
-            bar('dark',-.18,.71,.32,.73,.028);
-            bar('dark',0,.29,.32,.73,.028);
-            bar('steel',L,r,.29,.98,.035);
-            c.box('black',.29,.96,0,.06,.055,motor ? .72:.52);
-            c.box('black',-.18,.78,0,motor ? .78:.24,.07,motor ? .36:.15);
-            if(motor) {
-                c.box('white',-.12,.34,0,1,.44,.4);
-                c.box('grey',.42,.55,0,.22,.4,.38);
-                c.box('light',.54,.77,0,.03,.11,.22);
-            }
-        }
-        b.many('機車',c=>draw(c,true),seq(6,i=>[-10.55,.035,-1.75+1.05*i]));
-        b.many('腳踏車',c=>draw(c,false),seq(8,i=>[-10.6,0,5.3+.62*i]));
-    }
     function garage() {
         const b=k.builder('B1'), H=3.45, wall=panels(b,H);
         b.slab('stone',rect(-4,5.2,20,21.2),-.35,.35,[rect(6.75,15,9.25,20.2)]);
@@ -381,7 +355,6 @@ window.Shell105 = (T, k) => {
         },bays.map(x=>[x-8,0,12.65]));
         b.plan('black',5.475,5.55,5.825,5.61,1.78,.34);
         for(const [x,m] of [[5.57,'red'],[5.73,'green']]) b.ball(m,x-8,1.95,-2.38,.066);
-        bikes(b);
         b.plan('white',-3.55,18.75,-.3,20.6,0,1.95);
         for(const [a,d] of [[5.75,7.7],[7.85,9.35],[9.45,10.65],[10.75,12.05],[12.15,13.3],[18.5,20.6]]) {
             b.plan('white',17.75,a,19.55,d,0,2.15);

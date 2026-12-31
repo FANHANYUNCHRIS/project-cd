@@ -12,26 +12,43 @@ window.Life105 = function (T, k) {
     const pick = a => a[Math.floor(R()*a.length)], span = (a, b) => a + (b - a)*R();
     const O = new T.Object3D(), zero = new T.Matrix4().makeScale(0, 0, 0), tint = new T.Color();
 
+    /* ---------- 輪子另外一批，開多遠就滾多少（擁有者 2026-12-31：「車子移動輪胎要滾動」） ---------- */
+    const W1 = new T.Matrix4(), W2 = new T.Matrix4(), WE = new T.Euler(0, 0, 0, 'YXZ');
+    function rolling({xs, zs, r, parts}, cap, to) {
+        const front = Math.max(...zs), list = parts.map(([g, m]) => { const o = new T.InstancedMesh(g, m, cap*xs.length*zs.length); o.name = '輪子'; o.frustumCulled = false; o.castShadow = false; o.count = 0; to.add(o); return o; }), each = xs.length*zs.length;
+        return {
+            list,
+            put(n, body, odo, steer) { let i = n*each; for (const x of xs) for (const z of zs) { WE.set((odo/r) % TAU, z === front ? steer : 0, 0); W1.makeRotationFromEuler(WE).setPosition(x, r, z); W2.multiplyMatrices(body, W1); for (const o of list) o.setMatrixAt(i, W2); i++; } },
+            end(n) { for (const o of list) { o.count = n*each; o.visible = n > 0; if (n) o.instanceMatrix.needsUpdate = true; } }
+        };
+    }
     /* ---------- 模型：同一種車共用一份 ---------- */
     function pool(label, cap, draw, extra) {
-        const b = k.builder(label);
-        b.many(label, draw, Array.from({length:cap}, () => [0, -99, 0, 0, .0001]));
+        const b = k.builder(label); let roll = null;
+        b.many(label, c => { draw(c); roll = c.roll; }, Array.from({length:cap}, () => [0, -99, 0, 0, .0001]));
         const meshes = b.group.children.slice(); if (extra) meshes.push(...extra(cap));
         for (const m of meshes) { m.frustumCulled = false; m.castShadow = false; m.count = 0; root.add(m); }
+        const spin = roll && rolling(roll, cap, root);
         let n = 0;
         return {
             meshes, start() { n = 0; },
-            put(x, y, z, yaw, s = 1, pitch = 0, roll = 0) {
+            put(x, y, z, yaw, s = 1, pitch = 0, roll = 0, odo = 0, steer = 0) {
                 if (n >= cap) return -1;
                 O.position.set(x, y, z); O.rotation.set(pitch, yaw, roll, 'YXZ'); O.scale.setScalar(s); O.updateMatrix();
                 for (const m of meshes) m.setMatrixAt(n, O.matrix);
+                if (spin) spin.put(n, O.matrix, odo, steer);
                 return n++;
             },
-            end() { for (const m of meshes) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } }
+            end() { for (const m of meshes) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } if (spin) spin.end(n); }
         };
     }
     const paint = ['#f4f4f2', '#c6c9cd', '#25272b', '#f4f4f2', '#8b9096', '#25272b'];
-    const wheels = (c, xs, zs, r = .33) => { for (const x of xs) for (const z of zs) { c.geo('black', new T.CylinderGeometry(r, r, .22, 14).rotateZ(Math.PI/2).translate(x, r, z)); c.geo('steel', new T.CylinderGeometry(r*.55, r*.55, .25, 10).rotateZ(Math.PI/2).translate(x, r, z)); } };
+    // 遠看的輪子：黑胎、銀色輪圈、五個深色孔，轉起來看得出在滾
+    const wheels = (c, xs, zs, r = .33) => {
+        const b = k.builder('輪'); b.geo('black', new T.CylinderGeometry(r, r, .22, 20).rotateZ(Math.PI/2)); b.geo('steel', new T.CylinderGeometry(r*.64, r*.64, .25, 16).rotateZ(Math.PI/2));
+        for (let i = 0; i < 5; i++) b.geo('dark', new T.BoxGeometry(.262, r*.26, r*.2).translate(0, r*.4, 0).rotateX(i*TAU/5));
+        c.roll = {xs, zs, r, parts:b.done().children.map(m => [m.geometry, m.material])};
+    };
     const carSide = (width, glass = false) => {
         const s = new T.Shape();
         if (glass) {
@@ -91,40 +108,39 @@ window.Life105 = function (T, k) {
     const binPool = pool('園區廚餘桶', 4, c => { c.round('dark', 0, .06, 0, .5, .82, .5, .08); c.round('green', 0, .88, 0, .53, .06, .53, .08); });
     const armPool = pool('後場柵欄', 2, c => { for (let i = 0; i < 7; i++) c.box(i%2 ? 'white' : 'red', 0, -.05, .54 + i*1.08, .12, .1, 1.08); });
 
-    /* ---------- 員工的三台車：跑車、休旅車、後勤車，都是電動、自己畫的，沒有品牌。停地下室，另外放一組，看地下室時也看得到 ---------- */
+    /* ---------- 地下室的車（擁有者 2026-12-31：兩台一樣的箱型車、大型休旅車、跑車、小型掀背車，另外一台大型重機）：
+       造型在 cars.js，自己畫的、沒有品牌。跑車、休旅車、小車是員工開來的，箱型車是公司的，固定停著 ---------- */
     const staffRoot = new T.Group(); staffRoot.name = '員工的車';
-    const own = (label, draw) => { const q = pool(label, 1, draw); for (const m of q.meshes) staffRoot.add(m); return q; };
-    // 側面輪廓拉成車身：pts 是 [前後, 高]
-    const hull = (c, m, pts, w, y = 0) => { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], p[1] + y))); c.geo(m, new T.ExtrudeGeometry(s, {depth:w, bevelEnabled:false}).translate(0, 0, -w/2).rotateY(-Math.PI/2)); };
+    const still = new T.Group(); still.name = '固定停放'; staffRoot.add(still);
+    const design = window.Cars105(T), look0 = {paint:'black', silver:'steel', slate:'dark'}, dressed = [];
+    const own = (name, d, spots) => {
+        const cap = spots ? spots.length : 1, to = spots ? still : staffRoot, meshes = [], shade = k.builder(name); shade.box('footShade', 0, .012, 0, 2*d.wheel.xs[1] + .42, .004, 2*Math.max(...d.wheel.zs) + 1.9);
+        const mesh = (g, m, key) => { const o = new T.InstancedMesh(g, m, cap); o.name = name; o.frustumCulled = false; o.receiveShadow = key !== 'glass'; if (key === 'glass') o.renderOrder = 1; o.count = 0; to.add(o); meshes.push(o); if (key) dressed.push([o, key]); };
+        { const s = shade.done().children[0]; mesh(s.geometry, s.material); }
+        for (const key in d.parts) mesh(d.parts[key], k.mat[look0[key] || key], key);
+        const keys = Object.keys(d.wheel.parts), spin = rolling({...d.wheel, parts:keys.map(key => [d.wheel.parts[key], k.mat[key]])}, cap, to); keys.forEach((key, i) => dressed.push([spin.list[i], key]));
+        let n = 0; const pool = {
+            start() { n = 0; },
+            put(x, y, z, yaw, s = 1, pitch = 0, roll = 0, odo = 0, steer = 0) { O.position.set(x, y, z); O.rotation.set(pitch, yaw, roll, 'YXZ'); O.scale.setScalar(s); O.updateMatrix(); for (const m of meshes) m.setMatrixAt(n, O.matrix); spin.put(n, O.matrix, odo, steer); return n++; },
+            end() { for (const m of meshes) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } spin.end(n); }
+        };
+        if (spots) { pool.start(); for (const [x, z, yaw] of spots) pool.put(x, -3.8 + .015, z, yaw); pool.end(); }
+        return pool;
+    };
     const fleet = [
-        { name:'跑車', bay:4.17, side:12.9, pool:own('員工跑車', c => {
-            c.box('footShade', 0, .012, 0, 2.05, .004, 4.7);
-            hull(c, 'black', [[-2.2,.2],[2.2,.2],[2.28,.42],[1.5,.66],[.75,.74],[-1.1,.82],[-2.15,.86],[-2.25,.6]], 1.86);
-            hull(c, 'glass', [[1.0,.72],[.1,1.14],[-.75,1.16],[-1.75,.84]], 1.5); hull(c, 'dark', [[.9,.72],[.05,1.1],[-.75,1.12],[-1.65,.84]], 1.44);
-            c.box('light', 0, .5, 2.2, 1.5, .04, .1); c.box('red', 0, .74, -2.2, 1.6, .04, .08); c.box('black', 0, .92, -2.0, 1.7, .03, .3);
-            wheels(c, [-.86, .86], [-1.36, 1.38], .34);
-        }) },
-        { name:'休旅車', bay:11.83, side:4.6, pool:own('員工休旅車', c => {
-            c.box('footShade', 0, .012, 0, 2.15, .004, 5.0);
-            hull(c, 'white', [[-2.35,.28],[2.3,.28],[2.4,.75],[1.35,1.0],[-2.4,1.08],[-2.42,.6]], 1.94);
-            hull(c, 'dark', [[1.35,.98],[.35,1.6],[-1.7,1.6],[-2.3,1.06]], 1.66); hull(c, 'white', [[.4,1.58],[.3,1.66],[-1.72,1.66],[-1.66,1.58]], 1.68);
-            c.box('light', 0, .84, 2.2, 1.8, .04, .2); c.box('red', 0, .92, -2.4, 1.8, .05, .06);
-            wheels(c, [-.9, .9], [-1.45, 1.48], .38);
-        }) },
-        { name:'後勤車', bay:14.33, side:4.6, pool:own('員工後勤車', c => {
-            c.box('footShade', 0, .012, 0, 2.1, .004, 4.7);
-            hull(c, 'white', [[-2.2,.26],[2.15,.26],[2.25,.7],[1.75,1.02],[1.05,1.82],[.8,1.88],[-2.15,1.88],[-2.25,1.7]], 1.84);
-            hull(c, 'dark', [[1.74,1.06],[1.1,1.76],[.2,1.76],[.2,1.06]], 1.86); c.box('dark', 0, .55, 0, 1.87, .05, 3.6);
-            c.box('light', 0, .72, 2.2, 1.6, .05, .08); c.box('red', 0, .8, -2.24, 1.6, .05, .04);
-            wheels(c, [-.86, .86], [-1.4, 1.42], .34);
-        }) }
+        { name:'跑車', bay:4.17, side:12.9, pool:own('跑車', design.sport) },
+        { name:'大型休旅車', bay:11.83, side:4.6, pool:own('大型休旅車', design.suv) },
+        { name:'小型掀背車', bay:14.33, side:4.6, pool:own('小型掀背車', design.mini) }
     ];
-    // 換成細緻的車：list[i] 是第 i 台的 [幾何, 材質]，只留原本的地面影子
-    const dressCars = list => fleet.forEach((f, i) => {
-        const ms = f.pool.meshes, keep = ms.filter(m => m.material.name === 'footShade'); if (!list[i].length) return;
-        for (const m of ms) if (!keep.includes(m)) { m.removeFromParent(); m.geometry.dispose(); }
-        ms.splice(0, ms.length, ...keep, ...list[i].map(([g, mat]) => { const m = new T.InstancedMesh(g, mat, 1); m.name = f.name; m.frustumCulled = false; m.receiveShadow = !mat.transparent; if (mat.transparent) m.renderOrder = 1; staffRoot.add(m); return m; }));
-    });
+    own('箱型車', design.van, [[1.67 - 8, 9.75, Math.PI], [0, 9.75, Math.PI]]);
+    {   // 重機：車頭朝車道，用側柱停著，微微往左倒
+        const g = new T.Group(); g.name = '大型重機'; g.position.set(-10.55, -3.785, .35); g.rotation.set(0, Math.PI/2, -.12, 'YXZ'); still.add(g);
+        for (const key in design.moto.parts) { const o = new T.Mesh(design.moto.parts[key], k.mat[look0[key] || key]); o.name = '大型重機'; o.receiveShadow = true; g.add(o); dressed.push([o, key]); }
+        const s = k.builder('重機影子'); s.box('footShade', -10.55, -3.79, .35, 2.2, .004, .55); for (const [x, z, w, d] of [[-10.45, -.35, 2.7, .05], [-10.45, 1.05, 2.7, .05], [-11.8, .35, .05, 1.45]]) s.box('lineW', x, -3.789, z, w, .004, d);       // 重機停車格的白線
+        still.add(s.done());
+    }
+    // 地下室的細緻材質載好後換上；dry＝只列出要先準備的 [幾何, 材質]
+    const dressCars = (mats, dry) => { const list = []; for (const [o, key] of dressed) if (mats[key]) { if (dry) list.push([o.geometry, mats[key]]); else o.material = mats[key]; } return list; };
     // 坡道高度：頭尾 4 公尺較緩，跟 shell.js 的坡面同一組數字
     const DROP = 3.8, RAMP = [[0, 0], [4, DROP/12], [24, DROP*11/12], [28, DROP]];
     const depth = z => { const s = -8 - z; if (s <= 0) return -DROP; for (let i = 1; i < 4; i++) if (s < RAMP[i][0]) { const [a, h] = RAMP[i - 1], [b, u] = RAMP[i]; return h + (u - h)*(s - a)/(b - a) - DROP; } return 0; };
@@ -203,8 +219,8 @@ window.Life105 = function (T, k) {
     }));
 
     /* ---------- 車輛 ---------- */
-    const cars = [], _a = [0, 0], _b = [0, 0];
-    function vehicle(kind, legs, o) { const v = Object.assign({kind, legs, i:0, s:0, v:0, half:kind === 'car' ? 2.35 : kind === 'bus' ? 4.8 : 3.2, axle:kind === 'bus' ? 3 : 1.5, hold:0, pass:0, x:0, z:0, yaw:0, parked:false}, o);
+    const cars = [], _a = [0, 0], _b = [0, 0], _c = [0, 0], _d = [0, 0];
+    function vehicle(kind, legs, o) { const v = Object.assign({kind, legs, i:0, s:0, v:0, half:kind === 'car' ? 2.35 : kind === 'bus' ? 4.8 : 3.2, axle:kind === 'bus' ? 3 : 1.5, hold:0, pass:0, x:0, z:0, yaw:0, odo:0, steer:0, parked:false}, o);
         // 隧道口已經有車就排在後面，不會疊在一起出現
         const p = legs[0].r.Q[0]; if (Math.abs(p[0]) > 110) for (const c of cars) if (!c.parked && Math.abs(c.z - p[1]) < 2 && c.x*p[0] > 0 && Math.abs(c.x) > 96) v.s = Math.min(v.s, Math.abs(p[0]) - Math.abs(c.x) - c.half - v.half - 4);
         place(v); cars.push(v); return v; }
@@ -212,6 +228,8 @@ window.Life105 = function (T, k) {
         const g = v.legs[v.i]; at(g.r, v.s - v.axle, _a); at(g.r, v.s + v.axle, _b);
         v.x = (_a[0] + _b[0])/2; v.z = (_a[1] + _b[1])/2;
         v.yaw = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]) + (g.back ? Math.PI : 0);
+        // 前輪朝著路彎的方向轉
+        { const s = v.s + (g.back ? -v.axle : v.axle); at(g.r, s - .5, _c); at(g.r, s + .5, _d); const w = Math.atan2(_d[0] - _c[0], _d[1] - _c[1]) + (g.back ? Math.PI : 0) - v.yaw; v.steer = Math.max(-.6, Math.min(.6, Math.atan2(Math.sin(w), Math.cos(w)))); }
         if (v.kind === 'staff') { const p = depth(_a[1]), q = depth(_b[1]); v.y = (p + q)/2; v.pitch = -Math.atan2(q - p, 2*v.axle)*(g.back ? -1 : 1); }
     }
     // 前面有車或有人就慢下來。回傳還有幾公尺可以走
@@ -276,7 +294,7 @@ window.Life105 = function (T, k) {
         if (want < .1 && rest > .3) { if ((v.hold += dt) > 9) { v.hold = 0; v.pass = 3; } } else v.hold = 0;       // 互相讓太久就慢慢過
         if (v.pass > 0) { v.pass -= dt; want = Math.min(want, 1.2); }
         v.v += Math.max(-3.2*dt, Math.min(1.5*dt, want - v.v)); v.v = Math.max(0, v.v);
-        v.s += v.v*dt;
+        v.s += v.v*dt; v.odo += (g.back ? -1 : 1)*v.v*dt;
         if (v.s >= g.r.len - .06) { v.s = g.r.len; place(v); if (g.gate && root.visible && !clearRing(...g.gate)) return; if (g.rest) { v.rest = g.rest; if (g.arrive) g.arrive(v); } else { if (g.done) g.done(v); next(v); } return; }
         place(v);
     }
@@ -668,8 +686,8 @@ window.Life105 = function (T, k) {
         for (const p of [carPool, busPool, beanPool, wastePool, trashPool, armPool, sackPool, binPool, coldPool, ...Object.values(truck)]) p.start();
         for (const c of cars) {
             if (c.kind === 'staff') continue;
-            if (c.kind === 'car') { const i = carPool.put(c.x, .015, c.z, c.yaw); if (i >= 0) carBody.setColorAt(i, tint.set(c.color)); }
-            else (c.kind === 'bus' ? busPool : c.pool).put(c.x, .015, c.z, c.yaw);
+            if (c.kind === 'car') { const i = carPool.put(c.x, .015, c.z, c.yaw, 1, 0, 0, c.odo, c.steer); if (i >= 0) carBody.setColorAt(i, tint.set(c.color)); }
+            else (c.kind === 'bus' ? busPool : c.pool).put(c.x, .015, c.z, c.yaw, 1, 0, 0, c.odo, c.steer);
         }
         if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
         for (const a of arms) armPool.put(a.x, .99, a.z, a.deg*D, 1, -a.up*1.35);
@@ -684,15 +702,16 @@ window.Life105 = function (T, k) {
     }
     // 員工的車和車庫門：看地下室時外面的車先暫停，這一段照樣走
     const busy = () => cars.some(c => c.kind === 'staff');
-    function drawFleet(dt, show) {
+    function drawFleet(dt, show, inside) {
         staffRoot.visible = show;
         const want = cars.some(c => c.kind === 'staff' && Math.abs(c.x - 1.125) < 4 && c.z < 1.5 && c.z > -21) ? 1 : 0;
         doorUp += Math.max(-dt/3, Math.min(dt/3, want - doorUp));
         for (const f of fleet) {
             f.pool.start(); const c = f.v;
-            if (c) f.pool.put(c.x, c.y + .015, c.z, c.yaw, 1, c.pitch); else if (f.state === 'home') f.pool.put(f.bay - 8, -DROP + .015, 9.75, Math.PI);
+            if (c) { f.pool.put(c.x, c.y + .015, c.z, c.yaw, 1, c.pitch, 0, c.odo, c.steer); f.odo = c.odo; } else if (f.state === 'home') f.pool.put(f.bay - 8, -DROP + .015, 9.75, Math.PI, 1, 0, 0, f.odo);
             f.pool.end();
         }
+        still.visible = inside;
     }
     const garage = {
         set(s) { for (let i = cars.length - 1; i >= 0; i--) if (cars[i].kind === 'staff') cars.splice(i, 1); for (const f of fleet) { f.state = s; f.v = null; } },
@@ -714,7 +733,7 @@ window.Life105 = function (T, k) {
     function update(dt, info) {
         root.visible = info.show !== false; dt = Math.min(.1, Math.max(0, dt)); depot = info.depot || null;
         if (!info.calm) fleetStep(dt);
-        drawFleet(info.calm ? 1 : dt, root.visible || !!info.basement);
+        drawFleet(info.calm ? 1 : dt, root.visible || !!info.basement, !!info.basement);
         const unseen = !root.visible;                        // 在看樓層：只有送貨車還在路上或倉庫缺貨時，外面才繼續走
         if (unseen && (info.calm || !(haul && haul.plan.stock) && !cars.some(c => c.kind === 'van') && !(depot && depot.wants))) return;
         const day = Math.floor(info.now / 864e5);

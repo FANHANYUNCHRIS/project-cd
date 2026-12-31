@@ -274,7 +274,7 @@ window.Kitchen105View = function (T, k, K) {
     const Q = Math.PI/2, S = K.stock, m = K.m;
     /* 走廊四種櫃子（擁有者 2026-12-31）：咖啡豆、麵包、禮盒各一個，加上右邊的蛋糕冷藏櫃 */
     const beanRow = mix(['豆袋0','豆袋1'], seq(40, i => { const q = i % 10; return [7.115 + (q % 5 - 2)*.156, [1.6,1.16,.72,.28][i/10 | 0], q < 5 ? 6.0 : 5.8]; })), beans = n => beanRow(Math.ceil(n*40/56));
-    mix(['豆袋0','豆袋1'], seq(28, i => [9.78, [1.12,.7][i/14 | 0], (i % 14 < 7 ? 8.79 : 10.69 - 7*.22) + (i % 14)*.22, -Q]))(28);      // 烘豆室裡：剛烘好、還在放的豆子
+    const resting = mix(['豆袋0','豆袋1'], seq(28, i => [9.78, [1.12,.7][i/14 | 0], (i % 14 < 7 ? 8.79 : 10.69 - 7*.22) + (i % 14)*.22, -Q]));      // 烘豆室裡：剛烘好、還在放的豆子
     const bread = mix(['麵包-可頌','麵包-紅豆','麵包-貝果'], seq(75, i => { const l = i/15 | 0, q = i % 15; return [7.985 + (q % 5 - 2)*.15, [1.72,1.36,1,.64,.28][l] + .012, 6.03 - (q/5 | 0)*.15]; }), .8);
     const gifts = mix(['禮盒0','禮盒1'], seq(16, i => [8.855 + (i % 2 ? .19 : -.19), [1.52,1.1,.68,.26][i/4 | 0] + (i % 4 > 1 ? .138 : 0), 5.93]), .88);
     const cakes = mix(['蛋糕0','蛋糕10','蛋糕5'], seq(36, i => [11.0 + (i % 6)*.32, [1.42,.98,.54][i/12 | 0], i % 12 < 6 ? 6.07 : 5.82]), .95);
@@ -297,6 +297,13 @@ window.Kitchen105View = function (T, k, K) {
     const frozen = FROZEN.map((id, l) => row(id, seq(4, i => [9.82 + i*.34, FY[l], .66]), .92));
     hoard.cold = {set:n => frozen.forEach((s, l) => s.set(Math.max(0, Math.min(4, Math.ceil((n - l)/5)))))};
     FROZEN.forEach((id, l) => row(id, seq(4, i => [10.84, FY[l], 1.16 + i*.37, Q]), .92).set(4));
+    // 下班後的收納箱：一般的放倉庫中間、要冰的放冷凍室，三個疊一落，靠架子排整齊、門口留通道
+    Object.assign(goods, {
+        '收納箱': c => { c.round('white',0,.0,0,.42,.27,.36,.035); c.round('dark',0,.27,0,.44,.03,.38,.035); c.box('grey',0,.10,.181,.14,.09,.004); for (const s of [-1,1]) c.box('dark',s*.212,.19,0,.006,.03,.12); },
+        '保冷箱': c => { c.round('white',0,.0,0,.38,.27,.34,.05); c.round('lightCyan',0,.258,0,.386,.012,.346,.05); c.round('white',0,.27,0,.4,.05,.36,.05); }
+    });
+    const stack = (xs, z, h) => xs.flatMap(x => z.flatMap(q => seq(3, l => [x, l*h, q]))).sort((a, b) => a[1] - b[1]);
+    const crates = row('收納箱', stack([12.0,12.48], [1.22,1.62], .302)), icebox = row('保冷箱', stack([9.92,10.36], [1.3], .322));
     // 新加的架子、冷氣、溫度牌
     { const f = k.builder('三樓新架子'), X = x => x - 8, box = (m,x,z,w,d,h,y) => f.box(m,X(x),Y + y,X(z),w,h,d);
         for (const [x, z, w, d, ys] of [[12.98,1.85,.34,1.76,FY],[10.84,1.72,.36,1.52,FY]]) { for (const i of [-1,1]) for (const j of [-1,1]) box('steel',x + i*(w/2 - .02),z + j*(d/2 - .02),.034,.034,2,0); for (const y of ys) box('white',x,z,w,d,.035,y - .035); }
@@ -318,8 +325,11 @@ window.Kitchen105View = function (T, k, K) {
     if (typeof document !== 'undefined') for (const [t, x, y, z] of [['咖啡豆',7.115,2.075,6.107],['麵包',7.985,2.075,6.107],['禮盒',8.855,2.075,6.107],['蛋糕',11.77,1.985,6.24]]) {
         const c = document.createElement('canvas'); c.width = 384; c.height = 72; const g = c.getContext('2d'); g.fillStyle = '#111416'; g.fillRect(0,0,384,72); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 50px "LINE Seed TW","Noto Sans TC",sans-serif'; g.fillText(t,192,38);
         const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const o = new T.Mesh(new T.PlaneGeometry(.72,.135), new T.MeshBasicMaterial({map})); o.name = '櫃子名牌'; o.position.set(x - 8, Y + y, z - 8); root.add(o); }
-    if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 512; c.height = 224; const g = c.getContext('2d'); g.fillStyle = '#111416'; g.fillRect(0,0,512,224); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '600 104px "League Spartan","LINE Seed TW",sans-serif'; g.fillText('−18°C',256,118); g.font = '500 50px "LINE Seed TW","Noto Sans TC",sans-serif'; g.fillText('冷凍室',256,188);
-        const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const o = new T.Mesh(new T.PlaneGeometry(.5,.22), new T.MeshBasicMaterial({map})); o.name = '冷凍室溫度牌'; o.position.set(11.05 - 8, Y + 1.62, 3.364 - 8); root.add(o); }
+    // 冷凍室門牌：跟旁邊廁所的門牌同一個高度、同一個大小、同一種黑底，貼在門的正上方（擁有者 2026-12-31：「這牌子在這邊是不是怪怪的」）
+    if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 784; c.height = 208; const g = c.getContext('2d'); g.fillStyle = '#111316'; g.fillRect(0,0,784,208); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 9; g.lineCap = 'round';
+        for (let i = 0; i < 6; i++) { g.save(); g.translate(104,104); g.rotate(i*Math.PI/3); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-66); g.moveTo(-18,-60); g.lineTo(0,-42); g.lineTo(18,-60); g.stroke(); g.restore(); }
+        g.textBaseline = 'middle'; g.font = '700 88px "LINE Seed TW","Noto Sans TC",sans-serif'; g.fillText('冷凍室',212,108); g.font = '600 76px "League Spartan","LINE Seed TW",sans-serif'; g.fillText('−18°C',520,112);
+        const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const o = new T.Mesh(new T.BoxGeometry(.98,.26,.025), [1,1,1,1,0,1].map(i => i ? k.mat.black : new T.MeshBasicMaterial({map}))); o.name = '冷凍室門牌'; o.position.set(10.25 - 8, Y + 2.49, 3.365 - 8); root.add(o); }
     const boxes = mix(['禮盒0','禮盒1'], seq(6, i => [10.72 + (i % 2)*.02, .9, 8.16 + i*.3, Q]));
 
     /* ---- 會動的零件 ---- */
@@ -384,9 +394,13 @@ window.Kitchen105View = function (T, k, K) {
     const fx = root.children.filter(o => o !== b.group), show = (o, on) => { if (o.visible !== on) o.visible = on; };
     let clock = 0;
     function counts() {
-        beans(S.beans); bread(S.bread); gifts(S.gifts); cakes(S.cakes); bags(m.bags); boxes(m.boxes); cartBread(m.cartBread); cartCake(m.cartCake);
+        // 下班：一櫃一櫃收，收到的東西變成倉庫的收納箱；存貨數字不變，開店再擺回來
+        const p = K.packed || 0, left = (n, i) => Math.ceil(n*(1 - Math.max(0, Math.min(1, p*5 - i))));
+        resting(left(28, 0)); beans(left(S.beans, 1)); bread(left(S.bread, 2)); gifts(left(S.gifts, 3)); cakes(left(S.cakes, 4));
+        bags(left(m.bags, 0)); boxes(left(m.boxes, 3)); cartBread(left(m.cartBread, 2)); cartCake(left(m.cartCake, 4));
+        crates.set(Math.floor(p*12.001)); icebox.set(Math.floor(Math.max(0, p*5 - 4)*6.001));
         for (const key in hoard) hoard[key].set(K.store[key]);
-        tubs.forEach((o, i) => { const u = Math.max(0, Math.min(1, S.raw/4 - i)); show(o, u > 0); o.position.y = Y + .36 + .44*u; });
+        tubs.forEach((o, i) => { const u = Math.max(0, Math.min(1, S.raw/4*(1 - Math.min(1, p*5)) - i)); show(o, u > 0); o.position.y = Y + .36 + .44*u; });
     }
     function update(dt, floor) {
         root.visible = floor === 3;

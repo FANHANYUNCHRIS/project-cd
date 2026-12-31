@@ -883,6 +883,17 @@ window.Crew105 = function (T, opts) {
         }
         it.off = !on; live.moved = true;                     // 商品有變，影子要重畫
     }
+    /* 下班把架上的東西全部收進三樓倉庫和冷凍室，開店前再擺回來（擁有者 2026-12-31：「下班之後都要清空收到倉庫裡」）。
+       v＝收了多少（0 全在架上、1 全收完）。一樓一區一區、由上往下收；三樓的櫃子和倉庫的收納箱由 kitchen.js 照同一個數字畫 */
+    let packList = null, packAt = 0;
+    function pack(v) {
+        shift.packed = kitchen.packed = v;
+        packList ||= Object.values(goods).flatMap(z => z.items.slice().sort((a, b) => b.h - a.h));
+        const n = Math.round(v * packList.length);
+        if (n > packAt) { for (let i = 0; i < n; i++) if (!packList[i].off) showItem(packList[i], false); }
+        else if (n < packAt) { for (let i = n; i < packAt; i++) if (packList[i].off) showItem(packList[i], true); if (!n) for (const z of Object.values(goods)) if (z.items.length) { z.out = 0; z.gone = []; } }
+        packAt = n;
+    }
     // 從最靠近客人、手拿得到的高度先拿
     function takeGoods(key, x, y, n) {
         const z = goods[key], got = [];
@@ -1456,7 +1467,7 @@ window.Crew105 = function (T, opts) {
     /* ==================== 四之二、上班與下班（擁有者 2026-12-25、12-29） ====================
        打烊：客人走完 → 窗簾放下、三台機器人回充電位 → 三樓三位、一樓三位分兩趟搭員工電梯到地下室 → 兩人一車開回家 → 關燈。
        開店：三台車先後進車庫 → 搭電梯上樓 → 開燈、升窗簾 → 進客人。mode：work 營業、leave 下班中、gone 沒人、come 上班中 */
-    const shift = { mode: 'work', t: 0, lit: true, trip: null, turn: 0, garage: null };
+    const shift = { mode: 'work', t: 0, lit: true, trip: null, turn: 0, garage: null, packed: 0 };
     const ROW1 = [[7.90, 6.86], [9.90, 6.86], [11.95, 6.75]], DOOR1 = [[12.80, 6.20], [12.80, 4.40]];
     // car 哪一台車、side 坐哪邊；goOut 從崗位走到電梯前；back 進門後回崗位的路線和接著做的站
     const team = [
@@ -1499,7 +1510,7 @@ window.Crew105 = function (T, opts) {
             const p = m.p; m.path = null; m.stage = ''; p.away = away; p.inLift = false; p.fade = 1; p.route = m.home; p.idx = 0; p.timer = m.home[0][3]; p.sit = 0; p.carry = '';
             place(p, m.floor, m.home[0], m.home[0][2] || 0); if (p.chef) kitchen.sit(p, kitchen.home(p.chef.kind).n);
         }
-        shift.closing = false; shift.garage?.set(away ? 'away' : 'home'); shift.lit = !away; shift.mode = away ? 'gone' : 'work'; shift.t = 0;
+        shift.closing = false; shift.garage?.set(away ? 'away' : 'home'); shift.lit = !away; shift.mode = away ? 'gone' : 'work'; shift.t = 0; pack(away ? 1 : 0);
     }
     // 一趟電梯：三個人在門口等 → 門全開進去 → 到站門全開出來
     function runTrip(dt) {
@@ -1560,11 +1571,12 @@ window.Crew105 = function (T, opts) {
             const t0 = s.t; s.t += dt;
             if (s.t >= 0 && t0 < 0 || was !== 'leave') for (const m of team) { m.stage = ''; m.path = null; }
             if (s.t < 0) return false;
+            if (s.packed < 1) { pack(Math.min(1, s.packed + dt / 24)); for (const p of [barista, cashier, baker, roaster]) if (!p.sit) { p.walk = Math.max(0, p.walk - dt * 6); p.work = Math.min(1, p.work + dt * 3); } }       // 先把架上的東西收好
             for (const m of team) {
                 const p = m.p;
-                if (!m.stage) { if (((m.floor === 1 || robot.floor === 3) && robot.phase !== 'charging3F' || m.floor === 1 && bin.phase !== 'docked2F') && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
+                if (!m.stage) { if (s.packed < 1) continue; if (((m.floor === 1 || robot.floor === 3) && robot.phase !== 'charging3F' || m.floor === 1 && bin.phase !== 'docked2F') && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
                 if (m.stage === 'hall' && follow(m, dt)) { idle(p, dt, PI, 0); m.ready = true; }
-                if (m.stage === 'out' && s.trip?.phase !== 'enter' && follow(m, dt)) {       // 走到車旁，上車
+                if (m.stage === 'out' && !(s.trip?.phase === 'enter' && s.trip.men.includes(m)) && follow(m, dt)) {       // 走到車旁，上車；只等自己這一趟，不等樓上下一批
                     idle(p, dt, m.side < 0 ? Q : -Q, 0);
                     if ((p.fade -= dt * 2) <= 0) { p.away = true; p.fade = 1; m.stage = 'car'; }
                 }
@@ -1587,7 +1599,8 @@ window.Crew105 = function (T, opts) {
             }
             if (!s.trip && s.turn < 2 && !corridor && team.filter(m => m.group === s.turn).every(m => m.stage === 'car' && m.near && !m.path)) callTrip(s.turn, 0, s.turn ? 1 : 3);
             if (s.trip) { runTrip(dt); if (s.trip?.phase === 'leave') s.lit = true; }
-            if (team.every(m => m.stage === 'work')) s.mode = 'work';
+            if (s.lit && s.packed > 0) pack(Math.max(0, s.packed - dt / 16));      // 開店前把東西擺回架上
+            if (team.every(m => m.stage === 'work') && s.packed <= 0) s.mode = 'work';
             else if (s.t > 420) settleTeam(false);
         }
         return (realOpen || s.closing) && s.mode === 'work';
