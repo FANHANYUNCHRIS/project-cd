@@ -113,6 +113,8 @@ window.Kit105 = function (T) {
     mat.water.customProgramCacheKey = () => 'pond110';
     mat.water.onBeforeCompile = s => waterShader(s, true);
     mat.river.onBeforeCompile = s => waterShader(s, false);
+    // 12 點鐘的河口：瀑布流進環河的喇叭口，z 這個位置的半寬（公尺）。下面的水、park.js 的岸、world.js 的地形共用
+    const inlet = z => { const t = Math.min(1, Math.max(0, (z + 96)/5)), u = Math.min(1, Math.max(0, (z + 101.2)/4)); return 3.4 + 1.8*u*u*(3 - 2*u) + 2.8*t*t*(3 - 2*t); };
     function waterShader(s, pond) {
         Object.assign(s.uniforms, {rvT:river.time, rvRain:river.rain, rvNight:river.night, rvSky:river.sky});
         s.vertexShader = (pond ? '' : 'attribute vec2 flow105; ') + 'varying vec2 vFlow; varying vec3 vSee;\n' + s.vertexShader.replace('#include <begin_vertex>',
@@ -120,6 +122,8 @@ window.Kit105 = function (T) {
         s.fragmentShader = `uniform float rvT, rvRain, rvNight; uniform vec3 rvSky; varying vec2 vFlow; varying vec3 vSee;
             float h2(vec2 p){ p=fract(p*vec2(.1031,.1130)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
             float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
+            vec4 flowing(vec2 f, float t){ float wob = vn(vec2(f.x*.16,f.y*.5))-.5, y = f.y+wob*1.2, a = vn(vec2((f.x-t*.95)*.55,y*2.1));
+                return vec4(a, vn(vec2((f.x-t*.62)*1.25+7.,y*4.2+a*1.3)), vn(vec2((f.x-t*1.3)*.2,y*1.3+3.)), wob); }
             ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
             float glint = 0.;
             {
@@ -137,10 +141,19 @@ window.Kit105 = function (T) {
                 }
                 e = clamp(e,0.,1.);
                 ` : ''}
-                float wob = vn(vec2(vFlow.x*.16,vFlow.y*.5))-.5, u = vFlow.x-tick*.95, y = vFlow.y+wob*1.2;
-                float a = vn(vec2(u*.55,y*2.1)), b = vn(vec2((vFlow.x-tick*.62)*1.25+7.,y*4.2+a*1.3)), c = vn(vec2((vFlow.x-tick*1.3)*.2,y*1.3+3.));
+                vec4 fl = flowing(vFlow,tick); vec2 stone = vFlow; float foot = 0.;
+                ${pond ? '' : `
+                // 12 點鐘瀑布的水從山上直直進來，再往左右散開；6 點鐘兩邊合起來流出去。中間不留接縫
+                if (abs(vSee.x)<13. && abs(vSee.z)>70.) {
+                    float ax = abs(vSee.x), north = step(vSee.z,0.), m = 1.-smoothstep(1.5,12.,ax);
+                    vec4 f2 = flowing(vec2(vSee.z+(north*2.-1.)*vSee.x*vSee.x/13.,vSee.x),tick*(1.+.5*north));
+                    fl = mix(fl,f2,m); stone = vSee.xz;
+                    float rr = length(vSee.xz), wide = 3.4+1.8*smoothstep(-101.2,-97.2,vSee.z)+2.8*smoothstep(-96.,-91.,vSee.z);
+                    if (north>.5) { e = clamp(min(rr-84.5,max(91.36-rr,wide-ax))/3.3,0.,1.); foot = 1.-smoothstep(-98.6,-95.,vSee.z+(fl.y-.5)*3.); }
+                }`}
+                float a = fl.x, b = fl.y, c = fl.z, wob = fl.w;
                 float deep = smoothstep(.02,.62,e+wob*.45), w = a*.5+b*.3+c*.2;
-                vec3 bed = mix(vec3(.30,.36,.27),vec3(.52,.54,.42),vn(vFlow*vec2(3.1,3.7))*(1.-far*.6));          // 河床石子
+                vec3 bed = mix(vec3(.30,.36,.27),vec3(.52,.54,.42),vn(stone*vec2(3.1,3.7))*(1.-far*.6));          // 河床石子
                 vec3 water = mix(vec3(.10,.52,.52),vec3(.010,.25,.38),deep);
                 vec3 k = mix(mix(bed,water,.42),water,smoothstep(0.,.42,deep));
                 k *= .82+.42*w; k += vec3(.10,.17,.17)*smoothstep(.60,.78,w)*(.5+.5*deep);                       // 順流的亮紋
@@ -149,6 +162,7 @@ window.Kit105 = function (T) {
                 float lap = .10+.07*sin(rvT*1.1+vFlow.x*.35)+.16*(b-.5);
                 k = mix(k,vec3(.86,.93,.93),(1.-smoothstep(lap*.4,lap+.035,e))*${pond ? '.12' : '.62'});                             // 岸邊碎浪
                 k = mix(k,vec3(.86,.93,.93),smoothstep(.72,.92,b*.6+a*.4)*.22*smoothstep(.1,.4,e));             // 河心偶爾的白花
+                k = mix(k,vec3(.90,.97,.98),foot*(.25+.75*smoothstep(.30,.62,a*.5+b*.5)));                            // 瀑布腳下的水花，往外漸漸散掉
                 glint = smoothstep(.80,.93,a*.42+b*.58)*(1.-rvNight)*(1.-rvRain)*(1.-far*.5);
                 if (rvRain>.01) { vec2 q=vSee.xz*1.7, i=floor(q); float r=h2(i), t=fract(rvT*(.9+r*.5)+r*7.); vec2 o=fract(q)-.5-.22*vec2(h2(i+3.)-.5,h2(i+9.)-.5);
                     k += vec3(.22)*rvRain*step(r,.35+.6*rvRain)*(1.-t)*smoothstep(.05,0.,abs(length(o)-t*.36))*(1.-far); }
@@ -214,5 +228,5 @@ window.Kit105 = function (T) {
         return b;
     }
     window.Kit105.wind = wind;                                       // 遠山的樹也用同一陣風
-    return { mat, builder, fadeInstances, wind, river };
+    return { mat, builder, fadeInstances, wind, river, inlet };
 };

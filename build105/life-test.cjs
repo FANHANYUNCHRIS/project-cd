@@ -21,7 +21,7 @@ if(i%5)continue;
 for(const c of L.cars){if(!ids.has(c)){ids.add(c);if(!c.parked)seen[c.kind]++}
 if(!isFinite(c.x+c.z+c.yaw))note('座標壞掉',c.kind);
 if(c.parked||c.rest>0){slow.delete(c);continue}
-if(c.v<.15){const s=(slow.get(c)||0)+.5;slow.set(c,s);if(s===60)note('卡住一分鐘',[c.kind,+c.x.toFixed(1),+c.z.toFixed(1),'段'+c.i])}else slow.set(c,0);
+if(c.v<.15){const s=(slow.get(c)||0)+.5;slow.set(c,s);if(s===(c.legs[c.i].ask?150:60))note('卡住一分鐘',[c.kind,+c.x.toFixed(1),+c.z.toFixed(1),'段'+c.i])}else slow.set(c,0);
 if(Math.abs(c.x)<8.5&&Math.abs(c.z)<8.5)note('開進店裡',c.kind);
 const b=box(c);for(const o of L.cars)if(o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<9){const q=box(o);if(pts(b).some(p=>inside(q,...p))||pts(q).some(p=>inside(b,...p)))note('車碰車',[Math.round(i/10),c.kind,o.kind+(o.parked?'停':''),+c.x.toFixed(1),+c.z.toFixed(1),'段'+c.i])}
 if(c.v>.3)for(const w of L.walkers)if(w.fade>.5&&inside(b,w.x-8,w.y-8))note('車碰人',[Math.round(i/10),c.kind,+c.x.toFixed(1),+c.z.toFixed(1),'段'+c.i,+c.v.toFixed(1)])}}

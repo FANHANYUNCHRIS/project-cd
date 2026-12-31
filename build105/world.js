@@ -23,8 +23,8 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
         if (r < 99) {
             const t = T.MathUtils.smoothstep(r, 95, 99);
             // 十二點方向的潭口保留低於水面的溪床，避免草地橫切瀑布。
-            const inlet = z < -91 && Math.abs(x) < 5.8;
-            const y = T.MathUtils.lerp(inlet ? -.45 : -.04, p.getY(i), t);
+            const inlet = z < -88 && Math.abs(x) < kit.inlet(z) + .5;
+            const y = inlet ? Math.min(-.45, p.getY(i)) : T.MathUtils.lerp(-.04, p.getY(i), t);
             p.setY(i, Math.abs(z) < 6 ? Math.min(-.04, y) : y);
         }
     }
@@ -91,7 +91,8 @@ window.World105 = async function (T, scene, kit, live = false, calm = true) {
             s.vertexShader = varying + s.vertexShader.replace('#include <project_vertex>',
                 '#include <project_vertex>\nparkXZ = (modelMatrix * vec4(transformed, 1.)).xz;');
             s.fragmentShader = varying + s.fragmentShader.replace('#include <clipping_planes_fragment>',
-                '#include <clipping_planes_fragment>\nif (length(parkXZ) < 91.48) discard;');
+                '#include <clipping_planes_fragment>\nif (length(parkXZ) < 91.48) discard;' +
+                (o.geometry.attributes.aRun ? '\nif (parkXZ.y < 0. && parkXZ.y > -98.9 + .35*sin(parkXZ.x*2.3) + .2*sin(parkXZ.x*5.1+1.)) discard;' : ''));
         };
     });
     if (!live) root.traverse(o => { if (o.isPoints) o.visible = false; });   // 飄浮光點沒有貼圖會變成白方塊，預覽先關

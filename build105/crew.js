@@ -8,7 +8,7 @@ window.Crew105 = function (T, opts) {
     const PI = Math.PI, Q = PI / 2;
     const BASE_Y = { 1: 0, 2: 5.5, 3: 10.2, B1: -3.8 };
     const MAX_GUESTS = 68;
-    const MAX_PEOPLE = 112;                                  // 5 位店員、客人、跟著大人的小孩、園區裡走路的人
+    const MAX_PEOPLE = 160;                                  // 5 位店員、客人、跟著大人的小孩、園區裡走路的人
     const PACE = cfg.pace || 1;                             // 測試用：把停留時間縮短幾倍
     const drinkOrders = [], allDrinkOrders = [], checkoutStats={last:null,maxGap:0,count:0,orders:0,visits:0,idle:0,maxIdle:0}; let drinkSeq = 0, activeDrink = null, secondDrink = null, drinkStage = 0, drinkTimer = 0;
 
@@ -621,6 +621,10 @@ window.Crew105 = function (T, opts) {
                 armRz = -s * 0.14;
             } else if (p.cane && s === 1) {
                 armRx = -.42 + Math.sin(beat) * .16 * walk; armRz = .10;
+            } else if (p.pose === 'snap' && !walk) {          // 舉手機拍照
+                armRx = s === 1 ? -1.52 : -1.40; armRz = -s * .24;
+            } else if (p.pose === 'wave' && s === 1 && !walk) {   // 被拍的人舉手擺姿勢
+                armRx = -.35; armRz = 2.35 + Math.sin(clock * 3 + p.id) * .12;
             } else if (sit > 0.5) {
                 armRx = -0.62; armRz = -s * 0.10;
                 if (sipping && s === -1) { armRx = -1.75; armRz = .34; }
@@ -636,6 +640,7 @@ window.Crew105 = function (T, opts) {
             emitPart(handPool, _j1, 0, -0.275, 0, 0, 0, 0, 1, 1, 1);
             if (p.carry === 'shop' && s === 1 && !p.extra) emitPart(tongsPool, _j1, 0, -.30, .03, .9, 0, 0, 1, 1, 1);
             if (doing === 'phone' && s === 1 && !p.carry) emitPart(phonePool, _j1, -.02, -.34, -.02, 1.75, 0, 0, 1, 1, 1);
+            if (p.pose === 'snap' && s === 1 && !walk && !p.carry) emitPart(phonePool, _j1, -.06, -.34, -.02, 1.6, 0, 0, 1, 1, 1);
             if (doing === 'homework' && s === 1) emitPart(penPool, _j1, 0, -.33, .03, .5, 0, 0, 1, 1, 1);
         }
 
@@ -2174,6 +2179,12 @@ window.Crew105 = function (T, opts) {
         if (!vis[2] && !isCalm) away2 += step;
         if (!vis[1] && !vis[2] && !vis[3] && !moving) {
             shown1 = shown2 = false; root.visible = false; if (!isCalm) updateCourier(step, isOpen, false);
+            if (st.walkers && st.walkers.length) {           // 全景：店裡看不到，但園區裡走動的人要畫
+                root.visible = true; if (!isCalm) clock += step;
+                for (const p of pools) p.reset();
+                for (const w of st.walkers) emitPerson(w, clock);
+                for (const p of pools) p.flush();
+            }
             return;
         }
         root.visible = true;

@@ -84,7 +84,12 @@ window.Park105 = function (T, k) {
     /* ==================== 1. 河流（半徑 84.5～91.5）、兩岸石頭、外綠帶 ==================== */
     pArcSym('stone', 84.2, 91.5, 0, 180, -0.45, 0.10);
     pArcSym('paving', 91.1, 91.5, 0, 86.8, -0.34, 0.33);
-    pArcSym('paving', 91.1, 91.5, 93.2, 180, -0.34, 0.33);
+    pArcSym('paving', 91.1, 91.5, 93.2, 174.98, -0.34, 0.33);
+    {   // 12 點鐘河口：岸邊石順著喇叭口往瀑布彎進去，瀑布和環河是同一片水
+        const near = [], far = [];
+        for (let i = 0; i <= 14; i++) { const z = -91.0 - 6.4*i/14, w = k.inlet(z), s = (k.inlet(z + .05) - k.inlet(z - .05))/.1, l = Math.hypot(1, s); near.push([w, z]); far.unshift([w + .42/l, z - .42*s/l]); }
+        slabSym('paving', [...near, ...far], -0.34, 0.33);
+    }
     pArcSym('paving', 84.15, 84.55, 0, 86.5, -0.34, 0.33);
     pArcSym('paving', 84.15, 84.55, 93.5, 180, -0.34, 0.33);
 
@@ -1183,6 +1188,8 @@ window.Park105 = function (T, k) {
             const q = [[i, 84.5], [i + 1, 84.5], [i + 1, 91.36], [i, 84.5], [i + 1, 91.36], [i, 91.36]];
             for (const [n, r] of side > 0 ? q : q.reverse()) add(side, n, r);
         }
+        const C = 16, L = 12, spot = (i, j) => { const t = i/C*2 - 1, s = j/L, z = -101.2 + (101.2 - Math.sqrt(91.31*91.31 - 64*t*t))*s; return [t*k.inlet(-101.2 + 10.2*s), z]; };     // 河口：從瀑布腳接到環河外緣
+        for (let i = 0; i < C; i++) for (let j = 0; j < L; j++) for (const [p, q] of [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]]) { const [x, z] = spot(p, q); G.push(x, -.075, z); F.push(0, 0); }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('flow105', new T.Float32BufferAttribute(F, 2)); g.computeVertexNormals();
         const m = new T.Mesh(g, k.mat.river); m.name = '環河水面'; m.receiveShadow = true; all.add(m);
     }

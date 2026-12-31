@@ -2,7 +2,7 @@
    用法：const life = Life105(T, 園區 kit); scene.add(life.root); 每格呼叫 life.update(dt, {hour, now, open, night, wind, rain, crowd, show})。
    座標：店中心為原點，+z 是店前，單位公尺。環道圓心在原點，角度 0 在店正前方、90 在右邊隧道。車輛一律靠右。
    哪些是有依據的、哪些是估的：
-   - 公車班距：台北市公車尖峰 7～10 分、離峰 10～15 分、晚上 15～20 分，照時鐘固定發車，兩個方向錯開半班。
+   - 公車班距：擁有者 2026-12-31 要「常常經過」，每個方向 4～6 分鐘一班、錯開半班，等於兩三分鐘就有一台（真的公車約 7～20 分）。
    - 鳥：家燕每秒約 11 公尺、雁鴨約 17、麻雀約 9；日出離巢、日落回巢，白天在樹和河邊覓食；晚上、大雨、強風不飛。
    - 風：照蒲福風級，每秒 1.6 公尺以下幾乎不動，3.4 起小枝搖，8 以上整棵小樹擺。
    - 生豆實際大約一週一次、廚餘一天一次，照實排的話幾乎看不到，所以班次縮短成十幾分鐘一趟；客人停車時間也縮短。 */
@@ -61,7 +61,7 @@ window.Life105 = function (T, k) {
         return [m];
     });
     const carBody = carPool.meshes[carPool.meshes.length - 1];
-    const busPool = pool('低地板電動公車', 3, c => {
+    const busPool = pool('低地板電動公車', 5, c => {
         c.box('footShade', 0, .012, 0, 2.7, .004, 9.9);
         c.round('white', 0, .28, 0, 2.46, 2.72, 9.5, .28);
         c.round('black', 0, 1.18, 0, 2.485, 1.12, 9.52, .285);       // 整圈深色玻璃
@@ -219,16 +219,16 @@ window.Life105 = function (T, k) {
         const g = v.legs[v.i], dir = v.yaw + (g.back ? Math.PI : 0), sx = Math.sin(dir), cz = Math.cos(dir); let free = 99, must = 99; if (!root.visible) return 99;
         const deep = o => o.kind === 'staff' && o.z > -38, low = deep(v);     // 在坡道、地下室裡的，跟地面上的互不相干     // must：前車和行人，等再久也不能硬過
         for (const o of cars) {
-            if (o === v || o.parked || deep(o) !== low) continue;
+            if (o === v || o.parked || deep(o) !== low || g.crossing && Math.cos(o.yaw - v.yaw) < .3) continue;       // 已經開始左轉就一次轉完，不停在路中間
             const dx = o.x - v.x, dz = o.z - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 22 && l < 1.9 + (f > 12 ? -.5 : 0)) { const d = f - v.half - o.half - 1.6; if (Math.cos(o.yaw - v.yaw) > .7 && !g.back) must = Math.min(must, d); else free = Math.min(free, d); }
         }
         // 西側進場車左轉前會橫越內環。距停等點 14 公尺開始減速，讓內環直行車先通過。
-        // 留 5 秒穿越空檔；一旦前進越過停等點，繼續駛離路口，不在兩線之間反覆停車。
+        // 留 8 秒穿越空檔；一旦前進越過停等點，繼續駛離路口，不在兩線之間反覆停車。
         if (v.lot === -1 && v.i === 0 && !g.gate && !g.crossing && v.x < -56) {
-            const toLine = g.r.len - v.s - 20;
+            const toLine = g.r.len - v.s - 23.5;      // 停在外側車道裡等，車頭不伸進內側車道
             if (toLine < 14) {
-                if (cars.some(o => o !== v && !o.parked && !o.gone && o.x < -34 && o.x > -72 &&
+                if (cars.some(o => o !== v && !o.parked && !o.gone && o.x < -8 && o.x > -72 &&
                     o.z > 25 && o.z < 68 && Math.cos(o.yaw) < 0 && Math.abs(Math.hypot(o.x,o.z)-INNER)<1.5))
                     must = Math.min(must, toLine);
                 else if (toLine < .5) g.crossing = true;
@@ -240,6 +240,7 @@ window.Life105 = function (T, k) {
             if (o === v || o.parked || o.gone) continue; const q = o.legs[o.i], e = q.r.Q[q.r.Q.length - 1], d = rem - (q.r.len - o.s);
             if (e[0] === end[0] && e[1] === end[1] && Math.hypot(o.x - v.x, o.z - v.z) < 24 && (d > 0 || (d === 0 && cars.indexOf(o) < cars.indexOf(v)))) must = Math.min(must, d - v.half - o.half - 1.6);
         }
+        { const z = toZebra(v) - v.half - 3.4; if (z > -1.2 && z < 30 && walkers.some(w => w.fade > .2 && onZebra(w.x - 8, w.y - 8))) must = Math.min(must, Math.max(0, z)); }
         if (!v.inLot && !low) for (const w of walkers) {
             const dx = w.x - 8 - v.x, dz = w.y - 8 - v.z, f = dx*sx + dz*cz, l = Math.abs(dx*cz - dz*sx);
             if (f > 0 && f < 16 && l < (f < 6 ? 2.3 : 1.7) && !w.wait) must = Math.min(must, f - v.half - 1.8);
@@ -248,14 +249,20 @@ window.Life105 = function (T, k) {
     }
     // 停車場車道一次只給一台車，或給走路的人：有人在車道上車先不動；車在移動時人在外面等
     const inAisle = (x, z, side) => x*side > 33 && x*side < 43.3 && z > 16.5 && z < 35.5;
-    const lotFree = v => { v.asking = true; return !cars.some(o => o !== v && !o.parked && o.inLot === v.lot) && !walkers.some(w => inAisle(w.x - 8, w.y - 8, v.lot)); };
-    const lotShut = side => cars.some(o => !o.parked && (o.inLot === side || (o.asking && o.lot === side)));
-    const clearRing = (x, z, d) => !cars.some(o => !o.parked && o.v > .5 && Math.hypot(o.x, o.z) > 71 && Math.hypot(o.x - x, o.z - z) < d);
+    const waited = side => walkers.some(w => w.kerb > 10 && (w.x - 8)*side > 0);      // 有人在車道邊等超過十秒，下一台車先讓他
+    const lotFree = v => { v.asking = true; return !waited(v.lot) && !cars.some(o => o !== v && !o.parked && o.inLot === v.lot) && !walkers.some(w => inAisle(w.x - 8, w.y - 8, v.lot)); };
+    const lotShut = (side, w) => cars.some(o => !o.parked && (o.inLot === side || (o.asking && o.lot === side && !(w.kerb > 10))));
+    // 匯入環道：後面來車離 60 公尺以上才出去；正要轉進停車場的也先讓
+    const clearRing = (x, z, d) => !cars.some(o => { if (o.parked || o.kind === 'staff' && o.z > -38) return false; const r = Math.hypot(o.x, o.z), l = Math.hypot(o.x - x, o.z - z), to = (x - o.x)*Math.sin(o.yaw) + (z - o.z)*Math.cos(o.yaw) > 0;
+        return r > 71 && (o.v > .5 ? l < (to ? 60 : d) : l < 14 && to) || o.i === 0 && o.lot && o.x*x > 0 && Math.abs(o.x) > 58 && r > 66 && l < 26; });
+    // 店前斑馬線：有人在上面，車停在線前；車離得夠遠，人才踏出去
+    const onZebra = (x, z) => z > 72.3 && z < 79.7 && Math.abs(x) < 4;
+    const toZebra = v => { const r = Math.hypot(v.x, v.z); return v.z > 40 && r > 70 && r < 83 ? -v.x*Math.sign(Math.sin(v.yaw)) : 999; };      // 還有幾公尺到斑馬線，過了是負的
     function drive(v, dt) {
         const g = v.legs[v.i];
         if (g.ask) { if (!lotFree(v)) { v.v = 0; return; } g.ask = false; v.asking = false; v.inLot = v.lot; }
         if (g.door) { if (doorUp < .97) { v.v = 0; return; } g.door = false; }
-        if (v.rest > 0) { v.rest -= dt; v.v = 0; if (v.rest > 0) return; if (g.done) g.done(v); next(v); return; }
+        if (v.rest > 0) { if (v.board) boarding(v, dt); v.rest -= dt; v.v = 0; if (v.rest > 0) return; if (g.done) g.done(v); next(v); return; }
         if (g.gate && root.visible && v.s > g.r.len - .05 && !clearRing(...g.gate)) { v.v = 0; return; }
         // 彎道、停車場裡開慢；快到終點先煞車
         at(g.r, v.s, _a); at(g.r, v.s + 2, _b); const h0 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
@@ -283,6 +290,18 @@ window.Life105 = function (T, k) {
         walkers.push(w); return w;
     }
     function stroll(w, dt) {
+        if (w.later > 0) { w.later -= dt; w.walk = Math.max(0, w.walk - dt*5); w.wait = true; if (w.s === 0 && w.fade < 1 && !w.seen) w.fade = 0; else w.seen = true; return; }
+        if (w.s >= w.route.len && w.group) {                 // 在噴水池邊停留：坐下、拍照、看水，由 fountainGoers 決定待多久
+            const on = w.group.state === 'stay', p = w.spot, f = p && Math.atan2(p.face[0] - p.at[0], p.face[1] - p.at[1]);
+            w.wait = true; w.walk = Math.max(0, w.walk - dt*5); w.fade = Math.min(1, w.fade + dt*2);
+            if (!p) return;
+            const turn = ((f - w.yaw + Math.PI*3) % TAU) - Math.PI; w.yaw += turn*Math.min(1, dt*5);
+            const ready = on && Math.abs(turn) < .25; w.pose = ready ? p.pose : '';
+            w.sit = Math.max(0, Math.min(1, w.sit + (ready && p.sit ? dt : -dt)*2.4)); if (p.sit && on) w.carry = '';
+            w.act = p.sit ? w.likes : '';
+            if (p.sit) { w.x = p.at[0] + (p.sit[0] - p.at[0])*w.sit + 8; w.y = p.at[1] + (p.sit[1] - p.at[1])*w.sit + 8; w.dh = p.up*w.sit; }
+            return;
+        }
         if (w.s >= w.route.len) {
             if (!w.stay) { w.fade -= dt*1.6; if (w.fade <= 0) { w.gone = true; if (w.done) w.done(); } }
             w.wait = true; w.walk = Math.max(0, w.walk - dt*5); return;
@@ -292,42 +311,178 @@ window.Life105 = function (T, k) {
         const x0 = w.x - 8, z0 = w.y - 8;
         if (Math.abs(x0) > 28 && Math.abs(x0) < 46) {
             const side = Math.sign(x0); at(w.route, Math.min(w.route.len, w.s + .7), _a);
-            if (!inAisle(x0, z0, side) && inAisle(_a[0], _a[1], side) && lotShut(side)) { w.walk = Math.max(0, w.walk - dt*5); return; }
+            if (!inAisle(x0, z0, side) && inAisle(_a[0], _a[1], side) && lotShut(side, w)) { w.kerb = (w.kerb || 0) + dt; w.wait = true; w.walk = Math.max(0, w.walk - dt*5); return; }
         }
-        if (cars.some(c => { if (c.parked) return false; const d = Math.hypot(c.x - x0, c.z - z0);
+        w.kerb = 0; const zebra = onZebra(x0, z0);
+        if (!zebra) { at(w.route, Math.min(w.route.len, w.s + .6), _a);
+            if (onZebra(_a[0], _a[1]) && cars.some(c => { if (c.parked) return false; const z = toZebra(c); return z > -c.half - 3 && z < c.half + 3.6 + (c.v > .3 ? 13 : 0) && (c.v > .3 || z < c.half + 3); })) { w.wait = true; w.walk = Math.max(0, w.walk - dt*5); return; } }
+        if (!zebra && cars.some(c => { if (c.parked) return false; const d = Math.hypot(c.x - x0, c.z - z0);
             if (c.v < .15) return false; return d < (c.v > 2 ? 9 : 6) && (c.x - x0)*Math.sin(w.yaw) + (c.z - z0)*Math.cos(w.yaw) > -.5; }) && (w.held = (w.held || 0) + dt) < 14) { w.walk = Math.max(0, w.walk - dt*5); return; }
+        // 前面有人就讓一下，讓太久就側身過去
+        let queue = false;                                    // 前面的人在車道邊等車：排在後面，不擠過去
+        if (!zebra && !(w.slip > 0) && walkers.some(o => { if (o === w || o.fade < .3 || o.group && o.group === w.group) return false; const dx = o.x - w.x, dz = o.y - w.y, d = dx*dx + dz*dz;
+            const same = Math.cos(o.yaw - w.yaw) > .3, line = o.kerb > 0 || o.behind; if (d < (line && same ? .5 : .3) && dx*Math.sin(w.yaw) + dz*Math.cos(w.yaw) > .12 && (o.walk < .3 || same || o.id > w.id)) { if (line && same) queue = true; return true; } return false; })) {
+            w.walk = Math.max(0, w.walk - dt*5); w.behind = queue; if (!queue && (w.jam = (w.jam || 0) + dt) > 1.6) { w.jam = 0; w.slip = 2.4; w.dodge = (w.off || 0) > .2 ? -.62 : .62; } return;
+        }
+        w.slip = Math.max(0, (w.slip || 0) - dt); w.jam = 0; w.behind = false;
         if (w.walk > .5) w.held = 0;
-        w.s = Math.min(w.route.len, w.s + w.speed*dt); w.walk = Math.min(1, w.walk + dt*5); w.beat += dt*w.speed*6.4;
+        const pass = w.slip > 0, left = w.route.len - w.s; w.lane = (w.lane || 0) + Math.max(-dt*.8, Math.min(dt*.8, (pass ? w.dodge : 0) - (w.lane || 0)));      // 超過別人時往旁邊讓
+        w.s = Math.min(w.route.len, w.s + w.speed*(pass ? 1.3 : 1)*dt); w.walk = Math.min(1, w.walk + dt*5); w.beat += dt*w.speed*6.4;
         at(w.route, w.s, _a); at(w.route, w.s + .6, _b);
         w.yaw = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
-        w.x = _a[0] + 8 + Math.cos(w.yaw)*w.off; w.y = _a[1] + 8 - Math.sin(w.yaw)*w.off;
+        const o = ((w.off || 0) + w.lane)*Math.min(1, left/1.3, w.s/1.3);      // 並肩走，起點和終點收回來站準
+        w.x = _a[0] + 8 + Math.cos(w.yaw)*o; w.y = _a[1] + 8 - Math.sin(w.yaw)*o;
     }
     const DOOR_IN = [.3, 13.8], DOOR_OUT = [-.7, 13.8];
     const plaza = (side, x) => [[x, 64], [side*1.2, 52.5], ...arc(0, 40, 9.6, side*12, side*168, 13), [side*1.2, 28]];
     // 公車站 ↔ 店門口；外圈站走斑馬線過馬路
-    const stopWalk = b => b.side < 0 ? [...ring(83.3, -28, -4, 4), [-1.2, 81.5, .6], [-1.2, 71], ...plaza(-1, -1.2)] : [...ring(68, 28, 8, 4), [2, 67, 1], ...plaza(1, 1.2)];
+    const stopStreet = (b, a = 28) => b.side < 0 ? [...ring(83.3, -a, -4, 4), [-1.2, 81.5, .6], [-1.2, 71]] : [...ring(68, a, 8, 4), [2, 67, 1]];
+    const stopWalk = (b, a) => [...stopStreet(b, a), ...plaza(b.side, b.side*1.2)];
     const lotWalk = sl => { const e = sl.s*(Math.abs(sl.x) > 40 ? 42 : 36.9); return [[e, sl.z + 1.25], [e, 25.2, .6], [sl.s*30, 25.4], [sl.s*1.2, 25.4, 1]]; };
     const load = k2 => k2 ? pick(['bag', 'cupBag', 'cup']) : '';
 
     /* ---------- 公車：照時鐘發車 ---------- */
     let lastBus = [null, null];
-    const headway = (h, off) => h < 6 || h >= 23 ? 0 : off ? 15 : (h >= 7 && h < 9) || (h >= 17 && h < 19) ? 8 : h >= 20 ? 18 : 12;
+    const headway = (h, off) => h < 6 || h >= 23 ? 0 : h >= 20 ? 6 : off ? 5 : (h >= 7 && h < 9) || (h >= 17 && h < 19) ? 4 : 5;
+    /* 上下車人數（擁有者 2026-12-31：幫我決定）：跟著店裡的人潮走。白天來的比走的多，傍晚六點後慢慢反過來，打烊前只有人上車 */
+    const riders = info => {
+        const c = info.open ? Math.max(.35, Math.min(1.2, info.crowd)) : 0, late = Math.min(1, Math.max(0, (info.hour - 17)/4)), wet = info.rain > .5 ? .6 : 1;
+        return { off:info.hour >= 21.5 ? 0 : Math.round(span(1.6, 4.6)*c*(1.15 - .75*late)*wet), line:Math.round((2 + 3*late)*c*wet + (c ? 1 : 0)) };
+    };
+    // 每站前門排隊：第一個離車門最近，後面的往後站。車中間的門下車
+    const doorAt = (b, a) => { const r = b.side < 0 ? 82.25 : 69.75; return [r*Math.sin(b.side*a*D), r*Math.cos(b.side*a*D)]; };
+    const queueAt = j => 25.1 + j*.62;                       // 度數；公車停好時前門在 24.2 度
+    BUS.forEach(b => { b.q = Array(7).fill(null); b.call = 3; });
+    function joinQueue(b, from, o = {}) {                    // from：走到馬路邊的路，或 null 表示已經在等
+        const j = b.q.findIndex(w => !w); if (j < 0) return null;
+        const street = stopStreet(b, queueAt(j)).reverse(), w = walk(from ? [...from, ...street] : [DOOR_OUT, ...stopWalk(b, queueAt(j)).reverse()], {off:span(-.4, .4), stay:true, ...o});
+        w.line = b; b.q[j] = w; return w;
+    }
+    function lines(info, dt) {                               // 要搭車的人陸陸續續從店裡走去站牌
+        BUS.forEach(b => {
+            for (let j = 0; j < b.q.length; j++) { const w = b.q[j]; if (w && w.s >= w.route.len) w.yaw += (((b.side < 0 ? Math.atan2(-w.x + 8, -w.y + 8) : Math.atan2(w.x - 8, w.y - 8)) - w.yaw + Math.PI*3) % TAU - Math.PI)*Math.min(1, dt*4); }
+            if ((b.call -= dt) > 0) return;
+            b.call = span(14, 40); if (headway(info.hour) && b.q.filter(Boolean).length < riders(info).line) joinQueue(b, null, {carry:load(R() < .7)});
+        });
+    }
+    // 從現在站的地方回店門口：在站牌路線上就從那一點往回走，在噴水池另一邊就沿步道繞
+    function homeFrom(b, w, a) {
+        const x = w.x - 8, z = w.y - 8, r = route([...stopWalk(b, a), DOOR_IN]); let best = 0, near = 1e9;
+        for (let s = 0; s <= r.len; s += .5) { at(r, s, _a); const d = Math.hypot(_a[0] - x, _a[1] - z); if (d < near) { near = d; best = s; } }
+        if (near > 2.5) { const c = Math.atan2(x, z - FZ)/D, side = c < 0 ? -1 : 1; return [[x, z], ...round(c, side*168), [side*1.2, 28], DOOR_IN]; }
+        const pts = [[x, z]]; for (let s = best + 1; s < r.len; s += 1) { at(r, s, _a); pts.push([_a[0], _a[1]]); }
+        return [...pts, DOOR_IN];
+    }
+    // 還有人沒走到車門，公車就等；等太久才開走，沒上到車的回去排下一班
+    function boarding(v, dt) {
+        const late = v.board && v.board.filter(w => !w.gone && w.s < w.route.len); if (!late || !late.length) return;
+        if ((v.held = (v.held || 0) + (v.rest < 2 ? dt : 0)) < 25) { v.rest = Math.max(v.rest, 2); return; }
+        late.forEach(w => { const b = v.stopAt, j = b.q.findIndex(q => !q); w.later = 0;
+            if (j < 0) w.route = route(homeFrom(b, w, 25)); else { w.route = route([[w.x - 8, w.y - 8], stopStreet(b, queueAt(j))[0]]); w.stay = true; w.line = b; b.q[j] = w; } w.s = 0; });
+        v.board = null;
+    }
     function buses(info, minutes, off) {
         const gap = headway(info.hour, off);
         BUS.forEach((b, i) => {
-            if (!gap) { lastBus[i] = null; return; }
+            if (!gap) {                                      // 末班車過了：還在等的人走回店門口散去
+                lastBus[i] = null;
+                b.q.forEach((w, j) => { if (!w) return; b.q[j] = null; w.line = null; w.stay = false; w.route = route(homeFrom(b, w, queueAt(j))); w.s = 0; });
+                return;
+            }
             const slot = Math.floor(minutes/gap + i*.5);
-            if (lastBus[i] === null) { lastBus[i] = R() < .5 ? slot - 1 : slot; }        // 剛打開頁面，有一半機會正好有車進來
+            if (lastBus[i] === null) {                       // 剛打開頁面：先有人在等，外圈那站馬上有車進來
+                lastBus[i] = i ? slot : slot - 1;
+                for (let n = riders(info).line; n > 0; n--) { const w = joinQueue(b, null, {carry:load(R() < .7)}); if (w) { w.s = w.route.len - .01; w.fade = 1; } }
+            }
             if (slot === lastBus[i]) return;
             lastBus[i] = slot;
-            const busy = info.open ? Math.min(1.2, info.crowd) : 0, up = Math.round(R()*3*busy), off2 = Math.round(span(.5, 3.6)*busy);
-            // 要搭車的人先走到站牌等
-            const waiting = Array.from({length:up}, (_, j) => walk([DOOR_OUT, ...stopWalk(b).reverse()], {off:(j%2 ? .35 : -.35), carry:load(R() < .7), stay:true, s0:0}));
-            waiting.forEach((w, j) => { w.s = w.route.len*span(.55, .9) - j; });
-            vehicle('bus', [{r:b.stop, rest:22 + off2*3, arrive:() => {
-                for (let j = 0; j < off2; j++) { const w = walk([...stopWalk(b), DOOR_IN], {off:j%2 ? .4 : -.4}); w.s = -j*1.6; w.fade = 0; }
-            }, done:() => waiting.forEach(w => { w.stay = false; w.s = w.route.len; })}, {r:b.go}], {});
+            vehicle('bus', [{r:b.stop, rest:9, arrive:v => {
+                const out = riders(info).off, boarders = [...b.q], on = b.q.map((w, j) => w && w.s >= w.route.len ? j : -1).filter(j => j >= 0);
+                for (let j = 0; j < out; j++) {              // 先下後上
+                    const side = b.side, a = fountainRoom(info) && R() < .4 ? 'park' : '', w = a ? null : walk([doorAt(b, 26.9), ...stopWalk(b, 26.6), DOOR_IN], {off:j%2 ? .75 : .3});
+                    if (w) { w.s = 0; w.wait = true; w.later = j*1.5; } else goFountain([doorAt(b, 26.9), ...stopStreet(b, 26.6), [side*1.2, 64], [side*1.2, 52.5]], side*12, 1, j*1.5);
+                }
+                on.forEach((j, n) => { const w = b.q[j]; b.q[j] = null; w.line = null; w.stay = false; w.later = out*1.5 + 1 + n*1.4; w.route = route([[w.x - 8, w.y - 8], ...(n || j ? [doorAt(b, 24.2 + .35).map((c, q) => c + (q ? (b.side < 0 ? .5 : -.5) : 0))] : []), doorAt(b, 24.2)]); w.s = 0; });
+                v.board = on.map(j => boarders[j]); v.stopAt = b;
+                v.rest = 6 + out*1.5 + on.length*1.4 + (on.length ? 3 : 0) + (on.length > 3 ? 2 : 0);
+            }}, {r:b.go}], {});
         });
+    }
+
+    /* ---------- 噴水池周圍（擁有者 2026-12-31）：有人坐、有人拍照、有人看水、有人散步 ---------- */
+    const FZ = 40, pol = (a, r) => [r*Math.sin(a*D), FZ + r*Math.cos(a*D)], LANE = 9.6;
+    const spots = [];                                        // at 站的地方、face 看哪裡、sit 坐下時身體的位置
+    for (const s of [1, -1]) {
+        for (const a of [22, 45, 68, 91, 114, 137, 158]) spots.push({kind:'sit', two:[0, 5.2].map(d => ({at:pol(s*(a + d), 7.6), sit:pol(s*(a + d), 7.15), up:.0, face:pol(s*(a + d), 14), a:s*(a + d)}))});
+        for (const a of [34, 57, 80, 103, 126, 149]) spots.push({kind:'look', two:[0, 4.6].map(d => ({at:pol(s*(a + d), 8.0), face:[0, FZ], a:s*(a + d)}))});
+        for (const a of [48, 71, 94, 117]) spots.push({kind:'snap', two:[{at:pol(s*a, 11.3), face:pol(s*a, 5), a:s*a, pose:'snap'}, {at:pol(s*(a - 1.5), 8.25), face:pol(s*a, 12), a:s*(a - 1.5), pose:'wave'}]});
+        for (const z of [20.5, 58.5]) spots.push({kind:'bench', z, two:[.42, -.42].map(d => ({at:[s*3.05, z + d], sit:[s*3.47, z + d], up:-.02, face:[0, z + d], a:s*(z < 40 ? 172 : 8), via:[s*1.5, z + d]}))});
+    }
+    const groups = [];
+    // 沿著噴水池外的步道走最近的那一邊
+    const round = (a, b) => { const d = ((b - a + 540) % 360 + 360) % 360 - 180, n = Math.max(1, Math.ceil(Math.abs(d)/10)); return Array.from({length:n + 1}, (_, i) => pol(a + d*i/n, LANE)); };
+    const fountainGoal = info => { const h = info.hour, day = h >= 9 && h < 18 ? 1 : h < 20.5 ? .75 : h < 22 ? .45 : 0; return h < 9 || !info.open ? 0 : Math.round(24*day*Math.max(.55, Math.min(1.1, info.crowd))*(info.rain > .5 ? .12 : 1)); };
+    const people = () => groups.reduce((n, g) => n + g.m.length, 0), fountainRoom = info => info.open && !(info.rain > .5) && people() < fountainGoal(info) + 3;
+    function spotFor(n, wet, full) {                       // full：手上拿著東西，不能舉手機
+        const free = spots.filter(s => !s.used && !(wet && s.two[0].sit) && !(full && s.kind === 'snap')), kinds = ['sit', 'sit', 'snap', 'snap', 'look', 'bench'].filter(k2 => free.some(s => s.kind === k2)); if (!kinds.length) return null;
+        const kind = pick(kinds), s = pick(free.filter(q => q.kind === kind)); s.used = true; return s;
+    }
+    const near = (p, from) => p.via ? [from, p.via, p.at] : [from, p.at];
+    // a0：從步道哪個角度進來
+    function goFountain(from, a0, n, later = 0, o = {}) {
+        const loop = R() < .22, s = loop ? null : spotFor(n, wetNow), g = {m:[], state:'walk', s, more:R() < .45 ? 1 : 0, t:0, a:a0};
+        for (let i = 0; i < n; i++) {
+            const p = s && s.two[i]; let pts;
+            if (!p) pts = [...from, ...round(a0, a0 + (a0 > 0 ? -1 : 1)*170), ...round(a0 + (a0 > 0 ? -1 : 1)*170, a0 + (a0 > 0 ? -1 : 1)*340)];
+            else if (p.via) pts = s.z < 40 === Math.abs(a0) > 90 ? [...from, p.via, p.at] : [...from, ...round(a0, p.a), p.via, p.at];
+            else pts = [...from, ...round(a0, p.a), p.at];
+            const w = walk(pts, {off:i ? .62 : 0, group:g, spot:p, likes:pick(['phone', 'phone', 'book', '']), ...o, ...(o.looks ? o.looks[i] : {})}); if (p && p.pose === 'snap') w.carry = ''; w.later = later + i*.25; if (i) w.speed = g.m[0].speed; g.m.push(w);
+        }
+        g.loop = loop || !s; g.a = s ? s.two[0].a : a0 + (a0 > 0 ? -1 : 1)*340; groups.push(g); return g;
+    }
+    function leaveSpot(g, info) {
+        const cur = g.m.map(w => w.spot), old = g.s; if (old) old.used = false; g.s = null;
+        const angle = i => cur[i] ? cur[i].a : Math.atan2(g.m[i].x - 8, g.m[i].y - 8 - FZ)/D;      // 每個人從自己站的角度出發
+        const out = i => { const p = cur[i]; return !p ? [[g.m[i].x - 8, g.m[i].y - 8]] : p.via ? [p.at, p.via] : [p.at, pol(p.a, LANE)]; };
+        if (g.more && info.open && !(info.rain > .5)) {      // 換個地方再待一下，例如拍完照坐一會
+            g.more--; const s = spotFor(g.m.length, wetNow, g.m[0].carry); if (s) { g.loop = false; if (s === old) old.used = true; g.s = s; g.state = 'walk';
+                g.m.forEach((w, i) => { const p = s.two[i]; w.spot = p; w.pose = ''; w.dh = 0; w.route = route([...out(i), ...round(angle(i), p.a), ...(p.via ? [p.via, p.at] : [p.at])]); w.s = 0; w.later = i*.25; }); g.a = s.two[0].a; return; }
+        }
+        // 走掉：多半進店裡，有些去搭公車
+        const b = pick(BUS), toBus = R() < .35 && headway(info.hour);
+        g.m.forEach((w, i) => {
+            const base = out(i), a = angle(i), side = Math.sin(a*D) < 0 ? -1 : 1; w.group = null; w.spot = null; w.pose = ''; w.act = ''; w.dh = 0; w.s = 0; w.later = i*.9; if (w.off === 0) w.off = span(-.3, .3);
+            const j = toBus ? b.q.findIndex(q => !q) : -1;
+            if (j >= 0) { w.route = route([...base, ...round(a, b.side*12), [b.side*1.2, 52.5], [b.side*1.2, 64], ...stopStreet(b, queueAt(j)).reverse()]); w.stay = true; w.line = b; b.q[j] = w; }
+            else w.route = route([...base, ...round(a, side*168), [side*1.2, 28], DOOR_IN]);
+        });
+        g.gone = true;
+    }
+    let guestDue = 0, seeded = false, wetNow = false;
+    function fountainGoers(info, dt) {
+        const goal = fountainGoal(info); wetNow = info.rain > .5;
+        if (!seeded) {                                       // 剛打開頁面就已經有人在那裡
+            seeded = true;
+            for (let t = 0; t < 30 && people() < goal*.8; t++) {
+                const g = goFountain([[1.2, 28]], 168, R() < .55 ? 2 : 1); g.t = span(5, 110);
+                g.m.forEach(w => { w.later = 0; w.s = w.route.len*(g.loop ? R() : 1); w.fade = 1; at(w.route, w.s, _a); w.x = _a[0] + 8; w.y = _a[1] + 8; });
+            }
+        }
+        if ((guestDue -= dt) <= 0) {
+            guestDue = span(5, 14);
+            if (people() < goal) { const s = R() < .5 ? 1 : -1; goFountain([DOOR_OUT, [s*1.2, 28]], s*168, R() < .55 ? 2 : 1, 0, {carry:R() < .5 ? 'cup' : ''}); }
+        }
+        for (const g of groups) {
+            if (g.state === 'walk') {
+                if (g.loop) { if (g.m.some(w => w.s > w.route.len - 1.4)) leaveSpot(g, info); continue; }      // 繞完一圈不停下來，直接接著走
+                if (!g.m.every(w => w.s >= w.route.len)) continue;
+                g.state = 'stay'; g.t = g.t || (g.s.two[0].sit ? span(50, 200) : g.s.kind === 'snap' ? span(14, 34) : span(20, 60));
+            } else if (g.state === 'stay') {
+                if (info.rain > .5 || people() > goal + 6) g.t -= dt*3;
+                if ((g.t -= dt) <= 0) g.state = 'up';
+            } else if (g.m.every(w => w.sit <= 0)) { g.t = 0; leaveSpot(g, info); }
+        }
+        for (let i = groups.length - 1; i >= 0; i--) if (groups[i].gone) groups.splice(i, 1);
     }
 
     /* ---------- 送貨、收廚餘、收垃圾：照台北時間的時刻表（擁有者 2026-12-31：模擬現實） ---------- */
@@ -386,7 +541,7 @@ window.Life105 = function (T, k) {
     /* ---------- 客人的車 ---------- */
     let carDue = 12, primed = -1;
     const goal = info => info.open ? Math.round(slots.length*Math.min(.95, .2 + .8*(info.seats === undefined ? .75 : info.seats))) : 0;
-    const park = (sl, color) => { const v = {kind:'car', parked:true, x:sl.x, z:sl.z, yaw:sl.yaw, v:0, half:2.35, color, slot:sl, stay:span(2, 30)*60, party:1 + Math.floor(R()*2.6)}; sl.car = v; cars.push(v); return v; };
+    const park = (sl, color) => { const v = {kind:'car', parked:true, x:sl.x, z:sl.z, yaw:sl.yaw, v:0, half:2.35, color, slot:sl, stay:span(.5, 10)*60, party:1 + Math.floor(R()*2.6)}; v.looks = Array.from({length:v.party}, (_, i) => look(i > 1)); sl.car = v; cars.push(v); return v; };
     function prime(info) {                                   // 剛打開頁面：先停好這個時段該有的車
         for (const s of slots) if (s.car && s.car.parked) { cars.splice(cars.indexOf(s.car), 1); s.car = null; }
         const free = slots.filter(s => !s.car);
@@ -395,28 +550,35 @@ window.Life105 = function (T, k) {
     function customers(info, dt) {
         const g = goal(info), used = slots.filter(s => s.car).length;
         if ((carDue -= dt) <= 0) {
-            carDue = span(35, 150)/Math.max(.4, Math.min(1.4, info.crowd));
+            carDue = span(22, 60)/Math.max(.4, Math.min(1.4, info.crowd));      // 擁有者 2026-12-31：要一直有客人開車來、開車走
             if (used < g) {
-                const sl = pick(slots.filter(s => !s.car)), color = pick(paint);
+                // 一邊一次只來一台，車道口才不會塞住
+                const sl = pick(slots.filter(s => !s.car && !cars.some(o => o.lot === s.s && o.legs.length === 3 && !o.parked && o.i < 2))), color = pick(paint);
+                if (!sl) { carDue = 5; return leaving(info, dt, g, used); }
                 const v = vehicle('car', [{r:sl.near}, {r:sl.come, ask:true}, {r:sl.back, back:true, done:c => {
-                    cars.splice(cars.indexOf(c), 1); const p = park(sl, color); p.stay = span(15, 40)*60;
-                    for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {off:i ? .45 : 0, child:i > 1}); w.s = -i*1.2; }
+                    cars.splice(cars.indexOf(c), 1); const p = park(sl, color); p.stay = span(4, 11)*60;
+                    if (p.party < 3 && fountainRoom(info) && R() < .35) { goFountain(lotWalk(sl), sl.s*168, p.party, 0, {looks:p.looks}); return; }      // 先去噴水池逛逛再進店
+                    for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {...p.looks[i], off:[0, .5, -.5][i], child:i > 1}); w.later = i*1.2; }
                 }}], {color, lot:sl.s, slotAt:sl}); sl.car = v;
             }
         }
+        leaving(info, dt, g, used);
+    }
+    function leaving(info, dt, g, used) {
         for (const sl of slots) {
             const c = sl.car; if (!c || !c.parked) continue;
             c.stay -= dt; if (!info.open || used > g + 1) c.stay -= dt*4;
             if (c.stay > 0 || c.calling) continue;
             c.calling = true; let left = c.party;            // 人先從店裡走回車上，都上車了才開走
             for (let i = 0; i < c.party; i++) {
-                const w = walk([DOOR_OUT, ...lotWalk(sl).reverse()], {off:i ? .45 : 0, child:i > 1, carry:i > 1 ? '' : load(R() < .8), done:() => { if (!--left) go(sl, c); }}); w.s = -i*1.2;
+                const w = walk([DOOR_OUT, ...lotWalk(sl).reverse()], {...c.looks[i], off:[0, .5, -.5][i], child:i > 1, carry:i > 1 ? '' : load(R() < .8), done:() => { if (!--left) go(sl, c); }}); w.later = i*1.2;
             }
         }
     }
     function go(sl, c) {
+        if (sl.car !== c || cars.indexOf(c) < 0) return;      // 跳過一段時間後，這台車可能已經不在了
         cars.splice(cars.indexOf(c), 1);
-        vehicle('car', [{r:sl.pull, ask:true, gate:[sl.s*66, 34, 20]}, {r:sl.off, out:true}], {color:c.color, lot:sl.s, slotAt:sl}); sl.car = null;
+        sl.car = vehicle('car', [{r:sl.pull, ask:true, gate:[sl.s*66, 34, 20], done:() => { sl.car = null; }}, {r:sl.off, out:true}], {color:c.color, lot:sl.s, slotAt:sl});      // 車開出格子才算空位
     }
 
     /* ---------- 鳥 ---------- */
@@ -553,7 +715,7 @@ window.Life105 = function (T, k) {
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
         primed = info.hour;
         if (info.calm) { draw(); return; }
-        weather(info, dt); buses(info, minutes, off); jobs(info, dt); customers(info, dt);
+        weather(info, dt); buses(info, minutes, off); lines(info, dt); fountainGoers(info, dt); jobs(info, dt); customers(info, dt);
         for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c && !c.parked && c.kind !== 'staff') drive(c, dt); }
         for (let i = cars.length - 1; i >= 0; i--) if (cars[i].gone && cars[i].kind !== 'staff') cars.splice(i, 1);
         for (const w of walkers) stroll(w, dt);
@@ -563,5 +725,5 @@ window.Life105 = function (T, k) {
         birds(info, dt, month);
         draw();
     }
-    return {root, staffRoot, dressCars, garage, update, walkers, cars, flocks, slots, plan:PLAN, get haul() { return haul; }, start, runs, useLook(f) { look = f; }, roads:{BUS, JOBS}};
+    return {root, staffRoot, dressCars, garage, update, walkers, cars, groups, BUS, flocks, slots, plan:PLAN, get haul() { return haul; }, start, runs, useLook(f) { look = f; }, roads:{BUS, JOBS}};
 };

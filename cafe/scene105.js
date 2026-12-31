@@ -794,7 +794,7 @@ function start() {
             if(state.leave===undefined){ const q=new URLSearchParams(location.search); state.leave=q.has('leave'); state.come=real && (q.has('come') || (!q.has('open') && !!window.cafeFresh?.())); }
             state.garage=!floor && !!life && life.garage.door>.02;
             // 外觀近景讓人物依三層外殼的可見狀態繪製，遠景才傳 0。
-            state.walkers=life && !floor ? life.walkers : null;
+            state.walkers=life && wide ? life.walkers : null;       // 建築和全景都要看得到園區的人
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(step,state); kitchenView?.update(calm?0:step,floor===5?3:0);
             // 架上的商品有增減，影子跟著重畫，最多一秒一次
