@@ -583,47 +583,8 @@ window.Park105 = function (T, k) {
         b.cyl(m, ux, uy + 2.08, uz, 1.82, 0.38, 0.10, 8);
     }
 
-    // 停放車輛（共用底盤與車輪減少重複材質批次，車窗與車燈併入靜態批次）
-    const carWhite = [], carGrey = [], carBlack = [], truckSpots = [];
-    // 只留最外側這兩台固定的，其他車格由 life.js 的車進進出出；兩台貨車也改成會動的
-    pushSym(carWhite, 45.1, 0.015, 38.85, -Math.PI / 2, 1);
-    const allCars = [...carWhite, ...carGrey, ...carBlack];
-    for (const [cx, cy, cz, cry] of allCars) {
-        const q = at(cx, cy, cz, cry);
-        if (T.Shape && T.ExtrudeGeometry) {
-            const glass = new T.Shape();
-            glass.moveTo(-1.55, 0.78); glass.lineTo(-1.12, 1.08); glass.quadraticCurveTo(-0.96, 1.27, -0.64, 1.27);
-            glass.lineTo(0.56, 1.27); glass.quadraticCurveTo(0.86, 1.27, 1.10, 1.08); glass.lineTo(1.55, 0.80); glass.closePath();
-            const pane = new T.ExtrudeGeometry(glass, { depth: 1.48, bevelEnabled: false, curveSegments: 5 });
-            pane.translate(0, 0, -0.74); pane.rotateY(Math.PI / 2); pane.rotateY(cry); pane.translate(cx, cy, cz);
-            b.geo('glass', pane);
-        } else q.box('glass', 0, 0.73, -0.15, 1.56, 0.36, 1.80);
-        q.box('light', 0, 0.46, 2.24, 1.42, 0.06, 0.06);
-        q.box('red', 0, 0.52, -2.24, 1.46, 0.06, 0.06);
-        for (const wx of [-0.84, 0.84]) {
-            for (const wz of [-1.42, 1.40]) {
-                if (T.CylinderGeometry) {
-                    const hub = new T.CylinderGeometry(0.18, 0.18, 0.24, 10).rotateZ(Math.PI / 2).rotateY(cry);
-                    hub.translate(cx + wx * Math.cos(cry) + wz * Math.sin(cry), cy + 0.33, cz - wx * Math.sin(cry) + wz * Math.cos(cry));
-                    b.geo('steel', hub);
-                } else q.box('steel', wx * 1.02, 0.09, wz, 0.23, 0.20, 0.36);
-            }
-        }
-    }
+    // 停車格裡的車全部由 life.js 進進出出，打烊後清空（擁有者 2027-01-01：「晚上不准有車」）
 
-    // 【修正 3】送貨車輛移至兩旁卸貨格（X=-17.75 與 X=+18.15, Z=-32.0，完全遠離 x:-11～11、z:-30～-8 視線廊道）
-    for (const [tx, ty, tz, try0] of truckSpots) {
-        const q = at(tx, ty, tz, try0);
-        q.box('black', 0, 0.26, -0.2, 2.20, 0.18, 6.40);
-        q.box('glass', 0, 1.22, 2.96, 1.92, 0.62, 0.06);
-        q.box('light', 0, 0.58, 2.97, 1.75, 0.08, 0.05);
-        q.box('red', 0, 0.52, -3.10, 1.95, 0.08, 0.05);
-        for (const wx of [-1.02, 1.02]) {
-            for (const wz of [-1.95, 2.10]) {
-                q.box('black', wx, 0.0, wz, 0.26, 0.52, 0.76);
-            }
-        }
-    }
 
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
@@ -827,43 +788,6 @@ window.Park105 = function (T, k) {
     many('ev-charger', c => {
         c.box('white', 0, 0.06, 0, 0.22, 1.22, 0.14);
     }, evSpots);
-
-    // 極簡電動轎車：固定車與 life.js 共用同一套尺寸輪廓；原有底盤／車身批次不變。
-
-    const carProfile = (glass = false) => {
-        const s = new T.Shape();
-        if (glass) {
-            s.moveTo(-1.55, 0.79); s.lineTo(-1.10, 1.08); s.quadraticCurveTo(-0.92, 1.29, -0.60, 1.29);
-            s.lineTo(0.58, 1.29); s.quadraticCurveTo(0.88, 1.28, 1.10, 1.08); s.lineTo(1.55, 0.79); s.closePath();
-        } else {
-            s.moveTo(-2.22, 0.24); s.lineTo(-1.85, 0.24); s.lineTo(-1.85, 0.34); s.absarc(-1.42, 0.34, 0.43, Math.PI, 0, true);
-            s.lineTo(0.97, 0.34); s.absarc(1.40, 0.34, 0.43, Math.PI, 0, true);
-            s.lineTo(2.22, 0.26); s.lineTo(2.08, 0.62); s.lineTo(1.55, 0.79); s.lineTo(-1.55, 0.79); s.lineTo(-2.10, 0.60); s.closePath();
-        }
-        const width = glass ? 1.62 : 1.84;
-        const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false, curveSegments: 5 });
-        g.translate(0, 0, -width / 2); g.rotateY(Math.PI / 2); return g;
-    };
-    many('car-base', c => {
-        c.box('black', 0, 0.24, 0, 1.46, 0.18, 3.10);
-        if (T.Shape && T.ExtrudeGeometry) c.geo('black', carProfile(true));
-        else c.box('black', 0, 1.0, 0, 1.62, 0.42, 2.85);
-        for (const wx of [-0.84, 0.84]) for (const wz of [-1.42, 1.40]) {
-            if (T.CylinderGeometry) c.geo('black', new T.CylinderGeometry(0.30, 0.30, 0.22, 14).rotateZ(Math.PI/2).translate(wx, 0.30, wz));
-            else c.box('black', wx, 0.0, wz, 0.22, 0.36, 0.60);
-        }
-    }, allCars);
-    const makeCarBody = bodyMat => c => {
-        if (!T.Shape || !T.ExtrudeGeometry) { c.round(bodyMat, 0, 0.18, 0, 1.84, 0.54, 4.52, 0.32); c.box('glass', 0, 0.98, -0.03, 1.62, 0.42, 2.85); c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18); return; }
-        c.geo(bodyMat, carProfile(false));
-        c.box(bodyMat, 0, 1.31, -0.03, 1.68, 0.06, 1.18);
-        for (const x of [-0.80, 0.80]) for (const z of [-1.15, 1.12]) c.box(bodyMat, x, 1.03, z, 0.055, 0.48, 0.07);
-    };
-    many('car-white', makeCarBody('white'), carWhite);
-    for (const [x, y, z, yaw] of carWhite) at(x, y, z, yaw).box('red', 0, 0.59, -2.211, 1.22, 0.045, 0.018);
-
-    // 後勤電動廂型貨車（1 批，底盤輪胎與玻璃燈具併入靜態批次）
-
 
     // 園區路燈（1 批，發光燈片併入靜態 light）
     many('street-light', c => {

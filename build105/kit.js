@@ -110,7 +110,7 @@ window.Kit105 = function (T) {
     /* 環河：從 12 點鐘分兩邊流到 6 點鐘。淺灘看得到河床，中間深，水紋順著流、岸邊碎浪、下雨有雨圈、晚上映燈 */
     mat.river = new T.MeshStandardMaterial({color:0xffffff, roughness:.34, metalness:0});
     // 池塘沿用環河的天色、雨量與時鐘。靜水波速較慢，依當地岸線算深淺。
-    mat.water.customProgramCacheKey = () => 'pond147';
+    mat.water.customProgramCacheKey = () => 'pond150';
     mat.water.onBeforeCompile = s => waterShader(s, true);
     mat.river.onBeforeCompile = s => waterShader(s, false);
     // 12 點鐘的河口：瀑布流進環河的喇叭口，z 這個位置的半寬（公尺）。下面的水、park.js 的岸、world.js 的地形共用
@@ -125,7 +125,7 @@ window.Kit105 = function (T) {
             vec4 flowing(vec2 f, float t){ float wob = vn(vec2(f.x*.16,f.y*.5))-.5, y = f.y+wob*1.2, a = vn(vec2((f.x-t*.95)*.55,y*2.1));
                 return vec4(a, vn(vec2((f.x-t*.62)*1.25+7.,y*4.2+a*1.3)), vn(vec2((f.x-t*1.3)*.2,y*1.3+3.)), wob); }
             ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-            float glint = 0.;
+            float glint = 0.; vec3 rimGlow = vec3(0.);
             {
                 float tick = rvT * ${pond ? '0.24' : '1.0'};
                 float far = clamp(length(vSee-cameraPosition)/260.,0.,1.), e = 1.-abs(vFlow.y)/3.3;             // e：0 岸邊、1 河心
@@ -150,7 +150,7 @@ window.Kit105 = function (T) {
                 float deep = smoothstep(.02,.62,e+wob*.45), w = a*.5+b*.3+c*.2;
                 vec3 bed = mix(vec3(.30,.36,.27),vec3(.52,.54,.42),vn(stone*vec2(3.1,3.7))*(1.-far*.6));          // 河床石子
                 vec3 water = mix(vec3(.10,.52,.52),vec3(.010,.25,.38),deep);
-                ${pond ? 'bed = vec3(.045,.055,.058)*(.85+.3*vn(stone*6.)); water = mix(vec3(.030,.052,.058),vec3(.012,.026,.032),deep);' : ''}
+                ${pond ? 'bed = vec3(.045,.055,.058)*(.85+.3*vn(stone*6.)); water = mix(vec3(.075,.21,.235),vec3(.022,.105,.135),deep);' : ''}
                 vec3 k = mix(mix(bed,water,.42),water,smoothstep(0.,.42,deep));
                 k *= .82+.42*w; k += vec3(.10,.17,.17)*smoothstep(.60,.78,w)*(.5+.5*deep)*${pond ? '.08' : '1.'};                       // 順流的亮紋
                 vec3 look = normalize(cameraPosition-vSee); float fres = pow(1.-clamp(look.y,0.,1.),2.6);
@@ -159,11 +159,12 @@ window.Kit105 = function (T) {
                 k = mix(k,vec3(.86,.93,.93),(1.-smoothstep(lap*.4,lap+.035,e))*${pond ? '.0' : '.62'});                             // 岸邊碎浪
                 k = mix(k,vec3(.86,.93,.93),smoothstep(.72,.92,b*.6+a*.4)*${pond ? '.0' : '.22'}*smoothstep(.1,.4,e));             // 河心偶爾的白花
                 k = mix(k,vec3(.90,.97,.98),foot*(.25+.75*smoothstep(.30,.62,a*.5+b*.5)));                            // 瀑布腳下的水花，往外漸漸散掉
+                ${pond ? 'rimGlow = rvNight*(.75+.5*w)*(vec3(.30,.62,.66)*exp(-e*4.2)+vec3(.015,.075,.09));      // 晚上石緣下的水中燈，看得出是水' : ''}
                 glint = ${pond ? '.25' : '1.'}*smoothstep(.80,.93,a*.42+b*.58)*(1.-rvNight)*(1.-rvRain)*(1.-far*.5);
                 if (rvRain>.01) { vec2 q=vSee.xz*1.7, i=floor(q); float r=h2(i), t=fract(rvT*(.9+r*.5)+r*7.); vec2 o=fract(q)-.5-.22*vec2(h2(i+3.)-.5,h2(i+9.)-.5);
                     k += vec3(.22)*rvRain*step(r,.35+.6*rvRain)*(1.-t)*smoothstep(.05,0.,abs(length(o)-t*.36))*(1.-far); }
                 diffuseColor.rgb = k*mix(1.,.55,rvNight);
-            }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.,.97,.88)*glint*.55;');
+            }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.,.97,.88)*glint*.55 + rimGlow;');
     };
     for (const n in mat) mat[n].name = n;
     const cache = {}, O = new T.Object3D(), flat = g => g.index ? g.toNonIndexed() : g;
