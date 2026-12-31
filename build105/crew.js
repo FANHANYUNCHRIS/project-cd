@@ -26,8 +26,8 @@ window.Crew105 = function (T, opts) {
         return pts[pts.length - 1][1];
     };
     // 二樓坐滿幾成：平常至少七成，午後最滿，八點後越晚越少
-    const SEAT_WEEKDAY = [[9, .30], [10, .70], [11.5, .72], [12.5, .80], [14, .82], [15, .85], [16.5, .80], [17.5, .72], [19, .76], [20, .70], [21, .42], [21.8, .15]];
-    const SEAT_WEEKEND = [[9, .38], [10, .74], [11, .80], [13, .86], [14.5, .90], [16.5, .90], [17.5, .82], [19, .82], [20, .72], [21, .46], [21.8, .16]];
+    const SEAT_WEEKDAY = [[9, .30], [10, .70], [11.5, .72], [12.5, .80], [14, .82], [15, .85], [16.5, .80], [17.5, .72], [19, .76], [20, .70], [21, .46], [21.8, .38], [22, .28], [22.25, 0]];
+    const SEAT_WEEKEND = [[9, .38], [10, .74], [11, .80], [13, .86], [14.5, .90], [16.5, .90], [17.5, .82], [19, .82], [20, .72], [21, .5], [21.8, .4], [22, .3], [22.25, 0]];
     // 一樓進門的多寡，1 是平日午後
     const DOOR_WEEKDAY = [[9, .7], [10, .5], [11.5, .65], [12.3, 1], [13.5, .8], [15, 1], [16.5, .8], [18, 1], [19.5, .6], [21, .3], [21.8, .1]];
     const DOOR_WEEKEND = [[9, .5], [10.5, .85], [12, 1], [14, 1.15], [16, 1.2], [18, 1], [19.5, .7], [21, .35], [21.8, .1]];
@@ -44,6 +44,7 @@ window.Crew105 = function (T, opts) {
         const q = {}; for (const t of lunar.formatToParts(d)) q[t.type] = t.value;
         return LUNAR[q.month + '-' + q.day] || '';          // 閏月會帶字尾，對不到就不算
     }
+    const LAST_CALL = 21.84;             // 九點五十分左右最後一位進門
     const crowd = { day: '', dow: 2, fest: '', hour: 12, seats: .8, door: 1 };
     let terraceWet = false, firstWeather = true;
     function readCrowd(st) {
@@ -55,9 +56,9 @@ window.Crew105 = function (T, opts) {
         }
         const off = crowd.dow === 0 || crowd.dow === 6 || !!crowd.fest, wet = st.rain > .6 ? 2 : st.rain > .02 ? 1 : 0, h = crowd.hour;
         let seats = curve(off ? SEAT_WEEKEND : SEAT_WEEKDAY, h) + (crowd.fest ? .03 : 0) - (crowd.dow === 1 && !crowd.fest ? .02 : 0) - wet * .03;
-        if (h >= 21.6 && h < 22) seats *= Math.max(0, (21.85 - h) * 4);          // 打烊前十幾分鐘不再進客，樓上陸續走完
         if (h >= 10 && h <= 20) seats = Math.max(.7, seats);
-        crowd.last = h >= 21.75 && h < 22; crowd.seats = Math.max(crowd.last ? 0 : .05, Math.min(.9, seats));
+        crowd.last = h >= LAST_CALL || shift.closing;          // 打烊前十分鐘不再進客，店裡的人照樣坐到自己想走
+        crowd.seats = Math.max(crowd.last ? 0 : .05, Math.min(.9, seats));
         crowd.door = curve(off ? DOOR_WEEKEND : DOOR_WEEKDAY, h) * DAY[crowd.dow] * (crowd.fest ? 1.2 : 1) * [1, .8, .6][wet];
     }
     const seatGoal = () => Math.min(30, Math.round((terraceWet ? indoorSeats : F2_SEATS.length) * crowd.seats)); // 留兩人給交替進出
@@ -1032,7 +1033,7 @@ window.Crew105 = function (T, opts) {
             if (corridor === robot) corridor = null; if (robot.timer < 0) { robot.timer = 5; kitchen.free(robot); }
             robot.yaw = turnToward(robot.yaw, -Q, dt * 4);
             robot.timer = Math.max(0, robot.timer - dt);
-            if (!robot.timer && isOpen && wantZones() && kitchen.grab(['back'], robot)) startPath(robot, ROBOT_PATHS.chargeToLoad3F, 'loading3F');   // 樓下快賣完、後場走道沒人才出發
+            if (!robot.timer && isOpen && !shift.closing && wantZones() && kitchen.grab(['back'], robot)) startPath(robot, ROBOT_PATHS.chargeToLoad3F, 'loading3F');   // 樓下快賣完、後場走道沒人才出發
         } else if (ph === 'loading3F') {
             // 看樓下缺什麼、三樓架上有多少，排好這趟要去哪幾個架子拿
             if (robot.timer < 0) robot.timer = 1.2;
@@ -1046,13 +1047,13 @@ window.Crew105 = function (T, opts) {
                 if (n > 0) { plan[key] = (plan[key] || 0) + n; robot.cargo[zone] = n; zones.push(zone); }
             }
             if (!zones.length) { robot.cargo = {}; startPath(robot, [...ROBOT_PATHS.chargeToLoad3F].reverse(), 'charging3F'); return; }
-            if ((shown3 && plan.beans && (roaster.x>7.6 && roaster.y>=8 || roaster.chef.path.some(q=>q.n==='E1'))) || !kitchen.grab(['hall'], robot)) { robot.cargo = {}; robot.timer = .5; return; }
+            if (!kitchen.grab(['hall'], robot)) { robot.cargo = {}; robot.timer = .5; return; }
             kitchen.free(robot, ['hall']);       // 師傅正在走廊上架，等他走
             robot.trip = (robot.trip || 0) + 1; robot.zones = zones; robot.got = 0; robot.at = 'load'; robot.tour = ['cakes', 'bread', 'gifts', 'beans'].filter(k2 => plan[k2]).map(key => ({ key, n: plan[key] }));
             tourOn(isOpen);
         } else if (ph === 'tour3F') {                       // 停在架子前，一個一個拿
-            const t = robot.tour[0]; robot.yaw = turnToward(robot.yaw, t && t.key === 'beans' ? Q : PI, dt * 5);
-            if (robot.timer < 0) { robot.timer = 0; robot.pick = 0; if (t && t.key !== 'beans' && kitchen.locks.roast === robot) kitchen.locks.roast = null; }
+            const t = robot.tour[0]; robot.yaw = turnToward(robot.yaw, PI, dt * 5);
+            if (robot.timer < 0) { robot.timer = 0; robot.pick = 0; }
             if (t && isOpen && t.n > 0 && robot.at === stopOf(t)) {
                 for (robot.pick += dt / Math.min(.16, 3.2 / t.n); robot.pick >= 1 && t.n > 0; robot.pick--) { const n = kitchen.take(t.key, 1); robot.got += n; live.loaded += n; t.n--; }
                 return;
@@ -1121,20 +1122,15 @@ window.Crew105 = function (T, opts) {
         return (shown1 || shown2) && guests.some(g => g.active && g.floor === 1 && !g.inLift && (approaches(r, x, y, g, near) || g.kid && approaches(r, x, y, g.kid, near - .08)));
     }
 
-    // 三樓取貨：冷藏櫃 → 麵包禮盒架 → 烘豆室的豆架，走走廊靠架子那一側
-    const KITCHEN_GOODS = { beans: 'beans', cake: 'cakes', gifts: 'gifts' }, STOPS = { load: [13.295, 5.975], cakes: [12.00, 6.60], bread: [8.65, 6.60], beans: [9.05, 8.98] };
+    // 三樓取貨：冷藏櫃 → 麵包禮盒架 → 咖啡豆架，三個都在走廊上
+    const KITCHEN_GOODS = { beans: 'beans', cake: 'cakes', gifts: 'gifts' }, STOPS = { load: [13.295, 5.975], cakes: [12.00, 6.60], bread: [8.65, 6.60], beans: [7.30, 6.60] };
     const stopOf = t => t.key === 'gifts' ? 'bread' : t.key;
     function tourOn(isOpen) {
         if (!isOpen) robot.tour = [];
         const t = robot.tour[0], to = t ? stopOf(t) : 'load';
         if (to === robot.at) { robot.phase = t ? 'tour3F' : 'loaded3F'; robot.timer = -1; return; }
-        // 烘豆師正在門口進出，等他走完才過去
-        const inDoor = shown3 && !roaster.hidden && roaster.floor === 3 && (roaster.chef.path.some(q => q.n === 'E1') || Math.hypot(roaster.x - 9.2, roaster.y - 8.28) < .9);
-        if (to === 'beans' && (inDoor || !kitchen.grab(['roast'], robot))) { robot.phase = 'tour3F'; robot.timer = 0; return; }
-        const door = [[7.25, 6.60], [7.25, 8.28], [9.05, 8.28]], path = [STOPS[robot.at]];
+        const path = [STOPS[robot.at]];
         if (robot.at === 'load') path.push([13.30, 6.60]);
-        if (robot.at === 'beans') path.push(...[...door].reverse());
-        if (to === 'beans') path.push(...door);
         if (to === 'load') path.push([13.30, 6.60]);
         path.push(STOPS[to]); robot.at = to; startPath(robot, path, t ? 'tour3F' : 'loaded3F');
     }
@@ -1475,7 +1471,9 @@ window.Crew105 = function (T, opts) {
     function goOut(m) {
         const p = m.p, path = [], at = (x, y) => path.push([x, y]);
         if (m.floor === 1) { for (const q of ROW1) if (q[0] > p.x + .2) path.push(q); }
-        path.push(...(m.floor === 1 ? DOOR1 : kitchen.exit(p)));
+        // 從後走道或倉庫那邊過來的：走靠牆那側，繞過已經在電梯前等的同事
+        const lead = m.floor === 1 ? DOOR1 : kitchen.exit(p), turn = m.floor === 3 ? lead.findIndex(q => q[0] === 12.22 && q[1] === 4) : -1, near = m.floor === 3 && p.x > 11.2 && p.x < 13.4 && p.y < 4.8 && turn < 0;
+        path.push(...(turn < 0 && !near ? lead : [...lead.slice(0, turn + 1), ...(m.slot === 1 ? [] : [[12.90, 4.62], [14.15, 4.62]])]));
         path.push((m.floor === 3 ? UP_SLOT3 : UP_SLOT)[m.slot]); return path;
     }
     const togo = m => { let at = [m.p.x, m.p.y], n = 0; for (const q of m.path) { n += Math.hypot(q[0] - at[0], q[1] - at[1]); at = q; } return n; };
@@ -1501,7 +1499,7 @@ window.Crew105 = function (T, opts) {
             const p = m.p; m.path = null; m.stage = ''; p.away = away; p.inLift = false; p.fade = 1; p.route = m.home; p.idx = 0; p.timer = m.home[0][3]; p.sit = 0; p.carry = '';
             place(p, m.floor, m.home[0], m.home[0][2] || 0); if (p.chef) kitchen.sit(p, kitchen.home(p.chef.kind).n);
         }
-        shift.garage?.set(away ? 'away' : 'home'); shift.lit = !away; shift.mode = away ? 'gone' : 'work'; shift.t = 0;
+        shift.closing = false; shift.garage?.set(away ? 'away' : 'home'); shift.lit = !away; shift.mode = away ? 'gone' : 'work'; shift.t = 0;
     }
     // 一趟電梯：三個人在門口等 → 門全開進去 → 到站門全開出來
     function runTrip(dt) {
@@ -1519,17 +1517,42 @@ window.Crew105 = function (T, opts) {
         } else if (c.phase === 'leave' && (c.t += dt) > 2 && c.men.every(m => m.p.y > 3.6 || m.p.floor !== (c.goal || 'B1'))) { c.boarding = false; corridor = null; shift.trip = null; shift.turn++; }
     }
     function callTrip(group, floor, goal) { const men = team.filter(m => m.group === group); corridor = shift.trip = { men, floor, goal, phase: 'callLift', boarding: false }; }
+    /* 十點打烊：燈還亮著、不再進客，店裡的客人各自走，全走完同事才收拾下班（擁有者 2026-12-31）。
+       樓上最晚十點十五分起身；過了 CLOSE_END 才打開頁面的，店裡已經沒人 */
+    const CLOSE_END = 22.4, stayLeft = h => Math.max(5, (22.25 - h) * 3600);
+    function startClosing(h) {
+        shift.closing = true; shift.quiet = 0;
+        for (const g of guests) if (g.active) {
+            if (g.floor === 1 && g.state === 'browsing' && rnd() < (h - 22) * 5) { freeGuestReservations(g); g.active = false; g.fade = 0; continue; }
+            if (!shift.lastCall) hurry(g, stayLeft(h));
+        }
+    }
+    // 最後點餐以後還坐著的人，各自挑一個時間走；結伴的由 seated2F 那邊帶著一起走
+    function hurry(g, left) { g.wcAt = -1; const t = 10 + rnd() * left; if (g.state === 'seated2F') g.timer = t; else if (g.left) g.left = Math.min(g.left, t); }
+    function closingDone(dt, st) {
+        if (!shown1 && !shown2) {                            // 沒在看店裡：每隔一陣子少一位
+            const here = guests.filter(g => g.active); if (!here.length) return true;
+            if ((shift.quiet -= dt) <= 0) { const g = pickOf(here); freeGuestReservations(g); g.active = false; g.fade = 0; shift.quiet = Math.max(1, (22.28 - st.hour) * 3600 / here.length); }
+        }
+        return !guests.some(g => g.active);
+    }
     function updateShift(dt, st, realOpen, calm) {
-        const s = shift, was = s.mode;
+        const s = shift, was = s.mode, late = !realOpen && !calm && st.hour >= 22 && st.hour < CLOSE_END;
+        if (st.hour < LAST_CALL || st.hour === undefined) s.lastCall = false;
+        else if (realOpen && !s.lastCall && s.booted) { s.lastCall = true; for (const g of guests) if (g.active) hurry(g, stayLeft(st.hour)); }
         if (!s.booted) {
             if (!(dt > 0) && !calm) return realOpen;
             s.booted = true;
             if (calm) settleTeam(!realOpen);
+            else if (late && !st.leave) { settleTeam(false); startClosing(st.hour); }
             else if (st.leave && !realOpen) { s.mode = 'leave'; s.t = -5; s.turn = 0; }
             else if (st.come && realOpen) { settleTeam(true); s.mode = 'come'; s.turn = 0; }
             else settleTeam(!realOpen);
         } else if (calm && (s.mode === 'leave' || s.mode === 'come')) settleTeam(!realOpen);
-        else if (!realOpen && s.mode === 'work') { s.mode = 'leave'; s.t = 0; s.turn = 0; }
+        else if (late && s.mode === 'work' && !s.closing) startClosing(st.hour);
+        else if (s.closing && realOpen) s.closing = false;
+        else if (s.closing && late && !closingDone(dt, st)) ;
+        else if (!realOpen && s.mode === 'work') { s.closing = false; s.mode = 'leave'; s.t = 0; s.turn = 0; }
         else if (!realOpen && s.mode === 'come') settleTeam(true);
         else if (realOpen && s.mode === 'gone') { s.mode = 'come'; s.t = 0; s.turn = 0; }
         else if (realOpen && s.mode === 'leave') settleTeam(false);
@@ -1567,14 +1590,12 @@ window.Crew105 = function (T, opts) {
             if (team.every(m => m.stage === 'work')) s.mode = 'work';
             else if (s.t > 420) settleTeam(false);
         }
-        return realOpen && s.mode === 'work';
+        return (realOpen || s.closing) && s.mode === 'work';
     }
     // 三樓走道的路口一次給一個人用，記下誰正在用哪個路口
     const passages = new Map();
     function passageBusy(p) {
         const path=p.chef.path;
-        // 補貨機器人在豆架前時，烘豆師先等
-        if(p===roaster && path[0].n==='E1' && robot.floor===3 && (robot.at==='beans' || robot.x<9.6 && robot.y>7.7)) return true;
         if(p.chef.step?.at==='store' && path[0].n==='H1' && chefRoom.some(o=>o!==p && o.chef && !o.hidden &&
             o.floor===3 && o.x>=12 && o.y<6.5 && (o.chef.node==='C2' || o.chef.path.some(q=>q.n==='HX')))) return true;
         // 走過路口或離開三樓的人把路口還回來
@@ -1700,6 +1721,7 @@ window.Crew105 = function (T, opts) {
         const stay = (8 + rnd() * 14) * 60 / PACE;
         g.act = pickAct(g, !!mate || g.party > 0 && rnd() < .8); g.timer = Math.max(8, stay * (passed ? rnd() : 1));
         g.wcAt = rnd() < .3 ? g.timer * (.25 + rnd() * .6) : -1;     // 剩多少時間時去
+        if (crowd.last) { g.state = 'seated2F'; hurry(g, Math.max(5, (22.25 - crowd.hour) * 3600)); }
     }
     let parties = 1;
 
@@ -1854,7 +1876,7 @@ window.Crew105 = function (T, opts) {
     // 只看一樓很久再切回來，先在剛顯示的空位補足底數，之後一律從電梯進場。
     let shown2 = false, shown1 = false;
     function restoreDiningRoom() {
-        const goal = seatGoal(); let n = upstairs();
+        let n = upstairs(); const goal = shift.closing ? Math.min(n, seatGoal()) : seatGoal();      // 打烊後只會少不會多
         for (const g of guests) if (n > goal && g.active && g.state === 'seated2F' && !(terraceWet && g.seatIdx >= indoorSeats)) { freeGuestReservations(g); g.active = false; g.fade = 0; n--; }
         const put = (g, si, party) => {
             const seat = F2_SEATS[si];
@@ -2120,7 +2142,7 @@ window.Crew105 = function (T, opts) {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if ((g.timer -= dt) <= 0) {
                 // 2 樓可見且有空位時，要內用的端托盤搭客梯上去；外帶蛋糕的提蛋糕盒，買架上商品的提購物袋
-                const wantUp = vis2 && upstairs() < seatGoal() + 1 && g.plan === 'dine' && !g.items && !g.kid;
+                const wantUp = vis2 && !crowd.last && upstairs() < seatGoal() + 1 && g.plan === 'dine' && !g.items && !g.kid;
                 const si = wantUp ? reserveBalancedSeat2F(g.id) : -1;
                 if (si >= 0) {
                     g.seatIdx = si;
@@ -2266,7 +2288,7 @@ window.Crew105 = function (T, opts) {
         kitchen.dock.late = st.hour >= 20; kitchen.tick(isCalm ? 0 : step, isOpen);
         if (!vis[2] && !isCalm) away2 += step;
         if (!vis[1] && !vis[2] && !vis[3] && !moving) {
-            shown1 = shown2 = false; root.visible = false; if (!isCalm) updateCourier(step, isOpen, false);
+            shown1 = shown2 = false; root.visible = false; if (!isCalm) updateCourier(step, isOpen && !shift.closing, false);
             if (st.walkers && st.walkers.length) {           // 全景：店裡看不到，但園區裡走動的人要畫
                 root.visible = true; if (!isCalm) clock += step;
                 for (const p of pools) p.reset();
@@ -2313,7 +2335,7 @@ window.Crew105 = function (T, opts) {
         }
 
         // 剛切到二樓、剛開頁面或時間被調過，先補到這個時段該有的人數
-        if (vis[2] && !shown2 && away2 > 20) {
+        if (vis[2] && !shown2 && away2 > 20 && !shift.closing) {
             const swap = Math.min(.85, away2 / 480);
             for (const g of guests) if (g.active && g.state === 'seated2F' && rnd() < swap) { justLeft = [g.seatIdx, ...justLeft].slice(0, 5); freeGuestReservations(g); g.active = false; g.fade = 0; }
         }
@@ -2342,7 +2364,7 @@ window.Crew105 = function (T, opts) {
             if (onDuty(team.find(m => m.p === barista))) updateHelper(moveDt);
             if (onDuty(team.find(m => m.p === cashier))) updateCashier(moveDt);
             updateRobot(moveDt, isOpen);
-            updateCourier(moveDt, isOpen, true);
+            updateCourier(moveDt, isOpen && !shift.closing, true);
             updateBin(moveDt, isOpen);
             updateStaffLift(moveDt);
             if (vis[2]) updateCleaner(moveDt, isOpen);
@@ -2351,7 +2373,7 @@ window.Crew105 = function (T, opts) {
             if (isOpen && (vis[1] || vis[2])) {
                 let activeCount = 0;
                 for (let i = 0; i < guests.length; i++) if (guests[i].active) activeCount++;
-                if (vis[2] && (liftTimer -= moveDt) <= 0 && upstairs() < seatGoal() && activeCount < MAX_GUESTS - 9 &&
+                if (vis[2] && !crowd.last && (liftTimer -= moveDt) <= 0 && upstairs() < seatGoal() && activeCount < MAX_GUESTS - 9 &&
                     lift.level === 1 && lift.target === 1 && !lift.open && !lift.lock && !riders().length) {   // 從停在一樓的空車廂上來
                     // 一次上來二到四位
                     for (let n = Math.min(1 + Math.floor(rnd() * 4), seatGoal() + 1 - upstairs()), i = 0, pair = 0; i < n; i++) {

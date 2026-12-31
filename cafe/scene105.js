@@ -291,11 +291,11 @@ function start() {
     const reset = () => {
         focused=null; wheelGoal=null; dirty=true;
         camera.clearViewOffset();
-        az = floor === 3 ? .52 : 0;
-        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .34 : .12;
-        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : 0);
+        az = 0;
+        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .42 : .12;
+        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : floor===3 ? 130 : 0);        // 全景：遠處正面，店在正中間，看得到整條山路（擁有者 2026-12-31）
         base = Math.max(1,1/camera.aspect);
-        distance = floor===3 ? 720 : 66*base;
+        distance = floor===3 ? 700 : 66*base;
         if (room()) {
             // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
             const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;

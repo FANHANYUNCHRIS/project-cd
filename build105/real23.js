@@ -26,11 +26,13 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
         const finish=B1 ? finishGarage?.() : null;
         for (const d of list) {
             const q = new Uint16Array(buf, at + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
+            // 三樓走廊原本的三個櫃子改成咖啡豆架（kitchen.js 畫豆子）：把模型裡那三個櫃子的面拿掉
+            const I = new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni), keep = key !== 'F3' || d.g === 'shell' ? I : I.filter((v, j) => { const a = j - j % 3; for (let q = 0; q < 3; q++) { const p = I[a + q]*3; if (P[p] < -1.32 || P[p] > -.085 || P[p + 2] < -2.42 || P[p + 2] > -1.82) return true; } return false; });
             const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
             if (finish && d.m==='floor') joinDeck(P);
             g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
             if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
-            g.setIndex(new T.BufferAttribute(new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni),1)); g.computeBoundingSphere();
+            g.setIndex(new T.BufferAttribute(keep,1)); g.computeBoundingSphere();
             if (/^car/.test(d.g)) {
                 const parts=fleet[d.g[3]-1];
                 if (finish && d.g==='car1' && d.m==='black') {

@@ -345,8 +345,10 @@ window.Life105 = function (T, k) {
     let lastBus = [null, null];
     const headway = (h, off) => h < 6 || h >= 23 ? 0 : h >= 20 ? 6 : off ? 5 : (h >= 7 && h < 9) || (h >= 17 && h < 19) ? 4 : 5;
     /* 上下車人數（擁有者 2026-12-31：幫我決定）：跟著店裡的人潮走。白天來的比走的多，傍晚六點後慢慢反過來，打烊前只有人上車 */
+    /* 打烊後店裡的人慢慢散：十點整是 1，十點十六分變 0（擁有者 2026-12-31：開車的走去開車，其他人搭公車，最後停車場是空的） */
+    const EMPTY = 22.27, ebb = info => info.open ? 1 : info.hour >= 22 && info.hour < EMPTY ? (EMPTY - info.hour)/(EMPTY - 22) : 0;
     const riders = info => {
-        const c = info.open ? Math.max(.35, Math.min(1.2, info.crowd)) : 0, late = Math.min(1, Math.max(0, (info.hour - 17)/4)), wet = pour ? .6 : wetNow ? .85 : 1;
+        const c = info.open ? Math.max(.35, Math.min(1.2, info.crowd)) : ebb(info) ? .6 : 0, late = Math.min(1, Math.max(0, (info.hour - 17)/4)), wet = pour ? .6 : wetNow ? .85 : 1;
         return { off:info.hour >= 21.5 ? 0 : Math.round(span(1.6, 4.6)*c*(1.15 - .75*late)*wet), line:Math.round((2 + 3*late)*c*wet + (c ? 1 : 0)) };
     };
     // 每站前門排隊：第一個離車門最近，後面的往後站。車中間的門下車
@@ -441,6 +443,9 @@ window.Life105 = function (T, k) {
         g.loop = loop || !s; g.a = s ? s.two[0].a : a0 + (a0 > 0 ? -1 : 1)*340; groups.push(g); return g;
     }
     function leaveSpot(g, info) {
+        // 打烊了不再進店，都去搭公車；站牌排滿就再坐一下
+        const home = !info.open && headway(info.hour) ? BUS.filter(b => b.q.filter(q => !q).length >= g.m.length) : null;
+        if (home && !home.length) { g.t = 20; if (!g.loop) g.state = 'stay'; return; }
         const cur = g.m.map(w => w.spot), old = g.s; if (old) old.used = false; g.s = null;
         const angle = i => cur[i] ? cur[i].a : Math.atan2(g.m[i].x - 8, g.m[i].y - 8 - FZ)/D;      // 每個人從自己站的角度出發
         const out = i => { const p = cur[i]; return !p ? [[g.m[i].x - 8, g.m[i].y - 8]] : p.via ? [p.at, p.via] : [p.at, pol(p.a, LANE)]; };
@@ -449,7 +454,7 @@ window.Life105 = function (T, k) {
                 g.m.forEach((w, i) => { const p = s.two[i]; w.spot = p; w.pose = ''; w.dh = 0; w.route = route([...out(i), ...round(angle(i), p.a), ...(p.via ? [p.via, p.at] : [p.at])]); w.s = 0; w.later = i*.25; }); g.a = s.two[0].a; return; }
         }
         // 走掉：多半進店裡，有些去搭公車
-        const b = pick(BUS), toBus = R() < .35 && headway(info.hour);
+        const b = pick(home || BUS), toBus = home || R() < .35 && headway(info.hour);
         g.m.forEach((w, i) => {
             const base = out(i), a = angle(i), side = Math.sin(a*D) < 0 ? -1 : 1; w.group = null; w.spot = null; w.pose = ''; w.act = ''; w.dh = 0; w.s = 0; w.later = i*.9; if (w.off === 0) w.off = span(-.3, .3);
             const j = toBus ? b.q.findIndex(q => !q) : -1;
@@ -539,19 +544,25 @@ window.Life105 = function (T, k) {
     }
 
     /* ---------- 客人的車 ---------- */
-    let carDue = 12, primed = -1;
-    const goal = info => info.open ? Math.round(slots.length*Math.min(.95, .2 + .8*(info.seats === undefined ? .75 : info.seats))) : 0;
+    let carDue = 12, primed = -1, lastCars = false;
+    const goal = info => Math.round(slots.length*(info.open ? Math.min(.95, .2 + .8*(info.seats === undefined ? .75 : info.seats)) : .36*ebb(info)));
+    // 打烊：還在的車各自挑一個時間走
+    const scatter = info => { for (const s of slots) if (s.car && s.car.parked && !s.car.calling) s.car.stay = R()*Math.max(5, (EMPTY - info.hour)*3600); };
     const park = (sl, color) => { const v = {kind:'car', parked:true, x:sl.x, z:sl.z, yaw:sl.yaw, v:0, half:2.35, color, slot:sl, stay:span(.5, 10)*60, party:1 + Math.floor(R()*2.6)}; v.looks = Array.from({length:v.party}, (_, i) => look(i > 1)); sl.car = v; cars.push(v); return v; };
     function prime(info) {                                   // 剛打開頁面：先停好這個時段該有的車
         for (const s of slots) if (s.car && s.car.parked) { cars.splice(cars.indexOf(s.car), 1); s.car = null; }
         const free = slots.filter(s => !s.car);
         for (let n = goal(info) - (slots.length - free.length); n > 0 && free.length; n--) park(free.splice(Math.floor(R()*free.length), 1)[0], pick(paint));
+        if (!info.open) scatter(info);
     }
+    // 打烊後去看樓層又切回來：這段時間該走的車已經走了
+    function thin(info) { const here = slots.filter(s => s.car && s.car.parked); while (here.length > goal(info)) { const s = here.splice(Math.floor(R()*here.length), 1)[0]; cars.splice(cars.indexOf(s.car), 1); s.car = null; } }
     function customers(info, dt) {
         const g = goal(info), used = slots.filter(s => s.car).length;
+        if (!info.open || info.hour < 21.8) lastCars = false; else if (!lastCars) { lastCars = true; scatter(info); }      // 最後一批車從這時候開始陸續走
         if ((carDue -= dt) <= 0) {
             carDue = span(22, 60)/Math.max(.4, Math.min(1.4, info.crowd));      // 擁有者 2026-12-31：要一直有客人開車來、開車走
-            if (used < g) {
+            if (used < g && info.open && info.hour < 21.8) {        // 快打烊了不再有車來
                 // 一邊一次只來一台，車道口才不會塞住
                 const sl = pick(slots.filter(s => !s.car && !cars.some(o => o.lot === s.s && o.legs.length === 3 && !o.parked && o.i < 2))), color = pick(paint);
                 if (!sl) { carDue = 5; return leaving(info, dt, g, used); }
@@ -567,7 +578,7 @@ window.Life105 = function (T, k) {
     function leaving(info, dt, g, used) {
         for (const sl of slots) {
             const c = sl.car; if (!c || !c.parked) continue;
-            c.stay -= dt; if (!info.open || used > g + 1) c.stay -= dt*4;
+            c.stay -= dt; if (info.open ? used > g + 1 : !ebb(info)) c.stay -= dt*4;
             if (c.stay > 0 || c.calling) continue;
             c.calling = true; let left = c.party;            // 人先從店裡走回車上，都上車了才開走
             for (let i = 0; i < c.party; i++) {
@@ -712,7 +723,8 @@ window.Life105 = function (T, k) {
             calendarDay = day; calendarMonth = d.getUTCMonth() + 1; weekend = !(d.getUTCDay()%6);
         }
         const off = weekend, month = calendarMonth, minutes = info.now/60000;
-        if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
+        if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); else if (!info.open && !(info.hour < 22.1 && lastCars)) scatter(info); quiet = info.open; }
+        else if (!info.open && info.hour - primed > .03) thin(info);
         primed = info.hour;
         if (info.calm) { draw(); return; }
         wetNow = info.rain > .02; pour = info.rain > .6;
