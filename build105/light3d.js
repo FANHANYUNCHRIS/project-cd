@@ -4,6 +4,7 @@ window.Light3D = function Light3D(T) {
     const u = {
         cdVolume: {value:null}, cdFloor: {value:null},
         cdBounds: {value:new T.Vector2()}, cdWeights: {value:new T.Vector2(1,0)},
+        cdOrigin:{value:new T.Vector2()}, cdSpan:{value:new T.Vector2()}, cdFade:{value:.05},
         cdAmount: {value:0}
     };
     let selected = null, day = 1, lamp = 0, strength = 1;
@@ -12,7 +13,12 @@ window.Light3D = function Light3D(T) {
         const entry = key == null ? null : cache.get(key);
         u.cdVolume.value = entry?.volume || null;
         u.cdFloor.value = entry?.floor || null;
-        if (entry) u.cdBounds.value.set(entry.base, entry.height);
+        if (entry) {
+            u.cdBounds.value.set(entry.base,entry.height);
+            u.cdOrigin.value.set(entry.x0,entry.z0);
+            u.cdSpan.value.set(entry.width,entry.depth);
+            u.cdFade.value=entry.fade;
+        }
         u.cdAmount.value = entry && day+lamp>0 ? strength : 0;
     }
     function set(options={}) {
@@ -43,6 +49,9 @@ window.Light3D = function Light3D(T) {
                 h.floorOffset!==start+x*z*y*4 || bytes.byteLength!==h.floorOffset+2097152 ||
                 !Number.isFinite(h.base) || !(h.height>0 && h.height<=4.6) ||
                 pending.get(key)!==token) return false;
+            const [x0,,z0]=h.worldOrigin || [-8,h.base,-8];
+            const {width=16,depth=16,fade=.05}=h;
+            if (![x0,z0,width,depth,fade].every(Number.isFinite) || Math.min(width,depth,fade)<=0) return false;
             const volume = new T.Data3DTexture(new Uint8Array(bytes,start,x*z*y*4),x,z,y);
             const floor = new T.DataTexture(new Uint8Array(bytes,h.floorOffset),1024,1024,T.RGFormat);
             for (const t of [volume,floor]) {
@@ -51,7 +60,7 @@ window.Light3D = function Light3D(T) {
                 t.needsUpdate=true;
             }
             const old=cache.get(key);
-            cache.set(key,{volume,floor,base:h.base,height:h.height});
+            cache.set(key,{x0,z0,width,depth,fade,volume,floor,base:h.base,height:h.height});
             if (selected===key) show(key);
             old?.floor.dispose();
             old?.volume.dispose();
@@ -83,25 +92,26 @@ window.Light3D = function Light3D(T) {
                 varying vec3 cdWorld;
                 uniform highp sampler3D cdVolume;
                 uniform sampler2D cdFloor;
-                uniform vec2 cdBounds, cdWeights;
+                uniform vec2 cdBounds, cdWeights, cdOrigin, cdSpan;
+                uniform float cdFade;
                 uniform float cdAmount;
             `+shader.fragmentShader.replace('#include <lights_fragment_end>',`
                 #include <lights_fragment_end>
-                vec3 cdLocal = cdWorld.xzy + vec3(8.,8.,-cdBounds.x);
-                vec3 cdEdge = min(cdLocal,vec3(16.,16.,cdBounds.y+1.2)-cdLocal);
+                vec3 cdLocal = cdWorld.xzy - vec3(cdOrigin,cdBounds.x);
+                vec3 cdEdge = min(cdLocal,vec3(cdSpan,cdBounds.y+1.2)-cdLocal);
                 if (cdAmount>0. && min(cdEdge.x,cdEdge.y)>0. && cdEdge.z>=0.) {
                     vec3 cdN = inverseTransformDirection(normal,viewMatrix);
-                    vec3 cdUV = min(cdLocal+.10*cdN.xzy,vec3(16.,16.,cdBounds.y-.35))/vec3(16.,16.,cdBounds.y);   // 牆頂超過天花板的部分沿用最高一格，不出現亮帶
+                    vec3 cdUV = min(cdLocal+.10*cdN.xzy,vec3(cdSpan,cdBounds.y-.35))/vec3(cdSpan,cdBounds.y);   // 牆頂超過天花板的部分沿用最高一格，不出現亮帶
                     vec4 cdTex = texture(cdVolume,cdUV);
                     vec2 cdField = mix(cdTex.ga,cdTex.rb,max(0.,cdN.y))*(1.+.25*min(cdN.y,0.));
                     float cdTop = smoothstep(.85,.99,cdN.y);
                     if (cdLocal.z<.05 && cdTop>0.) {
-                        vec2 cdFine = texture2D(cdFloor,cdLocal.xy/16.).rg;
+                        vec2 cdFine = texture2D(cdFloor,cdLocal.xy/cdSpan).rg;
                         cdField = mix(cdField,cdFine,cdTop*(1.-smoothstep(.02,.05,cdLocal.z)));
                     }
                     // Upward floor faces must remain lit right at local height zero.
-                    float cdBorder = min(min(cdEdge.x,cdEdge.y),cdLocal.z+.05*cdTop);
-                    float cdFactor = mix(1.,min(1.18,pow(dot(cdField,cdWeights)*1.25,1.7)),cdAmount*smoothstep(0.,.05,cdBorder));
+                    float cdBorder = min(min(cdEdge.x,cdEdge.y),cdLocal.z+cdFade*cdTop);
+                    float cdFactor = mix(1.,min(1.18,pow(dot(cdField,cdWeights)*1.25,1.7)),cdAmount*smoothstep(0.,cdFade,cdBorder));
                     reflectedLight.indirectDiffuse *= cdFactor;
                     reflectedLight.indirectSpecular *= mix(.6,1.,cdFactor);
                     ${skip()?'':'totalEmissiveRadiance *= cdFactor;'}

@@ -195,6 +195,9 @@ function start() {
     let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
     const skin105 = {value:new T.Color()};
     const tint = new T.Color();
+    const desktopGarage=!matchMedia('(pointer:coarse)').matches;
+    const inGarage=()=>desktopGarage && floor===4;
+    let finishB1;
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
         skin105.value.setRGB(.21,.23,.27).lerp(tint.setRGB(1,.98,.95),d).multiplyScalar(1-.24*gray-.08*wetness);
@@ -202,6 +205,11 @@ function start() {
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
         else { sun.position.set(14,26,20); sun.intensity=.45*(1-.5*w.cloud); sun.color.set('#9fb4e0'); }
+        if (inGarage()) {
+            sun.intensity=0;
+            hemi.color.set(0xf8fbff);
+            hemi.intensity=2.74;
+        }
         const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); // 沿用原有霧與背景，天氣更新時才算晴空偏色。夜雨、濃霧維持原色。
         daylightHaze = d * (1 - w.cloud) * (1 - wetness) * (1 - w.fog) * (1 - gold);
         scene.fog.color.copy(sky).lerp(new T.Color('#a4dcfa'), daylightHaze).lerp(new T.Color('#ffb58a'), gold * 0.55);
@@ -250,7 +258,7 @@ function start() {
             m.emissiveIntensity = (open ? .62 : .018)*dark;
         }
         walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
-        const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = 1 - .4 * dark;
+        const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = inGarage() ? 1 : 1 - .4 * dark;
         for (const [k, v] of Object.entries(ENV_BASE)) {
             kit.mat[k].envMapIntensity = v * inEnv;
             outdoor.mat[k].envMapIntensity = v * outEnv;
@@ -260,9 +268,9 @@ function start() {
         outdoor.mat.pool.emissiveIntensity = dark;
         outdoor.mat.pool.opacity = .32*dark;
         pools.visible = dark > .01;
-        studio?.set({day:1-dark,lamp:open ? 1 : 0});
+        studio?.set(inGarage() ? {day:1,lamp:1} : {day:1-dark,lamp:open ? 1 : 0});       // 地下室不分日夜
         glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
-        renderer.shadowMap.needsUpdate = true;
+        renderer.shadowMap.needsUpdate = !inGarage();
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
@@ -348,13 +356,22 @@ function start() {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
     }
+    if (desktopGarage) for (const m of garage.values()) {
+        glow?.patch(m);
+        if (m.name==='light') m.emissiveIntensity=1.6;
+    }
     const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
     if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
     function show(n, byZoom=false) {
         // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
         const widening = byZoom && floor===0 && n===3;
         const previous = wheelGoal ?? distance;
+        const wasGarage=inGarage();
         floor = n;
+        if (wasGarage!==inGarage()) {
+            finishB1?.select(inGarage());
+            light();
+        }
         reflectInside?.(!!room() && n!==4);
         if (!widening) {
             reset();
@@ -366,7 +383,7 @@ function start() {
             g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
         }
         more?.show(room());
-        if (glow) { const k = floor === 4 ? null : room();
+        if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
             if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=2').then(() => { dirty = true; }); }
             glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
@@ -379,9 +396,9 @@ function start() {
         const span=room()?20:98;
         Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
         sun.shadow.camera.updateProjectionMatrix();
-        sun.castShadow = level<3;
+        renderer.shadowMap.enabled=sun.castShadow=level<3;       // 地下室只把太陽亮度歸零，不關陰影開關，免得所有材質重編
         pinsEl.replaceChildren(...(boxes[n]||[]).map(i=>i.button));
-        renderer.shadowMap.needsUpdate = true;
+        renderer.shadowMap.needsUpdate = !inGarage();
         grace=1; frames=elapsed=locked=0;
         return true;
     }
@@ -551,9 +568,9 @@ function start() {
     }
     function quality(){
         document.body.dataset.level=level;
-        renderer.shadowMap.enabled=sun.castShadow=level<3;
+        renderer.shadowMap.enabled=sun.castShadow=level<3;       // 地下室只把太陽亮度歸零，不關陰影開關，免得所有材質重編
         renderer.shadowMap.autoUpdate=false;
-        renderer.shadowMap.needsUpdate=true;
+        renderer.shadowMap.needsUpdate=!inGarage();
         sun.shadow.map?.dispose(); sun.shadow.map=null;
         sun.shadow.mapSize.setScalar(LEVEL[level].map);
         size();
@@ -598,7 +615,26 @@ function start() {
         });
     }
     if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
-    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+    function finishGarage(){
+        if (!desktopGarage || !surface) return null;
+        finishB1=surface.garageFinish(kit.mat,studio,envRT.texture,glow);
+        finishB1.select(inGarage());
+        return finishB1;
+    }
+    async function prepareGarage(near,fleet){
+        // Warm only the downloaded meshes, before replacing the visible low-detail model.
+        const group=new T.Group();
+        group.add(near);
+        const seen=new Set();
+        for (const parts of fleet) for (const [g,m] of parts) if (!seen.has(m)) {
+            seen.add(m);
+            group.add(new T.InstancedMesh(g,m,1));
+        }
+        try { await renderer.compileAsync(group,camera,scene); }
+        catch (e) { console.warn('B1 compileAsync',e); }
+        finally { group.remove(near); for (const o of group.children) o.dispose(); }
+    }
+    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,finishGarage,prepareGarage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:desktopGarage && use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
@@ -769,7 +805,7 @@ function start() {
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
             life.update(step,lively);
             const gate=shell.surface.userData.door, up=life.garage.door;       // 車庫門往上捲
-            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=true;}
+            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=!inGarage();}
             park.userData.fountain?.update(calm?0:step,undefined,dark);
             outdoor.river.night.value=dark; outdoor.river.sky.value.copy(tint);
         }

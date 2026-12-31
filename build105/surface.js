@@ -85,7 +85,9 @@ roughnessFactor = mix(roughnessFactor,.51,sfS);
 ` + grain('.0026','.55','.18','.048') + `
 #endif`
     };
-    function inject(s,kind) {
+    function inject(s,kind,tinted) {
+        const effect=tinted ? rim + `
+diffuseColor.a = mix(diffuseColor.a,.94,sfRim*sfStrength);` : effects[kind];
         const steel = kind === 'steel', detail = kind !== 'glass' && kind !== 'ceramic';
         const vars = steel ? '\nvarying vec3 sfRanks;' : '';
         s.uniforms.sfStrength = strength;
@@ -99,7 +101,8 @@ sfPos = instanceMatrix*sfPos;
 sfWorld = (modelMatrix*sfPos).xyz;
 ${steel ? 'sfRanks = grain105;' : ''}`);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '$&\n'+common+vars)
-            .replace('#include <normal_fragment_maps>', '$&\n'+(detail ? project : '')+effects[kind]+(detail ? bump : ''));
+            .replace('#include <normal_fragment_maps>', '$&\n'+(detail ? project : '')+effect+(detail ? bump : ''));
+
         if (kind === 'fabric' || kind === 'glass') {
             const light = kind === 'fabric' ? 'diffuseColor.rgb*.024' : 'totalSpecular*.85';
             s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
@@ -116,10 +119,10 @@ ${steel ? 'sfRanks = grain105;' : ''}`);
             patched.set(m,state);
             m.onBeforeCompile = function(s,...args) {
                 compile.call(this,s,...args);
-                inject(s,state.kind);
+                inject(s,state.kind,m.name==='carGlass');
             };
             m.customProgramCacheKey = function(...args) {
-                return key.apply(this,args)+'|surface105-v1|'+state.kind+'|'+state.source;
+                return key.apply(this,args)+'|surface105-v1|'+state.kind+'|'+state.source+(m.name==='carGlass'?'|tinted':'');
             };
         }
         if (state.kind !== kind) {
@@ -201,5 +204,49 @@ if (sfActive > 0.) {
             for (const [m,original] of maps) m.envMap=enabled?studio.texture:original;
         };
     }
-    return {patch,extra,reflections,set(value){if (Number.isFinite(value)) strength.value = Math.min(1,Math.max(0,value));}};
+    // Shared only by the detailed garage and its fleet. Clone before installing shader hooks.
+    function garageFinish(mat,studio,outside,glow) {
+        const cars={}, equipment={}, reflective=[];
+        function make(base,name,color,roughness,metalness,kind,power=0) {
+            const m=mat[base].clone();
+            m.name=name;
+            m.color.set(color);
+            m.roughness=roughness;
+            m.metalness=metalness;
+            m.emissiveIntensity=0;       // 店裡的材質晚上會自己補亮，複製過來要關掉
+            if (power) {
+                m.envMapIntensity=power;
+                reflective.push(m);
+            }
+            patch(m,kind);
+            return glow ? glow.patch(m) : m;
+        }
+        cars.white=make('white','carPaintWhite',0xe7e9ec,.145,.24,'ceramic',.85);
+        cars.paint=make('black','carPaintBlack',0x111418,.13,.36,'ceramic',1.25);
+        cars.black=make('black','carRubber',0x191a1c,.93,0,'stone');
+        cars.black.envMap=null;
+        cars.glass=make('glass','carGlass',0x202830,.06,.12,'glass',.78);
+        cars.glass.opacity=.74;
+        cars.glass.forceSinglePass=true;
+        cars.steel=make('steel','carRim',0xd3d6db,.23,.84,'steel',.95);
+        cars.grey=make('grey','carTrim',0x858990,.29,.64,'steel',.7);
+        cars.dark=make('dark','carInterior',0x35373b,.83,0,'fabric');
+        cars.matte=make('matte','carSeat',0x282a2e,.89,0,'fabric');
+        equipment.white=make('white','garageEnamel',0xe8eaed,.29,.09,'powder',.32);
+        equipment.black=cars.black;
+        equipment.steel=make('steel','garageSteel',0xbec2c8,.34,.76,'steel',.82);
+        equipment.dark=make('dark','garagePowder',0x46494e,.57,.13,'powder');
+        equipment.grey=make('grey','garageGrey',0xabaeb3,.44,.2,'powder');
+        for (const key of ['light','screen','mirror']) {
+            const m=mat[key].clone();
+            if (key==='mirror') { m.emissiveIntensity=0; reflective.push(m); }
+            else m.emissiveIntensity=key==='light'?1.6:.5;
+            cars[key]=equipment[key]=glow ? glow.patch(m) : m;
+        }
+        const epoxy=make('stone','garageEpoxy',0xa4a7aa,.32,.04,'stone',.24);
+        return {cars,equipment,epoxy,select(inside){
+            for (const m of reflective) m.envMap=inside && studio ? studio.texture : outside;
+        }};
+    }
+    return {garageFinish,patch,extra,reflections,set(value){if (Number.isFinite(value)) strength.value = Math.min(1,Math.max(0,value));}};
 };
