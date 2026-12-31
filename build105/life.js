@@ -246,10 +246,12 @@ window.Life105 = function (T, k) {
         if (v.lot === -1 && v.i === 0 && !g.gate && !g.crossing && v.x < -56) {
             const toLine = g.r.len - v.s - 23.5;      // 停在外側車道裡等，車頭不伸進內側車道
             if (toLine < 14) {
-                if (cars.some(o => o !== v && !o.parked && !o.gone && o.x < -8 && o.x > -72 &&
+                if (cars.some(o => o !== v && !o.parked && !o.gone && o.lot === -1 && o.legs[o.i].out && o.z < 60) ||       // 正從停車場開出來的車先走
+                    cars.some(o => o !== v && !o.parked && !o.gone && o.x < -8 && o.x > -72 &&
                     o.z > 25 && o.z < 68 && Math.cos(o.yaw) < 0 && Math.abs(Math.hypot(o.x,o.z)-INNER)<1.5))
                     must = Math.min(must, toLine);
                 else if (toLine < .5) g.crossing = true;
+                else must = Math.min(must, toLine + 3);      // 沒車也先慢下來，突然有直行車才煞得住
             }
         }
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的

@@ -6,7 +6,7 @@ let sd=+process.argv[2]||1;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;retur
 const [h0,hours]=[+process.argv[3]||11,+process.argv[4]||2];
 const geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial();
 const k={mat:new Proxy({},{get:()=>mat}),builder:()=>{const group=new T.Group();const b={group,many(l,d,a){group.add(new T.InstancedMesh(geo,mat,a.length))},round(){},box(){},geo(){},done(){const g=new T.Group();g.add(new T.Mesh(geo,mat));return g}};return b},wind:{power:{value:0},time:{value:0}},river:{time:{value:0},rain:{value:0}}};
-const window={};new Function('window',fs.readFileSync(path.join(__dirname,'life.js'),'utf8'))(window);
+const window={};for(const f of['cars.js','life.js'])new Function('window',fs.readFileSync(path.join(__dirname,f),'utf8'))(window);
 const L=window.Life105(T,k),t0=Date.UTC(2026,11,26,Math.floor(h0),(h0%1)*60);
 const bad={},note=(k,v)=>{(bad[k]=bad[k]||[]).length<4&&bad[k].push(v);bad[k].n=(bad[k].n||0)+1};
 const seen={bus:0,van:0,car:0},ids=new Set(),slow=new Map();let maxC=0,maxW=0,birds=0,fl=new Set(),hits=0,overlap=0;

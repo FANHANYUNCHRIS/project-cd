@@ -467,7 +467,7 @@ function start() {
     // 只有拉遠才切換場景。放大永遠留在目前樓層或全景。
     function magnify(f, wheel=false){
         used(); dirty=true;
-        const next=T.MathUtils.clamp((wheel ? wheelGoal ?? distance : distance)*f,3,780);
+        const next=T.MathUtils.clamp((wheel ? wheelGoal ?? distance : distance)*f,3,floor===3?1500:780);
         if(wheel && !calm) wheelGoal=next;
         else { wheelGoal=null; distance=next; }
         if (f>1) {
