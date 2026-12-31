@@ -14,3 +14,6 @@ scratch/person-preview.jpg
 # 本機草稿與設計檢查紀錄，不上傳
 scratch/
 .impeccable/
+light/cache/
+light/*.npz
+light/chrome.log

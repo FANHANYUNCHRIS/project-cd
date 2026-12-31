@@ -1,0 +1,36 @@
+﻿<!doctype html><meta charset="utf-8"><body><pre id="result">pending</pre>
+<script src="../f1-real/page/three.js"></script>
+<script src="light3d.js"></script>
+<script>
+const out=document.getElementById('result');
+try {
+ const T=THREE, renderer=new T.WebGLRenderer({antialias:false});
+ renderer.setSize(256,256);
+ const gl=renderer.getContext(), scene=new T.Scene(), camera=new T.OrthographicCamera(-8,8,8,-8,.1,60);
+ camera.position.set(0,20,0); camera.up.set(0,0,-1);camera.lookAt(0,0,0);
+ scene.add(new T.HemisphereLight(0xffffff,0xffffff,2));
+ const m=new T.MeshStandardMaterial(), geom=new T.PlaneGeometry(8,16);
+ geom.rotateX(-Math.PI/2);
+ const a=new T.Mesh(geom,m); a.position.x=-4;scene.add(a);
+ const b=new T.InstancedMesh(geom,m,1);b.setMatrixAt(0,new T.Matrix4().makeTranslation(4,0,0));scene.add(b);
+ const pixels=new Uint8Array(256*256*4);
+ function draw(){
+   renderer.render(scene,camera);
+   gl.readPixels(0,0,256,256,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+   return [pixels[4*(128*256+64)],pixels[4*(128*256+192)]];
+ }
+ const before=draw(),L=Light3D(T);L.patch(m);
+ const off=draw();
+ const uniforms={};
+ m.onBeforeCompile({...T.ShaderLib.standard,uniforms},renderer);
+ const f=new T.DataTexture(new Uint8Array([80,160]),1,1,T.RGFormat);
+ f.needsUpdate=true;uniforms.cdFloor.value=f;
+ const v=new T.Data3DTexture(new Uint8Array([128,128,128,128]),1,1,1);
+ v.needsUpdate=true;uniforms.cdVolume.value=v;
+ uniforms.cdBounds.value.set(0,4.6);uniforms.cdAmount.value=1;
+ const on=draw();uniforms.cdWeights.value.set(0,1);const night=draw();
+ L.show(null);const after=draw();
+ const errors=renderer.info.programs.map(p=>p.diagnostics?.programLog || p.diagnostics?.fragmentShader?.log || '').filter(Boolean);
+ out.textContent=JSON.stringify({webgl2:renderer.capabilities.isWebGL2,before,off,on,night,after,errors,glError:gl.getError()});
+} catch(e){out.textContent=e.stack}
+</script>

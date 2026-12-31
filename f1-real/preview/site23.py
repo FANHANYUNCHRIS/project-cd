@@ -19,7 +19,6 @@ def finish(o,k):
     if item=='12' and '辦公' in name and k=='black' and d==(.48,.46,.06):return 'fabricDark'
     if item=='13' and '沙發' in name:
         if k=='grey' and d[2] in (.49,.14) or k=='white' and d==(.4,.12,.36):return 'fabric'
-        if k=='dark' and d[2]==.28:return 'fabricDark'
     return k
 # 水箱、蓋、馬桶、座圈、座蓋、洗手盆。排除旁邊的櫃體及隔板。
 WC={(.43,.17,.759),(.43,.17,.02),(.42,.42,.39),(.422,.422,.022),(.414,.414,.012),(.6,.45,.11)}
