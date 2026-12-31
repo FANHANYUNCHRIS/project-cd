@@ -1476,7 +1476,7 @@ window.Crew105 = function (T, opts) {
         { p: barista, car: 0, side: 1, back: [[11.95, 6.75], [9.90, 6.86]], idx: 2 }, { p: cashier, car: 1, side: 1, back: [[11.95, 6.75], [9.90, 6.86], [7.90, 6.86]], idx: 0 }
     ];
     team.forEach((m, i) => { m.group = i < 3 ? 0 : 1; m.slot = i % 3; m.floor = m.p.floor; m.home = m.p.route; });
-    const BAY = [4.17, 11.83, 14.33], UP_SLOT3 = [[14.50, 3.90], [13.65, 4.00], [15.00, 4.20]], UP_SLOT = [[14.50, 3.95], [14.05, 4.55], [14.95, 4.55]], B1_SLOT = [[14.50, 4.30], [13.95, 3.95], [15.05, 3.95]], CAR_SLOT = [[14.15, 1.60], [14.85, 1.60], [14.50, 2.15]];
+    const BAY = [4.17, 1.67, 8], UP_SLOT3 = [[14.50, 3.90], [13.65, 4.00], [15.00, 4.20]], UP_SLOT = [[14.50, 3.95], [14.05, 4.55], [14.95, 4.55]], B1_SLOT = [[14.50, 4.30], [13.95, 3.95], [15.05, 3.95]], CAR_SLOT = [[14.15, 1.60], [14.85, 1.60], [14.50, 2.15]];
     // 走到車頭前先往車子中間靠一點，讓開車格旁的圓柱
     const carDoor = m => { const x = BAY[m.car] + m.side * 1.2, u = BAY[m.car] + m.side * .8; return [[14.50, 6.60], [u, 13.40], [u, 14.75], [x, 15.20], [x, 17.50]]; };
     function goOut(m) {
@@ -1583,15 +1583,19 @@ window.Crew105 = function (T, opts) {
             }
             if (!s.trip && s.turn < 2 && !corridor && robot.phase === 'charging3F' && bin.phase === 'docked2F' && team.filter(m => m.group === s.turn).every(m => m.stage === 'hall' && !m.path)) callTrip(s.turn, s.turn ? 1 : 3, 0);
             if (s.trip) runTrip(dt);
-            for (let i = 0; i < 3; i++) if (team.every(m => m.car !== i || m.stage === 'car')) s.garage?.depart(i);
+            // 有人正走過車道、或電梯快到地下室，車子先不開
+            const crossing = team.some(m => m.stage === 'out') || s.trip && s.trip.phase !== 'callLift';
+            for (let i = 0; i < 3; i++) if (!crossing && team.every(m => m.car !== i || m.stage === 'car')) s.garage?.depart(i);
             if (team.every(m => m.stage === 'car') && (!s.garage || s.garage.empty())) { s.lit = false; s.mode = 'gone'; }
             else if (s.t > 420) settleTeam(true);            // 萬一卡住，不會整晚停在這
         } else if (s.mode === 'come') {
             s.t += dt;
             for (let i = 0; i < 3; i++) if (s.t > 1 + i * 9) s.garage?.arrive(i);
+            // 三台都停好才下車走過車道；旁邊車門有人就等他走開
+            const parked = !s.garage || [0, 1, 2].every(i => s.garage.at(i) === 'home');
             for (const m of team) {
                 const p = m.p;
-                if (p.away && (!s.garage || s.garage.at(m.car) === 'home')) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[4], PI); m.path = m.group ? [d[3], d[2], d[1], [13.7 + m.slot * .8, 7.4]] : [d[3], d[2], d[1], d[0], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
+                if (p.away && parked && !team.some(o => !o.p.away && o.p.floor === 'B1' && Math.hypot(o.p.x - BAY[m.car] - m.side * 1.2, o.p.y - 17.5) < 1.4)) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[4], PI); m.path = m.group ? [d[3], d[2], d[1], [13.7 + m.slot * .8, 7.4]] : [d[3], d[2], d[1], d[0], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
                 if (p.away) continue;
                 p.fade = Math.min(1, p.fade + dt * 2);
                 if (m.stage === 'car' && follow(m, dt)) { idle(p, dt, PI, 0); if (!m.near && s.turn === m.group && !s.trip) { m.near = true; m.path = [[14.50, 5.70], B1_SLOT[m.slot]]; m.wait = m.slot * 1.4; } }

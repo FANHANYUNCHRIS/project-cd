@@ -108,7 +108,7 @@ window.Life105 = function (T, k) {
     const binPool = pool('園區廚餘桶', 4, c => { c.round('dark', 0, .06, 0, .5, .82, .5, .08); c.round('green', 0, .88, 0, .53, .06, .53, .08); });
     const armPool = pool('後場柵欄', 2, c => { for (let i = 0; i < 7; i++) c.box(i%2 ? 'white' : 'red', 0, -.05, .54 + i*1.08, .12, .1, 1.08); });
 
-    /* ---------- 地下室的車（擁有者 2026-12-31：兩台一樣的箱型車、大型休旅車、跑車、小型掀背車，另外一台大型重機）：
+    /* ---------- 地下室的車（擁有者 2026-12-31：兩台一樣的箱型車、大型休旅車、跑車、小型掀背車）：
        造型在 cars.js，自己畫的、沒有品牌。跑車、休旅車、小車是員工開來的，箱型車是公司的，固定停著 ---------- */
     const staffRoot = new T.Group(); staffRoot.name = '員工的車';
     const still = new T.Group(); still.name = '固定停放'; staffRoot.add(still);
@@ -127,18 +127,13 @@ window.Life105 = function (T, k) {
         if (spots) { pool.start(); for (const [x, z, yaw] of spots) pool.put(x, -3.8 + .015, z, yaw); pool.end(); }
         return pool;
     };
+    // 車位由左到右（擁有者 2027-01-01）：大型休旅車、跑車、小型掀背車、箱型車 1、箱型車 2。改這裡要一起改 crew.js 的 BAY
     const fleet = [
         { name:'跑車', bay:4.17, side:12.9, pool:own('跑車', design.sport) },
-        { name:'大型休旅車', bay:11.83, side:4.6, pool:own('大型休旅車', design.suv) },
-        { name:'小型掀背車', bay:14.33, side:4.6, pool:own('小型掀背車', design.mini) }
+        { name:'大型休旅車', bay:1.67, side:11, pool:own('大型休旅車', design.suv) },
+        { name:'小型掀背車', bay:8, side:14.2, pool:own('小型掀背車', design.mini) }
     ];
-    own('箱型車', design.van, [[1.67 - 8, 9.75, Math.PI], [0, 9.75, Math.PI]]);
-    {   // 重機：車頭朝車道，用側柱停著，微微往左倒
-        const g = new T.Group(); g.name = '大型重機'; g.position.set(-10.55, -3.785, .35); g.rotation.set(0, Math.PI/2, -.12, 'YXZ'); still.add(g);
-        for (const key in design.moto.parts) { const o = new T.Mesh(design.moto.parts[key], k.mat[look0[key] || key]); o.name = '大型重機'; o.receiveShadow = true; g.add(o); dressed.push([o, key]); }
-        const s = k.builder('重機影子'); s.box('footShade', -10.55, -3.79, .35, 2.2, .004, .55); for (const [x, z, w, d] of [[-10.45, -.35, 2.7, .05], [-10.45, 1.05, 2.7, .05], [-11.8, .35, .05, 1.45]]) s.box('lineW', x, -3.789, z, w, .004, d);       // 重機停車格的白線
-        still.add(s.done());
-    }
+    own('箱型車', design.van, [[11.83 - 8, 9.75, Math.PI], [14.33 - 8, 9.75, Math.PI]]);
     // 地下室的細緻材質載好後換上；dry＝只列出要先準備的 [幾何, 材質]
     const dressCars = (mats, dry) => { const list = []; for (const [o, key] of dressed) if (mats[key]) { if (dry) list.push([o.geometry, mats[key]]); else o.material = mats[key]; } return list; };
     // 坡道高度：頭尾 4 公尺較緩，跟 shell.js 的坡面同一組數字

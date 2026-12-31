@@ -147,26 +147,5 @@ window.Cars105 = function (T) {
             for (const k of [-1, 1]) { const o = k > 0 ? [.56, .82] : [-.82, -.56]; face('dark', 1, ...o, .58, .74, .01, 6); face('light', 1, ...o, .70, .72, .016, 6); face('light', 1, ...(k > 0 ? [.62, .72] : [-.72, -.62]), .61, .67, .016, 4); face('red', -1, ...(k > 0 ? [.87, .94] : [-.94, -.87]), .62, .98, .01, 3); b.box('steel', .03, .16, .03, k*.07, 1.12, -2.64); }
             face('dark', -1, -.92, .92, .26, .4, .014); b.box('dark', .012, 1.5, .012, 0, 1.2, -2.622); for (const k of [-1, 1]) b.sheet('glass', lin(k*.45 - .32, k*.45 + .32, 4), lin(1.3, 1.72, 3), (x, y) => [x*(1 - (y - 1.3)*.05), y, -2.625]); }});
 
-    /* 大型重機：自己設計的街車。並列雙缸、雙前叉、左右各一支排氣管；用側柱停著，所以微微往左倒 */
-    R.moto = (() => {
-        const b = maker(), F = .76, B = -.74, r = .315, steer = [0, .98, .44], axle = [0, r, F];
-        for (const [z, wide] of [[F, .13], [B, .2]]) { const w = wheel(r, wide, 5, 'dark'); for (const m in w) b.add(m, w[m].clone().translate(0, r, z)); for (const s of [-1, 1]) { b.add('steel', new T.TorusGeometry(.13, .018, 8, 32).scale(1, 1, .3).rotateY(PI/2).translate(s*(wide/2 + .012), r, z)); } }
-        b.both = fn => { fn(1); fn(-1); };
-        b.both(s => { b.rod('steel', [s*.1, r, F], [s*.1, .72, .565], .024); b.rod('dark', [s*.1, .62, .615], [s*.1, 1.0, .43], .033); b.box('dark', .05, .12, .07, s*.1, r + .01, F - .01, .4); b.box('black', .035, .13, .06, s*.075, r + .1, F - .1, .5);
-            b.pipe('dark', [[s*.03, .95, .42], [s*.17, .78, .26], [s*.17, .55, .02], [s*.12, .43, -.2]], .022); b.rod('dark', [s*.12, .43, -.2], [s*.12, r, B], .034, .026); b.pipe('dark', [[s*.14, .7, .02], [s*.12, .72, -.34], [s*.06, .8, -.78]], .016);
-            b.pipe('steel', [[s*.07, .56, .3], [s*.12, .38, .36], [s*.12, .2, .2], [s*.14, .19, -.15], [s*.19, .27, -.42]], .024); b.rod('black', [s*.19, .27, -.4], [s*.23, .41, -.88], .045, .058, 20); b.rod('steel', [s*.23, .41, -.88], [s*.232, .417, -.905], .05, .045, 20);
-            b.rod('black', [s*.02, 1.06, .42], [s*.3, 1.09, .3], .014); b.rod('black', [s*.27, 1.087, .313], [s*.4, 1.08, .25], .02); b.rod('dark', [s*.28, 1.09, .33], [s*.41, 1.09, .3], .006); b.rod('dark', [s*.26, 1.09, .32], [s*.33, 1.25, .33], .007); b.ball('black', .075, .042, .02, s*.34, 1.27, .32);
-            b.rod('black', [s*.12, .34, -.12], [s*.25, .34, -.12], .014); b.box('steel', .1, .1, .012, s*.075, .62, .37);
-            b.box('dark', .012, .16, .26, s*.155, .68, -.12); b.ball('light', .012, .016, .03, s*.2, .82, .47); b.ball('light', .012, .016, .03, s*.14, .74, -.8); });
-        b.box('dark', .3, .3, .46, 0, .42, .08); b.add('grey', new T.CylinderGeometry(.13, .13, .36, 24).rotateZ(PI/2).translate(0, .38, -.02)); b.add('steel', new T.CylinderGeometry(.085, .085, .38, 24).rotateZ(PI/2).translate(0, .38, -.02)); for (let i = 0; i < 6; i++) b.box('grey', .33, .016, .24, 0, .5 + i*.032, .2, -.14); b.box('dark', .3, .07, .26, 0, .72, .17, -.14);
-        b.box('dark', .3, .28, .04, 0, .5, .42, -.12); for (let i = 0; i < 7; i++) b.box('black', .28, .008, .012, 0, .39 + i*.036, .445 - i*.004);     // 水箱
-        // 油箱：中間胖、兩側凹進去夾膝蓋
-        const wide = curve([[-.2, .07], [-.05, .115], [.12, .17], [.3, .165], [.42, .09]]), top = curve([[-.2, .8], [0, .93], [.18, 1.0], [.32, .99], [.42, .92]]); b.both(s => b.sheet('white', lin(-.2, .42, 22), lin(0, PI/2, 12), (z, a) => [s*wide(z)*Math.cos(a)**.7, .72 + (top(z) - .72)*Math.sin(a)**.8, z], s < 0)); b.sheet('dark', lin(-.2, .4, 14), [-1, 1], (z, k) => [k*.022, top(z) + .003, z], false); b.add('steel', new T.CylinderGeometry(.035, .035, .012, 20).translate(0, 1.004, .19));
-        const sw = curve([[-.72, .07], [-.45, .13], [-.2, .11], [-.1, .08]]), sy = curve([[-.72, .9], [-.52, .87], [-.32, .8], [-.1, .85]]); b.both(s => b.sheet('matte', lin(-.72, -.1, 20), lin(0, PI/2, 8), (z, a) => [s*sw(z)*Math.cos(a)**.5, sy(z) - .085 + .085*Math.sin(a)**.6, z], s < 0));
-        b.box('white', .17, .05, .34, 0, .82, -.7, .22); b.box('red', .13, .025, .012, 0, .855, -.875); b.box('dark', .15, .012, .36, 0, .66, -.84, -.5); b.box('dark', .16, .02, .3, 0, .655, F - .02, 0); b.sheet('white', lin(.35, 2.5, 16), [-.075, .075], (a, x) => [x, r + (r + .03)*Math.sin(a), F + (r + .03)*Math.cos(a)], false); b.sheet('dark', lin(.35, 2.5, 16), [-.075, .075], (a, x) => [x, r + (r + .025)*Math.sin(a), F + (r + .025)*Math.cos(a)], true);
-        b.add('dark', new T.CylinderGeometry(.09, .055, .1, 28).rotateX(PI/2).translate(0, .9, .61)); b.add('light', new T.CylinderGeometry(.08, .08, .012, 28).rotateX(PI/2).translate(0, .9, .662)); b.add('steel', new T.TorusGeometry(.088, .009, 8, 32).translate(0, .9, .662)); b.box('black', .15, .09, .02, 0, 1.08, .47, -.7); b.box('dark', .2, .04, .12, 0, 1.03, .42);
-        b.rod('black', [.13, .34, -.05], [.27, .035, -.02], .013); b.box('black', .07, .012, .05, .28, .03, -.02);
-        return {parts:b.done()};
-    })();
     return R;
 };
