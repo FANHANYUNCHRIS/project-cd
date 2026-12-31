@@ -250,6 +250,15 @@ window.Life105 = function (T, k) {
                 else must = Math.min(must, toLine + 3);      // 沒車也先慢下來，突然有直行車才煞得住
             }
         }
+        // 卸貨坪一次只讓一邊過：貨車在倒車、離場時員工車在外面等，員工車經過時貨車等（GPT 複查抓到會擦撞）
+        if (v.kind === 'van' || v.kind === 'staff') {
+            const van = v.kind === 'van', out = van ? v.i === 2 : v.fleet.state === 'out', go = van ? v.i === (out ? 2 : 0) : v.i === (out ? 1 : 0);
+            const e = !go ? 99 : out ? (van ? (v.s < .5 ? 0 : -99) : v.z + 35 - v.half) : Math.abs(v.x - IN) < 1.2 ? -58 - v.z - v.half : 99;       // 還有幾公尺進卸貨坪
+            if (v.yard && (out ? v.z < -62 : van ? v.i === 1 && v.s > g.r.len - .3 : v.z > -35)) { v.yard = false; v.passed = v.i; }
+            else if (!v.yard && v.passed !== v.i && e < 14 && e > -20) {
+                if (cars.some(o => o.yard && o.kind !== v.kind && !o.gone)) must = Math.min(must, Math.max(0, e)); else if (e < 5) v.yard = true;
+            }
+        }
         // 要從同一個出口離開的車：照離出口的距離排隊，匯流時後面的讓前面的
         const rem = g.r.len - v.s, end = g.r.Q[g.r.Q.length - 1];
         if (Math.abs(end[0]) > 110 && !low) for (const o of cars) {
