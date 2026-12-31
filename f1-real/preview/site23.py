@@ -4,7 +4,7 @@ from collections import defaultdict
 src,out,base=sys.argv[-3:];base=float(base)
 bpy.ops.wm.open_mainfile(filepath=src);S=bpy.context.scene
 MAP={'top':'grey','edge':'white','cup':'white','plate':'white','warm':'lightWarm','menu':'black','shell':'wall','satin':'white','hopper':'glass'}
-KEEP={'white','wall','floor','black','matte','grey','dark','steel','mirror','glass','frost','screen','light','lightWarm','green','red','cyan','pink','coffee','cream','kraft'}
+KEEP={'white','wall','floor','black','matte','grey','dark','steel','mirror','glass','frost','screen','light','lightWarm','green','red','cyan','pink','coffee','cream','kraft','stone','lineW'}
 def finish(o,k):
     if o['m'] in ('cup','plate'):return 'ceramic'
     item=o['item']
@@ -60,17 +60,25 @@ for o in S.objects:
 bpy.context.view_layer.update();G=bpy.context.evaluated_depsgraph_get()
 for o in S.objects:
     if o.type!='MESH':continue
-    if o['group']=='door':drop+=1;continue
+    g=o['group'];b1=base<0
+    if b1 and g=='door':        # 地下室只有電梯外門會動，其餘門片畫死
+        c0=np.array(o.matrix_world)@np.array([*(sum(np.array(v) for v in o.bound_box)/8),1])
+        if not(13.7<c0[0]<15.3 and 2.8<-c0[1]<3.5):g='shell'
+    if g in ('door','carview'):drop+=1;continue
+    car=o['group'].startswith('car')   # 員工車留在自己的原點，由 life.js 擺位置
     v,nr,L,V=mesh(o);M=np.array(o.matrix_world);W=v@M[:3,:3].T+M[:3,3]
     m=o['m'];k=MAP.get(m,m)
+    if base==5.5 and o['group']=='inside':
+        cc=(W.max(0)+W.min(0))/2;ee=np.ptp(W,axis=0)
+        if abs(cc[1]+14.15)<.05 and ee.max()<.75 and min(abs(cc[0]-x) for x in (1.17,2.31,13.67,14.81))<.05:W=W-[0,.38,0];print('桌',o.name)
     c=(W.max(0)+W.min(0))/2;e=np.ptp(W,axis=0)   # 叫車鈕的圓鈕不要，網站自己畫箭頭
     if m=='steel' and e.max()<.09 and .98<c[2]<1.3 and (abs(c[0]-2.3)<.02 and abs(c[1]+5.63)<.05 or abs(c[0]-15.3)<.02 and abs(c[1]+3.38)<.05):drop+=1;continue
     if k not in KEEP:odd.add(m);k='white'
     R=np.linalg.inv(M[:3,:3]).T
     if np.linalg.det(M[:3,:3])<0:L=L.reshape(-1,3)[:,::-1].ravel();V=V.reshape(-1,3)[:,::-1].ravel()
     q=nr[L]@R.T;q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9
-    key=(o['group'],k,finish(o,k))
-    P[key].append(W[V][:,[0,2,1]]*[1,1,-1]+[-8,base,-8]);N[key].append(q[:,[0,2,1]]*[1,1,-1])
+    key=(g,k,finish(o,k))
+    P[key].append(W[V][:,[0,2,1]]*[1,1,-1]+([0,0,0] if car else [-8,base,-8]));N[key].append(q[:,[0,2,1]]*[1,1,-1])
 # 分出新材質仍使用原分組的量化範圍，保留每一個頂點的位置。
 bounds={}
 for (g,k,m),parts3d in P.items():
