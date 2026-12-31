@@ -1283,7 +1283,8 @@ window.Crew105 = function (T, opts) {
     ];
     team.forEach((m, i) => { m.group = i < 3 ? 0 : 1; m.slot = i % 3; m.floor = m.p.floor; m.home = m.p.route; });
     const BAY = [4.17, 11.83, 14.33], UP_SLOT3 = [[14.50, 3.90], [13.65, 4.00], [15.00, 4.20]], UP_SLOT = [[14.50, 3.95], [14.05, 4.55], [14.95, 4.55]], B1_SLOT = [[14.50, 4.30], [13.95, 3.95], [15.05, 3.95]], CAR_SLOT = [[14.15, 1.60], [14.85, 1.60], [14.50, 2.15]];
-    const carDoor = m => { const x = BAY[m.car] + m.side * 1.2; return [[14.50, 6.60], [x, 13.40], [x, 17.50]]; };
+    // 走到車頭前先往車子中間靠一點，讓開車格旁的圓柱
+    const carDoor = m => { const x = BAY[m.car] + m.side * 1.2, u = BAY[m.car] + m.side * .8; return [[14.50, 6.60], [u, 13.40], [u, 14.75], [x, 15.20], [x, 17.50]]; };
     function goOut(m) {
         const p = m.p, path = [], at = (x, y) => path.push([x, y]);
         if (m.floor === 1) { if (p === helper) at(13.00, 7.30); else for (const q of ROW1) if (q[0] > p.x + .2) path.push(q); }
@@ -1368,7 +1369,7 @@ window.Crew105 = function (T, opts) {
             for (let i = 0; i < 3; i++) if (s.t > 1 + i * 9) s.garage?.arrive(i);
             for (const m of team) {
                 const p = m.p;
-                if (p.away && (!s.garage || s.garage.at(m.car) === 'home')) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[2], PI); m.path = m.group ? [d[1], [13.7 + m.slot * .8, 7.4]] : [d[1], d[0], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
+                if (p.away && (!s.garage || s.garage.at(m.car) === 'home')) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[4], PI); m.path = m.group ? [d[3], d[2], d[1], [13.7 + m.slot * .8, 7.4]] : [d[3], d[2], d[1], d[0], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
                 if (p.away) continue;
                 p.fade = Math.min(1, p.fade + dt * 2);
                 if (m.stage === 'car' && follow(m, dt)) { idle(p, dt, PI, 0); if (!m.near && s.turn === m.group && !s.trip) { m.near = true; m.path = [[14.50, 5.70], B1_SLOT[m.slot]]; m.wait = m.slot * 1.4; } }
