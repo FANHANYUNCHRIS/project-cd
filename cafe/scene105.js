@@ -248,7 +248,7 @@ function start() {
         wind=w.wind || 0;
         dirty=true;
         sun.position.setLength(125);
-        if(calm) world?.alps.run(0,night,tint,dark,0);
+        if(calm) world?.alps.run(0,night,tint,dark,0,real);
         for (const [m,c] of wet) m.color.copy(c).multiplyScalar(1-.28*wetness);
         for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
         kit.mat.screen.emissiveIntensity=open ? .5 : .02;
@@ -788,14 +788,14 @@ function start() {
             loading=World105(T,pending,outdoor,true,calm).then(w=>{
                 if(stopped){dispose(w.root);return;}
                 world=w;scene.add(w.root);w.alps.month(month);
-                if(calm)w.alps.run(0,night,tint,dark,0);
+                if(calm)w.alps.run(0,night,tint,dark,0,real);
                 dirty=true;
             }).catch(e=>{console.warn('遠山載入失敗',e);dispose(pending);})
               .finally(()=>{splitMaterials();prepared=true;grace=2;});
         }
         if(world){
             world.root.visible=wide;
-            if(wide && !calm)world.alps.run(t*.001,night,tint,dark,0);
+            if(wide && !calm)world.alps.run(t*.001,night,tint,dark,0,real);
         }
         // 人、車、鳥每秒更新六十到七十幾次就夠順；高更新率螢幕多出來的張數只轉鏡頭
         beat+=dt; const live=beat>=.0115 || !ready, step=Math.min(.25,beat); if(live)beat=0;

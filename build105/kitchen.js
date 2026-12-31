@@ -46,9 +46,9 @@ window.Kitchen105 = function (opt) {
     }
     const spot = (n, x, y, yaw) => ({n, x, y, yaw});
     const SPOT = {
-        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('H2',7.3,6.55,PI), chaff:spot('R5',6.72,13.775,-Q), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,Q), wash:spot('B7',11.4,10.3,-Q), sink3:spot('B7',11.4,11.61,-Q), decor:spot('B7',12.1,10.4,Q),
+        raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('H2',7.115,6.55,PI), chaff:spot('R5',6.72,13.775,-Q), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,Q), wash:spot('B7',11.4,10.3,-Q), sink3:spot('B7',11.4,11.61,-Q), decor:spot('B7',12.1,10.4,Q),
         flour:spot('B3',14.35,8.42,Q), scale:spot('B4',14.35,9.275,Q), mixer:spot('B5',14.3,10.15,Q), island:spot('B5',13.6,10.2,-Q), oven:spot('B6',14.2,12.3,Q),
-        cart:spot('B7',11.45,13.3,-Q), wrap:spot('B2',11.45,8.975,-Q), hall:spot('H3',8.65,6.55,PI), fridge:spot('H4',12,6.6,PI),
+        cart:spot('B7',11.45,13.3,-Q), wrap:spot('B2',11.45,8.975,-Q), hall:spot('H3',8.42,6.55,PI), fridge:spot('H4',12,6.6,PI),
         desk:spot('O0',3.3,8.33,0), tea:spot('D',1.45,8.2,-Q), sofa1:spot('S1',3.35,11.55,0), sofa2:spot('S2',4.05,11.55,0), wc:spot('W3',8.25,2.6,PI), closet:spot('W2',10.3,1.4,PI), store:spot('C2',12.3,1.45,PI), meet:spot('C2',12.22,3.98,Q)
     };
 
@@ -272,10 +272,11 @@ window.Kitchen105View = function (T, k, K) {
     // 兩款以上輪流擺：第 i 個用第 i%款數 種
     function mix(ids, spots, scale) { const s = ids.map((id, v) => row(id, spots.filter((q, i) => i % ids.length === v), scale)); return n => s.forEach((o, v) => o.set(Math.ceil((n - v)/ids.length))); }
     const Q = Math.PI/2, S = K.stock, m = K.m;
-    const beans = mix(['豆袋0','豆袋1'], seq(56, i => { const q = i % 14; return [6.81 + (q % 7)*.163, [1.6,1.16,.72,.28][i/14 | 0], q < 7 ? 6.0 : 5.82]; }));
+    /* 走廊四種櫃子（擁有者 2026-12-31）：咖啡豆、麵包、禮盒各一個，加上右邊的蛋糕冷藏櫃 */
+    const beanRow = mix(['豆袋0','豆袋1'], seq(40, i => { const q = i % 10; return [7.115 + (q % 5 - 2)*.156, [1.6,1.16,.72,.28][i/10 | 0], q < 5 ? 6.0 : 5.8]; })), beans = n => beanRow(Math.ceil(n*40/56));
     mix(['豆袋0','豆袋1'], seq(28, i => [9.78, [1.12,.7][i/14 | 0], (i % 14 < 7 ? 8.79 : 10.69 - 7*.22) + (i % 14)*.22, -Q]))(28);      // 烘豆室裡：剛烘好、還在放的豆子
-    const bread = mix(['麵包-可頌','麵包-紅豆','麵包-貝果'], seq(72, i => { const l = i/24 | 0, q = i % 24; return [8.13 + (q % 8)*.149, [1.16,.72,.28][l], 6.04 - (q/8 | 0)*.155]; }), .82);
-    const gifts = mix(['禮盒0','禮盒1'], seq(16, i => [8.2 + (i % 4)*.3, 1.6 + (i/8 | 0)*.138, i % 8 < 4 ? 5.99 : 5.75]), .88);
+    const bread = mix(['麵包-可頌','麵包-紅豆','麵包-貝果'], seq(75, i => { const l = i/15 | 0, q = i % 15; return [7.985 + (q % 5 - 2)*.15, [1.72,1.36,1,.64,.28][l] + .012, 6.03 - (q/5 | 0)*.15]; }), .8);
+    const gifts = mix(['禮盒0','禮盒1'], seq(16, i => [8.855 + (i % 2 ? .19 : -.19), [1.52,1.1,.68,.26][i/4 | 0] + (i % 4 > 1 ? .138 : 0), 5.93]), .88);
     const cakes = mix(['蛋糕0','蛋糕10','蛋糕5'], seq(36, i => [11.0 + (i % 6)*.32, [1.42,.98,.54][i/12 | 0], i % 12 < 6 ? 6.07 : 5.82]), .95);
     const bags = mix(['豆袋0','豆袋1'], seq(12, i => [7.62 + (i % 4)*.19, .9, 9.98 + (i/4 | 0)*.12, 0]));
     const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(20, i => [10.66 + (i % 2)*.28, .167 + (9 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
@@ -298,10 +299,25 @@ window.Kitchen105View = function (T, k, K) {
     FROZEN.forEach((id, l) => row(id, seq(4, i => [10.84, FY[l], 1.16 + i*.37, Q]), .92).set(4));
     // 新加的架子、冷氣、溫度牌
     { const f = k.builder('三樓新架子'), X = x => x - 8, box = (m,x,z,w,d,h,y) => f.box(m,X(x),Y + y,X(z),w,h,d);
-        for (const [x, z, w, d, ys] of [[12.98,1.85,.34,1.76,FY],[10.84,1.72,.36,1.52,FY],[7.3,5.875,1.2,.49,[.28,.72,1.16,1.6]]]) { for (const i of [-1,1]) for (const j of [-1,1]) box('steel',x + i*(w/2 - .02),z + j*(d/2 - .02),.034,.034,2,0); for (const y of ys) box('white',x,z,w,d,.035,y - .035); }
+        for (const [x, z, w, d, ys] of [[12.98,1.85,.34,1.76,FY],[10.84,1.72,.36,1.52,FY]]) { for (const i of [-1,1]) for (const j of [-1,1]) box('steel',x + i*(w/2 - .02),z + j*(d/2 - .02),.034,.034,2,0); for (const y of ys) box('white',x,z,w,d,.035,y - .035); }
         box('white',10.33,.68,1.1,.42,.34,2.42); box('dark',10.33,.9,1.0,.012,.26,2.46); for (let i = 0; i < 6; i++) box('steel',10.33,.912,1.0,.012,.012,2.48 + i*.044);
         box('lightCyan',10.33,.897,1.1,.012,.012,2.405);
+        const W = .83, D = .49, Z = 5.875;
+        // 咖啡豆：黑框架，四層
+        for (const i of [-1,1]) for (const j of [-1,1]) box('black',7.115 + i*(W/2 - .02),Z + j*(D/2 - .02),.035,.035,2.0,0);
+        for (const y of [.28,.72,1.16,1.6]) { box('dark',7.115,Z,W,D,.035,y - .035); box('steel',7.115,Z + D/2 - .012,W - .07,.012,.03,y + .03); }
+        // 麵包：白框、兩側和背後透明，五層細網盤
+        for (const i of [-1,1]) { for (const j of [-1,1]) box('white',7.985 + i*(W/2 - .02),Z + j*(D/2 - .02),.035,.035,2.0,0); box('glass',7.985 + i*(W/2 - .02),Z,.01,D - .07,1.72,.22); }
+        for (const y of [.28,.64,1,1.36,1.72]) { box('steel',7.985,Z,W - .04,D,.016,y - .016); box('white',7.985,Z + D/2 - .01,W - .04,.02,.045,y - .02); }
+        // 禮盒：白色整座櫃，上下四格、中間一道隔板，下面是抽屜底座
+        for (const i of [-1,0,1]) box('white',8.855 + i*(W/2 - .015),Z,.03,D,1.76,.22);
+        box('white',8.855,Z - D/2 + .01,W,.02,1.78,.2); box('white',8.855,Z,W,D,.14,.08); box('dark',8.855,Z,W - .06,D - .06,.08,0); box('white',8.855,Z,W,D,.035,1.965); for (const y of [.26,.68,1.1,1.52]) box('white',8.855,Z,W,D,.03,y - .03);
+        // 每個櫃子頂上一塊名牌底板
+        for (const x of [7.115,7.985,8.855]) box('black',x,Z + D/2 - .03,W,.03,.15,2.0);
         f.group.traverse(o => { o.castShadow = false; }); root.add(f.done()); }
+    if (typeof document !== 'undefined') for (const [t, x, y, z] of [['咖啡豆',7.115,2.075,6.107],['麵包',7.985,2.075,6.107],['禮盒',8.855,2.075,6.107],['蛋糕',11.77,1.985,6.24]]) {
+        const c = document.createElement('canvas'); c.width = 384; c.height = 72; const g = c.getContext('2d'); g.fillStyle = '#111416'; g.fillRect(0,0,384,72); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 50px "LINE Seed TW","Noto Sans TC",sans-serif'; g.fillText(t,192,38);
+        const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const o = new T.Mesh(new T.PlaneGeometry(.72,.135), new T.MeshBasicMaterial({map})); o.name = '櫃子名牌'; o.position.set(x - 8, Y + y, z - 8); root.add(o); }
     if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 512; c.height = 224; const g = c.getContext('2d'); g.fillStyle = '#111416'; g.fillRect(0,0,512,224); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '600 104px "League Spartan","LINE Seed TW",sans-serif'; g.fillText('−18°C',256,118); g.font = '500 50px "LINE Seed TW","Noto Sans TC",sans-serif'; g.fillText('冷凍室',256,188);
         const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const o = new T.Mesh(new T.PlaneGeometry(.5,.22), new T.MeshBasicMaterial({map})); o.name = '冷凍室溫度牌'; o.position.set(11.05 - 8, Y + 1.62, 3.364 - 8); root.add(o); }
     const boxes = mix(['禮盒0','禮盒1'], seq(6, i => [10.72 + (i % 2)*.02, .9, 8.16 + i*.3, Q]));
