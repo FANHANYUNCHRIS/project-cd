@@ -49,7 +49,7 @@ function start() {
     const envRT = pmrem.fromScene(envScene, 0, .1, 64);
     pmrem.dispose();
     dispose(envScene);
-    const studio = new URLSearchParams(location.search).get('look')==='new' && window.Studio105 ? window.Studio105(T,renderer) : null;
+    const studio = window.Studio105 ? window.Studio105(T,renderer) : null;
     release = () => { off.abort(); dispose(scene); studio?.dispose(); envRT.dispose(); renderer.dispose(); };
     renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.append(renderer.domElement);
@@ -711,7 +711,7 @@ function start() {
         const surface=outdoor?ground(v):bottom;
         v.y=Math.max(v.y,surface+Math.max(1.55,margin*.5));
     }
-    let first=true, settled=false, prepared=false, siteReady=false;
+    let first=true, settled=false, prepared=false, siteReady=false, warm=0;
     document.addEventListener('visibilitychange',()=>{
         last=performance.now();grace=2;frames=elapsed=locked=0;
     },on);
@@ -797,8 +797,14 @@ function start() {
             projectPins();
         }
         updateRain(dt);
-        renderer.render(scene,camera);
-        if(!ready && prepared){
+        // 開場前先讓顯示卡在背景把材質備好，畫面不會整個卡住；太久就直接畫
+        if(!ready && prepared && !warm){
+            warm=1; const go=()=>{ warm=2; };
+            try{renderer.compileAsync(scene,camera).then(go,go);}catch(e){go();}
+            setTimeout(go,15000);
+        }
+        if(ready || warm===2)renderer.render(scene,camera);
+        if(!ready && warm===2){
             ready=true;
             document.body.classList.remove('no-3d');
             document.body.classList.add('ready');
