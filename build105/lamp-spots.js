@@ -16,8 +16,9 @@ window.LampSpots105 = function () {
     for (const z of [11.5, 21.8, 38.5]) both('lot', 36.2, z, Math.PI/2, .9);
     for (const z of [17, 27.5]) both('lot', 47.9, z, -Math.PI/2, .9);
     both('path', 15, 15.2, -Math.PI/2, .84); both('path', 25.6, 15.6, Math.PI, .84); both('path', 25.6, 29, -Math.PI/2, .84); both('path', 25.6, 48.5, -Math.PI/2, .84); both('path', 13.6, 57.5, -Math.PI/2, .84);
-    both('road', 22.4, -22, -Math.PI/2, 1, 3.2); both('road', 22.4, -35, -Math.PI/2, 1, 3); for (const z of [-23, -28.5, -34]) both('plaza', 3.7, z, 0, 1, 2.6); both('road', 7, -47, 0, 1, 2.2);                               // 後院車道
-    both('lot', 4, -53, -Math.PI/2, .9); both('lot', 4, -64, -Math.PI/2, .9);
+    for (const [x, z, a] of [[6.5,-67,-1],[-2.3,-60.5,1],[6.5,-54.5,-1],[-17.4,-47,1],[22.4,-47,-1]]) add('road', x, z, a*Math.PI/2, 1, 1.6);                 // 後面進出車道、卸貨坪
+    add('road', -10, -52, 0, 1, 1.6); add('road', 14, -52, 0, 1, 1.6);
+    for (const z of [-36.5, -27, -17.5]) { add('road', -8.1, z, Math.PI/2, .9, 1.3); add('road', 13.3, z, -Math.PI/2, .9, 1.3); }          // 兩條倒車道
     for (const z of [16.5, 19, 22, 24, 55, 57, 60, 63, 66]) both('low', 3.3, z);                                                       // 中央步道兩側矮燈
     for (let i = 0; i < 16; i++) { const a = 22.5*i + 11.25; add('plaza', 13.3*Math.sin(a*D), 40 + 13.3*Math.cos(a*D)); }
     for (let i = 0; i < 24; i++) add('rim', 7*Math.sin(15*i*D), 40 + 7*Math.cos(15*i*D));

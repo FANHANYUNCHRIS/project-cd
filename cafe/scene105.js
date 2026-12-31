@@ -372,6 +372,8 @@ function start() {
     }
     const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
     if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
+    // 近看建築時的門窗框、窗台、塗料顆粒和日夜光影（GPT 做的 facade.js）；看剖面和全景時停用
+    const facade=window.Facade105(T,{kit,glassEnv:envRT.texture,walls,skin:skin105}); scene.add(facade.group);
     function show(n, byZoom=false) {
         // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
         const widening = byZoom && floor===0 && n===3;
@@ -394,7 +396,7 @@ function start() {
         }
         more?.show(room());
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
-            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=6').then(() => { dirty = true; }); }
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=7').then(() => { dirty = true; }); }
             glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
@@ -852,6 +854,7 @@ function start() {
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
             projectPins();
         }
+        facade.update({distance:distance/base,night:dark,open,floor});
         updateRain(dt);
         // 開場前先讓顯示卡在背景把材質備好，畫面不會整個卡住；太久就直接畫
         if(!ready && prepared && !warm){

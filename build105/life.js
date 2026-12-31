@@ -172,18 +172,19 @@ window.Life105 = function (T, k) {
         // 右邊隧道進來 → 內側車道 → 內圈右站 → 左邊隧道出去
         { stop:[...IN_R, ...ring(INNER, 84, 42), ...ring(71.1, 34.5, 26.5)], go:[...ring(71.1, 26.5, 22), ...ring(INNER, 14, -84), ...OUT_L], at:[71.1, 28], platform:68, side:1 }
     ].map(b => ({...b, stop:route(b.stop), go:route(b.go)}));
-    const rear = [...[[122, -1.75], [82, -1.75, 8]], ...ring(OUTER, 99, 174), [-1.6, -77.4, 6], [-1.6, -64], ...arc(.2, -46.5, 13.6, 200, 270)];
-    const leave = [...arc(.2, -46.5, 13.6, 90, 160), [2, -62, 3], [2, -69.5]];
-    const away = [[2, -69.5], [2, -77.2, 6], ...ring(OUTER, 186, 260), [-82, -1.75, 8], [-122, -1.75]];
-    // 送貨停靠貨梯門那一側（+X），收運停靠廚餘門那一側（-X）。中間隔著第二逃生梯，停錯邊人走不過去。
-    // walk：下車 → 車尾；haul：車尾 → 門口，走卸貨灣外側步道和店後步道
+    // 店後雙線道（park.js 第 6 節）：靠右走，進場 x=0.6、出場 x=3.65
+    const IN = .6, OUT = 3.65;
+    const rear = [[122, -1.75], [82, -1.75, 8], ...ring(OUTER, 99, 174), [IN, -77.4, 6], [IN, -64]];
+    const away = [[OUT, -69.5], [OUT, -77.2, 6], ...ring(OUTER, 186, 260), [-82, -1.75, 8], [-122, -1.75]];
+    // 送貨車停右邊倒車道（靠貨梯門），收運車停左邊（靠廚餘門）：開進卸貨坪，再倒車到門前，車尾對著店。
+    // walk：下車 → 車尾；haul：車尾 → 門口
     const JOBS = {
-        goods: { cab:[[16.4, -34], [16.3, -28.4, .5], [18.15, -27.9]], haul:[[18.15, -27.9], [21.25, -27.9, .6], [21.25, -21.6, 1.5], [19.3, -9.4, 1.2], [6.5, -9.3, .6], [6.5, -8.4]],
-            legs:[[...rear, [-13.4, -41.5, 5], [7.65, -41.5, 6], [7.65, -25], ...arc(12.9, -24.8, 5.25, -90, 90, 12), [18.15, -32]],
-                [[18.15, -32], [18.15, -38.6, 4], [13.8, -43.5, 3], [13.8, -46], ...leave], away] },
-        waste: { cab:[[-16, -30], [-15.9, -35.8, .5], [-17.75, -36.2]], haul:[[-17.75, -36.2], [-20.85, -36.2, .6], [-20.85, -21.6, 1.5], [-18.9, -9.4, 1.2], [2.25, -9.3, .6], [2.25, -8.4]],
-            legs:[[...rear, [-13.4, -44.5, 2], [-17.75, -39.6, 4], [-17.75, -32]],
-                [[-17.75, -32], [-17.75, -24.8], ...arc(-12.5, -24.8, 5.25, -90, 90, 12), [-7.25, -41.5, 6], [13.8, -41.5, 5], [13.8, -46], ...leave], away] }
+        goods: { cab:[[8.75, -19], [8.7, -13.3, .5], [10.2, -12.9]], haul:[[10.2, -12.9], [10.2, -9.3, 1], [6.5, -9.3, .6], [6.5, -8.4]],
+            legs:[[...rear, [IN, -46.8, 6], [17.3, -46.8]], [[17.3, -46.8], [10.2, -46.8, 6], [10.2, -17.3]],
+                [[10.2, -17.3], [10.2, -42, 5], [OUT, -51, 5], [OUT, -69.5]], away] },
+        waste: { cab:[[-6.45, -19], [-6.5, -13.3, .5], [-5, -12.9]], haul:[[-5, -12.9], [-5, -9.3, 1], [2.25, -9.3, .6], [2.25, -8.4]],
+            legs:[[...rear, [IN, -46.8, 6], [-12.3, -46.8]], [[-12.3, -46.8], [-5, -46.8, 6], [-5, -17.3]],
+                [[-5, -17.3], [-5, -41, 5], [OUT, -51, 5], [OUT, -69.5]], away] }
     };
     // 時刻表（台北時間，days 0 是星期日）。slip 是每天前後差幾分鐘，同一天固定；inside 是司機每趟在門裡幾秒（乾貨、生豆要上三樓）。
     // 收運趁員工還在、廚房收完時來，才有人交接（GPT 建議，Claude 採用）
@@ -197,8 +198,8 @@ window.Life105 = function (T, k) {
     for (const j of Object.values(JOBS)) { j.legs = j.legs.map(route); j.back = [...j.haul].reverse(); }
     for (const f of fleet) {                                // 車頭朝車道停；進來時先開過頭再倒車入格
         const x = f.bay - 8, sx = f.side - 8;
-        f.out = [[[x, 9.75], [x, 3.6, 2.5], [1.125, -1.2, 2.5], [1.125, -4.2]], [[1.125, -4.2], [1.125, -57.5, 3], [2, -62, 3], [2, -69.5]], away].map(route);
-        f.come = [[...rear.slice(0, -9), [-1.6, -64, 4], [1.125, -57.5, 4], [1.125, -13]], [[1.125, -13], [1.125, 2, 3.8], [sx, 2]], [[sx, 2], [x, 2, 3.8], [x, 9.75]]].map(route);
+        f.out = [[[x, 9.75], [x, 3.6, 2.5], [OUT, -1.2, 2.5], [OUT, -4.2]], [[OUT, -4.2], [OUT, -69.5]], away].map(route);
+        f.come = [[...rear.slice(0, -1), [IN, -13]], [[IN, -13], [IN, 2, 3.8], [sx, 2]], [[sx, 2], [x, 2, 3.8], [x, 9.75]]].map(route);
         f.state = 'home';
     }
     let doorUp = 0;
@@ -283,7 +284,7 @@ window.Life105 = function (T, k) {
         at(g.r, v.s, _a); at(g.r, v.s + 2, _b); const h0 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
         at(g.r, Math.min(g.r.len, v.s + 7), _a); at(g.r, Math.min(g.r.len, v.s + 7) + 2, _b); const h1 = Math.atan2(_b[0] - _a[0], _b[1] - _a[1]);
         const bend = Math.abs(((h1 - h0 + Math.PI*3) % TAU) - Math.PI);
-        let want = g.back ? 1.3 : Math.hypot(v.x, v.z) < 66 ? 3.4 : bend > .35 ? 4 : 8.3;     // 環道時速 30、停車場 12
+        let want = g.back ? (v.kind === 'van' ? 2.2 : 1.3) : Math.hypot(v.x, v.z) < 66 ? 3.4 : bend > .35 ? 4 : 8.3;     // 環道時速 30、停車場 12
         const rest = g.through ? 99 : g.r.len - v.s;
         want = Math.min(want, Math.sqrt(2*1.5*Math.max(0, rest)) + .15);
         const free = room(v);
@@ -508,7 +509,7 @@ window.Life105 = function (T, k) {
     /* ---------- 送貨、收廚餘、收垃圾：照台北時間的時刻表（擁有者 2026-12-31：模擬現實） ---------- */
     const runs = (day, plan) => plan.days.includes(((day % 7) + 11) % 7) && (!plan.fortnight || Math.floor((day + 3)/7) % 2 === 0);      // 1970-01-01 是星期四
     const start = (day, i) => PLAN[i].at*60 + ((day*37 + i*53) % (2*PLAN[i].slip + 1)) - PLAN[i].slip;      // 當天第幾分鐘進園區
-    const done = PLAN.map(() => -1), DRIVE = 1.2, trip = p => (p.inside + (p.job === 'goods' ? 70 : 112))/60;
+    const done = PLAN.map(() => -1), DRIVE = 1.2, trip = p => (p.inside + (p.job === 'goods' ? 26 : 34))/60;
     let haul = null, depot = null;                           // depot：三樓倉庫（crew.js），送貨員進門後在那邊接著走
     function jobs(info, dt) {
         if (haul) driver(dt);
@@ -526,11 +527,11 @@ window.Life105 = function (T, k) {
         }
     }
     function send(plan, left, parked) {
-        const j = JOBS[plan.job], v = vehicle('van', [{r:j.legs[0], rest:1e6, arrive:() => {
+        const j = JOBS[plan.job], v = vehicle('van', [{r:j.legs[0]}, {r:j.legs[1], back:true, rest:1e6, arrive:() => {
             const w = walk(j.cab, {stay:true, shirt:'dark', pants:'black', shoes:'black', skirt:0, cane:false, age:'adult', old:false, female:false, hair:3, glasses:false, size:1.03, wide:1.04, head:1, speed:1});
             w.driver = true; haul = {v, w, plan, j, left, step:'cab', t:0, hold:false, first:true}; if (plan.stock) depot.arrive();
-        }}, {r:j.legs[1], gate:[0, -76, 26]}, {r:j.legs[2]}], {pool:plan.pool, plan:plan.name});
-        if (parked) { v.s = j.legs[0].len - .2; place(v); }
+        }}, {r:j.legs[2], gate:[0, -76, 26]}, {r:j.legs[3]}], {pool:plan.pool, plan:plan.name});
+        if (parked) { v.i = 1; v.s = j.legs[1].len - .2; place(v); }
     }
     // 司機：下車 → 車尾 ⇄ 門口 → 上車開走。送貨是搬過去、空手回來；收運是推滿的桶出來倒，再把空桶推回去
     function driver(dt) {
@@ -545,9 +546,9 @@ window.Life105 = function (T, k) {
             if (!waste) h.left--; const full = waste && h.left > 0; go('tail', h.j.back, full); w.fade = 0; return;
         }
         w.work = h.step === 'tail' || h.step === 'cab' ? 1 : 0;
-        if (h.step === 'cab') { w.yaw = h.j === JOBS.waste ? 0 : Math.PI; if (h.t > 5) go('door', h.j.haul, !waste); return; }
+        if (h.step === 'cab') { w.yaw = Math.PI; if (h.t > 5) go('door', h.j.haul, !waste); return; }
         if (h.step === 'tail') {
-            w.yaw = waste ? 0 : Math.PI;
+            w.yaw = Math.PI;
             if (h.t < (waste && h.hold ? 12 : 6)) return;
             if (waste && h.hold) { h.left--; go('door', h.j.haul, true); }
             else if (h.left > 0) go('door', h.j.haul, !waste);
@@ -701,7 +702,7 @@ window.Life105 = function (T, k) {
     const busy = () => cars.some(c => c.kind === 'staff');
     function drawFleet(dt, show, inside) {
         staffRoot.visible = show;
-        const want = cars.some(c => c.kind === 'staff' && Math.abs(c.x - 1.125) < 4 && c.z < 1.5 && c.z > -21) ? 1 : 0;
+        const want = cars.some(c => c.kind === 'staff' && Math.abs(c.x - 2.125) < 4 && c.z < 1.5 && c.z > -21) ? 1 : 0;
         doorUp += Math.max(-dt/3, Math.min(dt/3, want - doorUp));
         for (const f of fleet) {
             f.pool.start(); const c = f.v;

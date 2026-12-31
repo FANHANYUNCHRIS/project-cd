@@ -2,7 +2,7 @@
    外殼、設備用店裡原本的材質，白天晚上、打烊、剖面都跟著原本的規則；商品合成一塊，客人拿走時只收掉那一件的面。
    從建築外面看時設備用原本的簡單版，進一樓才換細的。 */
 window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) {
-    const r = await fetch('build105/real/f1' + (window.Surface105 ? 'n' : '') + '.bin.gz?v=4'); if (!r.ok) throw Error('模型 ' + r.status);
+    const r = await fetch('build105/real/f1' + (window.Surface105 ? 'n' : '') + '.bin.gz?v=5'); if (!r.ok) throw Error('模型 ' + r.status);
     const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at0 = 4 + len;
     const read = d => { const q = new Uint16Array(buf, at0 + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
@@ -48,6 +48,9 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     near.add(goods);
     for (const [it, from, n] of ranges) { it.parts.push([goods, from, n]); if (it.off) I.fill(0, from, from + n); }
     for (const o of gone) o.removeFromParent();
+    // 包裝台（inside.js 同一份），和原本外帶窗的位置補成整面牆
+    { const c = kit.builder('包裝台'); kit.packing(c); near.add(c.done());
+        const w = kit.builder('補牆'); w.plan('wall', 15.6, 6.6, 16, 9.3, .75, 1.85); const g = w.done(); g.traverse(o => { if (o.isMesh) o.material = walls.get(o.material) || o.material; }); shell.F1.add(g); }
     // 叫車鈕平常的灰箭頭（和 front.js 同位置、同形狀）
     { const g = new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-.05,-.035), new T.Vector2(.05,-.035), new T.Vector2(0,.05)]), {depth:.012, bevelEnabled:false});
         for (const [x,z] of [[-5.72,-2.366],[7.32,-4.616]]) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, 1.14, z); a.scale.setScalar(1.35); a.name = '叫車鈕'; shell.F1.add(a); } }

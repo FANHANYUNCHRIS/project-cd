@@ -14,8 +14,7 @@ const Z=[
 ['店門口廣場',20,.25,(x,z)=>Math.abs(x)<9&&z>8.5&&z<15],
 ['中央步道',5,.2,(x,z)=>Math.abs(x)<4.5&&(z>15&&z<27||z>54&&z<66)],
 ['左右步道',5,.2,(x,z)=>Math.abs(x)>12&&Math.abs(x)<34&&z>9&&z<15],
-['後院車道',10,.25,(x,z)=>Math.abs(x)>8&&Math.abs(x)<17&&z>-40&&z<-20],
-['後方連接車道',10,.25,(x,z)=>Math.abs(x)<3&&z>-71&&z<-50]];
+['後面進出車道',10,.25,(x,z)=>x>-1.3&&x<5.5&&z>-71&&z<-52],['卸貨坪',10,.25,(x,z)=>x>-15.5&&x<20.5&&z>-50.5&&z<-43],['送貨倒車道',10,.25,(x,z)=>x>8.4&&x<12&&z>-41&&z<-14],['收運倒車道',10,.25,(x,z)=>x>-6.8&&x<-3.2&&z>-41&&z<-14]];
 let bad=0;for(const[n,want,even,f]of Z){let s=0,c=0,m=1e9,M=0,w;for(let x=-90;x<90;x+=.5)for(let z=-90;z<90;z+=.5)if(f(x,z)){const e=L.lux(x,z);s+=e;c++;if(e<m){m=e;w=[x,z]}M=Math.max(M,e)}
 const a=s/c,ok=a>=want&&m/a>=even;if(!ok)bad++;console.log(ok?'通過':'不足',n,'平均',a.toFixed(1),'規定',want,'最低',m.toFixed(1),'在',w.join(),'最低／平均',(m/a).toFixed(2),'最高',M.toFixed(0))}
 console.log(window.LampSpots105().length,'盞');process.exit(bad?1:0);

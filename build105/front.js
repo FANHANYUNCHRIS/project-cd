@@ -236,7 +236,7 @@ window.Front105 = function (T, k, out, shell, park) {
             signs.push([d, art('free', x + .115, y, z + .0135, .72, .18)]);
         }
         // 只留門上的出口燈，不在櫃檯牆面重複指示。
-        const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1], [12.3, 2.5, .415, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
+        const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1], [-2.5, 2.5, 5.615, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
         for (const [px, py, pz, arrow, face] of exits) {
             const h = arrow ? .38 : .3, w = h*(arrow ? 2.5 : 1.5), z = pz - 8;
             b.box('green', px - 8, py - .02, z, w + .04, h + .04, .025); art(arrow ? 'left' : 'exit', px - 8, py + h/2, z + face*.0145, w, h, face);
@@ -247,8 +247,7 @@ window.Front105 = function (T, k, out, shell, park) {
         for (const [d, at] of signs) toiletSigns.push({d, used:false, set(used) { geo.attributes.uv.array.set(uvs(used ? 'busy' : 'free'), at); geo.attributes.uv.needsUpdate = true; }});
     }
     entrance();
-    shelter('外帶雨棚', 8.45, 10.95, -2.5, 8.3, 10.8);
-    shelter('後門雨棚', 5.35, 7.75, -17.3, -8.45, 7.6);
+    shelter('後門雨棚', 5.6, 7.9, -12.7, -8.45, 7.75);
     window.Shell105.batch(T, shelters);
     park.add(shelters);
 

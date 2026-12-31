@@ -19,7 +19,7 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
         }
     }
     async function load(key) {
-        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=8'); if (!r.ok) throw Error('模型 ' + r.status);
+        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=9'); if (!r.ok) throw Error('模型 ' + r.status);
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
         const near = new T.Group(), old = [], gone = [], fresh = [], B1 = key === 'B1'; near.name = key + ' 細緻設備';
@@ -43,22 +43,29 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
             shell.B1.traverse(o => { if (o.isMesh && /^B1-(?!light|green)|^(滅火器|側柱|尾柱|車格線|充電座|格柵|輪胎|工具抽屜)/.test(o.name)) old.push(o); });
             const lamp = new T.Mesh(new T.SphereGeometry(.066, 20, 14), kit.mat.red); lamp.position.set(-2.43, -1.85, -2.36); near.add(lamp, ...fresh);
             if (finish) { await prepareGarage(near,cars(finish.cars,true)); cars(finish.cars); } near.position.y = 3.8; shell.B1.add(near);
+            {   // 左後方逃生門那道牆，和原本的外殼同一組尺寸
+                const b = kit.builder('B1 逃生門牆'), H = 3.45;
+                for (const q of [[-4,5.2,-3,5.6],[-2,5.2,.4,5.6],[.4,5.3,2.7,5.6]]) b.plan('wall', ...q, 0, H);
+                b.plan('wall', -3, 5.2, -2, 5.6, 2.3, H - 2.3); kit.garageNew(b);
+                const g = b.done(); g.traverse(o => { if (o.isMesh) o.material = garage.get(o.material) || o.material; }); g.position.y = -3.8; near.add(g);
+            }
             state.B1 = {near, old}; changed(key); return;
         }
         // 發光的零件和自助檯牌子留著，其餘換掉
         inside[key].traverse(o => { if (!o.isMesh || o.name === '自助檯牌') return; if (o.name === '二樓牆面線條圖示') gone.push(o); else if (!/^light/.test(o.material.name) && !/light/i.test(o.name)) old.push(o); });
         shell[key].traverse(o => { if (o.isMesh && (/^F[23]-(floor|glass|frost|wall|white|steel|dark|black|mirror)$/.test(o.name) || o.name === '踏階' || o.name === '叫車鈕-black')) gone.push(o); });
-        for (const o of gone) o.removeFromParent();
+        // 細緻外殼只在進那一層才用；從外面看一律用原本的，外牆才會一體、沒有線（擁有者 2027-01-01）
+        const skin = new T.Group(); skin.name = key + ' 細緻外殼'; shell[key].add(skin); old.push(...gone);
         // 叫車鈕平常的灰箭頭（和 front.js 同位置、同形狀）
         { const tri = new T.Shape([new T.Vector2(-.05,-.035), new T.Vector2(.05,-.035), new T.Vector2(0,.05)]), g = new T.ExtrudeGeometry(tri, {depth:.012, bevelEnabled:false}), up = key === 'F2' ? [[1.25,0],[1.03,1]] : [[1.14,1]];
-            for (const [x,z] of [[-5.72,-2.37],[7.32,-4.62]]) for (const [y,down] of up) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, y, z); a.rotation.z = down ? Math.PI : 0; a.scale.setScalar(1.35); a.name = '叫車鈕'; shell[key].add(a); } }
+            for (const [x,z] of [[-5.72,-2.37],[7.32,-4.62]]) for (const [y,down] of up) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, y, z); a.rotation.z = down ? Math.PI : 0; a.scale.setScalar(1.35); a.name = '叫車鈕'; skin.add(a); } }
         // 樓層群組本身有高度，模型是整棟座標，放進去前先扣掉
         const put = (o, to) => { to.updateWorldMatrix(true, false); o.position.y = -to.matrixWorld.elements[13]; to.add(o); };
-        for (const o of fresh) put(o, shell[key]);
-        put(near, inside[key]); state[key] = {near, old}; changed(key);
+        for (const o of fresh) put(o, skin);
+        put(near, inside[key]); state[key] = {near, old, skin}; changed(key);
     }
     return {show(room) {
         if (on[room] && !(room in state)) { state[room] = null; load(room).catch(e => console.error('細緻模型沒載到，維持原本的', e)); }
-        for (const k in state) if (state[k]) { state[k].near.visible = k === room; for (const o of state[k].old) o.visible = k !== room; }
+        for (const k in state) if (state[k]) { state[k].near.visible = k === room; if (state[k].skin) state[k].skin.visible = k === room; for (const o of state[k].old) o.visible = k !== room; }
     }};
 };

@@ -17,7 +17,7 @@ window.Ground105 = function (T, k, all) {
         s.fragmentShader = 'uniform sampler2D field105;\n' + s.fragmentShader.replace('#include <color_fragment>', `
             vec2 near105 = (texture2D(field105, (vSurface105.xz - vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/vec2(${(W*STEP).toFixed(1)},${(H*STEP).toFixed(1)})).rg*255. - 128.)/100.;
             float path105 = near105.x, road105 = -near105.y, soft105 = max(fwidth(path105), .004), softR105 = max(fwidth(road105), .004);
-            bool rim105 = road105 < .30 && near105.y > -1.26;
+            bool rim105 = road105 < .30 && near105.y > -1.26 && !(abs(vSurface105.x - 2.125) < 3.2 && vSurface105.z > -36.6 && vSurface105.z < -34.);      // 坡道口跟車道接平，不畫路緣石
             if (road105 < -.04 || (path105 < 0. && !rim105)) discard;
             #include <color_fragment>
             {
