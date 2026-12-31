@@ -228,5 +228,5 @@ window.Kit105 = function (T) {
         return b;
     }
     window.Kit105.wind = wind;                                       // 遠山的樹也用同一陣風
-    return { mat, builder, fadeInstances, wind, river, inlet };
+    return { mat, builder, fadeInstances, fading, wind, river, inlet };
 };

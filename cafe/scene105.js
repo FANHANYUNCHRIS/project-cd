@@ -115,6 +115,14 @@ function start() {
         kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
     }
     const park = Park105(T, outdoor);
+    // 園區的燈：照度照法規算好，地面、樹、車、人都讀同一張圖
+    const lamps = window.Lamps105 && window.LampSpots105 && Lamps105(T, LampSpots105(), renderer.capabilities.isWebGL2);
+    if (lamps) {
+        const skip = new Set(['light','lightWarm','lightCyan','pool','screen','river','water','glass']);
+        for (const [k, m] of Object.entries(outdoor.mat)) if (!skip.has(k)) lamps.patch(m);
+        park.traverse(o => { if (o.isMesh && !skip.has(o.material.name)) lamps.patch(o.material); });
+        park.add(lamps.halo); off.signal.addEventListener('abort', lamps.dispose);
+    }
     const shell = Shell105(T, kit);
     const front = Front105(T, kit, outdoor, shell, park);
     const inside = Inside105(T, kit), house = shell.R;
@@ -255,9 +263,9 @@ function start() {
         for (const o of lightPools) o.visible = (o.material.uniforms.power.value = open ? (o.name.endsWith('F3') ? .2 : .34)*dark : 0) > .004;
         for (const m of fill) {
             m.emissive.copy(m.color).multiply(lamp);
-            m.emissiveIntensity = (open ? .62 : .018)*dark;
+            m.emissiveIntensity = (open ? .80 : .018)*dark;
         }
-        walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
+        walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .5 : 0)*dark; // 營業時牆面跟著室內燈亮
         const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = inGarage() ? 1 : 1 - .4 * dark;
         for (const [k, v] of Object.entries(ENV_BASE)) {
             kit.mat[k].envMapIntensity = v * inEnv;
@@ -268,7 +276,9 @@ function start() {
         outdoor.mat.pool.emissiveIntensity = dark;
         outdoor.mat.pool.opacity = .32*dark;
         pools.visible = dark > .01;
+        lamps?.set(dark, open ? 2.3*dark : .25*dark);          // 人物用自己的材質，室內燈要另外照到他們身上
         studio?.set(inGarage() ? {day:1,lamp:1} : {day:1-dark,lamp:open ? 1 : 0});       // 地下室不分日夜
+        if (open) skin105.value.lerp(tint.clone().setRGB(.46,.455,.45), .8*dark);       // 營業時外牆有簷燈照著，不是一片灰
         glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
         renderer.shadowMap.needsUpdate = !inGarage();
     }
@@ -640,6 +650,7 @@ function start() {
         if(!window.Crew105 || stopped || crew)return;
         crew=Crew105(T,{floors,kit,calm,shop:inside.F1,seed:Math.random()*4294967296});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
+        if(lamps)for(const m of kit.fading.values())lamps.patch(m,true);
         if(window.Kitchen105View){kitchenView=Kitchen105View(T,kit,crew.live.kitchen);scene.add(kitchenView.root);inside.F1.add(kitchenView.counter);}
         if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
         if(shadows.done)splitMaterials();

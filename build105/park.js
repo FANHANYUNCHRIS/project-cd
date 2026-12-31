@@ -811,24 +811,9 @@ window.Park105 = function (T, k) {
     }
 
     // 【修正 1 & 2】路燈：移開中央大道（x:-11～11）至兩旁（|X|>=12.8），且店四周 6m 內無燈桿
-    const lightSpots = [];
-    for (const deg of [11, 44, 52, 55, 68, 76, 83, 98, 110, 122, 136, 148, 160, 168]) {
-        const [lx, lz] = P(69.1, deg);
-        pushSym(lightSpots, lx, -0.02, lz, deg * D, 1);
-    }
-    for (const tx of [91.5, 104.0]) {
-        pushSym(lightSpots, tx, 0.0, 4.05, Math.PI, 0.9);
-        pushSym(lightSpots, tx, 0.0, -4.05, 0, 0.9);
-    }
-    // 店前區域路燈全部移至兩側外緣（|X|>=12.8，避開正面 x:-11～11 與店四周 6m）
-    pushSym(lightSpots, 15.0, 0.0, 15.2, -Math.PI / 2, 0.84);
-    pushSym(lightSpots, 25.6, 0.0, 29.0, -Math.PI / 2, 0.84);
-    pushSym(lightSpots, 25.6, 0.0, 48.5, -Math.PI / 2, 0.84);
-    pushSym(lightSpots, 13.6, 0.0, 57.5, -Math.PI / 2, 0.84);
-    pushSym(lightSpots, 12.8, 0.0, 67.5, -Math.PI / 2, 0.84);
-    for (const pz of [15.2, 29.5, 43.2]) {
-        pushSym(lightSpots, 36.2, 0.01, pz, Math.PI / 2, 0.82);
-    }
+    // 位置在 lamp-spots.js，亮度照法規算好（lamps.js）；這裡只畫燈桿和矮柱
+    const lampSpots = window.LampSpots105 ? LampSpots105() : [], lightSpots = lampSpots.filter(l => /road|path|lot/.test(l.kind)).map(l => [l.x, 0, l.z, l.ry, l.scale]);
+    const lowSpots = lampSpots.filter(l => /low|plaza/.test(l.kind) && !(Math.abs(l.z - 71.2) < .1)).map(l => [l.x, 0, l.z, 0, 1]);      // 斑馬線那幾支原本就有矮柱
 
     // 長椅（高 0.80m < 1.2m，皆在店外 12m 以上）與垃圾桶（全部移出 x:-11～11 與店四周 6m 外）
     const benchSpots = [], binSpots = [];
@@ -858,6 +843,7 @@ window.Park105 = function (T, k) {
     for (const [lx, ly, lz, lry, ls = 1] of lightSpots) {
         at(lx, ly, lz, lry).box('light', 0, 4.51 * ls, 0.48 * ls, 0.13 * ls, 0.03 * ls, 0.62 * ls);
     }
+    for (const [lx, ly, lz] of lowSpots) b.cyl('light', lx, .80, lz, .066, .07, .066, 10);
     for (const [ex, ey, ez, ery] of evSpots) {
         const q = at(ex, ey, ez, ery);
         q.box('black', 0, 0, 0, 0.28, 0.06, 0.22);
@@ -1126,6 +1112,8 @@ window.Park105 = function (T, k) {
         c.box('black', 0, 4.54, 0.38, 0.18, 0.08, 0.92);
     }, lightSpots);
 
+    many('矮柱燈', c => { c.cyl('black', 0, 0, 0, .07, .80, .07, 10); c.cyl('black', 0, .87, 0, .075, .03, .075, 10); }, lowSpots);
+
     // 園區長椅（無木紋：白石座面靠背 1 批，黑鋁腳架併入靜態 black）
     many('park-bench', c => {
         c.box('white', 0, 0.40, 0, 1.82, 0.07, 0.54);
@@ -1172,13 +1160,8 @@ window.Park105 = function (T, k) {
         const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();c.geo('flowerW',g);
     }, edgeFlowerSpots);
 
-    // 步道、停車場和噴水池共用一批貼地柔光。
+    // 噴水池水下燈的光暈；步道和停車場改由 lamps.js 真的照亮
     const pools = [];
-    for (const side of [-1,1]) {
-        for (const z of [13,23,31,49,59,68]) pools.push([side*5,.055,z,0,6]);
-        for (const z of [15,26,37,48,59]) pools.push([side*36,.06,z,0,9]);
-        for (const z of [19,32,45]) pools.push([side*46,.06,z,0,8]);
-    }
     for (let i=0;i<8;i++) pools.push([5*Math.cos(i*Math.PI/4),.32,FZ+5*Math.sin(i*Math.PI/4),0,4]);
     b.many('園區柔光', c=>c.ring('pool',0,0,0,0,1), pools);
     const all = b.done();
