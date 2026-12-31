@@ -6,7 +6,7 @@ let sd=+process.argv[2]||1;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;retur
 const [h0,hours]=[+process.argv[3]||11,+process.argv[4]||2];
 const geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial();
 const k={mat:new Proxy({},{get:()=>mat}),builder:()=>{const group=new T.Group();const b={group,many(l,d,a){group.add(new T.InstancedMesh(geo,mat,a.length))},round(){},box(){},geo(){},done(){const g=new T.Group();g.add(new T.Mesh(geo,mat));return g}};return b},wind:{power:{value:0},time:{value:0}},river:{time:{value:0},rain:{value:0}}};
-const window={};new Function('window',fs.readFileSync(path.join(require('path').join(process.cwd(),'build105'),'life.js'),'utf8'))(window);
+const window={};for(const f of['cars.js','life.js'])new Function('window',fs.readFileSync(path.join(__dirname,f),'utf8'))(window);
 const L=window.Life105(T,k),t0=Date.UTC(2026,11,+process.argv[5]||26,Math.floor(h0),(h0%1)*60);
 // 假的三樓倉庫：每 40 分鐘缺一次貨，每趟在樓裡 60 秒；第三次缺貨時在看樓層（外面不畫）
 let clk=0,need=600,inTill=0,visits=0,called=0;const depot={get wants(){return clk>need},trips:3,next:'flour',get inside(){return clk<inTill},order(){need=clk+2400;called++},arrive(){},enter(){inTill=clk+60;visits++}};

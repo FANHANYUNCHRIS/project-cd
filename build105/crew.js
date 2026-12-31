@@ -74,7 +74,7 @@ window.Crew105 = function (T, opts) {
         // 1 樓結帳：櫃檯內側前排，結帳和左邊取餐
         cashier: [[6.40, 7.52, 0, 9]],
         // 1 樓咖啡製作：後排機器和蛋糕櫃後面，不走進結帳的位置
-        barista: [[6.55, 6.86, PI, 6], [8.40, 6.86, PI, 3.2], [9.90, 6.86, PI, 3], [9.40, 6.86, PI, 3.4], [7.90, 6.86, 0, 0]],
+        barista: [[6.03, 6.86, PI, 6], [8.68, 6.86, PI, 3.2], [10.35, 6.86, PI, 3], [9.40, 6.86, PI, 3.4], [7.90, 6.86, 0, 0]],
         // 乙負責飲料與補貨；3 樓三位走哪裡由 kitchen.js 照流程決定
         baker: [[14.35, 8.42, Q, 3]], roaster: [[6.50, 8.70, -Q, 3]], office: [[3.30, 8.33, 0, 3, 1]]
     };
@@ -99,9 +99,9 @@ window.Crew105 = function (T, opts) {
         cake: { path: [[11.75, 7.40]], axis: 'x', at: 7.50, span: [7.85, 10.85], yaw: 0 },            // 蛋糕從櫃檯裡面補
         island: { path: [[12.35, 9.90]], axis: 'x', at: 10.50, span: [11.30, 13.40], yaw: 0 },
         rear: { path: [[12.90, 10.10]], axis: 'x', at: 9.80, span: [13.45, 14.60], yaw: PI },
-        right: { path: [[13.20, 10.20]], axis: 'y', at: 14.42, span: [10.10, 12.90], yaw: Q },
-        front: { path: [[11.30, 9.90], [9.95, 10.35], [9.15, 10.70], [9.15, 12.10], [10.20, 12.72]], axis: 'x', at: 12.88, span: [10.90, 14.60], yaw: 0 },
-        gifts: { path: [[11.30, 9.90], [9.95, 10.35], [8.60, 12.00], [6.00, 12.30]], axis: 'x', at: 12.88, span: [1.40, 5.30], yaw: 0 },
+        right: { path: [[13.20, 10.20]], axis: 'y', at: 14.42, span: [10.60, 12.90], yaw: Q },
+        front: { path: [[11.30, 9.90], [9.95, 10.35], [9.15, 10.70], [9.15, 12.10], [10.20, 12.72]], axis: 'x', at: 12.88, span: [10.70, 13.60], yaw: 0 },
+        gifts: { path: [[11.30, 9.90], [9.95, 10.35], [8.60, 12.00], [6.00, 12.30]], axis: 'x', at: 12.88, span: [2.40, 5.30], yaw: 0 },
         beans: { path: [[11.30, 9.90], [9.95, 10.35], [8.60, 12.00], [2.60, 12.00]], axis: 'y', at: 1.60, span: [10.70, 12.70], yaw: -Q }
     };
     const DOOR_BACK = [12.45, 7.35], DOOR_FRONT = [11.55, 9.20];
@@ -137,7 +137,7 @@ window.Crew105 = function (T, opts) {
     // 每一站：path 走過去的路、yaw 面向、wait 停多久、zone 拿哪一區的貨、need 機器人正在補這幾區時先不過去。站的位置每個人不一樣
     const span = (a, b2) => a + rnd() * (b2 - a);
     const STOP1 = {
-        front: () => { const x = span(11.1, 13.1); return { path: [[9.65, 12.72], [10.95, 12.98], [x, 12.98]], yaw: 0, wait: 3.2, zone: 'front', need: ['front'] }; },
+        front: () => { const x = span(10.95, 13.1); return { path: [[9.65, 12.72], [10.95, 12.98], [x, 12.98]], yaw: 0, wait: 3.2, zone: 'front', need: ['front'] }; },
         right: () => { const y = span(10.95, 12.3); return { path: [[14.25, 12.65], [14.25, y]], yaw: Q, wait: 3.0, zone: 'right', need: ['right', 'rear'] }; },
         rear: () => ({ path: [[14.25, 10.15], [13.85, 10.15]], yaw: PI, wait: 2.6, zone: 'rear', need: ['island'] }),
         island: () => { const x = span(11.4, 12.9); return { path: [[9.65, 12.72], [x, 12.27]], yaw: PI, wait: 3.4, zone: 'island', need: ['front'] }; },
@@ -862,7 +862,16 @@ window.Crew105 = function (T, opts) {
 
     /* 貨架庫存：客人拿走就從架上消失，某一區剩到 low 以下就叫機器人下來補。n 是滿架數量，out 是目前少掉的 */
     const goods = {};
-    const DRINK_STEPS = [{name:'grind',t:3,spot:[6.02,6.86],yaw:PI,carry:'filter'},{name:'extract-and-get-milk',t:5,spot:[6.55,6.86],yaw:PI,carry:'handle'},{name:'wipe',t:1,spot:[6.55,6.86],yaw:PI,carry:'cloth'}, {name:'pour',t:3,spot:[5.50,7.15],yaw:PI,carry:'pitcher'},{name:'pickup',t:2,spot:[5.15,7.52],yaw:PI,carry:'cup'}];
+    /* 做飲料照後檯由右往左走，不回頭（擁有者 2027-01-01 同意的設計圖）。
+       拿鐵：取奶 → 磨豆 → 萃取打奶 → 擦蒸氣管 → 加蓋 → 交餐；美式少取奶和擦管；茶：泡茶 → 調味 → 加冰 → 封杯 → 交餐 */
+    const STEP = {
+        milk:{name:'get-milk',t:1.5,spot:[7.35,6.86],yaw:PI,carry:'pitcher'}, grind:{name:'grind',t:3,spot:[6.76,6.86],yaw:PI,carry:'filter'},
+        shot:{name:'extract-and-get-milk',t:5,spot:[6.03,6.86],yaw:PI,carry:'handle'}, wipe:{name:'wipe',t:1,spot:[6.03,6.86],yaw:PI,carry:'cloth'},
+        tea:{name:'brew-tea',t:3.5,spot:[9.30,6.86],yaw:PI,carry:'cup'}, mix:{name:'mix',t:2,spot:[8.68,6.86],yaw:PI,carry:'cup'}, ice:{name:'ice',t:1.2,spot:[7.98,6.86],yaw:PI,carry:'cup'},
+        lid:{name:'lid',t:2,spot:[5.28,6.86],yaw:PI,carry:'cup'}, give:{name:'pickup',t:2,spot:[5.15,7.52],yaw:0,carry:'cup'}
+    };
+    const LATTE = [STEP.milk,STEP.grind,STEP.shot,STEP.wipe,STEP.lid,STEP.give], AMERICANO = [STEP.grind,STEP.shot,STEP.lid,STEP.give], TEA = [STEP.tea,STEP.mix,STEP.ice,STEP.lid,STEP.give];
+    const recipeOf = o => o.latte ? LATTE : o.id % 2 ? TEA : AMERICANO;
     let rinseCount=0, rinseTimer=0;
     const drinkStats = { total: 0, expired: 0, ready: 0, waitSum: 0 };
     live.drinkStats = drinkStats;
@@ -1175,24 +1184,23 @@ window.Crew105 = function (T, opts) {
             if (!activeDrink) { activeDrink=drinkOrders.shift(); drinkStage=0; drinkTimer=0; activeDrink.status='making'; }
             const o=activeDrink;
             // Pair only matching tickets before extraction starts. Steam during extraction.
-            if (!secondDrink && drinkStage<=1 && !drinkTimer && drinkOrders[0]?.latte===o.latte) {
+            if (!secondDrink && drinkStage<=1 && !drinkTimer && drinkOrders[0] && recipeOf(drinkOrders[0])===recipeOf(o)) {
                 secondDrink=drinkOrders.shift(); secondDrink.status='making';
             }
-            if (drinkStage===2 && !o.latte) drinkStage=3;
-            const q=DRINK_STEPS[drinkStage];
+            const steps=recipeOf(o), q=steps[drinkStage];
             if (!p.drinkPath || p.drinkTarget!==q.spot) {
                 p.drinkTarget=q.spot; p.drinkWp=0;
                 p.drinkPath=p.x>11.75?[...(p.y>7.6?[[12.40,7.25]]:p.x>=12.9?[[13,6.75]]:[]),[11.95,6.80],q.spot]:p.x>7.5&&p.y>7?[[p.x,6.86],q.spot]:[q.spot];
             }
             const drinkSpot=p.drinkPath[p.drinkWp]; if(!walkTo(p,drinkSpot,dt)) return; p.x=drinkSpot[0]; p.y=drinkSpot[1];
             if(p.drinkWp<p.drinkPath.length-1){p.drinkWp++;return;}
-            p.yaw=q.yaw ?? PI; p.walk=0; p.work=1; p.carry=q.carry; p.act=drinkStage===1 && o.latte?'steam':q.name; kitchen.m.coffee=drinkStage===1?Math.min(1,drinkTimer/(q.t/PACE)):0; kitchen.m.steam=o.latte?kitchen.m.coffee:0;
+            p.yaw=q.yaw ?? PI; p.walk=0; p.work=1; p.carry=q.carry; p.act=q.name==='extract-and-get-milk' && o.latte?'steam':q.name; kitchen.m.coffee=q.name==='extract-and-get-milk'?Math.min(1,drinkTimer/(q.t/PACE)):0; kitchen.m.steam=o.latte?kitchen.m.coffee:0;
             drinkTimer+=dt; if (drinkTimer>=q.t/PACE) {
                 drinkTimer=0;
-                if (drinkStage===4) {
+                if (drinkStage===steps.length-1) {
                     finishDrink(o);
                     if(secondDrink){finishDrink(secondDrink);secondDrink=null;}
-                    rinseCount++;
+                    if(o.latte) rinseCount++;
                     activeDrink=null; p.drinkPath=null; kitchen.m.coffee=kitchen.m.steam=0; p.carry=''; p.work=0; p.act='phone';
                 }
                 drinkStage++;
@@ -1200,7 +1208,7 @@ window.Crew105 = function (T, opts) {
             return;
         }
         if (rinseCount && !drinkOrders.length) {
-            const rinse=[7.225,6.86]; if(!walkTo(p,rinse,dt)) return; p.x=rinse[0]; p.y=rinse[1]; p.yaw=0; p.walk=0; p.work=1; p.carry='pitcher'; p.act='rinse';
+            const rinse=[7.35,6.86]; if(!walkTo(p,rinse,dt)) return; p.x=rinse[0]; p.y=rinse[1]; p.yaw=PI; p.walk=0; p.work=1; p.carry='pitcher'; p.act='rinse';
             rinseTimer+=dt; if(rinseTimer>=2/PACE){rinseCount=0;rinseTimer=0;p.work=0;p.carry='';p.act='phone';}
             return;
         }
@@ -1918,8 +1926,8 @@ window.Crew105 = function (T, opts) {
     // 跟著大人的小孩：踩著大人走過的路，離太近就停
     // 小孩站位不能進到的家具範圍
     const fixtures = [[4.35,7.9,11.95,8.85],[12.95,8.75,15.6,8.85],[13.1,8.88,15.5,9.45],
-        [14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],[10.95,10.88,13.2,11.93],
-        [10.3,11.13,10.85,11.68],[.45,10.2,1.02,13.25],[.45,13.35,5.8,13.95],
+        [14.98,10.35,15.55,13.25],[10.2,13.35,14.05,13.95],[10.95,10.88,13.2,11.93],
+        [10.3,11.13,10.85,11.68],[.45,10.2,1.02,13.25],[1.95,13.35,5.8,13.95],
         [.4,14.36,6.75,14.56],[9.25,14.36,15.6,14.56],[9.8,15.15,10.9,15.45]];
     function shopFree(x,y,m=.17) {
         return x>.43+m && x<15.57-m && y>8.85+m && !fixtures.some(([l,t,r,b])=>x>l-m && x<r+m && y>t-m && y<b+m);

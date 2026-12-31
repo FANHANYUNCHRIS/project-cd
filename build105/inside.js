@@ -175,7 +175,7 @@ window.Inside105 = (T, k) => {
             c.box('white',0,.93,.188,.075,.13,.008);
             c.box('red',0,1.4,.028,.2,.07,.008);                    // 標示
         },x,z,0,a);
-        furnish({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste});
+        furnish({b,add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste});
         for(const [id,{draw,single,spots}] of batches) {
             if(single && spots.length===1) single(b,...spots[0]);
             else b.many(id,draw,spots);
@@ -211,7 +211,7 @@ window.Inside105 = (T, k) => {
         group.userData.goods = items;
     }
 
-    const F1 = floor('一樓',0,({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
+    const F1 = floor('一樓',0,({b,add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
         for(const i of range(2)) waste(9.865,1.225+i*.6);
         counter(9.865,2.425,.46,.54,.83);
         box('steel',10.103,2.425,.024,.49,.66,.11);
@@ -230,15 +230,41 @@ window.Inside105 = (T, k) => {
         box('steel',12.16,3.094,.045,.03,.04,2.1);
 
 
-        // 後排依序為裝盤、磨豆、義式機、沖杯、冰、茶、冷藏、清洗。
-        // floor1x 的 Y 會扣掉 dy=.7。
-        let edge=4.3;
-        for(const w of [1.2,.55,1,.35,.65,.75,.9,.4,.85,.7]) {
-            counter(edge+w/2,5.995,w-.012,.75);
-            edge+=w;
-        }
+        /* 後檯由左到右（擁有者 2027-01-01 同意的設計圖）：成品交接、封杯、義式機、磨豆填壓、沖杯（下方牛奶冷藏）、冰槽（下方製冰機）、
+           調茶、泡茶機和熱水、清洗水槽、洗手、髒杯回收。拿鐵由沖杯一路往左，茶由泡茶機一路往左，都在最左邊交出去。櫃體、檯面、水槽細緻版共用同一份 */
+        k.backbar=c=>{
+            const units=[.7,.55,.95,.55,.6,.65,.75,.9,.8,.45,.45], HOLES={4:[.36,.3],5:[.48,.38],8:[.56,.4],9:[.28,.26]};
+            let x0=4.3, front=x0, back=x0;
+            units.forEach((w,i)=>{
+                const x1=x0+w, m=x0+w/2, h=HOLES[i], cold=i===4||i===5;
+                c.plan('dark',x0,5.65,x1,6.32,.09,h?.55:.75);
+                const n=w>.72?2:1;
+                for(let j=0;j<n;j++) {
+                    const a=x0+w/n*j+.003, b=x0+w/n*(j+1)-.003;
+                    c.plan(cold?'steel':'white',a,6.33,b,6.36,.09,.7);
+                    if(cold) c.plan('dark',b-.07,6.36,b-.05,6.385,.45,.28);
+                }
+                if(i===10) { c.plan('black',m-.12,6.36,m+.12,6.366,.56,.1); }                       // 髒杯回收口
+                if(h) {
+                    const [hw,hd]=h, l=m-hw/2, r=m+hw/2, f=6.17, t=f-hd, deep=i===5?.12:.2, y=.9-deep;
+                    c.plan('steel',front,5.62,l,6.37,.85,.05); c.plan('steel',l,5.62,r,t,.85,.05); c.plan('steel',l,f,r,6.37,.85,.05); front=r;
+                    c.plan('steel',l,t,r,f,y-.01,.01);
+                    for(const q of [[l-.008,t,l,f],[r,t,r+.008,f],[l,t-.008,r,t],[l,f,r,f+.008]]) c.plan('steel',...q,y,deep-.05);
+                    if(i!==5) {
+                        c.cyl('dark',m-8,y,(t+f)/2-8,.028,.003);
+                        const z=t-.07-8, H=i===9?.2:.3, g=m-8;
+                        c.cyl('steel',g,.9,z,.026,.02); c.tube('steel',[[g,.9,z],[g,.9+H-.04,z],[g,.9+H,z+.04],[g,.9+H,z+.16],[g,.9+H-.03,z+.19],[g,.9+H-.07,z+.19]],.011,true);
+                        c.box('steel',g+.055,.9,z,.014,.05,.014); c.box('steel',g+.055,.95,z+.02,.014,.01,.055);
+                    }
+                }
+                x0=x1;
+            });
+            c.plan('steel',front,5.62,11.65,6.37,.85,.05);
+            c.plan('dark',4.3,5.63,11.65,6.29,0,.09); c.plan('steel',4.3,6.335,11.65,6.35,.795,.025); c.plan('steel',4.3,5.605,11.65,5.62,.9,.09);
+        };
+        k.backbar(b);
         counter(14.2,5.96,1.6,.68);
-        for(const [x,z] of [[6.55,5.995],[14.13,5.96]]) {
+        for(const [x,z,g] of [[6.025,5.995,.655],[14.13,5.96,-.53]]) {
             add('咖啡機',c=>{
                 c.box('black',0,0,0,.72,.055,.49);
                 c.box('steel',0,.055,-.16,.7,.35,.15);
@@ -255,16 +281,7 @@ window.Inside105 = (T, k) => {
                 c.cyl('coffee',0,.32,0,.065,.19,.113);
                 c.cyl('black',0,.51,0,.12,.025);
                 c.box('steel',0,.2,.15,.1,.05,.05);
-            },x-.53,z,.9);
-        }
-        sink(7.225,6.0,0,.9,.62);
-        sink(9.9,6.0,0,.9,.75);
-        sink(10.525,6.0,0,.9,1.4);
-        wash(11.15,6.0,0,.9);
-        for(const x of [6.55,7.725,9.25,11.3]) {
-            const z=x>12?8.035:6.38;
-            box('steel',x,z,.56,.024,.69,.12);
-            box('dark',x,z+(x>12?-.025:.025),.38,.03,.04,.71);
+            },x+g,z,.9);
         }
         // 外帶封杯機，壓頭與杯座上下對齊。
         box('steel',14.75,5.96,.34,.42,.04,.9);
@@ -272,7 +289,7 @@ window.Inside105 = (T, k) => {
         box('steel',14.75,5.96,.34,.42,.1,1.36);
         cyl('black',14.75,6.02,.11,.035,.94);
         cyl('steel',14.75,6.02,.11,.05,1.31);
-        for(const x of [8.25,8.56]) {
+        for(const x of [9.56,9.83]) {
             cyl('steel',x,6.0,.124,.36,.9);
             cyl('black',x,6.0,.13,.035,1.26);
             box('black',x,6.15,.044,.065,.04,1.04);
@@ -305,8 +322,10 @@ window.Inside105 = (T, k) => {
             add('收銀機',c=>{
                 c.box('steel',0,0,0,.11,.16,.1);
                 c.box('black',0,.16,0,.35,.23,.045);
-                c.box('screen',0,.18,.028,.31,.19,.012);
             },x,z,a?.9:.85,a);
+        // 收銀前後兩面螢幕：後面大的給店員，前面小的給客人（擁有者 2027-01-01）。畫面內容在 menu.js
+        k.register=c=>{ c.plan('steel',6.37,8.28,6.43,8.335,.86,.19); c.plan('black',6.19,8.285,6.61,8.31,1,.28); };
+        k.register(b);
         // 三台各三層，玻璃正面留出展示視線。每層左三排、右兩排各一款，十二款都看得到
         const CAKES = [[[2,9],[10,6],[0,1]],[[8,11],[5,7],[4,3]],[[11,2],[1,5],[7,4]]];      // [哪一台][由下到上][左,右]
         for(const x of [7.85,9.35,10.85]) {
@@ -332,20 +351,22 @@ window.Inside105 = (T, k) => {
         });
         // 麵包架僅留後側玻璃，夾取面與兩端保持開放.
         box('glass',14.3,8.885,2.4,.014,1.86);
-        rack(15.265,11.415,.57,3.67,levels,(y,j)=>{
-            for(const i of range(12)) {
-                if(j===2) { loaf('法國長棍',15.265,9.78+i*.296,y,Q); continue; }      // 長的一格放一條
-                for(const x of [15.16,15.37]) loaf(['鄉村圓麵包','扭結','','奶油捲','磅蛋糕'][j],x,9.78+i*.296,y,Q);
+        // 右邊架子從 10.35 開始，轉角空出 90 公分好拿東西（擁有者 2027-01-01）
+        rack(15.265,11.8,.57,2.9,levels,(y,j)=>{
+            for(const i of range(10)) {
+                if(j===2) { loaf('法國長棍',15.265,10.53+i*.28,y,Q); continue; }      // 長的一格放一條
+                for(const x of [15.16,15.37]) loaf(['鄉村圓麵包','扭結','','奶油捲','磅蛋糕'][j],x,10.53+i*.28,y,Q);
             }
         });
-        box('glass',15.545,11.415,.014,3.67,1.86);
+        box('glass',15.545,11.8,.014,2.9,1.86);
         rack(.735,11.725,.57,3.05,levels,(y,j)=>{
             for(const i of range(13)) bag(.86,10.39+i*.22,y,Q,i>6?1:0);
         });
-        for(const x of [3.125,12.875]) counter(x,13.65,5.35,.6,.75,'white',.24);
+        // 兩座矮檯靠架子那頭各縮短，留 90 公分走道（擁有者 2027-01-01）
+        for(const x of [3.875,12.125]) counter(x,13.65,3.85,.6,.75,'white',.24);
         for(const z of [13.52,13.78]) {
-            for(const i of range(13)) gift(.78+i*.39,z,.75,i>6?1:0);
-            for(const i of range(17)) loaf(i<6?'甜甜圈':i<12?'肉桂捲':'水果丹麥',10.48+i*.3,z,.75);
+            for(const i of range(9)) gift(2.3+i*.394,z,.75,i>4?1:0);
+            for(const i of range(12)) loaf(i<4?'甜甜圈':i<8?'肉桂捲':'水果丹麥',10.48+i*.297,z,.75);
         }
         counter(12.075,11.405,2.25,1.05,.85,'white',.35);
         // 麵包中島不放玻璃，四面都開放，補貨機器人好放麵包（擁有者 2026-12-31）

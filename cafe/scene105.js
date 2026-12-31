@@ -253,6 +253,7 @@ function start() {
         for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
         kit.mat.screen.emissiveIntensity=open ? .5 : .02;
         if (kit.mat.menu) kit.mat.menu.emissiveIntensity=open ? .95 : 0;
+        if (kit.mat.till) kit.mat.till.emissiveIntensity=open ? .9 : 0;
         if (walls.has(kit.mat.screen)) walls.get(kit.mat.screen).emissiveIntensity=kit.mat.screen.emissiveIntensity;
         for (const m of [kit.mat.light, kit.mat.lightWarm]) walls.get(m).emissiveIntensity = m.emissiveIntensity;
         const glass = walls.get(kit.mat.glass);
@@ -396,7 +397,7 @@ function start() {
         }
         more?.show(room());
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
-            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=7').then(() => { dirty = true; }); }
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=8').then(() => { dirty = true; }); }
             glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
@@ -419,8 +420,8 @@ function start() {
         1:[['beans',8,6,8,.95,1.6],['beans',5,8.37,1.4,.8,1],['cart',6.4,8.37,1.2,.9,1.15],
            ['cart',15.3,8,.7,2.6,1.2],...[7.35,7.85,8.35].map((x,i)=>['product',x,8.37,.5,.8,1.2,0,i]),['sweets',10.1,8.37,3,.8,1.2],
            ['gifts',13.85,8.375,1.5,.65,.36,.9],['beans',14.2,5.96,2.5,1,1.6],
-           ['beans',.74,11.72,.65,3.1,2],['gifts',3.12,13.65,5.4,.65,1.1],
-           ['bread',14.01,9.165,1.82,.57,1.84],['bread',15.26,11.4,.65,3.7,2],['bread',12.88,13.65,5.35,.65,1],['bread',12,11.4,2.4,1.1,1.1]],
+           ['beans',.74,11.72,.65,3.1,2],['gifts',3.88,13.65,3.9,.65,1.1],
+           ['bread',14.01,9.165,1.82,.57,1.84],['bread',15.26,11.8,.65,2.95,2],['bread',12.13,13.65,3.85,.65,1],['bread',12,11.4,2.4,1.1,1.1]],
         5:[['blind',3.1,9.2,2.1,2.2,1.1],['service',.75,8.65,.8,2.5,1.4],['ship',10.8,8.975,.82,2.05,1.3],
            ['office',2.7,12.65,5.4,3.7,1.5],['roast',7.85,12,5.2,3.2,2.2],['recipe',13.55,10,4.65,11,2.2]],
         0:[['in1',8,8,16,16,5.5],['in2',8,8,16,16,4.7,5.5],['in3',8,8,16,16,4.7,10.2]]

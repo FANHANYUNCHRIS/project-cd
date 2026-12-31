@@ -68,6 +68,7 @@ window.Front105 = function (T, k, out, shell, park) {
         ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
         ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
         {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
+        {id:'lobby', f:'B1', a:13.95, z:15.05, p:5.1, h:2.3, n:0, reach:1.35},          // 梯廳防火門，下面另外畫
         ...[3.08,11.38].map(a=>({id:'terrace',f:2,a,z:a+1.54,p:13.24,h:2.7,n:2,m:'glass',reach:1.25}))
     ];
     const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [], laterDoors = [];
@@ -89,7 +90,17 @@ window.Front105 = function (T, k, out, shell, park) {
         laterDoors.push([f, mesh]);
         batches.push({mesh, parts, f});
     }
+    /* 地下室梯廳的防火門：往車庫推開，人走過去就由上面的關門器自己關上；開一扇小的防火玻璃窗，先看到對面有沒有人車（擁有者 2027-01-01 同意） */
+    const leaf = new T.Group(); leaf.name = '梯廳防火門'; leaf.position.set(5.975, 0, -2.86);
+    { const c = k.builder('梯廳防火門'), W = 1.04, a = .66, z = .88, lo = 1.2, hi = 1.85;
+        for (const [m,x0,x1,y0,y1,t] of [['white',0,W,.02,lo,.05],['white',0,W,hi,2.27,.05],['white',0,a,lo,hi,.05],['white',z,W,lo,hi,.05],
+            ['black',a-.02,z+.02,lo-.02,lo,.058],['black',a-.02,z+.02,hi,hi+.02,.058],['black',a-.02,a,lo,hi,.058],['black',z,z+.02,lo,hi,.058],['glass',a,z,lo,hi,.012],['steel',.06,W-.04,.04,.24,.054]]) c.box(m,(x0+x1)/2,y0,0,x1-x0,y1-y0,t);
+        for (const s of [-1,1]) { c.box('steel',W-.09,.98,s*.03,.05,.2,.01); c.box('steel',W-.14,1.06,s*.065,.14,.02,.02); c.box('steel',W-.08,1.06,s*.045,.02,.02,.04); }
+        c.box('steel',.24,2.13,.055,.26,.06,.06);                                             // 關門器
+        leaf.add(c.done()); leaf.traverse(o => { if (o.isMesh) o.castShadow = false; }); laterDoors.push(['B1', leaf]); }
+    const lobby = doors.find(d => d.id === 'lobby');
     function place() {
+        leaf.rotation.y = -1.5*lobby.open;
         for (const {mesh, parts} of batches) {
             parts.forEach((q, i) => {
                 const u = q.c + q.slide*q.d.open - 8, p = q.d.p - 8;

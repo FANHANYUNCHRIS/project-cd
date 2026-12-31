@@ -368,28 +368,34 @@ window.Kitchen105View = function (T, k, K) {
     const wet = (name, color, opacity, n, r) => { const o = new T.InstancedMesh(new T.SphereGeometry(r, 8, 6), M(name, color, {transparent:true, opacity, depthWrite:false}), n); o.frustumCulled = false; o.count = 0; counter.add(o); return o; };
     const stream = wet('咖啡流', 0x4a2a18, .95, 12, .006), vapour = wet('蒸氣', 0xffffff, .3, 8, .05);
     const put1 = (o, i, x, y, z, s, tall = 1) => { O.position.set(x - 8, y, z - 8); O.rotation.set(0, 0, 0); O.scale.set(s, s*tall, s); O.updateMatrix(); o.setMatrixAt(i, O.matrix); };
-    /* 一樓後櫃檯的用品，由左到右：外帶杯座、敲渣盒、壓粉器和電子秤、機器上的白杯、拉花杯、糖漿、熱水機，牆上一層杯子和豆罐。
-       GPT 和 Gemini 各列一份，兩邊都提到的優先（擁有者 2026-12-31：你們三個幫我想） */
-    { const f = k.builder('一樓後櫃用品'), H = .9, at = (x, z) => [x - 8, z - 8];
+    /* 一樓後檯的用品，順序照 inside.js 的 k.backbar（擁有者 2027-01-01 同意的設計圖）；咖啡豆和茶葉的透明管在 menu.js */
+    { const f = k.builder('一樓後櫃用品'), H = .9;
         const cyl = (m, x, y, z, r, h, r2) => f.cyl(m, x - 8, y, z - 8, r, h, r2, 18), box = (m, x, y, z, w, h, d) => f.box(m, x - 8, y, z - 8, w, h, d), round = (m, x, y, z, w, h, d, r) => f.round(m, x - 8, y, z - 8, w, h, d, r);
-        const cup = (x, y, z, s = 1) => { cyl('white', x, y, z, .026*s, .062*s, .041*s); cyl('coffee', x, y + .0622*s, z, .034*s, .0006, .034*s); };
-        // 外帶杯座：三個圓口，杯底朝外；上面放杯蓋
-        round('white', 4.98, H, 5.93, .46, .5, .4, .03); for (const [i, r] of [[0,.055],[1,.062],[2,.055]]) for (const y of [.15,.35]) { const g = new T.CylinderGeometry(r + .012, r + .012, .02, 24).rotateX(Q), h = new T.CylinderGeometry(r*.78, r, .05, 24).rotateX(Q); f.geo('black', g.translate(4.98 - .145 + i*.145 - 8, H + y, 6.135 - 8)); f.geo('white', h.translate(4.98 - .145 + i*.145 - 8, H + y, 6.15 - 8)); }
-        // 敲渣盒、壓粉器、電子秤
-        round('black', 5.5, H, 6.02, .16, .11, .2, .02); box('dark', 5.5, H + .11, 6.02, .13, .003, .17); { const g = new T.CylinderGeometry(.014, .014, .14, 14).rotateZ(Q); f.geo('steel', g.translate(5.5 - 8, H + .1, 6.02 - 8)); }
-        round('black', 5.77, H, 6.03, .16, .014, .24, .012); cyl('steel', 5.77, H + .014, 5.98, .029, .024); cyl('black', 5.77, H + .038, 5.98, .013, .05, .02); round('steel', 5.77, H + .014, 6.09, .11, .012, .09, .01);
-        // 機器頂上溫杯：一層白杯，不疊
-        for (let i = 0; i < 5; i++) for (const z of [5.88,6.0]) { const y = 1.468; cyl('white', 6.33 + i*.11, y, z, .026, .055, .04); }
-        // 拉花鋼杯：放在黑色瀝水墊上，由大到小
-        round('black', 7.59, H, 6.0, .4, .01, .2, .02); [[7.47,1.1],[7.6,.95],[7.715,.8]].forEach(([x, s]) => { cyl('steel', x, H + .01, 6.0, .046*s, .11*s, .038*s); cyl('dark', x, H + .01 + .11*s, 6.0, .034*s, .001, .034*s); f.tube('steel', [[x + .04*s - 8,H + .1*s,6 - 8],[x + .078*s - 8,H + .092*s,6 - 8],[x + .078*s - 8,H + .04*s,6 - 8],[x + .044*s - 8,H + .03*s,6 - 8]], .005, true); });
-        // 糖漿：同一款瓶子、黑色壓頭
-        round('dark', 8.98, H, 6.0, .34, .012, .13, .02); for (const [i, m] of [[0,'coffee'],[1,'cream'],[2,'white']]) { const x = 8.88 + i*.1; cyl(m, x, H + .012, 6.0, .036, .19, .036); cyl('white', x, H + .202, 6.0, .036, .035, .014); cyl('black', x, H + .237, 6.0, .012, .05, .012); box('black', x, H + .28, 6.018, .02, .012, .06); }
-        // 熱水機
-        round('steel', 9.38, H, 5.93, .24, .5, .34, .03); box('black', 9.38, H + .33, 6.105, .16, .1, .012); cyl('black', 9.38, H + .22, 6.15, .016, .06); box('dark', 9.38, H, 6.15, .2, .015, .1);
-        // 牆上層架：杯子一排、豆罐三個
-        round('white', 8.45, 1.56, 5.735, 1.9, .03, .22, .02); for (const x of [7.7,9.2]) box('steel', x, 1.5, 5.66, .02, .06, .06);
-        for (let i = 0; i < 6; i++) { cyl('white', 7.68 + i*.13, 1.59, 5.74, .052, .008, .056); cup(7.68 + i*.13, 1.598, 5.74); }
-        for (let i = 0; i < 3; i++) { const x = 8.75 + i*.2; cyl('glass', x, 1.59, 5.735, .068, .19); cyl('coffee', x, 1.594, 5.735, .06, .13 - i*.02); cyl('black', x, 1.78, 5.735, .07, .025); }
+        const tube = (m, pts, r) => f.tube(m, pts.map(([x, y, z]) => [x - 8, y, z - 8]), r, true);
+        // 1 成品交接：黑托盤上三杯做好的外帶杯
+        round('black', 4.65, H, 6.03, .46, .014, .3, .03); for (const x of [4.52,4.65,4.78]) { cyl('white', x, H + .014, 6.03, .031, .115, .043); cyl('black', x, H + .129, 6.03, .046, .012, .043); }
+        // 2 封杯加蓋：杯蓋在後面，封口機在前
+        round('steel', 5.275, H, 5.95, .34, .04, .42, .03); box('steel', 5.275, H + .04, 5.8, .3, .42, .1); round('steel', 5.275, H + .33, 5.95, .34, .15, .42, .03); box('lightCyan', 5.275, H + .43, 6.163, .16, .012, .006); cyl('black', 5.275, H + .04, 6.03, .07, .03); cyl('black', 5.275, H + .29, 6.03, .055, .04); cyl('white', 5.275, H + .07, 6.03, .031, .115, .043);
+        // 3 義式機頂上溫杯：一層白杯，不疊
+        for (let i = 0; i < 5; i++) for (const z of [5.88,6.0]) cyl('white', 5.805 + i*.11, 1.468, z, .026, .055, .04);
+        // 4 磨豆旁的壓粉墊、壓粉器和敲渣盒
+        round('black', 6.93, H, 6.1, .17, .014, .22, .012); cyl('steel', 6.93, H + .014, 6.1, .029, .024); cyl('black', 6.93, H + .038, 6.1, .013, .05, .02); round('black', 6.93, H, 5.82, .17, .1, .17, .02); box('dark', 6.93, H + .1, 5.82, .14, .003, .14);
+        // 5 沖杯槽旁兩個拉花鋼杯
+        for (const [x, z, s] of [[7.115,6.05,1],[7.115,5.9,.85]]) { cyl('steel', x, H, z, .044*s, .11*s, .036*s); cyl('dark', x, H + .11*s, z, .032*s, .001, .032*s); }
+        // 6 冰槽：碎冰和冰鏟
+        for (let i = 0; i < 48; i++) { const u = (i*.618) % 1, v = (i*.377) % 1; f.box('frost', 7.765 + u*.42 - 8, H - .075 + (i % 3)*.02, 5.82 + v*.32 - 8, .042, .036, .042, i*1.7); }
+        box('steel', 7.975, H - .03, 5.99, .09, .012, .12); tube('steel', [[7.975, H - .02, 6.04],[8.0, H + .05, 6.14]], .009);
+        // 7 調茶：糖漿五瓶、量杯、雪克杯
+        round('black', 8.55, H, 5.88, .44, .012, .13, .02); ['coffee','bread','cream','red','green'].forEach((m, i) => { const x = 8.382 + i*.084; cyl(m, x, H + .012, 5.88, .032, .18, .032); cyl('white', x, H + .192, 5.88, .032, .03, .013); cyl('black', x, H + .222, 5.88, .011, .045, .011); box('black', x, H + .262, 5.897, .018, .011, .055); });
+        cyl('glass', 8.9, H, 5.9, .04, .12, .046); cyl('steel', 8.9, H, 6.08, .036, .17, .044); cyl('steel', 8.9, H + .17, 6.08, .044, .035, .026);
+        round('black', 8.55, H, 6.15, .34, .01, .16, .02); for (const x of [8.47,8.62]) { cyl('glass', x, H + .01, 6.15, .032, .13, .042); }
+        // 8 泡茶機：出茶口下方一壺茶；旁邊兩桶熱水在細緻模型裡
+        round('steel', 9.245, H, 5.93, .28, .5, .36, .03); box('black', 9.245, H + .37, 6.112, .2, .08, .006); box('dark', 9.245, H + .03, 6.112, .2, .28, .006); cyl('black', 9.245, H + .28, 6.15, .02, .05); round('black', 9.245, H, 6.19, .22, .02, .16, .02); cyl('glass', 9.245, H + .02, 6.19, .062, .15, .05); cyl('red', 9.245, H + .024, 6.19, .057, .09, .052); cyl('black', 9.245, H + .17, 6.19, .053, .014, .05);
+        // 9 清洗槽旁的瀝水墊；10 洗手乳和擦手紙；11 髒杯回收
+        for (let i = 0; i < 5; i++) box('dark', 9.99, H + .001, 5.86 + i*.07, .1, .004, .012);
+        cyl('white', 11.17, H, 5.74, .03, .11, .028); cyl('black', 11.17, H + .11, 5.74, .012, .03, .008); box('black', 11.17, H + .14, 5.752, .016, .01, .04);
+        round('white', 10.8, H, 5.74, .09, .1, .16, .015); box('cream', 10.8, H + .1, 5.74, .008, .035, .11);
+        round('black', 11.425, H, 6.0, .28, .02, .3, .03); round('dark', 11.425, H + .02, 6.0, .2, .002, .22, .02);
         const g = f.done(); g.name = '一樓後櫃用品'; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); counter.add(g); }
     const fx = root.children.filter(o => o !== b.group), show = (o, on) => { if (o.visible !== on) o.visible = on; };
     let clock = 0;
@@ -405,8 +411,8 @@ window.Kitchen105View = function (T, k, K) {
     function update(dt, floor) {
         root.visible = floor === 3;
         stream.count = m.coffee > 0 ? 12 : 0; vapour.count = m.steam > 0 ? 8 : 0;
-        if (stream.count) { for (let i = 0; i < 12; i++) put1(stream, i, 6.55 + (i % 2 ? .18 : -.18), 1.18 - ((i >> 1)/6 + clock*1.2) % 1*.10, 6.115, 1, 2.2); stream.instanceMatrix.needsUpdate = true; }
-        if (vapour.count) { for (let i = 0; i < 8; i++) { const u = (i/8 + clock*.7) % 1; put1(vapour, i, 6.94 + .03*Math.sin(clock*3 + i), 1.12 + .4*u, 6.2, .4 + u); } vapour.instanceMatrix.needsUpdate = true; }
+        if (stream.count) { for (let i = 0; i < 12; i++) put1(stream, i, 6.025 + (i % 2 ? .18 : -.18), 1.18 - ((i >> 1)/6 + clock*1.2) % 1*.10, 6.115, 1, 2.2); stream.instanceMatrix.needsUpdate = true; }
+        if (vapour.count) { for (let i = 0; i < 8; i++) { const u = (i/8 + clock*.7) % 1; put1(vapour, i, 6.415 + .03*Math.sin(clock*3 + i), 1.12 + .4*u, 6.2, .4 + u); } vapour.instanceMatrix.needsUpdate = true; }
         if (!root.visible) {clock+=dt;return;}
         clock += dt; counts();
         // 挑豆機：豆子排隊往前滾，壞豆被吹到旁邊
