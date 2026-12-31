@@ -39,7 +39,7 @@ window.Light3D = function Light3D(T) {
             const start = 4 + new DataView(bytes).getUint32(0,true);
             const h = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,start-4)));
             const [x,z,y] = h.size;
-            if (h.version!==1 || x!==128 || z!==128 || !Number.isInteger(y) || y<1 || y>36 ||
+            if (h.version!==1 || ![x,z].every(n=>Number.isInteger(n) && n>=96 && n<=128) || !Number.isInteger(y) || y<1 || y>36 ||
                 h.floorOffset!==start+x*z*y*4 || bytes.byteLength!==h.floorOffset+2097152 ||
                 !Number.isFinite(h.base) || !(h.height>0 && h.height<=4.6) ||
                 pending.get(key)!==token) return false;
@@ -101,7 +101,7 @@ window.Light3D = function Light3D(T) {
                     }
                     // Upward floor faces must remain lit right at local height zero.
                     float cdBorder = min(min(cdEdge.x,cdEdge.y),cdLocal.z+.05*cdTop);
-                    float cdFactor = mix(1.,min(1.14,pow(dot(cdField,cdWeights)*1.25,1.25)),cdAmount*smoothstep(0.,.05,cdBorder));
+                    float cdFactor = mix(1.,min(1.18,pow(dot(cdField,cdWeights)*1.25,1.7)),cdAmount*smoothstep(0.,.05,cdBorder));
                     reflectedLight.indirectDiffuse *= cdFactor;
                     reflectedLight.indirectSpecular *= mix(.6,1.,cdFactor);
                     ${skip()?'':'totalEmissiveRadiance *= cdFactor;'}
@@ -119,3 +119,4 @@ window.Light3D = function Light3D(T) {
     }
     return {patch,load,show,set};
 };
+

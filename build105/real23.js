@@ -3,7 +3,7 @@
 window.Real23 = function (T, {kit, shell, inside, walls, on, changed}) {
     const state = {};
     async function load(key) {
-        const r = await fetch('build105/real/' + key.toLowerCase() + '.bin.gz?v=5'); if (!r.ok) throw Error('模型 ' + r.status);
+        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=4'); if (!r.ok) throw Error('模型 ' + r.status);
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
         const near = new T.Group(), old = [], gone = [], fresh = []; near.name = key + ' 細緻設備';
