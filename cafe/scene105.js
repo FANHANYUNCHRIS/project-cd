@@ -192,7 +192,7 @@ function start() {
         if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
     });
     if (surface) for (const k of ['fabric','fabricDark','ceramic']) fill.add(kit.mat[k]);
-    let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
+    let goodsShade = 0, fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
     const skin105 = {value:new T.Color()};
     const tint = new T.Color();
     const desktopGarage=!matchMedia('(pointer:coarse)').matches;
@@ -638,7 +638,7 @@ function start() {
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
-        crew=Crew105(T,{floors,kit,calm,shop:inside.F1});
+        crew=Crew105(T,{floors,kit,calm,shop:inside.F1,seed:Math.random()*4294967296});
         if(crew.root && !crew.root.parent)scene.add(crew.root);
         if(window.Kitchen105View){kitchenView=Kitchen105View(T,kit,crew.live.kitchen);scene.add(kitchenView.root);inside.F1.add(kitchenView.counter);}
         if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
@@ -797,6 +797,8 @@ function start() {
             state.walkers=life && !floor ? life.walkers : null;
             state.floor=!floor && inside.F1.visible ? 'all' : crewFloors[floor];
             crew.update(step,state); kitchenView?.update(calm?0:step,floor===5?3:0);
+            // 架上的商品有增減，影子跟著重畫，最多一秒一次
+            if(floor===1 && crew.live.moved && (goodsShade=(goodsShade||0)+dt)>1){goodsShade=0;crew.live.moved=false;renderer.shadowMap.needsUpdate=true;}
             if(crew.live.shift.lit!==open)light();
             if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
         }

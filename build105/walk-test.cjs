@@ -72,7 +72,7 @@ function run(mode, hz) {
         }
         if(mode==='close') info.open = tick%(hz*397) < hz*377;       // 反覆打烊再開，打在不同時間點
         crew.update(1/hz,info);
-        const fail=msg=>{throw Error(mode+'F '+tick/hz+'s '+msg+' '+people.filter(p=>p.active).map(show).join(' '));};
+        const fail=msg=>{throw Error(mode+'F '+tick/hz+'s '+msg+' '+people.filter(p=>process.env.F1?p.floor===+process.env.F1&&p.active!==false:p.active).map(show).join(' '));};
         let n=0;
         for(const k in shelf){ const z=shelf[k], d=z.out-(prevOut[k]??z.out); if(d>0)sold+=d; else filled-=d; prevOut[k]=z.out; if(z.out<0||z.out>z.n)fail('庫存錯誤 '+k); }
         riders=Math.max(riders,people.filter(p=>p.carSlot>=0&&p.active).length);

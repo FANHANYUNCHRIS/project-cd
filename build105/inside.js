@@ -11,6 +11,8 @@ window.Stores105 = k => ({
 window.Goods105 = k => {
     const more = {crust:[0xdba55c,.6], pale:[0xf3deb0,.75], rye:[0x7d4e2b,.75]};
     for (const n in more) if (!k.mat[n]) { const m = k.mat.bread.clone(); m.color.setHex(more[n][0]); m.roughness = more[n][1]; m.name = n; k.mat[n] = m; }
+    const cakes = window.CakeBox105 || (window.CakeBox105 = window.Cakes105(window.THREE));         // 十二款蛋糕在 cakes.js
+    for (const n in cakes.palette) if (!k.mat['cake_'+n]) { const m = k.mat.bread.clone(); m.color.setHex(cakes.palette[n][0]); m.roughness = cakes.palette[n][1]; m.name = 'cake_'+n; k.mat['cake_'+n] = m; }
     const T = window.THREE, tube = (c,m,pts,r) => c.tube(m,pts,r,true);
     const ring = (c,m,r,t,y,sy=1,arc) => c.geo(m,new T.TorusGeometry(r,t,6,arc?12:16,arc).rotateX(Math.PI/2).scale(1,sy,1).translate(0,y,0));
     const dome = (c,m,rx,h,rz,y=0,x=0,z=0,top=1) => c.geo(m,new T.SphereGeometry(1,14,4,0,Math.PI*2,0,Math.PI/2*top).scale(rx,h,rz).translate(x,y,z));
@@ -45,11 +47,7 @@ window.Goods105 = k => {
         '麵包-磅蛋糕': c => { c.box('bread',0,0,0,.21,.074,.145); c.cyl('kraft',0,.074,0,.098,.047,.069,8); for (const u of [-.036,.036]) c.box('cream',u,.121,0,.015,.012,.084,.3); },
         '豆袋0': bean('matte','black','white'), '豆袋1': bean('cyan','cyan','pink'),
         '禮盒0': gift('white','black','white'), '禮盒1': gift('pink','cyan','white'),
-        ...Object.fromEntries([0,1,2].map(v => ['蛋糕'+v, c => {
-            c.cyl(v?'cream':'coffee',0,0,0,.104,.095,undefined,10);
-            c.cyl(v===2?'pink':'white',0,.095,0,.108,.03,undefined,10);
-            c.cyl(v?'coffee':'pink',.024,.125,0,.035,.042,.015,7);
-        }]))
+        ...Object.fromEntries(cakes.names.map((_, v) => ['蛋糕'+v, c => { for (const [m, g] of cakes.make(v, false)) c.geo('cake_'+m, g); }]))
     };
 };
 /* 平面圖座標以左後角為原點，高度從各層地板算起。 */
@@ -302,7 +300,8 @@ window.Inside105 = (T, k) => {
                 c.box('black',0,.16,0,.35,.23,.045);
                 c.box('screen',0,.18,.028,.31,.19,.012);
             },x,z,a?.9:.85,a);
-        // 三台各三層，玻璃正面留出展示視線。
+        // 三台各三層，玻璃正面留出展示視線。每層左三排、右兩排各一款，十二款都看得到
+        const CAKES = [[[2,9],[10,6],[0,1]],[[8,11],[5,7],[4,3]],[[11,2],[1,5],[7,4]]];      // [哪一台][由下到上][左,右]
         for(const x of [7.85,9.35,10.85]) {
             add('冷藏展示櫃',c=>{
                 c.box('dark',0,0,0,1.4,.09,.62);
@@ -314,7 +313,7 @@ window.Inside105 = (T, k) => {
                 for(const y of [.31,.59,.87]) c.box('white',0,y,0,1.42,.025,.63);
             },x,8.37);
             for(const j of range(3)) for(const i of range(5)) for(const z of [8.22,8.52]) {
-                const v=(i+j)%3;
+                const v=CAKES[Math.round((x-7.85)/1.5)][j][i<3?0:1];
                 add('蛋糕'+v,goods['蛋糕'+v],x+(i-2)*.27,z,.335+.28*j);
             }
         }

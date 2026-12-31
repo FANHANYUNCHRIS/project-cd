@@ -12,7 +12,8 @@ window.Crew105 = function (T, opts) {
     const PACE = cfg.pace || 1;                             // 測試用：把停留時間縮短幾倍
     const drinkOrders = [], allDrinkOrders = [], checkoutStats={last:null,maxGap:0,count:0,orders:0,visits:0,idle:0,maxIdle:0}; let drinkSeq = 0, activeDrink = null, secondDrink = null, drinkStage = 0, drinkTimer = 0;
 
-    let seed = 10509;
+    let seed = 10509;                                       // 測試固定用這個；網站每次開頁給不同的
+    if (cfg.seed !== undefined) seed = cfg.seed >>> 0;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
     /* 人潮：看星期幾、幾點、是不是節日、下不下雨。
@@ -77,14 +78,14 @@ window.Crew105 = function (T, opts) {
         baker: [[14.35, 8.42, Q, 3]], roaster: [[6.50, 8.70, -Q, 3]], office: [[3.30, 8.33, 0, 3, 1]]
     };
 
-    // 單台補貨機器人路線：3 樓充電位 → 3 樓裝貨 → 員工電梯 → 1 樓吧台旁卸貨 → 員工電梯 → 回 3 樓充電位
+    // 單台補貨機器人路線：3 樓充電位 → 3 樓裝貨 → 員工電梯 → 1 樓自己把貨放上架 → 員工電梯 → 回 3 樓充電位
     const ROBOT_PATHS = {
         meetToLift1F: [[12.45, 7.35], [12.80, 6.20], [12.80, 4.40], [14.50, 4.40], [14.50, 3.68]],
         // 3 樓停放充電位 (15.255, 4.775) 穿過 3 樓員工門 (x=13.65..14.65) 到成品冷藏旁裝貨位 (13.295, 5.975)
         chargeToLoad3F: [[15.255, 4.775], [14.15, 4.775], [14.15, 5.975], [13.295, 5.975]],
         // 3 樓裝貨位穿回員工門到 3 樓員工電梯門口 (開口 x=13.95..15.05, y=3.35)
         loadToLift3F: [[13.295, 5.975], [14.15, 5.975], [14.15, 4.30], [14.50, 4.30], [14.50, 3.68]],
-        // 1 樓員工電梯門口穿過員工門 (x=12.25..13.35)，在前台玻璃門後等同事
+        // 1 樓員工電梯門口穿過員工門 (x=12.25..13.35)，到前台玻璃門後
         liftToMeet1F: [[14.50, 3.68], [14.50, 4.40], [12.80, 4.40], [12.80, 6.20], [12.45, 7.35]],
         // 穿過玻璃門 (x=11.95..12.95) 到前台，停在蛋糕櫃右端前面
         meetToFront1F: [[12.45, 7.35], [12.45, 9.20], [11.55, 9.20]],
@@ -92,22 +93,17 @@ window.Crew105 = function (T, opts) {
         // 3 樓員工電梯門口返回 3 樓充電位
         liftToCharge3F: [[14.50, 3.68], [14.50, 4.775], [15.255, 4.775]]
     };
-    // 前台補貨：同事在門後會合，從機器人拿貨，放到缺貨的那一區，放完回機器人旁；全部放完回外帶區
-    const HELP = {
-        meet: [[13.00, 7.30, -Q]],
-        out: [[12.45, 7.80], [12.40, 9.35, -Q]],
-        home: [[12.45, 7.80], [13.00, 7.30], [14.35, 7.25, Q]],
-        homeFromMeet: [[13.00, 6.75], [9.90, 6.86, Q]],
-        // 各區從拿貨點走過去的路，最後一點是放貨的位置
-        cake: [[13.05, 6.72], [11.95, 6.75], [10.45, 6.86, 0]],            // 蛋糕從櫃檯裡面補
-        island: [[13.55, 9.35], [13.55, 10.52, 0]],
-        rear: [[13.25, 9.80, PI]],
-        right: [[13.20, 10.20], [14.20, 10.20], [14.35, 11.30, Q]],
-        front: [[12.30, 10.20], [9.95, 10.35], [9.15, 10.70], [9.15, 12.10], [10.20, 12.72], [11.60, 12.85, 0]],
-        gifts: [[12.30, 10.20], [9.95, 10.50], [8.60, 12.00], [4.20, 12.10], [3.20, 12.80, 0]],
-        beans: [[12.30, 10.20], [9.95, 10.50], [8.60, 12.00], [2.60, 12.00], [1.70, 11.70, -Q]]
+    // 補貨機器人自己放貨（擁有者 2026-12-31）：從等候點沿 path 走到架子前，再沿架子一段一段放。at 是貼著架子走的直線，span 是能走的範圍
+    const SHELF = {
+        cake: { path: [[11.75, 7.40]], axis: 'x', at: 7.50, span: [7.85, 10.85], yaw: 0 },            // 蛋糕從櫃檯裡面補
+        island: { path: [[12.35, 9.90]], axis: 'x', at: 10.50, span: [11.30, 13.40], yaw: 0 },
+        rear: { path: [[12.90, 10.10]], axis: 'x', at: 9.80, span: [13.80, 14.60], yaw: PI },
+        right: { path: [[13.20, 10.20]], axis: 'y', at: 14.42, span: [10.10, 12.90], yaw: Q },
+        front: { path: [[11.30, 9.90], [9.95, 10.35], [9.15, 10.70], [9.15, 12.10], [10.20, 12.72]], axis: 'x', at: 12.88, span: [10.90, 14.60], yaw: 0 },
+        gifts: { path: [[11.30, 9.90], [9.95, 10.35], [8.60, 12.00], [6.00, 12.30]], axis: 'x', at: 12.88, span: [1.40, 5.30], yaw: 0 },
+        beans: { path: [[11.30, 9.90], [9.95, 10.35], [8.60, 12.00], [2.60, 12.00]], axis: 'y', at: 1.60, span: [10.70, 12.70], yaw: -Q }
     };
-    const helpBack = key => [...HELP[key].slice(0, -1).reverse(), key === 'cake' ? HELP.meet[0] : HELP.out[1]];
+    const DOOR_BACK = [12.45, 7.35], DOOR_FRONT = [11.55, 9.20];
     // 2 樓回收機器人：平常停在回收檯最右格當回收桶，滿了走員工門、員工電梯到 1 樓廚餘間倒掉再回來
     const BIN_DOCK = [13.025, 5.93];
     const BIN_PATHS = {
@@ -137,26 +133,42 @@ window.Crew105 = function (T, opts) {
 
     // 1 樓客人路線：正中央（x=6.8..9.6, y=10.3..13.2）保持淨空，並避開大門兩側黑柱 (5.65, 14.44) 與 (10.35, 14.44)
     const F1_ENTRY = [[8.30, 21.75], [8.30, 13.95]]; // 從大門右半扇進店（開口 x=6.75..9.25）
-    const F1_BROWSE_TOURS = [
-        // 逛商品路線 0：前麵包矮台 → 右麵包牆 → 後麵包牆 → 右側蛋糕櫃
-        [
-            { path: [[9.65, 12.72], [10.95, 12.98], [11.60, 12.98]], yaw: 0, wait: 3.2 },   // 前麵包矮台（y=13.35..13.95）前看麵包
-            { path: [[14.25, 12.65], [14.25, 11.25]], yaw: Q, wait: 3.0 },  // 右麵包牆（x=14.98..15.55）前挑吐司
-            { path: [[14.25, 10.15], [13.85, 10.15]], yaw: PI, wait: 2.6 }, // 後麵包牆（y=8.88..9.45）前看麵包
-            { path: [[11.45, 10.15], [10.65, 9.45]], yaw: PI, wait: 3.0 }   // 右台冷藏蛋糕櫃前看蛋糕
-        ],
-        // 逛商品路線 1：今日出爐麵包中島 → 繞中島東側走道 → 中台冷藏蛋糕櫃
-        [
-            { path: [[9.65, 12.72], [12.50, 12.27]], yaw: PI, wait: 3.4 },  // 出爐麵包中島（x=10.95..13.20, y=10.88..11.93）南側
-            { path: [[13.40, 12.60], [14.25, 12.65], [14.25, 10.15], [11.45, 10.15], [10.65, 9.45], [9.35, 9.45]], yaw: PI, wait: 3.2 } // 中台冷藏蛋糕櫃前
-        ],
-        // 逛商品路線 2：左區伴手禮禮盒矮台 → 咖啡豆牆 → 左台冷藏蛋糕櫃
-        [
-            { path: [[8.30, 12.75], [6.35, 12.75], [3.45, 12.75]], yaw: 0, wait: 3.2 }, // 伴手禮矮台（x=0.45..5.80, y=13.35..13.95）前
-            { path: [[1.75, 12.60], [1.75, 11.55]], yaw: -Q, wait: 3.2 },               // 左側咖啡豆牆（x=0.45..1.02）前看豆袋
-            { path: [[1.75, 12.15], [8.9, 12.15], [8.9, 10.10]], yaw: PI, wait: 2.8 }  // 左台冷藏蛋糕櫃前
-        ]
-    ];
+    // 每一站：path 走過去的路、yaw 面向、wait 停多久、zone 拿哪一區的貨、need 機器人正在補這幾區時先不過去。站的位置每個人不一樣
+    const span = (a, b2) => a + rnd() * (b2 - a);
+    const STOP1 = {
+        front: () => { const x = span(11.1, 13.1); return { path: [[9.65, 12.72], [10.95, 12.98], [x, 12.98]], yaw: 0, wait: 3.2, zone: 'front', need: ['front'] }; },
+        right: () => { const y = span(10.95, 12.3); return { path: [[14.25, 12.65], [14.25, y]], yaw: Q, wait: 3.0, zone: 'right', need: ['right', 'rear'] }; },
+        rear: () => ({ path: [[14.25, 10.15], [13.85, 10.15]], yaw: PI, wait: 2.6, zone: 'rear', need: ['island'] }),
+        island: () => { const x = span(11.4, 12.9); return { path: [[9.65, 12.72], [x, 12.27]], yaw: PI, wait: 3.4, zone: 'island', need: ['front'] }; },
+        gifts: () => { const x = span(2.7, 5.2); return { path: [[8.30, 12.75], [6.35, 12.75], [x, 12.75]], yaw: 0, wait: 3.4, zone: 'gifts', left: true, need: ['gifts', 'beans'] }; },
+        beans: () => { const y = span(10.95, 12.2); return { path: [[8.30, 12.75], [6.35, 12.35], [2.60, 12.35], [1.75, y]], yaw: -Q, wait: 3.4, zone: 'beans', left: true, need: ['gifts', 'beans'] }; },
+        cake0: () => ({ path: [[8.9, 12.15], [8.9, 9.45]], yaw: PI, wait: 2.6 }),            // 三台冷藏櫃前看蛋糕
+        cake1: () => ({ path: [[8.9, 12.15], [9.15, 10.70], [9.77, 9.45]], yaw: PI, wait: 2.8 }),
+        cake2: () => ({ path: [[8.9, 12.15], [9.15, 10.70], [10.65, 9.45]], yaw: PI, wait: 3.0 })
+    };
+    /* 進店要買什麼，每位都隨機：只買麵包／麵包再帶豆子或禮盒／直接買豆子禮盒／外帶蛋糕／點蛋糕飲料上二樓 */
+    const PLANS = [['bread', .24], ['both', .20], ['gift', .19], ['cake', .19], ['dine', .18]];
+    function makeRoute(g, noLeft) {
+        let u = rnd(), plan = 'dine'; for (const [name, p] of PLANS) if ((u -= p) < 0) { plan = name; break; }
+        if (noLeft && (plan === 'both' || plan === 'gift')) plan = plan === 'both' ? 'bread' : pickOf(['bread', 'cake', 'dine']);
+        const keys = [], bread = plan === 'bread' || plan === 'both', east = bread && rnd() < .5;
+        if (bread) keys.push(...(east ? rnd() < .35 ? ['front'] : ['front', 'right', 'rear'] : ['island']));
+        if (plan === 'both') keys.push(pickOf(['gifts', 'beans']));
+        if (plan === 'gift') keys.push(...pickOf([['gifts'], ['beans'], ['gifts', 'beans']]));
+        const last = keys[keys.length - 1], fromRear = last === 'rear';
+        keys.push(fromRear ? 'cake2' : last === 'gifts' || last === 'beans' ? 'cake0' : pickOf(['cake0', 'cake1', 'cake2']));
+        g.plan = plan; g.shopper = bread; g.stepIdx = 0;
+        g.route = []; for (const key of keys) addStop(g, key); return g.route;
+    }
+    function addStop(g, key) {                               // 接在最後一站後面，補上從那一站走過去的路
+        const s = Object.assign({ key, need: [] }, STOP1[key]()), was = g.route.length && g.route[g.route.length - 1].key, end = s.path[s.path.length - 1];
+        if (was === 'rear') s.path = [[11.45, 10.15], ...(s.left ? [[9.95, 10.35], [9.15, 10.70], [8.60, 12.15], ...s.path.slice(1)] : [end])];
+        else if (was === 'gifts' && key === 'beans') { s.path = [[1.75, 12.60], end]; s.need = []; }
+        else if (was === 'gifts' || was === 'beans') s.path = [[was === 'beans' ? 1.75 : 3.45, 12.15], ...s.path];
+        else if (key.startsWith('cake') && was) s.path = [[9.65, 12.72], [9.15, 12.10], ...s.path.slice(1)];
+        g.route.push(s);
+    }
+    const stopAt = g => g.route && g.route[g.stepIdx], inLeft = g => !!(g.route && g.route.some((s, i) => s.left && i >= g.stepIdx));
     // 要買麵包的先到餐盤架拿餐盤和夾子，再開始逛
     const TRAY_IN = [[9.20, 12.10], [9.92, 11.40]], TRAY_OUT = [[9.92, 12.10], [10.30, 12.72]];
     // 廁所：一樓一間（走客人電梯旁的走道進去），二樓三間，出來再到洗手台洗手
@@ -174,9 +186,6 @@ window.Crew105 = function (T, opts) {
     const WC1 = { in: [[3.45, 9.20], [3.45, 4.20], [7.80, 4.20], [7.80, 2.45]], out: [[7.80, 4.20], [3.15, 4.20], [3.10, 9.60], [4.40, 11.55], ...[[7.30, 11.55], [7.30, 14.00], [7.30, 21.75]]] };
     const WC2 = { hall: [[3.55, 9.06], [3.55, 6.50], [3.45, 4.10]], doors: [7.80, 10.12, 12.52], back: [[3.10, 4.10], [2.85, 7.25], [2.85, 8.48]], sinks: [10.40, 11.30, 12.20] };
     const wcUser = [-1, -1, -1];                            // 二樓每間目前是誰
-    // 每一站可以拿的商品區；補貨同事正要用的區，客人先在前一站等
-    const TOUR_GOODS = [['front', 'right', 'rear', ''], ['island', ''], ['gifts', 'beans', '']];
-    const TOUR_NEED = [['', 'right', 'rear', ''], ['', 'right'], ['', '', '']];
     // 1 樓結帳排隊位（沿蛋糕櫃排向 x=6.40 收銀機）
     const F1_QUEUE = [
         { pos: [6.40, 9.35], yaw: PI, taken: -1 }, // 結帳台正前方收銀位
@@ -399,8 +408,17 @@ window.Crew105 = function (T, opts) {
     const trayPool = makePool('內用托盤蛋糕', 74, c => {
         c.round('steel', 0, 0, 0, 0.34, 0.016, 0.24, 0.04);
         c.cyl('white', 0.075, 0.016, 0, 0.072, 0.014, 0.078, 12);
-        c.round('white', 0.075, 0.030, 0, 0.076, 0.044, 0.062, 0.018);
-        c.round('pink', 0.075, 0.074, 0, 0.078, 0.016, 0.064, 0.018);
+    });
+    // 十二款蛋糕各一池，顏色在頂點上，一款只多畫一次；桌上、手上、補貨盤都用這個
+    const cakeMat = window.CakeShape105 && T.MeshStandardMaterial ? new T.MeshStandardMaterial({ color: 0xffffff, roughness: .62, vertexColors: true }) : null;
+    const cakePools = cakeMat ? Array.from({ length: 12 }, (_, i) => makePool('手上的蛋糕' + i, 40, () => {}, () => {
+        const s = window.CakeShape105(T, i, false), g = new T.BufferGeometry();
+        for (const [n, a] of [['position', s.P], ['normal', s.N], ['color', s.C]]) g.setAttribute(n, new T.BufferAttribute(a, 3));
+        const m = new T.InstancedMesh(g, cakeMat, 40); m.instanceMatrix.setUsage(T.DynamicDrawUsage); return m;
+    })) : [];
+    const cakeBoxPool = makePool('外帶蛋糕盒', 12, c => {
+        c.box('white', 0, 0, 0, .17, .13, .24); c.box('grey', 0, .13, 0, .15, .004, .22);
+        for (const x of [-.03, .03]) c.tube('black', [[x, .13, -.06], [x, .2, -.03], [x, .2, .03], [x, .13, .06]], .006, true);
     });
 
     // 6. 單台補貨機器人（造型尺寸與 inside.js 一致，共 5 批）
@@ -412,14 +430,18 @@ window.Crew105 = function (T, opts) {
         c.box('screen', 0, 0.62, 0.278, 0.34, 0.105, 0.02);
         c.round('steel', 0, 0.845, 0, 0.51, 0.035, 0.51, 0.055);
         for (const y of [0.31, 0.50]) c.box('dark', 0, y, 0.277, 0.42, 0.016, 0.014);
+        c.cyl('dark', 0, .88, -.19, .075, .03, .07, 20); c.cyl('white', 0, .91, -.19, .045, .24, .045, 20); c.cyl('dark', 0, 1.15, -.19, .05, .05, .05, 20);     // 手臂底座
     });
+    const armPools = ['white', 'white'].map((m, i) => makePool('機器人手臂' + i, 1, c => { c.box(m, 0, -.5, 0, i ? .045 : .058, 1, i ? .045 : .058); }));
+    const elbowPool = makePool('機器人關節', 2, c => { c.ball('dark', 0, 0, 0, .042); });
+    const clawPool = makePool('機器人夾爪', 1, c => { c.box('dark', 0, .0, 0, .11, .025, .05); for (const s of [-1, 1]) c.box('steel', s * .055, -.09, 0, .012, .1, .045); });
 
     // 補貨托盤、客人買麵包用的餐盤和夾子；上面放的東西跟架上同一份造型，每一款一池，有人拿才畫
     const loadPool = makePool('補貨托盤', 3, c => { c.round('steel', 0, 0, 0, 0.48, 0.016, 0.34, 0.03); c.round('dark', 0, 0.016, 0, 0.45, 0.003, 0.31, 0.025); });
     const shopTrayPool = makePool('麵包餐盤', 20, c => { c.round('dark', 0, 0, 0, .36, .014, .27, .03); c.round('grey', 0, .014, 0, .33, .003, .24, .025); });
     const tongsPool = makePool('麵包夾', 20, c => { for (const s of [-1, 1]) c.tube('mirror', [[s * .004, .02, -.02], [s * .022, 0, .11], [s * .008, 0, .2]], .006, true); });
     const wares = window.Goods105 ? window.Goods105(k) : {}, warePools = {};
-    for (const n in wares) warePools[n] = makePool('手上的' + n, 40, wares[n]);
+    for (const n in wares) { const q = /^蛋糕(\d+)$/.exec(n); warePools[n] = q ? cakePools[+q[1]] : makePool('手上的' + n, 40, wares[n]); }
     const KIND = { cake: 'cake', beans: 'bean', gifts: 'gift' }, kindOf = key => KIND[key] || 'bread';
     const SPARE = { cake: ['蛋糕0'], bean: ['豆袋0'], gift: ['禮盒0'], bread: ['麵包-可頌'] };       // 沒有接到貨架時的預設
     const kindsOf = key => goods[key].kinds || SPARE[kindOf(key)];
@@ -430,11 +452,11 @@ window.Crew105 = function (T, opts) {
             if (warePools[list[i]]) emitPart(warePools[list[i]], parent, long ? 0 : (i % 2 ? 1 : -1) * sx, y, z + (i > 1 ? 1 : -1) * sz, 0, long ? Q : 0, 0, sc, sc, sc);
         }
     }
-    function emitLoad(zone, parent, y, z) {
+    function emitLoad(zone, parent, y, z, n = 4) {
         emitPart(loadPool, parent, 0, y, z, 0, 0, 0, 1, 1, 1);
         const ks = kindsOf(zone);
-        if (zone === 'gifts') for (let i = 0; i < 2; i++) { if (warePools[ks[i % ks.length]]) emitPart(warePools[ks[i % ks.length]], parent, 0, y + .019 + i * .137, z, 0, 0, 0, 1, 1, 1); }
-        else emitWares([0, 1, 2, 3].map(i => ks[i % ks.length]), parent, y + .019, z, .115, .08, .8);
+        if (zone === 'gifts') for (let i = 0; i < Math.ceil(n / 2); i++) { if (warePools[ks[i % ks.length]]) emitPart(warePools[ks[i % ks.length]], parent, 0, y + .019 + i * .137, z, 0, 0, 0, 1, 1, 1); }
+        else emitWares([0, 1, 2, 3].slice(0, n).map(i => ks[(i * 3 + (robot.trip || 0)) % ks.length]), parent, y + .019, z, .115, .08, .8);
     }
     // 外帶購物袋：白袋黑提把，兩面都有標誌和品牌名稱。寬 25、高 28、厚 12 公分，放得下兩條磅蛋糕或一個禮盒
     // 三樓師傅手上拿的：生豆桶、熟豆桶、一托盤豆袋、原料袋、鋼盆、麵糰、進烤箱的盤、麵包、蛋糕、紙箱
@@ -584,14 +606,14 @@ window.Crew105 = function (T, opts) {
             let armRx = -s * Math.sin(beat) * 0.36 * walk;
             let armRz = s * 0.12;
             if (p.carry === 'shop' && s === 1) {              // 右手拿夾子，左手端餐盤
-                armRx = -.82 - (p.pick || 0) * .5; armRz = .02;
+                armRx = p.extra ? -.35 : -.82 - (p.pick || 0) * .5; armRz = p.extra ? .3 : .02;
             } else if (p.carry === 'tray' || p.carry === 'load' || p.carry === 'hold' || p.carry === 'shop' || chefPools[p.carry]) {
                 armRx = -1.08;
                 armRz = -s * 0.22;
-            } else if ((p.carry === 'cup' || p.carry === 'cupBag') && s === -1) {
+            } else if ((p.carry === 'cup' || p.carry === 'cupBag' || p.carry === 'cupBox') && s === -1) {
                 armRx = -1.02;
                 armRz = 0.20;
-            } else if ((p.carry === 'cupBag' || p.carry === 'bag') && s === 1) {
+            } else if (/^(cupBag|bag|cupBox|box)$/.test(p.carry) && s === 1) {
                 armRx = -0.12;
                 armRz = 0.26;
             } else if (p.work > 0) {
@@ -612,7 +634,7 @@ window.Crew105 = function (T, opts) {
             setJoint(_j1, _rootM, s * (0.205 + (wide - 1) * .165), 0.89 + 0.02 * sit, -0.02 * sit, armRx, 0, armRz);
             emitPart(pill[p.shirt], _j1, 0, -0.135, 0, 0, 0, 0, 0.095 * limb, 0.270, 0.095 * limb);
             emitPart(handPool, _j1, 0, -0.275, 0, 0, 0, 0, 1, 1, 1);
-            if (p.carry === 'shop' && s === 1) emitPart(tongsPool, _j1, 0, -.30, .03, .9, 0, 0, 1, 1, 1);
+            if (p.carry === 'shop' && s === 1 && !p.extra) emitPart(tongsPool, _j1, 0, -.30, .03, .9, 0, 0, 1, 1, 1);
             if (doing === 'phone' && s === 1 && !p.carry) emitPart(phonePool, _j1, -.02, -.34, -.02, 1.75, 0, 0, 1, 1, 1);
             if (doing === 'homework' && s === 1) emitPart(penPool, _j1, 0, -.33, .03, .5, 0, 0, 1, 1, 1);
         }
@@ -641,13 +663,17 @@ window.Crew105 = function (T, opts) {
         if (p.carry === 'shop') {
             emitPart(shopTrayPool, _rootM, -.05, .735, .31, 0, 0, 0, 1, 1, 1);
             emitWares(p.picks, _rootM, .752, .31, .085, .06, .62);
+            if (p.extra) emitPart(tongsPool, _rootM, .06, .775, .22, 0, .4, 0, 1, 1, 1);
         }
+        if (p.extra && warePools[p.extra]) emitPart(warePools[p.extra], _rootM, .29, .56, .10, 0, Q, 0, .9, .9, .9);     // 夾在手邊的豆子或禮盒
         if (p.cane && !sit && (!p.carry || p.carry === 'cup')) emitPart(canePool, _rootM, .27 + (wide - 1) * .16, .012, .15 + .1 * Math.sin(beat) * walk, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'bag' || p.carry === 'cupBag') emitPart(bagPool, _rootM, .275, .27, .03, 0, 0, 0, 1, 1, 1);
+        if (p.carry === 'box' || p.carry === 'cupBox') emitPart(cakeBoxPool, _rootM, .275, .41, .03, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'tray') {
+            if (cakePools[p.cake]) emitPart(cakePools[p.cake], _rootM, .075, .77, .28, 0, 0, 0, .56, .56, .56);
             emitPart(trayPool, _rootM, 0, 0.74, 0.28, 0, 0, 0, 1, 1, 1);
             emitPart(cupPool, _rootM, -0.085, 0.756, 0.28, 0, 0, 0, 1, 1, 1);
-        } else if (p.carry === 'cup' || p.carry === 'cupBag') {
+        } else if (p.carry === 'cup' || p.carry === 'cupBag' || p.carry === 'cupBox') {
             emitPart(cupPool, _rootM, -0.12, 0.75, 0.24, 0, 0, 0, 1, 1, 1);
         }
         if (seat && sit > .5 && !p.carry) emitTable(p, seat, doing, sipping);
@@ -662,6 +688,7 @@ window.Crew105 = function (T, opts) {
         const shift = big && !step ? .33 : 0, ca = Math.cos(a), sa = Math.sin(a);
         const tx = tb[0] - 8 + shift * ca, tz = tb[1] - 8 - shift * sa;
         emitWorld(trayPool, tx, ty, tz, a, p.fade);
+        if (cakePools[p.cake]) emitWorld(cakePools[p.cake], tx + .075 * ca, ty + .03, tz - .075 * sa, a + PI, .56 * p.fade);
         if (!sipping) emitWorld(cupPool, tx - 0.085 * ca, ty + 0.016, tz + 0.085 * sa, a, p.fade);
         if (big) emitWorld(doing === 'laptop' ? laptopPool : workPool, step ? seat.pos[0] - 8 + .33 * Math.sin(p.yaw) : tb[0] - 8 - .03 * Math.sin(p.yaw), step ? BASE_Y[2] + seat.pos[2] + .60 : ty,
             step ? seat.pos[1] - 8 + .33 * Math.cos(p.yaw) : tb[1] - 8 - .03 * Math.cos(p.yaw), p.yaw, 1);
@@ -703,7 +730,7 @@ window.Crew105 = function (T, opts) {
     }, look);
     const barista = worker(1, 1, ROUTES.barista, { hair: 0, shoes: 'white', apron: 'black', size: 0.98 }, 0.95);
     const baker = worker(2, 3, ROUTES.baker, { hair: 1, pants: 'dark', apron: 'coffee', bakerHat: 1, size: 1.03 }, 1.08);
-    const helper = barista; // 乙同時負責飲料和補貨，沒有第三位一樓員工
+    const helper = barista; // 乙只做飲料，架上的貨由機器人自己補（擁有者 2026-12-31）
     const cashier = worker(5, 1, ROUTES.cashier, { hair: 2, apron: 'black', size: 0.97 }, 0.9);
     const roaster = worker(6, 3, ROUTES.roaster, { hair: 3, shirt: 'dark', apron: 'black', size: 1.03 }, 1.0);
     const office = worker(7, 3, ROUTES.office, { hair: 2, pants: 'dark', size: 0.98 }, 0.95);
@@ -711,7 +738,6 @@ window.Crew105 = function (T, opts) {
     // 三樓的流程、庫存、走道都在 kitchen.js
     const kitchen = window.Kitchen105({ pace: PACE, traceAll: !!cfg.traceAll, rnd: (n => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; })(777) }), CHEFS = [[roaster, 'roast'], [baker, 'bake'], [office, 'office']];
     for (const [p, kind] of CHEFS) { kitchen.hire(p, kind); kitchen.sit(p, kitchen.home(kind).n); }
-    Object.assign(helper, { job: '', path: null, wp: 0, held: 0, zone: '', fromCake: false });
 
     /* 電梯：門全關才會動，到樓才開門；沒人叫車就回一樓待命。level 用樓層小數，open 0～1 */
     const liftY = lv => lv <= 2 ? (lv - 1) * 5.5 : 5.5 + (lv - 2) * 4.7;
@@ -747,7 +773,7 @@ window.Crew105 = function (T, opts) {
     const drinkStats = { total: 0, expired: 0, ready: 0, waitSum: 0 };
     live.drinkStats = drinkStats;
     function queueDrink(g) { if(checkoutStats.last!==null) checkoutStats.maxGap=Math.max(checkoutStats.maxGap,clock-checkoutStats.last); checkoutStats.last=clock; checkoutStats.count++; checkoutStats.orders++; drinkStats.total++; const o={id:++drinkSeq, guest:g.id, latte:rnd()<.68, wait:0, status:'queued'}; drinkOrders.push(o); allDrinkOrders.push(o); if(allDrinkOrders.length>50) allDrinkOrders.shift(); g.drinkOrder=o; return o; }
-    for (const [key, n, low, out] of [['cake', 90, .64, 28], ['island', 28, .56, 9], ['front', 34, .56, 9], ['rear', 60, .68, 10],
+    for (const [key, n, low, out] of [['cake', 90, .64, 24], ['island', 28, .56, 9], ['front', 34, .56, 9], ['rear', 60, .68, 10],
         ['right', 120, .78, 14], ['beans', 65, .68, 12], ['gifts', 26, .56, 6]]) goods[key] = { key, n, low, out: 0, start: out, items: [], gone: [] };
     const zoneAt = (name, x, y) => /^蛋糕/.test(name) ? 'cake' : /^豆袋/.test(name) ? 'beans' :
         /^禮盒/.test(name) ? (y > 13 ? 'gifts' : '') : y > 13.3 ? 'front' : x < 13 && y > 11 ? 'island' : x > 15 ? 'right' : 'rear';
@@ -761,7 +787,7 @@ window.Crew105 = function (T, opts) {
             if (on) p.array.set(mesh.userData.full.subarray(from, from + n), from); else p.array.fill(0, from, from + n);
             p.addUpdateRange(from, n); p.needsUpdate = true;
         }
-        it.off = !on;
+        it.off = !on; live.moved = true;                     // 商品有變，影子要重畫
     }
     // 從最靠近客人、手拿得到的高度先拿
     function takeGoods(key, x, y, n) {
@@ -775,7 +801,7 @@ window.Crew105 = function (T, opts) {
         return got;
     }
     function putGoods(key, n) { const z = goods[key]; let done = 0; for (; n > 0 && z.out > 0; n--) { const it = z.gone.shift(); if (it) showItem(it, true); z.out--; done++; } return done; }
-    function resetGoods(full) { for (const key in goods) { putGoods(key, 1e4); if (!full) takeGoods(key, 4 + rnd() * 9, 11, goods[key].start); } }
+    function resetGoods(full) { for (const key in goods) { putGoods(key, 1e4); if (!full) for (let i = 0; i < goods[key].start; i++) takeGoods(key, .5 + rnd() * 15, 8 + rnd() * 6, 1); } }
     const left = z => 1 - z.out / z.n;
     // 哪幾區要補：低於門檻的先，機器人一趟帶兩盤，蛋糕從櫃檯裡面補所以排第一
     function wantZones() {
@@ -802,12 +828,24 @@ window.Crew105 = function (T, opts) {
     function drive(r, dt, spd) {
         const tgt = r.path[r.wp], dx = tgt[0] - r.x, dy = tgt[1] - r.y, dist = Math.hypot(dx, dy);
         if (dist > 0.001) r.yaw = turnToward(r.yaw, Math.atan2(dx, dy), dt * 6);
-        if (r.floor===1 && dist>.001 && guests.some(g=>g.active && g.kid &&
-            approaches(r,r.x+dx*Math.min(1,spd*dt/dist),r.y+dy*Math.min(1,spd*dt/dist),g.kid,.48))) return;
+        if (r.floor===1 && dist>.001) {                      // 客人在前面就停，停久了自己繞過去
+            const f=Math.min(1,spd*dt/dist), near=r.held>8 ? .46 : .58;
+            const corner=r.off && !shopFree(r.x+dx*f,r.y+dy*f,.28);      // 繞開客人後回原路，不從櫃角切過去
+            if (corner || robotStop(r,r.x+dx*f,r.y+dy*f,near)) {
+                r.held=(r.held||0)+dt;
+                if ((corner || r.held>1.2) && r.y>9.12) {
+                    const a0=Math.atan2(dy,dx), step=Math.min(dist,spd*dt);
+                    for (const i of [1,-1,2,-2,3,-3,4,-4]) { const a=a0+i*PI/8, x=r.x+step*Math.cos(a), y=r.y+step*Math.sin(a); if (shopFree(x,y,.28) && !robotStop(r,x,y,near)) { r.x=x; r.y=y; r.off=true; return; } }
+                }
+                return;
+            }
+            r.held=Math.max(0,(r.held||0)-dt*2);
+        }
         if (r.floor===3 && shift.mode==='work' && shown3 && dist>.001 && chefRoom.some(o=>o!==r && !o.hidden && !o.away && o.floor===3 &&
-            approaches(r,r.x+dx*Math.min(1,spd*dt/dist),r.y+dy*Math.min(1,spd*dt/dist),o,.46))) return;
+            approaches(r,r.x+dx*Math.min(1,spd*dt/dist),r.y+dy*Math.min(1,spd*dt/dist),o,r.stuck>4 ? .39 : .46))) { r.stuck=(r.stuck||0)+dt; return; }     // 面對面卡住太久，側身過去
+        r.stuck=r.stuck>4 ? r.stuck-dt*.5 : 0;
         if (dist > spd * dt) { r.x += dx / dist * spd * dt; r.y += dy / dist * spd * dt; return; }
-        r.x = tgt[0]; r.y = tgt[1];
+        r.x = tgt[0]; r.y = tgt[1]; r.off = false;
         if (++r.wp >= r.path.length) { r.phase = r.nextPhase; r.timer = -1; }
     }
     // 門前叫車 → 門全開才進去 → 到站門全開才出來。out 是出電梯後要走的路
@@ -917,7 +955,7 @@ window.Crew105 = function (T, opts) {
             if (!zones.length) { robot.cargo = {}; startPath(robot, [...ROBOT_PATHS.chargeToLoad3F].reverse(), 'charging3F'); return; }
             if ((shown3 && plan.beans && (roaster.x>7.6 && roaster.y>=8 || roaster.chef.path.some(q=>q.n==='E1'))) || !kitchen.grab(['hall'], robot)) { robot.cargo = {}; robot.timer = .5; return; }
             kitchen.free(robot, ['hall']);       // 師傅正在走廊上架，等他走
-            robot.zones = zones; robot.got = 0; robot.at = 'load'; robot.tour = ['cakes', 'bread', 'gifts', 'beans'].filter(k2 => plan[k2]).map(key => ({ key, n: plan[key] }));
+            robot.trip = (robot.trip || 0) + 1; robot.zones = zones; robot.got = 0; robot.at = 'load'; robot.tour = ['cakes', 'bread', 'gifts', 'beans'].filter(k2 => plan[k2]).map(key => ({ key, n: plan[key] }));
             tourOn(isOpen);
         } else if (ph === 'tour3F') {                       // 停在架子前，一個一個拿
             const t = robot.tour[0]; robot.yaw = turnToward(robot.yaw, t && t.key === 'beans' ? Q : PI, dt * 5);
@@ -937,24 +975,57 @@ window.Crew105 = function (T, opts) {
         } else if (ph === 'callLift' || ph === 'riding') {
             if (robot.goal === 1) { rideLift(robot, dt, 3, 1, ROBOT_PATHS.liftToMeet1F, 'meet1F'); if (robot.floor === 1) kitchen.free(robot); }
             else if (kitchen.grab(['back'], robot)) rideLift(robot, dt, 1, 3, ROBOT_PATHS.liftToCharge3F, 'charging3F');
-        } else if (ph === 'meet1F') {                       // 等同事走過來，一起出去
+        } else if (ph === 'meet1F') {                       // 前台玻璃門後：先補蛋糕，其他的走到門市
             if (corridor === robot) corridor = null;
-            robot.yaw = turnToward(robot.yaw, 0, dt * 4);
-            if (!helper.job) { if (robot.zones.length) helperGo('meet'); else if (!corridor) {
-                corridor = robot; robot.goal = 3; startPath(robot, ROBOT_PATHS.meetToLift1F, 'callLift');
-            } } else if (helper.job === 'met') {
-                if (drinkOrders.length) return;
-                if (robot.zones[0] === 'cake') helperTake();
-                else if (robot.zones.length) startPath(robot, ROBOT_PATHS.meetToFront1F, 'front1F');
-                else helperGo('homeFromMeet');
-            }
+            robot.yaw = turnToward(robot.yaw, 0, dt * 4); robot.job = null;
+            if (!robot.zones.length) { if (!corridor) { corridor = robot; robot.goal = 3; startPath(robot, ROBOT_PATHS.meetToLift1F, 'callLift'); } }
+            else if (robot.zones[0] !== 'cake') startPath(robot, ROBOT_PATHS.meetToFront1F, 'front1F');
+            else if (cashier.x < 9.4 && !(cashier.cashierGuest?.cakeAt > 9.4 && cashier.cashierMode !== 'pay')) shelfGo('cake', DOOR_BACK);   // 結帳的同事正在右邊拿蛋糕就等一下
         } else if (ph === 'front1F') {
-            robot.yaw = turnToward(robot.yaw, Q, dt * 4);
-            if (helper.job === 'met' && !drinkOrders.length) helperGo('out');
-            else if (!robot.zones.length && !helper.job && !corridor) {        // 同事回到外帶區，走道也空了才走
-                corridor = robot; robot.goal = 3; startPath(robot, ROBOT_PATHS.frontToLift1F, 'callLift');
-            }
+            robot.yaw = turnToward(robot.yaw, Q, dt * 4); robot.job = null;
+            if (robot.zones.length) {
+                pending = robot.zones[0];
+                if (!zoneBusy(pending)) shelfGo(pending, DOOR_FRONT);
+            } else { pending = ''; if (!corridor) { corridor = robot; robot.goal = 3; startPath(robot, ROBOT_PATHS.frontToLift1F, 'callLift'); } }
+        } else if (ph === 'shelf1F') shelfWork(dt, isOpen);
+    }
+
+    // 走到架子前，從近的那頭開始，沿著架子一段一段用手臂放
+    function shelfGo(zone, from) {
+        const z = goods[zone], lane = SHELF[zone], far = lane.path[lane.path.length - 1][lane.axis === 'x' ? 0 : 1], load = Math.min(robot.cargo[zone] || 0, z.out);
+        const start = Math.max(lane.span[0], Math.min(lane.span[1], far)), pt = v => lane.axis === 'x' ? [v, lane.at] : [lane.at, v];
+        const list = z.gone.length ? z.gone.slice(0, load) : Array.from({ length: load }, (_, i) => ({ x: lane.span[0] + (lane.span[1] - lane.span[0]) * i / Math.max(1, load - 1), y: 0, h: 1, bare: true })).map(it => lane.axis === 'x' ? it : { ...it, y: it.x, x: 0 });
+        list.sort((a, b2) => Math.abs(a[lane.axis] - start) - Math.abs(b2[lane.axis] - start));
+        robot.job = { zone, lane, list, all: list.length, each: Math.max(1, Math.ceil(list.length / 14)), t: 0, back: [pt(start), ...[...lane.path].reverse(), from], next: zone === 'cake' ? 'meet1F' : 'front1F', it: null };
+        delete robot.cargo[zone];
+        startPath(robot, [from, ...lane.path, pt(start)], 'shelf1F');
+    }
+    function putItem(z, it) {
+        if (z.out <= 0) return; z.out--; live.delivered++;
+        const i = it.bare ? -1 : z.gone.indexOf(it); if (i >= 0) { z.gone.splice(i, 1); showItem(it, true); }
+    }
+    function shelfWork(dt, isOpen) {
+        const j = robot.job, z = goods[j.zone], ax = j.lane.axis;
+        robot.yaw = turnToward(robot.yaw, j.lane.yaw, dt * 5);
+        if (!isOpen || !j.list.length && j.t <= 0) {
+            robot.zones.shift(); j.it = null; startPath(robot, [[robot.x, robot.y], ...j.back], j.next); return;
         }
+        if (j.t <= 0) {                                      // 還沒到下一件的位置就先挪過去
+            const goal = Math.max(j.lane.span[0], Math.min(j.lane.span[1], j.list[0][ax])), d = goal - robot[ax];
+            if (Math.abs(d) > .3) {
+                const step = Math.sign(d) * Math.min(Math.abs(d), .75 * dt), x = robot.x + (ax === 'x' ? step : 0), y = robot.y + (ax === 'y' ? step : 0);
+                if (j.zone === 'cake' && cashier.x > x - 1 || robotStop(robot, x, y)) return;       // 結帳的同事在旁邊拿蛋糕、或有客人就停
+                robot.x = x; robot.y = y; return;
+            }
+            j.t = 1; j.it = j.list[0]; j.put = false;
+        }
+        j.t -= dt / .85;                                     // 一輪 0.85 秒：從盤上拿 → 伸到架上 → 收回來
+        if (j.t < .5 && !j.put) { j.put = true; for (const it of j.list.splice(0, j.each)) putItem(z, it); }
+        if (j.t <= 0) j.t = 0;
+    }
+    // 前面有客人、小孩就停
+    function robotStop(r, x, y, near = .58) {
+        return (shown1 || shown2) && guests.some(g => g.active && g.floor === 1 && !g.inLift && (approaches(r, x, y, g, near) || g.kid && approaches(r, x, y, g.kid, near - .08)));
     }
 
     // 三樓取貨：冷藏櫃 → 麵包禮盒架 → 烘豆室的豆架，走走廊靠架子那一側
@@ -964,7 +1035,9 @@ window.Crew105 = function (T, opts) {
         if (!isOpen) robot.tour = [];
         const t = robot.tour[0], to = t ? stopOf(t) : 'load';
         if (to === robot.at) { robot.phase = t ? 'tour3F' : 'loaded3F'; robot.timer = -1; return; }
-        if (to === 'beans' && !kitchen.grab(['roast'], robot)) { robot.phase = 'tour3F'; robot.timer = 0; return; }
+        // 烘豆師正在門口進出，等他走完才過去
+        const inDoor = shown3 && !roaster.hidden && roaster.floor === 3 && (roaster.chef.path.some(q => q.n === 'E1') || Math.hypot(roaster.x - 9.2, roaster.y - 8.28) < .9);
+        if (to === 'beans' && (inDoor || !kitchen.grab(['roast'], robot))) { robot.phase = 'tour3F'; robot.timer = 0; return; }
         const door = [[7.25, 6.60], [7.25, 8.28], [9.05, 8.28]], path = [STOPS[robot.at]];
         if (robot.at === 'load') path.push([13.30, 6.60]);
         if (robot.at === 'beans') path.push(...[...door].reverse());
@@ -973,39 +1046,18 @@ window.Crew105 = function (T, opts) {
         path.push(STOPS[to]); robot.at = to; startPath(robot, path, t ? 'tour3F' : 'loaded3F');
     }
 
-    // 支援同事：配合機器人補貨時走這套，平常走自己的路線
-    // 人還在櫃檯裡面（剛做完飲料）就先沿後排走出來，再接原本的路
-    function helperGo(job, path) {
-        path = path || HELP[job];
-        if (helper.x < 11.7 && helper.y < 7.7 && path[0][0] > 11.7) path = [...(helper.x < 6.6 && helper.y > 6.95 ? [[6.55, 6.86]] : []), [11.95, 6.80], ...(job==='meet'||job==='back'?[[13.00,6.75]]:[[12.60,7.20]]), ...path];
-        helper.job = job; helper.path = path; helper.wp = 0; helper.timer = 0; helper.held = 0; }
-    function helperTake() {                                 // 從機器人拿一盤，去缺貨的那一區
-        helper.zone = robot.zones.shift(); helper.load = robot.cargo[helper.zone] || 0; delete robot.cargo[helper.zone]; helper.carry = 'load';
-        helperGo('drops', HELP[helper.zone]);
-    }
     const inRect = (q, x0, y0, x1, y1) => q[0] > x0 && q[0] < x1 && q[1] > y0 && q[1] < y1;
     // 那一區有客人站著或正走過去，就等他們走完
     function zoneBusy(key) {
-        if (!shown1) return false;
+        if (!shown1 && !shown2) return false;
         const rect = (x0, y0, x1, y1) => guests.some(g => g.active && g.floor === 1 && !g.inLift && (inRect([g.x, g.y], x0, y0, x1, y1) ||
             (g.state === 'walk' && inRect(g.path[g.path.length - 1], x0, y0, x1, y1))));
-        const touring = f => guests.some(g => g.active && g.floor === 1 && !g.inLift && f(g) &&
-            (/startBrowse|browsing/.test(g.state) || (g.state === 'walk' && /startBrowse|browsing/.test(g.nextState))));
-        if (guests.some(g => g.active && g.floor === 1 && !g.inLift && inRect([g.x, g.y], 11.2, 9.2, 14.1, 10.75))) return true;
-        if (key === 'right') return rect(13.4, 9.4, 15, 13.1);
-        if (key === 'front') return rect(9.5, 12.1, 14, 13.4) || touring(g => g.tourIdx < 2 && !g.stepIdx && (g.state === 'browsing' || g.nextState === 'browsing'));
-        if (key === 'gifts' || key === 'beans') return touring(g => g.tourIdx === 2 && (g.stepIdx < 2 || g.x < 6.6));
+        const heading = keys => guests.some(g => g.active && g.floor === 1 && !g.inLift && /browsing/.test(g.state + (g.state === 'walk' ? g.nextState : '')) && keys.includes(stopAt(g)?.key));
+        if (rect(11.2, 9.2, 14.1, 10.75)) return true;
+        if (key === 'right' || key === 'rear') return rect(13.4, 9.4, 15, 13.1) || heading(['right', 'rear']);
+        if (key === 'front') return rect(9.5, 12.1, 14.6, 13.4) || heading(['front', 'island']);
+        if (key === 'gifts' || key === 'beans') return heading(['gifts', 'beans']) || rect(.9, 10.75, 6.2, 13.2);
         return false;
-    }
-    // 同事拿著貨走路，前面有人就讓一下，最多等 1.5 秒
-    function helperBlocked(p, tgt, dt) {
-        if (!shown1) { if ((p.held += dt) > 4) p.held = 0; return false; }
-        const d = Math.hypot(tgt[0] - p.x, tgt[1] - p.y); if (d < .01) return false;
-        const x = p.x + (tgt[0] - p.x) / d * .1, y = p.y + (tgt[1] - p.y) / d * .1;
-        const hit = guests.some(g => g.active && g.floor === 1 && !g.inLift && g.kid && approaches(p,x,y,g.kid,.5)) || guests.some(g => g.active && g.floor === 1 && !g.inLift && Math.hypot(x - g.x, y - g.y) < .5 &&
-            Math.hypot(x - g.x, y - g.y) < Math.hypot(p.x - g.x, p.y - g.y));
-        p.held = hit ? p.held + dt : 0;
-        return hit;
     }
     function finishDrink(o) {
         if(o.status==='expired') return;
@@ -1013,19 +1065,14 @@ window.Crew105 = function (T, opts) {
     }
     function updateHelper(dt) {
         const p = barista;
-        p.speed = p.job || drinkOrders.length ? 1.35 : .95;
+        p.speed = drinkOrders.length ? 1.35 : .95;
         for (const o of drinkOrders) if (o.status==='queued' || o.status==='making') {
             o.wait += dt;
             if (o.wait > 45) { o.status='expired'; drinkStats.expired++; }
         }
         for (let i=drinkOrders.length-1;i>=0;i--) if (drinkOrders[i].status==='expired') drinkOrders.splice(i,1);
-        const canPauseForDrink = (!p.job || p.job==='met' || p.job==='meet' || (p.job==='home' || p.job==='homeFromMeet' || p.job==='out' || (p.job==='back' && (p.fromCake || p.wp>=p.path.length))));
-        if (activeDrink || (canPauseForDrink && drinkOrders.length)) {
-            if (!activeDrink) {
-                activeDrink=drinkOrders.shift(); drinkStage=0; drinkTimer=0; activeDrink.status='making';
-                p.drinkReturn=(!p.job || p.job.startsWith('home'))?'':robot.phase==='front1F'?'out':'meet';
-                p.fromCake=false; p.job='drink';
-            }
+        if (activeDrink || drinkOrders.length) {
+            if (!activeDrink) { activeDrink=drinkOrders.shift(); drinkStage=0; drinkTimer=0; activeDrink.status='making'; }
             const o=activeDrink;
             // Pair only matching tickets before extraction starts. Steam during extraction.
             if (!secondDrink && drinkStage<=1 && !drinkTimer && drinkOrders[0]?.latte===o.latte) {
@@ -1047,50 +1094,17 @@ window.Crew105 = function (T, opts) {
                     if(secondDrink){finishDrink(secondDrink);secondDrink=null;}
                     rinseCount++;
                     activeDrink=null; p.drinkPath=null; kitchen.m.coffee=kitchen.m.steam=0; p.carry=''; p.work=0; p.act='phone';
-                    p.job=p.drinkReturn; p.drinkReturn=''; if(p.job)helperGo(p.job);
                 }
                 drinkStage++;
             }
             return;
         }
-        if (rinseCount && !drinkOrders.length && !p.job) {
+        if (rinseCount && !drinkOrders.length) {
             const rinse=[7.225,6.86]; if(!walkTo(p,rinse,dt)) return; p.x=rinse[0]; p.y=rinse[1]; p.yaw=0; p.walk=0; p.work=1; p.carry='pitcher'; p.act='rinse';
             rinseTimer+=dt; if(rinseTimer>=2/PACE){rinseCount=0;rinseTimer=0;p.work=0;p.carry='';p.act='phone';}
             return;
         }
-        if (!p.job) return updateWorker(p, dt);
-        if (p.job === 'met') { idle(p, dt, -Q, 0); return; }
-        const tgt = p.path[p.wp];
-        const stuck = tgt && helperBlocked(p, tgt, dt), here = stuck && p.job === 'drops' && p.wp === p.path.length - 1 && Math.hypot(tgt[0] - p.x, tgt[1] - p.y) < .6;     // 差一步被客人擋住，就站這裡補
-        if(stuck && p.held>.7 && p.wp+1<p.path.length && Math.hypot(p.x-tgt[0],p.y-tgt[1])<.48 && clearSegment(p,p.path[p.wp+1])) {
-            p.wp++; p.held=0; return;
-        }
-        if(stuck && !here && p.held>1 && p.y>9.02 &&
-            steer(p,tgt[0],tgt[1],p.speed*dt,(x,y)=>clearSegment({x,y},tgt) && !guests.some(g=>g.active && g.floor===1 && !g.inLift &&
-                (approaches(p,x,y,g,.46) || g.kid && approaches(p,x,y,g.kid,.46))))) return;
-        if (stuck && !here) { p.walk = Math.max(0, p.walk - dt * 6); return; }
-        if (tgt && !here && !walkTo(p, tgt, dt)) return;
-        if (tgt && ++p.wp < p.path.length) return;
-        const z = goods[p.zone];
-        if (tgt) {
-            p.wp = p.path.length; p.timer = 1.2;
-            if (p.job === 'drops') { p.timer = 2.5 + Math.min(6, p.load * .22); p.rate = p.load / (p.timer - .8); p.acc = 0; }
-        }
-        const last = p.path[p.path.length - 1];
-        if (p.job === 'meet') { p.job = 'met'; return; }
-        if (p.job === 'home' || p.job === 'homeFromMeet') { p.job = ''; p.idx = 0; p.timer = ROUTES.barista[0][3]; p.carry = ''; return; }
-        idle(p, dt, last[2], 1);
-        if (p.job === 'drops') {                            // 一個一個放回架上
-            p.acc += p.rate * dt; const n = Math.floor(p.acc); p.acc -= n; const done = putGoods(p.zone, Math.min(n, p.load)); p.load -= done; live.delivered += done;
-        }
-        if ((p.timer -= dt) > 0) return;
-        if (p.job === 'drops') { live.delivered += putGoods(p.zone, p.load); p.load = 0; p.carry = ''; const key = p.zone; p.zone = ''; helperGo('back', helpBack(key)); p.fromCake = key === 'cake'; return; }
-        if (p.job === 'back' && p.fromCake) { p.fromCake = false; p.job = 'met'; return; }
-        // 站在機器人旁：還有貨就拿一盤去放，沒有就回外帶區
-        if (!robot.zones.length) { pending = ''; helperGo('home'); return; }
-        pending = robot.zones[0];
-        if (zoneBusy(pending)) return;
-        helperTake();
+        updateWorker(p, dt);
     }
     let pending = '';                                       // 正在補或下一個要補的區，客人先不要走進去
 
@@ -1253,6 +1267,30 @@ window.Crew105 = function (T, opts) {
         }
     }
 
+    // 機器人手臂：肩膀固定在機身後緣，兩節伸到盤上或架上；沒在放貨時收在機身上方
+    const _a = new T.Vector3(), _b2 = new T.Vector3(), _c = new T.Vector3(), _up = new T.Vector3(0, 1, 0);
+    function emitBone(pool, p, q) {
+        _v.copy(p).add(q).multiplyScalar(.5); _c.copy(q).sub(p); const len = _c.length() || .001; _q.setFromUnitVectors(_up, _c.divideScalar(len)); _s.set(1, len, 1);
+        _m.compose(_v, _q, _s); pool.add(_m);
+    }
+    function emitArm(rx, ry, rz) {
+        const j = robot.phase === 'shelf1F' ? robot.job : null, sn = Math.sin(robot.yaw), cs = Math.cos(robot.yaw), at = (x, z, y, o) => o.set(rx + x * cs + z * sn, ry + y, rz - x * sn + z * cs);
+        const shoulder = at(0, -.19, 1.2, _a), rest = [0, .06, 1.16];
+        const hand = at(...rest, _b2);
+        let u = 0;
+        if (j && j.it && j.t > 0) {                          // 0～0.5 拿著伸過去，0.5～1 空手收回
+            const t = 1 - j.t, k2 = t < .5 ? t * 2 : 2 - t * 2; u = k2 * k2 * (3 - 2 * k2);
+            const it = j.it, gx = (it.bare ? robot.x + sn * .6 : it.x) - 8, gz = (it.bare ? robot.y + cs * .6 : it.y) - 8, gy = ry + it.h + .22;
+            hand.set(hand.x + (gx - hand.x) * u, hand.y + (gy - hand.y) * u + Math.sin(u * PI) * .1, hand.z + (gz - hand.z) * u);
+            if (t < .5 && warePools[it.name]) emitWorld(warePools[it.name], hand.x, hand.y - .2, hand.z, j.lane.yaw + PI, 1);
+        }
+        const dist = hand.distanceTo(shoulder), L = Math.max(.42, dist * .53), lift = Math.sqrt(Math.max(0, L * L - dist * dist / 4));
+        const elbow = new T.Vector3().copy(shoulder).add(hand).multiplyScalar(.5); elbow.y += lift;
+        emitBone(armPools[0], shoulder, elbow); emitBone(armPools[1], elbow, hand);
+        emitWorld(elbowPool, elbow.x, elbow.y, elbow.z, 0, 1); emitWorld(elbowPool, hand.x, hand.y, hand.z, 0, .8);
+        emitWorld(clawPool, hand.x, hand.y - .02, hand.z, robot.yaw, 1);
+    }
+
     // 店員共用：走到定點、停下工作、輪流換點
     function walkTo(p, tgt, dt) {
         const dx = tgt[0] - p.x, dy = tgt[1] - p.y, dist = Math.hypot(dx, dy);
@@ -1284,8 +1322,9 @@ window.Crew105 = function (T, opts) {
                 if(p.cashierTimer>0)return;p.cashierMode='toCake';
             }
             if(p.cashierMode==='toCake'){
+                if(robot.job?.zone==='cake' && robot.floor===1 && p.x<6.9 && g.cakeAt>robot.x-1.3)return;      // 機器人正在櫃檯裡補蛋糕，等它挪開
                 if(Math.hypot(helper.x-target[0],helper.y-7.42)<.6)return;
-                if(!walkTo(p,target,dt))return;p.x=target[0];p.y=target[1];p.yaw=0;p.walk=0;p.cashierMode='grab';p.cashierTimer=5;
+                if(!walkTo(p,target,dt))return;p.x=target[0];p.y=target[1];p.yaw=0;p.walk=0;p.cashierMode='grab';p.cashierTimer=3;
             }
             if(p.cashierMode==='grab'){
                 if(Math.hypot(helper.x-p.x,helper.y-p.y)<.6){p.cashierMode='retreat';return;}
@@ -1300,7 +1339,7 @@ window.Crew105 = function (T, opts) {
             return;
         }
         const g=guests.find(o=>o.active&&o.floor===1&&o.state==='atCheckout'&&o.ordered&&!o.cashierServed);
-        if(g && p.cashierGuest!==g){p.cashierGuest=g;p.cashierMode='pay';p.cashierTimer=6;}
+        if(g && p.cashierGuest!==g){p.cashierGuest=g;p.cashierMode='pay';p.cashierTimer=4;}
         if(p.cashierGuest && p.cashierMode==='pay'){
             p.yaw=0;p.work=1;p.act='cash';p.cashierTimer-=dt;
             if(p.cashierTimer<=0){if(p.cashierGuest.cakeAt===undefined){p.cashierGuest.cashierServed=true;p.cashierGuest=null;p.cashierMode='idle';p.work=0;p.act='phone';}else p.cashierMode='toCake';}
@@ -1342,7 +1381,7 @@ window.Crew105 = function (T, opts) {
     const carDoor = m => { const x = BAY[m.car] + m.side * 1.2, u = BAY[m.car] + m.side * .8; return [[14.50, 6.60], [u, 13.40], [u, 14.75], [x, 15.20], [x, 17.50]]; };
     function goOut(m) {
         const p = m.p, path = [], at = (x, y) => path.push([x, y]);
-        if (m.floor === 1) { if (p === helper) at(13.00, 7.30); else for (const q of ROW1) if (q[0] > p.x + .2) path.push(q); }
+        if (m.floor === 1) { for (const q of ROW1) if (q[0] > p.x + .2) path.push(q); }
         path.push(...(m.floor === 1 ? DOOR1 : kitchen.exit(p)));
         path.push((m.floor === 3 ? UP_SLOT3 : UP_SLOT)[m.slot]); return path;
     }
@@ -1364,7 +1403,7 @@ window.Crew105 = function (T, opts) {
     const place = (p, floor, q, yaw) => Object.assign(p, { floor, x: q[0], y: q[1], yaw, walk: 0, sit: 0, work: 0 });
     function settleTeam(away) {                             // 直接跳到「大家都在崗位」或「都回家了」
         if (corridor === shift.trip) corridor = null; shift.trip = null;
-        Object.assign(helper, { job: '', path: null, wp: 0, zone: '', load: 0, fromCake: false }); pending = '';
+        pending = '';
         for (const m of team) {
             const p = m.p; m.path = null; m.stage = ''; p.away = away; p.inLift = false; p.fade = 1; p.route = m.home; p.idx = 0; p.timer = m.home[0][3]; p.sit = 0; p.carry = '';
             place(p, m.floor, m.home[0], m.home[0][2] || 0); if (p.chef) kitchen.sit(p, kitchen.home(p.chef.kind).n);
@@ -1407,7 +1446,7 @@ window.Crew105 = function (T, opts) {
             if (s.t < 0) return false;
             for (const m of team) {
                 const p = m.p;
-                if (!m.stage) { if (p === helper && helper.job || ((m.floor === 1 || robot.floor === 3) && robot.phase !== 'charging3F' || m.floor === 1 && bin.phase !== 'docked2F') && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
+                if (!m.stage) { if (((m.floor === 1 || robot.floor === 3) && robot.phase !== 'charging3F' || m.floor === 1 && bin.phase !== 'docked2F') && s.t < 90) continue; m.stage = 'hall'; m.path = goOut(m); m.wait = p === helper ? .5 : p === barista ? 5 : 1.5 + m.slot * 3.5; p.carry = ''; }
                 if (m.stage === 'hall' && follow(m, dt)) { idle(p, dt, PI, 0); m.ready = true; }
                 if (m.stage === 'out' && s.trip?.phase !== 'enter' && follow(m, dt)) {       // 走到車旁，上車
                     idle(p, dt, m.side < 0 ? Q : -Q, 0);
@@ -1495,6 +1534,13 @@ window.Crew105 = function (T, opts) {
                 if(p.chef.held>=.6 && p.chef.path[0].n==='O3' && blocker.chef?.path[0]?.n==='O2' && p.y<=10.4) {
                     p.chef.path.unshift({x:p.x,y:9.8},{x:2.3,y:9.8});
                 }
+                // 倉庫前走道迎面相遇：往東的靠牆、往西的靠架子，錯開再走
+                const heads=(o,n)=>!!o.chef?.path.slice(0,3).some(q=>q.n===n);
+                const east=p.chef.path[0].n==='C2' && p.x<12.2 && heads(blocker,'W2'), west=p.chef.path[0].n==='W2' && p.x>10.3 && blocker.x<p.x && heads(blocker,'C2');
+                if(p.chef.held>=.6 && (east || west) && p.y>3.5 && p.y<4.5) {
+                    const lane=east?3.72:4.28;
+                    p.chef.path.unshift({x:p.x,y:lane},{x:blocker.x+(east?.1:-.1),y:lane});
+                }
                 idle(p,dt,undefined,0);
                 return false;
             }
@@ -1530,20 +1576,12 @@ window.Crew105 = function (T, opts) {
         g.qSlot = g.wSlot = g.seatIdx = g.retSlot = -1;
     }
 
-    // 優先挑選目前人數最少的座位類別（階梯座／長桌／雙人桌），讓三類座位都有人坐
+    // 空位裡隨便挑一個，只避開剛剛才有人離開的，位置才會一直換
+    let justLeft = [];
     function reserveBalancedSeat2F(gid) {
-        const counts = { step: 0, long: 0, pair: 0, terrace: 0 };
-        const free = { step: [], long: [], pair: [], terrace: [] };
-        for (let i = 0; i < F2_SEATS.length; i++) {
-            const s = F2_SEATS[i];
-            if (s.taken >= 0) counts[s.kind]++;
-            else if (!terraceWet || s.kind !== 'terrace') free[s.kind].push(i);
-        }
-        const kinds = ['step', 'long', 'pair', 'terrace'].filter(k2 => free[k2].length > 0)
-            .sort((a, b2) => counts[a] - counts[b2]);
-        if (!kinds.length) return -1;
-        const list = free[kinds[0]];
-        const pick = list[Math.floor(rnd() * list.length)];
+        const free = F2_SEATS.map((s, i) => i).filter(i => F2_SEATS[i].taken < 0 && (!terraceWet || F2_SEATS[i].kind !== 'terrace'));
+        if (!free.length) return -1;
+        const fresh2 = free.filter(i => !justLeft.includes(i)), pick = pickOf(fresh2.length ? fresh2 : free);
         F2_SEATS[pick].taken = gid;
         return pick;
     }
@@ -1563,19 +1601,18 @@ window.Crew105 = function (T, opts) {
         const work = kind === 'terrace' ? 0 : kind !== 'pair' && crowd.dow % 6 ? .34 : kind !== 'pair' ? .24 : 0;
         return u < work ? 'laptop' : pickOf(['phone', 'phone', 'phone', 'tablet', 'tablet', 'book', kind === 'pair' ? 'book' : 'homework']);
     }
-    // 停留 30～75 分鐘；待得久的多半會去一次廁所
+    // 停留 8～22 分鐘，比真的店短，看的時候才有人進進出出（擁有者 2026-12-31）；有些人會去一次廁所
     function settle(g, passed) {
         const mate = guests.find(o => o !== g && o.active && o.seatIdx === F2_SEATS[g.seatIdx].mate && o.party && o.party === g.party);
-        const stay = (30 + rnd() * 45) * 60 / PACE;
+        const stay = (8 + rnd() * 14) * 60 / PACE;
         g.act = pickAct(g, !!mate || g.party > 0 && rnd() < .8); g.timer = Math.max(8, stay * (passed ? rnd() : 1));
-        g.wcAt = rnd() < .65 ? g.timer * (.25 + rnd() * .6) : -1;     // 剩多少時間時去
+        g.wcAt = rnd() < .3 ? g.timer * (.25 + rnd() * .6) : -1;     // 剩多少時間時去
     }
     let parties = 1;
 
-    // 進門時決定這次要買什麼：有的逛架上，有的直接到櫃檯點蛋糕
     function fresh(g) {
-        return Object.assign(g, newLook(), { shopper: rnd() < .6, items: 0, hold: '', picks: [], took: false, ordered: false, drinkOrder: null, cakeAt: undefined, cakeServed: false, cashierServed: false, party: 0, kid: null, act: '',
-            away: false, wc: 0, wcAt: -1, held: 0, ghost: 0, pick: 0 });
+        return Object.assign(g, newLook(), { shopper: false, plan: '', route: null, items: 0, hold: '', extra: '', picks: [], cake: Math.floor(rnd() * 12), took: false, ordered: false, drinkOrder: null, cakeAt: undefined, cakeServed: false, cashierServed: false, party: 0, kid: null, act: '',
+            away: false, wc: 0, wcAt: -1, held: 0, ghost: 0, slim: 0, waited: 0, pick: 0 });
     }
     function setGuestPath(g, pts, nextState) {
         g.path = pts;
@@ -1595,9 +1632,10 @@ window.Crew105 = function (T, opts) {
     }
 
     // 走道交會時先到者先走，後到者停步。
-    const crossing = p => p.nextState === 'browsing' && p.tourIdx === 2 && p.y >= 12 && p.y <= 12.8;
-    // 第一站前面已經有人，就先等
-    const spotTaken = g => guests.some(o => o !== g && o.active && o.floor === 1 && !o.stepIdx && o.tourIdx === g.tourIdx && (o.state === 'browsing' || o.nextState === 'browsing'));
+    const crossing = p => p.nextState === 'browsing' && !!stopAt(p)?.left && p.y >= 12 && p.y <= 12.8;
+    // 要去的那一站前面有人，或機器人正在補那一區，就先等
+    const spotTaken = (g, to) => guests.some(o => o !== g && o.active && o.floor === 1 && (o.state === 'browsing' || o.nextState === 'browsing' && o.state === 'walk') && stopAt(o)?.key === to.key);
+    const stopFree = (g, to) => !to.need.includes(pending) && !spotTaken(g, to);
     function bodyZ(p) {
         const seat = p.seatIdx >= 0 && F2_SEATS[p.seatIdx];
         return p.y - (seat && seat.kind === 'terrace' && seat.yaw === 0 ? .44 * p.sit : 0);
@@ -1623,12 +1661,12 @@ window.Crew105 = function (T, opts) {
             }
             // 已經靠太近時只擋「更靠近」，往外走一律放行，才不會黏在一起
             const d2 = dx * dx + dy * dy;
-            if (d2 < (o.state === 'seated2F' ? .36 : .46) ** 2 && (g.x === undefined || d2 <= (g.x - o.x) ** 2 + (g.y - oz) ** 2)) return true;
+            if (d2 < (o.state === 'seated2F' || g.slim > 0 ? .36 : .46) ** 2 && (g.x === undefined || d2 <= (g.x - o.x) ** 2 + (g.y - oz) ** 2)) return true;
         }
-        // 補貨的同事和兩台機器人要過，客人先停一下；已經靠很近時只准往外走
-        for (const o of [helper, robot, bin, cleaner]) {
-            if (o.floor !== g.floor || o.inLift || (o === helper && !o.job) || (o === cleaner && (!shown2 || o.phase === 'charging'))) continue;     // 沒在看二樓時清潔機器人是停住的，不能擋人
-            const d = Math.hypot(x - o.x, y - o.y), r = o === helper || o === cleaner ? .5 : .6;
+        // 三台機器人要過，客人先停一下；已經靠很近時只准往外走
+        for (const o of [robot, bin, cleaner]) {
+            if (o.floor !== g.floor || o.inLift || (o === cleaner && (!shown2 || o.phase === 'charging'))) continue;     // 沒在看二樓時清潔機器人是停住的，不能擋人
+            const d = Math.hypot(x - o.x, y - o.y), r = o === cleaner ? .5 : g.slim > 0 ? .47 : .6;
             if (d < r && g.x !== undefined && d < Math.hypot(g.x - o.x, g.y - o.y)) return true;
         }
         return false;
@@ -1636,10 +1674,7 @@ window.Crew105 = function (T, opts) {
 
     function spawnEnteringGuest(g) {
         if (guests.some(o => o.active && o.floor === 1 && (o.y > 21.2 || o.kid?.y > 21.2) && o.x > 7.75)) return;
-        const busyLeft = pending === 'gifts' || pending === 'beans' || guests.some(o => o !== g && o.active && o.floor === 1 && o.tourIdx === 2);
-        let tour = Math.floor(rnd() * F1_BROWSE_TOURS.length);
-        if (tour === 2 && busyLeft) tour = 0;
-        if (tour < 2 && pending === 'front') { if (busyLeft) return; tour = 2; }
+        const busyLeft = pending === 'gifts' || pending === 'beans' || guests.filter(o => o !== g && o.active && o.floor === 1 && inLeft(o)).length > 1;
         freeGuestReservations(g); fresh(g);
         // 帶小孩的：假日比較多，平日上學時間少
         if (guests.filter(o => o.active && o.kid).length < 2 && (g.age === 'adult' || g.old) && rnd() < (crowd.dow % 6 && !crowd.fest ? (crowd.hour > 16 ? .12 : .04) : .22)) {
@@ -1649,8 +1684,7 @@ window.Crew105 = function (T, opts) {
         g.active = true; g.floor = 1; g.inLift = false;
         g.x = F1_ENTRY[0][0]; g.y = F1_ENTRY[0][1]; g.dh = 0;
         g.timer = 0; g.yaw = PI; g.fade = 1; g.walk = 0; g.sit = 0; g.carry = '';
-        g.tourIdx = tour;
-        g.stepIdx = 0;
+        makeRoute(g, busyLeft);
         setGuestPath(g, [F1_ENTRY[1]], 'startBrowse');
     }
 
@@ -1659,18 +1693,17 @@ window.Crew105 = function (T, opts) {
         restoreDiningRoom();
         // 1 樓預置 5 位客人（3 位逛麵包／伴手禮／蛋糕櫃、1 位結帳、1 位等候拿餐）
         const f1Init = [
-            { x: 12.55, y: 12.72, yaw: 0, state: 'browsing', tour: 0, step: 0, t: 2.2 },
-            { x: 3.45, y: 12.75, yaw: 0, state: 'browsing', tour: 2, step: 0, t: 2.8 },
-            { x: 9.35, y: 9.45, yaw: PI, state: 'browsing', tour: 1, step: 1, t: 1.8 },
+            { stop: 'front', state: 'browsing', t: 2.2 },
+            { stop: 'gifts', state: 'browsing', t: 2.8 },
+            { stop: 'cake1', state: 'browsing', t: 1.8 },
             { x: 6.40, y: 9.35, yaw: PI, state: 'atCheckout', q: 0, t: 2.4 },
             { x: F1_WAIT[0].pos[0], y: F1_WAIT[0].pos[1], yaw: PI, state: 'waitingDrink', w: 0, t: 1.9, drinkOrder: { status: 'ready', wait: 0 } }
         ];
         for (let j = 0; j < Math.min(f1Init.length, shopCap()); j++) {
             const g = guests.find(o => !o.active), st = f1Init[j];
-            fresh(g); if (st.tour < 2 && g.shopper) g.carry = 'shop'; g.active = true; g.floor = 1; g.inLift = false; g.nextState = '';
+            fresh(g); if (st.stop) { do makeRoute(g); while (!g.route.some(s2 => s2.key === st.stop)); g.stepIdx = g.route.findIndex(s2 => s2.key === st.stop); const p = stopAt(g).path; [st.x, st.y] = p[p.length - 1]; st.yaw = stopAt(g).yaw; if (g.shopper) g.carry = 'shop'; } g.active = true; g.floor = 1; g.inLift = false; g.nextState = '';
             g.x = st.x; g.y = st.y; g.dh = 0; g.yaw = st.yaw;
             g.fade = 1; g.sit = 0; g.walk = 0; if (g.carry !== 'shop') g.carry = '';
-            g.tourIdx = st.tour || 0; g.stepIdx = st.step || 0;
             g.state = st.state; g.timer = st.t;
             g.drinkOrder = st.drinkOrder || null;
             if (st.q !== undefined) { g.qSlot = st.q; F1_QUEUE[st.q].taken = g.id; }
@@ -1678,7 +1711,16 @@ window.Crew105 = function (T, opts) {
         }
     }
     // 階梯座與回收區共用窄道，上一人走完才放行，等候時留在座位或電梯內。
-    function hallBusy(g) {
+    // way：'in' 出電梯、'out' 離席。前一位同方向的已經走遠，下一位就可以跟上，一次最多兩位；反方向的等走完
+    function hallBusy(g, way) {
+        if (way) {
+            let n = 0; for (const o of guests) if (o !== g && o.active && o.floor === 2 && !o.inLift && o.state !== 'seated2F') {
+                if (o.state === 'waitLift' || o.nextState === 'riding') { if (way === 'out' && ++n > 2) return true; continue; }
+                const clear = way === 'in' ? o.state === 'walk' && o.nextState === 'sitDown2F' && Math.hypot(o.x - 1.45, o.y - 5.5) > 4.5 : o.state === 'walk' && o.nextState === 'waitLift' && o.x < 10;
+                if (!clear || ++n > (way === 'in' ? 1 : 2)) return true;
+            }
+            return false;
+        }
         return guests.some(o => o !== g && o.active && o.floor === 2 && !o.inLift && o.state !== 'seated2F' &&
             o.state !== 'waitLift' && o.nextState !== 'riding');
     }
@@ -1747,8 +1789,8 @@ window.Crew105 = function (T, opts) {
         [14.98,9.5,15.55,13.25],[10.2,13.35,15.55,13.95],[10.95,10.88,13.2,11.93],
         [10.3,11.13,10.85,11.68],[.45,10.2,1.02,13.25],[.45,13.35,5.8,13.95],
         [.4,14.36,6.75,14.56],[9.25,14.36,15.6,14.56],[9.8,15.15,10.9,15.45]];
-    function shopFree(x,y) {
-        return x>.6 && x<15.4 && y>9.02 && !fixtures.some(([l,t,r,b])=>x>l-.17 && x<r+.17 && y>t-.17 && y<b+.17);
+    function shopFree(x,y,m=.17) {
+        return x>.43+m && x<15.57-m && y>8.85+m && !fixtures.some(([l,t,r,b])=>x>l-m && x<r+m && y>t-m && y<b+m);
     }
     function clearSegment(p,[x,y]) {
         const n=Math.ceil(Math.hypot(x-p.x,y-p.y)/.08);
@@ -1773,7 +1815,7 @@ window.Crew105 = function (T, opts) {
     function updateKid(g, dt) {
         const c=g.kid, d=Math.hypot(g.x-c.x,g.y-c.y);
         c.fade = g.nextState === 'despawn' ? Math.min(1, Math.max(0, (21.9 - c.y) / 1.5)) : 1;
-        const near=[helper,robot,bin];
+        const near=[robot,bin];
         for(const o of guests) if(o.active && !o.inLift && o.floor===1 && Math.abs(o.x-c.x)<2 && Math.abs(o.y-c.y)<2) {
             near.push(o); if(o.kid && o!==g) near.push(o.kid);
         }
@@ -1789,7 +1831,7 @@ window.Crew105 = function (T, opts) {
         // 旁邊有人時往外側挪
         for(const o of near) {
             if(o.floor!==1 || Math.hypot(o.x-c.x,o.y-c.y)>.64) continue;
-            const t=o===helper ? o.path?.[o.wp] : o.state==='walk' && o.path[o.wp];
+            const t=o.state==='walk' && o.path[o.wp];
             if(!t) continue;
             const dx=t[0]-o.x,dy=t[1]-o.y;
             if(dx*(c.x-o.x)+dy*(c.y-o.y)<=0) continue;
@@ -1822,9 +1864,21 @@ window.Crew105 = function (T, opts) {
             const advance = Math.min(1, dt * g.speed / (dist || 1));
             if (g.ghost > 0 && (g.ghost -= dt) <= 0 && guests.some(o => o !== g && o.active && !o.inLift && o.floor === g.floor && Math.hypot(o.x - g.x, o.y - g.y) < .46)) g.ghost = .2;     // 還貼著人就先走完，不停在別人身上
             if (!(g.ghost > 0) && guests.some(o => o !== g && o.active && o.ghost > 0 && !o.inLift && o.floor === g.floor && o.state === 'walk' && Math.hypot(o.x - g.x, o.y - g.y) < .4)) { g.walk = 0; return; }     // 有人正側身過去，先站著讓他
+            if (g.slim > 0) g.slim -= dt;
             if (blocked(g, g.x + dx * advance, g.y + dy * advance)) {
                 g.walk = 0;
                 g.held += dt;
+                if (g.floor === 1 && g.held > 4 && !(g.slim > 0)) { g.slim = 2.5; g.held = 0; }     // 一樓互相讓太久，靠近一點側身過
+                // 兩個人剛好要換到對方的位置：一個先往旁邊讓一步
+                if (g.floor===1 && g.nextState==='startBrowse' && g.held>1.2 && dist<.36 && g.y<14.2) { g.state='startBrowse'; g.held=0; return; }      // 門口兩人擠同一點，先到的直接進去
+                if (tgt.aside && g.held>1.2) { g.path.splice(g.wp,1); g.held=0; return; }
+                if (g.floor===1 && g.held>1.2 && dist>.05) {
+                    const o=guests.find(o=>o!==g && o.active && o.floor===1 && o.state==='walk' && o.held>.5 && (g.id<o.id || g.held>2.5) &&
+                        Math.hypot(o.x-tgt[0],o.y-tgt[1])<.47 && Math.hypot(o.path[o.wp][0]-g.x,o.path[o.wp][1]-g.y)<.47);
+                    const side=o && [1,-1].map(s=>[o.x-s*(o.y-g.y)/(Math.hypot(o.x-g.x,o.y-g.y)||1)*.52+(g.x-o.x)*.5,o.y+s*(o.x-g.x)/(Math.hypot(o.x-g.x,o.y-g.y)||1)*.52+(g.y-o.y)*.5])
+                        .find(([x,y])=>shopFree(x,y) && clearSegment(g,[x,y]) && !guests.some(q=>q!==g && q.active && q.floor===1 && !q.inLift && Math.hypot(q.x-x,q.y-y)<.47));
+                    if (side) { side.aside=true; g.path=[...g.path]; g.path.splice(g.wp,0,side); g.slim=2.5; g.held=0; return; }
+                }
                 if(g.floor===1 && g.held>.7 && dist<.36 && g.wp+1<g.path.length && g.y>9.1) {
                     const next=g.path[g.wp+1];
                     if(clearSegment(g,next)) { g.wp++; g.held=0; return; }
@@ -1837,10 +1891,10 @@ window.Crew105 = function (T, opts) {
                     steer(g,tgt[0],tgt[1],Math.min(dist,dt*g.speed),(x,y)=>!blocked(g,x,y) && clearSegment({x,y},tgt))) {
                     g.walk=1; g.beat+=dt*6; return;
                 }
-                if (g.held > 7 && g.floor!==1) {
+                if (g.held > 7 && g.floor!==1 && ![bin,cleaner].some(o=>o.floor===g.floor && !o.inLift && Math.hypot(o.x-g.x,o.y-g.y)<1.3 && dx*(o.x-g.x)+dy*(o.y-g.y)>0)) {
                     const end = g.path[g.path.length - 1]; g.held = 0;
                     if (!guests.some(o => o !== g && o.active && !o.inLift && o.floor === g.floor && (Math.hypot(o.x - end[0], o.y - end[1]) < .46 || ((o.walk > 0 || o.ghost > 0) && Math.hypot(o.x - g.x, o.y - g.y) < 1)))
-                        && !(helper.job && helper.floor === g.floor && Math.hypot(helper.x - g.x, helper.y - g.y) < 1.3)) g.ghost = .9;
+                        ) g.ghost = .9;
                 }     // 互相讓太久，側身擦過去
                 return;
             }
@@ -1868,43 +1922,45 @@ window.Crew105 = function (T, opts) {
         g.walk = Math.max(0, g.walk - dt * 6);
 
         if (g.state === 'startBrowse') {
-            if (spotTaken(g)) return;
+            const to = stopAt(g); if (!stopFree(g, to)) return;
             // 會買麵包的先去拿餐盤夾子，餐盤架前一次一位
-            if (g.shopper && g.tourIdx < 2) {
+            if (g.shopper) {
                 if (guests.some(o => o !== g && o.active && o.floor === 1 && (o.nextState === 'takeTray' || o.state === 'takeTray'))) return;
                 setGuestPath(g, TRAY_IN, 'takeTray'); g.timer = 2.2;
-            } else setGuestPath(g, F1_BROWSE_TOURS[g.tourIdx][0].path, 'browsing');
+            } else setGuestPath(g, to.path, 'browsing');
         } else if (g.state === 'takeTray') {
             g.yaw = turnToward(g.yaw, Q, dt * 6); g.nextState = '';
             if ((g.timer -= dt) < 1) g.carry = 'shop';
-            if (g.timer <= 0 && (spotTaken(g) || pending === 'front' || (pending && pending === TOUR_NEED[g.tourIdx][0]))) g.timer = .3;     // 走道上正在補貨，先在餐盤架旁等
-            else if (g.timer <= 0) { g.timer = 0; setGuestPath(g, [...TRAY_OUT, ...F1_BROWSE_TOURS[g.tourIdx][0].path.slice(1)], 'browsing'); }
+            if (g.timer <= 0 && !stopFree(g, stopAt(g))) g.timer = .3;     // 前面有人或正在補貨，先在餐盤架旁等
+            else if (g.timer <= 0) { g.timer = 0; setGuestPath(g, [...TRAY_OUT, ...stopAt(g).path.slice(1)], 'browsing'); }
         } else if (g.state === 'browsing') {
-            const tour = F1_BROWSE_TOURS[g.tourIdx], st = tour[g.stepIdx];
+            const st = stopAt(g);
             if (g.timer <= 0) g.timer = st.wait;
             g.yaw = turnToward(g.yaw, st.yaw, dt * 6);
             g.timer -= dt;
-            const zone = TOUR_GOODS[g.tourIdx][g.stepIdx];
-            g.pick = g.carry === 'shop' && zone ? Math.max(0, 1 - Math.abs(g.timer - st.wait * .45) / .7) : 0;
+            const zone = st.zone, bready = zone && kindOf(zone) === 'bread';
+            g.pick = g.carry === 'shop' && bready ? Math.max(0, 1 - Math.abs(g.timer - st.wait * .45) / .7) : 0;
             if (!g.took && g.timer < st.wait * .45) {        // 伸手拿，架上就少掉
                 g.took = true;
-                const got = zone && g.shopper && g.items < 4 ? takeGoods(zone, g.x, g.y, Math.min(4 - g.items, rnd() < .5 ? 2 : 1)) : [];
-                if (got.length) {
-                    const h = kindOf(zone); if (h !== g.hold) g.picks = [];
-                    g.items += got.length; g.hold = h; g.picks.push(...got); g.carry = h === 'bread' ? 'shop' : 'hold';
+                const got = !zone ? [] : takeGoods(zone, g.x, g.y, bready ? Math.min(4 - g.picks.length, rnd() < .5 ? 2 : 1) : rnd() < .3 ? 2 : 1);
+                if (got.length) {                            // 麵包放餐盤；已經拿著別的，就把豆子或禮盒夾在手邊
+                    const h = kindOf(zone); g.items += got.length;
+                    if (g.hold && h !== g.hold) g.extra = got[0];
+                    else { g.hold = h; g.picks.push(...got); g.carry = h === 'bread' ? 'shop' : 'hold'; }
                 }
             }
             if (g.timer <= 0) {
                 g.pick = 0;
-                const need = TOUR_NEED[g.tourIdx][g.stepIdx + 1];
-                if (need && need === pending) { g.timer = .3; return; }   // 前面正在補貨，等一下再過去
-                g.took = false;
-                g.stepIdx++;
-                if (g.stepIdx < tour.length) {
-                    setGuestPath(g, tour[g.stepIdx].path, 'browsing');
-                } else {
-                    g.state = 'seekQueue';
+                const to = g.route[g.stepIdx + 1];
+                if (to && !stopFree(g, to)) {               // 前面有人或正在補貨，等一下再過去；豆子和禮盒那邊等太久就不逛了
+                    g.timer = .3; g.waited = (g.waited || 0) + .3;
+                    if (to.left && (g.waited > 8 || to.need.includes(pending))) { g.route.length = g.stepIdx + 1; addStop(g, st.key === 'rear' ? 'cake2' : 'cake0'); }
+                    return;
                 }
+                g.waited = 0; g.took = false;
+                g.stepIdx++;
+                if (to) setGuestPath(g, to.path, 'browsing');
+                else g.state = 'seekQueue';
             }
         } else if (g.state === 'seekQueue') {
             // 尋找最前面的可用結帳排隊位
@@ -1914,11 +1970,10 @@ window.Crew105 = function (T, opts) {
                 pick = i;
             }
             if (pick >= 0 && !guests.some(o => o !== g && o.active && o.floor === 1 &&
-                (o.qSlot >= 0 && o.x > 8.35 ||          // 站在蛋糕櫃前、比我靠近收銀台的先排，不會互相卡住
-                g.y < 9.8 && o.y < 9.8 && o.x > 8.35 && o.x < g.x - .2 && (o.state === 'seekQueue' || o.state === 'browsing')))) {
+                o.qSlot >= 0 && o.x > 8.35)) {          // 前一位走過去了才換我，不會互相卡住
                 F1_QUEUE[pick].taken = g.id;
                 g.qSlot = pick;
-                setGuestPath(g, [F1_QUEUE[pick].pos], pick === 0 ? 'arriveCheckout' : 'inQueue');
+                setGuestPath(g, [[g.x - .1, 10.02], [F1_QUEUE[pick].pos[0] + .25, 10.02], F1_QUEUE[pick].pos], pick === 0 ? 'arriveCheckout' : 'inQueue');
             } else {
                 g.yaw = turnToward(g.yaw, PI, dt * 4);
             }
@@ -1936,12 +1991,13 @@ window.Crew105 = function (T, opts) {
             g.state = 'atCheckout';
         } else if (g.state === 'atCheckout') {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
-            if (!g.ordered && g.timer < 1.8) {               // 沒拿東西的一定點蛋糕，其他人有時加點
-                g.ordered = true; checkoutStats.visits++; if (rnd() < .50) queueDrink(g);
-                if (!g.items || rnd() < .4) { const cakeX=[8.0,9.35,10.8][Math.floor(rnd()*3)]; if(takeGoods('cake',cakeX,8.5,1+Math.floor(rnd()*2.4)).length) g.cakeAt=cakeX; }
-                if (g.carry === 'hold' || g.carry === 'shop') { g.carry = ''; g.picks = []; }        // 整盤交給店員裝袋，餐盤夾子收走
+            if (!g.ordered && g.timer < 4.5 / PACE) {               // 本來就要買蛋糕、或什麼都沒拿到的點蛋糕，其他人偶爾加點
+                g.ordered = true; checkoutStats.visits++; if (rnd() < (g.plan === 'dine' ? .95 : .40)) queueDrink(g);
+                if (!g.items || rnd() < .15) { const cakeX=[8.0,9.35,10.8][Math.floor(rnd()*3)]; const got=takeGoods('cake',cakeX,8.5,1+Math.floor(rnd()*2.4)); g.cake=-1; if(got.length) { g.cakeAt=cakeX; g.cake=+(/\d+$/.exec(got[0])||[0])[0]; } }
+                if (g.carry === 'hold' || g.carry === 'shop') { g.carry = ''; g.extra = ''; g.picks = []; }        // 整盤交給店員裝袋，餐盤夾子收走
             }
             if ((g.timer -= dt) <= 0) {
+                if (!g.cashierServed && g.timer > -30 && shift.mode === 'work') return;      // 等同事收完錢、把蛋糕拿來才走
                 if (guests.some(o => o.active && o !== g && o.floor === 1 && !o.inLift && o.state === 'walk' && /atPickup|arriveWait/.test(o.nextState) && Math.hypot(o.x - g.x, o.y - g.y) < 1.6)) return;
                 releaseQueue(g);
                 if (!g.drinkOrder) { if (!pickupBusy(g)) { setGuestPath(g, F1_PICKUP_ROUTE, 'atPickup'); g.timer = 1.1; } return; }
@@ -1970,15 +2026,15 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'atPickup') {
             g.yaw = turnToward(g.yaw, PI, dt * 6);
             if ((g.timer -= dt) <= 0) {
-                // 2 樓可見且有空位時只點蛋糕飲料的多半端托盤搭客梯上去；買架上商品或外帶的都提購物袋
-                const wantUp = vis2 && upstairs() < seatGoal() + 1 && !g.items && !g.kid && rnd() < .85;
+                // 2 樓可見且有空位時，要內用的端托盤搭客梯上去；外帶蛋糕的提蛋糕盒，買架上商品的提購物袋
+                const wantUp = vis2 && upstairs() < seatGoal() + 1 && g.plan === 'dine' && !g.items && !g.kid;
                 const si = wantUp ? reserveBalancedSeat2F(g.id) : -1;
                 if (si >= 0) {
                     g.seatIdx = si;
                     g.carry = 'tray';
                     goWaitLift(g, 2, F1_TO_LIFT);
                 } else {
-                    g.carry = rnd() < 0.6 ? 'cupBag' : 'bag';
+                    g.carry = (g.drinkOrder ? 'cup' : '') + (g.cakeAt !== undefined && !g.items ? 'Box' : 'Bag'); if (!g.drinkOrder) g.carry = g.carry.toLowerCase();
                     // 外帶的偶爾先去一樓廁所，一次一位
                     if (!g.kid && rnd() < .16 && !guests.some(o => o.active && o.floor === 1 && o.wc)) { g.wc = 1; setGuestPath(g, WC1.in, 'enterWC'); }
                     else setGuestPath(g, F1_EXIT_TAKEOUT, 'despawn');
@@ -2011,11 +2067,11 @@ window.Crew105 = function (T, opts) {
         } else if (g.state === 'riding') {
             if (!g.inLift) { g.inLift = true; if (lift.lock === g) lift.lock = null; }
             g.yaw = turnToward(g.yaw, 0, dt * 5);
-            if (!lift.lock && !(g.carSlot < 2 && riders().some(o => o.carSlot > 1)) && lift.level === g.dest && lift.open >= 1 && !(g.dest === 2 && hallBusy(g))) {
+            if (!lift.lock && !(g.carSlot < 2 && riders().some(o => o.carSlot > 1)) && lift.level === g.dest && lift.open >= 1 && !(g.dest === 2 && hallBusy(g, 'in'))) {
                 lift.lock = g; g.inLift = false; g.carSlot = -1; g.dh = 0; g.floor = g.dest; g.dest = 0;
                 const out = [[1.45, 5.00], [1.45, 5.95]];
                 if (g.floor === 2) {
-                    if (selfServeArrivals++ % 10 < 3) {
+                    if (selfServeArrivals++ % 10 < 3 && !guests.some(o => o !== g && o.active && (o.nextState === 'selfServe2F' && o.state === 'walk' || o.state === 'selfServe2F'))) {
                         setGuestPath(g, [...out, F2_SELF_SERVE], 'selfServe2F');
                         g.timer = 3.2;
                     } else setGuestPath(g, [...out, ...F2_LIFT_TO_HALL.slice(1), ...F2_SEATS[g.seatIdx].toSeat], 'sitDown2F');
@@ -2043,7 +2099,7 @@ window.Crew105 = function (T, opts) {
             }
             if ((g.timer -= dt) <= 0) {
                 // 依用餐結束時間輪流離席，避免編號靠後的客人一直等。
-                if (hallBusy(g) || guests.some(o => o.active && ((o.inLift && o.dest === 2) ||
+                if (hallBusy(g, 'out') || guests.some(o => o.active && ((o.inLift && o.dest === 2) ||
                     (o.state === 'seated2F' && o.timer < g.timer)))) return;
                 let rPick = -1;
                 for (let i = 0; i < F2_RETURN_SLOTS.length; i++) {
@@ -2051,7 +2107,8 @@ window.Crew105 = function (T, opts) {
                 }
                 if (rPick >= 0) {
                     const seat = F2_SEATS[g.seatIdx];
-                    seat.taken = -1; g.seatIdx = -1;
+                    for (const o of guests) if (g.party && o !== g && o.active && o.party === g.party && o.state === 'seated2F') o.timer = Math.min(o.timer, 1);     // 一起來的一起走
+                    justLeft = [g.seatIdx, ...justLeft].slice(0, 5); seat.taken = -1; g.seatIdx = -1;
                     F2_RETURN_SLOTS[rPick].taken = g.id; g.retSlot = rPick;
                     const rs = F2_RETURN_SLOTS[rPick];
                     g.sit = 0; g.carry = 'tray';
@@ -2089,7 +2146,7 @@ window.Crew105 = function (T, opts) {
     /* ==================== 六、每幀更新與樓層可見度裁剪 ==================== */
 
     let clock = 0;
-    const ghostSeat = { yaw: 0, fade: 1 };
+    const ghostSeat = { yaw: 0, fade: 1 }; let away2 = 0;      // 多久沒看二樓
 
     function resolveVisible(info) {
         const fv = info && info.floor;
@@ -2114,8 +2171,9 @@ window.Crew105 = function (T, opts) {
 
         const isOpen = updateShift(isCalm ? 0 : step, st, realOpen, isCalm), moving = shift.mode === 'leave' || shift.mode === 'come';
         kitchen.dock.late = st.hour >= 20; kitchen.tick(isCalm ? 0 : step, isOpen);
+        if (!vis[2] && !isCalm) away2 += step;
         if (!vis[1] && !vis[2] && !vis[3] && !moving) {
-            root.visible = false; if (!isCalm) updateCourier(step, isOpen, false);
+            shown1 = shown2 = false; root.visible = false; if (!isCalm) updateCourier(step, isOpen, false);
             return;
         }
         root.visible = true;
@@ -2139,7 +2197,7 @@ window.Crew105 = function (T, opts) {
                 // 清潔機器人不再多掃一圈，走近的那一頭直接回充電位
                 cleaner.extraAfterHoursLap = false; cleaner.afterHoursDone = cleaner.phase === 'charging'; cleaner.waitTimer = 0;
                 if (cleaner.phase === 'patrol' && cleaner.wp <= CLEANER_ROUTE.length / 2) { cleaner.phase = 'retreat'; cleaner.wp = Math.max(0, cleaner.wp - 1); }
-                robot.zones = []; pending = ''; bin.fill = Math.min(bin.fill, BIN_FULL - 1);
+                robot.zones = robot.phase === 'shelf1F' || robot.nextPhase === 'shelf1F' ? robot.zones.slice(0, 1) : []; robot.cargo = {}; pending = ''; bin.fill = Math.min(bin.fill, BIN_FULL - 1);
             }
             if (wasOpen) resetGoods(true);      // 架上的貨收走
             wasOpen = false;
@@ -2155,8 +2213,15 @@ window.Crew105 = function (T, opts) {
         }
 
         // 剛切到二樓、剛開頁面或時間被調過，先補到這個時段該有的人數
+        if (vis[2] && !shown2 && away2 > 20) {
+            const swap = Math.min(.85, away2 / 480);
+            for (const g of guests) if (g.active && g.state === 'seated2F' && rnd() < swap) { justLeft = [g.seatIdx, ...justLeft].slice(0, 5); freeGuestReservations(g); g.active = false; g.fade = 0; }
+        }
+        if (vis[2]) away2 = 0;
         if (isOpen && ((vis[2] && !shown2) || Math.abs(crowd.hour - lastHour) > .4)) restoreDiningRoom();
         lastHour = crowd.hour;
+        // 剛才兩層都沒在看，客人停著、機器人照走；切回來時貼在一起的客人先離場
+        if (vis[1] && !shown1 && !shown2 && robot.floor === 1) for (const g of guests) if (g.active && g.floor === 1 && !g.inLift && Math.hypot(g.x - robot.x, g.y - robot.y) < .62) { freeGuestReservations(g); g.active = false; g.fade = 0; }
         shown2 = vis[2]; shown1 = vis[1];
 
         if (isCalm) {
@@ -2233,10 +2298,7 @@ window.Crew105 = function (T, opts) {
         } else if (!isOpen) {
             updateRobot(0, false); updateBin(0, false);
         }
-        if (!isOpen && helper.job && shift.mode === 'gone') {                        // 打烊時同事回原位
-            pending = '';
-            Object.assign(helper, { job: '', zone: '', fromCake: false, carry: '', idx: 0, x: ROUTES.barista[0][0], y: ROUTES.barista[0][1], timer: 3 });
-        }
+        if (!isOpen && shift.mode === 'gone') pending = '';
 
         if(isOpen&&!isCalm){ const busy=cashier.work>0||guests.some(g=>g.active&&g.floor===1&&g.state==='atCheckout'); checkoutStats.idle=busy?0:checkoutStats.idle+step; checkoutStats.maxIdle=Math.max(checkoutStats.maxIdle,checkoutStats.idle); }
         live.count = 0;
@@ -2270,7 +2332,7 @@ window.Crew105 = function (T, opts) {
             for (let i = 0; i < guests.length; i++) {
                 const g = guests[i];
                 if (!g.active || !vis[g.floor]) continue;
-                if (g.floor === 2 && g.wc && g.seatIdx >= 0) { opacity = 1; emitTable(Object.assign(ghostSeat, { yaw: F2_SEATS[g.seatIdx].yaw }), F2_SEATS[g.seatIdx], g.act, false); }
+                if (g.floor === 2 && g.wc && g.seatIdx >= 0) { opacity = 1; emitTable(Object.assign(ghostSeat, { yaw: F2_SEATS[g.seatIdx].yaw, cake: g.cake }), F2_SEATS[g.seatIdx], g.act, false); }
                 if (g.away) continue;
                 emitPerson(g, clock);
                 if (g.kid) emitPerson(g.kid, clock);
@@ -2285,8 +2347,10 @@ window.Crew105 = function (T, opts) {
             emitWorld(robotPool, rx, ry, rz, robot.yaw, 1);
             if (robot.zones.length && (robot.floor !== 3 || robot.got)) {
                 _v.set(rx, ry, rz); _e.set(0, robot.yaw, 0); _q.setFromEuler(_e); _s.set(1, 1, 1);
-                emitLoad(robot.zones[0], _rootM.compose(_v, _q, _s), .882, 0);
+                const j = robot.phase === 'shelf1F' ? robot.job : null;
+                if (!j || j.list.length) emitLoad(robot.zones[0], _rootM.compose(_v, _q, _s), .882, .06, j ? Math.ceil(4 * j.list.length / j.all) : 4);
             }
+            emitArm(rx, ry, rz);
         }
         if (!(bin.inLift && !staffLift.open) && vis[bin.floor]) {
             opacity = 1;
@@ -2305,7 +2369,7 @@ window.Crew105 = function (T, opts) {
         for (let i = 0; i < pools.length; i++) pools[i].flush();
     }
 
-    live.shift = shift;
+    live.shift = shift; live.robot = robot; live.guests = guests;
     // 初始化首幀矩陣，確保未呼叫 update 前畫面即完整正確
     update(0, { open: true, preview: true });
 

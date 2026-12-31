@@ -5,7 +5,7 @@ const src=fs.readFileSync(path.join(__dirname,'walk-test.cjs'),'utf8').replace(/
 const walls=new Function(src.slice(src.indexOf('const obstacles'),src.indexOf('const start='))+';return obstacles')()[3];
 const kit={mat:new Proxy({},{get:()=>({clone:()=>({color:{setHex(){}}})})}),builder:()=>({group:{children:[]},many(){},done(){return {};}})}; class S{} const T={Vector3:S,Quaternion:S,Euler:S,Matrix4:S};
 const see=process.argv[2]||'3', hz=20, floors={1:{visible:see==='1'||see==='all'},2:{visible:see==='all'},3:{visible:see==='3'||see==='all'}}; let P;
-const crew=window.Crew105(T,{kit,floors,pace:1,sample(gs,a,b,r,c,more,bin){P=Object.assign(P||{},{baker:b,roaster:more[2],office:more[3],robot:r});}}), k=crew.live.kitchen, d=crew.live.depot;
+const crew=window.Crew105(T,{kit,floors,pace:1,seed:+process.argv[4]||10509,sample(gs,a,b,r,c,more,bin){P=Object.assign(P||{},{baker:b,roaster:more[2],office:more[3],robot:r});}}), k=crew.live.kitchen, d=crew.live.depot;
 let t=0,vans=0,left=0,drive=0,busy=0,worst=0,low=20,why={},bad=null; const seen={},step=open=>{ t+=1/hz; crew.update(1/hz,{open,floor:+see||see,hour:open?12:22}); };
 step(true); P.courier=crew.live.courier; const hours=+process.argv[3]||1;
 for(let i=0;i<hz*3600*hours;i++){

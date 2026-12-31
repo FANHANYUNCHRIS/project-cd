@@ -29,6 +29,10 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     // 商品
     const items = inside.F1.userData.goods, types = {}, plan = []; let nv = 0, ni = 0;
     for (const d of list) if (d.g === 'goods') types[d.m] = {...read(d), left:d.at.slice()};
+    // 蛋糕十二款直接用 cakes.js 的細版，位置照店裡的
+    for (const it of items) { const q = /^蛋糕(\d+)$/.exec(it.name); if (!q) continue; let t = types[it.name];
+        if (!t || !t.cake) { const s = window.CakeShape105(T, +q[1], true, true), n = new Int8Array(s.N.length); for (let i=0;i<n.length;i++) n[i] = Math.round(s.N[i]*127); const I = new Uint32Array(s.P.length/3); for (let i=0;i<I.length;i++) I[i] = i; t = types[it.name] = {P:s.P, N:n, C:s.C, I, left:[], cake:true}; }
+        t.left.push([it.x, it.y, it.h, 0]); }
     for (const it of items) { const t = types[it.name]; if (!t) continue; let best = -1, bd = .02; t.left.forEach((a,i) => { const e = Math.abs(a[0]-it.x) + Math.abs(a[1]-it.y) + Math.abs(a[2]-it.h); if (e < bd) { bd = e; best = i; } });
         if (best < 0) { console.warn('商品對不到', it.name, it.x, it.y, it.h); continue; } plan.push([it, t, t.left.splice(best,1)[0]]); nv += t.P.length; ni += t.I.length; }
     const P = new Float32Array(nv), N = new Int8Array(nv), C = new Uint8Array(nv), I = new Uint32Array(ni); let v = 0, k = 0;
