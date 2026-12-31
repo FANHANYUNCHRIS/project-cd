@@ -292,10 +292,10 @@ function start() {
         focused=null; wheelGoal=null; dirty=true;
         camera.clearViewOffset();
         az = 0;
-        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .42 : .12;
-        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : floor===3 ? 130 : 0);        // 全景：遠處正面，店在正中間，看得到整條山路（擁有者 2026-12-31）
+        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .5 : .12;
+        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : floor===3 ? 180 : 0);        // 全景：遠處正面，店在正中間，看得到整條山路（擁有者 2026-12-31）
         base = Math.max(1,1/camera.aspect);
-        distance = floor===3 ? 700 : 66*base;
+        distance = floor===3 ? 830*Math.min(1.35,Math.max(1,1.66/camera.aspect)) : 66*base;
         if (room()) {
             // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
             const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
@@ -763,7 +763,7 @@ function start() {
             }
         }
         const surface=outdoor?ground(v):bottom;
-        v.y=Math.max(v.y,surface+Math.max(1.55,margin*.5));
+        v.y=Math.max(v.y,surface+Math.max(1.55,margin*.5)+(v.z<-150?22:0));   // 後面是高山：鏡頭要高過樹頂
     }
     let first=true, settled=false, prepared=false, siteReady=false, warm=0;
     document.addEventListener('visibilitychange',()=>{
@@ -837,7 +837,7 @@ function start() {
                 protectCamera(eye,viewCenter);
                 if(level>0) viewCenter.y+=level*(eye.y-viewCenter.y-distance*Math.sin(el));
                 scene.fog.near=distance*(1-.5*mist);
-                scene.fog.far=distance+(wide?550:90)*(1-.87*mist);
+                scene.fog.far=distance+(wide?1000:90)*(1-.87*mist);
                 dirty=false;
             }
             const smooth=first || calm?1:1-Math.exp(-12*dt);
