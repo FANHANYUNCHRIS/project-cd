@@ -283,7 +283,7 @@ window.Life105 = function (T, k) {
     function next(v) { if (++v.i >= v.legs.length) { v.gone = true; return; } v.s = 0; if (v.legs[v.i].out) v.inLot = 0; if (!v.legs[v.i].smooth) v.v = Math.min(v.v, 3); place(v); }
 
     /* ---------- 走路的人：由 crew.js 畫，座標用平面圖（店中心 +8） ---------- */
-    const walkers = [];
+    const walkers = []; let wetNow = false, pour = false;      // 有下雨、下大雨（雨量是 0～1）
     let look = () => ({size:1, speed:1.1, hair:1, shirt:'white', pants:'black', shoes:'black'});
     function walk(pts, o = {}) {
         const w = Object.assign({floor:1, park:1, id:200 + Math.floor(R()*9999), x:pts[0][0] + 8, y:pts[0][1] + 8, dh:0, yaw:0, fade:0, walk:0, beat:R()*6, sit:0, work:0, carry:'', picks:[], seatIdx:-1, wait:false, off:0}, look(o.child), o, {route:route(pts), s:0});
@@ -321,8 +321,8 @@ window.Life105 = function (T, k) {
         // 前面有人就讓一下，讓太久就側身過去
         let queue = false;                                    // 前面的人在車道邊等車：排在後面，不擠過去
         if (!zebra && !(w.slip > 0) && walkers.some(o => { if (o === w || o.fade < .3 || o.group && o.group === w.group) return false; const dx = o.x - w.x, dz = o.y - w.y, d = dx*dx + dz*dz;
-            const same = Math.cos(o.yaw - w.yaw) > .3, line = o.kerb > 0 || o.behind; if (d < (line && same ? .5 : .3) && dx*Math.sin(w.yaw) + dz*Math.cos(w.yaw) > .12 && (o.walk < .3 || same || o.id > w.id)) { if (line && same) queue = true; return true; } return false; })) {
-            w.walk = Math.max(0, w.walk - dt*5); w.behind = queue; if (!queue && (w.jam = (w.jam || 0) + dt) > 1.6) { w.jam = 0; w.slip = 2.4; w.dodge = (w.off || 0) > .2 ? -.62 : .62; } return;
+            const same = Math.cos(o.yaw - w.yaw) > .3, line = o.kerb > 0 || o.behind; if (d < (wetNow && !w.driver ? (line && same ? .9 : .8) : line && same ? .5 : .3) && dx*Math.sin(w.yaw) + dz*Math.cos(w.yaw) > .12 && (o.walk < .3 || same || o.id > w.id)) { if (line && same) queue = true; return true; } return false; })) {
+            w.walk = Math.max(0, w.walk - dt*5); w.behind = queue; if (!queue && (w.jam = (w.jam || 0) + dt) > 1.6) { w.jam = 0; w.slip = 2.4; w.dodge = ((w.off || 0) > .2 ? -.62 : .62)*(wetNow ? 1.5 : 1); } return;
         }
         w.slip = Math.max(0, (w.slip || 0) - dt); w.jam = 0; w.behind = false;
         if (w.walk > .5) w.held = 0;
@@ -346,7 +346,7 @@ window.Life105 = function (T, k) {
     const headway = (h, off) => h < 6 || h >= 23 ? 0 : h >= 20 ? 6 : off ? 5 : (h >= 7 && h < 9) || (h >= 17 && h < 19) ? 4 : 5;
     /* 上下車人數（擁有者 2026-12-31：幫我決定）：跟著店裡的人潮走。白天來的比走的多，傍晚六點後慢慢反過來，打烊前只有人上車 */
     const riders = info => {
-        const c = info.open ? Math.max(.35, Math.min(1.2, info.crowd)) : 0, late = Math.min(1, Math.max(0, (info.hour - 17)/4)), wet = info.rain > .5 ? .6 : 1;
+        const c = info.open ? Math.max(.35, Math.min(1.2, info.crowd)) : 0, late = Math.min(1, Math.max(0, (info.hour - 17)/4)), wet = pour ? .6 : wetNow ? .85 : 1;
         return { off:info.hour >= 21.5 ? 0 : Math.round(span(1.6, 4.6)*c*(1.15 - .75*late)*wet), line:Math.round((2 + 3*late)*c*wet + (c ? 1 : 0)) };
     };
     // 每站前門排隊：第一個離車門最近，後面的往後站。車中間的門下車
@@ -377,7 +377,7 @@ window.Life105 = function (T, k) {
     function boarding(v, dt) {
         const late = v.board && v.board.filter(w => !w.gone && w.s < w.route.len); if (!late || !late.length) return;
         if ((v.held = (v.held || 0) + (v.rest < 2 ? dt : 0)) < 25) { v.rest = Math.max(v.rest, 2); return; }
-        late.forEach(w => { const b = v.stopAt, j = b.q.findIndex(q => !q); w.later = 0;
+        late.forEach(w => { const b = v.stopAt, j = b.q.findIndex(q => !q); w.later = 0; w.ride = w.fold = false;
             if (j < 0) w.route = route(homeFrom(b, w, 25)); else { w.route = route([[w.x - 8, w.y - 8], stopStreet(b, queueAt(j))[0]]); w.stay = true; w.line = b; b.q[j] = w; } w.s = 0; });
         v.board = null;
     }
@@ -399,10 +399,10 @@ window.Life105 = function (T, k) {
             vehicle('bus', [{r:b.stop, rest:9, arrive:v => {
                 const out = riders(info).off, boarders = [...b.q], on = b.q.map((w, j) => w && w.s >= w.route.len ? j : -1).filter(j => j >= 0);
                 for (let j = 0; j < out; j++) {              // 先下後上
-                    const side = b.side, a = fountainRoom(info) && R() < .4 ? 'park' : '', w = a ? null : walk([doorAt(b, 26.9), ...stopWalk(b, 26.6), DOOR_IN], {off:j%2 ? .75 : .3});
-                    if (w) { w.s = 0; w.wait = true; w.later = j*1.5; } else goFountain([doorAt(b, 26.9), ...stopStreet(b, 26.6), [side*1.2, 64], [side*1.2, 52.5]], side*12, 1, j*1.5);
+                    const side = b.side, a = fountainRoom(info) && R() < .4 ? 'park' : '', w = a ? null : walk([doorAt(b, 26.9), ...stopWalk(b, 26.6), DOOR_IN], {off:j%2 ? .75 : .3, um:0});
+                    if (w) { w.s = 0; w.wait = true; w.later = j*1.5; } else goFountain([doorAt(b, 26.9), ...stopStreet(b, 26.6), [side*1.2, 64], [side*1.2, 52.5]], side*12, 1, j*1.5, {um:0});
                 }
-                on.forEach((j, n) => { const w = b.q[j]; b.q[j] = null; w.line = null; w.stay = false; w.later = out*1.5 + 1 + n*1.4; w.route = route([[w.x - 8, w.y - 8], ...(n || j ? [doorAt(b, 24.2 + .35).map((c, q) => c + (q ? (b.side < 0 ? .5 : -.5) : 0))] : []), doorAt(b, 24.2)]); w.s = 0; });
+                on.forEach((j, n) => { const w = b.q[j]; b.q[j] = null; w.line = null; w.stay = false; w.ride = true; w.later = out*1.5 + 1 + n*1.4; w.route = route([[w.x - 8, w.y - 8], ...(n || j ? [doorAt(b, 24.2 + .35).map((c, q) => c + (q ? (b.side < 0 ? .5 : -.5) : 0))] : []), doorAt(b, 24.2)]); w.s = 0; });
                 v.board = on.map(j => boarders[j]); v.stopAt = b;
                 v.rest = 6 + out*1.5 + on.length*1.4 + (on.length ? 3 : 0) + (on.length > 3 ? 2 : 0);
             }}, {r:b.go}], {});
@@ -421,16 +421,16 @@ window.Life105 = function (T, k) {
     const groups = [];
     // 沿著噴水池外的步道走最近的那一邊
     const round = (a, b) => { const d = ((b - a + 540) % 360 + 360) % 360 - 180, n = Math.max(1, Math.ceil(Math.abs(d)/10)); return Array.from({length:n + 1}, (_, i) => pol(a + d*i/n, LANE)); };
-    const fountainGoal = info => { const h = info.hour, day = h >= 9 && h < 18 ? 1 : h < 20.5 ? .75 : h < 22 ? .45 : 0; return h < 9 || !info.open ? 0 : Math.round(24*day*Math.max(.55, Math.min(1.1, info.crowd))*(info.rain > .5 ? .12 : 1)); };
-    const people = () => groups.reduce((n, g) => n + g.m.length, 0), fountainRoom = info => info.open && !(info.rain > .5) && people() < fountainGoal(info) + 3;
+    const fountainGoal = info => { const h = info.hour, day = h >= 9 && h < 18 ? 1 : h < 20.5 ? .75 : h < 22 ? .45 : 0; return h < 9 || !info.open ? 0 : Math.round(24*day*Math.max(.55, Math.min(1.1, info.crowd))*(pour ? .2 : wetNow ? .5 : 1)); };
+    const people = () => groups.reduce((n, g) => n + g.m.length, 0), fountainRoom = info => info.open && !pour && people() < fountainGoal(info) + 3;
     function spotFor(n, wet, full) {                       // full：手上拿著東西，不能舉手機
-        const free = spots.filter(s => !s.used && !(wet && s.two[0].sit) && !(full && s.kind === 'snap')), kinds = ['sit', 'sit', 'snap', 'snap', 'look', 'bench'].filter(k2 => free.some(s => s.kind === k2)); if (!kinds.length) return null;
+        const free = spots.filter(s => !s.used && !(wet && s.kind !== 'look') && !(full && s.kind === 'snap')), kinds = ['sit', 'sit', 'snap', 'snap', 'look', 'bench'].filter(k2 => free.some(s => s.kind === k2)); if (!kinds.length) return null;
         const kind = pick(kinds), s = pick(free.filter(q => q.kind === kind)); s.used = true; return s;
     }
     const near = (p, from) => p.via ? [from, p.via, p.at] : [from, p.at];
     // a0：從步道哪個角度進來
     function goFountain(from, a0, n, later = 0, o = {}) {
-        const loop = R() < .22, s = loop ? null : spotFor(n, wetNow), g = {m:[], state:'walk', s, more:R() < .45 ? 1 : 0, t:0, a:a0};
+        const loop = R() < (wetNow ? .45 : .22), s = loop ? null : spotFor(n, wetNow), g = {m:[], state:'walk', s, more:R() < .45 ? 1 : 0, t:0, a:a0};
         for (let i = 0; i < n; i++) {
             const p = s && s.two[i]; let pts;
             if (!p) pts = [...from, ...round(a0, a0 + (a0 > 0 ? -1 : 1)*170), ...round(a0 + (a0 > 0 ? -1 : 1)*170, a0 + (a0 > 0 ? -1 : 1)*340)];
@@ -444,7 +444,7 @@ window.Life105 = function (T, k) {
         const cur = g.m.map(w => w.spot), old = g.s; if (old) old.used = false; g.s = null;
         const angle = i => cur[i] ? cur[i].a : Math.atan2(g.m[i].x - 8, g.m[i].y - 8 - FZ)/D;      // 每個人從自己站的角度出發
         const out = i => { const p = cur[i]; return !p ? [[g.m[i].x - 8, g.m[i].y - 8]] : p.via ? [p.at, p.via] : [p.at, pol(p.a, LANE)]; };
-        if (g.more && info.open && !(info.rain > .5)) {      // 換個地方再待一下，例如拍完照坐一會
+        if (g.more && info.open && !pour) {      // 換個地方再待一下，例如拍完照坐一會
             g.more--; const s = spotFor(g.m.length, wetNow, g.m[0].carry); if (s) { g.loop = false; if (s === old) old.used = true; g.s = s; g.state = 'walk';
                 g.m.forEach((w, i) => { const p = s.two[i]; w.spot = p; w.pose = ''; w.dh = 0; w.route = route([...out(i), ...round(angle(i), p.a), ...(p.via ? [p.via, p.at] : [p.at])]); w.s = 0; w.later = i*.25; }); g.a = s.two[0].a; return; }
         }
@@ -458,9 +458,9 @@ window.Life105 = function (T, k) {
         });
         g.gone = true;
     }
-    let guestDue = 0, seeded = false, wetNow = false;
+    let guestDue = 0, seeded = false;
     function fountainGoers(info, dt) {
-        const goal = fountainGoal(info); wetNow = info.rain > .5;
+        const goal = fountainGoal(info);
         if (!seeded) {                                       // 剛打開頁面就已經有人在那裡
             seeded = true;
             for (let t = 0; t < 30 && people() < goal*.8; t++) {
@@ -478,7 +478,7 @@ window.Life105 = function (T, k) {
                 if (!g.m.every(w => w.s >= w.route.len)) continue;
                 g.state = 'stay'; g.t = g.t || (g.s.two[0].sit ? span(50, 200) : g.s.kind === 'snap' ? span(14, 34) : span(20, 60));
             } else if (g.state === 'stay') {
-                if (info.rain > .5 || people() > goal + 6) g.t -= dt*3;
+                if (wetNow && g.s.kind !== 'look') g.t = Math.min(g.t, 2); else if (pour || people() > goal + 6) g.t -= dt*3;      // 一下雨就起身撐傘
                 if ((g.t -= dt) <= 0) g.state = 'up';
             } else if (g.m.every(w => w.sit <= 0)) { g.t = 0; leaveSpot(g, info); }
         }
@@ -508,7 +508,7 @@ window.Life105 = function (T, k) {
     function send(plan, left, parked) {
         const j = JOBS[plan.job], v = vehicle('van', [{r:j.legs[0], rest:1e6, arrive:() => {
             const w = walk(j.cab, {stay:true, shirt:'dark', pants:'black', shoes:'black', skirt:0, cane:false, age:'adult', old:false, female:false, hair:3, glasses:false, size:1.03, wide:1.04, head:1, speed:1});
-            haul = {v, w, plan, j, left, step:'cab', t:0, hold:false, first:true}; if (plan.stock) depot.arrive();
+            w.driver = true; haul = {v, w, plan, j, left, step:'cab', t:0, hold:false, first:true}; if (plan.stock) depot.arrive();
         }}, {r:j.legs[1], gate:[0, -76, 26]}, {r:j.legs[2]}], {pool:plan.pool, plan:plan.name});
         if (parked) { v.s = j.legs[0].len - .2; place(v); }
     }
@@ -557,8 +557,8 @@ window.Life105 = function (T, k) {
                 if (!sl) { carDue = 5; return leaving(info, dt, g, used); }
                 const v = vehicle('car', [{r:sl.near}, {r:sl.come, ask:true}, {r:sl.back, back:true, done:c => {
                     cars.splice(cars.indexOf(c), 1); const p = park(sl, color); p.stay = span(4, 11)*60;
-                    if (p.party < 3 && fountainRoom(info) && R() < .35) { goFountain(lotWalk(sl), sl.s*168, p.party, 0, {looks:p.looks}); return; }      // 先去噴水池逛逛再進店
-                    for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {...p.looks[i], off:[0, .5, -.5][i], child:i > 1}); w.later = i*1.2; }
+                    if (p.party < 3 && fountainRoom(info) && R() < .35) { goFountain(lotWalk(sl), sl.s*168, p.party, 0, {looks:p.looks, um:0}); return; }      // 先去噴水池逛逛再進店
+                    for (let i = 0; i < p.party; i++) { const w = walk([...lotWalk(sl), DOOR_IN], {...p.looks[i], off:[0, .5, -.5][i], child:i > 1, um:0}); w.later = i*1.2; }
                 }}], {color, lot:sl.s, slotAt:sl}); sl.car = v;
             }
         }
@@ -715,10 +715,11 @@ window.Life105 = function (T, k) {
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); quiet = info.open; }
         primed = info.hour;
         if (info.calm) { draw(); return; }
+        wetNow = info.rain > .02; pour = info.rain > .6;
         weather(info, dt); buses(info, minutes, off); lines(info, dt); fountainGoers(info, dt); jobs(info, dt); customers(info, dt);
         for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c && !c.parked && c.kind !== 'staff') drive(c, dt); }
         for (let i = cars.length - 1; i >= 0; i--) if (cars[i].gone && cars[i].kind !== 'staff') cars.splice(i, 1);
-        for (const w of walkers) stroll(w, dt);
+        for (const w of walkers) { stroll(w, dt); if (w.done || w.ride) w.fold = !(w.later > 0) && w.route.len - w.s < 1.5; }      // 到車門邊才收傘
         for (let i = walkers.length - 1; i >= 0; i--) if (walkers[i].gone) walkers.splice(i, 1);
         for (const a of arms) { const mx = 76*Math.sin(a.deg*D), mz = 76*Math.cos(a.deg*D), want = cars.some(c => c.kind === 'van' && Math.hypot(c.x - mx, c.z - mz) < 17) ? 1 : 0; a.up += Math.max(-dt*.7, Math.min(dt*.9, want - a.up)); }
         if (unseen) return;

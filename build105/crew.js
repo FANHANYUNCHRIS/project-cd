@@ -53,7 +53,7 @@ window.Crew105 = function (T, opts) {
             const d = new Date(st.now), key = d.toISOString().slice(0, 10);
             if (key !== crowd.day) Object.assign(crowd, { day: key, dow: d.getUTCDay(), fest: festival(d) });
         }
-        const off = crowd.dow === 0 || crowd.dow === 6 || !!crowd.fest, wet = st.rain > 6 ? 2 : st.rain > .3 ? 1 : 0, h = crowd.hour;
+        const off = crowd.dow === 0 || crowd.dow === 6 || !!crowd.fest, wet = st.rain > .6 ? 2 : st.rain > .02 ? 1 : 0, h = crowd.hour;
         let seats = curve(off ? SEAT_WEEKEND : SEAT_WEEKDAY, h) + (crowd.fest ? .03 : 0) - (crowd.dow === 1 && !crowd.fest ? .02 : 0) - wet * .03;
         if (h >= 21.6 && h < 22) seats *= Math.max(0, (21.85 - h) * 4);          // 打烊前十幾分鐘不再進客，樓上陸續走完
         if (h >= 10 && h <= 20) seats = Math.max(.7, seats);
@@ -526,6 +526,26 @@ window.Crew105 = function (T, opts) {
         c.round('lightCyan', 0, 0.652, 0, 0.501, 0.010, 0.551, 0.1405);
     });
 
+    /* 雨傘（擁有者 2026-12-31：下雨天客人要撐傘）。原點在握把，傘面另外畫，收傘時縮成一束 */
+    const umCloth = ['black', 'umWhite', 'grey'].map((m, i) => makePool('雨傘面' + i, 60, c => {
+        const P = [], at = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r], tri = (...v) => { for (const q of [v, [v[0], v[2], v[1]]]) for (const t of q) P.push(...t); };
+        for (let j = 0; j < 8; j++) {
+            const a = j * PI / 4, b2 = a + PI / 4, mid = a + PI / 8, top = [0, 0, 0], l = at(a, .33, -.055), r = at(b2, .33, -.055), l2 = at(a, .56, -.20), r2 = at(b2, .56, -.20), dip = at(mid, .485, -.165);
+            tri(top, l, r); tri(l, l2, dip); tri(l, dip, r); tri(r, dip, r2);
+        }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); c.geo(m, g);
+    }));
+    const umStick = makePool('雨傘桿', 60, c => {
+        c.cyl('steel', 0, 0, 0, .009, 1.04, .009, 6);
+        c.tube('black', [[0, .05, 0], [0, -.09, 0], [0, -.125, .02], [0, -.125, .05], [0, -.10, .065]], .015, true);
+    });
+    // 門口的傘架：下雨才拿出來，立在門廊下玻璃旁
+    const umRack = makePool('雨傘架', 1, c => {
+        c.round('white', 0, 0, 0, .34, .05, .62, .04);
+        for (const x of [-.15, .15]) for (const z of [-.28, .28]) c.cyl('dark', x, .05, z, .012, .47, .012, 8);
+        for (const y of [.27, .51]) { for (const x of [-.15, .15]) c.box('dark', x, y, 0, .016, .016, .56); for (const z of [-.28, 0, .28]) c.box('dark', 0, y, z, .30, .016, .016); }
+    });
+
     const feet = makePool('腳下淡影', MAX_PEOPLE, c => c.ring('footShade', 0, 0, 0, 0, .32));
     let opacity = 1;
     const root = b.done();
@@ -552,8 +572,74 @@ window.Crew105 = function (T, opts) {
         pool.add(_m);
     }
 
-    // 繪製一位人物（含行走擺臂邁步、端托盤／拿杯袋、坐姿屈膝與工作微動作）
+    const RACK = [6.25, 15.12], UM_IN = 14.95;               // 傘架位置；過了這條線傘就放進架子
+    const umList = [], umAll = []; let wetOut = false, rackOut = false;
+    // 公車候車亭的屋頂下不用撐
+    function underRoof(p) {
+        const x = Math.abs(p.x - 8), z = p.y - 8; if (z < 30) return false;
+        const r = Math.hypot(x, z), a = Math.atan2(x, z) - 28 * PI / 180;
+        return Math.abs(a * r) < 3.2 && (r > 67.2 && r < 68.9 || r > 82.4 && r < 84.1);
+    }
+    // 兩個人靠得很近、並肩走時共撐一把：回傳另一人在左邊還是右邊
+    function besideMe(p, o, loose) {
+        const dx = o.x - p.x, dz = o.y - p.y, side = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), ahead = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw), k2 = loose ? .07 : 0;
+        return Math.abs(side) > .4 - k2 && Math.abs(side) < .8 + k2 && Math.abs(ahead) < .42 + k2 ? Math.sign(side) : 0;
+    }
+    function umbrellas(list, dt) {
+        umList.length = 0;
+        for (const p of list) {
+            if (p.driver) continue;
+            const out = p.floor === 1 && !p.away && (p.park || p.y > UM_IN);
+            if (!out) { p.um = undefined; p.umHas = false; p.umSide = 0; p.umBy = null; continue; }
+            if (wetOut) p.umHas = true; else if (p.um === undefined) p.um = 0;      // 走到一半才下雨：拿出傘慢慢撐開
+            if (p.umHas) umList.push(p);
+        }
+        for (const p of umList) {
+            const g = p.group, first = g && g.m[0], pal = first === p ? g.m[1] : first;
+            if (first === p) { p.umSide = pal && pal.fade > .5 && !(pal.later > 0) && p.sit < .1 && pal.sit < .1 && wetOut ? besideMe(p, pal, p.umSide) : 0; if (pal) pal.umBy = p.umSide ? p : null; }
+            else if (!g) { p.umBy = null; p.umSide = 0; }
+            const want = wetOut && !p.fold && !p.umBy && !(!p.park && p.y < 15.9) && !underRoof(p) ? 1 : 0;
+            if (p.um === undefined) p.um = want;
+            p.um += Math.max(-dt / .6, Math.min(dt / .6, want - p.um));
+            p.umMid = (p.umMid || 0) + ((p.umSide ? 1 : 0) - (p.umMid || 0)) * Math.min(1, dt * 5);
+        }
+        // 擦身而過時其中一人把傘舉高，傘面不會插在一起
+        for (const p of umList) {
+            let up = 0;
+            if (p.um > .3) for (const o of umList) if (o !== p && o.um > .3 && (o.size < p.size || o.size === p.size && o.id < p.id) && (o.x - p.x) ** 2 + (o.y - p.y) ** 2 < 1.7) up = Math.min(2, up + 1);
+            p.umUp = (p.umUp || 0) + (up * .22 - (p.umUp || 0)) * Math.min(1, dt * 5);
+        }
+    }
+    const smooth = (v, a, b2) => { const q = Math.max(0, Math.min(1, (v - a) / (b2 - a))); return q * q * (3 - 2 * q); };
+    function emitUmbrella(p, side, clock) {
+        const open = smooth(p.um, .35, 1), up = smooth(p.um, 0, .5), mid = p.umMid || 0, L = (.76 + .36 * open) + (p.umUp || 0) * open, r = (.10 + .98 * open) * (1 + .14 * mid), sway = Math.sin(clock * 1.3 + p.id) * .02;
+        // 收起來時傘尖朝下，撐開時往頭頂這邊靠；共撐就移到兩人中間
+        setJoint(_j2, _rootM, side * .205, .80, .26, (PI - .12) * (1 - up) - .16 * up, 0, side * (.13 * (1 - mid) - .10 * mid) * up + sway * up);
+        emitPart(umStick, _j2, 0, 0, 0, 0, 0, 0, 1, L, 1);
+        emitPart(umCloth[p.id % 3], _j2, 0, L, 0, 0, p.id, 0, r, 1 + 1.6 * (1 - open), r);
+    }
+    // 傘架上的傘跟著店裡的人數多寡
+    function emitRack() {
+        if (!rackOut) return;
+        opacity = 1; const y = BASE_Y[1] + .03, n = Math.min(10, 2 + Math.round(guests.filter(g => g.active).length / 4));
+        emitWorld(umRack, RACK[0] - 8, y, RACK[1] - 8, 0, 1);
+        for (let i = 0; i < n; i++) {
+            const j = i * 7 % 10, x = RACK[0] - 8 + (j % 2 ? .075 : -.075), z = RACK[1] - 8 + ((j >> 1) - 2) * .115;
+            _v.set(x, y + .80, z); _e.set(PI + .05 * Math.sin(j * 5), j * 2, .05 * Math.cos(j * 3)); _q.setFromEuler(_e); _s.setScalar(1); _rootM.compose(_v, _q, _s);
+            emitPart(umStick, _rootM, 0, 0, 0, 0, 0, 0, 1, .74, 1); emitPart(umCloth[j % 3], _rootM, 0, .74, 0, 0, 0, 0, .10, 2.6, .10);
+        }
+    }
+
+    // 撐傘的那隻手空出來：包裝袋換手，另一杯先收進袋子裡
     function emitPerson(p, clock) {
+        const um = p.umHas && p.um !== undefined && !(p.umBy && p.um < .02);
+        if (!um) return drawPerson(p, clock, 0);
+        const c = p.carry, bag = /bag|box/i.test(c), side = p.umSide || (bag || p.cane ? -1 : 1);
+        p.carry = side < 0 ? (bag ? c.replace('cupB', 'b') : '') : c === 'cup' ? c : '';
+        drawPerson(p, clock, side); p.carry = c;
+    }
+    // 繪製一位人物（含行走擺臂邁步、端托盤／拿杯袋、坐姿屈膝與工作微動作）
+    function drawPerson(p, clock, um) {
         if (p.fade <= 0.01) return;
         opacity = p.fade;
         const sc = p.size;
@@ -605,7 +691,8 @@ window.Crew105 = function (T, opts) {
         for (const s of [-1, 1]) {
             let armRx = -s * Math.sin(beat) * 0.36 * walk;
             let armRz = s * 0.12;
-            if (p.carry === 'shop' && s === 1) {              // 右手拿夾子，左手端餐盤
+            if (um === s) { armRx = -1.25; armRz = 0; }        // 握著傘
+            else if (p.carry === 'shop' && s === 1) {              // 右手拿夾子，左手端餐盤
                 armRx = p.extra ? -.35 : -.82 - (p.pick || 0) * .5; armRz = p.extra ? .3 : .02;
             } else if (p.carry === 'tray' || p.carry === 'load' || p.carry === 'hold' || p.carry === 'shop' || chefPools[p.carry]) {
                 armRx = -1.08;
@@ -621,9 +708,9 @@ window.Crew105 = function (T, opts) {
                 armRz = -s * 0.14;
             } else if (p.cane && s === 1) {
                 armRx = -.42 + Math.sin(beat) * .16 * walk; armRz = .10;
-            } else if (p.pose === 'snap' && !walk) {          // 舉手機拍照
+            } else if (p.pose === 'snap' && !walk && !um) {          // 舉手機拍照
                 armRx = s === 1 ? -1.52 : -1.40; armRz = -s * .24;
-            } else if (p.pose === 'wave' && s === 1 && !walk) {   // 被拍的人舉手擺姿勢
+            } else if (p.pose === 'wave' && s === 1 && !walk && !um) {   // 被拍的人舉手擺姿勢
                 armRx = -.35; armRz = 2.35 + Math.sin(clock * 3 + p.id) * .12;
             } else if (sit > 0.5) {
                 armRx = -0.62; armRz = -s * 0.10;
@@ -640,7 +727,7 @@ window.Crew105 = function (T, opts) {
             emitPart(handPool, _j1, 0, -0.275, 0, 0, 0, 0, 1, 1, 1);
             if (p.carry === 'shop' && s === 1 && !p.extra) emitPart(tongsPool, _j1, 0, -.30, .03, .9, 0, 0, 1, 1, 1);
             if (doing === 'phone' && s === 1 && !p.carry) emitPart(phonePool, _j1, -.02, -.34, -.02, 1.75, 0, 0, 1, 1, 1);
-            if (p.pose === 'snap' && s === 1 && !walk && !p.carry) emitPart(phonePool, _j1, -.06, -.34, -.02, 1.6, 0, 0, 1, 1, 1);
+            if (p.pose === 'snap' && s === 1 && !walk && !p.carry && !um) emitPart(phonePool, _j1, -.06, -.34, -.02, 1.6, 0, 0, 1, 1, 1);
             if (doing === 'homework' && s === 1) emitPart(penPool, _j1, 0, -.33, .03, .5, 0, 0, 1, 1, 1);
         }
 
@@ -657,6 +744,7 @@ window.Crew105 = function (T, opts) {
             emitPart(pill.white, _j1, 0, 0.51, -0.02, -0.10, 0, 0, 0.29, 0.17, 0.29);
         }
 
+        if (um) emitUmbrella(p, um, clock);
         // 手持物品或入座後放在桌上的杯盤
         if (chefPools[p.carry]) emitPart(chefPools[p.carry], _rootM, 0, .70, .31, 0, 0, 0, 1, 1, 1);
         if (p.carry === 'load') emitLoad(p.zone, _rootM, .74, .33);
@@ -2172,9 +2260,9 @@ window.Crew105 = function (T, opts) {
         const step = Math.max(0, Math.min(0.1, Number(dt) || 0));
         const realOpen = st.open !== undefined ? !!st.open : (st.hour !== undefined ? (st.hour >= 6 && st.hour < 22) : true);
         const isCalm = st.calm !== undefined ? !!st.calm : calmDefault;
-        const vis = resolveVisible(st);
+        const vis = resolveVisible(st); wetOut = st.rain > .02;
 
-        const isOpen = updateShift(isCalm ? 0 : step, st, realOpen, isCalm), moving = shift.mode === 'leave' || shift.mode === 'come';
+        const isOpen = updateShift(isCalm ? 0 : step, st, realOpen, isCalm), moving = shift.mode === 'leave' || shift.mode === 'come'; rackOut = wetOut && isOpen;
         kitchen.dock.late = st.hour >= 20; kitchen.tick(isCalm ? 0 : step, isOpen);
         if (!vis[2] && !isCalm) away2 += step;
         if (!vis[1] && !vis[2] && !vis[3] && !moving) {
@@ -2182,6 +2270,7 @@ window.Crew105 = function (T, opts) {
             if (st.walkers && st.walkers.length) {           // 全景：店裡看不到，但園區裡走動的人要畫
                 root.visible = true; if (!isCalm) clock += step;
                 for (const p of pools) p.reset();
+                umbrellas(st.walkers, isCalm ? 0 : step); emitRack();
                 for (const w of st.walkers) emitPerson(w, clock);
                 for (const p of pools) p.flush();
             }
@@ -2328,8 +2417,13 @@ window.Crew105 = function (T, opts) {
         live.open = isOpen;
 
         if (cfg.sample) return cfg.sample(guests, barista, baker, robot, cleaner, [barista, cashier, roaster, office], bin, goods);
+        if (vis[1] || st.walkers) {                          // 雨天：店門外的客人、小孩和園區的人
+            const l = umAll; l.length = 0; if (vis[1]) for (const g of guests) if (g.active) { l.push(g); if (g.kid) l.push(g.kid); }
+            if (st.walkers) l.push(...st.walkers); umbrellas(l, moveDt);
+        }
         // 重建可見樓層的實例矩陣（隱藏樓層與電梯內均不繪製）
         for (let i = 0; i < pools.length; i++) pools[i].reset();
+        if (vis[1] || st.walkers) emitRack();
 
         for (const p of [barista, cashier, baker, roaster, office]) if (vis[p.floor] && !p.away && !p.hidden && !(p.inLift && !staffLift.open)) emitPerson(p, clock);
 
