@@ -6,6 +6,11 @@ window.Kitchen105 = function (opt) {
     const Q = Math.PI/2, PI = Math.PI, pace = opt?.pace || 1, rnd = opt?.rnd || Math.random;
     const CAP = {beans:56, bread:72, cakes:36, gifts:16, raw:8, flour:4};
     const START = {beans:40, bread:54, cakes:28, gifts:12, raw:5, flour:2};
+    /* 後面倉庫的存貨：麵粉、生豆放倉庫，包材放儲藏間。同事拿走才會變少，有一樣剩 LOW 以下就叫貨。
+       dock 是送貨員上樓和辦公室同事交接的狀態，送貨員在 crew.js（擁有者 2026-12-31） */
+    const STORE = 20, LOW = 5, store = {flour:9, raw:10, box:8}, dock = {on:false, ordered:false, kind:'', given:false, late:false};      // late：晚上八點後做得少、也提早叫貨，收貨時間過了才不會見底
+    const useStore = (key, n) => { store[key] = Math.max(0, store[key] - (dock.late ? 1 : n)); };
+    const fillStore = () => { if (dock.kind) store[dock.kind] = STORE; dock.kind = ''; dock.given = false; };
     const stock = {}, made = {beans:0, bread:0, cakes:0, gifts:0}, taken = {beans:0, bread:0, cakes:0, gifts:0}, trace = [], traceStats = Object.create(null);
     const m = {};                                               // 設備現在的樣子，畫面照這個畫
     const clean = () => Object.assign(m, {sort:0, hopper:0, roast:0, roasting:0, warm:0, sample:0, cool:0, chaff:0, sinkR:0, bags:0, weigh:0, mix:0, dough:0, proof:0, proofLight:0, turn:0, frosting:0, handWash:0, steam:0, coffee:0, oven:'', bake:0, cart:0, cartBread:0, cartCake:0, cartKind:'bread', boxes:0, kind:'bread'});
@@ -14,14 +19,15 @@ window.Kitchen105 = function (opt) {
     /* ---- 走道：節點和連線都避開家具，任何地方都找得到路去電梯 ---- */
     const N = {
         H1:[12.6,7.25], H4:[12,7.25], H3:[8.65,7.25], H2:[6.9,7.25], OF:[5.2,6.9], HX:[13.6,6.9], SD:[14.15,5.9], C0:[14.15,4.6], C1:[14.15,4.1], C2:[12.22,4],
-        O1:[4.5,8.2], O0:[3.4,7.6], D:[2.5,8.05], O2:[4.5,10.3], O3:[2.3,10.4], O4:[2.3,12.08], S1:[3.35,12.08], S2:[4.05,12.08], OW:[3.45,6.4], W1:[3.45,4], W2:[10.25,4],
+        W3:[8.25,3.72],        O1:[4.5,8.2], O0:[3.4,7.6], D:[2.5,8.05], O2:[4.5,10.3], O3:[2.3,10.4], O4:[2.3,12.08], S1:[3.35,12.08], S2:[4.05,12.08], OW:[3.45,6.4], W1:[3.45,4], W2:[10.25,4],
         R1:[6.8,8.42], R2:[6.8,9.5], R3:[6.8,10.2], R4:[6.8,11.83], R5:[6.8,13.25], E1:[9.05,8.28], E2:[9.05,9.45],
         B1:[12.6,8.42], B2:[11.78,8.42], B3:[13.9,8.42], B4:[13.9,9.275], B5:[13.9,10.15], B6:[13.9,12.1], B7:[11.78,12.1]
     };
     const links = {}, link = (...chain) => { for (let i = 1; i < chain.length; i++) { const [a, b] = [chain[i-1], chain[i]]; (links[a] ||= []).push(b); (links[b] ||= []).push(a); } };
-    link('OF','H2','H3','H4','H1','HX','SD','C0','C1','C2'); link('OF','O1','O2','O3','O4','S1','S2'); link('OF','OW','W1','W2'); link('O1','O0','D'); link('O0','OW');
+    link('OF','H2','H3','H4','H1','HX','SD','C0','C1','C2'); link('OF','O1','O2','O3','O4','S1','S2'); link('OF','OW','W1','W3','W2','C2'); link('O1','O0','D'); link('O0','OW');
     link('H2','R1','R2','R3','R4','R5'); link('R1','E1','E2'); link('H1','B1','B2','B7','B6','B5','B4','B3','B1');
-    const gap = (a, b) => Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]);
+    // 後走道中間那段平常不穿，交接時才讓辦公室同事走近路，免得三個人都擠進來
+    const gap = (a, b) => Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]) + (!dock.on && /^(C2W2|W2C2)$/.test(a + b) ? 30 : 0);
     function route(from, to) {
         const far = {[from]:0}, back = {}, open = new Set([from]);
         while (open.size) {
@@ -32,7 +38,7 @@ window.Kitchen105 = function (opt) {
         const list = [to]; while (back[list[0]] && list[0] !== from) list.unshift(back[list[0]]);
         return list.map(n => ({x:N[n][0], y:N[n][1], n}));
     }
-    const BLOCKS = [[11.05,3.35,11.25,5.15],[7,4.68,9.3,5.12],[9.6,4.68,10.9,5.12],[11.35,4.62,13.35,5.12],[5.4,5.6,5.5,6.35],[5.4,7.35,5.5,14.4],[5.5,7.75,6.4,7.85],[7.6,7.75,11.9,7.85],[13.3,7.75,15.6,7.85],[10.3,7.85,10.4,14.4],[5.6,5.63,10.6,6.12],[10.7,5.63,12.85,6.22],[.45,7.4,1.05,9.9],[2.5,8.68,4.1,9.42],[3.05,12.3,3.95,13.2],[5.55,7.95,6.25,10.9],[7.3,8.7,8.5,10.3],[7.2,11.4,8.5,12.9],[5.6,13.35,6.5,14.2],[9.6,7.95,10.25,12.3],[14.65,7.95,15.55,11.4],[14.5,11.6,15.55,13.3],[12.4,9,13.3,11.4],[10.45,7.95,11.15,13.5],[11.9,13.75,13.9,14.2],[7.1,.5,7.6,2.6],[11.3,.45,11.65,2.9],[12.8,.45,13.15,2.9],...[5.05,8,10.95].map(x=>[x-.5,9.4,x+.5,12.2]),...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(y=>[x-.32,y-.32,x+.32,y+.32])),...[5.97,7.2].flatMap(y=>Array.from({length:4},(_,j)=>[5.23+j*1.2,y-.18,5.53+j*1.2,y+.18]))];
+    const BLOCKS = [[7,4.68,9.3,5.12],[9.6,4.68,10.9,5.12],[5.4,5.6,5.5,6.35],[5.4,7.35,5.5,14.4],[5.5,7.75,6.4,7.85],[7.6,7.75,11.9,7.85],[13.3,7.75,15.6,7.85],[10.3,7.85,10.4,14.4],[5.6,5.63,10.6,6.12],[10.7,5.63,12.85,6.22],[.45,7.4,1.05,9.9],[2.5,8.68,4.1,9.42],[3.05,12.3,3.95,13.2],[5.55,7.95,6.25,10.9],[7.3,8.7,8.5,10.3],[7.2,11.4,8.5,12.9],[5.6,13.35,6.5,14.2],[9.6,7.95,10.25,12.3],[14.65,7.95,15.55,11.4],[14.5,11.6,15.55,13.3],[12.4,9,13.3,11.4],[10.45,7.95,11.15,13.5],[11.9,13.75,13.9,14.2],[7.1,.45,8.12,1.5],[8.4,.4,8.9,1.05],[8.68,1.9,9.15,2.36],[9.63,.43,11.03,.87],[11.3,.45,11.65,2.9],[11.7,.43,13.16,.87],...[5.05,8,10.95].map(x=>[x-.5,9.4,x+.5,12.2]),...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(y=>[x-.32,y-.32,x+.32,y+.32])),...[5.97,7.2].flatMap(y=>Array.from({length:4},(_,j)=>[5.23+j*1.2,y-.18,5.53+j*1.2,y+.18]))];
     function clearLine(x,y,n) { const [tx,ty]=N[n]; for(const [a,b,c,d] of BLOCKS){ const dx=tx-x,dy=ty-y,steps=Math.ceil(Math.hypot(dx,dy)/.05); for(let i=1;i<steps;i++){const u=i/steps,px=x+dx*u,py=y+dy*u;if(px>a&&px<c&&py>b&&py<d)return false;} } return true; }
     function routeFrom(p,node,to) { const prev=p.chef.lastSpot, off=Math.hypot(p.x-N[node][0],p.y-N[node][1]); let start=node;
         if(off>.3 && (!prev || Math.hypot(p.x-prev.x,p.y-prev.y)>.3)){ let best=Infinity; for(const n in N){const d=Math.hypot(p.x-N[n][0],p.y-N[n][1]);if(d<best&&clearLine(p.x,p.y,n)){best=d;start=n;}} }
@@ -43,7 +49,7 @@ window.Kitchen105 = function (opt) {
         raw:spot('R1',6.5,8.7,-Q), sort:spot('R3',6.5,10.2,-Q), hopper:spot('R4',6.95,11.83,Q), drum:spot('R5',7.85,13.2,PI), pack:spot('R2',6.98,9.5,Q), shelf:spot('E2',9.3,9.45,Q), chaff:spot('R5',6.72,13.775,-Q), sinkR:spot('E1',9.2,8.28,Q), proof:spot('B6',14.25,11.025,Q), wash:spot('B7',11.4,10.3,-Q), sink3:spot('B7',11.4,11.61,-Q), decor:spot('B7',12.1,10.4,Q),
         flour:spot('B3',14.35,8.42,Q), scale:spot('B4',14.35,9.275,Q), mixer:spot('B5',14.3,10.15,Q), island:spot('B5',13.6,10.2,-Q), oven:spot('B6',14.2,12.3,Q),
         cart:spot('B7',11.45,13.3,-Q), wrap:spot('B2',11.45,8.975,-Q), hall:spot('H3',8.65,6.55,PI), fridge:spot('H4',12,6.6,PI),
-        desk:spot('O0',3.3,8.33,0), tea:spot('D',1.45,8.2,-Q), sofa1:spot('S1',3.35,11.55,0), sofa2:spot('S2',4.05,11.55,0), wc:spot('W2',10.25,2.75,PI), store:spot('C2',12.22,2,PI)
+        desk:spot('O0',3.3,8.33,0), tea:spot('D',1.45,8.2,-Q), sofa1:spot('S1',3.35,11.55,0), sofa2:spot('S2',4.05,11.55,0), wc:spot('W3',8.25,2.6,PI), closet:spot('W2',10.3,1.4,PI), store:spot('C2',12.3,1.45,PI), meet:spot('C2',12.22,3.98,Q)
     };
 
     /* ---- 一次只能一個人（或一台機器人）用的地方 ---- */
@@ -114,20 +120,28 @@ window.Kitchen105 = function (opt) {
         if (c.after) { const s = c.after; c.after = null; return s; }
         if (c.i >= list.length) c.i = 0;
         const busy = c.kind === 'bake' && (c.bakePlan && c.bakeIndex < c.bakePlan.length || B.rackReady || m.oven && m.bake >= 1);      // 手上的事做完、烤箱沒在等，才離開
+        // 有人送貨來：放下電腦去後面交接，一趟一趟放上架
+        if (!quick && c.kind === 'office' && dock.on) {
+            if (c.node[0] !== 'C' && locks.back && locks.back.chef) return {at:'desk', t:3, sit:1, errand:1};      // 還有同事在倉庫裡，等他出來
+            if (!dock.given || !dock.kind) return {at:'meet', t:2.5, hold:['wc3'], wait:() => dock.given || !dock.on, errand:1};
+            const kind = dock.kind, had = store[kind];
+            return {at:kind === 'box' ? 'closet' : 'store', t:8, carry:kind === 'box' ? 'k_box' : 'k_sack', errand:1, run:u => { store[kind] = Math.max(store[kind], Math.round(had + (STORE - had)*u)); }, done:fillStore};
+        }
+        if (!quick && c.kind === 'office' && c.node[0] === 'C') return {at:'desk', t:20, sit:1, hold:['wc3'], errand:1};
         if (!quick && !busy && (!c.i || c.kind === 'office')) {
             if (c.wcIn < 0 && !locks.wc3) { c.wcIn = 330 + rnd()*260; return {at:'wc', t:15 + rnd()*8, hold:['wc3'], hide:1, errand:1}; }
             const key = c.kind === 'roast' ? 'raw' : 'flour';
             if (c.kind !== 'office' && stock[key] < 1) {
-                if (locks.back || locks.hall) return {at:c.kind === 'bake' ? 'island' : 'drum', t:4, errand:1};
-                c.after = {at:key, t:5, carry:'k_sack', done:() => { stock[key] = CAP[key]; }}; return {at:'store', t:6, hold:['back','hall'], keepWhileWorking:1, errand:1};
+                if (locks.back || locks.hall || dock.on) return {at:c.kind === 'bake' ? 'island' : 'drum', t:4, errand:1};
+                c.after = {at:key, t:5, carry:'k_sack', done:() => { stock[key] = CAP[key]; }}; return {at:'store', t:6, hold:['back','hall'], keepWhileWorking:1, errand:1, done:() => useStore(key, 5)};
             }
             if (c.wcIn < 0 && !locks.wc3) { c.wcIn = 330 + rnd()*260; return {at:'wc', t:15 + rnd()*8, hold:['wc3'], hide:1, errand:1}; }
-            if (c.bagIn < 0 && !locks.back) { c.bagIn = 300 + rnd()*200; c.after = {at:'desk', t:25, carry:'k_box', sit:1}; return {at:'store', t:6, hold:['back'], errand:1}; }
+            if (c.bagIn < 0 && !locks.wc3) { c.bagIn = 300 + rnd()*200; c.after = {at:'desk', t:25, carry:'k_box', sit:1}; return {at:'closet', t:6, hold:['wc3'], stay:1, errand:1, done:() => useStore('box', 3)}; }
             // 架子滿了也不一直坐著：休息一次，接著整理機器、洗工具，再休息
             if (c.kind === 'roast' && full('roast') && c.restIn >= 0 && (c.tidy = (c.tidy || 0) + 1) % 4) return {at:['sort','chaff','sinkR'][c.tidy % 4 - 1], t:9, errand:1, run:c.tidy % 4 === 3 ? u => { m.sinkR = u < 1 ? u : 0; } : undefined};
             if ((c.restIn < 0 || c.kind === 'roast' && full('roast')) && c.kind !== 'office' && !locks.sofa) { c.restIn = 260 + rnd()*200; return {at:c.kind === 'bake' ? 'sofa1' : 'sofa2', t:35, sit:1, hold:['sofa'], errand:1}; }
         }
-        if (quick && c.kind !== 'office' && !c.i) { const key = c.kind === 'roast' ? 'raw' : 'flour'; if (stock[key] < 1) stock[key] = CAP[key]; }
+        if (quick && c.kind !== 'office' && !c.i) { const key = c.kind === 'roast' ? 'raw' : 'flour'; if (stock[key] < 1) { stock[key] = CAP[key]; useStore(key, 5); } }
         if (c.kind === 'bake') return nextBake(c);
         if (!c.i && full(c.kind)) return {at:list[0].at, t:4, errand:1};
         for (let n = 0; n < list.length; n++) { const s = list[c.i]; if (!s.skip || !s.skip(c)) return s; c.i = (c.i + 1) % list.length; }
@@ -147,11 +161,12 @@ window.Kitchen105 = function (opt) {
     function work(p, dt) {
         const c = p.chef, s = c.step; c.carry = '';
         if (s.wait && !s.wait()) return false;
+        if (dock.on && c.kind === 'office' && !s.errand) c.t = 1e6;               // 送貨的到了，手邊的先放著
         c.t += dt; const u = Math.min(1, c.t/(s.t/pace)); s.run?.(u, c);
         if (u < 1) return false;
         const station=value(s.at,c), event = {worker:c.kind, product:c.kind==='bake'?s.product||(['decor','fridge','wrap','hall'].includes(station)?m.cartKind:station==='oven'?(m.oven||m.kind):station==='proof'&&(B.bread.stage==='proof1'||B.bread.stage==='proof2'||B.bread.stage==='proof2-load')?'bread':m.kind):'', station, t:c.t};
         event.time=simTime; event.load=s.load; trace.push(event); if (!opt?.traceAll) while (trace.length > 50) trace.shift(); const key = [event.worker,event.station,event.product].join(':'); traceStats[key] = (traceStats[key] || 0) + 1; c.lastSpot=c.spot;
-        s.done?.(c); if (!s.hide && (s.keepWhileWorking || s.hold)) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
+        s.done?.(c); if (!s.hide && !s.stay && (s.keepWhileWorking || s.hold)) free(p); if (c.kind === 'bake') { if (c.bakePlan?.[c.bakeIndex] === s) c.bakeIndex++; } else if (!s.errand && LIST[c.kind][c.i] === s) c.i++;
         c.step = null; return true;
     }
     // 有在看三樓：真的走過去。move 是 crew.js 的走路、站定函式
@@ -177,8 +192,8 @@ window.Kitchen105 = function (opt) {
             }
             if (hold && !passing) { c.held += dt; move.idle(p, dt, undefined, 0); return; }
             if (!move.walk(p, [q.x, q.y], dt)) return;
-            // 人走出門口才讓下一位進來，避免烘豆師等工作區時堵在門內。
-            if (q.n==='W2' && locks.wc3===p && !c.step.hide) locks.wc3=null;
+            // 後走道一次一個人：回到辦公區轉角，或走到倉庫那一側，才讓下一位進去。
+            if (locks.wc3===p && (/^[WC]/.test(c.spot.n) ? q.n==='C2' : /^(H2|O0|O1)$/.test(q.n))) locks.wc3=null;
             c.path.shift(); if (q.n) c.node = q.n; c.held = 0;
             if (c.path.length) return;
         }
@@ -193,13 +208,14 @@ window.Kitchen105 = function (opt) {
     // 沒在看三樓：不走路，流程照樣往前，每步加上走路的時間
     function away(p, dt) {
         const c = p.chef; if (c.step?.errand || c.after) { c.step = c.after = null; }
+        if (c.kind === 'office') { if (dock.given) fillStore(); if ((c.bagIn -= dt*pace) < 0) { c.bagIn = 300 + rnd()*200; useStore('box', 3); } }
         if (!c.step) { begin(p, true); c.t = -4; if (c.spot) c.node = c.spot.n; }
         if (c.t < 0) { c.t = Math.min(0, c.t + dt); return; }
         work(p, dt);
     }
     // 切到三樓看的時候，每個人直接站在正在用的設備前
     function snap(p) {
-        const c = p.chef; free(p); p.hidden = false; p.fade = 1; p.carry = ''; p.walk = p.sit = 0;
+        const c = p.chef; free(p); p.hidden = false; p.fade = 1; p.carry = ''; p.walk = p.sit = 0; if (c.kind === 'office' && dock.given) fillStore();
         if (!c.step || c.step.errand) { c.step = null; c.after = null; begin(p, true); }
         c.t = Math.max(0, c.t); c.node = c.spot.n; c.path = []; c.going = true; c.arrived = true; c.held = 0; p.x = c.spot.x; p.y = c.spot.y; p.yaw = c.spot.yaw;
         if (c.step.hold && !grab(c.step.hold, p)) { c.step = null; c.i = 0; c.going = false; }
@@ -226,7 +242,8 @@ window.Kitchen105 = function (opt) {
     }
     clean(); Object.assign(stock, START);
     const take = (key, n) => { n = Math.min(n, stock[key]); stock[key] -= n; taken[key] += n; return n; };
-    return {stock, made, taken, trace, traceStats, m, B, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
+    return {store, dock, STORE, fillStore, wants:() => open === true && !dock.ordered && Object.values(store).some(n => n <= (dock.late ? LOW*2 : LOW)), short:() => ['flour','raw','box'].filter(n => store[n] < STORE - 6).sort((a, b) => store[a] - store[b]),
+        stock, made, taken, trace, traceStats, m, B, CAP, locks, grab, free, take, hire, home, live, away, snap, exit, enter, tick, sit, SPOT, N, links, busy:() => !!locks.wc3 && !!chefs.find(p => p.hidden || locks.wc3 === p && p.y < 3.6)};
 };
 
 /* 三樓會變的東西。架上的貨用固定的位置、只改要畫幾個；會動的零件只在看三樓時更新。 */
@@ -249,6 +266,9 @@ window.Kitchen105View = function (T, k, K) {
     const bags = mix(['豆袋0','豆袋1'], seq(12, i => [7.62 + (i % 4)*.19, .9, 9.98 + (i/4 | 0)*.12, 0]));
     const cartBread = mix(['麵包-可頌','麵包-紅豆'], seq(20, i => [10.66 + (i % 2)*.28, .167 + (9 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
     const cartCake = mix(['蛋糕0','蛋糕1'], seq(20, i => [10.66 + (i % 2)*.28, .167 + (4 - (i/4 | 0))*.165, 13.175 + (i % 4 < 2 ? -.12 : .12)]), .8);
+    // 倉庫和儲藏間的架子：每種二十格，從上面開始拿
+    const depot = window.Stores105(k), shelf = (id, spots, size) => { const n = '倉庫-' + id; goods[n] = depot[id]; return row(n, spots, size); }, wide = x => seq(20, i => [x + (i % 4)*.34, .2 + (i/4 | 0)*.38, .66]);
+    const hoard = {raw:shelf('raw', seq(20, i => [11.475, [.2,.65,1.1,1.55][i/5 | 0], .76 + (i % 5)*.46, Q])), flour:shelf('flour', wide(11.92), .86), box:shelf('box', wide(9.815), .86)};
     const boxes = mix(['禮盒0','禮盒1'], seq(6, i => [10.72 + (i % 2)*.02, .9, 8.16 + i*.3, Q]));
 
     /* ---- 會動的零件 ---- */
@@ -291,6 +311,7 @@ window.Kitchen105View = function (T, k, K) {
     let clock = 0;
     function counts() {
         beans(S.beans); bread(S.bread); gifts(S.gifts); cakes(S.cakes); bags(m.bags); boxes(m.boxes); cartBread(m.cartBread); cartCake(m.cartCake);
+        for (const key in hoard) hoard[key].set(K.store[key]);
         tubs.forEach((o, i) => { const u = Math.max(0, Math.min(1, S.raw/4 - i)); show(o, u > 0); o.position.y = Y + .36 + .44*u; });
     }
     function update(dt, floor) {

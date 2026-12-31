@@ -384,7 +384,7 @@ function start() {
         }
         more?.show(room());
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
-            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=3').then(() => { dirty = true; }); }
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=4').then(() => { dirty = true; }); }
             glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
@@ -801,7 +801,7 @@ function start() {
             if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
         }
         if(life && live){
-            Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:skyNow,wind:wind||0,rain:window.cafeWeather?.rain||0,
+            Object.assign(lively,{depot:crew?.live.depot,hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:skyNow,wind:wind||0,rain:window.cafeWeather?.rain||0,
                 crowd:crew?.live.crowd.door??.8,seats:crew?.live.crowd.seats??.75});
             life.update(step,lively);
             const gate=shell.surface.userData.door, up=life.garage.door;       // 車庫門往上捲

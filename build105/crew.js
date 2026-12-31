@@ -169,7 +169,7 @@ window.Crew105 = function (T, opts) {
             if (p.x > 9.6 && p.x < 10.65) live.wc2b = true;
             if (p.x > 11.9 && p.x < 13.2) live.wc2c = true;
         }
-        if (p.floor === 3 && p.x > 9.6 && p.x < 11.05) live.wc3 = true;
+        if (p.floor === 3 && p.x > 7.05 && p.x < 9.15) live.wc3 = true;
     }
     const WC1 = { in: [[3.45, 9.20], [3.45, 4.20], [7.80, 4.20], [7.80, 2.45]], out: [[7.80, 4.20], [3.15, 4.20], [3.10, 9.60], [4.40, 11.55], ...[[7.30, 11.55], [7.30, 14.00], [7.30, 21.75]]] };
     const WC2 = { hall: [[3.55, 9.06], [3.55, 6.50], [3.45, 4.10]], doors: [7.80, 10.12, 12.52], back: [[3.10, 4.10], [2.85, 7.25], [2.85, 8.48]], sinks: [10.40, 11.30, 12.20] };
@@ -833,6 +833,61 @@ window.Crew105 = function (T, opts) {
         runLift(staffLift, dt, calls, !!(r && r.boarding));
     }
 
+    /* ---- 送貨員：貨梯後門進 → 三樓 → 推車停在倉庫外，交給辦公室同事 → 搭貨梯下去（擁有者 2026-12-31） ----
+       life.js 的司機走到後門就叫 enter；inside 變成 false 代表他又回到門口。一趟送一種貨。 */
+    const depotPools = Object.fromEntries(Object.entries(window.Stores105 ? window.Stores105(k) : {}).map(([n, draw]) => [n, makePool('送貨-' + n, n === 'truck' ? 1 : 4, draw)]));
+    const courier = Object.assign({}, newLook(), { age: 'adult', old: false, female: false, hair: 3, glasses: false, size: 1.03, wide: 1.04, head: 1, shirt: 'dark', pants: 'black', shoes: 'black', skirt: 0, cane: false, id: 9, away: true, hidden: false, floor: 1, x: CARGO[0], y: CARGO[1], dh: 0, yaw: 0, fade: 1, walk: 0, beat: 0, sit: 0, work: 0, carry: '', act: '', speed: 1, seatIdx: -1, phase: '', kind: '', load: 0, t: 0, inLift: false, boarding: false, path: null, goal: 3 });
+    const dock = kitchen.dock;
+    let isOpenNow = false;
+    const depot = live.depot = {
+        get wants() { return isOpenNow && kitchen.wants(); }, get trips() { return Math.max(1, kitchen.short().length); }, get inside() { return !!courier.phase; }, get next() { return dock.kind || kitchen.short()[0] || 'box'; },
+        order() { dock.ordered = true; }, arrive() { if (isOpenNow) dock.on = true; },
+        enter(w, last) {
+            if (!isOpenNow) return;
+            Object.assign(courier, { phase: 'wait', kind: kitchen.short()[0] || 'box', load: 4, last, t: 0, skip: 0, floor: 1, x: CARGO[0], y: CARGO[1], yaw: 0, inLift: true, away: true, boarding: false, goal: 3, path: null });
+            dock.on = true; dock.given = false; dock.kind = courier.kind;
+        },
+        done() { dock.on = dock.ordered = false; }
+    };
+    live.courier = courier;
+    function courierEnd(fill) {
+        if (fill) kitchen.fillStore();
+        if (corridor === courier) corridor = null; kitchen.free(courier);
+        Object.assign(courier, { phase: '', away: true, inLift: false, boarding: false, path: null, load: 0 }); if (courier.last || !isOpenNow) depot.done();
+    }
+    function courierWalk(dt, next) {                          // 前面有人就停一下
+        const q = courier.path[0], d = Math.hypot(q[0] - courier.x, q[1] - courier.y) || 1, f = Math.min(1, courier.speed*dt/d);
+        if (shown3 && chefRoom.some(o => o !== courier && o.floor === 3 && !o.hidden && !o.away && !o.inLift && approaches(courier, courier.x + (q[0] - courier.x)*f, courier.y + (q[1] - courier.y)*f, o, .5))) { idle(courier, dt, undefined, 0); return; }
+        if (walkTo(courier, q, dt)) { courier.path.shift(); if (!courier.path.length) { courier.path = null; courier.phase = next; courier.t = 0; } }
+    }
+    function updateCourier(dt, isOpen, seen) {
+        isOpenNow = isOpen; const c = courier;
+        if (!isOpen) { if (c.phase || dock.on || dock.ordered) { courierEnd(false); depot.done(); dock.kind = ''; dock.given = false; } return; }
+        if (!c.phase) return;
+        if (!seen) { if ((c.skip += dt) > 20) courierEnd(true); return; }      // 沒在看店：算時間就好
+        c.t += dt;
+        if (c.phase === 'wait') {                             // 等電梯、走道都空了才上來
+            if (!corridor && (robot.phase === 'charging3F' || robot.floor === 1) && kitchen.grab(['back'], c)) { corridor = c; c.phase = 'callLift'; c.t = 0; }
+        } else if (c.phase === 'callLift') {
+            if (staffLift.level !== c.floor || staffLift.open < 1) { if (c.floor === 3) idle(c, dt, PI, 0); return; }
+            if (c.floor === 1) { c.phase = 'riding'; c.away = false; } else { c.phase = 'board'; c.boarding = true; c.path = [[14.50, 3.30], CARGO]; }
+        } else if (c.phase === 'board') { courierWalk(dt, 'riding'); if (c.phase === 'riding') { c.inLift = true; c.boarding = false; } }
+        else if (c.phase === 'riding') {
+            idle(c, dt, 0, 0);
+            if (staffLift.level === c.goal && staffLift.open >= 1 && c.t > 1) {
+                c.floor = c.goal; if (c.floor === 1) { courierEnd(false); return; }
+                c.inLift = false; c.boarding = true; c.phase = 'in'; c.path = [[14.50, 3.30], [14.35, 3.98], [13.25, 3.98]];
+            }
+        } else if (c.phase === 'in') { courierWalk(dt, 'give'); if (c.y > 3.6) c.boarding = false; }
+        else if (c.phase === 'give') {                        // 面對面點貨，同事接過去才走
+            const met = shown3 && office.chef.step?.at === 'meet' && office.chef.arrived && !office.chef.path.length;
+            idle(c, dt, -Q, met ? 1 : 0); if (!met) { c.near = 0; if (shown3 && c.t < 90 || c.t < 4) return; }
+            if (met && (c.near = (c.near || 0) + dt) < 2.5) return;
+            c.load = 0; c.phase = 'out'; c.goal = 1; c.path = [[14.35, 3.98], [14.50, 3.90]];
+            if (met) dock.given = true; else kitchen.fillStore();
+        } else if (c.phase === 'out') courierWalk(dt, 'callLift');
+    }
+
     function updateRobot(dt, isOpen) {
         if (!isOpen && shift.mode !== 'leave') {
             Object.assign(robot, { floor: 3, x: 15.255, y: 4.775, yaw: -Q, fade: 1, zones: [],
@@ -1413,10 +1468,10 @@ window.Crew105 = function (T, opts) {
         for(const q of nodes) if(!passages.has(q.n)) passages.set(q.n,{o:p,point:q});
         return false;
     }
-    let shown3 = null; const chefRoom = [baker, roaster, office, robot], chefMove = {
+    let shown3 = null; const chefRoom = [baker, roaster, office, robot, courier], chefMove = {
         walk(p, t, dt) {
             // 往廁所的走道分兩邊走，去的靠櫃子、回來的靠牆，迎面不用互讓
-            { const n=p.chef?.path[0]?.n; if(n==='W2' && p.x<10 && p.y<4.6) t=[t[0],4.28]; else if(n==='W1' && p.x>3.6 && p.y<4.6) t=[t[0],3.72]; }
+            { const n=p.chef?.path[0]?.n; if((n==='W2' && p.x<10 || n==='W3' && p.x<8) && p.y<4.6 && p.y>3.5) t=[t[0],n==='W3' && p.chef.path[1]?.y<3.5 ? 3.72 : 4.28]; else if(n==='W1' && p.x>3.6 && p.y<4.6) t=[t[0],3.72]; }
             const tx=Array.isArray(t)?t[0]:t.x, ty=Array.isArray(t)?t[1]:t.y, dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy);
             // 西行的人遇上迎面同事，逾時就靠架側走，保留原節點供後續路線使用。
             if(p.chef.held>=.6 && tx<p.x && p.x>=5.2 && p.x<=12.6 && p.y>=6.9 && p.y<=7.25 &&
@@ -1425,6 +1480,8 @@ window.Crew105 = function (T, opts) {
                 p.chef.path.unshift({x:p.x,y:6.52},{x:tx,y:6.52});
                 return false;
             }
+            // 機器人正要進烘豆室、烘豆師剛好站在門邊：讓到架子旁，不然兩邊互等
+            if(p===roaster && p.chef.path[0].n==='E1' && robot.floor===3 && robot.y>7.7 && robot.y<8.6 && p.x<7.4 && Math.hypot(robot.x-p.x,robot.y-p.y)<.75) { walkTo(p,[6.55,8.5],dt); return false; }
             if(passageBusy(p)) { idle(p,dt,undefined,0); return false; }
             const speed=p.speed;
             if(ty>=6.85 && ty<=7.25 && tx>=5.2) p.speed=Math.max(speed,1.4);
@@ -2056,9 +2113,9 @@ window.Crew105 = function (T, opts) {
         const vis = resolveVisible(st);
 
         const isOpen = updateShift(isCalm ? 0 : step, st, realOpen, isCalm), moving = shift.mode === 'leave' || shift.mode === 'come';
-        kitchen.tick(isCalm ? 0 : step, isOpen);
+        kitchen.dock.late = st.hour >= 20; kitchen.tick(isCalm ? 0 : step, isOpen);
         if (!vis[1] && !vis[2] && !vis[3] && !moving) {
-            root.visible = false;
+            root.visible = false; if (!isCalm) updateCourier(step, isOpen, false);
             return;
         }
         root.visible = true;
@@ -2120,6 +2177,7 @@ window.Crew105 = function (T, opts) {
             if (onDuty(team.find(m => m.p === barista))) updateHelper(moveDt);
             if (onDuty(team.find(m => m.p === cashier))) updateCashier(moveDt);
             updateRobot(moveDt, isOpen);
+            updateCourier(moveDt, isOpen, true);
             updateBin(moveDt, isOpen);
             updateStaffLift(moveDt);
             if (vis[2]) updateCleaner(moveDt, isOpen);
@@ -2189,7 +2247,7 @@ window.Crew105 = function (T, opts) {
             if (!g.away) report(g);
             if (!g.away || g.state === 'inWC') occupied(g);
         }
-        for (const p of [barista, baker, cashier, roaster, office, robot, bin, cleaner]) {
+        for (const p of [barista, baker, cashier, roaster, office, courier, robot, bin, cleaner]) {
             if (p.away || (p.inLift && p !== robot && p !== bin)) continue;
             if (p !== robot && p !== bin && p !== cleaner) occupied(p);
             if (!p.hidden) report(p);
@@ -2202,6 +2260,12 @@ window.Crew105 = function (T, opts) {
 
         for (const p of [barista, cashier, baker, roaster, office]) if (vis[p.floor] && !p.away && !p.hidden && !(p.inLift && !staffLift.open)) emitPerson(p, clock);
 
+        if (courier.phase && !courier.away && vis[courier.floor] && !(courier.inLift && !staffLift.open)) {      // 送貨員和推車
+            emitPerson(courier, clock); opacity = 1;
+            const x = courier.x - 8 + Math.sin(courier.yaw) * .5, z = courier.y - 8 + Math.cos(courier.yaw) * .5, y = BASE_Y[courier.floor];
+            if (depotPools.truck) emitWorld(depotPools.truck, x, y, z, courier.yaw, 1);
+            for (let i = 0; i < courier.load; i++) emitWorld(depotPools[courier.kind], x, y + .086 + i * .235, z, courier.yaw, 1);
+        }
         if (isOpen) {
             for (let i = 0; i < guests.length; i++) {
                 const g = guests[i];
