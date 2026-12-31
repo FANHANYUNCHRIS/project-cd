@@ -575,7 +575,7 @@ function start() {
         });
     }
     if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
-    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new'; more=Real23(T,{kit,shell,inside,walls,on:{F2:k||(q.get('f2')||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new',F3:k||q.get('f3')==='new'},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,on:{F2:use('f2'),F3:use('f3')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
