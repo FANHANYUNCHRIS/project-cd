@@ -560,7 +560,7 @@ def interior():
                 min(v.z for v in pts)<h):
                 cut(ob,(l+r)/2,z,r-l,d,-.01,h+.01,0)
     for x in (5.65,10.35):
-        box('wall',x,5.38,.5,.46,H,0,.002,1)
+        box('wall',11.3 if x>8 else x,5.38,.5,.46,H,0,.002,1)
         post=cyl('wall',x,14.44,.25,H,0,n=40)
         cut(post,8,14.45,4.94,.062,-.01,2.695,0)
     for x in (.47,15.53):

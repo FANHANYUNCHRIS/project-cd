@@ -517,7 +517,7 @@ def building():
         box('wall',l+.26 if l==0 else 15.74,9.85,.12,.4,H,0,.002)
     for x in (5.65,10.35):
         cyl('wall',x,14.44,.25,H,0,n=48)
-        box('wall',x,5.38,.5,.46,H,0,.002)
+        box('wall',11.3 if x>8 else x,5.38,.5,.46,H,0,.002)
     for x in (.47,15.53):
         for z in (5.4,14.6):box('wall',x,z,.14,.5,H,0,.003)
 
