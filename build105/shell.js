@@ -214,7 +214,7 @@ window.Shell105 = (T, k) => {
             });
         }
         const doors=second?[[3.08,4.62],[11.38,12.92]]:first?[[6.75,9.25]]:[];
-        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,second?2.7:2.3,second?'glass':null]);
+        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,second?2.7:2.3,null]);
         // 正面玻璃在圓柱處斷開
         const cuts=first?[[6.75,9.25,0,2.7,null]]:glassDoors(doors);
         if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
@@ -430,25 +430,21 @@ window.Shell105 = (T, k) => {
         // 女兒牆內側低位洗牆光，朝地板、不直射眼睛
         for(const x of [.4,15.57]) b.plan('lightWarm',x,.7,x+.03,15.3,.3,.035);
         for(const y of [.4,15.57]) b.plan('lightWarm',.7,y,15.3,y+.03,.3,.035);
-        b.plan('white',9.1,.8,15.1,3,0,1.1);
-        // Roof stair opening side guards; the exit edge stays clear.
-        for(const y of [1.8,3.15]) {
-            b.plan('steel',2.2,y,5.4,y+.06,.02,1.08);
-            b.many('railing post',c=>c.box('steel',0,0,0,.04,1.08,.04),
-                [2.2,3,3.8,4.6,5.4].map(x=>[x-8,.56,y-8+.03]));
+        // 原梯口的右端是最後一階。無人上屋頂，平移蓋板及側門停在關閉位置。
+        for(const z of [1.70,3.15]) b.plan('wall',2.1,z,5.5,z+.1,0,1.02);
+        b.plan('wall',2.1,1.8,2.2,3.15,0,1.02);
+        b.plan('wall',5.4,1.8,5.5,3.15,0,.04);
+        b.plan('wall',5.42,1.8,5.48,3.15,.04,.98);
+        b.plan('wall',2.1,1.70,5.5,3.25,1.02,.08);
+        b.plan('grey',5.58,1.7,5.65,3.25,.001,.003);
+        // 右後角一個方箱收齊排氣、煙口（前半）和空調進風（後半），格柵凹在箱頂，最高 1.1。
+        b.plan('wall',11.3,.8,14.9,4.4,0,.96);
+        for(const z of [.8,2.54,4.28]) b.plan('wall',11.3,z,14.9,z+.12,.96,.14);
+        for(const x of [11.3,14.78]) b.plan('wall',x,.92,x+.12,4.28,.96,.14);
+        for(const [a,d] of [[.92,2.54],[2.66,4.28]]) {
+            b.plan('dark',11.42,a,14.78,d,.96,.02);
+            for(let i=0;i<22;i++) b.plan('white',11.46+i*.15,a,11.55+i*.15,d,1,.07);
         }
-        b.many('散熱',c=>{
-            c.cyl('dark',0,0,0,.62,.015);
-            c.cyl('white',0,.015,0,.12,.03);
-            for(let i=0;i<12;i++) {
-                const a=i*Math.PI/6;
-                c.box('grey',.36*Math.cos(a),.015,-.36*Math.sin(a),.46,.015,.035,a);
-            }
-        },[1.88,3.3].map(x=>[x,1.1,-6.3]));
-        b.many('排氣',c=>{
-            c.cyl('white',0,0,0,.24,.68);
-            c.cyl('dark',0,.68,0,.21,.02);
-        },[[4.55,1.1,-6.3],[5.35,1.1,-6.3],[6.45,1.1,-6.65],[6.45,1.1,-5.95]]);
         return finish(b,14.9);
     }
     const surface=k.builder('地下室地面設施');

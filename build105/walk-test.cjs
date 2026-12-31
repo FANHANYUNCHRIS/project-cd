@@ -98,8 +98,9 @@ function run(mode, hz) {
                 if(x>l && x<z && y>a && y<b){ doorway++; if(e.open<.8 || e.level!==f) fail('穿過關著的電梯門 '+show(p)); }
             if(!Number.isFinite(x+y) || x<0 || x>16 || y<0 || y>(f===1?22:16)) fail(show(p));
             const r=p.id===3 ? .27 : p.id===8 ? .235 : .16;
-            for(const [a,b,c,d] of obstacles[f])
-                if(x>a-r && x<c+r && y>b-r && y<d+r) fail(show(p)+' 撞 '+[a,b,c,d]);
+            for(const body of p.kid ? [p,p.kid] : [p])
+                for(const [a,b,c,d] of obstacles[f])
+                    if(body.x>a-r && body.x<c+r && body.y>b-r && body.y<d+r) fail(show(body)+' 撞 '+[a,b,c,d]);
             const prev=still.get(p);
             if(!prev || prev.f!==f || p.route && p.sit || Math.hypot(x-prev.x,y-prev.y)>.025 || p.state==='seated2F' || p.phase==='docked2F' || p.phase==='charging3F'){
                 if(!prev && p.active && tick>1) f===2?arrivals++:entered++;

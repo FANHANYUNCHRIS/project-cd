@@ -1,4 +1,4 @@
-/* 107 店門口與會動的部分：入口門框、店招、自動門、兩座電梯、叫車鈕、頂樓樓梯間、獨立雨棚。
+/* 107 店門口與會動的部分：入口門框、店招、自動門、兩座電梯、叫車鈕、獨立雨棚。
    用法：const f = Front105(T, 店內 kit, 園區 kit, shell, park); 每格呼叫 f.update(dt, crew.live, 目前看的樓層, 靜止)。
    座標：門用平面圖公尺（左後角 0,0），其他用店中心座標。 */
 window.Front105 = function (T, k, out, shell, park) {
@@ -67,10 +67,10 @@ window.Front105 = function (T, k, out, shell, park) {
         ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
         ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
         {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
-        {id:'roof',  f:'R', a:5.75, z:6.95, p:3.3, h:2.2, n:2, m:'glass', manual:1}
+        ...[3.08,11.38].map(a=>({id:'terrace',f:2,a,z:a+1.54,p:13.24,h:2.7,n:2,m:'glass',reach:1.25}))
     ];
     const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [], laterDoors = [];
-    for (const f of [1, 2, 3, 'B1', 'R']) for (const m of ['glass', 'white', 'steel']) {
+    for (const f of [1, 2, 3, 'B1']) for (const m of ['glass', 'white', 'steel']) {
         const parts = [];
         for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
             const w = (d.z - d.a)/d.n, c = d.a + w*(i + .5), dir = d.n === 2 ? (i ? 1 : -1) : d.dir || -1;
@@ -174,55 +174,14 @@ window.Front105 = function (T, k, out, shell, park) {
         }
     }
 
-    /* ---------- 頂樓樓梯間：玻璃小屋，門朝停機坪 ---------- */
-    function pavilion() {
-        const b = k.builder('頂樓樓梯間'), x0 = 1.75, x1 = 7.15, z0 = 1.35, z1 = 3.35, H = 2.42;
-        b.plan('wall', x0, z0, x1, z0 + .12, 0, H);                   // 後面實牆，擋風擋雨
-        b.plan('wall', x0, z0 + .12, x0 + .12, z1, 0, H);
-        b.plan('steel', x0 + .12, z1 - .1, 5.75, z1, 0, .1);           // 玻璃下框，擋水
-        b.plan('glass', x0 + .12, z1 - .065, 5.75, z1 - .035, .1, H - .1);
-        b.plan('steel', x1 - .1, z0 + .12, x1, z1, 0, .1);
-        b.plan('glass', x1 - .065, z0 + .12, x1 - .035, z1 - .1, .1, H - .1);
-        for (const x of [3.05, 4.4, 5.72, 6.97]) b.plan('wall', x, z1 - .09, x + .06, z1 - .01, 0, H);
-        b.plan('wall', x1 - .1, z1 - .1, x1, z1, 0, H);
-        b.plan('wall', 5.75, z1 - .1, 6.97, z1, 2.22, H - 2.22);
-        b.round('wall', (x0 + x1)/2 - 8, H, (z0 + z1)/2 - 8 + .1, x1 - x0 + .5, .14, z1 - z0 + .7, .22);
-        b.plan('light', x0 + .3, z1 + .1, x1 - .2, z1 + .14, H - .02, .02);
-        b.plan('light', 2.4, 2.2, 6.6, 2.26, H - .02, .02);
-        b.plan('green', 6.05, z1 - .115, 6.65, z1 - .101, 2.25, .13);
-        b.plan('grey', 5.62, z0 + .14, x1 - .1, z1 - .1, .012, .018);  // 門內平台
-        b.plan('grey', 5.6, z1, 7.1, 4.35, .012, .015);                // 門外防滑踏面
-        shell.R.add(b.done());
-    }
-
     /* ---------- 獨立雨棚：單邊細柱，跟大樓分開 ---------- */
     const shelters = new T.Group();
     // 黑色金屬雨棚在 canopy.js（Antigravity 做的）
     const shelter = (name, x0, x1, z0, z1, post, h=2.86) => shelters.add(window.Canopy105(T, out, {name, x0, x1, z0, z1, post, h}));
 
-    pavilion();
     // 靜態零件跟樓層外殼併成同一批，會動的和不投影子的才另外放。
     for (const f of [1, 2, 3, 'R']) window.Shell105.batch(T, group(f));
     for (const [f, m] of [...laterDoors, ...later]) group(f).add(m);
-    /* 外牆兩側與後窗的細燈框，外表面不超出齊平玻璃。 */
-    for (const f of [1, 2, 3]) {
-        const b = k.builder('外窗燈框'), H = f === 1 ? 5.15 : 4.35;
-        const sides = f === 1 ? [[-1, 3.5, 4.85, .3, H], [1, 6.6, 9.3, .75, 2.6]] :
-            [[-1, 6, 13.05, .9, 3.8], [1, 6, 13.05, f === 3 ? 2.8 : .9, 3.8]];
-        for (const [side, a, z, lo, hi] of sides) {
-            const x = side * 8.006, mid = (a + z) / 2 - 8;
-            for (const edge of [a, z]) b.box('light', x, lo, edge - 8, .012, hi - lo, .025);
-            for (const y of [lo - .013, hi + .013]) b.box('light', x, y, mid, .012, .025, z - a + .025);
-        }
-        const a = .8, z = 5.3, xmid = (a + z) / 2 - 8;
-        b.box('light', xmid, H + .013, -8.006, z - a + .025, .025, .012);
-        for (const x of [a, z]) b.box('light', x - 8, 0, -8.006, .025, H, .012);
-        const sill = f === 1 ? 3.4 : 2.7, backMid = (7.45 + 13) / 2 - 8;
-        for (const y of [sill - .013, sill + .813]) b.box('light', backMid, y, -8.006, 5.575, .025, .012);
-        for (const x of [7.45, 13]) b.box('light', x - 8, sill, -8.006, .025, .8, .012);
-        const trim = b.done(); trim.name = '外窗燈框'; trim.traverse(useFrame);
-        group(f).add(trim);
-    }
     /* 廁所燈牌和逃生燈：圖案全部畫在同一張圖，每層樓合成一片，狀態改變時只換那一塊的圖案位置 */
     const toiletSigns = [], artBoxes = {}, ART = 512;
     const artMap = (() => {
@@ -293,7 +252,7 @@ window.Front105 = function (T, k, out, shell, park) {
     park.add(shelters);
 
     /* ---------- 每格更新 ---------- */
-    let first = true, wantRoof = 0, last = -1, lastOpen = -1, lastCurtain = -1;
+    let first = true, last = -1, lastOpen = -1, lastCurtain = -1;
     const near = (d, p) => {
         const u = d.v ? p.y : p.x, w = d.v ? p.x : p.y;
         return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
@@ -310,8 +269,7 @@ window.Front105 = function (T, k, out, shell, park) {
         const speed = still ? 1 : Math.min(1, dt/.55);
         for (const d of doors) {
             let want = 0;
-            if (d.manual) want = wantRoof;
-            else if (live && d.lift) {
+            if (live && d.lift) {
                 const e = live[d.lift];
                 want = Math.abs(e.level - (d.lv ?? d.f)) < .02 ? e.open : 0;
                 if (want !== d.open) { d.open = want; moved = true; }
@@ -346,5 +304,5 @@ window.Front105 = function (T, k, out, shell, park) {
         last = lv; lastOpen = open; first = false;
         return moved;
     }
-    return {update, car, roof(){ wantRoof = wantRoof ? 0 : 1; }, get roofOpen(){ return wantRoof; }};
+    return {update, car};
 };

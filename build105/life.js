@@ -115,6 +115,12 @@ window.Life105 = function (T, k) {
             wheels(c, [-.86, .86], [-1.4, 1.42], .34);
         }) }
     ];
+    // 換成細緻的車：list[i] 是第 i 台的 [幾何, 材質]，只留原本的地面影子
+    const dressCars = list => fleet.forEach((f, i) => {
+        const ms = f.pool.meshes, keep = ms.filter(m => m.material.name === 'footShade'); if (!list[i].length) return;
+        for (const m of ms) if (!keep.includes(m)) { m.removeFromParent(); m.geometry.dispose(); }
+        ms.splice(0, ms.length, ...keep, ...list[i].map(([g, mat]) => { const m = new T.InstancedMesh(g, mat, 1); m.name = f.name; m.frustumCulled = false; m.receiveShadow = !mat.transparent; if (mat.transparent) m.renderOrder = 1; staffRoot.add(m); return m; }));
+    });
     // 坡道高度：頭尾 4 公尺較緩，跟 shell.js 的坡面同一組數字
     const DROP = 3.8, RAMP = [[0, 0], [4, DROP/12], [24, DROP*11/12], [28, DROP]];
     const depth = z => { const s = -8 - z; if (s <= 0) return -DROP; for (let i = 1; i < 4; i++) if (s < RAMP[i][0]) { const [a, h] = RAMP[i - 1], [b, u] = RAMP[i]; return h + (u - h)*(s - a)/(b - a) - DROP; } return 0; };
@@ -504,5 +510,5 @@ window.Life105 = function (T, k) {
         birds(info, dt, month);
         draw();
     }
-    return {root, staffRoot, garage, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
+    return {root, staffRoot, dressCars, garage, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
 };

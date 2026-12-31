@@ -419,7 +419,7 @@ window.Inside105 = (T, k) => {
         for(const a of [.55,13.05]) {
             box('grey',a+1.2,13.61,2.4,.48,.4,0,.12);
             for(const j of range(4)) box('black',a+.35+j*.57,13.6,.41,.4,.06,.4,.06);
-            for(const j of [0,1]) cafe(a+.62+j*1.14,14.15,.2);
+            for(const j of [0,1]) cafe(a+.62+j*1.14,14.53,.2);
         }
         for(const x of [5.65,10.35]) {
             cafe(x,13.75,.27);

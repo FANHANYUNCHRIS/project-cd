@@ -1,21 +1,28 @@
 /* 二、三樓細緻模型：進那一層才下載，載到之前先看原本的；從外面看時設備用原本的簡單版。
    檔案由分支 claude/f23-real 的 f1-real/preview/site23.py 從 Blender 轉出。燈、會動的門、窗簾、燈牌、樓層燈沿用原本的。 */
-window.Real23 = function (T, {kit, shell, inside, walls, on, changed}) {
+window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, changed}) {
     const state = {};
     async function load(key) {
-        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=4'); if (!r.ok) throw Error('模型 ' + r.status);
+        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=5'); if (!r.ok) throw Error('模型 ' + r.status);
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
-        const near = new T.Group(), old = [], gone = [], fresh = []; near.name = key + ' 細緻設備';
+        const near = new T.Group(), old = [], gone = [], fresh = [], fleet = [[],[],[]], B1 = key === 'B1'; near.name = key + ' 細緻設備';
         for (const d of list) {
             const q = new Uint16Array(buf, at + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
-            const g = new T.BufferGeometry(), m = kit.mat[d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
+            const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
             g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
             if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
             g.setIndex(new T.BufferAttribute(new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni),1)); g.computeBoundingSphere();
-            const o = new T.Mesh(g, out ? walls.get(m) || m : m); o.name = (out ? '細緻外殼-' : '細緻設備-') + d.m; o.receiveShadow = !m.transparent; o.castShadow = o.receiveShadow && !(out && d.m === 'steel');   // 窗框的影子太粗會把地板切成格子，不投影
+            if (/^car/.test(d.g)) { fleet[d.g[3] - 1].push([g, m]); continue; }
+            const o = new T.Mesh(g, out ? (B1 ? garage : walls).get(m) || m : m); o.name = (out ? '細緻外殼-' : '細緻設備-') + d.m; o.receiveShadow = !m.transparent; o.castShadow = o.receiveShadow && !(out && d.m === 'steel');   // 窗框的影子太粗會把地板切成格子，不投影
              if (m.transparent) o.renderOrder = 1;
             if (out) fresh.push(o); else near.add(o);
+        }
+        if (B1) {        // 停車場沒有另外的室內群組；燈、自動門、出口燈牌留著，號誌的紅燈跟滅火器同一塊所以重畫
+            shell.B1.traverse(o => { if (o.isMesh && /^B1-(?!light|green)|^(機車|腳踏車|滅火器|側柱|尾柱|車格線|充電座|格柵|輪胎|工具抽屜)/.test(o.name)) old.push(o); });
+            const lamp = new T.Mesh(new T.SphereGeometry(.066, 20, 14), kit.mat.red); lamp.position.set(-2.43, -1.85, -2.36); near.add(lamp, ...fresh);
+            cars(fleet); near.position.y = 3.8; shell.B1.add(near);
+            state.B1 = {near, old}; changed(key); return;
         }
         // 發光的零件和自助檯牌子留著，其餘換掉
         inside[key].traverse(o => { if (!o.isMesh || o.name === '自助檯牌') return; if (o.name === '二樓牆面線條圖示') gone.push(o); else if (!/^light/.test(o.material.name) && !/light/i.test(o.name)) old.push(o); });

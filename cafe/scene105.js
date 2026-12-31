@@ -193,9 +193,11 @@ function start() {
     });
     if (surface) for (const k of ['fabric','fabricDark','ceramic']) fill.add(kit.mat[k]);
     let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
+    const skin105 = {value:new T.Color()};
     const tint = new T.Color();
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
+        skin105.value.setRGB(.21,.23,.27).lerp(tint.setRGB(1,.98,.95),d).multiplyScalar(1-.24*gray-.08*wetness);
         hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
@@ -313,11 +315,21 @@ function start() {
                 const clip = m.onBeforeCompile;
                 m.onBeforeCompile = (shader, gl) => {
                     clip(shader, gl);
+                    shader.uniforms.skin105 = skin105;
+                    shader.fragmentShader = 'uniform vec3 skin105;\n'+shader.fragmentShader;
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
                         float foot = pos105.y - (cut105.w - .75);
                         if (cut105.z < 100.) {
                             if ((vec4(normal,0.) * viewMatrix).y > .9) outgoingLight *= .72;
                             else outgoingLight *= .78 + .22*smoothstep(0.,.24,foot);
+                        }
+                        else if (pos105.y >= -.35) {
+                            float up = (vec4(normal,0.) * viewMatrix).y;
+                            vec2 p = abs(pos105.xz);
+                            bool face = p.x > 7.93 || p.y > 7.90;       // 含板縫和窗洞邊，外皮看不到線
+                            bool rim = pos105.y > 15.99 && max(p.x,p.y) >= 7.59 && up > .9;
+                            bool post = pos105.z > 6.18 && abs(p.x-2.35)<.27 && abs(up)<.1;
+                            if (face || rim || post) outgoingLight = skin105;
                         }
                         #include <opaque_fragment>
                     `);
@@ -415,10 +427,6 @@ function start() {
     pinsEl.addEventListener('focusin',projectPins,on);
     function pick(e) {
         ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
-        if(floor===0 && camera.position.y>16 && ray.ray.direction.y<0){
-            ray.ray.at((16-camera.position.y)/ray.ray.direction.y,hit);
-            if(hit.x>-6.4 && hit.x<-.7 && hit.z>-6.8 && hit.z<-4.3) return 'lid';
-        }
         let near=Infinity, key;
         for(const item of boxes[floor] || []) if(ray.ray.intersectBox(item.box,hit)){
             const d=hit.distanceTo(camera.position);
@@ -511,7 +519,6 @@ function start() {
             if(p.button!==0)return;
             const item=pick(e);
             if(!item && t-tap<350){openPanel(null);reset();}
-            else if(item==='lid')front.roof();
             else activate(item);
             tap=item?-Infinity:t;
         });
@@ -591,7 +598,7 @@ function start() {
         });
     }
     if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
-    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,on:{F2:use('f2'),F3:use('f3')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
         if(!window.Crew105 || stopped || crew)return;
