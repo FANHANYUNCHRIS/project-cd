@@ -2,7 +2,7 @@
    外殼、設備用店裡原本的材質，白天晚上、打烊、剖面都跟著原本的規則；商品合成一塊，客人拿走時只收掉那一件的面。
    從建築外面看時設備用原本的簡單版，進一樓才換細的。 */
 window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) {
-    const r = await fetch('build105/real/f1.bin.gz?v=3'); if (!r.ok) throw Error('模型 ' + r.status);
+    const r = await fetch('build105/real/f1.bin.gz?v=4'); if (!r.ok) throw Error('模型 ' + r.status);
     const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at0 = 4 + len;
     const read = d => { const q = new Uint16Array(buf, at0 + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
@@ -14,8 +14,11 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     const oldIn = [], gone = [];
     inside.F1.traverse(o => { if (o.isMesh && (/^一樓-/.test(o.name) || ['滅火器','分類桶','洗手用品','夾子架','咖啡機','冷藏展示櫃'].includes(o.name) || /^商品-/.test(o.name))) oldIn.push(o); });
     shell.F1.traverse(o => { if (o.isMesh && (/^F1-(floor|glass|frost|wall|white|steel|dark|black)$/.test(o.name) || ['踏階','入口門框-wall'].includes(o.name))) gone.push(o); });
-    for (const d of list) if (d.g !== 'goods') { const {P,N,I} = read(d), m = kit.mat[d.m];
-        if (d.g === 'shell') shell.F1.add(mesh(P, N, I, walls.get(m) || m, '細緻外殼-' + d.m)); else near.add(mesh(P, N, I, m, '細緻設備-' + d.m)); }
+    for (const d of list) if (d.g !== 'goods') { const {P,N,I} = read(d), m = kit.mat[d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]];
+        const out = d.g === 'shell';
+        const o = mesh(P, N, I, out ? walls.get(m) || m : m, (out ? '細緻外殼-' : '細緻設備-') + d.m);
+        if (d.grain !== undefined) o.geometry.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at0 + d.grain, d.nv*3),3));
+        (out ? shell.F1 : near).add(o); }
     // 名牌往外移，貼在比較厚的層板外面
     const card = inside.F1.getObjectByName('麵包名牌'); if (card) { const p = card.geometry.attributes.position, n = card.geometry.attributes.normal; for (let i=0;i<p.array.length;i++) p.array[i] += n.array[i]*.022; p.needsUpdate = true; }
     // 門口立牌的 Project.CD 金屬筆畫（和 shell.js 同一份）

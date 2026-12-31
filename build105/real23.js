@@ -3,14 +3,15 @@
 window.Real23 = function (T, {kit, shell, inside, walls, on, changed}) {
     const state = {};
     async function load(key) {
-        const r = await fetch('build105/real/' + key.toLowerCase() + '.bin.gz?v=4'); if (!r.ok) throw Error('模型 ' + r.status);
+        const r = await fetch('build105/real/' + key.toLowerCase() + '.bin.gz?v=5'); if (!r.ok) throw Error('模型 ' + r.status);
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
         const near = new T.Group(), old = [], gone = [], fresh = []; near.name = key + ' 細緻設備';
         for (const d of list) {
             const q = new Uint16Array(buf, at + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
-            const g = new T.BufferGeometry(), m = kit.mat[d.m], out = d.g === 'shell';
+            const g = new T.BufferGeometry(), m = kit.mat[d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
             g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
+            if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
             g.setIndex(new T.BufferAttribute(new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni),1)); g.computeBoundingSphere();
             const o = new T.Mesh(g, out ? walls.get(m) || m : m); o.name = (out ? '細緻外殼-' : '細緻設備-') + d.m; o.receiveShadow = !m.transparent; o.castShadow = o.receiveShadow && !(out && d.m === 'steel');   // 窗框的影子太粗會把地板切成格子，不投影
              if (m.transparent) o.renderOrder = 1;

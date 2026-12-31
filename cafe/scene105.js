@@ -49,7 +49,8 @@ function start() {
     const envRT = pmrem.fromScene(envScene, 0, .1, 64);
     pmrem.dispose();
     dispose(envScene);
-    release = () => { off.abort(); dispose(scene); envRT.dispose(); renderer.dispose(); };
+    const studio = new URLSearchParams(location.search).get('look')==='new' && window.Studio105 ? window.Studio105(T,renderer) : null;
+    release = () => { off.abort(); dispose(scene); studio?.dispose(); envRT.dispose(); renderer.dispose(); };
     renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     stage.append(renderer.domElement);
     renderer.domElement.addEventListener('webglcontextlost', fail, on);
@@ -103,6 +104,12 @@ function start() {
     }
     addSurfacePattern(kit.mat.floor, 'tile'); addSurfacePattern(outdoor.mat.floor, 'tile');
     addSurfacePattern(kit.mat.steel, 'hairline'); addSurfacePattern(outdoor.mat.steel, 'hairline');
+    // 店裡的材質（surface.js）和每層樓先算好的光線地圖（light3d.js）；沒載入這兩支時和原本一樣
+    const surface = window.Surface105 && Surface105(T), glow = window.Light3D && Light3D(T), glowAsked = new Set();
+    if (surface) {
+        Object.assign(kit.mat, surface.extra(kit.mat));
+        for (const [k, kind] of Object.entries({floor:'tile', wall:'paint', grey:'stone', cream:'stone', steel:'steel', black:'powder', matte:'powder', dark:'powder', glass:'glass'})) surface.patch(kit.mat[k], kind);
+    }
     for (const [k, v] of Object.entries(ENV_BASE)) {
         kit.mat[k].envMap = outdoor.mat[k].envMap = envRT.texture;
         kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
@@ -184,6 +191,7 @@ function start() {
     for (const g of Object.values(inside)) g.traverse(o => {
         if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
     });
+    if (surface) for (const k of ['fabric','fabricDark','ceramic']) fill.add(kit.mat[k]);
     let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
     const tint = new T.Color();
     function light() {
@@ -250,6 +258,8 @@ function start() {
         outdoor.mat.pool.emissiveIntensity = dark;
         outdoor.mat.pool.opacity = .32*dark;
         pools.visible = dark > .01;
+        studio?.set({day:1-dark,lamp:open ? 1 : 0});
+        glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
         renderer.shadowMap.needsUpdate = true;
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
@@ -326,11 +336,14 @@ function start() {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
     }
+    const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
+    if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
     function show(n, byZoom=false) {
         // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
         const widening = byZoom && floor===0 && n===3;
         const previous = wheelGoal ?? distance;
         floor = n;
+        reflectInside?.(!!room() && n!==4);
         if (!widening) {
             reset();
             if (byZoom && n===0) distance=Math.max(distance,previous);
@@ -341,6 +354,9 @@ function start() {
             g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
         }
         more?.show(room());
+        if (glow) { const k = floor === 4 ? null : room();
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=1').then(() => { dirty = true; }); }
+            glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
@@ -574,7 +590,7 @@ function start() {
             o.material=shadows.get(key);
         });
     }
-    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
     if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,on:{F2:use('f2'),F3:use('f3')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
     let kitchenView=null;
     function attach(){
