@@ -1794,7 +1794,7 @@
   function measure(l) {
     var sig = PART_KEYS.map(function (k) { return darkPart[k] ? 1 : 0; }).join('');
     if (l.stats && l.stats.sig === sig) return l.stats;
-    var W = l[0].naturalWidth, H = Math.min(l[0].naturalHeight, cellH), w = W >> 2, h = H >> 2;      // 站立那一列就夠
+    var W = l[0].naturalWidth, H = Math.min(l[0].naturalHeight, l.tall || cellH), w = W >> 2, h = H >> 2;      // 站立那一列就夠
     var a = readPixels(l[0], 0, 0, W, H, w, h);
     var m = readPixels(l[1], 0, 0, W, H, w, h);
     var lumas = {};
@@ -2588,8 +2588,9 @@
     savingImage = true;
     saveImgBtn.disabled = true;
     saveImgBtn.textContent = '存圖中';
-    var fallback = wholeSheet();
-    var highOk = window.innerWidth >= 1024 && (sheetW * 2 <= 8192) && (sheetH * 2 <= 8192);
+    var walk8 = snapshot.pose === '走路' && NEW_WALK.ready();
+    var fallback = walk8 ? NEW_WALK.sheet() : wholeSheet();
+    var highOk = !walk8 && window.innerWidth >= 1024 && (sheetW * 2 <= 8192) && (sheetH * 2 <= 8192);
     (highOk ? highWholeSheet(snapshot).catch(function () { return fallback; }) : Promise.resolve(fallback)).then(function (whole) {
       var high = whole.width === sheetW * 2;
       var done = function (blob) {
@@ -2599,7 +2600,7 @@
         }
         var url = URL.createObjectURL(blob);
         triggerDownload(url, filename, true);
-        showToast(high ? '已下載高畫質整張人物圖' : '已下載整張人物圖');
+        showToast(walk8 ? '已下載八方向走路圖' : high ? '已下載高畫質整張人物圖' : '已下載整張人物圖');
       };
       if (whole.toBlob) whole.toBlob(function (blob) {
         if (!blob && high) {
@@ -2609,7 +2610,7 @@
         }
         done(blob);
       }, 'image/png');
-      else { triggerDownload(whole.toDataURL('image/png'), filename, false); showToast(high ? '已下載高畫質整張人物圖' : '已下載整張人物圖'); }
+      else { triggerDownload(whole.toDataURL('image/png'), filename, false); showToast(walk8 ? '已下載八方向走路圖' : high ? '已下載高畫質整張人物圖' : '已下載整張人物圖'); }
     }).catch(function () { showToast('圖片匯出失敗'); }).then(function () {
       savingImage = false;
       saveImgBtn.disabled = !baseImg || !canManipulatePixels;
@@ -2703,6 +2704,7 @@
      8. 原地走路與自動轉圈預覽動畫迴圈
      ========================================================= */
   var lastSpinTick = performance.now();
+  var NEW_FIT = { h: 0.952, foot: 0.978 };
 
   function syncPreviewCanvasDpr() {
     var rect = previewCanvas.getBoundingClientRect();
@@ -2717,6 +2719,203 @@
   }
 
   window.addEventListener('resize', syncPreviewCanvasDpr);
+
+  /* 新走路：八格步伐、頭髮跟著擺、會眨眼。目前只畫了「長直髮＋長袖襯衫＋窄裙＋高跟鞋」這一套，
+     其他搭配照舊。圖由 人物/做新走路.py 產生；顯示卡不支援或圖沒載到，就自動用原本的走路。 */
+  var NEW_WALK = (function () {
+    var LOOK = { pose: '走路', hair: '長直髮', eyes: '原本', shoes: '高跟鞋', shirt: '襯衫', sleeve: '長袖', pants: '窄裙', acc: '不穿', hat: '不戴', mask: '不戴', scarf: '不戴', glasses: '不戴', bag: '不背' };
+    var SRC = [0, 1, 2, 3, 4, 3, 2, 1], FLIP = [0, 0, 0, 0, 0, 1, 1, 1];      // 左邊三個方向用右邊的翻面
+    var PULL = [0, -0.6, -1, -0.6, 0];      // 頭髮被風往後帶的量
+    var W = 600, H = 900, BEAT = 0.1125;
+    var cv, gl, draw, dye, quad, lutTex, fbo, sets = [], loading = null, dead = false, stats = null;
+    var t = 0, last = 0, turn = 0, prevDir = -1, blink = 2.4;
+
+    function file(n) { return OFFICE_DATA ? OFFICE_DATA['新走路-' + n + '.webp'] : '人物/新走路/' + n + '.webp?v=17'; }
+    function fits() {
+      return !dead && char.id === 'office' && Object.keys(LOOK).every(function (k) { return state.styles[k] === LOOK[k]; });
+    }
+
+    function program(vs, fs, names) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (s) {
+        var o = gl.createShader(s[0]);
+        gl.shaderSource(o, '#version 300 es\n' + s[1]);
+        gl.compileShader(o);
+        gl.attachShader(p, o);
+      });
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'program');
+      var u = { p: p };
+      names.forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+      return u;
+    }
+
+    function texture(src, mode) {      // mode：'mip' 圖、'soft' 柔軟度、'map' 部位圖
+      var x = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, x);
+      if (src) gl.texImage2D(gl.TEXTURE_2D, 0, mode === 'map' ? gl.R8 : gl.RGBA, mode === 'map' ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, src);
+      setup(mode);
+      return x;
+    }
+    function setup(mode) {
+      var P = function (k, v) { gl.texParameteri(gl.TEXTURE_2D, k, v); };
+      P(gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      P(gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      P(gl.TEXTURE_MAG_FILTER, mode === 'map' ? gl.NEAREST : gl.LINEAR);
+      P(gl.TEXTURE_MIN_FILTER, mode === 'mip' ? gl.LINEAR_MIPMAP_LINEAR : mode === 'map' ? gl.NEAREST : gl.LINEAR);
+      if (mode === 'mip') { P(gl.TEXTURE_MAX_LEVEL, 3); gl.generateMipmap(gl.TEXTURE_2D); }
+    }
+
+    function start() {
+      cv = document.createElement('canvas');
+      gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
+      if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 2400) throw new Error('webgl2');
+      cv.addEventListener('webglcontextlost', function () { dead = true; });
+      gl.bindVertexArray(gl.createVertexArray());
+      draw = program('uniform vec4 box;uniform float flip;out vec2 p;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);p=vec2(flip>.5?1.-q.x:q.x,1.-q.y);gl_Position=vec4(box.xy+q*box.zw,0,1);}',
+        'precision highp float;uniform sampler2D A,V,E,M;uniform vec2 cell;uniform float ph,amp,lean,shut,dyed;in vec2 p;out vec4 o;' +
+        'vec2 at(vec2 q){return (cell+clamp(q,vec2(.002),vec2(.998)))/vec2(4.,2.);}' +
+        'void main(){float s=amp*sin(ph-2.2*clamp((p.y-.44)/.33,0.,1.2))+lean;vec2 q=p;' +
+        'for(int i=0;i<4;i++)q.x=p.x-s*texture(V,at(q)).r;' +      // 反推原本的位置
+        'vec2 u=at(q),gx=dFdx(p)/vec2(4.,2.)*.75,gy=dFdy(p)/vec2(4.,2.)*.75;o=textureGrad(A,u,gx,gy);' +
+        'if(shut>.5&&!(dyed>.5&&abs(texture(M,u).r*255.-20.)<9.)){vec4 e=textureGrad(E,u,gx,gy);o=e+o*(1.-e.a);}' +      // 染過的瀏海不能被閉眼圖蓋回黑色
+        'if(q.x<0.||q.x>1.)o=vec4(0);}', ['box', 'flip', 'cell', 'ph', 'amp', 'lean', 'shut', 'dyed', 'A', 'V', 'E', 'M']);
+      dye = program('void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(q*2.-1.,0,1);}',
+        'precision highp float;uniform sampler2D A,M,L;uniform float use[12];uniform float dark[12];out vec4 o;' +
+        'void main(){ivec2 c=ivec2(gl_FragCoord.xy);o=texelFetch(A,c,0);if(o.a<.004)return;' +
+        'int id=int(texelFetch(M,c,0).r*255./20.+.5);if(id<1||id>11||use[id]<.5)return;' +
+        'float keep=0.;if(dark[id]>.5){for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ivec2 k=clamp(c+ivec2(x,y),ivec2(0),ivec2(2399,1799));' +
+        'if(texelFetch(A,k,0).a<.608)keep=max(keep,abs(x)<2&&abs(y)<2?2.:1.);}}' +
+        'float l=dot(o.rgb/o.a,vec3(.299,.587,.114));o.rgb=texelFetch(L,ivec2(int(l*255.+.5),id*3+int(keep)),0).rgb*o.a;}', ['A', 'M', 'L', 'use', 'dark']);
+      gl.useProgram(draw.p);
+      ['A', 'V', 'E', 'M'].forEach(function (n, i) { gl.uniform1i(draw[n], i); });
+      gl.useProgram(dye.p);
+      ['A', 'M', 'L'].forEach(function (n, i) { gl.uniform1i(dye[n], i); });
+      lutTex = gl.createTexture();
+      fbo = gl.createFramebuffer();
+    }
+
+    function load() {
+      if (loading) return;
+      loading = Promise.resolve().then(function () {
+        start();
+        var chain = Promise.resolve();
+        [0, 1, 2, 3, 4].forEach(function (d) {
+          chain = chain.then(function () {
+            return Promise.all([d + '', d + 's', d + 'm', d < 3 ? d + 'e' : null].map(function (n) { return n && loadImage(file(n)); }));
+          }).then(function (im) {
+            gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+            var set = { a: texture(im[0], 'mip'), v: texture(im[1], 'soft'), e: im[3] ? texture(im[3], 'mip') : null };
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+            set.m = texture(im[2], 'map');
+            if (!d) { stats = [im[0], im[2]]; stats.tall = im[0].naturalHeight; }
+            im.forEach(function (x, i) { if (x && (d || (i !== 0 && i !== 2))) delete images[file([d + '', d + 's', d + 'm', d + 'e'][i])]; });
+            sets[d] = set;
+          });
+        });
+        return chain;
+      }).catch(function () { dead = true; });
+    }
+
+    // 這個方向換好色的圖；原色就直接用原圖
+    function colored(d) {
+      var set = sets[d], info = measure(stats);
+      var parts = info.parts.filter(function (k) { return state.colors[k] !== normalizeHex(DEFAULT_COLORS[k]); });
+      if (!parts.length) return set.a;
+      var key = parts.map(function (k) { return k + state.colors[k]; }).join();
+      if (set.key === key) return set.c;
+      partStats = info.values;
+      var lut = new Uint8Array(256 * 36 * 4), use = new Float32Array(12), dark = new Float32Array(12);
+      parts.forEach(function (k) {
+        var id = PART_KEYS.indexOf(k) + 1, hsl = rgbToHsl.apply(null, hexToRgb(state.colors[k])), base = colorTable(k, hsl);
+        use[id] = 1;
+        dark[id] = darkPart[k] ? 1 : 0;
+        for (var e = 0; e < 3; e++) for (var q = 0; q < 256; q++) {
+          var keep = [0, 0.32, 0.8][e], at = ((id * 3 + e) * 256 + q) * 4;
+          var c = e && darkPart[k] ? hslToRgb(hsl[0], Math.min(1, hsl[1] * (1 - keep * 0.55)), mapDarkLightness(k, q / 255, hsl[2], keep)) : base.subarray(q * 3, q * 3 + 3);
+          lut[at] = c[0]; lut[at + 1] = c[1]; lut[at + 2] = c[2]; lut[at + 3] = 255;
+        }
+      });
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, lutTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 36, 0, gl.RGBA, gl.UNSIGNED_BYTE, lut);
+      setup('map');
+      if (!set.c) {
+        set.c = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, set.c);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W * 4, H * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, set.c, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); dead = true; return set.a; }      // 顯示卡做不到就退回原本的走路
+      gl.viewport(0, 0, W * 4, H * 2);
+      gl.useProgram(dye.p);
+      gl.uniform1fv(dye.use, use);
+      gl.uniform1fv(dye.dark, dark);
+      bind([set.a, set.m, lutTex]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, set.c);
+      setup('mip');
+      set.key = key;
+      return set.c;
+    }
+    function bind(list) {
+      list.forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
+    }
+
+    function paint(dir, frame, phase, w, h, swing, shut) {
+      var d = SRC[dir], set = sets[d], front = d === 0 || d === 4, img = colored(d);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(draw.p);
+      gl.uniform4f(draw.box, -1, -1, 2, 2);
+      gl.uniform1f(draw.flip, FLIP[dir]);
+      gl.uniform2f(draw.cell, frame % 4, frame >> 2);
+      gl.uniform1f(draw.ph, phase);
+      gl.uniform1f(draw.amp, ((front ? 12 : 18) + 10 * swing) / W);
+      gl.uniform1f(draw.lean, PULL[d] * 7 / W);
+      gl.uniform1f(draw.shut, shut && set.e ? 1 : 0);
+      gl.uniform1f(draw.dyed, img === set.a ? 0 : 1);
+      bind([img, set.v, set.e || set.v, set.m]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return cv;
+    }
+
+    return {
+      // 可以用新走路就回傳 true；圖還在路上時先用原本的走路
+      ready: function () {
+        if (!fits()) return false;
+        if (!loading) load();
+        return sets.length === 5 && !!sets[4] && !dead;
+      },
+      frame: function (dir, now, w, h) {
+        var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        t += dt;
+        turn = Math.max(0, turn - dt * 2.5);
+        if (dir !== prevDir) { if (prevDir >= 0) turn = 1; prevDir = dir; }
+        var shut = false;
+        if (t > blink) { if (t < blink + 0.15) shut = true; else blink = t + 2.8 + Math.random() * 2.2; }
+        return paint(dir, Math.floor(t / BEAT) % 8, t / (BEAT * 8) * Math.PI * 2, w, h, turn, shut);
+      },
+      // 存圖：橫排 8 個方向、直排 8 格步伐
+      sheet: function () {
+        var k = window.innerWidth >= 1024 ? 1 : 0.5, w = W * k, h = H * k, out = document.createElement('canvas');
+        out.width = w * 8;
+        out.height = h * 8;
+        var g = out.getContext('2d');
+        for (var d = 0; d < 8; d++) for (var f = 0; f < 8; f++) g.drawImage(paint(d, f, (f + 0.5) / 8 * Math.PI * 2, w, h, 0, false), d * w, f * h);
+        return out;
+      }
+    };
+  })();
 
   function renderFrame(now) {
     requestAnimationFrame(renderFrame);
@@ -2772,6 +2971,11 @@
 
     previewCtx.imageSmoothingEnabled = true;
     previewCtx.imageSmoothingQuality = 'high';
+    if (pose === '走路' && NEW_WALK.ready()) {      // 新圖一格 600×900，縮放到跟原本的人物一樣高、腳踩同一個位置
+      var nh = Math.round(drawH * NEW_FIT.h), nw = Math.round(nh * 2 / 3);
+      previewCtx.drawImage(NEW_WALK.frame(colIdx, now, nw, nh), Math.round((cw - nw) / 2), Math.round(drawY - bob + drawH * NEW_FIT.foot - nh * 0.962));
+      return;
+    }
     previewCtx.drawImage(
       viewOf(colIdx),
       0,
