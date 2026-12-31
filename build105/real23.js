@@ -23,7 +23,7 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
         const near = new T.Group(), old = [], gone = [], fresh = [], fleet = [[],[],[]], B1 = key === 'B1'; near.name = key + ' 細緻設備';
-        const finish=B1 && finishGarage?.();
+        const finish=B1 ? finishGarage?.() : null;
         for (const d of list) {
             const q = new Uint16Array(buf, at + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
             const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
