@@ -25,6 +25,9 @@ float trace(global float4 *box,global float4 *tri,float3 p,float3 d,float limit,
 kernel void bake(global float4 *box,global float4 *tri,global float4 *lights,global float4 *dirs,global float4 *out,global int *hits,global int *solid){
  int id=get_global_id(0),layer=id/16384;
  float3 p=(float3)(((id%128)+.5f)/8,-((id/128%128)+.5f)/8,layer==26?.005f:(layer+.5f)*HEIGHT/26);
+ #ifdef GARAGE
+ p.x=p.x*1.5f-4.f;p.y*=1.325f;
+ #endif
  int back=0,count=0;
  float4 field=0;
  uint seed=(id+1u)*2654435769u;
@@ -34,6 +37,10 @@ kernel void bake(global float4 *box,global float4 *tri,global float4 *lights,glo
   seed=1664525u*seed+1013904223u;
   float a=((j%16)+(seed>>8)*0x1p-24f)*.3926990817f;
   float3 d=(float3)(cos(a)*sqrt(1-h*h),sin(a)*sqrt(1-h*h),h);
+  #ifdef GARAGE
+  float t=-p.y/d.y, x=p.x+t*d.x;
+  if(t<=0||x<7.05f||x>11.2f||p.z+t*d.z>HEIGHT)continue;
+  #endif
   if(trace(box,tri,p,d,100.f,&back)==100.f){
    field.x+=1.f/256;field.y+=(fabs(d.x)+fabs(d.y))/(1024*max(h,.015625f));
   }
@@ -51,6 +58,9 @@ kernel void bake(global float4 *box,global float4 *tri,global float4 *lights,glo
   float3 d=dirs[j].xyz;
   float r=trace(box,tri,p,d,100.f,&back);
   float3 q=p+d*(r-.13f);
+  #ifdef GARAGE
+  q.x=(q.x+4.f)/1.5f;q.y/=1.325f;
+  #endif
   hits[id*40+j]=r==100.f?-1:clamp((int)(q.z*26/HEIGHT),0,25)*16384+clamp((int)(-q.y*8),0,127)*128+clamp((int)(q.x*8),0,127);
   if(r<100)count+=back;
  }

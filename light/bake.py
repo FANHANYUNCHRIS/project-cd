@@ -4,10 +4,10 @@ from mathutils import Vector
 
 root=pathlib.Path(__file__).resolve().parent
 i=int(sys.argv[-1])
-H=[0,5.15,4.35,4.35][i]
+H=[3.45,5.15,4.35,4.35][i]
 height=min(H,4.6)
 D=26
-bpy.ops.wm.open_mainfile(filepath=str(root.parent/f'f{i}-real/out/f{i}.blend'),load_ui=False)
+bpy.ops.wm.open_mainfile(filepath=str(root.parent/(f'f{i}-real/out/f{i}.blend' if i else 'b1-real/out/b1.blend')),load_ui=False)
 (root/'cache').mkdir(exist_ok=True)
 verts=[]; faces=[]
 def slab(x,X,z,Z,y,Y):
@@ -15,11 +15,14 @@ def slab(x,X,z,Z,y,Y):
     verts.extend((a,-b,c) for a in (x,X) for b in (z,Z) for c in (y,Y))
     for q in [(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]:
         faces.append(tuple(k+n for n in q))
-slab(0,16,0,16,H,H+.35)
+if i:slab(0,16,0,16,H,H+.35)
+else:slab(-4,20,0,21.2,H,H+.35)
 
 
 for o in bpy.context.scene.objects:
+    if not i and o.get('group','').startswith('car'):continue
     if o.type!='MESH' or (o.active_material and o.active_material.name in ('glass','frost','hopper')):continue
+    if not i and o.get('item')=='02' and o.dimensions.z<.015 and min((o.matrix_world@Vector(v)).z for v in o.bound_box)>.006:continue
     if max(o.dimensions)<.035:continue
     m=o.data;k=len(verts)
     verts.extend(o.matrix_world@v.co for v in m.vertices)
@@ -51,6 +54,11 @@ else:
     for x,z in [(3.5,11.9),(4.6,12.9),(3.4,13.4)]:spot(x,z)
     for x in (7.26,8.76,11.96,13.96):line(x,8.8,x,13.4)
     line(6,6.76,13.4,6.76)
+if not i:
+    lamps.clear()
+    for x in (4,12):line(x,6,x,13.6)
+    for x in (-1,17):line(x,6.2,x,18.6)
+    line(1,17.6,15,17.6)
 np.save(root/'cache'/f'lights{i}.npy',np.array([(*v,w) for v,w in lamps],'f'))
 import mathutils.geometry
 from mathutils.bvhtree import BVHTree
@@ -65,6 +73,6 @@ cast=BVHTree.FromPolygons(verts,faces).ray_cast
 contact=np.zeros((1024,1024),np.float32)
 for z in range(1024):
     for x in range(1024):
-        q,normal,_,d=cast(((x+.5)/64,-(z+.5)/64,.005),(0,0,1),1.6)
+        q,normal,_,d=cast(((x+.5)/64,-(z+.5)/64,.005) if i else (-4+(x+.5)*24/1024,-(z+.5)*21.2/1024,.005),(0,0,1),1.6)
         if q is not None:contact[z,x]=1 if normal.z>0 else math.exp(-d*2)
 np.save(root/'cache'/f'contact{i}.npy',contact)

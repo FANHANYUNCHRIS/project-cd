@@ -1,0 +1,2605 @@
+Reading additional input from stdin...
+OpenAI Codex v0.170.0
+--------
+workdir: C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\mat]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a2cabd-e33c-77c1-afca-abae66be0a75
+--------
+user
+照 light/工作單-地下室.md 全部做完。附圖是地下室目前的畫面。不要執行 git pull、quota.py、sync.py。
+codex
+我會先讀地下室工作單、交接筆記和專案規範，再對照附圖修改與驗證。會略過你指定的三個指令。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content light/工作單-地下室.md -Encoding UTF8; git status --short; Get-Item HANDOFF.md,CLAUDE.md | Select-Object Name,Length' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 353ms:
+# 地下一樓的光影和材質（2026-12-31）
+擁有者原話：「地下室的光影還沒做，材質也還沒像樓上那樣細調。為啥不做」。做到和一到三樓同樣水準。主要給電腦看，要順。
+程式在 `../mat`（可改 `build105/light3d.js`、`surface.js`、`real23.js`、`cafe/scene105.js`；別的不動），烘焙在本資料夾 `light/`。先讀 `light/工作單.md`、`light/回報.md`、`light/bake.py`、`light/sky.py`、`light/pack.py`。
+
+## A 光線地圖
+- 模型 `b1-real/out/b1.blend`（只讀；car1～3、carview 不要烘進去，車會開走，車底陰影網站自己有）。範圍 x −4～20、z 0～21.2、地面 −3.8、淨高 3.45，加天花板。後方車道口（x 7.05～11.2、z 0）當作有柔和天光進來。
+- 地下室沒有白天黑夜差別，燈一直亮：假設天花板五條細長冷白燈（車道上方兩條、停車格上方一條橫的、左右兩側收納和機車上方各一條），位置自己排整齊、避開柱子。亮度均勻乾淨，像高級展示車庫，不昏暗、不發黃。要有：柱腳和車格旁柔和的暗、櫃子和格柵下的接觸陰影、燈下的亮帶、牆角漸暗。
+- 輸出 `../mat/build105/real/b1.light.gz` ≤1.3 MB，同一格式；`day` 和 `lamp` 兩組填同一個燈光結果，切晚上才不會變。標頭要有寬深和起點，`light3d.js` 目前寫死 16×16、起點 8,8、base、淡出邊界，請改成 uniforms（一到三樓的值與畫面必須完全相同）。
+
+## B 接線（scene105.js）
+- 進 floor===4 時載入並顯示 B1 光線地圖；`garage` 那組材質也要 `glow.patch`。B1 目前還吃到戶外太陽，柱子在地上拉出斜的長影子，地下室不該有：進 B1 時太陽強度和影子關掉，用環境光加光線地圖撐住亮度，離開時完全恢復（注意 light() 會重設、shadowMap.needsUpdate）。戶外坡道在 B1 視角仍看得到，不可以變黑得突兀。
+- 不要在開場就多編材質造成卡頓，延用現有 compileAsync 流程；進 B1 第一次最長卡頓 <250ms。
+- 手機（pointer:coarse）維持舊版，不載入。
+
+## C 材質（surface.js、real23.js）
+- 地坪：微亮的灰色環氧地坪，很淡的反光（可用現有 `reflections` 的做法讓 B1 地面有燈帶倒影，要便宜），不要磚縫。
+- 車漆：黑車、白車要有烤漆的亮光和清楚的反光；輪胎霧黑橡膠、輪框金屬、車窗深色微透明玻璃（目前太透，看到白色內裝像沒玻璃）、座椅深灰布料。車子會開到戶外，戶外也要好看。
+- 牆、櫃子烤漆、格柵、工具櫃金屬拉絲、輪胎橡膠、充電座。沿用現有 kind。車材質請用獨立 clone（`carPaintWhite` 等），不要影響店裡的 white／black。
+- 白、黑、灰，不加木頭色、不加黃黑斜紋、不加字。
+
+## 規矩
+不要 commit、git pull、quota、sync、開瀏覽器。保留檔案原本換行，存檔一定用 UTF-8，不可把中文變成問號。每條指令 9 分鐘內。檢查：`node --check`、`node ../mat/build105/surface-test.cjs`、`studio-test.cjs`、`light/check.mjs`（加入 B1）、`life-test.cjs`。烘焙結果看圖檢查有沒有黑洞、漏光、噪點。寫 `light/回報-地下室.md`（白話，老實寫沒測的），最後回 10 行內摘要。
+warning: unable to access 'C:\Users\范漢雲/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\范漢雲/.config/git/ignore': Permission denied
+?? b1-real/now/
+?? b1-real/out/b1.blend
+?? b1-real/out/log.txt
+?? b1-real/out/mesh-audit.txt
+?? b1-real/out/review.jpg
+?? b1-real/out/看圖/
+?? light/log-b1.txt
+?? light/工作單-地下室.md
+?? light/最後訊息-地下室.md
+
+Name       Length
+----       ------
+HANDOFF.md 238023
+CLAUDE.md    7471
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content HANDOFF.md -Encoding UTF8 -TotalCount 3; Get-Content CLAUDE.md -Encoding UTF8 | Select-String '"'^#'"'; Get-Content light/工作單.md,light/回報.md,light/bake.py,light/sky.py,light/pack.py -Encoding UTF8" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 324ms:
+# 交接筆記
+
+> Claude 與 GPT（Codex）輪流接手時看這份。只記目前狀態，舊內容做完就刪。開工先 `git pull`。
+
+# Project.CD 咖啡甜點
+## 網站風格定位(擁有者指定,2026-11-20)
+## 立體場景的設計三原則（擁有者 2026-12-26）
+## 設計系統(必看)
+## 設計工作標準
+## 導覽列架構(重要,避免重蹈覆轍)
+## 已知會踩到的坑
+## 使用者指定的資訊呈現原則
+## 設計檢查：impeccable 為主，加上 unslop 補充（擁有者 2026-12-10）
+# 工作單：三層樓的光線地圖（Astra）
+擁有者原話：「請gpt幫忙畫」「店裡的材質和光影」「我的目的還是要以畫面順為主」。風格：蘋果、特斯拉那種乾淨白色空間，白地板、不要木頭色、不要昏黃，夜晚暖白但白牆仍是白的。
+
+## 目標
+現在店裡每個角落一樣亮，像紙模型。要有：窗邊亮往裡慢慢變暗、牆角和桌下柔和的暗、燈下一圈圈亮、東西穩穩站在地上。不用即時算，不可變慢。
+
+## 做法（已決定，照做；有更好的先寫在回報，不要自己換）
+每層樓一個 3D 貼圖「光線地圖」，加一張俯視地板細圖。
+1. `light/bake.py`（Blender 5.3 `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`，`-b --factory-startup -P`）：開 `f1-real/out/f1.blend`、`f2-real/out/f2.blend`、`f3-real/out/f3.blend`（只讀，不能存回去）。Blender 座標換網站座標看 `f1-real/preview/site23.py`、`site.py`：平面 x、z 0～16，Blender y = -z，高度 = Blender z；網站世界 X=x-8、Z=z-8，樓層高 0／5.5／10.2。素模有沒有天花板、上一層樓板自己檢查，沒有就補一片擋光的；玻璃（glass、frost、hopper）要透光。會動的電梯門照關著、大門照關著（玻璃）。
+2. 格子：整層 16×16×樓高（每層實際淨高，最高 4.6），水平 128×128、高 36 以內。每格四個值 RGBA8：
+   - R 白天、朝上的面收到的光；G 白天、朝旁邊的面（四個水平方向平均）
+   - B 店燈、朝上；A 店燈、朝旁邊
+   白天＝天空光從窗和玻璃進來加兩次反彈（不含直射太陽，太陽網站即時算）。店燈＝照店裡真的燈的位置（看 `build105/inside.js`、`shell.js`、`scene105.js` 的 light／lightWarm／lightPools）加兩次反彈。
+   建議：每個高度一片平面用 Cycles bake，平面對其他光線設成看不見，才不會互擋。落在實心物體裡面的格子，用最近的外面格子補，不然會漏黑。
+   正規化：每層各自把「開放地板的中位數」定成 0.8 左右，整體 0.25～1；輸出原始統計。
+3. 俯視地板細圖：1024×1024，R 白天、G 店燈，只算地板（y=樓板上方 5 mm），看得出桌腳、櫃子旁的接觸陰影。灰階乾淨，沒有噪點。
+4. 輸出 `light/out/f1.light.gz`、`f2…`、`f3…`：前 4 bytes 是標頭長度(uint32 LE)，接 JSON 標頭（尺寸、範圍、值的意思、floor 圖的起點），再接 3D 資料和地板圖資料，整包 gzip。每層壓縮後 1 MB 以內，超過先降高度格數。
+5. `light/light3d.js`（傳統 script，全域 THREE r160，WebGL2，不要 import）：
+```
+window.Light3D = function(T){ return { patch(material), async load(key,url), show(key|null), set({day,lamp,strength}) } }
+```
+   - `patch(m)`：包住 m 原本的 `onBeforeCompile` 和 `customProgramCacheKey`（一定要接著呼叫原本的，並讓 key 變不同），可重複呼叫不重複包。用在 MeshStandardMaterial，要支援 InstancedMesh、SkinnedMesh 不用。所有材質共用同一份 uniforms。
+   - 著色：用世界座標沿法線往外推約 0.10 公尺取 3D 貼圖（朝下的面取 G/A×0.75）；依世界法線 y 混合朝上／朝旁。得到 dayField、lampField。間接光 `reflectedLight.indirectDiffuse` 乘 dayField 與 lampField 依 day/lamp 的混合；`totalEmissiveRadiance`（店裡晚上靠自發光補亮）也乘混合值，但 emissiveMap 或真的燈（light、lightWarm、screen、menu、燈牌）不處理。間接反光只輕輕乘（最多壓到 0.6）。直射太陽不動。世界高度在樓板 2 cm 內且朝上時，改用地板細圖。範圍外（x,z 不在 0～16 或高度不在該層）一律 1，不能有硬邊，用 5 cm 淡出。
+   - 強度 0 或還沒載到時畫面和現在完全一樣。`show(null)`＝看外觀、全景、地下室時關掉。
+   - 不可以 for 迴圈取樣，一個像素最多取 2 次貼圖。載入失敗不能丟出沒接住的錯。
+6. `light/check.mjs`（node）：驗標頭、大小、每層抽 10 個點印出數值（窗邊、店中央、牆角、桌下、櫃台下、燈下），確認窗邊>中央>牆角、桌下<旁邊。
+7. `light/out/看圖/`：每層 地板圖日／夜、1.2 公尺高切片日／夜，正常方向 PNG。自己看過有沒有黑洞、漏光、噪點、格子紋，有就修。
+
+## 規則
+只能動 `light/` 裡面的檔案。不 commit、不 push、不用網路、不安裝東西。每條指令 9 分鐘內，可以分層跑。GPU 不能用就寫出要我跑的指令，並先用低品質 CPU 證明能動。
+結束寫 `light/回報.md`：做了什麼、每層檔案大小、數值、沒做到的。沒驗證的要老實寫。
+# 修改單 1｜三層光線地圖
+
+三層均為 128×128×26，實際高度間距一樓 17.7 公分，二、三樓 16.7 公分。地板為 1024×1024 RG8。已檢視 [12 張預覽](out/看圖/) 與 [逐層抽查](out/check.txt)。
+
+|樓層|gzip 位元組|白天地板窗邊／中央／內牆角|1.2 m 店燈最大值÷中位數（上／側）|
+|---|---:|---|---|
+|1F|1,096,584|245／209／144|1.141／1.125|
+|2F|953,130|220／175／134|1.150／1.120|
+|3F|1,196,599|248／158／134|1.139／1.134|
+
+三層開放地板中位數日／夜均為 203／202。後區以 z≤4.8 公尺取樣，白天地板和各高度兩個白天通道最低合計為 130／255，往前到 6.3 公尺平滑退去補光。使用區域近似，未逐間標定房間。二樓陽台在 z=15、x=3／8／13 的夜間地板都是 199。逐像素比較原始夜間地板，一、三樓完全相同，二樓僅陽台有變化。night1～3.png 是保留的原夜間地板，供重跑使用。
+
+## 烘焙及檢視
+
+Blender 5.3 唯讀匯出三層素模、燈位，CPU 計算距地 5 mm 的 1024² 淨空。略過透光玻璃和小於 3.5 公分的零件，補天花板。一樓取樣到 4.6 公尺，二三樓 4.35 公尺。RTX 4070 Ti SUPER 透過 OpenCL 實算每格 16×16 分層餘弦加權天空方向、店燈遮擋和 40 個反射方向。驅動編譯時曾提示無法開啟暫存 .d 檔，核心建置及三層運算均成功。CPU 依命中點做兩次近似漫反射，實心格以鄰近空格填入。原始統計見 out/f1～3.json。
+
+白天用水平柔化消除方向亮塊，地板將 128² 光場與高解析接觸陰影合成，前緣抑制細框。高度方向保留獨立取樣。店燈依各高度中位數柔化峰值，另在一、二樓吊牌和長桌附近加強水平柔化。預覽未見原本的多邊形亮塊、吊牌黑條或三條過亮桌燈，仍可見牆體、櫃體及家具輪廓。細部遮蔽、反射與後區開燈均為近似。
+
+light3d.js 從 ../mat/build105/light3d.js 複製，只放寬水平尺寸為 96～128 的整數。正本已有 min(1.14, (field × 1.25)^1.25)，沿用。Node 驗證檔頭、載入、材質掛接、每層十點、後區下限、店燈比值和陽台。未啟動瀏覽器，未測實景、WebGL 編譯、手機及幀率。未修改網站或素模，未提交或發布。
+
+## 從專案根目錄重跑
+
+每層可單獨執行。cache 是中間資料，網站無須載入。需 Windows NVIDIA OpenCL、Python NumPy、SciPy、Pillow 與 Blender 5.3。
+
+~~~powershell
+$blender='C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+1..3 | ForEach-Object { & $blender -b --factory-startup -P light/bake.py -- $_ }
+python light/sky.py
+python light/pack.py
+node light/check.mjs | Set-Content light/out/check.txt -Encoding utf8
+~~~
+"""Blender 5.3 background bake. Pass floor number after --."""
+import bpy, sys, pathlib, numpy as np, math
+from mathutils import Vector
+
+root=pathlib.Path(__file__).resolve().parent
+i=int(sys.argv[-1])
+H=[0,5.15,4.35,4.35][i]
+height=min(H,4.6)
+D=26
+bpy.ops.wm.open_mainfile(filepath=str(root.parent/f'f{i}-real/out/f{i}.blend'),load_ui=False)
+(root/'cache').mkdir(exist_ok=True)
+verts=[]; faces=[]
+def slab(x,X,z,Z,y,Y):
+    k=len(verts)
+    verts.extend((a,-b,c) for a in (x,X) for b in (z,Z) for c in (y,Y))
+    for q in [(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]:
+        faces.append(tuple(k+n for n in q))
+slab(0,16,0,16,H,H+.35)
+
+
+for o in bpy.context.scene.objects:
+    if o.type!='MESH' or (o.active_material and o.active_material.name in ('glass','frost','hopper')):continue
+    if max(o.dimensions)<.035:continue
+    m=o.data;k=len(verts)
+    verts.extend(o.matrix_world@v.co for v in m.vertices)
+    faces.extend(tuple(k+j for j in p.vertices) for p in m.polygons)
+lamps=[]
+def spot(x,z,y=H-.06,w=1):
+    lamps.append((Vector((x,-z,y)),w))
+def line(x,z,X,Z,y=H-.06):
+    n=math.ceil(math.hypot(X-x,Z-z)/.85)
+    for t in (np.arange(n)+.5)/n:spot(x+t*(X-x),z+t*(Z-z),y,.55)
+line(2.9,4.23,15.2,4.23);line(7.4,1.63,13,1.63)
+for x in (.635,15.375):line(x,5.8,x,13.9,H-.47)
+if i==1:
+    line(4.5,8.35,7,8.35,2.55);line(7.2,8.35,11.5,8.35,2.55)
+    line(4.4,6.63,11.6,6.63)
+    for x in (1.6,3.2,4.8,11.2,12.4,13.6,14.8):spot(x,13.2)
+    for x in (1.35,14.6):
+        for z in (10,11,12):spot(x,z)
+    for x in (11.4,12.1,12.8):spot(x,10.7)
+    for x in (7,8,9):
+        for z in (10.2,12.6):spot(x,z)
+elif i==2:
+    for x in (5.05,8,10.95):line(x,9.6,x,12,2.1)
+    for x in (1.45,14.55):
+        for z in (8.05,9.4,10.75,12.1):spot(x,z)
+    for x in (4.85,6.05,7.25,8.45,11.1,11.8,12.5):spot(x,6.3)
+else:
+    line(2.55,9.01,4.05,9.01);spot(2.72,11.2,1.5,.35)
+    for x,z in [(3.5,11.9),(4.6,12.9),(3.4,13.4)]:spot(x,z)
+    for x in (7.26,8.76,11.96,13.96):line(x,8.8,x,13.4)
+    line(6,6.76,13.4,6.76)
+np.save(root/'cache'/f'lights{i}.npy',np.array([(*v,w) for v,w in lamps],'f'))
+import mathutils.geometry
+from mathutils.bvhtree import BVHTree
+tri=[]
+for face in faces:
+    if len(face)==3:tri.append(face)
+    else:
+        for t in mathutils.geometry.tessellate_polygon([[Vector(verts[j]) for j in face]]):
+            tri.append(tuple(face[j] for j in t))
+np.save(root/'cache'/f'tri{i}.npy',np.asarray(verts,dtype='f')[tri])
+cast=BVHTree.FromPolygons(verts,faces).ray_cast
+contact=np.zeros((1024,1024),np.float32)
+for z in range(1024):
+    for x in range(1024):
+        q,normal,_,d=cast(((x+.5)/64,-(z+.5)/64,.005),(0,0,1),1.6)
+        if q is not None:contact[z,x]=1 if normal.z>0 else math.exp(-d*2)
+np.save(root/'cache'/f'contact{i}.npy',contact)
+"""OpenCL GPU baker. Median-split triangle hierarchy, eight triangles per leaf."""
+import ctypes as c, numpy as np, sys
+from pathlib import Path
+root=Path(__file__).resolve().parent
+cache=root/'cache'
+P=c.c_void_p
+ref=c.byref
+cl=c.WinDLL('OpenCL')
+def check(e):
+    if e: raise RuntimeError(e)
+def make(fn,*args):
+    fn.restype=P
+    e=c.c_int()
+    result=fn(*args,ref(e))
+    check(e.value)
+    return P(result)
+platform=P();dev=P()
+check(cl.clGetPlatformIDs(1,ref(platform),None))
+check(cl.clGetDeviceIDs(platform,4,1,ref(dev),None))
+s=c.create_string_buffer(8192)
+check(cl.clGetDeviceInfo(dev,0x102b,len(s),s,None))
+print(s.value,flush=True)
+ctx=make(cl.clCreateContext,None,1,ref(dev),None,None)
+queue=make(cl.clCreateCommandQueue,ctx,dev,0)
+def bake(i):
+    a=np.load(cache/f'tri{i}.npy')
+    L=1<<((len(a)-1)//8).bit_length()
+    ids=np.arange(8*L,dtype='i')%len(a)
+    centers=a.mean(1)
+    width=len(ids)
+    while width>8:
+        ids=ids.reshape(-1,width)
+        xyz=centers[ids]
+        axis=np.ptp(xyz,axis=1).argmax(1)
+        keys=xyz[np.arange(len(ids))[:,None],np.arange(width),axis[:,None]]
+        ids=np.take_along_axis(ids,keys.argpartition(width//2),1)
+        width//=2
+    tri=np.zeros((8*L,3,4),'f')
+    tri[:,:,:3]=a[ids.ravel()]
+    box=np.zeros((2*L,2,4),'f')
+    v=tri.reshape(L,24,4)
+    box[L:,0]=v.min(1)-.00001
+    box[L:,1]=v.max(1)+.00001
+    k=L
+    while k>1:
+        b=box[k:2*k].reshape(-1,2,2,4)
+        box[k//2:k,0]=b[:,:,0].min(1)
+        box[k//2:k,1]=b[:,:,1].max(1)
+        k//=2
+    tri[:,1:]-=tri[:,:1]
+    lights=np.load(cache/f'lights{i}.npy')
+    h=(np.arange(40)+.5)/20-1
+    r=np.sqrt(1-h*h);ang=np.arange(40)*2.39996323
+    dirs=np.stack([r*np.cos(ang),r*np.sin(ang),h,h*0],1).astype('f')
+    weights=np.stack([h.clip(0),np.abs(dirs[:,:2]).sum(1)/4],1).astype('f')
+    weights/=weights.sum(0)
+    src=c.c_char_p((root/'bake.cl').read_bytes())
+    prog=make(cl.clCreateProgramWithSource,ctx,1,ref(src),None)
+    flags=f'-DLEAVES={L} -DNL={len(lights)} -DHEIGHT={4.6 if i==1 else 4.35}f'
+    if cl.clBuildProgram(prog,1,ref(dev),flags.encode(),None,None):
+        cl.clGetProgramBuildInfo(prog,dev,0x1183,len(s),s,None)
+        raise RuntimeError(s.value)
+    kernel=make(cl.clCreateKernel,prog,b'bake')
+    N=27*16384
+    direct=np.empty((N,4),'f');hits=np.empty((N,40),'i');solid=np.empty(N,'i')
+    buffers=[]
+    outputs=[direct,hits,solid]
+    for j,a in enumerate([box,tri,lights,dirs]+outputs):
+        buf=make(cl.clCreateBuffer,ctx,33,c.c_size_t(a.nbytes),P(a.ctypes.data))
+        buffers.append(buf)
+        check(cl.clSetKernelArg(kernel,j,c.sizeof(P),ref(buf)))
+    for start in range(0,N,8192):
+        check(cl.clEnqueueNDRangeKernel(queue,kernel,1,ref(c.c_size_t(start)),ref(c.c_size_t(8192)),None,0,None,None))
+        check(cl.clFinish(queue))
+    for a,b in zip(outputs,buffers[4:]):
+        check(cl.clEnqueueReadBuffer(queue,b,1,0,c.c_size_t(a.nbytes),P(a.ctypes.data),0,None,None))
+    for b in buffers:cl.clReleaseMemObject(b)
+    print(i,direct.mean(0),solid.mean(),flush=True)
+    np.savez(cache/f'full{i}.npz',direct=direct,hits=hits,weights=weights,solid=solid.astype(bool),contact=np.load(cache/f'contact{i}.npy'))
+for arg in sys.argv[1:] or '123':bake(int(arg))
+"""Finish the Blender ray cache with two diffuse transfers and pack RGBA8/RG8."""
+import sys, json, gzip, struct
+from pathlib import Path
+import numpy as np
+from scipy.ndimage import gaussian_filter as blur, distance_transform_edt, map_coordinates
+from PIL import Image
+root=Path(__file__).resolve().parent
+out=root/'out'
+pics=out/'看圖'
+pics.mkdir(exist_ok=True,parents=True)
+def bake(i):
+    data=np.load(root/'cache'/f'full{i}.npz')
+    raw=data['direct']; hits=data['hits']; weights=data['weights']
+    H=4.6 if i==1 else 4.35
+    base=[0,0,5.5,10.2][i]
+    D=len(raw)//16384-1
+    shape=(D+1,128,128)
+    mask=data['solid'].reshape(shape)
+    nearest=distance_transform_edt(mask[:-1],sampling=(H/D,.125,.125),return_distances=False,return_indices=True)
+    def fill(a):
+        a[:-1][mask[:-1]]=a[:-1][tuple(nearest[:,mask[:-1]])]
+        return a
+    def smooth(a,s):
+        a=fill(a.reshape(*shape,4))
+        a[:-1]=blur(a[:-1],(.48,s,s,0))
+        a[-1]=blur(a[-1],(s,s,0))
+        return a.reshape(-1,4)
+    # Lambertian approximation: interpolate incident energy just before a hit.
+    total=raw.copy()
+    transfer=smooth(raw.copy(),1.15)
+    for bounce in range(2):
+        incoming=np.zeros((len(transfer)+1,2),np.float32)
+        incoming[:-1]=(.36*transfer[:,::2]+.64*transfer[:,1::2])*.72
+        transfer=np.zeros_like(raw)
+        for j,w in enumerate(weights):
+            contribution=incoming[hits[:,j]]
+            transfer[:,::2]+=contribution*w[0]
+            transfer[:,1::2]+=contribution*w[1]
+        transfer=smooth(transfer,1.55)
+        total+=transfer
+    field=smooth(total,1.35).reshape(*shape,4)
+    field[...,:2]=blur(field[...,:2],(0,4.8,4.8,0))
+    contact=data['contact']
+    open_area=contact.reshape(128,8,128,8).mean((1,3))<.01
+    open_area[:5]=False;open_area[-5:]=False;open_area[:,:5]=False;open_area[:,-5:]=False
+    stats={}
+    for name,a in [('direct',raw),('twoBounce',total)]:
+        stats[name]=np.percentile(a,[0,10,50,90,100],axis=0).round(6).tolist()
+    med=np.median(field[-1][open_area],axis=0)
+    stats['openMedianRaw']=med.tolist()
+    stats['solidCells']=int(mask[:-1].sum())
+    # Smooth response with headroom for bright fixtures.
+    def curve(r):
+        return .25+.75*(1-np.exp(-1.322*np.maximum(0,r)**.65))
+    norm=curve(field/np.maximum(1e-6,med))
+    def ramp(t):
+        t=np.clip(t,0,1)
+        return t*t*(3-2*t)
+    z=(np.arange(128)[:,None]+.5)/8
+    lamp=norm[:-1,...,2:]
+    lamp[:]=.2*lamp+.8*blur(lamp,(.65,4.2,4.2,0))
+    # Soften the pendant silhouette and three linear fixtures around eye level.
+    if i in (1,2):
+        y=(np.arange(D)+.5)*H/D
+        weight=np.exp(-((y-1.3)/.59)**4)[:,None,None]
+        weight=weight*ramp((z-6)/1.7)*ramp((np.minimum(z.T,16-z.T)-2)/1.7)
+        lamp[:]+=weight[...,None]*(blur(lamp,(0,6,9,0))-lamp)
+    if i==2:
+        lamp[:]+=ramp((z-11.65)/1.45)[...,None]*(.78-lamp)
+    median=np.median(lamp,axis=(1,2),keepdims=True)
+    delta=lamp-median
+    width=median*np.where(delta>0,.17,.42)
+    lamp[:]=median+width*np.tanh(delta/width)
+    rear=1-ramp((z-4.8)/1.5)
+    norm[...,:2]+=rear[...,None]*np.logaddexp(0,(.515-norm[...,:2])*32)/32
+    yy,xx=np.mgrid[:1024,:1024].astype(np.float32)
+    uv=[(yy+.5)/8-.5,(xx+.5)/8-.5]
+    floor=np.stack([map_coordinates(norm[-1,:,:,k],uv,order=3,mode='nearest') for k in [0,2]],axis=-1)
+    # Near-field occlusion from real overhead clearance; retain narrow feet.
+    shade=.36*blur(contact,1.15)+.29*blur(contact,4.5)+.19*blur(contact,12)
+    # Suppress narrow perimeter frames without softening chair legs in the room.
+    edge=np.minimum.reduce([xx,yy,1023-xx,1023-yy])
+    from scipy.ndimage import grey_opening
+    feet=grey_opening(contact,size=(5,5))
+    front=.36*blur(feet,1.15)+.29*blur(feet,4.5)+.19*blur(feet,12)
+    dayShade=shade+ramp((yy/64-12.7)/.35)*(front-shade)
+    dayShade=dayShade+(1-ramp((edge-12)/12))*(blur(dayShade,12)-dayShade)
+    floor[...,0]=.25+(floor[...,0]-.25)*(1-dayShade)
+    def encode(a,step):
+        return np.clip(np.rint(a*255/step)*step,64,255).astype('u1')
+    floor[...,0]+= (1-ramp(((yy+.5)/64-4.8)/1.5))*np.logaddexp(0,(.508-floor[...,0])*48)/48
+    floor[...,1]=np.asarray(Image.open(root/f'night{i}.png'))/255.
+    if i==2:
+        blend=ramp(((yy+.5)/64-13.1)/.32)
+        floor[...,1]+=blend*(.78-.53*shade-floor[...,1])
+    fine=encode(floor,1)
+    for depth in range(D,23,-1):
+        z=(np.arange(depth)+.5)*D/depth-.5
+        lo=np.floor(z).astype(int); t=(z-lo)[:,None,None,None]
+        volume=encode((1-t)*norm[lo]+t*norm[np.minimum(lo+1,D-1)],2)
+        h=dict(version=1,key=f'F{i}',base=base,height=H,size=[128,128,depth],
+               axes=['x','z','height'],bounds=[[0,16],[0,16],[0,H]],worldOrigin=[-8,base,-8],
+               rgba=['dayUp','daySide','lampUp','lampSide'],floorSize=[1024,1024],
+               floorRG=['dayUp','lampUp'],floorHeight=.005,floorOffset=0)
+        while True:
+            header=json.dumps(h,separators=(',',':')).encode()
+            offset=4+len(header)+volume.nbytes
+            if h['floorOffset']==offset:break
+            h['floorOffset']=offset
+        blob=gzip.compress(struct.pack('<I',len(header))+header+volume.tobytes()+fine.tobytes(),6,mtime=0)
+        if len(blob)<=1600000:break
+    assert depth>=24 and len(blob)<=1600000
+    (out/f'f{i}.light.gz').write_bytes(blob)
+    stats.update(bytes=len(blob),depth=depth,openFloorMedian=np.median(fine[open_area.repeat(8,0).repeat(8,1)],0).tolist())
+    (out/f'f{i}.json').write_text(json.dumps(stats,indent=2),encoding='utf8')
+    print(i,stats['bytes'],depth,med,stats['openFloorMedian'],flush=True)
+    at=1.2*depth/H-.5
+    k=int(at)
+    for c,label in enumerate(('日','夜')):
+        Image.fromarray(fine[:,:,c]).save(pics/f'f{i}-地板{label}.png')
+        plane=volume[k,:,:,2*c]*(1-at+k)+volume[k+1,:,:,2*c]*(at-k)
+        Image.fromarray(plane.round().astype('u1')).resize((1024,1024),Image.Resampling.BILINEAR).save(pics/f'f{i}-1.2m{label}.png')
+for arg in sys.argv[1:] or '123':bake(int(arg))
+
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content light/bake.cl; Get-Content ../mat/build105/light3d.js; rg -n 'carview|car1|3.8|garage' b1-real -g '*.py' | Select-Object -First 25; Get-Content light/check.mjs | Select-Object -First 40" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 380ms:
+float trace(global float4 *box,global float4 *tri,float3 p,float3 d,float limit,int *back){
+ int stack[32],n=0,node=1;
+ float3 inv=1.f/select(d,(float3)(1e-12f),fabs(d)<1e-12f);
+ do{
+  float3 a=(box[node*2].xyz-p)*inv,b=(box[node*2+1].xyz-p)*inv;
+  float3 l=fmin(a,b),h=fmax(a,b);
+  if(max(0.f,max(l.x,max(l.y,l.z)))<=min(limit,min(h.x,min(h.y,h.z)))){
+   if(node<LEAVES){stack[n++]=node*2+1;node*=2;continue;}
+   for(int j=(node-LEAVES)*24,k=j+24;j<k;j+=3){
+    float3 e=tri[j+1].xyz,f=tri[j+2].xyz,s=p-tri[j].xyz,t=cross(d,f);
+    float det=dot(e,t);
+    if(fabs(det)<1e-10f)continue;
+    float u=dot(s,t)/det;
+    if(u<0||u>1)continue;
+    float3 r=cross(s,e);
+    float v=dot(d,r)/det,dist=dot(f,r)/det;
+    if(v>=0&&u+v<=1&&dist>.0001f&&dist<limit){limit=dist;*back=det<0;}
+   }
+  }
+  if(!n)break;
+  node=stack[--n];
+ }while(1);
+ return limit;
+}
+kernel void bake(global float4 *box,global float4 *tri,global float4 *lights,global float4 *dirs,global float4 *out,global int *hits,global int *solid){
+ int id=get_global_id(0),layer=id/16384;
+ float3 p=(float3)(((id%128)+.5f)/8,-((id/128%128)+.5f)/8,layer==26?.005f:(layer+.5f)*HEIGHT/26);
+ int back=0,count=0;
+ float4 field=0;
+ uint seed=(id+1u)*2654435769u;
+ for(int j=0;j<256;j++){
+  seed=1664525u*seed+1013904223u;
+  float h=sqrt(((j/16)+(seed>>8)*0x1p-24f)/16);
+  seed=1664525u*seed+1013904223u;
+  float a=((j%16)+(seed>>8)*0x1p-24f)*.3926990817f;
+  float3 d=(float3)(cos(a)*sqrt(1-h*h),sin(a)*sqrt(1-h*h),h);
+  if(trace(box,tri,p,d,100.f,&back)==100.f){
+   field.x+=1.f/256;field.y+=(fabs(d.x)+fabs(d.y))/(1024*max(h,.015625f));
+  }
+ }
+ for(int j=0;j<NL;j++){
+  float3 v=lights[j].xyz-p;float r=length(v);
+  if(v.z<=0||r>10)continue;
+  v/=r;
+  if(trace(box,tri,p,v,r-.025f,&back)>=r-.025f){
+   float w=lights[j].w*v.z*v.z*v.z/(.42f+r*r);
+   field.z+=w*v.z;field.w+=w*(fabs(v.x)+fabs(v.y))*.25f;
+  }
+ }
+ for(int j=0;j<40;j++){
+  float3 d=dirs[j].xyz;
+  float r=trace(box,tri,p,d,100.f,&back);
+  float3 q=p+d*(r-.13f);
+  hits[id*40+j]=r==100.f?-1:clamp((int)(q.z*26/HEIGHT),0,25)*16384+clamp((int)(-q.y*8),0,127)*128+clamp((int)(q.x*8),0,127);
+  if(r<100)count+=back;
+ }
+ solid[id]=count>24;out[id]=field;
+}
+/* THREE r160, WebGL2. Call patch once for each shared standard material. */
+window.Light3D = function Light3D(T) {
+    const cache = new Map(), pending = new Map(), patched = new WeakSet();
+    const u = {
+        cdVolume: {value:null}, cdFloor: {value:null},
+        cdBounds: {value:new T.Vector2()}, cdWeights: {value:new T.Vector2(1,0)},
+        cdAmount: {value:0}
+    };
+    let selected = null, day = 1, lamp = 0, strength = 1;
+    function show(key) {
+        selected = key;
+        const entry = key == null ? null : cache.get(key);
+        u.cdVolume.value = entry?.volume || null;
+        u.cdFloor.value = entry?.floor || null;
+        if (entry) u.cdBounds.value.set(entry.base, entry.height);
+        u.cdAmount.value = entry && day+lamp>0 ? strength : 0;
+    }
+    function set(options={}) {
+        const valid = (v,last) => Number.isFinite(v) ? Math.max(0,v) : last;
+        day = valid(options.day,day);
+        lamp = valid(options.lamp,lamp);
+        strength = Math.min(1,valid(options.strength,strength));
+        const sum = day+lamp || 1;
+        u.cdWeights.value.set(day/sum,lamp/sum);
+        show(selected);
+    }
+    async function load(key,url) {
+        const token = {};
+        pending.set(key,token);
+        try {
+            const response = await fetch(url);
+            if (!response.ok) return false;
+            // Some servers already remove Content-Encoding: gzip.
+            let bytes = await response.arrayBuffer();
+            if (new DataView(bytes).getUint16(0)===0x1f8b) {
+                const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+                bytes = await new Response(stream).arrayBuffer();
+            }
+            const start = 4 + new DataView(bytes).getUint32(0,true);
+            const h = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,start-4)));
+            const [x,z,y] = h.size;
+            if (h.version!==1 || ![x,z].every(n=>Number.isInteger(n) && n>=96 && n<=128) || !Number.isInteger(y) || y<1 || y>36 ||
+                h.floorOffset!==start+x*z*y*4 || bytes.byteLength!==h.floorOffset+2097152 ||
+                !Number.isFinite(h.base) || !(h.height>0 && h.height<=4.6) ||
+                pending.get(key)!==token) return false;
+            const volume = new T.Data3DTexture(new Uint8Array(bytes,start,x*z*y*4),x,z,y);
+            const floor = new T.DataTexture(new Uint8Array(bytes,h.floorOffset),1024,1024,T.RGFormat);
+            for (const t of [volume,floor]) {
+                t.minFilter=t.magFilter=T.LinearFilter;
+                t.generateMipmaps=false;
+                t.needsUpdate=true;
+            }
+            const old=cache.get(key);
+            cache.set(key,{volume,floor,base:h.base,height:h.height});
+            if (selected===key) show(key);
+            old?.floor.dispose();
+            old?.volume.dispose();
+            return true;
+        } catch (_) {
+            return false;
+        } finally {
+            if (pending.get(key)===token) pending.delete(key);
+        }
+    }
+    function patch(m) {
+        if (!m?.isMeshStandardMaterial || patched.has(m)) return m;
+        patched.add(m);
+        const compile=m.onBeforeCompile, previousKey=m.customProgramCacheKey;
+        const skip = () => !!m.emissiveMap || /light|screen|menu|燈牌/i.test(m.name);
+        // THREE's default key reads this.onBeforeCompile.toString().
+        const originalSource=compile.toString();
+        m.onBeforeCompile=function(shader,renderer) {
+            compile.call(this,shader,renderer);
+            Object.assign(shader.uniforms,u);
+            shader.vertexShader='varying vec3 cdWorld;\n'+shader.vertexShader.replace(
+                '#include <project_vertex>',`#include <project_vertex>
+                vec4 cdP = vec4(transformed,1.);
+                #ifdef USE_INSTANCING
+                    cdP = instanceMatrix * cdP;
+                #endif
+                cdWorld = (modelMatrix * cdP).xyz;`);
+            shader.fragmentShader=`
+                varying vec3 cdWorld;
+                uniform highp sampler3D cdVolume;
+                uniform sampler2D cdFloor;
+                uniform vec2 cdBounds, cdWeights;
+                uniform float cdAmount;
+            `+shader.fragmentShader.replace('#include <lights_fragment_end>',`
+                #include <lights_fragment_end>
+                vec3 cdLocal = cdWorld.xzy + vec3(8.,8.,-cdBounds.x);
+                vec3 cdEdge = min(cdLocal,vec3(16.,16.,cdBounds.y+1.2)-cdLocal);
+                if (cdAmount>0. && min(cdEdge.x,cdEdge.y)>0. && cdEdge.z>=0.) {
+                    vec3 cdN = inverseTransformDirection(normal,viewMatrix);
+                    vec3 cdUV = min(cdLocal+.10*cdN.xzy,vec3(16.,16.,cdBounds.y-.35))/vec3(16.,16.,cdBounds.y);   // 牆頂超過天花板的部分沿用最高一格，不出現亮帶
+                    vec4 cdTex = texture(cdVolume,cdUV);
+                    vec2 cdField = mix(cdTex.ga,cdTex.rb,max(0.,cdN.y))*(1.+.25*min(cdN.y,0.));
+                    float cdTop = smoothstep(.85,.99,cdN.y);
+                    if (cdLocal.z<.05 && cdTop>0.) {
+                        vec2 cdFine = texture2D(cdFloor,cdLocal.xy/16.).rg;
+                        cdField = mix(cdField,cdFine,cdTop*(1.-smoothstep(.02,.05,cdLocal.z)));
+                    }
+                    // Upward floor faces must remain lit right at local height zero.
+                    float cdBorder = min(min(cdEdge.x,cdEdge.y),cdLocal.z+.05*cdTop);
+                    float cdFactor = mix(1.,min(1.18,pow(dot(cdField,cdWeights)*1.25,1.7)),cdAmount*smoothstep(0.,.05,cdBorder));
+                    reflectedLight.indirectDiffuse *= cdFactor;
+                    reflectedLight.indirectSpecular *= mix(.6,1.,cdFactor);
+                    ${skip()?'':'totalEmissiveRadiance *= cdFactor;'}
+                }
+            `).replace('#include <opaque_fragment>',`
+                // 太亮的白收一點，保留白牆白地板上的深淺
+                if (cdAmount>0.) { vec3 cdC = max(outgoingLight-.72,0.); outgoingLight = mix(outgoingLight, min(outgoingLight,.72)+.28*(1.-exp(-cdC/.28)), cdAmount); }
+                #include <opaque_fragment>`);
+        };
+        m.customProgramCacheKey=function() {
+            return previousKey.call(this)+'|cd3d:v1|'+originalSource+'|'+Number(skip());
+        };
+        m.needsUpdate=true;
+        return m;
+    }
+    return {patch,load,show,set};
+};
+
+b1-real\src\refine.py:8:    assert all(o['group'] in ('inside','shell','door','car1','car2','car3','carview') for o in objects)
+b1-real\src\refine.py:9:    views=[o for o in objects if o['group']=='carview']
+b1-real\src\mesh_audit.py:12:    if ob['group']=='carview':continue
+b1-real\src\look.py:61:            o.hide_render=(g!='car'+name[2] if k=='10' else (o['item']=='10' and g!='carview') if k=='00' else o['item']!=k)
+b1-real\src\list.py:7:lines=['# 地下一樓三角面','原始依材質與座標分區，分界附近的面數為估計。原始快照未含員工車。重建按實例計，排除 carview。','|項目|原始|重建|函式|','|---|---:|---:|---|']
+b1-real\src\groups.py:8:        for t in np.array(ob['pos']).reshape(-1,3,3)+[8,3.8,8]:
+b1-real\src\equip.py:41:        box('dark',x,17.6,.15,5.2,.338,-.35,0)
+b1-real\src\equip.py:85:            box('steel',0,0,.368,.22,.009,.045,0)
+b1-real\src\check.py:10:    new[ob['item']].extend(np.array(ob['pos']).reshape(-1,3,3)+[8,3.8,8])
+b1-real\src\cars.py:96:        box('matte',0,u,1.38,.81,.348,low,.035,2)
+b1-real\src\build.py:42:        c['group']='carview'
+b1-real\src\build.py:47:exec('for o in OB:\n    me=o.data\n'+template.split('for o in OB:\n    me=o.data\n')[1].replace('10.2','-3.8').replace('f3.blend','b1.blend').replace('v=(v@','v=(v@').replace('[-8,-8,-3.8]','([0,0,0] if o["item"]=="10" else [-8,-8,-3.8])'))
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const T=require('../f1-real/page/three.js');
+globalThis.window={};
+require('./light3d.js');
+const light=window.Light3D(T);
+const material=new T.MeshStandardMaterial();
+let calls=0;
+material.onBeforeCompile=function(){assert.equal(this,material);calls++};
+material.customProgramCacheKey=function(){assert.equal(this,material);return 'prior'};
+light.patch(material);
+const key=material.customProgramCacheKey();
+assert(key.startsWith('prior|'));
+light.patch(material);
+assert.equal(key,material.customProgramCacheKey());
+function shader(m){
+    const s={...T.ShaderLib.standard,uniforms:{}};
+    light.patch(m).onBeforeCompile(s,{});
+    assert.equal(s.vertexShader.split('cdWorld =').length,2);
+    assert(s.vertexShader.includes('instanceMatrix * cdP'));
+    assert.equal(s.fragmentShader.match(/texture(?:2D)?\(cd/g).length,2);
+    return s;
+}
+const s=shader(material),u=s.uniforms;
+assert.equal(calls,1);
+assert(s.fragmentShader.includes('totalEmissiveRadiance *='));
+for(const name of ['light','lightWarm','screen','menu','燈牌','map']){
+    const m=new T.MeshStandardMaterial({name});
+    if(name==='map')m.emissiveMap=new T.Texture();
+    const test=shader(m);
+    assert(!test.fragmentShader.includes('totalEmissiveRadiance *='));
+    assert.equal(u.cdVolume,test.uniforms.cdVolume);
+}
+assert.equal(await light.load('bad','data:,bad'),false);
+const tables=[null,[11.915,.68,11,1.7],[8,10.8,9.45,10.8],[3.3,9.05,3.3,10.15]];
+const counters=[null,[6,8.35],[11.3,4.86],[12.8,11.2]];
+const lamps=[null,[8,12.6],[11.8,6.3],[3.5,11.9]];
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content b1-real/src/build.py; Get-Content b1-real/src/equip.py -First 50; rg -n 'garage|glow|compileAsync|function light\\(|shadowMap|sun\\.|floor === 4|floor===4' ../mat/cafe/scene105.js; Get-ChildItem light/out; Get-Command python,node" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 338ms:
+from pathlib import Path
+import sys
+root=Path(__file__).resolve().parents[1]
+lib=root.parent/'f1-real/src'
+read=lambda p:p.read_text(encoding='utf-8-sig')
+template=read(root.parent/'f3-real/src/build.py')
+exec(template.split('spots=')[0])
+shared=read(lib/'equip.py')
+exec(shared[:shared.index("@item('01'")])
+def part(a,b):return shared[shared.index(a):shared.index(b,shared.index(a))]
+H=3.45
+exec(part('def wall_run(', 'def tile_floor(').replace("'edge'","'steel'"))
+exec(part('def frame(', "@item('08'").replace("box('glass',14.5","box('steel',14.5").replace("box('light',14.5,1.75,1.2,1.3,.03,2.45,.002)","pass").replace("box('steel',14.5,1.75","box('steel' if y<0 else 'white',14.5,1.75").replace("box('steel',15.255","box('dark',15.255").replace("    box('white',0,0,w-.058","    start=len(OB)\n    box('white',0,0,w-.058").replace('def lift(guest):',"    for o in OB[start:]:o['group']='door'\ndef lift(guest):"))
+exec(part('def stairs()', 'def pane(').replace('2.57','1.62').replace('5.5/28','.2').replace('2.75','1.8').replace('for i in range(14):','n=9 if direction<0 else 10\n        run=3.75/n\n        for i in range(n):').replace('base+3.65','base+.9+n*rise').replace('0,4,7,11,14','0,2,n//2+1,n-2,n'))
+exec(part('def extinguisher()', 'def lightbox(').split("    for j in range(9):")[0])
+jobs={}
+exec(read(root/'src/equip.py'))
+cars=root/'src/cars.py'
+exec(read(cars))
+exec('stats={}\n'+read(lib/'f1_build.py').split('stats={}\n')[1].split('for key,(label,fn)')[0])
+out=[]
+for key,(label,fn) in jobs.items():
+    start=len(OB)
+    fn()
+    total=0
+    for ob in OB[start:]:
+        if 'group' not in ob:ob['group']='shell' if int(key)<4 else 'inside'
+        if key in ('05','06'):
+            ob['unit']=round((-ob.matrix_world.translation.y-(6.25 if key=='05' else 13.3))/(1.05 if key=='05' else .62))
+        total+=finish(ob,key,fn.__name__,label)
+    stats[key]=[label,fn.__name__,total]
+    print(key,fn.__name__,total,flush=True)
+bpy.context.view_layer.update()
+for o in OB:
+    if o['item']=='10':
+        g=o['group']
+        if g not in S.collection.children:
+            S.collection.children.link(bpy.data.collections.new(g))
+        S.collection.objects.unlink(o)
+        S.collection.children[g].objects.link(o)
+        c=o.copy()
+        c['group']='carview'
+        c.matrix_world=Matrix.Translation(([4.17,11.83,14.33][int(g[-1])-1],-17.75,0))@Matrix.Rotation(math.pi,4,'Z')@o.matrix_world
+        S.collection.objects.link(c)
+        o.hide_set(True)
+        o.hide_render=True
+exec('for o in OB:\n    me=o.data\n'+template.split('for o in OB:\n    me=o.data\n')[1].replace('10.2','-3.8').replace('f3.blend','b1.blend').replace('v=(v@','v=(v@').replace('[-8,-8,-3.8]','([0,0,0] if o["item"]=="10" else [-8,-8,-3.8])'))
+from math import sin,cos,pi
+bays=[1.67,4.17,8,11.83,14.33]
+def block(m,x,z,u,v,y,h,r=0):box(m,(x+u)/2,(z+v)/2,u-x,v-z,h,y,r,1)
+@item('01','????)
+def structure():
+    for a,b,c,d in [(0,0,7.05,.4),(0,.4,.4,5.2),(15.6,.4,16,5.2),(-4,5.2,.4,5.6),(15.6,5.2,20,5.6),(-4,5.6,-3.6,20.8),(19.6,5.6,20,20.8),(-4,20.8,20,21.2),(6.8,.4,7.05,3.1),(11.2,.4,11.4,5.2),(13.2,.4,13.4,5.2),(2.5,3.35,2.7,5.3),(.4,5.3,2.7,5.6),(1.65,1.65,5.4,1.85)]:
+        if d-b>c-a:wall_run(b,d,a,c,(),Q)
+        else:wall_run(a,c,b,d)
+        for x,z in [(a,b),(c,d)]:box('grey',x,z,.014,.014,H,0,.002,1)
+    for a,c,b,d,l,r in [(11.2,16,0,.4,11.8,12.8),(.4,7.05,3.1,3.35,5.8,6.7),(13.4,15.6,3.1,3.35,13.95,15.05),(13.4,15.6,5,5.2,13.95,15.05)]:wall_run(a,c,b,d,[(l,r,0,2.3)])
+    for x in (5.65,10.35):
+        cyl('white',x,14.44,.25,H,0,n=48)
+        cyl('dark',x,14.44,.256,.18,0,n=48)
+    for x,z,w,d in [(x,5.395,.35,.35) for x in (5.65,10.35)]+[(x,z,.4,.9) for x in (.2,15.8) for z in (5.4,9.95,14.44)]+[(x,20.7,.4,.4) for x in (.2,5.65,10.35,15.8)]:
+        box('grey',x,z,w,d,H,0,.006)
+        for s in (-1,1):
+            for t in (-1,1):
+                box('dark',x+s*(w/2-.032),z+t*(d/2+.003),.076,.006,.68,0,.001,1)
+                box('dark',x+s*(w/2+.003),z+t*(d/2-.035),.006,.07,.68,0,.001,1)
+@item('02','?啣????)
+def pavement():
+    def deck(a,b,c,d,l,p,r,q):
+        for x,z,u,v in [(a,b,c,p),(a,q,c,d),(a,p,l-.2,q),(r+.2,p,c,q)] if a==-4 else [(a,b,c,p),(a,q,c,d),(a,p,l,q),(r,p,c,q)]:
+            block('floor',x,z,u,v,-.35,.34)
+            nx,nz=math.ceil((u-x)/3),math.ceil((v-z)/3)
+            for i in range(nx):
+                for j in range(nz):
+                    box('floor',x+(i+.5)*(u-x)/nx,z+(j+.5)*(v-z)/nz,(u-x)/nx-.004,(v-z)/nz-.004,.01,-.01,0)
+    deck(-4,5.2,20,21.2,6.75,15,9.25,20.2)
+    deck(0,0,16,5.2,13.7,.9,15.3,2.6)
+    for x in (6.775,9.225):box('grey',x,17.6,.05,5.2,.08,-.08,.002)
+    for z in (15.025,20.175):box('grey',8,z,2.4,.05,.08,-.08,.002)
+    box('steel',8,17.6,2.4,5.1,.08,-.08,.003)
+    lines=set()
+    for x in bays:
+        w=1.75 if x==8 else 1.25
+        for z in (14.75,20.75):box('white',x,z,2*w-.05,.05,.01,.012,0)
+        lines.update([round(x-w,2),round(x+w,2)])
+    for x in lines:box('white',x,17.75,.05,6.05,.01,.012,0)
+    for x in (6.65,9.35):
+        box('dark',x,17.6,.15,5.2,.338,-.35,0)
+        for side in (-1,1):box('floor',x+side*.0875,17.6,.025,5.2,.35,-.35,0)
+        for i in range(10):
+            z=15.26+i*.52
+            for s in (-1,1):box('steel',x+s*.066,z,.016,.519,.012,-.012,0)
+            for j in range(13):box('steel',x,z+(j-6)*.04,.116,.027,.012,-.012,0)
+@item('03','璅０?璇舀敹?)
+def core():
+    stairs()
+    block('grey',.4,3.35,2.5,5.3,2.45,1,.005)
+54:    renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+60:    sun.position.set(9, 17, 13); sun.castShadow = true; sun.shadow.mapSize.set(LEVEL[level].map, LEVEL[level].map);
+61:    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, near: 1, far: 260 });
+62:    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+66:    const skyU = { top: { value: new T.Color('#1e6fd9') }, mid: { value: new T.Color('#5ebbf8') }, bot: { value: new T.Color('#d6f0ff') }, sun: { value: new T.Vector3(0.4, 0.5, -0.6) }, glow: { value: new T.Color('#fff5dc') }, glare: { value: 0.45 } };
+70:        fragmentShader: 'uniform vec3 top, mid, bot, sun, glow; uniform float glare; varying vec3 vDir; void main(){ float h = clamp(vDir.y, 0.0, 1.0); vec3 c = mix(bot, mid, smoothstep(0.0, 0.24, h)); c = mix(c, top, smoothstep(0.18, 0.78, h)); float s = max(0.0, dot(normalize(vDir), normalize(sun))); c += glow * (pow(s, 7.0) * 0.28 + pow(s, 64.0) * 0.55) * glare; gl_FragColor = vec4(c, 1.0); }'
+108:    const surface = window.Surface105 && Surface105(T), glow = window.Light3D && Light3D(T), glowAsked = new Set();
+198:    function light() {
+203:        if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
+204:        else { sun.position.set(14,26,20); sun.intensity=.45*(1-.5*w.cloud); sun.color.set('#9fb4e0'); }
+217:        skyU.sun.value.copy(sun.position).normalize();
+218:        skyU.glow.value.copy(mix('#fff6e0', '#ffaa5e', gold * 0.9));
+234:        sun.position.setLength(125);
+259:        for (const m of garage.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * b1Env;
+264:        glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
+265:        renderer.shadowMap.needsUpdate = true;
+277:        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .34 : .12;
+278:        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : 0);
+283:            const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
+285:            floorFit = distance = Math.max(garage ? 46 : 28, halfWidth/(.92*halfTan*camera.aspect) + depth*Math.cos(el));
+297:    const walls = new Map(), garage = new Map();
+301:        const materials=key==='B1'?garage:walls;
+347:    for (const m of [...walls.values(), ...garage.values()]) if (ENV_BASE[m.name]) {
+352:    if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
+369:        if (glow) { const k = floor === 4 ? null : room();
+370:            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=2').then(() => { dirty = true; }); }
+371:            glow.show(k); }
+380:        Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+381:        sun.shadow.camera.updateProjectionMatrix();
+382:        sun.castShadow = level<3;
+384:        renderer.shadowMap.needsUpdate = true;
+554:        renderer.shadowMap.enabled=sun.castShadow=level<3;
+555:        renderer.shadowMap.autoUpdate=false;
+556:        renderer.shadowMap.needsUpdate=true;
+557:        sun.shadow.map?.dispose(); sun.shadow.map=null;
+558:        sun.shadow.mapSize.setScalar(LEVEL[level].map);
+600:    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+601:    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+608:        if(life){life.useLook(crew.newLook);crew.live.shift.garage=life.garage;}
+694:        const basement=floor===4, outdoor=!room();
+759:            state.garage=!floor && !!life && life.garage.door>.02;
+765:            if(!floor)shell.B1.visible=state.garage;       // 車庫門開著才看得到裡面
+768:            Object.assign(lively,{hour,open:real && crew?.live.shift.mode!=='come',calm,show:wide,basement:floor===4,now:skyNow,wind:wind||0,rain:window.cafeWeather?.rain||0,
+771:            const gate=shell.surface.userData.door, up=life.garage.door;       // 車庫門往上捲
+772:            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=true;}
+810:            try{renderer.compileAsync(scene,camera).then(go,go);}catch(e){go();}
+
+
+    目錄: C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\lig
+    ht\out
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026/12/31  上午 11:18                看圖                                                                   
+-a----        2026/12/31  上午 11:29           1608 check.txt                                                            
+-a----        2026/12/31  上午 11:29           1055 f1.json                                                              
+-a----        2026/12/31  上午 11:29        1096584 f1.light.gz                                                          
+-a----        2026/12/31  上午 11:29           1054 f2.json                                                              
+-a----        2026/12/31  上午 11:29         953130 f2.light.gz                                                          
+-a----        2026/12/31  上午 11:29           1052 f3.json                                                              
+-a----        2026/12/31  上午 11:29        1196599 f3.light.gz                                                          
+
+Path               : C:\Users\范漢雲\AppData\Local\Programs\Python\Python313\python.exe
+Extension          : .exe
+Definition         : C:\Users\范漢雲\AppData\Local\Programs\Python\Python313\python.exe
+Source             : C:\Users\范漢雲\AppData\Local\Programs\Python\Python313\python.exe
+Version            : 3.13.17150.1013
+Visibility         : Public
+OutputType         : {System.String}
+Name               : python.exe
+CommandType        : Application
+ModuleName         : 
+Module             : 
+RemotingCapability : PowerShell
+Parameters         : 
+ParameterSets      : 
+HelpUri            : 
+FileVersionInfo    : File:             C:\Users\范漢雲\AppData\Local\Programs\Python\Python313\python.exe
+                     InternalName:     Python Console
+                     OriginalFilename: python.exe
+                     FileVersion:      3.13.17
+                     FileDescription:  Python
+                     Product:          Python
+                     ProductVersion:   3.13.17
+                     Debug:            False
+                     Patched:          False
+                     PreRelease:       False
+                     PrivateBuild:     False
+                     SpecialBuild:     False
+                     Language:         Language Neutral
+                     
+
+
+Path               : C:\Program Files\nodejs\node.exe
+Extension          : .exe
+Definition         : C:\Program Files\nodejs\node.exe
+Source             : C:\Program Files\nodejs\node.exe
+Version            : 26.13.0.0
+Visibility         : Public
+OutputType         : {System.String}
+Name               : node.exe
+CommandType        : Application
+ModuleName         : 
+Module             : 
+RemotingCapability : PowerShell
+Parameters         : 
+ParameterSets      : 
+HelpUri            : 
+FileVersionInfo    : File:             C:\Program Files\nodejs\node.exe
+                     InternalName:     node
+                     OriginalFilename: node.exe
+                     FileVersion:      26.13.0
+                     FileDescription:  Node.js JavaScript Runtime
+                     Product:          Node.js
+                     ProductVersion:   26.13.0
+                     Debug:            False
+                     Patched:          False
+                     PreRelease:       False
+                     PrivateBuild:     False
+                     SpecialBuild:     False
+                     Language:         English (United States)
+                     
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('light/bake.py',('H=[0,','H=[3.45,'),(\"f'f{i}-real/out/f{i}.blend'\",\"(f'f{i}-real/out/f{i}.blend' if i else 'b1-real/out/b1.blend')\"),('slab(0,16,0,16,H,H+.35)','''if i:slab(0,16,0,16,H,H+.35)
+else:slab(-4,20,0,21.2,H,H+.35)'''),(\"    if o.type\", \"\"\"    if not i and o.get('group','').startswith('car'):continue
+    if o.type\"\"\"),('np.save(root/\\'cache\\'/f\\'lights',\"\"\"if not i:
+    lamps.clear()
+    for x in (4,12):line(x,6,x,13.6)
+    for x in (-1,17):line(x,6.2,x,18.6)
+    line(1,17.6,15,17.6)
+np.save(root/'cache'/f'lights\"\"\"),('((x+.5)/64,-(z+.5)/64,.005)','((x+.5)/64,-(z+.5)/64,.005) if i else (-4+(x+.5)*24/1024,-(z+.5)*21.2/1024,.005)'))
+edit('light/sky.py',('4.6 if i==1 else 4.35','3.45 if not i else 4.6 if i==1 else 4.35'),('    if cl.clBuild','    if not i:flags+=\" -DGARAGE\"\\n    if cl.clBuild'))
+edit('light/bake.cl',(' int back=0,count=0;',\"\"\" #ifdef GARAGE
+ p.x=p.x*1.5f-4.f;p.y*=1.325f;
+ #endif
+ int back=0,count=0;\"\"\"),('  if(trace(box,tri,p,d,100.f,&back)==100.f){',\"\"\"  #ifdef GARAGE
+  float t=-p.y/d.y, x=p.x+t*d.x;
+  if(t<=0||x<7.05f||x>11.2f||p.z+t*d.z>HEIGHT)continue;
+  #endif
+  if(trace(box,tri,p,d,100.f,&back)==100.f){\"\"\"),('  hits[id',\"\"\"  #ifdef GARAGE
+  q.x=(q.x+4.f)/1.5f;q.y/=1.325f;
+  #endif
+  hits[id\"\"\"))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 282ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P light/bake.py -- 0; if ("'$LASTEXITCODE -eq 0) {python light/sky.py 0}' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 7375ms:
+00:01.578  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\b1-real\out\b1.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+b'NVIDIA GeForce RTX 4070 Ti SUPER'
+Could not open file: C:\Users\范漢雲\AppData\Local\Temp\dep-06ab94.d
+0 [0.00475341 0.00438786 0.0763476  0.01819377] 0.06318947120949074
+
+codex
+地下室素模已讀取，烘焙時排除了三台車和展示用車模。五條燈帶已避開柱位，接著會檢查地板陰影和車道口的亮度。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../mat/build105/real23.js -Encoding UTF8; Get-Content ../mat/build105/surface.js -Encoding UTF8 | Select-String 'kind|case |roughness|metalness|reflection|floor'; (Get-Content ../mat/cafe/scene105.js -Encoding UTF8)[238..265+296..354+365..385+794..813]; rg -o \"'[a-zA-Z0-9]+'\" b1-real/src/cars.py | Sort-Object -Unique; Get-Content light/check.mjs -Tail 30" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 334ms:
+/* 二、三樓細緻模型：進那一層才下載，載到之前先看原本的；從外面看時設備用原本的簡單版。
+   檔案由分支 claude/f23-real 的 f1-real/preview/site23.py 從 Blender 轉出。燈、會動的門、窗簾、燈牌、樓層燈沿用原本的。 */
+window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, changed}) {
+    const state = {};
+    async function load(key) {
+        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=5'); if (!r.ok) throw Error('模型 ' + r.status);
+        const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
+        const near = new T.Group(), old = [], gone = [], fresh = [], fleet = [[],[],[]], B1 = key === 'B1'; near.name = key + ' 細緻設備';
+        for (const d of list) {
+            const q = new Uint16Array(buf, at + d.p, d.nv*3), P = new Float32Array(d.nv*3); for (let i=0;i<P.length;i++) P[i] = q[i]/65535*d.s + d.lo[i%3];
+            const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
+            g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
+            if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
+            g.setIndex(new T.BufferAttribute(new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni),1)); g.computeBoundingSphere();
+            if (/^car/.test(d.g)) { fleet[d.g[3] - 1].push([g, m]); continue; }
+            const o = new T.Mesh(g, out ? (B1 ? garage : walls).get(m) || m : m); o.name = (out ? '細緻外殼-' : '細緻設備-') + d.m; o.receiveShadow = !m.transparent; o.castShadow = o.receiveShadow && !(out && d.m === 'steel');   // 窗框的影子太粗會把地板切成格子，不投影
+             if (m.transparent) o.renderOrder = 1;
+            if (out) fresh.push(o); else near.add(o);
+        }
+        if (B1) {        // 停車場沒有另外的室內群組；燈、自動門、出口燈牌留著，號誌的紅燈跟滅火器同一塊所以重畫
+            shell.B1.traverse(o => { if (o.isMesh && /^B1-(?!light|green)|^(機車|腳踏車|滅火器|側柱|尾柱|車格線|充電座|格柵|輪胎|工具抽屜)/.test(o.name)) old.push(o); });
+            const lamp = new T.Mesh(new T.SphereGeometry(.066, 20, 14), kit.mat.red); lamp.position.set(-2.43, -1.85, -2.36); near.add(lamp, ...fresh);
+            cars(fleet); near.position.y = 3.8; shell.B1.add(near);
+            state.B1 = {near, old}; changed(key); return;
+        }
+        // 發光的零件和自助檯牌子留著，其餘換掉
+        inside[key].traverse(o => { if (!o.isMesh || o.name === '自助檯牌') return; if (o.name === '二樓牆面線條圖示') gone.push(o); else if (!/^light/.test(o.material.name) && !/light/i.test(o.name)) old.push(o); });
+        shell[key].traverse(o => { if (o.isMesh && (/^F[23]-(floor|glass|frost|wall|white|steel|dark|black|mirror)$/.test(o.name) || o.name === '踏階' || o.name === '叫車鈕-black')) gone.push(o); });
+        for (const o of gone) o.removeFromParent();
+        // 叫車鈕平常的灰箭頭（和 front.js 同位置、同形狀）
+        { const tri = new T.Shape([new T.Vector2(-.05,-.035), new T.Vector2(.05,-.035), new T.Vector2(0,.05)]), g = new T.ExtrudeGeometry(tri, {depth:.012, bevelEnabled:false}), up = key === 'F2' ? [[1.25,0],[1.03,1]] : [[1.14,1]];
+            for (const [x,z] of [[-5.72,-2.37],[7.32,-4.62]]) for (const [y,down] of up) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, y, z); a.rotation.z = down ? Math.PI : 0; a.scale.setScalar(1.35); a.name = '叫車鈕'; shell[key].add(a); } }
+        // 樓層群組本身有高度，模型是整棟座標，放進去前先扣掉
+        const put = (o, to) => { to.updateWorldMatrix(true, false); o.position.y = -to.matrixWorld.elements[13]; to.add(o); };
+        for (const o of fresh) put(o, shell[key]);
+        put(near, inside[key]); state[key] = {near, old}; changed(key);
+    }
+    return {show(room) {
+        if (on[room] && !(room in state)) { state[room] = null; load(room).catch(e => console.error('細緻模型沒載到，維持原本的', e)); }
+        for (const k in state) if (state[k]) { state[k].near.visible = k === room; for (const o of state[k].old) o.visible = k !== room; }
+    }};
+};
+
+vec2 sfId = floor(sfCell);
+roughnessFactor += sfG * ${rough};
+roughnessFactor += (sfHash(floor(sfTile))-.5)*.032*sfS*sfFade(sfTile)*sfFade(sfP/.20);`,
+sfS *= smoothstep(.92,.99,sfN.y) * step(.79,sfHash(floor(sfP/.003)+7.));` + grain('.003','.24','.15','.052'),
+roughnessFactor -= sfRim*.13*sfS;` + grain('.0013','.38','.12','.016'),
+float sfBrush = (sfHash(vec2(floor(sfLine),3.))-.5)*sfFade(vec2(sfLine))*sfS;
+roughnessFactor += .16*sfBrush;`,
+roughnessFactor += .055*sfThread;
+        ceramic:`roughnessFactor = mix(roughnessFactor,.17,sfStrength);`,
+roughnessFactor = mix(roughnessFactor,.035,sfStrength);`,
+roughnessFactor = mix(roughnessFactor,.37,sfCream*sfS);
+roughnessFactor = mix(roughnessFactor,.51,sfS);
+    function inject(s,kind) {
+        const steel = kind === 'steel', detail = kind !== 'glass' && kind !== 'ceramic';
+            .replace('#include <normal_fragment_maps>', '$&\n'+(detail ? project : '')+effects[kind]+(detail ? bump : '
+'));
+        if (kind === 'fabric' || kind === 'glass') {
+            const light = kind === 'fabric' ? 'diffuseColor.rgb*.024' : 'totalSpecular*.85';
+    function patch(m,kind) {
+        if (!m || !Object.prototype.hasOwnProperty.call(effects,kind)) return m;
+                inject(s,state.kind);
+                return key.apply(this,args)+'|surface105-v1|'+state.kind+'|'+state.source;
+        if (state.kind !== kind) {
+            state.kind = kind;
+            if (kind === 'steel') m.defaultAttributeValues = Object.assign({},m.defaultAttributeValues,{grain105:[0,0,0
+]});
+            const m = new T.MeshStandardMaterial({color:kitMat[base].color,roughness:r});
+    function reflections(studio,materials) {
+            floor:['.20','.03+.42*sfGlance*sfGlance'],
+            const kind=m.name, finish=finishes[kind];
+            m.customProgramCacheKey=function(){return key.call(this)+'|studio105|'+kind;};
+                s.fragmentShader=s.fragmentShader.replace('#include <cube_uv_reflection_fragment>',`
+#include <cube_uv_reflection_fragment>
+    ${kind==='steel' ? `
+    ${kind==='steel' ? `
+    return {patch,extra,reflections,set(value){if (Number.isFinite(value)) strength.value = Math.min(1,Math.max(0,value
+));}};
+        if (kit.mat.menu) kit.mat.menu.emissiveIntensity=open ? .95 : 0;
+        if (walls.has(kit.mat.screen)) walls.get(kit.mat.screen).emissiveIntensity=kit.mat.screen.emissiveIntensity;
+        for (const m of [kit.mat.light, kit.mat.lightWarm]) walls.get(m).emissiveIntensity = m.emissiveIntensity;
+        const glass = walls.get(kit.mat.glass);
+        glass.emissive.set(0xffffff);
+        glass.emissiveIntensity = dark*(open ? .05 : .01);
+        const lamp = mix('#ffffff', '#fff3e4', open ? dark : 0);           // 晚上室內是暖白光
+        walls.get(kit.mat.wall).emissive.copy(kit.mat.wall.color).multiply(mix('#ffffff', '#fff4e6', dark));
+        for (const o of lightPools) o.visible = (o.material.uniforms.power.value = open ? (o.name.endsWith('F3') ? .2 : .34)*dark : 0) > .004;
+        for (const m of fill) {
+            m.emissive.copy(m.color).multiply(lamp);
+            m.emissiveIntensity = (open ? .62 : .018)*dark;
+        }
+        walls.get(kit.mat.wall).emissiveIntensity = .08+(open ? .4 : 0)*dark; // 營業時牆面跟著室內燈亮
+        const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = 1 - .4 * dark;
+        for (const [k, v] of Object.entries(ENV_BASE)) {
+            kit.mat[k].envMapIntensity = v * inEnv;
+            outdoor.mat[k].envMapIntensity = v * outEnv;
+        }
+        for (const m of walls.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * inEnv;
+        for (const m of garage.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * b1Env;
+        outdoor.mat.pool.emissiveIntensity = dark;
+        outdoor.mat.pool.opacity = .32*dark;
+        pools.visible = dark > .01;
+        studio?.set({day:1-dark,lamp:open ? 1 : 0});
+        glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
+        renderer.shadowMap.needsUpdate = true;
+    }
+    const walls = new Map(), garage = new Map();
+    for (const key of [...names.filter(Boolean),'car','R']) shell[key].traverse(o => {
+        if (!o.isMesh || (key==='R' && o.material.name!=='wall')) return;
+        // 地下室的照明獨立於店內營業時間。
+        const materials=key==='B1'?garage:walls;
+        if (!materials.has(o.material)) {
+            const m = o.material.clone(), pattern = o.material.onBeforeCompile;
+            m.customProgramCacheKey = () => 'cut-105-' + m.name; // 磚縫、髮絲紋和切面共用同一材質
+            m.onBeforeCompile = (shader, gl) => {
+                pattern.call(m, shader, gl);
+                shader.uniforms.cut105 = {value:cut};
+                shader.fragmentShader = 'uniform vec4 cut105;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+                    #include <clipping_planes_fragment>
+                    vec3 pos105 = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
+                    if(pos105.y > cut105.w && dot(pos105.xz,cut105.xy)>cut105.z) discard;
+                `);
+            };
+            if (['wall','white'].includes(m.name)) {
+                const clip = m.onBeforeCompile;
+                m.onBeforeCompile = (shader, gl) => {
+                    clip(shader, gl);
+                    shader.uniforms.skin105 = skin105;
+                    shader.fragmentShader = 'uniform vec3 skin105;\n'+shader.fragmentShader;
+                    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+                        float foot = pos105.y - (cut105.w - .75);
+                        if (cut105.z < 100.) {
+                            if ((vec4(normal,0.) * viewMatrix).y > .9) outgoingLight *= .72;
+                            else outgoingLight *= .78 + .22*smoothstep(0.,.24,foot);
+                        }
+                        else if (pos105.y >= -.35) {
+                            float up = (vec4(normal,0.) * viewMatrix).y;
+                            vec2 p = abs(pos105.xz);
+                            bool face = p.x > 7.93 || p.y > 7.90;       // 含板縫和窗洞邊，外皮看不到線
+                            bool rim = pos105.y > 15.99 && max(p.x,p.y) >= 7.59 && up > .9;
+                            bool post = pos105.z > 6.18 && abs(p.x-2.35)<.27 && abs(up)<.1;
+                            if (face || rim || post) outgoingLight = skin105;
+                        }
+                        #include <opaque_fragment>
+                    `);
+                };
+            }
+            if (key!=='B1' && ['floor','ceil'].includes(m.name)) fill.add(m);
+            if (['wall','white'].includes(m.name)) {
+                m.emissive.copy(m.color);
+                m.emissiveIntensity=.08;
+            }
+            materials.set(o.material,m);
+        }
+        o.material = materials.get(o.material);
+    });
+    for (const m of [...walls.values(), ...garage.values()]) if (ENV_BASE[m.name]) {
+        m.envMap = envRT.texture;
+        m.envMapIntensity = ENV_BASE[m.name];
+    }
+    const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
+    if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
+    function show(n, byZoom=false) {
+        // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
+        const widening = byZoom && floor===0 && n===3;
+            g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
+        }
+        more?.show(room());
+        if (glow) { const k = floor === 4 ? null : room();
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=2').then(() => { dirty = true; }); }
+            glow.show(k); }
+        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
+        for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
+        park.visible = n!==4;
+        backing.visible = !!room() && n!==4;
+        baseGround.visible = !!room();
+        lower.visible = n===2 || n===5;
+        lower.position.y = heights[n];
+        const span=room()?20:98;
+        Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.castShadow = level<3;
+        pinsEl.replaceChildren(...(boxes[n]||[]).map(i=>i.button));
+        renderer.shadowMap.needsUpdate = true;
+        grace=1; frames=elapsed=locked=0;
+        return true;
+            first=false;
+            camera.position.lerp(eye,smooth);
+            aim.lerp(viewCenter,smooth);
+            protectCamera(camera.position,aim);
+            settled=camera.position.distanceToSquared(eye)+aim.distanceToSquared(viewCenter)<1e-6;
+            if(settled){camera.position.copy(eye);aim.copy(viewCenter);}
+            camera.lookAt(aim);skyDome.position.copy(camera.position);
+            const angle=Math.atan2(camera.position.x-aim.x,camera.position.z-aim.z);
+            cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
+            projectPins();
+        }
+        updateRain(dt);
+        // 開場前先讓顯示卡在背景把材質備好，畫面不會整個卡住；太久就直接畫
+        if(!ready && prepared && !warm){
+            warm=1; const go=()=>{ warm=2; };
+            try{renderer.compileAsync(scene,camera).then(go,go);}catch(e){go();}
+            setTimeout(go,15000);
+        }
+        if(ready || warm===2)renderer.render(scene,camera);
+        if(!ready && warm===2){
+'10'
+'black'
+'car'
+'car3'
+'dark'
+'glass'
+'grey'
+'group'
+'light'
+'matte'
+'mirror'
+'red'
+'steel'
+'white'
+'x'
+        const p=start+k*stride+j*4+c;
+        return buf[p]*(1-t)+buf[p+stride]*t;
+    });
+    const ratios=[2,3].map(c=>{
+        const a=slice(c).sort((a,b)=>a-b);
+        return a.at(-1)/a[Math.floor(a.length/2)];
+    });
+    assert(ratios.every(r=>r<=1.2));
+    let rear=255;
+    for(let j=0;j<Math.floor(4.8*64)*1024;j++)rear=Math.min(rear,buf[h.floorOffset+j*2]);
+    for(let l=0;l<Y;l++)for(let j=0;j<Math.floor(4.8*Z/16)*X;j++){
+        const p=start+l*stride+4*j;
+        rear=Math.min(rear,buf[p],buf[p+1]);
+    }
+    assert(rear>=128);
+    console.log('Rear minimum',rear,'lamp max/median',ratios.map(r=>r.toFixed(3)));
+    if(i===2){
+        const balcony=[3,8,13].map(x=>buf[h.floorOffset+2*(15*64*1024+x*64)+1]);
+        console.log('Balcony',balcony);
+        assert(balcony[1]>=Math.max(balcony[0],balcony[2]));
+    }
+
+    const v=values;
+    if(!(v.窗邊[0]>v.中央[0] && v.中央[0]>v.牆角[0] && v.桌下[0]<v.桌旁[0] && v.桌下[1]<v.桌旁[1])){
+        console.error(key,'明暗順序未通過');process.exitCode=1;
+    }
+}
+
+
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('light/pack.py',('H=4.6','H=3.45 if not i else 4.6'),('base=[0,','base=[-3.8,'),('sampling=(H/D,.125,.125)','sampling=(H/D,.125,.125) if i else (H/D,21.2/128,24/128)'),('    med=np.median',\"\"\"    if not i:
+        open_area[:34]=False
+        field[...,2:]+=.42*field[...,:2]
+    med=np.median\"\"\"),('    yy,xx=',\"\"\"    if not i:
+        norm[...,2:]=.54+.48*norm[...,2:]
+        norm[...,:2]=norm[...,2:]
+    yy,xx=\"\"\"),(\"    floor[...,1]=np.asarray(Image.open(root/f'night{i}.png'))/255.\", \"\"\"    if i:floor[...,1]=np.asarray(Image.open(root/f'night{i}.png'))/255.
+    else:
+        floor[...,1]=.32+(floor[...,1]-.32)*(1-shade)
+        floor[...,0]=floor[...,1]\"\"\"),('    fine=encode',\"\"\"    name=f'f{i}' if i else 'b1'
+    fine=encode\"\"\"),('        while True:',\"\"\"        if not i:h.update(key='B1',bounds=[[-4,20],[0,21.2],[0,H]],worldOrigin=[-12,base,-8],width=24,depth=21.2,fade=.05)
+        while True:\"\"\"),('1600000','(1600000 if i else 1300000)'),(\"(out/f'f{i}.light.gz')\",\"((out if i else root.parent.parent/'mat/build105/real')/f'{name}.light.gz')\"),(\"f'f{i}.json'\",\"f'{name}.json'\"),(\"pics/f'f{i}-\",\"pics/f'{name}-\"))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 275ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python light/pack.py 0; Get-Content ../mat/build105/surface.js -Encoding UTF8 | Select-Object -Last 104; (Get-Content ../mat/cafe/scene105.js)[199..216+354..362]; rg -n 'light\\(\\)|hemi|ambient|reflectInside|surface\\?\\.patch|splitMaterials' ../mat/cafe/scene105.js; Get-Content b1-real/src/cars.py | Select-String \"black|matte|dark|glass\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 2758ms:
+0 323354 26 [0.00127813 0.00343961 0.15037555 0.07584344] [235.0, 235.0]
+            .replace('#include <normal_fragment_maps>', '$&\n'+(detail ? project : '')+effects[kind]+(detail ? bump : ''));
+        if (kind === 'fabric' || kind === 'glass') {
+            const light = kind === 'fabric' ? 'diffuseColor.rgb*.024' : 'totalSpecular*.85';
+            s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
+                'outgoingLight += '+light+'*sfRim*sfStrength;\n$&');
+        }
+    }
+    function patch(m,kind) {
+        if (!m || !Object.prototype.hasOwnProperty.call(effects,kind)) return m;
+        let state = patched.get(m);
+        if (!state) {
+            const compile = m.onBeforeCompile, key = m.customProgramCacheKey;
+            // three 預設 key 讀 this.onBeforeCompile，先保留原始函式的指紋。
+            state = {source:String(compile)};
+            patched.set(m,state);
+            m.onBeforeCompile = function(s,...args) {
+                compile.call(this,s,...args);
+                inject(s,state.kind);
+            };
+            m.customProgramCacheKey = function(...args) {
+                return key.apply(this,args)+'|surface105-v1|'+state.kind+'|'+state.source;
+            };
+        }
+        if (state.kind !== kind) {
+            state.kind = kind;
+            if (kind === 'steel') m.defaultAttributeValues = Object.assign({},m.defaultAttributeValues,{grain105:[0,0,0]});
+            m.needsUpdate = true;
+        }
+        return m;
+    }
+    function extra(kitMat) {
+        const make = (name,base,r) => {
+            const m = new T.MeshStandardMaterial({color:kitMat[base].color,roughness:r});
+            m.name = name;
+            return patch(m,name === 'ceramic' ? name : 'fabric');
+        };
+        return {fabric:make('fabric','grey',.86),fabricDark:make('fabricDark','matte',.86),ceramic:make('ceramic','white',.55)};
+    }
+    // 切面材質完成複製後才掛上。分身沿用原型上的貼圖與共用 uniform。
+    function reflections(studio,materials) {
+        const active={value:0}, maps=new Map();
+        const {width,height}=studio.texture.image;
+        const finishes={
+            floor:['.20','.03+.42*sfGlance*sfGlance'],
+            white:['.18','.055+.15*sfEdgeLight'],
+            grey:['.26','.038+.10*sfEdgeLight'],
+            ceramic:['.125','.095+.24*sfEdgeLight'],
+            black:['.28','.04+.20*sfEdgeLight'],
+            screen:['.095','.045+.13*sfEdgeLight'],
+            steel:['.34','.50+.24*sfEdgeLight']
+        };
+        for (const m of new Set(materials)) {
+            if (m.envMap) maps.set(m,m.envMap);
+            const kind=m.name, finish=finishes[kind];
+            if (!finish) continue;
+            const compile=m.onBeforeCompile, key=m.customProgramCacheKey;
+            m.customProgramCacheKey=function(){return key.call(this)+'|studio105|'+kind;};
+            m.onBeforeCompile=function(s,gl) {
+                compile.call(this,s,gl);
+                Object.assign(s.uniforms,{sfActive:active,sfPower:studio.intensity,sfGain:strength,sfRoom:{value:studio.texture}});
+                // 無 envMap 的白材質只借用 r160 的 PMREM 解碼，不另加漫射環境光。
+                s.fragmentShader=s.fragmentShader.replace('#include <cube_uv_reflection_fragment>',`
+uniform sampler2D sfRoom;
+uniform float sfActive, sfPower, sfGain;
+#ifndef ENVMAP_TYPE_CUBE_UV
+    #define SF_LOCAL_UV
+    #define ENVMAP_TYPE_CUBE_UV
+    #define CUBEUV_TEXEL_WIDTH ${1/width}
+    #define CUBEUV_TEXEL_HEIGHT ${1/height}
+    #define CUBEUV_MAX_MIP ${Math.log2(height/4).toFixed(1)}
+#endif
+#include <cube_uv_reflection_fragment>
+#ifdef SF_LOCAL_UV
+    #undef ENVMAP_TYPE_CUBE_UV
+#endif`).replace('#include <opaque_fragment>',`
+if (sfActive > 0.) {
+    vec3 sfEye = normalize(vViewPosition);
+    float sfGlance = 1.-clamp(abs(dot(normal,sfEye)),0.,1.);
+    float sfEdgeLight = pow(sfGlance,3.);
+    vec3 sfRay = inverseTransformDirection(reflect(-sfEye,normal),viewMatrix);
+    ${kind==='steel' ? `
+    // 壓縮沿髮絲方向的角度變化，讓亮帶沿長軸延伸。
+    vec3 sfAxis = sfAcross.y*sfU + sfAcross.x*sfV;
+    sfRay = normalize(sfRay-.62*sfAxis*dot(sfAxis,sfRay));` : ''}
+    vec3 sfLight = textureCubeUV(sfRoom,sfRay,${finish[0]}).rgb;
+    float sfWeight = (${finish[1]})*sfGain;
+    ${kind==='steel' ? `
+    vec3 sfMetal = (.18*diffuseColor.rgb+.78*sfLight+.10*sfEdgeLight)*sfPower;
+    outgoingLight = mix(outgoingLight,min(sfMetal,vec3(1.)),sfWeight);` : `
+    vec3 sfBase = min(outgoingLight,vec3(1.));
+    vec3 sfShine = min(vec3(1.),.56*sfBase+sfLight*sfPower);
+    outgoingLight += sfWeight*(sfShine-sfBase);`}
+}
+#include <opaque_fragment>`);
+            };
+            m.needsUpdate=true;
+        }
+        return enabled=>{
+            active.value=enabled?1:0;
+            for (const [m,original] of maps) m.envMap=enabled?studio.texture:original;
+        };
+    }
+    return {patch,extra,reflections,set(value){if (Number.isFinite(value)) strength.value = Math.min(1,Math.max(0,value));}};
+};
+        scene.background.copy(sky).lerp(new T.Color('#4eb4f5'), daylightHaze); mist = w.fog;
+        // ?郊?湔?亦頂?銝挾憭拍征瞍詨惜嚗蝛粹????撟餌換蝝?璈??楛??瘚瘀?
+        const clearK = (1 - w.cloud * 0.82) * (1 - wetness * 0.85) * (1 - w.fog * 0.9);
+        const topClear = mix('#070d1f', '#1c6bd6', e).lerp(new T.Color('#2c255e'), gold * 0.85);
+        const midClear = mix('#101d3a', '#5ebbf8', e).lerp(new T.Color('#b85a82'), gold * 0.88);
+        const botClear = mix('#1b2c48', '#d6f0ff', e).lerp(new T.Color('#ff9d5c'), gold * 0.92);
+        skyU.top.value.copy(sky).lerp(topClear, 0.35 + 0.65 * clearK);
+        skyU.mid.value.copy(sky).lerp(midClear, 0.35 + 0.65 * clearK);
+        skyU.bot.value.copy(scene.fog.color).lerp(botClear, 0.45 * clearK);
+        skyU.sun.value.copy(sun.position).normalize();
+        skyU.glow.value.copy(mix('#fff6e0', '#ffaa5e', gold * 0.9));
+        skyU.glare.value = (0.35 + 0.65 * gold) * d * clearK;
+
+        const time = new Date(s.now + 288e5);
+        hour = time.getUTCHours() + time.getUTCMinutes()/60;
+        month = time.getUTCMonth();
+        real = cafeOpen(); open = crew?.live.shift.booted ? crew.live.shift.lit : real; night = s.dark; dark = 1-d; rain = w.rain;
+        tint.copy(mix('#93adb8','#ffffff',d));
+        if (glow) { const k = floor === 4 ? null : room();
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=2').then(() => { dirty = true; }); }
+            glow.show(k); }
+        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = real && open && !(room()==='F1' && !o.userData.fine)); }
+        for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
+        park.visible = n!==4;
+        backing.visible = !!room() && n!==4;
+        baseGround.visible = !!room();
+        lower.visible = n===2 || n===5;
+59:    const hemi = new T.HemisphereLight('#ffffff', '#e4e6ec', 1.5), sun = new T.DirectionalLight('#fffaf3', 2.0);
+63:    scene.add(hemi, sun);
+198:    function light() {
+201:        hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
+351:    const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
+358:        reflectInside?.(!!room() && n!==4);
+562:    quality();show(0);light();
+581:    function splitMaterials(){
+600:    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+601:    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+609:        if(shadows.done)splitMaterials();
+747:              .finally(()=>{splitMaterials();prepared=true;grace=2;});
+764:            if(crew.live.shift.lit!==open)light();
+
+        ring('black',0,0,0,r,r*.33,.104,48,'x',True)
+        ring('dark',s*.046,0,0,r*.607,.12,.014,32,'x')
+        rod('dark',(-.107,0,0),(.107,0,0),.066,32)
+        rod('dark',(-.21*s,0,0),(0,0,0),.043,16)
+    box('matte',0,0,2*(ax-.115),L+F-.24,.153,low,.034,3)
+            skin('dark', [[(s*(width(z)+dx),y+dy,z) for dx,dy in [(-.051,-.005),(-.002,-.005),(.003,.013),(-.051,.013)]
+] for z,y in arc])
+            pane3('glass',[[side(s,t,f) for f in np.linspace(0,1,6)] for t in [a,b]],(-s*.013,0,0))
+            tube(m if t in (0,1) else 'matte',[side(s,t,f) for f in [0,.5,1]],.036 if t in (0,1) else .026,10)
+        for f in (0,1):rod('dark',side(s,0,f),side(s,1,f),.024,10)
+            tube('dark',[(s*width(z),y0,z),(s*(width(z)+.003),low+.156,z),(s*(width(z)-.018),low+.056,z-.035)],.006,6)
+            if z<.4:box('dark',s*width(z+.143),z+.143,.021,.184,.032,y0-.057,.008,2)
+        box('dark',s*(W-.026),0,.048,1.94,.067,low+.008,.014)
+        rod('dark',(s*(cw+.012),base+.036,z),(s*(W+.062),base+.114,z),.024,10)
+        pane3('glass',[[wind(f,u) for u in np.linspace(-1,1,15)] for f in np.linspace(0,1,7)],(0,-.021,0))
+        box('matte',0,u,1.38,.81,.348,low,.035,2)
+        box('dark',0,-2.244,.012,.008,.78,1.034,0)
+            box('matte',0,0,.46,.493,.128,base-.106,.042,3)
+            box('dark',0,-.214,.447,.125,(roof-base)*.58,base-.037,.036,3,rot=RX(-.14))
+            box('dark',0,-.25,.258,.126,.123,base+(roof-base)*.5,.033,3)
+    box('dark',0,front-.21,1.48,.326,.114,base-.053,.027,3)
+    ring('black',-.41,base+.09,front-.424,.131,.016,.014,24)
+    rod('dark',(-.41,base+.09,front-.424),(-.41,base,front-.272),.032)
+        box('dark',0,z+sign*.023,W*1.47,.06,.043,low+.025,.012)
+            box('dark',0,z-.006,.01,.016,.56,.462,0)
+            box('dark',.105,z-.018,.151,.035,.032,.886,.007)
+            for off,thick,mat in [(0,.087,'dark'),(.014,.039,'light' if sign==1 else 'red')]:
+        box('dark',0,-1.08,1.37,.158,.293,1.07,.047,3)
+        for s in (-1,1):box('matte',s*.419,-1.07,.238,.143,.132,1.35,.035,3)
+        for s in (-1,1):box('dark',.57*s,-2,.04,.12,.091,.836,.008)
+    auto(1,'black',.93,2.25,2.28,.34,.86,[-1.36,1.38],[(-2.25,.625),(-2.15,.86),(-1.1,.82),(.75,.74),(1.26,.719),(1.5,.
+69),(1.78,.626),(2.28,.457)],(-1.75,-.75,.1,1,.774,1.16,.76))
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"from PIL import Image; import pathlib; a=Image.new('L',(960,424)); [a.paste(Image.open(p).resize((480,424)),(480*i,0)) for i,p in enumerate(sorted(pathlib.Path('light/out').glob('*/b1*日*')))];a.save('light/out/b1.png')\"; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-Object -Index (108..128+354..362+580..599); Get-Content ../mat/build105/surface.js -Encoding UTF8 | Select-String '"'^        '"\\w+:'; Get-Content b1-real/src/cars.py -First 28; Get-ChildItem ../mat/build105/*test* | Select-Object Name; rg -n 'dressCars|\\.material.name' ../mat/build105/life.js" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 457ms:
+    if (surface) {
+        Object.assign(kit.mat, surface.extra(kit.mat));
+        for (const [k, kind] of Object.entries({floor:'tile', wall:'paint', grey:'stone', cream:'stone', steel:'steel', black:'powder', matte:'powder', dark:'powder', glass:'glass'})) surface.patch(kit.mat[k], kind);
+    }
+    for (const [k, v] of Object.entries(ENV_BASE)) {
+        kit.mat[k].envMap = outdoor.mat[k].envMap = envRT.texture;
+        kit.mat[k].envMapIntensity = outdoor.mat[k].envMapIntensity = v;
+    }
+    const park = Park105(T, outdoor);
+    const shell = Shell105(T, kit);
+    const front = Front105(T, kit, outdoor, shell, park);
+    const inside = Inside105(T, kit), house = shell.R;
+    // 每層只建立一個 InstancedMesh；所有家具底面共用圓角柔邊著色器。
+    for (const [key, baseY] of [['F1',0], ['F2',5.5], ['F3',10.2]]) {
+        const source = inside[key]?.userData?.groundItems || [];
+        const items = source.filter(v => Math.abs(v.y-baseY)<.03 && v.w>.08 && v.d>.08);
+        if (!items.length) continue;
+        const geo = new T.PlaneGeometry(1,1), material = new T.ShaderMaterial({
+            transparent:true, depthWrite:false, depthTest:true, side:T.DoubleSide,
+            uniforms:{opacity105:{value:.22}},
+            vertexShader:'varying vec2 uv105; void main(){ uv105=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
+        const widening = byZoom && floor===0 && n===3;
+        const previous = wheelGoal ?? distance;
+        floor = n;
+        reflectInside?.(!!room() && n!==4);
+        if (!widening) {
+            reset();
+            if (byZoom && n===0) distance=Math.max(distance,previous);
+        }
+        for (const [key,g] of Object.entries(shell)) {
+    function splitMaterials(){
+        const owner=new Map(); shadows.done=true;
+        scene.traverse(o=>{
+            const m=o.material;
+            if(!m || Array.isArray(m) || !o.isMesh || m.userData.shadowOf)return;
+            if(m.transparent && m.side===T.DoubleSide)m.forceSinglePass=true;      // 玻璃是平板，一次畫完就好，不必正反各畫一遍
+            const kind=(o.isInstancedMesh?1:0)+(o.instanceColor?2:0);
+            if(!owner.has(m))owner.set(m,kind);
+            if(owner.get(m)===kind)return;
+            const key=m.uuid+kind;
+            if(!shadows.has(key)){
+                const c=Object.create(m);
+                Object.defineProperty(c,'id',{value:1e6+shadows.size});
+                c.uuid=T.MathUtils.generateUUID(); c.userData={...m.userData,shadowOf:m};
+                shadows.set(key,c);
+            }
+            o.material=shadows.get(key);
+        });
+    }
+    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+
+        tile:`
+        paint:grain('.0018','.32','.10','.018'),
+        stone:`
+        powder:rim + `
+        steel:`
+        fabric:rim + `
+        ceramic:`roughnessFactor = mix(roughnessFactor,.17,sfStrength);`,
+        glass:rim + `
+        bread:`
+# 頠瘝踹像??+z??Ｖ?摨蝮勗?雿蔭????撖研?
+def wheel(x,z,r,s):
+    h=r+.012
+    with place(x,z,h):
+        ring('black',0,0,0,r,r*.33,.104,48,'x',True)
+        ring('grey',s*.098,0,0,r*.827,.009,.006,32,'x')
+        ring('steel',0,0,0,r*.68,.019,.105,36,'x')
+        ring('dark',s*.046,0,0,r*.607,.12,.014,32,'x')
+        rod('dark',(-.107,0,0),(.107,0,0),.066,32)
+        rod('steel',(s*.101,0,0),(s*.114,0,0),.048,24)
+        for i in range(7):
+            a=i*2*pi/7
+            def spoke(d,w,t):return (s*t,d*cos(a)-w*sin(a),d*sin(a)+w*cos(a))
+            skin('steel',[[spoke(d,u+w,t) for w,t in [(-b,.071),(b,.071),(b,.103),(-b,.103)]] for d,b,u in [(.045,.022,0),(.145,.016,.017),(r*.65,.027,.007)]])
+            rod('grey',spoke(.056,0,.103),spoke(.056,0,.112),.006,8)
+        rod('dark',(-.21*s,0,0),(0,0,0),.043,16)
+def auto(k,m,W,L,F,r,ax,centers,profile,cabin):
+    start=len(OB)
+    L-=.053
+    F-=.053
+    rear,rt,ft,front,base,roof,cw=cabin
+    low=[.2,.28,.26][k-1]
+    def height(z):return float(np.interp(z,*zip(*profile)))
+    def width(z):
+        end=max(0,(z-F+.41)/.41,(-L+.35-z)/.35)
+        return W-.105*end**2-.006*(1+cos(z*2.24))
+    def arch(z):
+        d=min(abs(z-u) for u in centers)
+
+Name : cleaner-test.cjs
+
+
+Name : kitchen-test.cjs
+
+
+Name : life-test.cjs
+
+
+Name : road-test.cjs
+
+
+Name : seed-test.cjs
+
+
+Name : shift-test.cjs
+
+
+Name : studio-test.cjs
+
+
+Name : surface-test.cjs
+
+
+Name : walk-test.cjs
+
+
+Name : work-test.cjs
+
+119:    const dressCars = list => fleet.forEach((f, i) => {
+120:        const ms = f.pool.meshes, keep = ms.filter(m => m.material.name === 'footShade'); if (!list[i].length) return;
+513:    return {root, staffRoot, dressCars, garage, update, walkers, cars, flocks, slots, due, useLook(f) { look = f; }, roads:{BUS, JOBS}};
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path light/out/b1.png).Path' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 216ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\light\out\b1.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../mat/build105/life.js | Select-Object -Index (119..130); rg -n 'ENV_BASE|studio =|room =|shadowMap|hemi\\.' ../mat/cafe/scene105.js; Get-Content light/check.mjs -Encoding UTF8 | Select-Object -Index (40..56); Get-Content ../mat/build105/surface.js -Encoding UTF8 -First 62; Get-ChildItem ../mat/build105/real/*b1*; rg -n 'white|steel|black' b1-real/src/equip.py | Select-Object -Last 18; rg -n 'floor|stone|glass' ../mat/build105/kit.js | Select-Object -First 10" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 331ms:
+        const ms = f.pool.meshes, keep = ms.filter(m => m.material.name === 'footShade'); if (!list[i].length) return;
+        for (const m of ms) if (!keep.includes(m)) { m.removeFromParent(); m.geometry.dispose(); }
+        ms.splice(0, ms.length, ...keep, ...list[i].map(([g, mat]) => { const m = new T.InstancedMesh(g, mat, 1); m.name = f.name; m.frustumCulled = false; m.receiveShadow = !mat.transparent; if (mat.transparent) m.renderOrder = 1; staffRoot.add(m); return m; }));
+    });
+    // ?⊿?擃漲嚗撠?4 ?砍偕頛楨嚗? shell.js ??Ｗ?銝蝯摮?
+    const DROP = 3.8, RAMP = [[0, 0], [4, DROP/12], [24, DROP*11/12], [28, DROP]];
+    const depth = z => { const s = -8 - z; if (s <= 0) return -DROP; for (let i = 1; i < 4; i++) if (s < RAMP[i][0]) { const [a, h] = RAMP[i - 1], [b, u] = RAMP[i]; return h + (u - h)*(s - a)/(b - a) - DROP; } return 0; };
+
+    /* ---------- 頝舐? ---------- */
+    const ring = (r, a, b, step = 3) => { const n = Math.max(1, Math.ceil(Math.abs(b - a)/step)); return Array.from({length:n + 1}, (_, i) => { const d = (a + (b - a)*i/n)*D; return [r*Math.sin(d), r*Math.cos(d)]; }); };
+    const arc = (cx, cz, r, a, b, step = 9) => ring(r, a, b, step).map(([x, z]) => [cx + x, cz + z]);
+    // ????閫耨??撘改?蝚砌??摮頧???
+52:    const studio = window.Studio105 ? window.Studio105(T,renderer) : null;
+54:    renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+73:    const ENV_BASE = { steel: .42, mirror: .9, glass: .5, water: .5, black: .35, screen: .35 };
+113:    for (const [k, v] of Object.entries(ENV_BASE)) {
+201:        hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
+254:        for (const [k, v] of Object.entries(ENV_BASE)) {
+258:        for (const m of walls.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * inEnv;
+259:        for (const m of garage.values()) if (ENV_BASE[m.name]) m.envMapIntensity = ENV_BASE[m.name] * b1Env;
+265:        renderer.shadowMap.needsUpdate = true;
+270:    const room = () => names[floor];
+347:    for (const m of [...walls.values(), ...garage.values()]) if (ENV_BASE[m.name]) {
+349:        m.envMapIntensity = ENV_BASE[m.name];
+384:        renderer.shadowMap.needsUpdate = true;
+554:        renderer.shadowMap.enabled=sun.castShadow=level<3;
+555:        renderer.shadowMap.autoUpdate=false;
+556:        renderer.shadowMap.needsUpdate=true;
+772:            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=true;}
+for(let i=1;i<=3;i++){
+    const key='F'+i;
+    const file=readFileSync(new URL('./out/f'+i+'.light.gz',import.meta.url));
+    assert(file.length<=1600000);
+    const buf=gunzipSync(file),start=4+buf.readUInt32LE();
+    const h=JSON.parse(buf.subarray(4,start));
+    assert.equal(h.key,key);assert.equal(h.version,1);
+    assert.equal(h.base,[0,0,5.5,10.2][i]);
+    assert.equal(h.height,i===1?4.6:4.35);
+    const [X,Z,Y]=h.size;
+    assert(X>=96 && X<=128 && Z>=96 && Z<=128 && Y>=24 && Y<=36);
+    assert.deepEqual(h.floorSize,[1024,1024]);
+    assert.deepEqual(h.rgba,['dayUp','daySide','lampUp','lampSide']);
+    assert.deepEqual(h.floorRG,['dayUp','lampUp']);
+    assert.equal(h.floorOffset,start+4*X*Z*Y);
+    assert.equal(buf.length,h.floorOffset+2097152);
+    assert(buf.subarray(start).every(x=>x>=64));
+// 靜態店內材質。先接原有磚縫、髮絲紋或商品頂點色，再加細節。
+window.Surface105 = function (T) {
+    const strength = {value:1}, patched = new WeakMap();
+    const common = `
+varying vec3 sfWorld;
+uniform float sfStrength;
+float sfHash(vec2 p) {
+    vec3 a = fract(p.xyx * vec3(.1031,.103,.0973));
+    a += dot(a, a.yzx + 33.33);
+    return fract((a.x+a.y)*a.z);
+}
+float sfFade(vec2 p) {
+    vec2 w = fwidth(p);
+    return 1. - smoothstep(.18,.5,max(w.x,w.y));
+}`;
+    // 投影基底也用於把斜率轉回視角座標。
+    const project = `
+vec3 sfN = inverseTransformDirection(normal,viewMatrix);
+vec3 sfA = abs(sfN);
+bool sfY = sfA.y >= max(sfA.x,sfA.z);
+bool sfX = !sfY && sfA.x >= sfA.z;
+vec3 sfU = sfX ? vec3(0,0,1) : vec3(1,0,0);
+vec3 sfV = sfY ? vec3(0,0,1) : vec3(0,1,0);
+vec2 sfP = vec2(dot(sfWorld,sfU),dot(sfWorld,sfV));
+vec2 sfSlope = vec2(0.);
+float sfS = sfStrength;`;
+    const bump = `
+normal = normalize(normal + mat3(viewMatrix)*(sfU*sfSlope.x + sfV*sfSlope.y));`;
+    const rim = `
+float sfRim = pow(1. - min(1.,abs(dot(normal,normalize(vViewPosition)))),4.); `;
+    function grain(size,amount,rough,tint) {
+        return `
+vec2 sfCell = sfP / ${size};
+float sfF = sfFade(sfCell)*sfS;
+vec2 sfId = floor(sfCell);
+float sfRand = sfHash(sfId);
+vec2 sfD = fract(sfCell)-.5 + .34*(vec2(sfRand,sfHash(sfId+23.))-.5);
+float sfDot = max(0.,1.-5.*dot(sfD,sfD));
+float sfG = sfF*sfDot*(sfRand-.5);
+sfSlope = sfD * sfG * ${amount};
+roughnessFactor += sfG * ${rough};
+diffuseColor.rgb *= 1. + sfG * ${tint};`;
+    }
+    const effects = {
+        tile:`
+vec2 sfTile = sfP/1.2;
+vec2 sfDist = (fract(sfTile+.5)-.5)*1.2;
+vec2 sfEdge = 1.-smoothstep(vec2(.002),vec2(.006),abs(sfDist));
+sfSlope = -sign(sfDist)*sfEdge*.065*sfS*sfFade(sfP/.012);
+roughnessFactor += (sfHash(floor(sfTile))-.5)*.032*sfS*sfFade(sfTile)*sfFade(sfP/.20);`,
+        paint:grain('.0018','.32','.10','.018'),
+        stone:`
+sfS *= smoothstep(.92,.99,sfN.y) * step(.79,sfHash(floor(sfP/.003)+7.));` + grain('.003','.24','.15','.052'),
+        powder:rim + `
+roughnessFactor -= sfRim*.13*sfS;` + grain('.0013','.38','.12','.016'),
+        steel:`
+vec2 sfRank = vec2(dot(sfRanks,sfU),dot(sfRanks,sfV));
+vec2 sfAcross = sfRank.x >= sfRank.y ? vec2(0,1) : vec2(1,0);
+float sfLine = dot(sfAcross,sfP)*500.;
+float sfBrush = (sfHash(vec2(floor(sfLine),3.))-.5)*sfFade(vec2(sfLine))*sfS;
+sfSlope = sfAcross*.045*sfBrush;
+roughnessFactor += .16*sfBrush;`,
+
+
+    目錄: C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\mat\bui
+    ld105\real
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026/12/31  下午 02:17         323354 b1.light.gz                                                          
+-a----        2026/12/31  下午 01:53        1697287 b1n.bin.gz                                                           
+177:            for y in (.948,1.226):box('steel',u,d/2+.016,.018,.014,.016,y,0)
+181:    for i in range(76):box('white',17.58,5.75+i*.1,.06,.06,2.3,0,.003,1)
+184:    for y in (0,2.26):box('white',17.63,9.525,.04,7.65,.04,y,.002)
+185:    for i in range(6):box('white',17.63,5.725+i*1.52,.04,.044,2.3,0,.002)
+190:        box('steel',18.65,14.8,1.8,2.28,.06,y,.004)
+194:                    ring('black',0,.13,0,.34,.15,.13,36,'y',True)
+196:                    ring('steel',0,.142,0,.194,.023,.133,32,'y')
+199:                        with place(0,0,0,i*pi/3):box('steel',.145,0,.076,.042,.042,.227,.003,1)
+202:        box('steel',0,.05,2.3,1.8,.07,.86,.008)
+206:            box('black',0,.855,2.19,.012,.036,h+.114,0)
+207:            box('steel',0,.888,2.2,.024,.012,h+.138,.003)
+212:                    rod('black',(0,.045,-.032),(0,.045,.032),.045,20)
+213:                    rod('steel',(0,.045,-.036),(0,.045,.036),.021,12)
+216:    for a,b,c,d in [(2.7,4.93,2.95,5.07),(15.28,5.53,15.65,5.94),(-.27,20.34,-.13,20.8),(15.98,20.34,16.37,20.46)]:block('steel',a,b,c,d,.36,.33,.004)
+220:            box('white',0,.073,.075,.012,.13,.97,.002)
+221:            for s in (-1,1):box('white',s*.127,0,.013,.19,.58,.785,.003,1)
+222:            box('white',0,0,.267,.19,.017,1.365,.003)
+223:    box('black',5.65,5.6,.35,.06,.34,1.78,.015,3)
+8:        white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
+9:        glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
+11:        asphalt: M(0x55585e, .95), parking: M(0x55575a, .98), paving: M(0xe9e6df, .9), curb: M(0xcfd1d3, .9), tactile: M(0xe3b341, .8), turf: M(0x74ad55, 1), lineW: M(0xffffff, .8), lineY: M(0xe8b92d, .8), stone: M(0x9da1a3, .95), grass: M(0x7fbf5a, 1), grass2: M(0x68ab4d, 1), hedge: M(0x3d7f43, 1), leaf: M(0x4f9a4c, 1), leaf2: M(0x7bb553, 1), leaf3: M(0x2f7049, 1), trunk: M(0x7a6250, 1), soil: M(0x6b5140, 1), flowerP: M(0xf2a9c0, .9), flowerW: M(0xffffff, .9), orange: M(0xf0902f, .8), water: M(0xffffff, .29, 0), deck: M(0xdfe1e4, .85), blue: M(0x2b66c9, .7)
+64:    ['asphalt','parking','paving','deck','curb','stone','tactile','grass','grass2','turf'].forEach(key => {
+78:                float grain = (hash105(floor(p * 7.0))-.5) * (1.0-smoothstep(.08,.24,aa));
+79:                float fine = (hash105(floor(p * 23.0))-.5) * (1.0-smoothstep(.025,.07,aa));
+89:                ${key === 'parking' ? `float pore = (hash105(floor(p * 4.5))-.5) * (1.0-smoothstep(.12,.32,aa)); diffuseColor.rgb *= 1.0 + fade*(pore*.10 + fine*.05);` : ''}
+91:                    vec2 tile = p / vec2(1.2,.6); float row = floor(tile.y);
+104:                ${key === 'curb' || key === 'stone' ? `diffuseColor.rgb *= 1.0 + fade*(grain-.5)*.035;` : ''}
+122:            float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('light/pack.py',('.54+.48*norm','.32+.60*norm'))
+edit('light/bake.py',(\"    if max(o.dimensions)\", \"\"\"    if not i and o.get('item')=='02' and o.dimensions.z<.015 and o.matrix_world.translation.z>0:continue
+    if max(o.dimensions)\"\"\"))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 276ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P light/bake.py -- 0; python light/sky.py 0; python light/pack.py 0" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 9369ms:
+00:01.516  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\b1-real\out\b1.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+b'NVIDIA GeForce RTX 4070 Ti SUPER'
+Could not open file: C:\Users\范漢雲\AppData\Local\Temp\dep-0acbc1.d
+0 [0.00475341 0.00438786 0.0763476  0.01819377] 0.06318947120949074
+0 349274 26 [0.00127813 0.00343961 0.15037555 0.07584344] [203.0, 203.0]
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import gzip,json,struct; b=gzip.open('../mat/build105/real/b1n.bin.gz').read(); print([(d['g'],d['m'],d['ni'],[round(x,2) for x in d['lo']]) for d in json.loads(b[4:4+struct.unpack('<I',b[:4])[0]])])\"; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-Object -Index (196..204+265..271+547..562); Get-Content ../mat/build105/studio.js -Tail 15; Get-Content light/check.mjs -Encoding UTF8 | Select-Object -Index (57..64); Get-Content b1-real/src/cars.py | Select-Object -Index (28..43); rg -n 'function ring' b1-real/src/*.py" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 391ms:
+[('shell', 'wall', 11004, [-12.0, -3.86, -8.0]), ('shell', 'steel', 77556, [-12.01, -4.15, -8.01]), ('shell', 'grey', 9012, [-12.01, -3.88, -8.01]), ('shell', 'white', 5376, [-7.61, -3.8, -7.84]), ('shell', 'dark', 18192, [-8.01, -4.15, -7.54]), ('shell', 'floor', 9576, [-12.0, -4.15, -8.0]), ('inside', 'dark', 64944, [-11.52, -3.8, -2.94]), ('inside', 'white', 36924, [-11.55, -3.8, -3.12]), ('inside', 'steel', 130272, [-11.53, -3.8, -3.11]), ('inside', 'screen', 1620, [-6.46, -2.9, 12.51]), ('inside', 'grey', 22704, [-10.75, -3.74, -2.38]), ('inside', 'black', 120948, [-11.45, -3.8, -3.02]), ('inside', 'light', 1656, [-10.04, -3.12, -1.86]), ('inside', 'red', 13464, [-11.33, -3.48, -3.09]), ('inside', 'mirror', 3888, [-10.24, -2.69, -2.12]), ('car1', 'black', 33444, [-1.09, 0.01, -2.24]), ('car1', 'grey', 6720, [-0.97, 0.07, -2.24]), ('car1', 'steel', 6240, [-0.97, 0.12, -1.59]), ('car1', 'dark', 16644, [-1.0, 0.15, -2.25]), ('car1', 'matte', 3276, [-0.82, 0.2, -2.09]), ('car1', 'glass', 3024, [-0.8, 0.75, -1.79]), ('car1', 'mirror', 648, [-1.07, 0.87, 0.71]), ('car1', 'light', 408, [-0.81, 0.37, 2.17]), ('car1', 'red', 408, [-0.81, 0.64, -2.24]), ('car2', 'black', 9792, [-1.0, 0.01, -1.83]), ('car2', 'grey', 6720, [-1.01, 0.08, -2.41]), ('car2', 'steel', 6240, [-1.01, 0.13, -1.71]), ('car2', 'dark', 17760, [-1.04, 0.16, -2.42]), ('car2', 'white', 22752, [-1.13, 0.28, -2.41]), ('car2', 'matte', 5340, [-0.91, 0.28, -2.24]), ('car2', 'glass', 3288, [-0.89, 1.02, -2.35]), ('car2', 'mirror', 648, [-1.11, 1.14, 1.06]), ('car2', 'light', 408, [-0.84, 0.66, 2.29]), ('car2', 'red', 408, [-0.84, 0.92, -2.41]), ('car3', 'black', 9792, [-0.96, 0.01, -1.74]), ('car3', 'grey', 6792, [-0.97, 0.07, -2.24]), ('car3', 'steel', 6240, [-0.97, 0.12, -1.63]), ('car3', 'dark', 16392, [-1.0, 0.15, -2.25]), ('car3', 'white', 24864, [-1.08, 0.26, -2.24]), ('car3', 'matte', 4212, [-0.93, 0.26, -2.08]), ('car3', 'glass', 3288, [-0.9, 1.02, 0.15]), ('car3', 'mirror', 648, [-1.06, 1.14, 1.46]), ('car3', 'light', 408, [-0.8, 0.63, 2.14]), ('car3', 'red', 408, [-0.8, 0.92, -2.24])]
+    const tint = new T.Color();
+    function light() {
+        const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
+        skin105.value.setRGB(.21,.23,.27).lerp(tint.setRGB(1,.98,.95),d).multiplyScalar(1-.24*gray-.08*wetness);
+        hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
+        const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
+        if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
+        else { sun.position.set(14,26,20); sun.intensity=.45*(1-.5*w.cloud); sun.color.set('#9fb4e0'); }
+        const e = Math.sqrt(d), sky = mix('#101a2c', '#eaf0f8', e).lerp(mix('#10141d', '#c9ced6', e), w.cloud * 0.9).lerp(mix('#0a0b10', '#aeb5c0', e), wetness * 0.8).lerp(new T.Color('#ffcdb0'), gold * 0.7); // 沿用原有霧與背景，天氣更新時才算晴空偏色。夜雨、濃霧維持原色。
+    }
+    const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
+    const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
+    let az, el, distance, base, wheelGoal=null, frames = 0, elapsed = 0, grace = 2, locked=0;
+    const room = () => names[floor];
+    const crewFloors = [0,1,2,0,'B1',3];
+    let floorFit = 0;
+        dirty=true;
+        offset();
+        camera.updateProjectionMatrix();
+    }
+    function quality(){
+        document.body.dataset.level=level;
+        renderer.shadowMap.enabled=sun.castShadow=level<3;
+        renderer.shadowMap.autoUpdate=false;
+        renderer.shadowMap.needsUpdate=true;
+        sun.shadow.map?.dispose(); sun.shadow.map=null;
+        sun.shadow.mapSize.setScalar(LEVEL[level].map);
+        size();
+    }
+    addEventListener('resize',size,on);
+    quality();show(0);light();
+    function focus(k){
+    panel(0,2.7,-7.9,11,.6,.96);
+    const gen = new T.PMREMGenerator(renderer);
+    let target;
+    try { target=gen.fromScene(room,0,.1,32); }
+    finally {
+        gen.dispose();
+        plane.dispose();
+        for (const m of materials.values()) m.dispose();
+    }
+    const intensity={value:1};
+    return {texture:target.texture,intensity,
+        set({day,lamp}) { intensity.value=day+(1-day)*(lamp > 0 ? .6 : .12); },
+        dispose(){target.dispose();}
+    };
+};
+    light.show(key);assert.equal(u.cdAmount.value,0);
+    assert(await light.load(key,'data:application/gzip;base64,'+file.toString('base64')));
+    light.set({day:3,lamp:1,strength:.8});
+    assert.deepEqual(u.cdWeights.value.toArray(),[.75,.25]);
+    assert.equal(u.cdAmount.value,.8);
+    assert.equal(u.cdVolume.value.image.depth,Y);
+    assert.equal(u.cdFloor.value.format,T.RGFormat);
+    light.set({strength:0});assert.equal(u.cdAmount.value,0);
+        R=r+.033
+        return low if d>R else r+.012+math.sqrt(max(0,R*R-d*d))
+    positions=list(np.linspace(-L,F,36))+[p[0] for p in profile if -L<p[0]<F]
+    for u in centers:
+        for s in (-1,1):
+            wheel(ax*s,u,r,s)
+        R=r+.033
+        positions.extend(u+R*cos(a) for a in np.linspace(0,pi,27))
+        positions.extend([u-R-.02,u+R+.02])
+    sections=[]
+    for z in sorted(set(round(float(v),6) for v in positions)):
+        b=arch(z)
+        h=max(height(z),b+.038)
+        w=width(z)
+        def pt(u,v):
+            # 頛芣?芣韏瑕椰?喟蕉?選?銝剝?撘????萵??摨艾?
+rg: b1-real/src/*.py: IO error for operation on b1-real/src/*.py: 檔案名稱、目錄名稱或磁碟區標籤語法錯誤。 (os error 123)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'compileAsync' f1-real/page/three.js -o; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-Object -Index (224..238); Get-Content ../mat/build105/surface.js -Encoding UTF8 | Select-Object -Index (76..100); python -c \"from PIL import Image; import pathlib; a=Image.new('L',(960,424)); [a.paste(Image.open(p).resize((480,424)),(480*i,0)) for i,p in enumerate(sorted(pathlib.Path('light/out').glob('*/b1*日*')))];a.save('light/out/b1.png')\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 428ms:
+compileAsync
+        tint.copy(mix('#93adb8','#ffffff',d));
+        world?.alps.month(month);
+        stock.forEach(o => o.visible = real && open && !(fine && room()==='F1' && !o.userData.fine));
+        kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
+        kit.mat.lightWarm.emissiveIntensity = open ? 1.3 : .05;
+        outdoor.mat.light.emissiveIntensity = 2*dark;
+        outdoor.mat.asphalt.roughness = 1-.6*wetness;
+        wind=w.wind || 0;
+        dirty=true;
+        sun.position.setLength(125);
+        if(calm) world?.alps.run(0,night,tint,dark,0);
+        for (const [m,c] of wet) m.color.copy(c).multiplyScalar(1-.28*wetness);
+        for (const m of roofLights.values()) m.emissiveIntensity=1.6*dark;
+        kit.mat.screen.emissiveIntensity=open ? .5 : .02;
+        if (kit.mat.menu) kit.mat.menu.emissiveIntensity=open ? .95 : 0;
+        bread:`
+#ifdef USE_COLOR
+vec3 sfC = vColor.rgb;
+float sfCrust = smoothstep(.045,.17,sfC.r-sfC.g)*smoothstep(.025,.105,sfC.g-sfC.b);
+float sfCream = smoothstep(.48,.76,sfC.g)*smoothstep(.38,.65,sfC.b);
+roughnessFactor = mix(roughnessFactor,.37,sfCream*sfS);
+sfS *= sfCrust;
+roughnessFactor = mix(roughnessFactor,.51,sfS);
+` + grain('.0026','.55','.18','.048') + `
+#endif`
+    };
+    function inject(s,kind) {
+        const steel = kind === 'steel', detail = kind !== 'glass' && kind !== 'ceramic';
+        const vars = steel ? '\nvarying vec3 sfRanks;' : '';
+        s.uniforms.sfStrength = strength;
+        s.vertexShader = s.vertexShader.replace('#include <common>', '$&\nvarying vec3 sfWorld;' + vars +
+            (steel ? '\nattribute vec3 grain105;' : ''))
+            .replace('#include <worldpos_vertex>', `$&
+vec4 sfPos = vec4(transformed,1.);
+#ifdef USE_INSTANCING
+sfPos = instanceMatrix*sfPos;
+#endif
+sfWorld = (modelMatrix*sfPos).xyz;
+${steel ? 'sfRanks = grain105;' : ''}`);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '$&\n'+common+vars)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path light/out/b1.png).Path' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 199ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\light\out\b1.png
+
+codex
+第一版地板圖把白色車格線也算成了遮光物，線旁出現一圈暗邊。我會排除標線再烘一次。黑車的車身和輪胎也共用同一份黑色材質，會分開處理，讓車漆有反光、輪胎保持霧面。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('light/bake.py',(\"o.dimensions.z<.015 and o.matrix_world.translation.z>0\",\"o.dimensions.z<.015 and min((o.matrix_world@Vector(v)).z for v in o.bound_box)>.006\"))
+edit('../mat/build105/light3d.js',('        cdAmount:',\"\"\"        cdOrigin:{value:new T.Vector2()}, cdSpan:{value:new T.Vector2()}, cdFade:{value:.05},
+        cdAmount:\"\"\"),('if (entry) u.cdBounds.value.set(entry.base, entry.height);',\"\"\"if (entry) {
+            u.cdBounds.value.set(entry.base,entry.height);
+            u.cdOrigin.value.set(entry.x0,entry.z0);
+            u.cdSpan.value.set(entry.width,entry.depth);
+            u.cdFade.value=entry.fade;
+        }\"\"\"),('            const volume =',\"\"\"            const [x0,,z0]=h.worldOrigin || [-8,h.base,-8];
+            const {width=16,depth=16,fade=.05}=h;
+            if ("'![x0,z0,width,depth,fade].every(Number.isFinite) || Math.min(width,depth,fade)<=0) return false;
+            const volume ="""),('"'cache.set(key,{volume','cache.set(key,{x0,z0,width,depth,fade,volume'),('uniform vec2 cdBounds, cdWeights;', 'uniform vec2 cdBounds, cdWeights, cdOrigin, cdSpan;\\n                uniform float cdFade;'),('+ vec3(8.,8.,-cdBounds.x)','- vec3(cdOrigin,cdBounds.x)'),('vec3(16.,16.,','vec3(cdSpan,'),('cdLocal.xy/16.','cdLocal.xy/cdSpan'),('cdLocal.z+.05*cdTop','cdLocal.z+cdFade*cdTop'),('smoothstep(0.,.05,cdBorder)','smoothstep(0.,cdFade,cdBorder)'))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 286ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P light/bake.py -- 0; python light/sky.py 0; python light/pack.py 0; node -e \"const t=require('./f1-real/page/three.js');console.log(t.REVISION,t.WebGLRenderer.toString().split('compileAsync')[1].slice(0,360))\"; Get-Content ../mat/build105/kit.js -Encoding UTF8 -First 9; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-String 'floor =|floor=|quality\\(' | Select-Object -First 12" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 9866ms:
+00:01.531  blend            | Read blend: "C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\b1-real\out\b1.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+b'NVIDIA GeForce RTX 4070 Ti SUPER'
+Could not open file: C:\Users\范漢雲\AppData\Local\Temp\dep-9e6077.d
+0 [0.00475397 0.00438937 0.07638136 0.01820274] 0.06235306351273148
+0 332613 26 [0.00130207 0.00353948 0.15008254 0.07567685] [204.0, 204.0]
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+160 =function(t,e,n=null){const i=this.compile(t,e,n);return new Promise((e=>{function n(){i.forEach((function(t){mt.get(t).currentProgram.isReady()&&i.delete(t)})),0!==i.size?setTimeout(n,10):e(t)}null!==ht.get("KHR_parallel_shader_compile")?n():setTimeout(n,10)}))};let Xt=null;function jt(){Yt.stop()}function qt(){Yt.start()}const Yt=new _r;function Zt(t,e,n,i
+/* 105 新店、新園區共用工具。單位公尺，店中心在原點，+x 右、+z 店前面、+y 上，1 樓地面 y=0。
+   const k = Kit105(THREE); const b = k.builder('名字'); b.box(...); const group = b.done();
+   同材質的零件會自動合成一個，重複的東西用 b.many，畫面才會順。不要自己 new Mesh，也不要自己做材質。 */
+window.Kit105 = function (T) {
+    const M = (c, r, m, x) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m || 0 }, x));
+    const lit = (c, i) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: .5 });
+    const mat = {
+        white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x17181b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror: M(0xe8ecef, .05, 1),
+        glass: M(0xcfe8ee, .05, 0, { transparent: true, opacity: .2, depthWrite: false, side: 2 }), frost: M(0xeaf2f4, .6, 0, { transparent: true, opacity: .72 }), screen: lit(0x1b2a30, .5), light: lit(0xffffff, 1.6), lightCyan: lit(0x3CCFD3, 1), lightWarm: lit(0xffd9a8, 1.6), green: M(0x22915a, .6), red: M(0xd8343a, .5),
+
+    let fine = null, more = null, world, loading, crew, floor = 0, night, open, real, hour, month, dark, rain;
+        az = floor === 3 ? .52 : 0;
+        el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .34 : .12;
+        target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : 0);
+        distance = floor===3 ? 720 : 66*base;
+            const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
+        const widening = byZoom && floor===0 && n===3;
+        floor = n;
+        if (glow) { const k = floor === 4 ? null : room();
+            else if (floor===0 && next>=145*base) cafeGo(3);
+        const r=Math.hypot(target.x,target.z), limit=room()?11:floor===3?450:85;
+    function quality(){
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../mat/build105/kit.js -Encoding UTF8 | Select-Object -Index (12..29); Get-Content ../mat/build105/studio.js -First 24; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-Object -Index (362..365); rg 'wheel|ring\\(' b1-real/src/cars.py | Select-Object -Last 6; Get-Content light/check.mjs -Encoding UTF8 | Select-Object -Index (65..70); git -C ../mat status --short | Select-Object -First 15" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 320ms:
+    mat.footShade = new T.MeshBasicMaterial({color:0x151820, transparent:true, opacity:.14, depthWrite:false});
+    // 人物共用材質副本，以每個實例的覆蓋率淡出，保留原尺寸與深度遮擋。
+    const fading = new Map();
+    function fadeInstances(mesh, cap) {
+        const source = mesh.material;
+        if (!fading.has(source)) {
+            const m = source.clone();
+            m.onBeforeCompile = shader => {
+                shader.vertexShader = 'attribute float visibility105; varying float alpha105;\n' +
+                    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nalpha105 = visibility105;');
+                shader.fragmentShader = 'varying float alpha105;\n' +
+                    shader.fragmentShader.replace('#include <opaque_fragment>', `
+                        if (alpha105 < 1. && fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))) >= alpha105) discard;
+                        #include <opaque_fragment>`);
+            };
+            fading.set(source, m);
+        }
+        mesh.material = fading.get(source);
+// 銝撘萇??找漁摨衣?摨????Z ?臬??ｇ?蝒???????撅祈憚撱?
+window.Studio105 = function(T,renderer) {
+    const room = new T.Scene(), plane = new T.PlaneGeometry(), materials = new Map();
+    room.background = new T.Color(.12,.13,.15);
+    function panel(x,y,z,w,h,level,axis) {
+        if (!materials.has(level)) materials.set(level,new T.MeshBasicMaterial({
+            color:new T.Color(level,level,level),side:T.DoubleSide,toneMapped:false
+        }));
+        const p = new T.Mesh(plane,materials.get(level));
+        p.position.set(x,y,z);
+        if (axis==='x') p.rotation.y=Math.PI/2;
+        if (axis==='y') p.rotation.x=Math.PI/2;
+        p.scale.set(w,h,1);
+        room.add(p);
+    }
+    panel(0,4,0,16,16,.51,'y');
+    panel(0,-2,0,16,16,.16,'y');
+    for (const z of [-5,-1,3,6]) panel(0,3.95,z,12,.52,1,'y');
+    panel(0,1,8,14,5.8,.98);
+    for (const x of [-5,-1.7,1.7,5]) panel(x,1,7.94,.35,6,.035);
+    for (const sign of [-1,1]) {
+        panel(sign*8,1,1,10,5,.84,'x');
+        panel(sign*7.94,1,2,.55,6,.045,'x');
+        panel(sign*4,1,-8,3,5,.42);
+        for (const [key,g] of Object.entries(shell)) {
+            if (key==='car') continue;
+            g.visible = room() ? key===room() || key==='surface' : key!=='B1';
+            g.traverse(o => { if(o.name==='ceiling') o.visible = key!==room() && !(key==='surface' && n===4); });
+        ring('black',0,0,0,r,r*.33,.104,48,'x',True)
+        ring('grey',s*.098,0,0,r*.827,.009,.006,32,'x')
+        ring('steel',0,0,0,r*.68,.019,.105,36,'x')
+        ring('dark',s*.046,0,0,r*.607,.12,.014,32,'x')
+            wheel(ax*s,u,r,s)
+    ring('black',-.41,base+.09,front-.424,.131,.016,.014,24)
+    light.show(null);light.set({strength:1});assert.equal(u.cdAmount.value,0);
+    const [tx,tz,ax,az]=tables[i];
+    const points={窗邊:i===2?[6.6,12.95]:[8,14],中央:i===1?[8,9.5]:[8,8],牆角:[9.85,3.65],桌下:[tx,tz],桌旁:[ax,az],櫃台下:counters[i],燈下:lamps[i],走道:[8,4.2],入口:[1.45,5.75],前場:[6.5,12.5]};
+    const values={};
+    console.log(key,file.length,'bytes',Y,'layers | 地板日夜 + 1.2m RGBA（0–255）');
+    for(const [label,[x,z]] of Object.entries(points)){
+fatal: detected dubious ownership in repository at 'C:/Users/范漢雲/AppData/Local/Temp/claude/a70f3f46e70e3f03/f23bdd37-08b7-40f8-865b-c29f91922779/scratchpad/mat'
+'C:/Users/范漢雲/AppData/Local/Temp/claude/a70f3f46e70e3f03/f23bdd37-08b7-40f8-865b-c29f91922779/scratchpad/mat/.git' is owned by:
+	DESKTOP-INE46GH/�S�~�� (S-1-5-21-2718356450-1408379817-1536779394-1001)
+but the current user is:
+	DESKTOP-INE46GH/CodexSandboxOffline (S-1-5-21-2718356450-1408379817-1536779394-1003)
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory 'C:/Users/范漢雲/AppData/Local/Temp/claude/a70f3f46e70e3f03/f23bdd37-08b7-40f8-865b-c29f91922779/scratchpad/mat'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('../mat/build105/surface.js',('    return {patch,extra,reflections,',\"\"\"    // Shared only by the detailed garage and its fleet. Clone before installing shader hooks.
+    function garageFinish(mat,studio,outside,glow) {
+        const cars={}, equipment={}, reflective=[];
+        function make(base,name,color,roughness,metalness,kind,power=0) {
+            const m=mat[base].clone();
+            m.name=name;
+            m.color.set(color);
+            m.roughness=roughness;
+            m.metalness=metalness;
+            if (power) {
+                m.envMapIntensity=power;
+                reflective.push(m);
+            }
+            patch(m,kind);
+            return glow ? glow.patch(m) : m;
+        }
+        cars.white=make('white','carPaintWhite',0xe7e9ec,.145,.24,'ceramic',.85);
+        cars.paint=make('black','carPaintBlack',0x111418,.13,.36,'ceramic',1.25);
+        cars.black=make('black','carRubber',0x191a1c,.93,0,'stone');
+        cars.black.envMap=null;
+        cars.glass=make('glass','carGlass',0x202830,.06,.12,'glass',.78);
+        cars.glass.opacity=.74;
+        cars.glass.forceSinglePass=true;
+        cars.steel=make('steel','carRim',0xd3d6db,.23,.84,'steel',.95);
+        cars.grey=make('grey','carTrim',0x858990,.29,.64,'steel',.7);
+        cars.dark=make('dark','carInterior',0x35373b,.83,0,'fabric');
+        cars.matte=make('matte','carSeat',0x282a2e,.89,0,'fabric');
+        equipment.white=make('white','garageEnamel',0xe8eaed,.29,.09,'powder',.32);
+        equipment.black=cars.black;
+        equipment.steel=make('steel','garageSteel',0xbec2c8,.34,.76,'steel',.82);
+        equipment.dark=make('dark','garagePowder',0x46494e,.57,.13,'powder');
+        equipment.grey=make('grey','garageGrey',0xabaeb3,.44,.2,'powder');
+        for (const key of ['light','screen','mirror']) {
+            const m=mat[key].clone();
+            if (key==='mirror') reflective.push(m);
+            else m.emissiveIntensity=key==='light'?1.6:.5;
+            cars[key]=equipment[key]=glow ? glow.patch(m) : m;
+        }
+        const epoxy=make('stone','garageEpoxy',0xa4a7aa,.32,.04,'stone',.24);
+        return {cars,equipment,epoxy,select(inside){
+            for (const m of reflective) m.envMap=inside && studio ? studio.texture : outside;
+        }};
+    }
+    return {garageFinish,patch,extra,reflections,\"\"\"))
+edit('../mat/build105/real23.js',('garage, cars, on, changed','garage, cars, on, changed, finishGarage, prepareGarage'),('        for (const d of list)',\"\"\"        const finish=B1 && finishGarage?.();
+        for (const d of list)\"\"\"),(\"if (/"'^car/.test(d.g)) { fleet[d.g[3] - 1].push([g, m]); continue; }", """if (/''^car/.test(d.g)) {
+                const parts=fleet[d.g[3]-1];
+                if (finish && d.g==='"'car1' && d.m==='black') {
+                    // The black car shares one mesh with its four tires and steering wheel.
+                    const paint=[], rubber=[], idx=g.index.array;
+                    for (let j=0;j<idx.length;j+=3) {
+                        const a=idx[j]*3,b=idx[j+1]*3,c=idx[j+2]*3;
+                        const x=(P[a]+P[b]+P[c])/3,y=(P[a+1]+P[b+1]+P[c+1])/3,z=(P[a+2]+P[b+2]+P[c+2])/3;
+                        const tire=Math.abs(Math.abs(x)-.86)<.108 && (y-.352)**2+Math.min((z+1.36)**2,(z-1.38)**2)<.346**2;
+                        const wheel=Math.abs(x+.41)<.16 && Math.abs(y-.864)<.16 && Math.abs(z-.576)<.03;
+                        (tire || wheel ? rubber : paint).push(idx[j],idx[j+1],idx[j+2]);
+                    }
+                    const trim=new T.BufferGeometry();
+                    for (const [key,attr] of Object.entries(g.attributes)) trim.setAttribute(key,attr);
+                    parts.push([g.setIndex(paint),finish.cars.paint],[trim.setIndex(rubber),finish.cars.black]);
+                } else parts.push([g,finish?.cars[d.m] || m]);
+                continue;
+            }\"\"\"),('const o = new T.Mesh(g, out ? (B1 ? garage : walls).get(m) || m : m);',\"\"\"const material=finish && d.m==='floor' ? finish.epoxy : out ? (B1 ? garage : walls).get(m) || m : finish?.equipment[d.m] || m;
+            const o = new T.Mesh(g, material);\"\"\"),('            cars(fleet);','            if (finish) await prepareGarage(near,fleet);\\n            cars(fleet);'))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 282ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'ring\\(|def ring|front=|front,' b1-real/src/{cars,equip}.py 2>"'$null; rg -n '"'light\\b|quality\\(' ../mat/cafe/scene105.js | Select-Object -Last 18; Get-Content ../mat/build105/kit.js -Encoding UTF8 | Select-Object -Index (30..37); Get-Content ../mat/build105/surface-test.cjs -First 14; Get-Content ../mat/build105/life-test.cjs -First 12" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 86ms:
+��� �u��:2 �r��:56
++ rg -n 'ring\(|def ring|front=|front,' b1-real/src/{cars,equip}.py 2>$ ...
++                                                        ~
+�ѼƲM�椤�򥢤޼ơC
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingArgument
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'def ring|front=' b1-real/src/cars.py b1-real/src/equip.py; rg -n 'light\\b|quality\\(' ../mat/cafe/scene105.js | Select-Object -Last 14; Get-Content ../mat/build105/kit.js -Encoding UTF8 | Select-Object -Index (30..37); Get-Content ../mat/build105/surface-test.cjs -First 14; Get-Content ../mat/build105/life-test.cjs -First 12" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 343ms:
+b1-real/src/equip.py:70:def ring(m,x,y,z,r,t,w,n,axis='z',rounded=False):
+176:        if (!o.isMesh || !['light','cyan','lightCyan','lightWarm'].includes(o.material.name)) return;
+198:    function light() {
+228:        kit.mat.light.emissiveIntensity = open ? 1.6 : .05;
+230:        outdoor.mat.light.emissiveIntensity = 2*dark;
+241:        for (const m of [kit.mat.light, kit.mat.lightWarm]) walls.get(m).emissiveIntensity = m.emissiveIntensity;
+370:            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=2').then(() => { dirty = true; }); }
+552:    function quality(){
+562:    quality();show(0);light();
+573:    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);wheelGoal=null;distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
+600:    if (window.Real105) Real105(T,{kit,shell,inside,walls,changed(v){ fine=v; surface?.patch(v.goodsMat,'bread'); glow?.patch(v.goodsMat); v.goods.userData.fine=true; stock.push(v.goods); fill.add(v.goodsMat); if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine='1'; }}).catch(e=>console.error('細緻模型沒載到，維持原本的',e));
+601:    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+764:            if(crew.live.shift.lit!==open)light();
+826:                if(!saver && avg>.028 && level<3){level++;quality();grace=1;}
+        mesh.geometry.setAttribute('visibility105', new T.InstancedBufferAttribute(new Float32Array(cap), 1));
+    }
+    mat.pool = lit(0xfff3dc, 1);
+    Object.assign(mat.pool, {opacity:0, transparent:true, depthWrite:false, blending:T.AdditiveBlending});
+    mat.pool.onBeforeCompile = s => {
+        s.vertexShader = 'varying vec2 poolUV;\n'+s.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\npoolUV = position.xz;');
+        s.fragmentShader = 'varying vec2 poolUV;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+'use strict';
+// node build105/surface-test.cjs [three r160 路徑] [輸出資料夾]
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname,'..');
+const T = require(path.resolve(process.argv[2] || path.join(root,'../three160.txt')));
+assert.equal(T.REVISION,'160');
+global.window = {};
+require('./surface.js');
+require('./kit.js');
+const api = window.Surface105(T), kit = window.Kit105(T);
+const extra = api.extra(kit.mat);
+for (const name of ['fabric','fabricDark','ceramic']) assert(extra[name].isMeshStandardMaterial);
+const keys = new Set();
+for (const [kind,marker] of Object.entries({tile:'sfTile',paint:'.0018',stone:'sfN.y)',steel:'sfBrush',powder:'.0013',fabric:'sfWeave',glass:'.055+.68',ceramic:'.17,sfStrength',bread:'sfCrust'})) {
+// node build105/life-test.cjs 鈭 韏瑕?撠? [撠??窟  ??頠??瑟??芋?穿??∩????鈭箝??脣?鋆⊿蝞仃??
+const fs=require('fs'),path=require('path'),vm=require('vm');
+let T;const tf=[path.join(__dirname,'three.local.js')].find(f=>fs.existsSync(f));
+const m={exports:{}};new Function('module','exports','self',fs.readFileSync(tf,'utf8')+';if(typeof THREE!=="undefined")module.exports=THREE;').call(globalThis,m,m.exports,globalThis);T=Object.keys(m.exports).length?m.exports:globalThis.THREE;
+let sd=+process.argv[2]||1;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+const [h0,hours]=[+process.argv[3]||11,+process.argv[4]||2];
+const geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial();
+const k={mat:new Proxy({},{get:()=>mat}),builder:()=>{const group=new T.Group();const b={group,many(l,d,a){group.add(new T.InstancedMesh(geo,mat,a.length))},round(){},box(){},geo(){},done(){const g=new T.Group();g.add(new T.Mesh(geo,mat));return g}};return b},wind:{power:{value:0},time:{value:0}},river:{time:{value:0},rain:{value:0}}};
+const window={};new Function('window',fs.readFileSync(path.join(__dirname,'life.js'),'utf8'))(window);
+const L=window.Life105(T,k),t0=Date.UTC(2026,11,26,Math.floor(h0),(h0%1)*60);
+const bad={},note=(k,v)=>{(bad[k]=bad[k]||[]).length<4&&bad[k].push(v);bad[k].n=(bad[k].n||0)+1};
+const seen={bus:0,van:0,car:0},ids=new Set(),slow=new Map();let maxC=0,maxW=0,birds=0,fl=new Set(),hits=0,overlap=0;
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../mat/build105/surface.js | Select-Object -Index (68..76); Get-Content b1-real/src/equip.py | Select-Object -Index (69..79); rg 'front' b1-real/src/cars.py | Select-Object -Last 7; Test-Path ../three160.txt; Test-Path ../mat/build105/three.local.js; Get-Content ../mat/build105/studio-test.cjs -First 8" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 320ms:
+sfSlope = sfF*.11*sin(sfWave)*sfWeight;
+float sfThread = dot(cos(sfWave),sfWeight)*sfF;
+roughnessFactor += .055*sfThread;
+diffuseColor.rgb *= 1.+.018*sfThread;`,
+        ceramic:`roughnessFactor = mix(roughnessFactor,.17,sfStrength);`,
+        glass:rim + `
+diffuseColor.a = mix(diffuseColor.a,.055+.68*sfRim,sfStrength);
+roughnessFactor = mix(roughnessFactor,.035,sfStrength);`,
+        bread:`
+def ring(m,x,y,z,r,t,w,n,axis='z',rounded=False):
+    prof=[(r-t,-w),(r,-w),(r,w),(r-t,w)]
+    if rounded:prof=[(r-t,-.72*w),(r-.7*t,-w),(r-.24*t,-.96*w),(r,-.62*w),(r,.62*w),(r-.24*t,.96*w),(r-.7*t,w),(r-t,.72*w)]
+    def pt(a,b,c):
+        return (x+a,y+b,z+c) if axis=='z' else (x+c,y+b,z+a) if axis=='x' else (x+a,y+c,z+b)
+    skin(m,[[pt(d*cos(i*2*pi/n),d*sin(i*2*pi/n),h) for d,h in prof] for i in range(n)],True)
+def rod(m,a,b,r,n=7):tube(m,[a,b],r,n)
+def oval(m,rows,n=16):
+    skin(m,[[(x,h+v*sin(2*pi*i/n),w*cos(2*pi*i/n)) for i in range(n)] for x,h,v,w in rows])
+@item('04','?摨?)
+def chargers():
+        z0=rear+(front-rear)*t
+        pane3(m,[[(s*(cw+.04),base,z),(s*(cw-.018),height(z)-.042,z)] for z in np.linspace(rear,front,22)],(0,-.043,0))
+        for z in ([rear+.78,front-.12] if k==1 else [.21,.983] if k==3 else [max(rear+.38,-.98),.02,front-.32]):
+        z=front-.215
+    box('dark',0,front-.21,1.48,.326,.114,base-.053,.027,3)
+    ring('black',-.41,base+.09,front-.424,.131,.016,.014,24)
+    rod('dark',(-.41,base+.09,front-.424),(-.41,base,front-.272),.032)
+True
+True
+'use strict';
+const assert=require('node:assert/strict');
+const T=require(require('node:path').resolve(__dirname,'../../three160.txt'));
+global.window={};
+for (const file of ['kit','surface','studio','light3d']) require('./'+file+'.js');
+let baked=0, released=0, cleanup=0;
+const texture=new T.Texture({width:768,height:1024});
+class Generator {
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('../mat/build105/surface.js',('function inject(s,kind)', 'function inject(s,kind,tinted)'),(\"+effects[kind]+\", \"+(tinted ? effects.glass.replace('.055+.68','.74+.20') : effects[kind])+\"),('inject(s,state.kind);',\"inject(s,state.kind,m.name==='carGlass');\"),(\"+'|'+state.source;\", \"+'|'+state.source+(m.name==='carGlass'?'|tinted':'');\"))
+edit('../mat/cafe/scene105.js',('    function light() {',\"\"\"    const desktopGarage="'!matchMedia('"'(pointer:coarse)').matches;
+    const inGarage=()=>desktopGarage && floor===4;
+    let finishB1;
+    function light() {\"\"\"),('        const e = Math.sqrt(d)',\"\"\"        if (inGarage()) {
+            sun.intensity=0;
+            hemi.color.set(0xf8fbff);
+            hemi.intensity=2.74;
+        }
+        const e = Math.sqrt(d)\"\"\"),('b1Env = 1 - .4 * dark','b1Env = inGarage() ? 1 : 1 - .4 * dark'),('        renderer.shadowMap.needsUpdate = true;', '        renderer.shadowMap.needsUpdate = "'!inGarage();'"'),('        floor = n;',\"\"\"        const wasGarage=inGarage();
+        floor = n;
+        if (wasGarage"'!==inGarage()) {
+            finishB1?.select(inGarage());
+            light();
+        }"""),('"'floor === 4 ? null : room()', 'floor === 4 && "'!desktopGarage ? null : room()'"'),('sun.castShadow = level<3;', 'renderer.shadowMap.enabled=sun.castShadow=level<3 && "'!inGarage();'"'),('sun.castShadow=level<3;', 'sun.castShadow=level<3 && "'!inGarage();'"'),('renderer.shadowMap.needsUpdate=true;', 'renderer.shadowMap.needsUpdate="'!inGarage();'"'),('    if (window.Real23) {',\"\"\"    function finishGarage(){
+        if ("'!desktopGarage || !surface) return null;
+        finishB1=surface.garageFinish(kit.mat,studio,envRT.texture,glow);
+        finishB1.select(inGarage());
+        return finishB1;
+    }
+    async function prepareGarage(near,fleet){
+        // Warm only the downloaded meshes, before replacing the visible low-detail model.
+        const group=new T.Group();
+        group.add(near);
+        const seen=new Set();
+        for (const parts of fleet) for (const [g,m] of parts) if (!seen.has(m)) {
+            seen.add(m);
+            group.add(new T.InstancedMesh(g,m,1));
+        }
+        try { await renderer.compileAsync(group,camera,scene); }
+        catch (e) { console.warn('"'B1 compileAsync',e); }
+        finally { group.remove(near); for (const o of group.children) o.dispose(); }
+    }
+    if (window.Real23) {\"\"\"),('walls,garage,cars:list','walls,garage,finishGarage,prepareGarage,cars:list'),(\"B1:use('b1')\",\"B1:desktopGarage && use('b1')\"),('    const reflectInside =',\"\"\"    if (desktopGarage) for (const m of garage.values()) {
+        glow?.patch(m);
+        if (m.name==='light') m.emissiveIntensity=1.6;
+    }
+    const reflectInside =\"\"\"))
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 318ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('light/check.mjs',(\"require('./light3d.js');\",\"require('../../mat/build105/light3d.js');\"))
+with open('light/check.mjs','ab') as f:
+ s=\"\"\"{
+    const file=readFileSync(new URL('../../mat/build105/real/b1.light.gz',import.meta.url));
+    assert(file.length<=1300000);
+    const buf=gunzipSync(file), start=4+buf.readUInt32LE(), h=JSON.parse(buf.subarray(4,start));
+    assert.equal(h.key,'B1');
+    assert.deepEqual(h.size,[128,128,26]);
+    assert.equal(h.floorOffset,start+128*128*26*4);
+    assert.equal(buf.length,h.floorOffset+2097152);
+    assert(await light.load('B1','data:application/gzip;base64,'+file.toString('base64')));
+    light.show('B1');
+    assert.deepEqual(u.cdOrigin.value.toArray(),[-12,-8]);
+    assert.deepEqual(u.cdSpan.value.toArray(),[24,21.2]);
+    assert.deepEqual(u.cdBounds.value.toArray(),[-3.8,3.45]);
+    for(let p=start;p<h.floorOffset;p+=4) {
+        assert(buf[p]===buf[p+2] && buf[p+1]===buf[p+3] && Math.min(buf[p],buf[p+1])>=64);
+    }
+    for(let p=h.floorOffset;p<buf.length;p+=2) assert(buf[p]===buf[p+1] && buf[p]>=64);
+    const sample=(x,z)=>buf[h.floorOffset+2*(Math.floor(z*1024/h.depth)*1024+Math.floor((x+4)*1024/h.width))];
+    const points=[[9,.5],[4,10],[8,10],[5.65,14.44],[6.2,14.44],[8,17.6],[17.58,8.25],[17,8.25],[18.6,10],[-3.5,20.6]];
+    console.log('B1',file.length,points.map(([x,z])=>[x,z,sample(x,z)]));
+    assert(sample(5.65,14.44)<sample(6.2,14.44));
+    assert(sample(4,10)>sample(8,10));
+    assert(sample(17.58,8.25)<sample(17,8.25));
+    light.show('F1');
+    assert.deepEqual(u.cdOrigin.value.toArray(),[-8,-8]);
+    assert.deepEqual(u.cdSpan.value.toArray(),[16,16]);
+    assert.deepEqual(u.cdBounds.value.toArray(),[0,4.6]);
+}
+\"\"\"
+ f.write(s.replace('\\n','\\r\\n' if b'\\r\\n' in Path('light/check.mjs').read_bytes() else '\\n').encode())
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 317ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($p in '"'build105/light3d.js','build105/real23.js','build105/surface.js','cafe/scene105.js') {node --check \"../mat/"'$p"}; node light/check.mjs | Select-Object -Last 14; foreach ($n in '"'surface','studio','life'){node \"../mat/build105/"'$n-test.cjs" | Select-Object -Last 5}' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 2425ms:
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+前場 6.5 12.5 226 225 228 238 221 215
+Rear minimum 130 lamp max/median [ '1.139', '1.134' ]
+B1 332613 [
+  [ 9, 0.5, 205 ],
+  [ 4, 10, 214 ],
+  [ 8, 10, 178 ],
+  [ 5.65, 14.44, 110 ],
+  [ 6.2, 14.44, 185 ],
+  [ 8, 17.6, 215 ],
+  [ 17.58, 8.25, 182 ],
+  [ 17, 8.25, 215 ],
+  [ 18.6, 10, 93 ],
+  [ -3.5, 20.6, 112 ]
+]
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+r160 shader hooks OK
+f1.bin.gz 587188 {"steel":161330,"dark":16922,"white":16824,"ceramic":7450,"black":14336,"cream":108,"matte":4724,"screen":864,"coffee":2024,"glass":2980,"grey":6552,"cyan":108,"light":216,"mirror":108,"red":2952,"floor":11640,"wall":6064,"frost":216,"goods":331770}
+f2.bin.gz 300594 {"black":85124,"fabricDark":26960,"dark":32756,"white":24174,"grey":7390,"steel":75426,"glass":2316,"ceramic":22320,"screen":432,"cream":324,"mirror":3268,"matte":576,"wall":6352,"red":1968,"floor":11196,"frost":12}
+f3.bin.gz 274246 {"black":19482,"matte":2516,"steel":142684,"screen":2236,"dark":23044,"white":20984,"grey":25392,"cream":4944,"glass":996,"ceramic":4688,"mirror":216,"fabricDark":1668,"fabric":5148,"red":2952,"floor":11196,"wall":6088,"frost":12}
+3 floors identical geometry OK
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+Studio105 hooks, clones, switching, intensity and disposal OK
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+亂數 undefined 起 11 {"車次":{"bus":16,"van":10,"car":88},"最多車":15,"最多行人":9,"鳥群":89,"鳥":693,"等車中":0}
+通過
+
+codex
+光線圖已壓到 332,613 位元組，日夜資料逐格比對一致。指定的 Node 測試都通過了。我會再用實際車模檢查材質分配和反光切換。依工作單不開瀏覽器，所以首次進入是否低於 250 毫秒仍無法實測。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../mat/build105/shell.js -Encoding UTF8 | Select-String 'B1|stone' | Select-Object -First 14; rg -n 'shadowMap|sun.castShadow|inGarage|finishGarage' ../mat/cafe/scene105.js; rg -n 'front|cabin' b1-real/src/cars.py | Select-Object -First 5; git status --short light; python -c \"from PIL import Image; import pathlib; a=Image.new('L',(1200,530)); [a.paste(Image.open(p).resize((600,530)),(600*i,0)) for i,p in enumerate(sorted(pathlib.Path('light/out').glob('*/b1*日*')))];a.save('light/out/b1.png')\"" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 498ms:
+
+        b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
+        b.plan(b.group.name==='B1'?'stone':'floor',.4,.4,1.65,3.1,mid-.18,.18);
+        if(b.group.name==='B1') b.plan('wall',1.65,1.65,5.4,1.85,0,rise-.35);
+        b.plan('stone',11.4,-1.45,13.2,0,-.35,.35);
+        const b=k.builder('B1'), H=3.45, wall=panels(b,H);
+        b.slab('stone',rect(-4,5.2,20,21.2),-.35,.35,[rect(6.75,15,9.25,20.2)]);
+        b.slab('stone',rect(0,0,16,5.2),-.35,.35,[rect(13.7,.9,15.3,2.6)]);
+    return {surface:yard, B1:garage(), F1:storey(1,0,5.5), F2:storey(2,5.5,4.7), F3:storey(3,10.2,4.7), R:roof()};
+54:    renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+60:    sun.position.set(9, 17, 13); sun.castShadow = true; sun.shadow.mapSize.set(LEVEL[level].map, LEVEL[level].map);
+199:    const inGarage=()=>desktopGarage && floor===4;
+208:        if (inGarage()) {
+261:        const inEnv = 1 - (open ? .4 : .88) * dark, outEnv = 1 - .8 * dark, b1Env = inGarage() ? 1 : 1 - .4 * dark;
+273:        renderer.shadowMap.needsUpdate = !inGarage();
+369:        const wasGarage=inGarage();
+371:        if (wasGarage!==inGarage()) {
+372:            finishB1?.select(inGarage());
+399:        renderer.shadowMap.enabled=sun.castShadow=level<3 && !inGarage();
+401:        renderer.shadowMap.needsUpdate = !inGarage();
+571:        renderer.shadowMap.enabled=sun.castShadow=level<3 && !inGarage();
+572:        renderer.shadowMap.autoUpdate=false;
+573:        renderer.shadowMap.needsUpdate=!inGarage();
+618:    function finishGarage(){
+621:        finishB1.select(inGarage());
+637:    if (window.Real23) { const q=new URLSearchParams(location.search), k=q.get('f23')==='new', use=f=>k||(q.get(f)||(matchMedia('(pointer:coarse)').matches?'old':'new'))==='new'; more=Real23(T,{kit,shell,inside,walls,garage,finishGarage,prepareGarage,cars:list=>life?.dressCars(list),on:{F2:use('f2'),F3:use('f3'),B1:desktopGarage && use('b1')},changed(key){ if(shadows.done)splitMaterials(); show(floor); light(); document.body.dataset.fine23=(document.body.dataset.fine23||'')+key; }}); }
+808:            if(gate && gate.userData.up!==up){gate.userData.up=up;gate.scale.y=Math.max(.02,1-up);gate.position.y=3.07*(1-gate.scale.y);renderer.shadowMap.needsUpdate=!inGarage();}
+17:def auto(k,m,W,L,F,r,ax,centers,profile,cabin):
+21:    rear,rt,ft,front,base,roof,cw=cabin
+63:        z0=rear+(front-rear)*t
+76:        pane3(m,[[(s*(cw+.04),base,z),(s*(cw-.018),height(z)-.042,z)] for z in np.linspace(rear,front,22)],(0,-.043,0))
+77:        for z in ([rear+.78,front-.12] if k==1 else [.21,.983] if k==3 else [max(rear+.38,-.98),.02,front-.32]):
+warning: unable to access 'C:\Users\范漢雲/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\范漢雲/.config/git/ignore': Permission denied
+ M light/bake.cl
+ M light/bake.py
+ M light/check.mjs
+ M light/pack.py
+ M light/sky.py
+?? light/log-b1.txt
+?? light/out/b1.json
+?? light/out/b1.png
+?? light/out/看圖/b1-1.2m夜.png
+?? light/out/看圖/b1-1.2m日.png
+?? light/out/看圖/b1-地板夜.png
+?? light/out/看圖/b1-地板日.png
+?? light/工作單-地下室.md
+?? light/最後訊息-地下室.md
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path light/out/b1.png).Path' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 231ms:
+C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23\light\out\b1.png
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const require=createRequire(import.meta.url), T=require('../f1-real/page/three.js');
+global.window={};
+for(const name of ['kit','surface','real23','light3d'])require('../../mat/build105/'+name+'.js');
+const kit=window.Kit105(T), studio={texture:new T.Texture()}, outside=new T.Texture();
+const finish=window.Surface105(T).garageFinish(kit.mat,studio,outside,window.Light3D(T));
+finish.select(true);
+assert.equal(finish.cars.paint.envMap,studio.texture);
+assert.notEqual(finish.cars.paint,kit.mat.black);
+assert.notEqual(finish.cars.white,kit.mat.white);
+for (const m of new Set([...Object.values(finish.cars),...Object.values(finish.equipment),finish.epoxy])) {
+    const s={...T.ShaderLib.standard,uniforms:{}};
+    m.onBeforeCompile(s,{});
+    assert(s.fragmentShader.includes('cdSpan'));
+    if(m.name==='carGlass')assert(s.fragmentShader.includes('.74+.20*sfRim'));
+    if(m===finish.epoxy)assert("'!s.fragmentShader.includes('"'sfTile'));
+}
+finish.select(false);
+assert.equal(finish.cars.white.envMap,outside);
+global.fetch=async()=>new Response(readFileSync(new URL('../../mat/build105/real/b1n.bin.gz',import.meta.url)));
+const shell={B1:new T.Group()};
+let fleet;
+const ready=Promise.withResolvers();
+const app=window.Real23(T,{kit,shell,garage:new Map(),on:{B1:true},finishGarage:()=>finish,
+    prepareGarage:async()=>{},cars:v=>fleet=v,changed:ready.resolve});
+app.show('B1');
+await ready.promise;
+for(const parts of fleet)console.log(parts.map(([g,m])=>m.name+' '+g.index.count).join(', '));
+const count=m=>fleet[0].find(([,v])=>v===m)[0].index.count;
+assert.equal(count(finish.cars.paint)+count(finish.cars.black),33444);
+assert.equal(count(finish.cars.black),9792);
+assert(shell.B1.children[0].children.some(o=>o.material===finish.epoxy));
+'@ | Set-Content light/garage-test.mjs -Encoding utf8
+node light/garage-test.mjs; Get-Content ../mat/build105/shell.js -Encoding UTF8 | Select-String \"b\\.plan\\('light'|b\\.box\\('light'\" | Select-Object -Last 8" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 424ms:
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+carPaintBlack 23652, carRubber 9792, carTrim 6720, carRim 6240, carInterior 16644, carSeat 3276, carGlass 3024, mirror 648, light 408, red 408
+carRubber 9792, carTrim 6720, carRim 6240, carInterior 17760, carPaintWhite 22752, carSeat 5340, carGlass 3288, mirror 648, light 408, red 408
+carRubber 9792, carTrim 6792, carRim 6240, carInterior 16392, carPaintWhite 24864, carSeat 4212, carGlass 3288, mirror 648, light 408, red 408
+
+        if(!guest) b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
+            b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
+        b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
+        b.plan('light',7.3,-.09,10.95,-.05,3.0,.03);
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import gzip,json,struct,numpy as np;b=gzip.open('../mat/build105/real/b1n.bin.gz').read(); n=struct.unpack('<I',b[:4])[0];d=json.loads(b[4:n+4])[5];p=np.frombuffer(b,dtype='<u2',count=d['nv']*3,offset=4+n+d['p']).reshape(-1,3)/65535*d['s']+d['lo'];print(np.unique(p[:,1])[-10:])\"; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-Object -Index (171..191); Get-Content ../mat/build105/shell.js -Encoding UTF8 | Select-String \"garage\\(\" -Context 0,12 | Select-Object -First 1; git diff --stat light" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 572ms:
+[-2.00720989e-01 -1.99988556e-01 -3.00640879e-02 -2.89654383e-02
+ -2.85992218e-02 -2.71343557e-02 -2.96406500e-03 -1.13298238e-03
+ -7.66765850e-04 -3.43327993e-05]
+    scene.add(backing,lower);
+    // 按原材質顏色補光，保留商品色彩，避免點光源在櫃面反射。
+    const fill = new Set(), roofLights = new Map();
+    house.traverse(o => {
+        if (!o.isMesh || !['light','cyan','lightCyan','lightWarm'].includes(o.material.name)) return;
+        const m=o.material;
+        if (!roofLights.has(m)) roofLights.set(m,m.clone());
+        o.material=roofLights.get(m);
+        o.material.emissive.copy(m.color);
+    });
+    const wet = ['asphalt','paving','grass','grass2','stone','deck'].map(k=>[outdoor.mat[k],outdoor.mat[k].color.clone()]);
+    let wind=0, dirty=true, ready=false, interacted=performance.now();
+    const used=()=>{
+        interacted=performance.now();
+        if (!document.body.classList.contains('knows')) {
+            document.body.classList.add('knows');
+            try { localStorage.setItem('cafe-knows','1'); } catch {}
+        }
+    };
+    for (const g of Object.values(inside)) g.traverse(o => {
+        if (o.isMesh && o.material!==kit.mat.cyan && o.material.emissive && !o.material.emissive.getHex()) fill.add(o.material);
+
+>     function garage() {
+          const b=k.builder('B1'), H=3.45, wall=panels(b,H);
+          b.slab('stone',rect(-4,5.2,20,21.2),-.35,.35,[rect(6.75,15,9.25,20.2)]);
+          b.slab('stone',rect(0,0,16,5.2),-.35,.35,[rect(13.7,.9,15.3,2.6)]);
+          for(const q of [[0,0,7.05,.4],[0,.4,.4,5.2],[15.6,.4,16,5.2],
+              [-4,5.2,.4,5.6],[15.6,5.2,20,5.6],[-4,5.6,-3.6,20.8],[19.6,5.6,20,20.8],
+              [-4,20.8,20,21.2],[6.8,.4,7.05,3.1],[11.2,.4,11.4,5.2],[13.2,.4,13.4,5.2],
+              [2.5,3.35,2.7,5.3],[.4,5.3,2.7,5.6]]) b.plan('wall',...q,0,H);
+          wall(11.2,16,0,.4,[[11.8,12.8]]);
+          wall(.4,7.05,3.1,3.35,[[5.8,6.7]]);
+          wall(13.4,15.6,3.1,3.35,[[13.95,15.05,0,2.3,null]]);
+          wall(13.4,15.6,5,5.2,[[13.95,15.05]]);
+          b.plan('grey',.4,3.35,2.5,5.3,H-1,1);
+ light/bake.cl   | 10 ++++++++++
+ light/bake.py   | 16 ++++++++++++----
+ light/check.mjs | 30 +++++++++++++++++++++++++++++-
+ light/pack.py   | 31 +++++++++++++++++++++----------
+ light/sky.py    |  3 ++-
+ 5 files changed, 74 insertions(+), 16 deletions(-)
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import gzip,json,struct,numpy as np;b=gzip.open('../mat/build105/real/b1n.bin.gz').read(); n=struct.unpack('<I',b[:4])[0];d=json.loads(b[4:n+4])[5];print(d);p=np.frombuffer(b,dtype='<u2',count=d['nv']*3,offset=4+n+d['p']).reshape(-1,3)/65535*d['s']+d['lo'];print(np.unique(p[:,1])[:15])\"; Get-Content ../mat/build105/shell.js -Encoding UTF8 | Select-String \"B1.position|position.y = -3.8|position.y=-3.8\"; Get-Content ../mat/cafe/scene105.js -Encoding UTF8 | Select-String 'shadowMap.enabled|\\.compileAsync|renderer.render\\('" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 548ms:
+{'g': 'shell', 'm': 'floor', 'lo': [-12.0, -4.15, -8.0], 's': 24.0, 'nv': 3944, 'ni': 9576, 'p': 815288, 'n': 838952, 'i': 850784}
+[-4.15       -3.81015106 -3.799897   -3.62997253 -3.6292401  -3.62887388
+ -3.6270428  -3.60287251 -3.60140764 -3.60104143 -3.59994278 -3.43001831
+ -3.42928588 -3.42855344 -3.42708858]
+
+    renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowM
+ap;
+        renderer.shadowMap.enabled=sun.castShadow=level<3 && !inGarage();
+        renderer.shadowMap.enabled=sun.castShadow=level<3 && !inGarage();
+        try { await renderer.compileAsync(group,camera,scene); }
+            try{renderer.compileAsync(scene,camera).then(go,go);}catch(e){go();}
+        if(ready || warm===2)renderer.render(scene,camera);
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -c \"import gzip,json,struct,numpy as np;b=gzip.open('../mat/build105/real/b1n.bin.gz').read();n=struct.unpack('<I',b[:4])[0];d=json.loads(b[4:n+4])[5];p=np.frombuffer(b,dtype='<u2',count=d['nv']*3,offset=4+n+d['p']).reshape(-1,3)/65535*d['s']+d['lo'];q=p[abs(p[:,1]+3.8)<.001];print(np.unique(q[:,0]).round(4),np.unique(q[:,2]).round(4))\"; Get-Content ../mat/build105/kit.js -Encoding UTF8 | Select-String 'steel|grain105' | Select-Object -First 5" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 519ms:
+[-1.19982e+01 -9.36430e+00 -9.36070e+00 -9.00220e+00 -8.99810e+00
+ -7.99800e+00 -6.72680e+00 -6.72280e+00 -6.00210e+00 -5.99810e+00
+ -5.33520e+00 -5.33120e+00 -5.26200e+00 -5.25800e+00 -4.08940e+00
+ -4.08530e+00 -3.00210e+00 -2.99800e+00 -2.66880e+00 -2.66480e+00
+ -2.52200e+00 -2.51790e+00 -1.45190e+00 -1.45000e+00 -1.42510e+00
+ -1.27500e+00 -1.25010e+00 -2.00000e-03  2.00000e-03  2.18100e-01
+  2.22100e-01  1.25010e+00  1.27500e+00  1.42510e+00  1.45000e+00
+  1.45190e+00  2.66480e+00  2.66880e+00  2.95810e+00  2.96210e+00
+  2.99800e+00  3.00210e+00  4.08530e+00  4.08940e+00  5.33120e+00
+  5.33520e+00  5.69810e+00  5.99810e+00  6.00210e+00  6.72280e+00
+  6.72680e+00  7.30220e+00  7.99800e+00  8.99810e+00  9.00220e+00
+  9.36070e+00  9.36430e+00  1.19982e+01] [-7.9982 -7.102  -7.098  -5.4021 -5.398  -2.8019 -2.7979 -0.3519 -0.3479
+  2.0981  2.1021  4.548   4.5521  6.998   6.9999  7.0021  9.5982  9.6018
+ 12.1979 12.2001 12.202  13.1981]
+
+        white: M(0xf4f5f6, .55), wall: M(0xffffff, .8), floor: M(0xf7f8f9, .35), ceil: M(0xffffff, .9), black: M(0x1718
+1b, .45, .2), matte: M(0x202226, .8), grey: M(0xc4c8ce, .6), dark: M(0x5b6068, .7), steel: M(0xc9ccd1, .3, .8), mirror:
+ M(0xe8ecef, .05, 1),
+
+
+
+codex
+實際車模測試通過，黑車拆分後的輪胎和方向盤索引數與兩台白車一致。另查到地坪模型本身留了約 4 毫米的磚縫，我會在載入時合攏縫隙，保留排水溝和檢修區，不動原始模型。
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('../mat/build105/real23.js',('    async function load(key) {',\"\"\"    // Join the 4 mm gaps between slab panels without bridging the drain channels.
+    function joinDeck(p) {
+        const vertices=[];
+        for (let j=0;j<p.length;j+=3) if (Math.abs(p[j+1]+3.8)<.0005 || Math.abs(p[j+1]+3.81)<.0005) vertices.push(j);
+        for (const axis of [0,2]) {
+            const values=[...new Set(vertices.map(j=>p[j+axis]))].sort((a,b)=>a-b);
+            const snap=new Map();
+            for (let j=0;j<values.length;) {
+                const start=j++;
+                while (j<values.length && values[j]-values[start]<.0045) j++;
+                const mid=(values[start]+values[j-1])/2;
+                for (let i=start;i<j;i++) snap.set(values[i],mid);
+            }
+            for (const j of vertices) p[j+axis]=snap.get(p[j+axis]);
+        }
+    }
+    async function load(key) {\"\"\"),(\"            g.setAttribute('position'\", \"\"\"            if (finish && d.m==='floor') joinDeck(P);
+            g.setAttribute('position'\"\"\"))
+edit('../mat/build105/surface.js',(\"+(tinted ? effects.glass.replace('.055+.68','.74+.20') : effects[kind])+\", \"+effects[kind]+\"),(\"        if (kind === 'fabric' || kind === 'glass') {\", \"\"\"        if (tinted) s.fragmentShader=s.fragmentShader.replace('.055+.68*sfRim','.74+.20*sfRim');
+        if (kind === 'fabric' || kind === 'glass') {\"\"\"))
+
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 303ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def edit(p,*pairs):
+ p=Path(p); b=p.read_bytes(); s=b.decode('utf8').replace('\\r\\n','\\n')
+ for a,c in pairs:
+  assert a in s,a; s=s.replace(a,c)
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in b else '\\n').encode())
+edit('../mat/build105/surface.js',(\"        if (tinted) s.fragmentShader=s.fragmentShader.replace('.055+.68*sfRim','.74+.20*sfRim');\",\"\"),(\"    function inject(s,kind,tinted) {\",\"\"\"    function inject(s,kind,tinted) {
+        const effect=tinted ? rim + "'`
+diffuseColor.a = mix(diffuseColor.a,.94,sfRim*sfStrength);` : effects[kind];"""),("+effects[kind]+","+effect+"))
+edit('"'light/garage-test.mjs',(\"if(m.name==='carGlass')assert(s.fragmentShader.includes('.74+.20*sfRim'));\",\"if(m.name==='carGlass')assert(m.opacity===.74 && s.fragmentShader.includes('.94,sfRim*sfStrength'));\"))
+
+'@ | python -" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 625ms:
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ErrorActionPreference='"'Stop'
+foreach ("'$p in '"'build105/light3d.js','build105/real23.js','build105/surface.js','cafe/scene105.js') {node --check \"../mat/"'$p"; if ($LASTEXITCODE) {throw $p}}
+foreach ($p in '"'../mat/build105/surface-test.cjs','../mat/build105/studio-test.cjs','light/check.mjs','light/garage-test.mjs','../mat/build105/life-test.cjs') {node "'$p 2>&1 | Select-Object -Last 1; if ($LASTEXITCODE) {throw $p}}; git diff --check light' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ exited 1 in 1045ms:
+node : Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Plea
+se use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+位於 線路:4 字元:161
++ ... rage-test.mjs','../mat/build105/life-test.cjs') {node $p 2>&1 | Selec ...
++                                                      ~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Scripts "build/...on/Installation:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($p in '"'../mat/build105/surface-test.cjs','../mat/build105/studio-test.cjs','light/check.mjs','light/garage-test.mjs','../mat/build105/life-test.cjs') {node "'$p | Select-Object -Last 1; if ($LASTEXITCODE) {throw $p}; Write-Output "PASS $p"}; git diff --check light; Get-Content ../mat/build105/surface.js -Encoding UTF8 | Select-Object -Index (87..108)' in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 4438ms:
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+3 floors identical geometry OK
+PASS ../mat/build105/surface-test.cjs
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+Studio105 hooks, clones, switching, intensity and disposal OK
+PASS ../mat/build105/studio-test.cjs
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+]
+PASS light/check.mjs
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+carRubber 9792, carTrim 6792, carRim 6240, carInterior 16392, carPaintWhite 24864, carSeat 4212, carGlass 3288, mirror 648, light 408, red 408
+PASS light/garage-test.mjs
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+通過
+PASS ../mat/build105/life-test.cjs
+    function inject(s,kind,tinted) {
+        const effect=tinted ? rim + `
+diffuseColor.a = mix(diffuseColor.a,.94,sfRim*sfStrength);` : effects[kind];
+        const steel = kind === 'steel', detail = kind !== 'glass' && kind !== 'ceramic';
+        const vars = steel ? '\nvarying vec3 sfRanks;' : '';
+        s.uniforms.sfStrength = strength;
+        s.vertexShader = s.vertexShader.replace('#include <common>', '$&\nvarying vec3 sfWorld;' + vars +
+            (steel ? '\nattribute vec3 grain105;' : ''))
+            .replace('#include <worldpos_vertex>', `$&
+vec4 sfPos = vec4(transformed,1.);
+#ifdef USE_INSTANCING
+sfPos = instanceMatrix*sfPos;
+#endif
+sfWorld = (modelMatrix*sfPos).xyz;
+${steel ? 'sfRanks = grain105;' : ''}`);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '$&\n'+common+vars)
+            .replace('#include <normal_fragment_maps>', '$&\n'+(detail ? project : '')+effect+(detail ? bump : ''));
+
+        if (kind === 'fabric' || kind === 'glass') {
+            const light = kind === 'fabric' ? 'diffuseColor.rgb*.024' : 'totalSpecular*.85';
+            s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
+                'outgoingLight += '+light+'*sfRim*sfStrength;\n$&');
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+# 地下一樓光影與材質回報
+
+桌機進 B1 才讀取 ../mat/build105/real/b1.light.gz，共 332,613 位元組。光場 128×128×26，地板細圖 1024×1024。世界起點為（−12、−3.8、−8），寬 24、深 21.2、淨高 3.45 公尺。樓上仍用原本的起點、16 公尺寬深與 5 公分淡出。手機粗指標模式不載入 B1 細模或光場。
+
+Blender 5.3 唯讀開啟素模，排除 car1～3 和 carview，補天花板。兩條車道燈在 x=4、12，兩側燈在 x=−1、17，車格橫燈在 z=17.6。入口天光限於車道開口。顯示卡算遮擋，再做兩次近似漫反射。第一次把白色車格線烘出暗邊，已排除後重算。驅動提示無法開啟暫存 .d 檔，核心仍完成運算。重跑依序用 Blender -b --factory-startup -P light/bake.py -- 0、python light/sky.py 0、python light/pack.py 0。
+
+[左為 1.2 公尺高、右為地板](out/b1.png)。看過最終圖，未見明顯黑洞、漏光或噪點。日夜通道逐格相同。開放地板中位數 204，燈下 214、車道中央 178、柱腳 110、柱旁 185、格柵下 182、旁邊 215、入口 205（滿分 255）。
+
+桌機 B1 關掉太陽及陰影，固定冷白環境光，切出時依天氣和畫質恢復。地坪模型在載入時合攏約 4 毫米的縫，反光借用既有室內環境圖，沒有即時鏡面。櫃體、格柵、充電座依共用材質調整。黑車依目前輪位分開車漆和橡膠，改車型須再檢查。黑車多一次繪製。車窗正面不透明度 74%，斜看更深。車材質獨立，離開 B1 視角切回戶外反射。細模下載後才用 compileAsync 準備，沿用原開場流程。
+
+四個網站檔案 node --check 及 surface-test.cjs、studio-test.cjs、light/check.mjs、life-test.cjs 都通過。另加 light/garage-test.mjs 讀實際 b1n.bin.gz，確認車材質分配、玻璃著色程式、反射切換及地坪掛接。黑車橡膠與方向盤共 9,792 個索引，與白車一致。三樓層光場沿用原檔，已驗證切回一樓的範圍。
+
+依工作單未開瀏覽器，未實測 WebGL 編譯、坡道與戶外車漆觀感、樓上逐像素比對、手機、幀率或首次進入最長卡頓是否低於 250 毫秒。未提交、推送或發布。
+'@ | Set-Content -Encoding UTF8 light/回報-地下室.md
+Get-Content light/回報-地下室.md -Encoding UTF8 -First 1" in C:\Users\范漢雲\AppData\Local\Temp\claude\a70f3f46e70e3f03\f23bdd37-08b7-40f8-865b-c29f91922779\scratchpad\f23
+ succeeded in 271ms:
+# 地下一樓光影與材質回報
+
+codex
+地下室光影與材質已完成修改。
+
+- 五條冷白燈帶、入口天光、柱腳與櫃體陰影已烘焙。
+- 光線圖 332 KB，日夜一致。
+- 已調整環氧地坪、車漆、深色車窗、輪胎、金屬與收納櫃。
+- 進入地下室關閉太陽與直射陰影，離開時恢復。
+- 指定測試及額外車模測試均通過。
+
+**尚未驗證**：依工作單未開瀏覽器，實景效果、幀率及首次進入卡頓是否低於 250 毫秒仍待實測。
+
+[完整回報](light/回報-地下室.md)｜[烘焙預覽](light/out/b1.png)　未提交或推送。
+tokens used
+87,681
+地下室光影與材質已完成修改。
+
+- 五條冷白燈帶、入口天光、柱腳與櫃體陰影已烘焙。
+- 光線圖 332 KB，日夜一致。
+- 已調整環氧地坪、車漆、深色車窗、輪胎、金屬與收納櫃。
+- 進入地下室關閉太陽與直射陰影，離開時恢復。
+- 指定測試及額外車模測試均通過。
+
+**尚未驗證**：依工作單未開瀏覽器，實景效果、幀率及首次進入卡頓是否低於 250 毫秒仍待實測。
+
+[完整回報](light/回報-地下室.md)｜[烘焙預覽](light/out/b1.png)　未提交或推送。

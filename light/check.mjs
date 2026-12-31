@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const T=require('../f1-real/page/three.js');
 globalThis.window={};
-require('./light3d.js');
+require('../../mat/build105/light3d.js');
 const light=window.Light3D(T);
 const material=new T.MeshStandardMaterial();
 let calls=0;
@@ -107,3 +107,31 @@ for(let i=1;i<=3;i++){
 
 
 
+{
+    const file=readFileSync(new URL('../../mat/build105/real/b1.light.gz',import.meta.url));
+    assert(file.length<=1300000);
+    const buf=gunzipSync(file), start=4+buf.readUInt32LE(), h=JSON.parse(buf.subarray(4,start));
+    assert.equal(h.key,'B1');
+    assert.deepEqual(h.size,[128,128,26]);
+    assert.equal(h.floorOffset,start+128*128*26*4);
+    assert.equal(buf.length,h.floorOffset+2097152);
+    assert(await light.load('B1','data:application/gzip;base64,'+file.toString('base64')));
+    light.show('B1');
+    assert.deepEqual(u.cdOrigin.value.toArray(),[-12,-8]);
+    assert.deepEqual(u.cdSpan.value.toArray(),[24,21.2]);
+    assert.deepEqual(u.cdBounds.value.toArray(),[-3.8,3.45]);
+    for(let p=start;p<h.floorOffset;p+=4) {
+        assert(buf[p]===buf[p+2] && buf[p+1]===buf[p+3] && Math.min(buf[p],buf[p+1])>=64);
+    }
+    for(let p=h.floorOffset;p<buf.length;p+=2) assert(buf[p]===buf[p+1] && buf[p]>=64);
+    const sample=(x,z)=>buf[h.floorOffset+2*(Math.floor(z*1024/h.depth)*1024+Math.floor((x+4)*1024/h.width))];
+    const points=[[9,.5],[4,10],[8,10],[5.65,14.44],[6.2,14.44],[8,17.6],[17.58,8.25],[17,8.25],[18.6,10],[-3.5,20.6]];
+    console.log('B1',file.length,points.map(([x,z])=>[x,z,sample(x,z)]));
+    assert(sample(5.65,14.44)<sample(6.2,14.44));
+    assert(sample(4,10)>sample(8,10));
+    assert(sample(17.58,8.25)<sample(17,8.25));
+    light.show('F1');
+    assert.deepEqual(u.cdOrigin.value.toArray(),[-8,-8]);
+    assert.deepEqual(u.cdSpan.value.toArray(),[16,16]);
+    assert.deepEqual(u.cdBounds.value.toArray(),[0,4.6]);
+}

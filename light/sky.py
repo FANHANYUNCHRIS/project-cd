@@ -56,7 +56,8 @@ def bake(i):
     weights/=weights.sum(0)
     src=c.c_char_p((root/'bake.cl').read_bytes())
     prog=make(cl.clCreateProgramWithSource,ctx,1,ref(src),None)
-    flags=f'-DLEAVES={L} -DNL={len(lights)} -DHEIGHT={4.6 if i==1 else 4.35}f'
+    flags=f'-DLEAVES={L} -DNL={len(lights)} -DHEIGHT={3.45 if not i else 4.6 if i==1 else 4.35}f'
+    if not i:flags+=" -DGARAGE"
     if cl.clBuildProgram(prog,1,ref(dev),flags.encode(),None,None):
         cl.clGetProgramBuildInfo(prog,dev,0x1183,len(s),s,None)
         raise RuntimeError(s.value)

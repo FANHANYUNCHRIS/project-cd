@@ -11,12 +11,12 @@ pics.mkdir(exist_ok=True,parents=True)
 def bake(i):
     data=np.load(root/'cache'/f'full{i}.npz')
     raw=data['direct']; hits=data['hits']; weights=data['weights']
-    H=4.6 if i==1 else 4.35
-    base=[0,0,5.5,10.2][i]
+    H=3.45 if not i else 4.6 if i==1 else 4.35
+    base=[-3.8,0,5.5,10.2][i]
     D=len(raw)//16384-1
     shape=(D+1,128,128)
     mask=data['solid'].reshape(shape)
-    nearest=distance_transform_edt(mask[:-1],sampling=(H/D,.125,.125),return_distances=False,return_indices=True)
+    nearest=distance_transform_edt(mask[:-1],sampling=(H/D,.125,.125) if i else (H/D,21.2/128,24/128),return_distances=False,return_indices=True)
     def fill(a):
         a[:-1][mask[:-1]]=a[:-1][tuple(nearest[:,mask[:-1]])]
         return a
@@ -46,6 +46,9 @@ def bake(i):
     stats={}
     for name,a in [('direct',raw),('twoBounce',total)]:
         stats[name]=np.percentile(a,[0,10,50,90,100],axis=0).round(6).tolist()
+    if not i:
+        open_area[:34]=False
+        field[...,2:]+=.42*field[...,:2]
     med=np.median(field[-1][open_area],axis=0)
     stats['openMedianRaw']=med.tolist()
     stats['solidCells']=int(mask[:-1].sum())
@@ -73,6 +76,9 @@ def bake(i):
     lamp[:]=median+width*np.tanh(delta/width)
     rear=1-ramp((z-4.8)/1.5)
     norm[...,:2]+=rear[...,None]*np.logaddexp(0,(.515-norm[...,:2])*32)/32
+    if not i:
+        norm[...,2:]=.32+.60*norm[...,2:]
+        norm[...,:2]=norm[...,2:]
     yy,xx=np.mgrid[:1024,:1024].astype(np.float32)
     uv=[(yy+.5)/8-.5,(xx+.5)/8-.5]
     floor=np.stack([map_coordinates(norm[-1,:,:,k],uv,order=3,mode='nearest') for k in [0,2]],axis=-1)
@@ -89,10 +95,14 @@ def bake(i):
     def encode(a,step):
         return np.clip(np.rint(a*255/step)*step,64,255).astype('u1')
     floor[...,0]+= (1-ramp(((yy+.5)/64-4.8)/1.5))*np.logaddexp(0,(.508-floor[...,0])*48)/48
-    floor[...,1]=np.asarray(Image.open(root/f'night{i}.png'))/255.
+    if i:floor[...,1]=np.asarray(Image.open(root/f'night{i}.png'))/255.
+    else:
+        floor[...,1]=.32+(floor[...,1]-.32)*(1-shade)
+        floor[...,0]=floor[...,1]
     if i==2:
         blend=ramp(((yy+.5)/64-13.1)/.32)
         floor[...,1]+=blend*(.78-.53*shade-floor[...,1])
+    name=f'f{i}' if i else 'b1'
     fine=encode(floor,1)
     for depth in range(D,23,-1):
         z=(np.arange(depth)+.5)*D/depth-.5
@@ -102,24 +112,25 @@ def bake(i):
                axes=['x','z','height'],bounds=[[0,16],[0,16],[0,H]],worldOrigin=[-8,base,-8],
                rgba=['dayUp','daySide','lampUp','lampSide'],floorSize=[1024,1024],
                floorRG=['dayUp','lampUp'],floorHeight=.005,floorOffset=0)
+        if not i:h.update(key='B1',bounds=[[-4,20],[0,21.2],[0,H]],worldOrigin=[-12,base,-8],width=24,depth=21.2,fade=.05)
         while True:
             header=json.dumps(h,separators=(',',':')).encode()
             offset=4+len(header)+volume.nbytes
             if h['floorOffset']==offset:break
             h['floorOffset']=offset
         blob=gzip.compress(struct.pack('<I',len(header))+header+volume.tobytes()+fine.tobytes(),6,mtime=0)
-        if len(blob)<=1600000:break
-    assert depth>=24 and len(blob)<=1600000
-    (out/f'f{i}.light.gz').write_bytes(blob)
+        if len(blob)<=(1600000 if i else 1300000):break
+    assert depth>=24 and len(blob)<=(1600000 if i else 1300000)
+    ((out if i else root.parent.parent/'mat/build105/real')/f'{name}.light.gz').write_bytes(blob)
     stats.update(bytes=len(blob),depth=depth,openFloorMedian=np.median(fine[open_area.repeat(8,0).repeat(8,1)],0).tolist())
-    (out/f'f{i}.json').write_text(json.dumps(stats,indent=2),encoding='utf8')
+    (out/f'{name}.json').write_text(json.dumps(stats,indent=2),encoding='utf8')
     print(i,stats['bytes'],depth,med,stats['openFloorMedian'],flush=True)
     at=1.2*depth/H-.5
     k=int(at)
     for c,label in enumerate(('日','夜')):
-        Image.fromarray(fine[:,:,c]).save(pics/f'f{i}-地板{label}.png')
+        Image.fromarray(fine[:,:,c]).save(pics/f'{name}-地板{label}.png')
         plane=volume[k,:,:,2*c]*(1-at+k)+volume[k+1,:,:,2*c]*(at-k)
-        Image.fromarray(plane.round().astype('u1')).resize((1024,1024),Image.Resampling.BILINEAR).save(pics/f'f{i}-1.2m{label}.png')
+        Image.fromarray(plane.round().astype('u1')).resize((1024,1024),Image.Resampling.BILINEAR).save(pics/f'{name}-1.2m{label}.png')
 for arg in sys.argv[1:] or '123':bake(int(arg))
 
 
