@@ -941,6 +941,7 @@ window.Crew105 = function (T, opts) {
     }
     function drive(r, dt, spd) {
         const tgt = r.path[r.wp], dx = tgt[0] - r.x, dy = tgt[1] - r.y, dist = Math.hypot(dx, dy);
+        if (live.waitSlide?.(r,tgt[0],tgt[1])) return;
         if (dist > 0.001) r.yaw = turnToward(r.yaw, Math.atan2(dx, dy), dt * 6);
         if (r.floor===1 && dist>.001) {                      // 客人在前面就停，停久了自己繞過去
             const f=Math.min(1,spd*dt/dist), near=r.held>8 ? .46 : .58;
@@ -1403,6 +1404,8 @@ window.Crew105 = function (T, opts) {
     function walkTo(p, tgt, dt) {
         const dx = tgt[0] - p.x, dy = tgt[1] - p.y, dist = Math.hypot(dx, dy);
         if (dist <= 0.001) return true;
+        if (live.waitSlide?.(p,tgt[0],tgt[1])) { idle(p,dt,undefined,0); return false; }
+        if (live.waitDoor?.(p,tgt,dt)) { idle(p,dt,dy>0?0:PI,1); return false; }
         p.work = 0; p.sit = 0;
         p.walk = Math.min(1, p.walk + dt * 6);
         p.beat += dt * 7.3;
@@ -1603,10 +1606,10 @@ window.Crew105 = function (T, opts) {
             const parked = !s.garage || [0, 1, 2].every(i => s.garage.at(i) === 'home');
             for (const m of team) {
                 const p = m.p;
-                if (p.away && parked && !team.some(o => !o.p.away && o.p.floor === 'B1' && Math.hypot(o.p.x - BAY[m.car] - m.side * 1.2, o.p.y - 17.5) < 1.4)) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[4], PI); m.path = m.group ? [d[3], d[2], d[1], [13.7 + m.slot * .8, 7.4]] : [d[3], d[2], d[1], d[0], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
+                if (p.away && parked && !team.some(o => !o.p.away && o.p.floor === 'B1' && Math.hypot(o.p.x - BAY[m.car] - m.side * 1.2, o.p.y - 17.5) < 1.4)) { const d = carDoor(m); p.away = false; p.fade = .01; m.stage = 'car'; m.wait = 1 + (m.side > 0 ? .8 : 0); place(p, 'B1', d[4], PI); m.path = m.group ? [d[3], d[2], d[1], [13.7 + m.slot * .8, 7.4]] : [d[3], d[2], d[1], d[0], [14.50, 4.78], B1_SLOT[m.slot]]; m.near = !m.group; }     // 一樓的先在車庫裡等第二趟
                 if (p.away) continue;
                 p.fade = Math.min(1, p.fade + dt * 2);
-                if (m.stage === 'car' && follow(m, dt)) { idle(p, dt, PI, 0); if (!m.near && s.turn === m.group && !s.trip) { m.near = true; m.path = [[14.50, 5.70], B1_SLOT[m.slot]]; m.wait = m.slot * 1.4; } }
+                if (m.stage === 'car' && follow(m, dt)) { idle(p, dt, PI, 0); if (!m.near && s.turn === m.group && !s.trip) { m.near = true; m.path = [[14.50, 6.60], [14.50, 4.78], B1_SLOT[m.slot]]; m.wait = m.slot * 1.4; } }
                 if (m.stage === 'out' && follow(m, dt)) { m.stage = 'work'; p.idx = m.idx; p.timer = p.route[m.idx][3] || 0; }
             }
             if (!s.trip && s.turn < 2 && !corridor && team.filter(m => m.group === s.turn).every(m => m.stage === 'car' && m.near && !m.path)) callTrip(s.turn, 0, s.turn ? 1 : 3);
@@ -1947,6 +1950,7 @@ window.Crew105 = function (T, opts) {
         const angle=Math.atan2(ty-p.y,tx-p.x);
         for(const i of [0,1,-1,2,-2,3,-3,4,-4,5,-5]) {
             const a=angle+i*PI/8, x=p.x+step*Math.cos(a), y=p.y+step*Math.sin(a);
+            if(live.waitSlide?.(p,x,y)) continue;
             if(shopFree(x,y) && clear(x,y)) {
                 p.x=x; p.y=y; p.yaw=PI/2-a; return true;
             }
@@ -2000,6 +2004,8 @@ window.Crew105 = function (T, opts) {
         if (g.state === 'walk') {
             const tgt = g.path[g.wp];
             const dx = tgt[0] - g.x, dy = tgt[1] - g.y, dist = Math.hypot(dx, dy);
+            // 正門左右分流。停在門檻外，後面的人仍走原本的避讓判斷。
+            if (live.waitSlide?.(g,tgt[0],tgt[1])) { g.walk=0; return; }
             const tz = tgt.length > 2 ? tgt[2] : 0;
             g.sit = Math.max(0, g.sit - dt * 6);
             const advance = Math.min(1, dt * g.speed / (dist || 1));
@@ -2309,6 +2315,7 @@ window.Crew105 = function (T, opts) {
         const step = Math.max(0, Math.min(0.1, Number(dt) || 0));
         const realOpen = st.open !== undefined ? !!st.open : (st.hour !== undefined ? (st.hour >= 6 && st.hour < 22) : true);
         const isCalm = st.calm !== undefined ? !!st.calm : calmDefault;
+        live.walkers=st.walkers; live.count=0;
         const vis = resolveVisible(st); wetOut = st.rain > .02;
 
         const isOpen = updateShift(isCalm ? 0 : step, st, realOpen, isCalm), moving = shift.mode === 'leave' || shift.mode === 'come'; rackOut = wetOut && isOpen;
@@ -2450,12 +2457,11 @@ window.Crew105 = function (T, opts) {
         if (!isOpen && shift.mode === 'gone') pending = '';
 
         if(isOpen&&!isCalm){ const busy=cashier.work>0||guests.some(g=>g.active&&g.floor===1&&g.state==='atCheckout'); checkoutStats.idle=busy?0:checkoutStats.idle+step; checkoutStats.maxIdle=Math.max(checkoutStats.maxIdle,checkoutStats.idle); }
-        live.count = 0;
-        const report = p => { const q = live.people[live.count++]; q.floor = p.floor; q.x = p.x; q.y = p.y; };
+        const report = (p,staff=true) => { const q = live.people[live.count++]; q.actor=p; q.staff=staff; q.floor = p.floor; q.x = p.x; q.y = p.y; };
         // 人真的在隔間裡才亮「使用中」，走道和預約中的人不算。
         live.wc1 = live.wc2a = live.wc2b = live.wc2c = live.wc3 = false;
         for (const g of guests) if (g.active) {
-            if (!g.away) report(g);
+            if (!g.away) { report(g,false); if (g.kid) report(g.kid,false); }
             if (!g.away || g.state === 'inWC') occupied(g);
         }
         for (const p of [barista, baker, cashier, roaster, office, courier, robot, bin, cleaner]) {

@@ -88,19 +88,41 @@ window.Life105 = function (T, k) {
         for (const z of [2.9, -.5]) { c.box('dark', -1.236, .36, z, .02, 2.05, 1.25); c.box('steel', -1.247, .36, z, .012, 2.05, .035); }   // 右側前後兩道門（車頭朝 +z，右手邊是 -x）
         wheels(c, [-1.12, 1.12], [-3.0, 3.1], .46);
     });
-    const vanBox = c => {
-        c.box('footShade', 0, .012, 0, 2.5, .004, 6.5);
-        c.box('black', 0, .26, -.2, 2.2, .18, 6.4);
-        c.round('white', 0, .40, 2.25, 2.18, 1.65, 1.45, .2);
-        c.box('glass', 0, 1.22, 2.96, 1.92, .62, .06); c.box('light', 0, .58, 2.97, 1.75, .08, .05); c.box('red', 0, .52, -3.1, 1.95, .08, .05);
-        wheels(c, [-1.02, 1.02], [-1.95, 2.1], .4);
-    };
-    const beanPool = pool('生豆貨車', 1, c => { vanBox(c); c.round('white', 0, .44, -.75, 2.32, 2.15, 4.7, .14); for (const s of [-1, 1]) c.box('dark', s*1.163, 1.3, -.75, .012, .5, 1.7); });
-    const binVan = side => c => {
-        vanBox(c); c.round('steel', 0, .5, -.6, 2.2, 1.75, 4.0, .3); c.box('dark', 0, .44, -2.85, 2.05, 1.5, .5);
-        for (const s of [-1, 1]) c.box(side, s*1.104, 1.15, -.6, .012, .34, 1.1);
-    };
-    const wastePool = pool('廚餘收運車', 1, binVan('green')), trashPool = pool('垃圾回收車', 1, binVan('dark'));
+    // 每種收運車只會同時出現一台。未派車前不建模型，離場就整組隱藏。
+    let truckDark = 0, truckStep = 0;
+    function freightPool(kind, label) {
+        let model, opening = 0, speed = 0, pitch = 0, sink = 0;
+        return {
+            start() { if (model) model.group.visible = false; },
+            put(v) {
+                if (!model) {
+                    model = design.freight(kind, k.mat.steel);
+                    model.group.name = label;
+                    root.add(model.group);
+                }
+                const g = model.group, dt = truckStep;
+                g.visible = true;
+                g.position.set(v.x, 0, v.z);
+                g.rotation.y = v.yaw;
+                // 司機走到車尾中央後才展開，最後一次空手回來先關好再繞回座位。
+                const h = haul?.v === v ? haul : null;
+                const working = h && (h.step === 'cab' || h.step === 'tail') && h.t > 0;
+                const unloading = h && h.step !== 'seat' && (h.step !== 'cab' || working)
+                    && !(h.step === 'tail' && !h.left && h.t > 4);
+                opening += Math.max(-dt, Math.min(dt, (unloading ? 1 : 0) - opening));
+                const reverse = v.legs[v.i].back && !h && v.v > .01;
+                const accel = (v.v - speed)/Math.max(dt, .001);
+                const blend = 1 - Math.exp(-dt*7);
+                pitch += (Math.max(-.007, Math.min(.007, accel*(reverse ? .003 : -.003))) - pitch)*blend;
+                sink += ((working ? .012*(1 - Math.cos(h.t*3)) : 0) - sink)*blend;
+                model.pose(v.odo, v.steer, opening*opening*(3 - 2*opening), truckDark,
+                    v.v < .05 || accel < -.15, !!reverse, pitch, sink);
+                speed = v.v;
+            },
+            end() { if (model && !model.group.visible) opening = speed = pitch = sink = 0; }
+        };
+    }
+    const beanPool = freightPool('goods', '生豆貨車'), wastePool = freightPool('food', '廚餘收運車'), trashPool = freightPool('trash', '垃圾回收車');
     const coldPool = pool('冷藏箱', 1, c => { c.round('white', 0, 0, 0, .52, .34, .38, .05); c.box('steel', 0, .30, 0, .53, .02, .39); });
     // 三樓倉庫的貨用推車送，造型跟店裡同一份
     const truck = window.Stores105 ? Object.fromEntries(Object.entries(window.Stores105(k)).map(([n, f]) => [n, pool('送貨-' + n, n === 'truck' ? 1 : 4, f)])) : {};
@@ -550,23 +572,54 @@ window.Life105 = function (T, k) {
     }
     // 司機：下車 → 車尾 ⇄ 門口 → 上車開走。送貨是搬過去、空手回來；收運是推滿的桶出來倒，再把空桶推回去
     function driver(dt) {
-        const h = haul, w = h.w, go = (step, pts, hold) => { h.step = step; h.hold = hold; h.t = 0; w.route = route(pts); w.s = 0; w.wait = false; w.work = 0; };
-        const waste = h.j === JOBS.waste;
+        const h = haul, w = h.w, waste = h.j === JOBS.waste;
+        const go = (step, pts, hold) => {
+            h.step = step; h.hold = hold; h.t = 0;
+            w.route = route(pts); w.s = 0; w.wait = false; w.work = 0;
+        };
+        // 先在門扇與推車都掃不到的位置停步。回程要等整車離開門口。
+        if (!h.approach) {
+            const x = waste ? 2.34 : 6.5;
+            h.approach = [h.j.haul[0], [h.j.haul[0][0], -10.1, .7], [x, -10.1]];
+            h.cross = [[x,-10.1],[x,-7.58],[waste?2.48:x,-6.25]];
+            w.door = waste ? 'collect' : 'delivery';
+        }
+        if (!root.visible) w.opening=undefined;
         if (w.s < w.route.len) return;
         h.t += dt;
-        if (h.step === 'door') {                             // 進門裡放東西，外面看不到人
-            w.fade = Math.max(0, 1 - h.t*2); if (h.t > .5) h.hold = false; else if (h.plan.stock) h.kind = depot.next;
-            if (h.plan.stock) { if (!h.up) { h.up = true; depot.enter(w, h.left === 1); } if (depot.inside) return; h.up = false; if (quiet === false) h.left = 1; }      // 打烊了就不再搬下一趟
+        if (h.step === 'door' || h.step === 'return') {
+            const entering = h.step === 'door';
+            w.yaw = entering ? 0 : Math.PI; w.work = 1; w.fade = 1;
+            w.push = h.t >= .4;
+            if (h.t >= 1.3 && (w.opening ?? 1) >= .99)
+                go(entering ? 'inside' : 'outside', entering ? h.cross : [...h.cross].reverse(), h.hold);
+            return;
+        }
+        if (h.step === 'outside') { w.push = false; go('tail', [...h.approach].reverse(), h.hold); return; }
+        if (h.step === 'inside') {
+            w.push = false;
+            if (h.t < 2 || w.opening > 0) return;
+            w.fade = Math.max(0, 1 - (h.t-2)*2);
+            if (w.fade) { if (h.plan.stock) h.kind = depot.next; return; }
+            h.hold = false;
+            if (h.plan.stock) { if (!h.up) { h.up = true; depot.enter(w, h.left === 1); } if (depot.inside) return; h.up = false; if (quiet === false) h.left = 1; }
             else if (h.t < h.plan.inside) return;
-            if (!waste) h.left--; const full = waste && h.left > 0; go('tail', h.j.back, full); w.fade = 0; return;
+            if (!waste) h.left--;
+            h.step = 'return'; h.t = 0; h.hold = waste && h.left > 0; return;
         }
         w.work = h.step === 'tail' || h.step === 'cab' ? 1 : 0;
-        if (h.step === 'cab') { w.yaw = Math.PI; if (h.t > 5) go('door', h.j.haul, !waste); return; }
+        // 保留原本繞車與進門路線。門扇停穩後，司機才往車廂內靠，關門前先退回。
+        if (!waste && w.work) {
+            const end = h.step === 'cab' ? 5 : h.left ? 6 : 4;
+            const reach = Math.max(0, Math.min(1, (h.t - 1)*1.6, (end - h.t)*1.6));
+            w.y = 8 + h.j.haul[0][1] - (h.plan.stock ? .47 : .82)*reach;
+        }
+        if (h.step === 'cab') { w.yaw = Math.PI; if (h.t > 5) go('door', h.approach, !waste); return; }
         if (h.step === 'tail') {
             w.yaw = Math.PI;
             if (h.t < (waste && h.hold ? 12 : 6)) return;
-            if (waste && h.hold) { h.left--; go('door', h.j.haul, true); }
-            else if (h.left > 0) go('door', h.j.haul, !waste);
+            if (waste && h.hold) { h.left--; go('door', h.approach, true); }
+            else if (h.left > 0) go('door', h.approach, !waste);
             else go('seat', [...h.j.cab].reverse(), false);
             return;
         }
@@ -700,7 +753,8 @@ window.Life105 = function (T, k) {
         for (const c of cars) {
             if (c.kind === 'staff') continue;
             if (c.kind === 'car') { const i = carPool.put(c.x, .015, c.z, c.yaw, 1, 0, 0, c.odo, c.steer); if (i >= 0) carBody.setColorAt(i, tint.set(c.color)); }
-            else (c.kind === 'bus' ? busPool : c.pool).put(c.x, .015, c.z, c.yaw, 1, 0, 0, c.odo, c.steer);
+            else if (c.kind === 'van') c.pool.put(c);
+            else busPool.put(c.x, .015, c.z, c.yaw, 1, 0, 0, c.odo, c.steer);
         }
         if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
         for (const a of arms) armPool.put(a.x, .99, a.z, a.deg*D, 1, -a.up*1.35);
@@ -758,6 +812,10 @@ window.Life105 = function (T, k) {
         if (primed < 0 || Math.abs(info.hour - primed) > .4 || info.open !== quiet) { if (primed < 0 || Math.abs(info.hour - primed) > .4) prime(info); else if (!info.open && !(info.hour < 22.1 && lastCars)) scatter(info); quiet = info.open; }
         else if (!info.open && info.hour - primed > .03) thin(info);
         primed = info.hour;
+        truckStep = dt;
+        // 外景未傳夜色時，沿用鳥群的季節日出、日落估算。
+        const season = Math.cos((month - 6)/12*TAU);
+        truckDark = info.night ?? Math.min(1, Math.max(0, 6.2 - .73*season - info.hour, info.hour - 17.57 - .82*season));
         if (info.calm) { draw(); return; }
         wetNow = info.rain > .02; pour = info.rain > .6;
         weather(info, dt); buses(info, minutes, off); lines(info, dt); fountainGoers(info, dt); jobs(info, dt); customers(info, dt);

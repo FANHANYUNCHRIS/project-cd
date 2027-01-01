@@ -1,3 +1,110 @@
+// 測試和畫面共用同一份門洞、感應與關門器。
+window.Door105 = function () {
+    const doors = [
+        {id:'main',  f:1, a:6.75, z:9.25,  p:14.45, h:2.68, n:2, m:'glass', reach:1.7},
+        {id:'side',  f:1, a:11.95,z:12.95, p:8.8,   h:2.3,  n:1, m:'glass', reach:1.1},
+        {id:'staff1',f:1, a:12.25,z:13.35, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'waste', f:1, a:10.13,z:11,    p:3.225, h:2.3,  n:1, m:'white', reach:1.2},
+        // 廁所拉門收進牆裡，dir 是往哪邊收
+        {id:'wc1',   f:1, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+        {id:'wc2a',  f:2, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+        {id:'wc2b',  f:2, a:9.72, z:10.52, p:3.225, h:2.3,  n:1, m:'white', reach:.95},
+        {id:'wc2c',  f:2, a:12.1, z:12.95, p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
+        {id:'wc3',   f:3, a:7.75, z:8.75,  p:3.225, h:2.3,  n:1, m:'white', reach:.95},          // 三樓浴廁
+        {id:'closet3',f:3, a:9.8, z:10.7,  p:3.225, h:2.3,  n:1, m:'glass', reach:.95},          // 三樓儲藏間
+        {id:'store3',f:3, a:11.75,z:12.7,  p:3.225, h:2.3,  n:1, m:'glass', reach:.95},          // 三樓倉庫
+        {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
+        {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},
+        {id:'roast', f:3, a:6.4,  z:7.6,   p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+        {id:'bake',  f:3, a:11.9, z:13.3,  p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
+        ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
+        ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
+        {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
+        {id:'lobby', f:'B1', a:13.95, z:15.05, p:5.1, h:2.3, n:0, reach:1.35},          // 梯廳防火門，下面另外畫
+        ...[3.08,11.38].map(a=>({id:'terrace',f:2,a,z:a+1.54,p:13.24,h:2.7,n:2,m:'glass',reach:1.25})),
+        ...[['escape',5.5,6.7],['collect',9.75,10.75],['delivery',13.95,15.05]].map(([id,a,z])=>({id,a,z,f:1,p:.15,n:0,swing:1})),
+        ...[-1,1].map(side=>({id:side<0?'west':'east',a:8+side*15.6-.86,z:8+side*15.6+.86,f:1,p:8,n:0,swing:2})),
+        {id:'exitB1',a:-3,z:-2,f:'B1',p:5.6,n:0,swing:-1}
+    ];
+
+    const floors = {};
+    for (const d of doors) {
+        d.open = d.hold = 0;
+        (floors[d.f] ||= []).push(d);
+    }
+    // 平開門外側先讓出整個旋轉半徑。前一位已打開就接著走。
+    const manual=doors.filter(d=>d.swing || d.id==='lobby');
+    function waitDoor(p,target,dt) {
+        for (const d of manual) {
+            if (d.f!==p.floor || p.x<d.a-.1 || p.x>d.z+.1) continue;
+            const gap=p.y-d.p, toward=target[1]-p.y;
+            if (gap*toward>=0 || (target[1]-d.p)*gap>0) continue;
+            const outside=gap*(d.swing===1?-1:1)>0;
+            if (Math.abs(gap)>(outside?1.65:.85)) continue;
+            if (d.open>=.99) { p.reachTime=0; return false; }
+            p.reachTime=(p.reachTime||0)+dt;
+            if (p.reachTime>=.4) d.request=true;
+            return true;
+        }
+        return false;
+    }
+    // 路線節點可能剛好落在門檻內。走近才等，往外離開時不要回頭等門。
+    function waitSlide(p,x,y) {
+        for (const d of floors[p.floor] || []) {
+            if (!d.n || d.lift || d.open>=.99) continue;
+            const u=d.v?p.y:p.x, gap=(d.v?p.x:p.y)-d.p;
+            if (u<d.a-.15 || u>d.z+.15 || Math.abs(gap)>.5) continue;
+            if (gap*((d.v?x:y)-d.p)<=0 && gap!==0) return true;
+        }
+        return false;
+    }
+    function sense(p,staff,locked) {
+        for (const d of floors[p.floor] || []) {
+            if (d.lift || locked && !staff) continue;
+            if (p.door===d.id) { p.opening=d.open; if (p.push) d.want=true; continue; }
+            if (d.want) continue;
+            const u=d.v?p.y:p.x, gap=(d.v?p.x:p.y)-d.p;
+            if (d.swing || d.id==='lobby') {
+                if (p.driver || !d.open && !p.push) continue;
+                if (!staff || u<d.a || u>d.z || Math.abs(gap)>1.6) continue;
+            } else {
+                const reach=d.m==='glass' ? Math.max(1.25,d.reach) : d.reach;
+                if (u<d.a-.35 || u>d.z+.35 || Math.abs(gap)>reach) continue;
+                // 離開安全區就開始計時，不必再走完整段感應距離。
+                if (Math.abs(gap)>.32 && p.walk>0 && gap*(d.v?Math.sin(p.yaw):Math.cos(p.yaw))>.15) continue;
+            }
+            d.want=true;
+        }
+    }
+    function tick(dt,live,still,locked) {
+        for (const d of doors) { d.want=!!d.request; d.request=false; }
+        if (live) {
+            live.waitSlide=waitSlide; live.waitDoor=waitDoor;
+            for (let i=0;i<live.count;i++) {
+                const q=live.people[i];
+                sense(q.actor || q,q.staff,locked);
+            }
+            for (const p of live.walkers || []) if (p.driver || p.staff) sense(p,true,locked);
+        }
+        let moved=false;
+        for (const d of doors) {
+            const prev=d.open;
+            if (live && d.lift) {
+                const e=live[d.lift];
+                d.open=Math.abs(e.level-(d.lv??d.f))<.02?e.open:0;
+            } else {
+                d.hold=d.want?(d.swing ? .25 : 1):Math.max(0,d.hold-dt);
+                const opening=d.hold>0;
+                d.open=still?+opening:opening?Math.min(1,prev+dt/(d.swing ? .8 : .4)):Math.max(0,prev-dt/(d.swing ? 1.6 : .8));
+            }
+            if (prev!==d.open) moved=true;
+        }
+        return moved;
+    }
+    return {doors,tick,waitDoor};
+};
+
 /* 107 店門口與會動的部分：入口門框、店招、自動門、兩座電梯、叫車鈕、獨立雨棚。
    用法：const f = Front105(T, 店內 kit, 園區 kit, shell, park); 每格呼叫 f.update(dt, crew.live, 目前看的樓層, 靜止)。
    座標：門用平面圖公尺（左後角 0,0），其他用店中心座標。 */
@@ -40,36 +147,36 @@ window.Front105 = function (T, k, out, shell, park) {
 
     /* ---------- 自動門 ----------
        f 樓層，a–z 門洞，p 門的位置，v 直向牆，h 門高，n 片數，m 材質，去向：往兩側滑 */
-    const doors = [
-        {id:'main',  f:1, a:6.75, z:9.25,  p:14.45, h:2.68, n:2, m:'glass', reach:1.7},
-        {id:'side',  f:1, a:11.95,z:12.95, p:8.8,   h:2.3,  n:1, m:'glass', reach:1.1},
-        {id:'staff1',f:1, a:12.25,z:13.35, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
-        {id:'waste', f:1, a:10.13,z:11,    p:3.225, h:2.3,  n:1, m:'white', reach:1.2},
-        // 廁所拉門收進牆裡，dir 是往哪邊收
-        {id:'wc1',   f:1, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
-        {id:'wc2a',  f:2, a:7.3,  z:8.3,   p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
-        {id:'wc2b',  f:2, a:9.72, z:10.52, p:3.225, h:2.3,  n:1, m:'white', reach:.95},
-        {id:'wc2c',  f:2, a:12.1, z:12.95, p:3.225, h:2.3,  n:1, m:'white', reach:.95, dir:1},
-        {id:'wc3',   f:3, a:7.75, z:8.75,  p:3.225, h:2.3,  n:1, m:'white', reach:.95},          // 三樓浴廁
-        {id:'closet3',f:3, a:9.8, z:10.7,  p:3.225, h:2.3,  n:1, m:'glass', reach:.95},          // 三樓儲藏間
-        {id:'store3',f:3, a:11.75,z:12.7,  p:3.225, h:2.3,  n:1, m:'glass', reach:.95},          // 三樓倉庫
-        {id:'staff2',f:2, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
-        {id:'staff3',f:3, a:13.65,z:14.65, p:5.375, h:2.3,  n:1, m:'white', reach:1.2},
-        {id:'lounge',f:3, a:6.35, z:7.35,  p:5.45,  h:2.3,  n:1, m:'glass', reach:1.1, v:1},
-        {id:'roast', f:3, a:6.4,  z:7.6,   p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
-        {id:'bake',  f:3, a:11.9, z:13.3,  p:7.8,   h:2.3,  n:2, m:'glass', reach:1.1},
-        ...[1,2,3].map(f => ({id:'lift', f, a:.9, z:2, p:5.15, h:2.3, n:2, m:'glass', lift:'lift'})),
-        ...[1,2,3].map(f => ({id:'cargo', f, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'})),
-        {id:'cargo', f:'B1', lv:0, a:13.95, z:15.05, p:3.2, h:2.3, n:2, m:'steel', lift:'staff'},
-        {id:'lobby', f:'B1', a:13.95, z:15.05, p:5.1, h:2.3, n:0, reach:1.35},          // 梯廳防火門，下面另外畫
-        ...[3.08,11.38].map(a=>({id:'terrace',f:2,a,z:a+1.54,p:13.24,h:2.7,n:2,m:'glass',reach:1.25}))
-    ];
+    const {doors,tick} = window.Door105();
+    k.rearDoors=doors.filter(d=>d.p===.15);
     const M = new T.Matrix4(), box = new T.BoxGeometry(1, 1, 1), batches = [], laterDoors = [];
-    for (const f of [1, 2, 3, 'B1']) for (const m of ['glass', 'white', 'steel']) {
+    // 門板、防撞板沿用樓層門的實例。園區四片門共用白、鋼、紅三批。
+    const metal=[];
+    for (const d of doors.filter(d=>d.swing)) {
+        const part=(m,x,y,z,w,h,t,pivot=d.a+.054,sign=1,axis=.096)=>metal.push({d,m,x,y,z,w,h,t,pivot,sign,axis});
+        if (d.swing===2) for (const side of [-1,1]) {
+            const mid=(d.a+d.z)/2, pivot=mid+side*.86;
+            const add=(m,u,y,z,w,h,t)=>part(m,mid+side*u,y,z,w,h,t,pivot,side,8);
+            add('white',.435,.05,8,.85,2.05,.07);
+            add('steel',.09,1,8.05,.04,.32,.05);
+            add('red',.44,1.42,8.045,.30,.30,.02);
+            add('white',.44,1.54,8.06,.22,.06,.02);
+        } else if (d.f==='B1') {
+            const add=(m,x,y,z,w,h,t)=>part(m,x,y,z,w,h,t,-3,-1,5.65);
+            add('white',-2.5,.01,5.615,1,2.29,.07);
+            add('steel',-2.5,1,5.71,.8,.05,.04);
+            for (const x of [-2.86,-2.14]) add('steel',x,1.01,5.67,.04,.03,.06);
+        } else {
+            const x=(d.a+d.z)/2,w=d.z-d.a;
+            part('white',x,0,.15,w-.108,2.248,.08);
+            part('steel',x,.038,.1065,w-.15,.247,.007);
+        }
+    }
+    for (const f of [1, 2, 3, 'B1','park']) for (const m of f==='park'?['white','steel','red']:['glass','white','steel']) {
         const parts = [];
         for (const d of doors.filter(d => d.f === f)) for (let i = 0; i < d.n; i++) {
             const w = (d.z - d.a)/d.n, c = d.a + w*(i + .5), dir = d.n === 2 ? (i ? 1 : -1) : d.dir || -1;
-            const add = (u, y, pw, ph, t) => parts.push({d, c:c + u, y, w:pw, h:ph, t, slide:dir*(w - .04)});
+            const add = (u, y, pw, ph, t) => parts.push({d, c:c + u, y, w:pw, h:ph, t, slide:dir*(w - (d.id==='main'?0:.04))});
             if (d.m === m) add(0, .02, w - .012, d.h - .02, d.m === 'glass' ? .024 : .05);
             if (m === 'steel' && d.m !== 'steel') {
                 add(0, .02, w - .012, .07, .04);                        // 下緣
@@ -78,10 +185,11 @@ window.Front105 = function (T, k, out, shell, park) {
                 if (d.m === 'glass') add(-dir*(w/2 - .02), .09, .025, d.h - .15, .04);   // 對開邊
             }
         }
+        parts.push(...metal.filter(q=>q.m===m && (q.d.swing===2?'park':q.d.f)===f));
         if (!parts.length) continue;
-        const mesh = new T.InstancedMesh(box, k.mat[m], parts.length);
+        const mesh = new T.InstancedMesh(box, (f==='park'?out:k).mat[m], parts.length);
         mesh.name = '自動門'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
-        laterDoors.push([f, mesh]);
+        if (f==='park') park.add(mesh); else laterDoors.push([f, mesh]);
         batches.push({mesh, parts, f});
     }
     /* 地下室梯廳的防火門：往車庫推開，人走過去就由上面的關門器自己關上；開一扇小的防火玻璃窗，先看到對面有沒有人車（擁有者 2027-01-01 同意） */
@@ -97,6 +205,13 @@ window.Front105 = function (T, k, out, shell, park) {
         leaf.rotation.y = -1.5*lobby.open;
         for (const {mesh, parts} of batches) {
             parts.forEach((q, i) => {
+                if (q.pivot!==undefined) {
+                    const angle=q.sign*q.d.open*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+                    const dx=q.x-q.pivot,dz=q.z-q.axis;
+                    M.set(c*q.w,0,s*q.t,q.pivot-8+c*dx+s*dz, 0,q.h,0,q.y+q.h/2,
+                        -s*q.w,0,c*q.t,q.axis-8-s*dx+c*dz, 0,0,0,1);
+                    mesh.setMatrixAt(i,M); return;
+                }
                 const u = q.c + q.slide*q.d.open - 8, p = q.d.p - 8;
                 M.makeScale(q.d.v ? q.t : q.w, q.h, q.d.v ? q.w : q.t);
                 M.setPosition(q.d.v ? p : u, q.y + q.h/2, q.d.v ? u : p);
@@ -106,7 +221,7 @@ window.Front105 = function (T, k, out, shell, park) {
             mesh.instanceMatrix.needsUpdate = true;
         }
     }
-    doors.forEach(d => { d.open = 0; });
+
 
     /* ---------- 窗簾：打烊從上面捲下來，開店前升起（擁有者 2026-12-25：正面和側邊，一樓二樓都要） ---------- */
     const blinds = [];
@@ -258,29 +373,12 @@ window.Front105 = function (T, k, out, shell, park) {
 
     /* ---------- 每格更新 ---------- */
     let first = true, last = -1, lastOpen = -1;
-    const near = (d, p) => {
-        const u = d.v ? p.y : p.x, w = d.v ? p.x : p.y;
-        return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
-    };
     const height = lv => lv <= 1 ? 0 : lv <= 2 ? (lv - 1)*5.5 : 5.5 + (lv - 2)*4.7;
     function update(dt, live, room, still, close) {
         let moved = first;
         const curtain = close ? 1 : 0;
         if (shut !== curtain) { blind(first || still ? curtain : shut < curtain ? Math.min(1, shut + dt/4.5) : Math.max(0, shut - dt/4.5)); moved = true; }
-        const speed = still ? 1 : Math.min(1, dt/.55);
-        for (const d of doors) {
-            let want = 0;
-            if (live && d.lift) {
-                const e = live[d.lift];
-                want = Math.abs(e.level - (d.lv ?? d.f)) < .02 ? e.open : 0;
-                if (want !== d.open) { d.open = want; moved = true; }
-                continue;
-            } else if (live) for (let i = 0; i < live.count; i++) if (near(d, live.people[i])) { want = 1; break; }
-            if (d.open !== want) {
-                d.open = d.open < want ? Math.min(want, d.open + speed) : Math.max(want, d.open - speed*.7);
-                moved = true;
-            }
-        }
+        if (tick(dt,live,still,close)) moved=true;
         for (const s of toiletSigns) {
             const used = !!(live && live[s.d.id]);
             if (used !== s.used) {
@@ -295,7 +393,7 @@ window.Front105 = function (T, k, out, shell, park) {
             car.position.y = Y;
             const m = car.userData.doors;
             for (const i of [0, 1]) {
-                M.makeScale(.86, 2.44, .024); M.setPosition(-7 + i*.87 + (i ? .7 : -.7)*open*.6 - .0, 1.24, -2.95 - i*.0);
+                M.makeScale(.86, 2.44, .024); M.setPosition(-6.55 + (i ? 1 : -1)*(.435 + .55*open) - .0, 1.24, -2.95 - i*.0);
                 m.setMatrixAt(i, M);
             }
             m.instanceMatrix.needsUpdate = true;
@@ -305,5 +403,5 @@ window.Front105 = function (T, k, out, shell, park) {
         last = lv; lastOpen = open; first = false;
         return moved;
     }
-    return {update, car};
+    return {update, car, doors};
 };

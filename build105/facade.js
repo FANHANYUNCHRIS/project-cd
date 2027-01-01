@@ -273,6 +273,7 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
             }
         }
     }
+    const handles=[];
     function fireDoor(l,r) {
         revealSides(l,r,0,2.3,.11);
         surround(l,r,0,2.3,.052,.026,.11,1.09,false);
@@ -280,9 +281,11 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         // 齊平壓條、三節鉸鏈與離門面的橫把。
         bar(l+.052,r-.052,.001,.004,-.012,.11,.85);
         for(const y of [.24,1.12,1.94])bar(l+.037,l+.071,y,y+.135,.012,.097,.68);
+        const start=metal.length/5;
         const a=l===5.5?l+.18:r-.32, c=r-.15;
         for(const x of [a,c])bar(x-.024,x+.024,.98,1.056,.046,.11,.58);
         bar(a-.025,c+.025,.995,1.043,.014,.048,1.16);
+        handles.push({l,start,end:metal.length/5,last:0});
     }
     for(const [i,y,h] of [[1,0,5.15],[2,5.5,4.35],[3,10.2,4.35]]) {
         point=(u,v,d)=>[u-8,v,d-8];
@@ -349,8 +352,25 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         g.computeVertexNormals();
         group.add(new T.Mesh(g,material));
     }
+    // 只改橫把的頂點，門框、門檻與鉸鏈保持原位。用原始位置回算，避免累積誤差。
+    const pos=group.children[1].geometry.attributes.position;
+    function moveHandles() {
+        for(const h of handles) {
+            const open=h.d?.open || 0;
+            if(open===h.last) continue;
+            h.last=open;
+            const a=open*Math.PI/2,c=Math.cos(a),s=Math.sin(a),x=h.l+.054-8,z=.096-8;
+            for(let i=h.start;i<h.end;i++) {
+                const u=metal[i*5]-x,v=metal[i*5+2]-z;
+                pos.setX(i,x+c*u+s*v); pos.setZ(i,z-s*u+c*v);
+            }
+            pos.needsUpdate=true;
+        }
+    }
+    for(const h of handles) h.d=kit.rearDoors?.find(d=>d.a===h.l);
     let start=true;
     return {group,update({distance,night=0,open,floor,cloud=0,dt=1}) {
+        moveHandles();
         const k=start || dt>=1?1:1-Math.exp(-10*dt);
         start=false;
         day.value=1-night;

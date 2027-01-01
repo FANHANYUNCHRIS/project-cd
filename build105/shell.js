@@ -33,11 +33,15 @@ window.Shell105 = (T, k) => {
                 if(mat) {
                     const door=h===0 && t<H;
                     const depth=mat==='white' ? .04 : .012;
-                    put(mat,l,r,h,t,p-depth,p+depth);
                     if(door && mat==='white' && p===.15) {
-                        // 後門防撞板貼在門扇上，和外觀的洞口收邊分開。
-                        put('steel',l+.075,r-.075,.038,.285,p-depth-.007,p-depth);
-                    } else if(door) {
+                        // 門框後方留止口，中央的門板和防撞板由 front.js 轉動。
+                        put(mat,l,l+.054,h,t,.11,.19);
+                        put(mat,r-.054,r,h,t,.11,.19);
+                        put(mat,l+.054,r-.054,2.248,t,.11,.19);
+                        start=r; continue;
+                    }
+                    put(mat,l,r,h,t,p-depth,p+depth);
+                    if(door) {
                         const jamb=p===14.45 ? l-.025 : l;
                         put('steel',jamb,jamb+.025,0,t,p-depth-.012,p+depth+.012);
                         if(mat==='glass') put('steel',(l+r)/2-.01,(l+r)/2+.01,0,t,p-.025,p+.025);
@@ -56,7 +60,11 @@ window.Shell105 = (T, k) => {
         if(!guest) b.plan('light',x+.2,y+.2,u-.2,v-.2,2.45,.03);
         b.plan(guest?'glass':'steel',x,y,x+.03,v,0,2.48);
         b.plan('steel',u-.03,y,u,v,0,2.48);
-        b.plan(guest || loading?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
+        if(loading) {
+            // 貨梯朝卸貨區的背面也要留出通道。
+            for(const [a,bx] of [[x+.03,13.95],[15.05,u-.03]]) b.plan('glass',a,y,bx,y+.03,0,2.48);
+            b.plan('glass',13.95,y,15.05,y+.03,2.3,.18);
+        } else b.plan(guest?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
         b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
     }
     // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、9.9（只有兩側）、14.44。
@@ -348,11 +356,14 @@ window.Shell105 = (T, k) => {
             [-4,20.8,20,21.2],[6.8,.4,7.05,3.1],[13.2,.4,13.4,5.2],
             [2.5,3.35,2.7,5.3],[.4,5.3,2.7,5.6]]) b.plan('wall',...q,0,H);
         wall(13.2,16,0,.4);
-        wall(-4,.4,5.2,5.6,[[-3,-2]]);          // 第二座逃生梯的門，梯子在左後方
+        wall(-4,.4,5.2,5.6,[[-3,-2,0,2.3,null]]);          // 第二座逃生梯的門，梯子在左後方
         // 自成一組，換成細緻模型時也留著：逃生門、坡道底截水溝（雨天車子帶進來的水在這裡排掉）、上貨暫放區白框
         k.garageNew=c=>{
-            c.plan('steel',-3.05,5.55,-1.95,5.62,0,2.35); c.plan('white',-3,5.58,-2,5.65,.01,2.29);
-            c.plan('steel',-2.9,5.69,-2.1,5.73,1,.05); for(const x of [-2.88,-2.16]) c.plan('steel',x,5.64,x+.04,5.7,1.01,.03);
+            for(const x of [-3.05,-2]) c.plan('steel',x,5.55,x+.05,5.62,0,2.35);
+            c.plan('steel',-3,5.55,-2,5.62,2.3,.05);
+            c.plan('stone',-3,4,-2,5.2,-.12,.12);
+            for(const x of [-3.1,-2]) c.plan('wall',x,4,x+.1,5.2,0,2.3);
+            c.plan('dark',-3,3.95,-2,4,0,2.3);
             c.plan('dark',7.1,.5,13.15,.75,.002,.012); for(let x=7.16;x<13.12;x+=.1) c.plan('steel',x,.52,x+.035,.73,.014,.006);
             for(const q of [[17.7,10.85,19.5,10.9],[17.7,13.35,19.5,13.4],[17.7,10.85,17.75,13.4],[19.45,10.85,19.5,13.4]]) c.plan('lineW',...q,.012,.006);
             // 充電設備緊急斷電鈕：最後一格旁的牆上，伸手就按得到
