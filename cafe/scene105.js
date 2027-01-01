@@ -155,7 +155,7 @@ function start() {
     // 筒燈和吊燈照在地上的光：每層一批，只有晚上亮
     const lightPools = [];
     for (const [key, y, list] of [
-        ['F1', .012, [[5.75,9.5,3.4],[9.35,9.5,4.6],[8,11.6,3.6],[3,12.4,3.6],[1.9,11.2,2.6],[12.1,12.6,3.6],[14.3,11,2.6],[8,6.9,5],[8,15.2,3.4]]],
+        ['F1', .012, [[5.75,9.5,3.4],[9.35,9.5,4.6],[8,11.6,3.6],[3,12.4,3.6],[1.9,11.2,2.6],[12.1,12.6,3.6],[14.3,11,2.6],[8,6.9,5]]],
         ['F2', 5.512, [[5.05,10.8,4],[8,10.8,4],[10.95,10.8,4],...[1.45,14.55].flatMap(x=>[8.05,9.4,10.75,12.1].map(z=>[x,z,1.7])),[6.7,8.2,4.4],[11.8,6.7,3],[8,14.3,3.6]]],
         ['F3', 10.212, [[3,9,6],[2.6,12.4,6],[7.4,11,6],[12.8,11.2,7],[9.7,6.8,6]]]]) {
         const m = new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, uniforms:{power:{value:0}},
@@ -210,7 +210,7 @@ function start() {
     let finishB1;
     function light() {
         const s = window.cafeSky(), w = window.cafeWeather || { cloud: 0.3, rain: 0, fog: 0, wind: 2 }, d = clamp((s.alt + 6) / 14), gold = Math.exp(-(((s.alt - 3) / 7) ** 2)) * (1 - w.cloud * 0.85), gray = w.cloud * d, wetness = Math.min(1, w.rain * 1.6);
-        skin105.value.setRGB(.21,.23,.27).lerp(tint.setRGB(1,.98,.95),d).multiplyScalar(1-.24*gray-.08*wetness);
+        skin105.value.setRGB(.043,.054,.078).lerp(tint.setRGB(.928,.935,.945),d).multiplyScalar(1-.17*gray-.08*wetness);
         hemi.intensity = 0.5 + 1 * d + 0.75 * gray - 0.15 * wetness * d; hemi.color.copy(mix('#8fa3c8', '#ffffff', d)).lerp(new T.Color('#ffd9c2'), gold * 0.5);
         const high = Math.max(s.alt, 14) * Math.PI / 180, az = s.az * Math.PI / 180;
         if (s.alt > -4) { sun.position.set(Math.sin(az) * Math.cos(high), Math.sin(high), -Math.cos(az) * Math.cos(high)).multiplyScalar(34); sun.intensity = 0.2 + 2.1 * clamp((s.alt + 4) / 14) * (1 - 0.78 * w.cloud); sun.color.copy(mix('#fffaf3', '#ffab70', gold * 0.8)); }
@@ -281,7 +281,6 @@ function start() {
         pools.visible = dark > .01;
         lamps?.set(dark, open ? 2.3*dark : .25*dark);          // 人物用自己的材質，室內燈要另外照到他們身上
         studio?.set(inGarage() ? {day:1,lamp:1} : {day:1-dark,lamp:open ? 1 : 0});       // 地下室不分日夜
-        if (open) skin105.value.lerp(tint.clone().setRGB(.46,.455,.45), .8*dark);       // 營業時外牆有簷燈照著，不是一片灰
         glow?.set({day:Math.max(.04, 1-dark), lamp:open ? .2+.8*dark : 0});
         renderer.shadowMap.needsUpdate = !inGarage();
     }
@@ -392,7 +391,7 @@ function start() {
     const reflectInside = studio && surface ? surface.reflections(studio,[...Object.values(kit.mat),...walls.values()]) : null;
     if (glow) for (const m of [...Object.values(kit.mat), ...walls.values()]) glow.patch(m);
     // 近看建築時的門窗框、窗台、塗料顆粒和日夜光影（GPT 做的 facade.js）；看剖面和全景時停用
-    const facade=window.Facade105(T,{kit,glassEnv:envRT.texture,walls,skin:skin105}); scene.add(facade.group);
+    const facade=window.Facade105(T,{kit,walls,skin:skin105,sun:skyU.sun,paving:outdoor.mat.paving}); scene.add(facade.group);
     function show(n, byZoom=false) {
         // 從建築拉遠時沿用鏡頭和滾輪剩餘距離，不跳到全景按鈕的預設遠景。
         const widening = byZoom && floor===0 && n===3;
@@ -875,7 +874,7 @@ function start() {
             cut.set(Math.sin(angle),Math.cos(angle),room()?1:1e4,heights[floor]+.75);
             projectPins();
         }
-        facade.update({distance:distance/base,night:dark,open,floor});
+        facade.update({distance:camera.position.distanceTo(aim)/base,night:dark,open,floor,cloud:window.cafeWeather?.cloud,dt});
         updateRain(dt);
         // 開場前先讓顯示卡在背景把材質備好，畫面不會整個卡住；太久就直接畫
         if(!ready && prepared && !warm){

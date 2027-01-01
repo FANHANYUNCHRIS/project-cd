@@ -5,19 +5,18 @@ window.Front105 = function (T, k, out, shell, park) {
     const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
     const group = f => typeof f === 'string' ? shell[f] : shell['F'+f];
     const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
-    // 門框和窗框的燈共用一種材質：營業時亮，打烊後只留一圈暗暗的保全光
-    const frameLights = [], frameMat = k.mat.light.clone(); frameMat.name = 'frameLight'; frameMat.emissiveIntensity = 1.4;
-    const useFrame = o => { if (o.isMesh && o.material === k.mat.light) { o.material = frameMat; frameLights.push(o); } };
-
+    // 霧黑字共用原輪廓，背面離牆 3 公分。光暈直接算在承接的牆面。
+    const ink = new T.MeshStandardMaterial({color:0x202125, roughness:.88, metalness:.04});
+    ink.name='signInk';
     /* ---------- 店招：立體字與標誌 ---------- */
-    function sign(kind, height, m='black', depth=.05) {
+    function sign(kind, height, depth=.05) {
         const src = window.SIGN105[kind], shapes = src.s.map(rings => {
             const pts = r => r.map(([x,y]) => new T.Vector2(x*height, y*height));
             const s = new T.Shape(pts(rings[0]));
             rings.slice(1).forEach(r => s.holes.push(new T.Path(pts(r))));
             return s;
         });
-        const mesh = new T.Mesh(new T.ExtrudeGeometry(shapes, {depth, bevelEnabled:false, curveSegments:1}), k.mat[m]);
+        const mesh = new T.Mesh(new T.ExtrudeGeometry(shapes, {depth, bevelEnabled:false, curveSegments:1}), ink);
         mesh.name = '店招'; mesh.userData.w = src.w*height;
         return mesh;
     }
@@ -26,22 +25,16 @@ window.Front105 = function (T, k, out, shell, park) {
         // 兩側門柱包住一樓黑柱，門楣往外推，入口自然退縮、不淋雨。
         for (const x of [-2.36, 2.36]) {
             b.box('wall', x, 0, 7.09, .56, 5.15, 1.7);
-            b.box('light', x - Math.sign(x)*.29, .08, 7.86, .02, 2.86, .03);
         }
         b.box('wall', 0, 2.95, 7.2, 4.16, 2.2, 1.48);
-        b.box('light', 0, 2.925, 7.86, 4.1, .025, .03);
-        b.box('light', 0, 2.925, 6.85, 2.6, .02, .1);
         const g = b.done();
-        g.traverse(o => {
-            o.castShadow = false;
-            useFrame(o);
-        });                                                          // 門框燈打烊時改為保全光
+        g.traverse(o => { o.castShadow = false; });
         shell.F1.add(g);
         const mark = sign('mark', 1.3);
-        mark.position.set(0, 3.4, 7.94);
+        mark.position.set(0, 3.4, 7.97);
         shell.F1.add(mark);
-        const top = sign('word', .86, 'black', .06);
-        top.position.set(0, .02, 8.0);
+        const top = sign('word', .86, .06);
+        top.position.set(0, .02, 8.03);
         shell.R.add(top);
     }
 
@@ -263,7 +256,7 @@ window.Front105 = function (T, k, out, shell, park) {
     park.add(shelters);
 
     /* ---------- 每格更新 ---------- */
-    let first = true, last = -1, lastOpen = -1, lastCurtain = -1;
+    let first = true, last = -1, lastOpen = -1;
     const near = (d, p) => {
         const u = d.v ? p.y : p.x, w = d.v ? p.x : p.y;
         return p.floor === d.f && u > d.a - .35 && u < d.z + .35 && Math.abs(w - d.p) < d.reach;
@@ -272,10 +265,6 @@ window.Front105 = function (T, k, out, shell, park) {
     function update(dt, live, room, still, close) {
         let moved = first;
         const curtain = close ? 1 : 0;
-        if (lastCurtain !== curtain) {
-            for (const m of frameLights) m.material.emissiveIntensity = close ? .12 : 1.4;
-            lastCurtain = curtain;
-        }
         if (shut !== curtain) { blind(first || still ? curtain : shut < curtain ? Math.min(1, shut + dt/4.5) : Math.max(0, shut - dt/4.5)); moved = true; }
         const speed = still ? 1 : Math.min(1, dt/.55);
         for (const d of doors) {

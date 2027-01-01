@@ -1,34 +1,198 @@
-/* 平面座標沿用 shell。保留原有 24/30 mm 玻璃、霧玻璃及活動門，避免重疊透明面。 */
-window.Facade105 = function(T, {kit, glassEnv, walls, skin={value:new T.Color(0xffffff)}}) {
-    const group=new T.Group(), active={value:0}, spill={value:0};
+/* 外皮只改原材質的出光。世界座標以店中心為原點，尺寸單位是公尺。 */
+window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1,0)}, skin={value:new T.Color(0xffffff)}}) {
+    const group=new T.Group(), active={value:0}, spill={value:0}, day={value:1}, direct={value:1};
     group.name='近景門窗'; group.visible=false;
-    // 在原本連續的外皮上算塗料與接地影，樓板、柱、牆共用世界座標。
-    const wall=walls?.get(kit.mat.wall);
-    if(wall) {
-        const before=wall.onBeforeCompile, key=wall.customProgramCacheKey;
-        wall.customProgramCacheKey=function(){return key.call(this)+'|facade105';};
-        wall.onBeforeCompile=function(s,gl) {
+
+    // 同一批字形烘出兩種半徑，紅色存日影，綠色存背光。上下半張各覆蓋 5.6 × 2.8 m。
+    function signs() {
+        if(!window.SIGN105 || typeof document==='undefined') return null;
+        const canvas=document.createElement('canvas'), n=512;
+        canvas.width=canvas.height=n;
+        const ctx=canvas.getContext('2d'), data=new Uint8Array(n*n*4);
+        for(const [ch,blur] of [2.3,8].entries()) {
+            ctx.clearRect(0,0,n,n);
+            ctx.filter='blur('+blur+'px)';
+            for(const [kind,h,cy] of [['word',.86,.25],['mark',1.3,.75]]) {
+                ctx.beginPath();
+                for(const rings of window.SIGN105[kind].s) for(const ring of rings) {
+                    for(const [i,[x,y]] of ring.entries())
+                        ctx[i?'lineTo':'moveTo'](n*(.5+x*h/5.6),n*(cy+(y-.5)*h/5.6));
+                    ctx.closePath();
+                }
+                ctx.fill('evenodd');
+            }
+            const a=ctx.getImageData(0,0,n,n).data;
+            for(let j=0;j<a.length;j+=4)data[j+ch]=a[j+3];
+        }
+        const tex=new T.DataTexture(data,n,n);
+        tex.magFilter=T.LinearFilter; tex.minFilter=T.LinearMipmapLinearFilter;
+        tex.generateMipmaps=true; tex.needsUpdate=true;
+        return tex;
+    }
+    const atlas=signs();
+    walls.get(kit.mat.wall)?.addEventListener('dispose',()=>atlas?.dispose());
+    const coating={value:new T.Color()};
+    const uniforms={faNear:active,faLamp:spill,faDay:day,faDirect:direct,faSun:sun,faSkin:coating};
+    const common=`
+        uniform float faNear,faLamp,faDay,faDirect;
+        uniform vec3 faSun,faSkin;
+        float faGrain(vec3 q){
+            vec3 cell=fract(floor(q*180.)*vec3(.1031,.1030,.0973));
+            cell+=dot(cell,cell.yzx+33.33);
+            return (fract((cell.x+cell.y)*cell.z)-.5)*(1.-smoothstep(.002,.008,length(fwidth(q))));
+        }
+        vec3 faStone(vec3 q,vec2 uv){
+            vec2 px=max(fwidth(uv),vec2(.0001));
+            vec2 edge=abs(fract(uv/1.6+.5)-.5)*1.6;
+            vec2 joint=(1.-smoothstep(vec2(0.),px+.002,edge))*min(.003/px,vec2(1.));
+            return faSkin*vec3(.68,.70,.72)*(1.+.13*faGrain(q)-.09*max(joint.x,joint.y));
+        }
+        vec3 faSilver(vec3 n){
+            return vec3(.54,.58,.62)*(.76+.15*n.y+.09*n.z)*(.13+.82*faDay+.28*faLamp);
+        }
+    `;
+    function patch(m,tag,code,header='') {
+        if(!m)return;
+        const before=m.onBeforeCompile, key=m.customProgramCacheKey();
+        m.customProgramCacheKey=()=>key+'|facade-'+tag;
+        m.onBeforeCompile=function(s,gl) {
             before.call(this,s,gl);
-            s.uniforms.faNear=active;
-            s.fragmentShader='uniform float faNear;\n'+s.fragmentShader.replace(
-                'if (face || rim || post) outgoingLight = skin105;',`
-                bool entry = pos105.z>6.45 && pos105.z<7.95 && p.x<2.65 && pos105.y<5.15;
-                if (face || rim || post || (entry && faNear>0.)) {
-                    outgoingLight=skin105;
-                    if(faNear>0.) {
-                        float y=max(pos105.y,0.);
-                        float ao=.21*exp(-y*5.)+.065*exp(-abs(y-15.94)*11.);
-                        if(entry && y<2.96)
-                            ao+=.29*smoothstep(0.,1.5,7.95-pos105.z)*(.45+.55*smoothstep(1.,2.95,y));
-                        vec3 cell=fract(floor(pos105*380.)*vec3(.1031,.1030,.0973));
-                        cell+=dot(cell,cell.yzx+33.33);
-                        float grain=fract((cell.x+cell.y)*cell.z)-.5;
-                        float closeUp=1.-smoothstep(2.,12.,length(vViewPosition));
-                        outgoingLight*=1.+faNear*(grain*.038*closeUp-ao);
-                    }
-                }`);
+            Object.assign(s.uniforms,uniforms);
+            if(tag==='wall')s.uniforms.faSigns={value:atlas};
+            s.fragmentShader=common+header+s.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
         };
     }
+    const wall=walls.get(kit.mat.wall);
+    const exterior=`
+        if(cut105.z>100. && faNear>0. && pos105.y>=-.35) {
+            vec3 q=pos105, n=normalize((vec4(normal,0.)*viewMatrix).xyz);
+            float y=max(q.y,0.), x=abs(q.x), z=q.z;
+            bool entry=z>6.23 && z<7.96 && x<2.65 && y<5.16 && (x>=2.079 || y>=2.949);
+            bool postF=z>6.18 && abs(x-2.35)<.27 && abs(n.y)<.1;
+            bool soffit=z>5.18 && n.y<-.9 && y>2.9;
+            if(x>7.93 || abs(z)>7.90 || y>=14.899 || (x>7.44 && z>6.43) || entry || postF || soffit) {
+                if(z>7.75 && x>7.44 && x<7.65)n=vec3(0.,0.,1.);
+                else if(x>7.985 && x>=abs(z) && y<15.99)n=vec3(sign(q.x),0.,0.);
+                else if(abs(z)>7.985 && y<15.99)n=vec3(0.,0.,sign(z));
+                // 底面不到一個像素時，內插座標會超出原本的三角形，z 的範圍要放寬。
+                bool lip=z>7. && x<7.97 && abs(y-5.15)<.03;
+                if(lip || (entry && z>7.6 && y>3. && x<2.3))n=vec3(0.,0.,1.);
+                float beam=dot(n,faSun);
+                float diffuse=.79+.21*smoothstep(-.5,.75,beam);
+                float shade=mix(.87+.065*n.y,diffuse,faDirect);
+                shade*=1.-.24*max(0.,-n.y);
+                float ao=.24*exp(-y*5.);
+                float recess=lip?0.:smoothstep(0.,1.65,8.-z)*smoothstep(4.7,5.2,z)*(1.-smoothstep(7.6,7.93,x));
+                float head=min(abs(5.15-y),min(abs(9.85-y),abs(14.55-y)));
+                ao+=recess*(.12+.28*exp(-head*3.));
+                if(entry)ao+=.24*recess*exp(-abs(y-2.95)*3.);
+                float grain=faGrain(q);
+                vec3 paint=faSkin*shade*(1.-ao+.082*grain);
+                float foot=1.-smoothstep(.175-fwidth(y)*.5,.175+max(.0001,fwidth(y)*.5),y);
+                if(abs(n.y)<.5 && foot>0. && !(z< -7.94 && y<2.3 && (
+                    (q.x> -2.5 && q.x< -1.3) || (q.x>1.75 && q.x<2.75) || (q.x>5.95 && q.x<7.05))))
+                    paint=mix(paint,faStone(q,vec2(x+abs(z),y))*(1.-ao),foot);
+                // 一樓向上衰減，入口兩側與門楣底面承接室內漫射光。
+                float wash=.365*exp(-.29*y);
+                float porch=smoothstep(5.9,6.6,z)*(1.-smoothstep(2.55,4.2,x));
+                wash+=.055*porch*exp(-.22*y*y);
+                paint+=faLamp*vec3(1.,.97,.93)*wash*(1.-ao);
+                if(n.z>.99 && x<2.78 && ((y>14.55 && z>7.99) || (entry && z>7.93 && y>=2.95))) {
+                    vec2 uv=vec2(.5+q.x/5.6,y>14.55?.25+(y-15.35)/5.6:.75+(y-4.05)/5.6);
+                    float shadow=texture2D(faSigns,uv+vec2(faSun.x*.008,.009)).r;
+                    float halo=texture2D(faSigns,uv).g;
+                    paint=paint*(1.-.33*shadow*faDay)+vec3(1.,.98,.94)*halo*1.4*faLamp;
+                }
+                outgoingLight=mix(outgoingLight,paint,faNear);
+            }
+        }`;
+    // 一樓細緻模型頂端的 22 mm 收邊是 white，需與牆面共用同一方向。
+    for(const m of [wall,walls.get(kit.mat.white)])patch(m,'wall',exterior,'uniform sampler2D faSigns;\n');
+    // 直接在原有平台上換石材，門檻、通道和地坪高度完全不動。
+    const platform=`
+        if(faNear>0. && abs(q.y)<.04 && abs(q.x)<7.97 && q.z>6.47 && q.z<11.2) {
+            // 玻璃整面透光，中央稍亮，跨過平台邊界仍用同一組世界座標。
+            float d=q.z-6.47;
+            float light=exp(-.12*d*d)*(.29+.10*exp(-.24*q.x*q.x));
+            vec3 stone=faStone(q,q.xz)*(.94-.16*exp(-2.*d));
+            stone+=vec3(1.,.91,.80)*faLamp*(.29+light);
+            float edge=smoothstep(6.4,7.97,abs(q.x))*smoothstep(7.6,9.7,q.z);
+            outgoingLight=mix(outgoingLight,stone,faNear*(1.-edge)*(1.-smoothstep(8.,11.2,q.z)));
+        }`;
+    patch(walls.get(kit.mat.floor),'floor','vec3 q=pos105;'+platform+`
+        // 板緣只有 32 mm，門楣上方另露出 28 mm 的樓板底面。
+        if(faNear>0. && q.z>7. && abs(q.x)<7.97 && abs(q.y-5.15)<.01)
+            outgoingLight=mix(outgoingLight,faSkin*mix(.87,.79+.21*smoothstep(-.5,.75,faSun.z),faDirect)
+                +faLamp*vec3(1.,.97,.93)*.082,faNear);`);
+    patch(paving,'paving','vec3 q=vSurface105;'+platform);
+    // 原開口三邊的燈條在外觀模式併入抹面。
+    patch(walls.get(kit.mat.light),'trim',`
+        if(faNear>0. && pos105.z>7.65 && pos105.y>=0.) {
+            float shade=mix(.87,.79+.21*smoothstep(-.5,.75,faSun.z),faDirect);
+            vec3 trim=faSkin*shade+vec3(1.,.97,.93)*faLamp*.365*exp(-.29*pos105.y);
+            outgoingLight=mix(outgoingLight,trim,faNear);
+        }`);
+    // 只處理前窗外側的陽台底和簷下。室內天花板、剖面仍走原本的照明。
+    patch(walls.get(kit.mat.ceil),'overhang',`
+        float setback=pos105.y>5.2 && pos105.y<10.?5.23:6.48;
+        if(faNear>0. && pos105.z>setback && pos105.y>4.9) {
+            float depth=smoothstep(0.,1.6,7.95-pos105.z);
+            vec3 underside=faSkin*(.69-.24*depth)+faLamp*vec3(.15,.13,.11)*depth;
+            outgoingLight=mix(outgoingLight,underside,faNear*smoothstep(0.,.12,pos105.z-setback));
+        }`);
+    const outside=`
+        vec3 faPos=pos105;
+        float faZ=faPos.z, faX=abs(faPos.x);
+        bool storefront=abs(faZ-6.45)<.07 || (abs(faZ-5.22)<.07 && faPos.y>5.49 && faPos.y<9.86);
+    `;
+    patch(walls.get(kit.mat.steel),'frames',outside+`
+        if(faNear>0. && (storefront || faZ< -7.94 || faX>7.96))
+            outgoingLight=mix(outgoingLight,faSilver((vec4(normal,0.)*viewMatrix).xyz),faNear);`);
+    // 玻璃仍在原平面。用洞口四邊的距離近似內縮鋁框投在玻璃上的柔影。
+    const reveal=`
+        float baseY=faPos.y<5.49?0.:(faPos.y<10.19?5.5:10.2);
+        float localY=faPos.y-baseY;
+        vec2 span=vec2(baseY==0.?5.15:4.35,0.);
+        float sideGap;
+        if(faZ< -7.84) {
+            sideGap=min(faPos.x+7.2,-2.7-faPos.x);
+            if(faPos.x>-.56) {
+                sideGap=min(faPos.x+.55,5.-faPos.x);
+                float sill=baseY==0.?3.4:2.7;
+                span=vec2(sill+.8,sill);
+            }
+        } else if(faX>7.96) {
+            sideGap=min(faZ+4.5,-3.15-faZ);
+            span.y=baseY==0.?.3:0.;
+            if(faZ> -2.01) {
+                sideGap=min(faZ+2.,5.05-faZ);
+                span=vec2(3.8,baseY>10. && faPos.x>0.?2.8:.9);
+            }
+        } else {
+            sideGap=7.6-faX;
+        }
+        float lintel=max(0.,span.x-localY);
+        float gap=max(0.,min(sideGap,localY-span.y));
+        float occlusion=.58*exp(-lintel*9.)+.32*exp(-gap*14.);
+        outgoingLight*=1.-faNear*occlusion;
+        diffuseColor.a+=faNear*occlusion*(1.-diffuseColor.a)*.52;
+    `;
+    patch(walls.get(kit.mat.frost),'frost',outside+`
+        if(faNear>0. && faZ< -7.84){${reveal}}`);
+    // 原玻璃只加視角反光，遠方樹冠用反射方向和高度近似，不再疊透明面。
+    patch(walls.get(kit.mat.glass),'glass',outside+`
+        if(faNear>0. && (storefront || faX>7.96 || faZ< -7.84 || faZ>7.87)) {
+            vec3 N=normalize((vec4(normal,0.)*viewMatrix).xyz);
+            vec3 V=normalize(cameraPosition-faPos), R=reflect(-V,N);
+            float a=dot(R.xz,vec2(19.,27.))+dot(faPos.xz,vec2(.72,.86));
+            float horizon=R.y+faPos.y*.035-.19-.045*sin(a)-.024*sin(3.7*a)-.012*sin(8.1*a);
+            vec3 env=mix(vec3(.11,.22,.16),vec3(.57,.77,.94),smoothstep(-.035,.045,horizon));
+            float edge=pow(1.-clamp(abs(dot(V,N)),0.,1.),3.);
+            float weight=faNear*(.045+.955*faDay);
+            outgoingLight=mix(outgoingLight,env,weight*(.20+.48*edge));
+            diffuseColor.a=mix(diffuseColor.a,.125+weight*(.022+.18*edge),faNear);
+            if(faZ<7.87){${reveal}}
+        }`);
     // 每個面以沿牆位置、高度、向內深度描述。頂點另存遮蔽與室內反光權重。
     const paint=[], metal=[];
     let point;
@@ -41,18 +205,18 @@ window.Facade105 = function(T, {kit, glassEnv, walls, skin={value:new T.Color(0x
         }
     }
     function opening(l,r,b,t,door=false,depth=.225,front=0) {
-        const w=.026, f=front-.004, end=front+depth;
+        const w=.038, f=front-.004, end=front+depth;
         // 洞口上端加密，讓過梁的陰影在 18 公分內淡出。
         for(const x of [l+.004,r-.004]) {
-            for(const [y,h,a,c] of [[b,t-.18,.97,.94],[t-.18,t-.045,.94,.84],[t-.045,t,.84,.69]]) {
+            for(const [y,h,a,c] of [[b,t-.18,.87,.79],[t-.18,t-.045,.79,.67],[t-.045,t,.67,.55]]) {
                 quad(paint,[x,y,f],[x,y,end],[x,h,end],[x,h,f],a,c,.11,true);
             }
         }
         const flat=(bin,y,h,z,q,a,c,k)=>quad(bin,[l,y,z],[r,y,z],[r,h,q],[l,h,q],a,c,k);
-        flat(paint,t-.005,t-.005,f,end,.82,.53,.055);
-        if(depth>.05) flat(metal,t-.007,t-.007,f+.029,f+.035);
-        if(!door) flat(paint,b+.004,b+.015,f,end,.99,.79,.19);
-        // 折邊金屬型材，正面 26 mm，回折 32 mm。
+        flat(paint,t-.005,t-.005,f,end,.67,.39,.055);
+
+        if(!door) flat(paint,b+.004,b+.015,f,end,.94,.65,.19);
+        // 折邊金屬型材，正面 38 mm，回折 32 mm。
         const frame=(x,u,y,h)=>{
             const z=end-.032;
             quad(metal,[x,y,z],[u,y,z],[u,h,z],[x,h,z]);
@@ -84,15 +248,22 @@ window.Facade105 = function(T, {kit, glassEnv, walls, skin={value:new T.Color(0x
     }
     const white=new T.MeshBasicMaterial({side:T.DoubleSide});
     white.onBeforeCompile=s=>{
-        Object.assign(s.uniforms,{faSkin:skin,faLamp:spill});
+        Object.assign(s.uniforms,{faSkin:coating,faLamp:spill});
         s.vertexShader='attribute vec2 shade; varying vec2 faShade;\n'+s.vertexShader.replace(
             '#include <begin_vertex>','#include <begin_vertex>\nfaShade=shade;');
         s.fragmentShader='uniform vec3 faSkin; uniform float faLamp; varying vec2 faShade;\n'+s.fragmentShader.replace(
-            '#include <opaque_fragment>',`outgoingLight=faSkin*faShade.x+vec3(1.,.86,.68)*faLamp*faShade.y;
+            '#include <opaque_fragment>',`outgoingLight=faSkin*faShade.x*.84+vec3(1.,.86,.68)*faLamp*faShade.y;
             #include <opaque_fragment>`);
     };
-    const alloy=new T.MeshStandardMaterial({color:0x42474c,metalness:.74,roughness:.32,
-        side:T.DoubleSide,envMap:glassEnv||null,envMapIntensity:.55});
+    const alloy=new T.MeshBasicMaterial({side:T.DoubleSide});
+    patch(alloy,'silver',`
+        vec3 n=normalize(cross(dFdx(faPoint),dFdy(faPoint)));
+        outgoingLight=faSilver(n);`,'varying vec3 faPoint;\n');
+    const finish=alloy.onBeforeCompile;
+    alloy.onBeforeCompile=function(s,gl){
+        finish.call(this,s,gl);
+        s.vertexShader='varying vec3 faPoint;\n'+s.vertexShader.replace('#include <begin_vertex>','$&\nfaPoint=position;');
+    };
     for(const [data,material] of [[paint,white],[metal,alloy]]) {
         const g=new T.BufferGeometry(), xyz=[], shade=[];
         for(let i=0;i<data.length;i+=5) {
@@ -103,9 +274,22 @@ window.Facade105 = function(T, {kit, glassEnv, walls, skin={value:new T.Color(0x
         g.computeVertexNormals();
         group.add(new T.Mesh(g,material));
     }
-    return {group,update({distance,night=0,open,floor}) {
-        group.visible=floor===0 && distance<95;
-        active.value=group.visible?1:0;
-        spill.value=open?Number(night):0;
+    let start=true;
+    return {group,update({distance,night=0,open,floor,cloud=0,dt=1}) {
+        const k=start || dt>=1?1:1-Math.exp(-10*dt);
+        start=false;
+        day.value=1-night;
+        direct.value=(1-cloud)*day.value;
+        spill.value+=((open?night:0)-spill.value)*k;
+        // 近景夜色轉為中性灰，保持原全景和日照。
+        coating.value.copy(skin.value).addScalar(.143*spill.value);
+        coating.value.r+=night*.060;
+        coating.value.g+=night*.051;
+        coating.value.b+=night*.031;
+        // 滾輪可能在鏡頭抵達全景前先換樓層，讓光影跟著鏡頭淡出。
+        const goal=floor===0?1-T.MathUtils.smoothstep(distance,100,145):0;
+        active.value=floor===3?active.value*(1-k):goal;
+        if(active.value<.002)active.value=0;
+        group.visible=active.value>0;
     }};
 };
