@@ -44,15 +44,15 @@
   var deck = function (k, t, s, list) { return '<section class="panel deck" id="p-' + k + '" aria-labelledby="h-' + k + '" hidden><header><img src="images/cd-logo-white.png" alt="" width="48" height="48"><h2 id="h-' + k + '" tabindex="-1">' + t + '</h2><p>' + s + '</p></header><ul class="cards" id="cards-' + k + '">' + list + '</ul></section>'; };
   document.write(`
 <link rel="preload" href="fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cafe/fonts-cafe.css?v=154">
-<link rel="stylesheet" href="cafe/style.css?v=154">
-<script src="cafe/site.js?v=154" defer><\/script>
-<script src="cafe/app.js?v=154" defer><\/script>
+<link rel="stylesheet" href="cafe/fonts-cafe.css?v=155">
+<link rel="stylesheet" href="cafe/style.css?v=155">
+<script src="cafe/site.js?v=155" defer><\/script>
+<script src="cafe/app.js?v=155" defer><\/script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous" defer><\/script>
-<script src="cafe/mountain.js?v=154" defer><\/script>
-${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','build105/facade','build105/front','build105/menu','build105/cakes','build105/inside','build105/fountain','build105/ground-data','build105/ground','build105/trees','build105/lamp-spots','build105/lamps','build105/park','build105/world','build105/kitchen','build105/crew','build105/cars','build105/life'].concat((q.get('f1') || (matchMedia('(pointer:coarse)').matches ? 'old' : 'new')) === 'new' ? ['build105/real'] : [], /[?&]f(2|3|23)=new/.test(location.search) || !matchMedia('(pointer:coarse)').matches ? ['build105/real23'] : [], (q.get('look') || (matchMedia('(pointer:coarse)').matches ? 'old' : 'new')) === 'new' ? ['build105/surface','build105/studio','build105/light3d'] : [], 'cafe/scene105').map(function (src) { return '<script defer src="' + src + '.js?v=154"><\/script>'; }).join('') : `<script src="cafe/street.js?v=154" defer><\/script>
-<script src="cafe/basement.js?v=154" defer><\/script>
-<script src="cafe/scene.js?v=154" defer><\/script>`}
+<script src="cafe/mountain.js?v=155" defer><\/script>
+${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','build105/facade','build105/front','build105/menu','build105/cakes','build105/inside','build105/fountain','build105/ground-data','build105/ground','build105/trees','build105/lamp-spots','build105/lamps','build105/park','build105/world','build105/kitchen','build105/crew','build105/cars','build105/life'].concat((q.get('f1') || (matchMedia('(pointer:coarse)').matches ? 'old' : 'new')) === 'new' ? ['build105/real'] : [], /[?&]f(2|3|23)=new/.test(location.search) || !matchMedia('(pointer:coarse)').matches ? ['build105/real23'] : [], (q.get('look') || (matchMedia('(pointer:coarse)').matches ? 'old' : 'new')) === 'new' ? ['build105/surface','build105/studio','build105/light3d'] : [], 'cafe/scene105').map(function (src) { return '<script defer src="' + src + '.js?v=155"><\/script>'; }).join('') : `<script src="cafe/street.js?v=155" defer><\/script>
+<script src="cafe/basement.js?v=155" defer><\/script>
+<script src="cafe/scene.js?v=155" defer><\/script>`}
 </head><body data-floor="0"${preview ? ' class="v105"' : ''}>
 <div id="stage" class="stage" aria-hidden="true"></div>
 <p class="loading" role="status">正在準備線上咖啡廳</p>
@@ -80,20 +80,22 @@ ${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','
 <div class="desks" role="group" aria-label="${preview ? '三樓製作與休息區' : '辦公室的位子'}"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
 <main>
+<div id="veil" hidden></div>
+<section class="panel" id="desktop" tabindex="-1" role="dialog" hidden></section>
 ${deck('brand', '品牌', '極致是算出來的。', tile('about', '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', '關於我們', '一個人在家手作') + tile('make', '<path d="M5 20V10M12 20V4M19 20v-7"/>', '製作方式', '配方、溫度、盲測') + tile('store', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>', '線上店', '店和人物都是畫的') + tile('follow', '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>', '追蹤我們', 'LINE、臉書、IG'))}
 ${deck('news', '公告', '最新消息都在這裡', '<li><button type="button" class="tile first" data-open="christmas"><span class="trio">' + tree + '</span><time datetime="2026-12-25">2026.12.25</time><b>祝大家聖誕節快樂</b><span>來自 Project.CD 的冬日祝福</span></button></li><li><button type="button" class="tile first" data-open="flavors"><span class="trio" id="trio"></span><time datetime="2026-12-23">2026.12.23</time><b>磅蛋糕三種口味</b><span>原味、巧克力、檸檬，一整條不切片</span></button></li>')}
 ${deck('goods', '產品', '選一個口味', '')}
 ${deck('help', '須知', '買之前先看看', tile('pickup', '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>', '超商取貨', '7-11、全家，運費 60 元'))}
 <section class="panel" id="p-product" aria-labelledby="h-product" hidden>
   <div class="side"><div class="who"><img src="images/cd-logo-white.png" alt="" width="64" height="64"><p><b>Project.CD</b><span>一個人在家手作的甜點</span></p>${back('goods', '產品')}</div>
-  <div class="shot"><img id="shot" alt=""><small>示意圖</small></div></div>
+  <h2 class="wide-only" id="cake-title"></h2><div class="shot"><img id="shot" alt=""><small>示意圖<span class="wide-only">。一整條，不切片</span></small></div></div>
   <div class="info">
   <header><h1 id="h-product" tabindex="-1">磅蛋糕</h1><p class="price"><span id="price"></span><small>／條</small></p></header>
   <p id="wait" role="status">正在讀取商品</p>
   <div id="shop" hidden>
   <div class="tabs" role="tablist" aria-label="磅蛋糕"><button type="button" role="tab" id="t-buy" aria-controls="b-buy" aria-selected="true">購買</button><button type="button" role="tab" id="t-ing" aria-controls="b-ing" aria-selected="false" tabindex="-1">成分</button><button type="button" role="tab" id="t-nut" aria-controls="b-nut" aria-selected="false" tabindex="-1">營養標示</button></div>
   <div class="body" id="b-buy" role="tabpanel" aria-labelledby="t-buy">
-  <dl class="tiles points"><div><dt>材料</dt><dd>發酵奶油、杏仁粉</dd></div><div><dt>份量</dt><dd>一整條，不切片</dd></div><div><dt>取貨</dt><dd>7-11 或全家</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div></dl>
+  <p id="taste" class="wide-only"></p><dl class="wide-only" id="facts"></dl><dl class="tiles points"><div><dt>材料</dt><dd>發酵奶油、杏仁粉</dd></div><div><dt>份量</dt><dd>一整條，不切片</dd></div><div><dt>取貨</dt><dd>7-11 或全家</dd></div><div><dt>最快</dt><dd>下單 5 天後</dd></div></dl>
   <fieldset class="flavors"><legend class="sr">口味</legend></fieldset>
   <div class="order">
     <div class="qty" role="group" aria-label="購買數量"><button type="button" data-step="-1" aria-label="少一條" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" data-step="1" aria-label="多一條">+</button></div>

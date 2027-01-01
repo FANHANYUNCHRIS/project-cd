@@ -15,16 +15,46 @@ window.CafeSite = (() => {
   api.help = i => { api.close(); d.querySelectorAll('.site-footer-links a')[i].click(); };
   api.focus = () => { const m = active().pop(); if (!m) return; frame.focus(); if (!m.contains(d.activeElement)) (m.querySelector('.modal-close') || m).focus(); };
 
+  // 須知資料在官網的閉包內。讀取它實際產生的全部列（含分頁隱藏列），不另存文案。
+  const policies = new Map();
+  api.policy = key => {
+    if (!policies.has(key)) {
+      const back = document.activeElement;
+      d.querySelector('.site-footer-links [data-policy="' + key + '"]').click();
+      const readPage = () => ({
+        note: d.querySelector('#hs-note').textContent,
+        rows: [...d.querySelectorAll('#policy-modal-body .hs-text')].map(row =>
+          [row.querySelector('b').textContent, row.querySelector('p').textContent])
+      });
+      const tabs = d.querySelector('#hs-seg');
+      const pages = tabs.hidden ? [readPage()] : [...tabs.children].map((button, i) => {
+        tabs.children[i].click();
+        return { label: button.textContent, ...readPage() };
+      });
+      api.close();
+      back.focus({preventScroll:true});
+      policies.set(key, pages);
+    }
+    return policies.get(key);
+  };
+  api.focusContact = last => d.querySelector(last ? '#btn-contact-submit' : '#name').focus();
+  api.inline = on => {
+    if (!d || d.documentElement.classList.contains('inline-contact') === on) return;
+    d.documentElement.classList.toggle('inline-contact', on);
+    if (on) d.querySelector('.site-footer-links .js-open-contact').click();
+    else w.closeModal(d.querySelector('#contact-modal'));
+  };
+
   function read() {
     const $ = s => d.querySelector(s), sel = $('.flavor-select'), go = i => { sel.value = i; sel.dispatchEvent(new w.Event('change')); };
     const flavors = [...sel.options].map((o, i) => {
       go(i);
-      return { name: o.textContent, img: $('.pshot img').src, nut: $('.pcard-nutrition tbody').innerHTML,
+      return { name: o.textContent, price: +$('.pcard-total').textContent.replace(/\D/g, ''), img: $('.pshot img').src, nut: $('.pcard-nutrition tbody').innerHTML,
         rows: [...d.querySelectorAll('#pcard-sheet-ing .pcard-rows li')].map(li => [li.querySelector('b').textContent, li.querySelector(':scope > span').innerHTML, (li.matches('.is-wide') ? 'wide ' : '') + (li.matches('.is-warn') ? 'warn' : '')]) };
     });
     go(0);
     const note = s => { const n = $(s + ' .pcard-nutrition-note'); return n ? n.textContent : ''; };
-    return { title: $('#products-title').textContent, price: +$('.pcard-total').textContent.replace(/\D/g, ''), flavors, serve: $('.nut-head').innerHTML, help: [...d.querySelectorAll('.site-footer-links a')].map(a => [a.querySelector('.flink-title').textContent, a.querySelector('.flink-desc').textContent]),
+    return { title: $('#products-title').textContent, price: +$('.pcard-total').textContent.replace(/\D/g, ''), flavors, serve: $('.nut-head').innerHTML, help: [...d.querySelectorAll('.site-footer-links a')].map(a => [a.querySelector('.flink-title').textContent, a.querySelector('.flink-desc').textContent, a.dataset.policy || 'contact']),
       social: [...d.querySelectorAll('.fsocial-list a[href]')].map(a => [a.querySelector('.fsocial-name').textContent, a.href]),
       ingNote: note('#pcard-sheet-ing'), nutNote: note('#pcard-sheet-nut') };
   }
@@ -50,7 +80,52 @@ window.CafeSite = (() => {
     d.querySelectorAll('.hsheet-overlay').forEach(e => e.style.setProperty('padding', '0', 'important'));
     d.querySelectorAll('.modal-container.hsheet').forEach(e => [['inset', '0'], ['width', '100%'], ['height', '100%'], ['border', '0'], ['border-radius', '0'], ['box-shadow', 'none']].forEach(([k, v]) => e.style.setProperty(k, v, 'important')));
     d.querySelectorAll('.modal-container.hsheet').forEach(e => e.style.setProperty('padding-bottom', innerHeight < 800 ? '10px' : '24px', 'important'));   // 原本是讓給導覽列的空間
+    // 表單留在原本的文件，送出、驗證和輸入值都沿用原來的處理。
+    css.textContent += `
+      html.inline-contact body #contact-modal#contact-modal {
+        background:none!important; backdrop-filter:none!important;
+        .hsheet { padding:0!important; gap:0!important; background:transparent!important; }
+        .modal-close,.contact-eyebrow { display:none!important; }
+        .contact-glass-card,.contact-form,.form-grid { display:grid!important; gap:10px!important; }
+        .contact-glass-card { grid-template-columns:1fr!important; padding:0!important; }
+        .contact-form { grid-template-columns:minmax(0,1fr) auto!important; }
+        .form-grid,.form-group-full { grid-column:1/-1!important; width:100%!important; max-width:none!important; }
+        .form-grid { grid-template-columns:1fr 1fr!important; grid-column:1/-1!important; }
+        .contact-email-full { grid-column:1/-1!important; }
+        .form-group { margin:0!important; gap:2px!important; }
+        .form-group label,.contact-privacy-note,.field-optional { font-size:14px!important; line-height:20px!important; margin:0!important; }
+        .contact-visual-sub { font-size:16px!important; line-height:22px!important; }
+        .form-group :is(input,textarea),.btn-submit { min-height:44px!important; height:44px!important; font-size:16px!important; padding-block:6px!important; }
+        textarea#message { height:clamp(44px,calc(100vh - 324px),120px)!important; resize:none; }
+        .form-submit-area { margin:0!important; padding:0!important; }
+        @media(max-height:365px) {
+          .contact-glass-card,.contact-form,.form-grid { gap:4px!important; }
+          .form-grid { grid-template-columns:1fr 1fr 1.4fr!important; }
+          .contact-email-full { grid-column:auto!important; }
+          .contact-glass-intro { min-height:0!important; padding:0!important; }
+          .contact-form { grid-template-rows:auto auto auto!important; }
+        }
+      }`;
     d.head.append(css); theme();
+    d.addEventListener('click', e => {
+      if (e.target.closest('#cart-empty-cta, #cart-empty a[href="#products"]') && api.desktop()) {
+        e.preventDefault(); e.stopImmediatePropagation(); window.openPanel('goods');
+      }
+      if (d.documentElement.classList.contains('inline-contact') && e.target.closest('[data-policy="privacy"]')) {
+        e.preventDefault(); e.stopImmediatePropagation(); api.privacy();
+      }
+    }, true);
+    d.addEventListener('keydown', e => {
+      if (!d.documentElement.classList.contains('inline-contact')) return;
+      if (e.key === 'Escape') { e.stopImmediatePropagation(); window.openPanel(null); }
+      if (e.key === 'Tab') {
+        const end = e.shiftKey ? '#name' : '#btn-contact-submit';
+        if (e.target.matches(end)) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          document.querySelector(e.shiftKey ? '#desktop [aria-pressed=true]' : '#close').focus();
+        }
+      }
+    }, true);
     // 以外層判斷手機直向，再依內嵌視窗實際可用高度排版。
     const portrait = matchMedia('(max-width:767px) and (orientation:portrait)');
     const compact = d.createElement('style');
