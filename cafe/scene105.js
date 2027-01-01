@@ -416,7 +416,7 @@ function start() {
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
             if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=10').then(() => { dirty = true; }); }
             glow.show(k); }
-        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
+        if (fine) { fine.swap(room()==='F1',n===3); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
         backing.visible = !!room() && n!==4;

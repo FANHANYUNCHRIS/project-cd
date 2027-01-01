@@ -34,7 +34,10 @@ window.Shell105 = (T, k) => {
                     const door=h===0 && t<H;
                     const depth=mat==='white' ? .04 : .012;
                     put(mat,l,r,h,t,p-depth,p+depth);
-                    if(door) {
+                    if(door && mat==='white' && p===.15) {
+                        // 後門防撞板貼在門扇上，和外觀的洞口收邊分開。
+                        put('steel',l+.075,r-.075,.038,.285,p-depth-.007,p-depth);
+                    } else if(door) {
                         const jamb=p===14.45 ? l-.025 : l;
                         put('steel',jamb,jamb+.025,0,t,p-depth-.012,p+depth+.012);
                         if(mat==='glass') put('steel',(l+r)/2-.01,(l+r)/2+.01,0,t,p-.025,p+.025);
@@ -201,24 +204,24 @@ window.Shell105 = (T, k) => {
         landing(b,i===3?H:rise,first,i===3);
         lift(b,false,first);
         // 背面與兩側窗洞
-        const rear=[[.8,5.3,0,H,'glass',.012]];
-        if(first) rear.push([5.5,6.7,0,2.3,'white',.04],[13.95,15.05,0,2.3,'white',.04]);
+        const rear=[[.8,5.3,0,H,'glass',.172]];
+        if(first) rear.push([5.5,6.7,0,2.3,'white',.15],[13.95,15.05,0,2.3,'white',.15]);
         const windows=first?[[7.45,8.75],[11.5,12.8]]:second?
             [[7.45,8.65],[9.75,10.45],[10.9,11.6],[12.05,13]]:[[7.45,8.65],[9.8,10.85]];
         const sill=first?3.4:2.7;
         // 同一跨的門和高窗分高度切，避免窗台牆把門封住。
         rear.push([7.45,13,0,sill+.8,null]);
-        panels(b,sill)(7.45,13,0,.4,first?[[9.75,10.75,0,2.3,'white',.04]]:[]);
-        b.plan('frost',7.45,.12,13,.144,sill,.8);
+        panels(b,sill)(7.45,13,0,.4,first?[[9.75,10.75,0,2.3,'white',.15]]:[]);
+        b.plan('frost',7.45,.16,13,.184,sill,.8);
         // 霧面帶後方僅在圖示窗位透光。
         let edge=7.45;
         for(const [l,r] of [...windows,[13,13]]) {
-            if(l>edge) b.plan('dark',edge,.16,l,.4,sill,.8);
+            if(l>edge) b.plan('dark',edge,.19,l,.4,sill,.8);
             edge=r;
         }
         wall(.4,15.6,0,.4,rear.sort((a,b)=>a[0]-b[0]));
         for(const x of [0,15.6]) {
-            const p=x?15.988:.012;
+            const p=x?15.828:.172;
             const gaps=[[3.5,4.85,first ? .3:0,H,'glass',p]];
             if(!first) gaps.push([6,13.05,i===3&&x?2.8:.9,3.8,'glass',p]);
             wall(0,16,x,x+.4,gaps,'wall',true);
@@ -239,11 +242,11 @@ window.Shell105 = (T, k) => {
         // 正面玻璃在圓柱處斷開
         const cuts=first?[[6.75,9.25,0,2.7,null]]:glassDoors(doors);
         if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
-        wall(.4,15.6,front-.015,front+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
+        // 一樓固定片退到滑軌內側，開門時兩層玻璃不共面。
+        const fixed=first?front-.05:front;
+        wall(.4,15.6,fixed-.015,fixed+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
         if(first) {
             b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
-            b.many('防撞點',c=>c.tube('white',[[0,0,0],[0,0,.012]],.026),
-                seq(14,i=>[(i-6.5)*.17,1.35,6.462]));
         }
         if(second) {
             b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
@@ -421,10 +424,21 @@ window.Shell105 = (T, k) => {
             // 直窗止於實心樓板，不在板緣重疊玻璃。
             b.plan('wall',x,3.5,x+.19,4.85,-.3,.3);
         }
-        for(const x of [0,15.6]) {
-            b.plan('wall',x,0,x+.4,16,0,1.1);
-            b.plan('wall',.4,x,15.6,x+.4,0,1.1);
+        // 一圈共用內外角點，頂面四片梯形沿 45 度斜接，角內沒有封口面。
+        const outer=rect(0,0,16,16), inner=rect(.4,.4,15.6,15.6), vertices=[];
+        const corner=([x,z],h)=>[x,h,z];
+        const face=(a,b,c,d)=>vertices.push(...a,...b,...c,...a,...c,...d);
+        for(let i=0;i<4;i++) {
+            const j=(i+1)%4;
+            const [a,b,c,d]=[outer[i],outer[j],inner[j],inner[i]];
+            face(corner(a,1.1),corner(d,1.1),corner(c,1.1),corner(b,1.1));
+            face(corner(a,0),corner(a,1.1),corner(b,1.1),corner(b,0));
+            face(corner(c,0),corner(c,1.1),corner(d,1.1),corner(d,0));
         }
+        const ring=new T.BufferGeometry();
+        ring.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+        ring.computeVertexNormals();
+        b.geo('wall',ring);
         b.slab('grey',rect(.4,.4,15.6,15.6),.01,.01,[rect(.7,.7,15.3,15.3)]);
         b.many('落水口',c=>{
             c.cyl('dark',0,0,0,.13,.02);
@@ -439,8 +453,8 @@ window.Shell105 = (T, k) => {
             c.cyl('light',0,.025,0,.07,.022,undefined,12);
         },seq(16,i=>[3.95*Math.cos(i*Math.PI/8),0,3.95*Math.sin(i*Math.PI/8)]));
         // 女兒牆內側低位洗牆光，朝地板、不直射眼睛
-        for(const x of [.4,15.57]) b.plan('lightWarm',x,.7,x+.03,15.3,.3,.035);
-        for(const y of [.4,15.57]) b.plan('lightWarm',.7,y,15.3,y+.03,.3,.035);
+        for(const x of [.4,15.57]) b.plan('lightWarm',x,.43,x+.03,15.57,.3,.035);
+        for(const y of [.4,15.57]) b.plan('lightWarm',.4,y,15.6,y+.03,.3,.035);
         // 原梯口的右端是最後一階。無人上屋頂，平移蓋板及側門停在關閉位置。
         for(const z of [1.70,3.15]) b.plan('wall',2.1,z,5.5,z+.1,0,1.02);
         b.plan('wall',2.1,1.8,2.2,3.15,0,1.02);

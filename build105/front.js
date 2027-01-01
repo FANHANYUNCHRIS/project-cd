@@ -74,6 +74,7 @@ window.Front105 = function (T, k, out, shell, park) {
             if (m === 'steel' && d.m !== 'steel') {
                 add(0, .02, w - .012, .07, .04);                        // 下緣
                 add(0, d.h - .06, w - .012, .06, .04);                  // 上緣
+                if (d.id === 'main' || d.id === 'terrace') add(dir*(w/2 - .022), .09, .032, d.h - .15, .04);
                 if (d.m === 'glass') add(-dir*(w/2 - .02), .09, .025, d.h - .15, .04);   // 對開邊
             }
         }
