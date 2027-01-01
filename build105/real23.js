@@ -2,24 +2,8 @@
    檔案由分支 claude/f23-real 的 f1-real/preview/site23.py 從 Blender 轉出。燈、會動的門、窗簾、燈牌、樓層燈沿用原本的。 */
 window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, changed, finishGarage, prepareGarage}) {
     const state = {};
-    // Join the 4 mm gaps between slab panels without bridging the drain channels.
-    function joinDeck(p) {
-        const vertices=[];
-        for (let j=0;j<p.length;j+=3) if (Math.abs(p[j+1]+3.8)<.0005 || Math.abs(p[j+1]+3.81)<.0005) vertices.push(j);
-        for (const axis of [0,2]) {
-            const values=[...new Set(vertices.map(j=>p[j+axis]))].sort((a,b)=>a-b);
-            const snap=new Map();
-            for (let j=0;j<values.length;) {
-                const start=j++;
-                while (j<values.length && values[j]-values[start]<.0045) j++;
-                const mid=(values[start]+values[j-1])/2;
-                for (let i=start;i<j;i++) snap.set(values[i],mid);
-            }
-            for (const j of vertices) p[j+axis]=snap.get(p[j+axis]);
-        }
-    }
     async function load(key) {
-        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=10'); if (!r.ok) throw Error('模型 ' + r.status);
+        const r = await fetch('build105/real/' + key.toLowerCase() + (window.Surface105 ? 'n' : '') + '.bin.gz?v=11'); if (!r.ok) throw Error('模型 ' + r.status);
         const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         const len = new Uint32Array(buf, 0, 1)[0], list = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), at = 4 + len;
         const near = new T.Group(), old = [], gone = [], fresh = [], B1 = key === 'B1'; near.name = key + ' 細緻設備';
@@ -29,10 +13,11 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
             // 三樓走廊原本的三個櫃子和麵包架改成咖啡豆、麵包、禮盒三個櫃子（kitchen.js）：把模型裡舊的面拿掉
             const I = new (d.w ? Uint32Array : Uint16Array)(buf, at + d.i, d.ni), keep = B1 && d.g !== 'shell' ? I.filter((v, j) => { const a = j - j % 3; for (let q = 0; q < 3; q++) { const p = I[a + q]*3; if (P[p] < -11.6 || P[p] > -9.6 || P[p + 1] > -2.4 || P[p + 2] < -2.4 || P[p + 2] > 10.4) return true; } return false; }) : key !== 'F3' || d.g === 'shell' ? I : I.filter((v, j) => { const a = j - j % 3; for (let q = 0; q < 3; q++) { const p = I[a + q]*3; if (P[p] < -1.32 || P[p] > 1.36 || P[p + 2] < -2.42 || P[p + 2] > -1.82) return true; } return false; });
             const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
-            if (finish && d.m==='floor') joinDeck(P);
             g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
             if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
-            g.setIndex(new T.BufferAttribute(keep,1)); g.computeBoundingSphere();
+            g.setIndex(new T.BufferAttribute(keep,1));
+            if(out) kit.joinPanels(g,d.m,B1?-3.8:key==='F2'?5.5:10.2);
+            g.computeBoundingSphere();
             if (/^car/.test(d.g)) continue;                  // 車子改用 cars.js
             const material=finish && d.m==='floor' ? finish.epoxy : out ? (B1 ? garage : walls).get(m) || m : finish?.equipment[d.m] || m;
             const o = new T.Mesh(g, material); o.name = (out ? '細緻外殼-' : '細緻設備-') + d.m; o.receiveShadow = !m.transparent; o.castShadow = o.receiveShadow && !(out && d.m === 'steel');   // 窗框的影子太粗會把地板切成格子，不投影
@@ -62,6 +47,9 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
         // 樓層群組本身有高度，模型是整棟座標，放進去前先扣掉
         const put = (o, to) => { to.updateWorldMatrix(true, false); o.position.y = -to.matrixWorld.elements[13]; to.add(o); };
         for (const o of fresh) put(o, skin);
+        const trim=kit.builder(key+' 收邊與隔板');
+        kit.serviceTrim(trim,key);
+        near.add(trim.done());
         put(near, inside[key]); state[key] = {near, old, skin}; changed(key);
     }
     return {show(room) {

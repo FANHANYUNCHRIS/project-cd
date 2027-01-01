@@ -187,11 +187,11 @@ window.Crew105 = function (T, opts) {
     const WC1 = { in: [[3.45, 9.20], [3.45, 4.20], [7.80, 4.20], [7.80, 2.45]], out: [[7.80, 4.20], [3.15, 4.20], [3.10, 9.60], [4.40, 11.55], ...[[7.30, 11.55], [7.30, 14.00], [7.30, 21.75]]] };
     const WC2 = { hall: [[3.55, 9.06], [3.55, 6.50], [3.45, 4.10]], doors: [7.80, 10.12, 12.52], back: [[3.10, 4.10], [2.85, 7.25], [2.85, 8.48]], sinks: [10.40, 11.30, 12.20] };
     const wcUser = [-1, -1, -1];                            // 二樓每間目前是誰
-    // 1 樓結帳排隊位（沿蛋糕櫃排向 x=6.40 收銀機）
+    // 1 樓結帳排隊位（沿 x=6.40 往店門方向排，讓出蛋糕櫃）
     const F1_QUEUE = [
         { pos: [6.40, 9.35], yaw: PI, taken: -1 }, // 結帳台正前方收銀位
-        { pos: [7.25, 9.42], yaw: -1.9, taken: -1 }, // 排隊第 2 位
-        { pos: [8.10, 9.46], yaw: -1.8, taken: -1 }  // 排隊第 3 位
+        { pos: [6.40, 10.20], yaw: PI, taken: -1 }, // 排隊第 2 位
+        { pos: [6.40, 11.05], yaw: PI, taken: -1 }  // 排隊第 3 位
     ];
     // 1 樓左側淨空等候飲料區與拿餐台位
     const F1_WAIT = [
@@ -200,7 +200,7 @@ window.Crew105 = function (T, opts) {
         { pos: [1.65, 10.35], yaw: PI, taken: -1 }
     ];
     const F1_PICKUP = [5.05, 9.35]; // 拿餐台（x=4.35..5.75, y=7.98..8.77）正前方
-    const F1_PICKUP_ROUTE = [[5.88, 10.92], [5.68, 10.92], [5.68, 9.35], F1_PICKUP]; // 繞左側吧台與等候位到取餐點
+    const F1_PICKUP_ROUTE = [[5.68, 9.35], F1_PICKUP]; // 收銀後往左走，讓出下一位的排隊動線
     // 1 樓外帶離開路線（繞正中央左側，由大門左半扇 x=7.30 出店，避開 5.65, 14.44 黑柱）
     const F1_EXIT_TAKEOUT = [[5.05, 10.15], [5.05, 11.55], [7.30, 11.55], [7.30, 14.00], [7.30, 21.75]];
     // 1 樓拿餐後前往客人電梯門口（x=0.90..2.00, y=5.60）
@@ -2113,7 +2113,8 @@ window.Crew105 = function (T, opts) {
                 o.qSlot >= 0 && o.x > 8.35)) {          // 前一位走過去了才換我，不會互相卡住
                 F1_QUEUE[pick].taken = g.id;
                 g.qSlot = pick;
-                setGuestPath(g, [[g.x - .1, 10.02], [F1_QUEUE[pick].pos[0] + .25, 10.02], F1_QUEUE[pick].pos], pick === 0 ? 'arriveCheckout' : 'inQueue');
+                const pos = F1_QUEUE[pick].pos, approach = pos[1] + .55;
+                setGuestPath(g, [[g.x - .1, 10.02], [7.18, 10.02], [7.18, approach], pos], pick === 0 ? 'arriveCheckout' : 'inQueue');
             } else {
                 g.yaw = turnToward(g.yaw, PI, dt * 4);
             }
@@ -2148,7 +2149,7 @@ window.Crew105 = function (T, opts) {
                 if (wPick >= 0) {
                     F1_WAIT[wPick].taken = g.id;
                     g.wSlot = wPick;
-                    setGuestPath(g, [...F1_PICKUP_ROUTE.slice(0, 2), [F1_WAIT[wPick].pos[0], 10.92], F1_WAIT[wPick].pos], 'arriveWait');  // 走後排再進等候位，不從別人身邊擠過
+                    setGuestPath(g, [F1_PICKUP_ROUTE[0], [5.68, 10.92], [F1_WAIT[wPick].pos[0], 10.92], F1_WAIT[wPick].pos], 'arriveWait');  // 走後排再進等候位，不從別人身邊擠過
                 }
             }
         } else if (g.state === 'arriveWait') {

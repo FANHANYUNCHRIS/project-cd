@@ -85,10 +85,12 @@ function start() {
                     if (${kind === 'tile' ? 'true' : 'false'}) {
                         vec2 tile105 = surfaceGrid105 / 1.2;
                         vec2 edge105 = abs(fract(tile105 + .5) - .5);
-                        float aa105 = max(fwidth(tile105.x), fwidth(tile105.y));
-                        float seam105 = 1. - smoothstep(.00333 - aa105, .00333 + aa105, min(edge105.x, edge105.y));
-                        float fade105 = 1. - smoothstep(.012, .075, aa105);
-                        surfaceMod105 = seam105 * fade105 * .06;
+                        vec2 px105 = max(fwidth(tile105),vec2(.00001));
+                        vec2 width105 = .00666 / px105;
+                        vec2 half105 = .5*max(vec2(.00666),px105);
+                        vec2 seam105 = 1.-smoothstep(half105-.5*px105,half105+.5*px105,edge105);
+                        seam105 *= min(width105,vec2(1.))*smoothstep(vec2(.12),vec2(.45),width105);
+                        surfaceMod105 = max(seam105.x,seam105.y)*.06;
                     } else {
                         float grain105 = surfaceWorld105.x + surfaceWorld105.z * .013;
                         float aa105 = fwidth(grain105) * 170.;
@@ -330,6 +332,21 @@ function start() {
                     if(pos105.y > cut105.w && dot(pos105.xz,cut105.xy)>cut105.z) discard;
                 `);
             };
+            if (m.name==='wall') {
+                const clip=m.onBeforeCompile;
+                m.defaultAttributeValues={panel105:[1,1]};
+                m.onBeforeCompile=(s,gl)=>{
+                    clip(s,gl);
+                    s.vertexShader='attribute vec2 panel105; varying vec2 joint105;\n'+s.vertexShader.replace('#include <begin_vertex>', '$&\njoint105=panel105;');
+                    s.fragmentShader='varying vec2 joint105;\n'+s.fragmentShader.replace('#include <color_fragment>', `
+                        #include <color_fragment>
+                        float px=max(fwidth(joint105.x),.00001);
+                        float w=.004/px, halfLine=.5*max(.004,px);
+                        float line=1.-smoothstep(halfLine-.5*px,halfLine+.5*px,min(joint105.x,joint105.y));
+                        diffuseColor.rgb*=1.-.14*line*min(1.,w)*smoothstep(.12,.45,w);
+                    `);
+                };
+            }
             if (['wall','white'].includes(m.name)) {
                 const clip = m.onBeforeCompile;
                 m.onBeforeCompile = (shader, gl) => {
@@ -397,7 +414,7 @@ function start() {
         }
         more?.show(room());
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
-            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=8').then(() => { dirty = true; }); }
+            if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=9').then(() => { dirty = true; }); }
             glow.show(k); }
         if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
@@ -419,7 +436,7 @@ function start() {
     const zones = {
         1:[['beans',8,6,8,.95,1.6],['beans',5,8.37,1.4,.8,1],['cart',6.4,8.37,1.2,.9,1.15],
            ['cart',15.3,8,.7,2.6,1.2],...[7.35,7.85,8.35].map((x,i)=>['product',x,8.37,.5,.8,1.2,0,i]),['sweets',10.1,8.37,3,.8,1.2],
-           ['gifts',13.85,8.375,1.5,.65,.36,.9],['beans',14.2,5.96,2.5,1,1.6],
+           ['gifts',13.85,8.375,1.5,.65,.36,.9],
            ['beans',.74,11.72,.65,3.1,2],['gifts',3.88,13.65,3.9,.65,1.1],
            ['bread',14.01,9.165,1.82,.57,1.84],['bread',15.26,11.8,.65,2.95,2],['bread',12.13,13.65,3.85,.65,1],['bread',12,11.4,2.4,1.1,1.1]],
         5:[['blind',3.1,9.2,2.1,2.2,1.1],['service',.75,8.65,.8,2.5,1.4],['ship',10.8,8.975,.82,2.05,1.3],

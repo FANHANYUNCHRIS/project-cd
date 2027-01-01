@@ -263,8 +263,8 @@ window.Inside105 = (T, k) => {
             c.plan('dark',4.3,5.63,11.65,6.29,0,.09); c.plan('steel',4.3,6.335,11.65,6.35,.795,.025); c.plan('steel',4.3,5.605,11.65,5.62,.9,.09);
         };
         k.backbar(b);
-        counter(14.2,5.96,1.6,.68);
-        for(const [x,z,g] of [[6.025,5.995,.655],[14.13,5.96,-.53]]) {
+        {
+            const x=6.025, z=5.995, g=.655;
             add('咖啡機',c=>{
                 c.box('black',0,0,0,.72,.055,.49);
                 c.box('steel',0,.055,-.16,.7,.35,.15);
@@ -283,12 +283,6 @@ window.Inside105 = (T, k) => {
                 c.box('steel',0,.2,.15,.1,.05,.05);
             },x+g,z,.9);
         }
-        // 外帶封杯機，壓頭與杯座上下對齊。
-        box('steel',14.75,5.96,.34,.42,.04,.9);
-        box('dark',14.75,5.8,.32,.09,.42,.94);
-        box('steel',14.75,5.96,.34,.42,.1,1.36);
-        cyl('black',14.75,6.02,.11,.035,.94);
-        cyl('steel',14.75,6.02,.11,.05,1.31);
         for(const x of [9.56,9.83]) {
             cyl('steel',x,6.0,.124,.36,.9);
             cyl('black',x,6.0,.13,.035,1.26);
@@ -306,7 +300,7 @@ window.Inside105 = (T, k) => {
         // 取餐和結帳是同一座櫃檯（左取餐、右結帳），直接接到蛋糕櫃
         counter(5.725,8.375,2.75,.79,.85,'white',.14);
         // 短線離地 1.2 公分，對齊 crew.js F1_QUEUE.
-        for(const [x,z] of [[6.40,9.72],[7.25,9.79],[8.10,9.83]]) box('grey',x,z,.34,.018,.012,.012);
+        for(const [x,z] of [[6.40,9.72],[6.4,10.57],[6.4,11.42]]) box('grey',x,z,.34,.018,.012,.012);
         box('dark',5.1,8.4,.8,.42,.016,.85,.05);
         // 員工出入口：櫃檯左端的白色矮門
         add('員工矮門',c=>{
@@ -380,7 +374,23 @@ window.Inside105 = (T, k) => {
         },10.77,11.405,.75);
     });
 
-    const F2 = floor('二樓',5.5,({add,box,cyl,counter,sink,wash,table,chair,waste})=>{
+    // 兩種模型用同一套平面座標，直接併入各層的材質批次。
+    k.serviceTrim=(c,key)=>{
+        const second=key==='F2', base=second?5.5:10.2, x=second?12.065:9.38;
+        c.plan('white',x-.015,5.6,x+.015,6.2,base,1.35);
+        if(!second) return;
+        for(let i=0;i<3;i++) {
+            const z=7.77-i*.3;
+            // 覆住細緻版原有兩道窄槽，避免變成三條並排。
+            c.plan('dark',9.31,z-.0645,10.09,z-.0295,base+.15*(i+1),.004);
+        }
+        // 玻璃高於握把，扶手裝在內側，兩端彎回玻璃，踏鼻至管心 87 公分。
+        const p=(z,h,x=10.055)=>[x-8,base+h,z-8];
+        c.tube('steel',[p(7.747,1.0315,10.115),p(7.747,1.0315),p(6.87,1.47),p(5.73,1.47),p(5.73,1.47,10.115)],.019,true);
+        for(const [z,h] of [[7.747,1.0315],[6.87,1.47],[5.73,1.47]]) c.ball('steel',...p(z,h),.019);
+        c.tube('steel',[p(6.81,1.47),p(6.81,1.47,10.115)],.012);
+    };
+    const F2 = floor('二樓',5.5,({b,add,box,cyl,counter,sink,wash,table,chair,waste})=>{
         box('white',12.07,1.625,.28,.45,.52,.35,.1);
         box('steel',11.94,1.625,.08,.3,.31,.43);
         cyl('grey',12.1,1.625,.095,.015,.87);
@@ -414,6 +424,7 @@ window.Inside105 = (T, k) => {
             cyl('white',11.9,z,.06,.12,.9,.078);
             cyl('grey',11.9,z,.065,.012,1.02);
         }
+        k.serviceTrim(b,'F2');
         // 兩排階梯座：每排前面各有放腳的地方，後排不會踩到前排的椅子。
         box('grey',7.2,6.25,5.8,1.24,.6);                            // 後排平台
         box('grey',6.775,5.93,4.95,.6,.395,.6);                      // 後排長椅
@@ -465,7 +476,7 @@ window.Inside105 = (T, k) => {
         }
     });
 
-    const F3 = floor('三樓',10.2,({add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
+    const F3 = floor('三樓',10.2,({b,add,box,cyl,counter,sink,wash,table,chair,cupboard,gift,bag,rack,waste})=>{
         // 浴廁、更衣、原料庫和走道。
         counter(8.915,2.13,.45,.45,.8,'white');
         sink(8.915,2.13,-Q,.8,.84);
@@ -491,6 +502,7 @@ window.Inside105 = (T, k) => {
         for(const y of [.10,.50,.94,1.38]) box('white',11.77,5.93,2.08,.5,.04,y);
         box('light',11.77,6.19,2.04,.02,.02,1.87); box('glass',11.77,6.215,2.1,.012,1.78,.12);
         for(const x of [11.37,11.47,12.17]) box('black',x,6.235,.018,.024,.3,.95);
+        k.serviceTrim(b,'F3');
         for(const x of [9.7,10.3]) waste(x,5.89);
         for(const [x,z] of [[13.295,5.975],[15.255,4.775]]) {
             box('dark',x,z,.55,.55,.035,0,.07);

@@ -225,5 +225,63 @@ window.Kit105 = function (T) {
         return b;
     }
     window.Kit105.wind = wind;                                       // 遠山的樹也用同一陣風
-    return { mat, builder, fadeInstances, fading, wind, river, inlet };
+    // 細緻版的磚和牆板是獨立模型。載入時封掉毫米級實縫，避免露出下層與側面。
+    function joinPanels(g, material, base) {
+        const p=g.attributes.position.array;
+        if(material==='floor') {
+            const garage=base<0, depth=garage ? .01 : .002, gap=garage ? .0045 : .0024;
+            const ids=[];
+            for(let j=0;j<p.length;j+=3) {
+                const y=p[j+1]-base;
+                if(Math.abs(y)<.0005 || Math.abs(y+depth)<.0005) ids.push(j);
+            }
+            // 只合相鄰板邊，保留排水溝、樓梯井與電梯井。
+            for(const axis of [0,2]) {
+                const values=[...new Set(ids.map(j=>p[j+axis]))].sort((a,b)=>a-b), snap=new Map();
+                for(let i=0;i<values.length;) {
+                    const a=i++;
+                    while(i<values.length && values[i]-values[a]<gap) i++;
+                    const mid=(values[a]+values[i-1])/2;
+                    for(let j=a;j<i;j++) snap.set(values[j],mid);
+                }
+                for(const j of ids) p[j+axis]=snap.get(p[j+axis]);
+            }
+        } else if(material==='wall') {
+            // 同一平面、同一高度的相鄰飾板才接合。記住每個面距左右接縫的公尺數。
+            const idx=g.index.array, edges=new Map(), uv=new Float32Array(g.attributes.position.count*2).fill(1);
+            for(let i=0;i<idx.length;i+=3) {
+                const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+                const axis=p[a]===p[b]&&p[a]===p[c]?2:p[a+2]===p[b+2]&&p[a+2]===p[c+2]?0:-1;
+                if(axis<0) continue;
+                const lo=Math.min(p[a+axis],p[b+axis],p[c+axis]), hi=Math.max(p[a+axis],p[b+axis],p[c+axis]);
+                const y=Math.min(p[a+1],p[b+1],p[c+1]), top=Math.max(p[a+1],p[b+1],p[c+1]);
+                if(hi-lo<.05 || hi-lo>1.21 || top-y<.1) continue;
+                const key=[axis,p[a+2-axis],y,top].join('/');
+                if(!edges.has(key)) edges.set(key,new Map());
+                const row=edges.get(key);
+                for(const j of [a,b,c]) {
+                    const x=p[j+axis];
+                    uv[j/3*2]=x-lo+.002; uv[j/3*2+1]=hi-x+.002;
+                    if(!row.has(x)) row.set(x,[]);
+                    row.get(x).push({j,lo,hi,axis});
+                }
+            }
+            for(const row of edges.values()) {
+                const xs=[...row.keys()].sort((a,b)=>a-b);
+                for(let i=1;i<xs.length;i++) {
+                    const x=xs[i-1],z=xs[i];
+                    if(Math.abs(z-x-.004)>.00045) continue;
+                    const left=row.get(x),right=row.get(z);
+                    if(left[0].hi!==x || right[0].lo!==z) continue;
+                    for(const {j,axis,lo,hi} of [...left,...right]) {
+                        p[j+axis]=(x+z)/2;
+                        const v=j/3*2;
+                        uv[v]=Math.max(0,p[j+axis]-lo+.002); uv[v+1]=Math.max(0,hi-p[j+axis]+.002);
+                    }
+                }
+            }
+            g.setAttribute('panel105',new T.BufferAttribute(uv,2));
+        }
+    }
+    return { mat, builder, fadeInstances, fading, wind, river, inlet, joinPanels };
 };

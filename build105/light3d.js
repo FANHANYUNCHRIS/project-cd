@@ -99,7 +99,8 @@ window.Light3D = function Light3D(T) {
                 #include <lights_fragment_end>
                 vec3 cdLocal = cdWorld.xzy - vec3(cdOrigin,cdBounds.x);
                 vec3 cdEdge = min(cdLocal,vec3(cdSpan,cdBounds.y+1.2)-cdLocal);
-                if (cdAmount>0. && min(cdEdge.x,cdEdge.y)>0. && cdEdge.z>=0.) {
+                // 二樓、地下等非零樓高：容許半毫米量化與插值誤差，整片地面一致取光。
+                if (cdAmount>0. && min(cdEdge.x,cdEdge.y)>0. && cdEdge.z>=-.0005) {
                     vec3 cdN = inverseTransformDirection(normal,viewMatrix);
                     vec3 cdUV = min(cdLocal+.10*cdN.xzy,vec3(cdSpan,cdBounds.y-.35))/vec3(cdSpan,cdBounds.y);   // 牆頂超過天花板的部分沿用最高一格，不出現亮帶
                     vec4 cdTex = texture(cdVolume,cdUV);

@@ -45,8 +45,9 @@ diffuseColor.rgb *= 1. + sfG * ${tint};`;
         tile:`
 vec2 sfTile = sfP/1.2;
 vec2 sfDist = (fract(sfTile+.5)-.5)*1.2;
-vec2 sfEdge = 1.-smoothstep(vec2(.002),vec2(.006),abs(sfDist));
-sfSlope = -sign(sfDist)*sfEdge*.065*sfS*sfFade(sfP/.012);
+vec2 sfPx = max(fwidth(sfP),vec2(.00001));
+vec2 sfEdge = 1.-smoothstep(vec2(.002),vec2(.006)+.5*sfPx,abs(sfDist));
+sfSlope = -sign(sfDist)*sfEdge*.065*sfS*(1.-smoothstep(vec2(.00216),vec2(.006),sfPx));
 roughnessFactor += (sfHash(floor(sfTile))-.5)*.032*sfS*sfFade(sfTile)*sfFade(sfP/.20);`,
         paint:grain('.0018','.32','.10','.018'),
         stone:`

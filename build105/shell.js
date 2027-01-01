@@ -85,7 +85,12 @@ window.Shell105 = (T, k) => {
     function stair(b,rise,roofExit=false) {
         // 屋頂開孔前有 55 公分實板，降低平台保留淨高。
         const total=Math.ceil(rise/.2), lower=roofExit?10:Math.floor(total/2);
-        const step=rise/total, mid=lower*step;
+        const step=rise/total, mid=lower*step, grip=.87;
+        const links=k.builder('樓梯平台扶手');
+        const join=pts=>{
+            links.tube('steel',pts,.026,true);
+            for(const p of pts) links.ball('steel',...p,.026);
+        };
         b.plan(b.group.name==='B1'?'stone':'floor',.4,.4,1.65,3.1,mid-.18,.18);
         if(b.group.name==='B1') b.plan('wall',1.65,1.65,5.4,1.85,0,rise-.35);
         for(const [n,start,dir,base,z,rail] of [
@@ -100,17 +105,33 @@ window.Shell105 = (T, k) => {
                 b.many('踏階',c=>c.box('grey',0,-step-.06,0,run,step+.06,1.25),
                     seq(to-from,j=>[start+dir*(edge(from+j)+run/2),base+(from+j+1)*step,z]));
             }
-            // 扶手沿踏鼻連線，一路到平台。
-            const last=n-1;
+            // 第 i 階的前緣已升高 i+1 階，末階起改走水平管。
+            const last=n-1, run=edge(1), end=start+dir*edge(last);
             for(const railZ of [rail,rail+(rail<z?1.15:-1.15)]) {
-                const point=i=>[start+dir*edge(i),base+i*step+.9,railZ];
-                b.tube('steel',split?[point(0),point(2),point(n)]:[point(0),point(n)],.026,true);
+                const point=i=>[start+dir*edge(i),base+(i+1)*step+grip,railZ];
+                b.tube('steel',split?[point(0),point(2),point(last)]:[point(0),point(last)],.026,true);
+                const entry=[start-dir*run,base+grip,railZ];
+                join([entry,point(0)]);
+                if(dir===1) join([point(last),[roofExit?-2.655:-2.6,rise+grip,railZ]]);
+                // 底座退到踏面內，柱頂依同一條斜線取高。
                 for(let i=0;i<=4;i++) {
-                    const [x,y]=point(Math.round(n*i/4));
-                    b.tube('steel',[[x,y-.94,railZ],[x,y,railZ]],.018);
+                    const j=Math.round(n*i/4), x=start+dir*(edge(j)-.055), y=base+j*step;
+                    const pitch=j?edge(j)-edge(j-1):run;
+                    const top=y+grip+(j===n?0:step*(1-.055/pitch));
+                    b.tube('steel',[[x,y,railZ],[x,top,railZ]],.018);
                 }
             }
+            if(dir===-1) {
+                const h=mid+grip, turn=-6.35-(roofExit ? .28 : 3.75/(total-lower));
+                // 內側繞過分隔牆端，外側沿平台三面走，不跨過通道。
+                join([[end,h,-6.4],[turn,h,-6.4],[turn,h,-6.1]]);
+                join([[end,h,-7.55],[-7.55,h,-7.55],[-7.55,h,-4.95],[turn,h,-4.95]]);
+                for(const z of [-7.55,-4.95]) links.tube('steel',[[-7.55,mid,z],[-7.55,h,z]],.018);
+                if(b.group.name!=='B1') join([[-2.6,grip,-6.1],[-2.6+run,grip,-6.1],[-2.6+run,grip,-6.4]]);
+            }
         }
+        // 平台管須保留在獨立群組，切換細緻模型時兩版共用。
+        b.group.add(links.done());
     }
     function landing(b,h,first,top) {
         // 首層客梯前已有完整地坪，上層補至井口前緣。
@@ -301,10 +322,13 @@ window.Shell105 = (T, k) => {
         b.many('直梯',c=>c.box('grey',0,-.25,0,1.8,.25,5.05/20),
             seq(20,i=>[-10.5,.19*(i+1),LOW-8-(i+.5)*5.05/20]));
         b.many('直梯扶手',c=>{
-            c.tube('steel',[[0,.9,.3],[0,.9,0],[0,4.7,-5.05],[0,4.7,-5.35]],.02,true);
+            const run=5.05/20, grip=.87;
+            const path=[[0,grip,.3],[0,grip,run],[0,3.8+grip,-19*run],[0,3.8+grip,-5.35]];
+            c.tube('steel',path,.02,true);
+            for(const p of path.slice(1,3)) c.ball('steel',...p,.02);
             for(let i=0;i<=5;i++) {
-                const y=i*.76, z=-1.01*i;
-                c.tube('steel',[[0,y,z],[0,y+.9,z]],.016);
+                const y=i*.76, z=-1.01*i+.055;
+                c.tube('steel',[[0,y,z],[0,y+grip+(i===5?0:.19*(1-.055/run)),z]],.016);
             }
         },[-11.31,-9.69].map(x=>[x,0,LOW-8]));
         for(const x of [X0-.1,X1+.1]) b.plan('glass',x-.025,TOP,x+.025,5.2,3.8,1.1);
@@ -449,7 +473,7 @@ window.Shell105 = (T, k) => {
 window.Shell105.batch = (T,group,limit=Infinity) => {
     const bins=new Map(), matrix=new T.Matrix4();
     group.traverse(o=>{
-        if(!o.isMesh || o.parent.name==='客梯車廂' || o.count>limit || o.parent.name==='ceiling') return;
+        if(!o.isMesh || o.parent.name==='樓梯平台扶手' || o.parent.name==='客梯車廂' || o.count>limit || o.parent.name==='ceiling') return;
         if(!bins.has(o.material)) bins.set(o.material,[]);
         bins.get(o.material).push(o);
     });
