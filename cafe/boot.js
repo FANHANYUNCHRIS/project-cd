@@ -58,7 +58,7 @@ ${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','
 <p class="loading" role="status">正在準備線上咖啡廳</p>
 
 <header class="top">
-  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/cd-logo-white.png" alt="" width="40" height="40"><span>Project.CD</span></a><div class="sky" id="sky" hidden><span id="day"></span><span id="air"></span></div>
+  <a class="brand" href="./" id="home" aria-label="Project.CD，回到線上咖啡廳"><img src="images/cd-logo-white.png" alt="" width="40" height="40"><span>Project.CD</span></a><div class="sky" id="sky" hidden><span id="day" class="${window.cafeMonth ? 'season' : 'date'}"></span><span id="air"></span></div>
   <a class="to-phone" href="./">手機網站</a>
   <nav class="menu" aria-label="主選單"><button type="button" data-open="brand">品牌</button><button type="button" data-open="news">公告</button><button type="button" data-open="goods">產品</button><button type="button" data-open="help">須知</button></nav>
   <div class="tools">
@@ -74,7 +74,8 @@ ${preview ? ['build105/kit','build105/sign','build105/shell','build105/canopy','
 <div class="corner"><div class="floors" id="floors" role="group" aria-label="看哪裡"><button type="button" data-floor-to="0" aria-pressed="true">建築</button><button type="button" data-floor-to="4" aria-pressed="false" aria-label="地下一樓停車場">B1</button><button type="button" data-floor-to="1" aria-pressed="false">1樓</button><button type="button" data-floor-to="2" aria-pressed="false">2樓</button><button type="button" data-floor-to="5" aria-pressed="false">3樓</button><button type="button" data-floor-to="3" aria-pressed="false" class="pano">全景</button><p id="climb" role="status"></p><p class="hint"><span class="on-touch">單指轉，兩指拉近和移動，空白處點兩下回正中</span></p></div>
 <button type="button" class="tool" id="theme" aria-label="切換晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
 <button type="button" class="ask" id="tips-open" aria-controls="tips" aria-expanded="false">操作</button>
-<section class="tips" id="tips" aria-label="滑鼠操作說明" hidden>
+<section class="tips" id="tips" aria-label="操作說明" hidden>
+  <p class="touch-tips">單指旋轉，兩指縮放或移動，點兩下空白處回正。</p>
   <ul><li><b>旋轉</b>按住滑鼠右鍵拖曳</li><li><b>移動</b>按住滾輪拖曳</li><li><b>縮放</b>上下滾動滾輪</li><li><b>回正</b>連按兩下滑鼠滾輪</li></ul><button type="button" id="tips-close" aria-label="收起操作小技巧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section></div>
 <div class="desks" role="group" aria-label="${preview ? '三樓製作與休息區' : '辦公室的位子'}"><button type="button" data-open="office">店裡的兩個角色</button><button type="button" data-open="recipe">配方</button><button type="button" data-open="roast">烘豆</button><button type="button" data-open="blind">盲測</button><button type="button" data-open="ship">出貨</button><button type="button" data-open="service">客服</button></div>
 
