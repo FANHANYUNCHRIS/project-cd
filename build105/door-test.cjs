@@ -167,7 +167,7 @@ function clearSwing(d,x,y){
     const lobby=d.id==='lobby',gate=d.swing===2,theta=d.open*(lobby?1.5:Math.PI/2);
     for(const side of gate?[1,-1]:[1]){
         const X=gate?(side===1?d.a:d.z):lobby?13.975:d.a+(d.swing===1?.054:0);
-        const Y=gate?8:lobby?5.14:d.swing===1?.096:5.65;
+        const Y=gate?8:lobby?5.14:d.swing===1?-.014:5.6;
         const dx=side*Math.cos(theta),dy=(d.swing===1?-1:1)*Math.sin(theta);
         const width=gate?.85:lobby?1.04:d.z-d.a-(d.swing===1?.108:0);
         const t=Math.max(0,Math.min(width,(x-X)*dx+(y-Y)*dy));

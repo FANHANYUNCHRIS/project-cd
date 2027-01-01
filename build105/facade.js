@@ -3,27 +3,22 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
     const group=new T.Group(), active={value:0}, spill={value:0}, day={value:1}, direct={value:1};
     group.name='近景門窗'; group.visible=false;
 
-    // 同一批字形烘出兩種半徑，紅色存日影，綠色存背光。上下半張各覆蓋 5.6 × 2.8 m。
+    // 只保留屋頂字的日間投影。
     function signs() {
         if(!window.SIGN105 || typeof document==='undefined') return null;
         const canvas=document.createElement('canvas'), n=512;
         canvas.width=canvas.height=n;
         const ctx=canvas.getContext('2d'), data=new Uint8Array(n*n*4);
-        for(const [ch,blur] of [2.3,8].entries()) {
-            ctx.clearRect(0,0,n,n);
-            ctx.filter='blur('+blur+'px)';
-            for(const [kind,h,cy] of [['word',.86,.25],['mark',1.3,.75]]) {
-                ctx.beginPath();
-                for(const rings of window.SIGN105[kind].s) for(const ring of rings) {
-                    for(const [i,[x,y]] of ring.entries())
-                        ctx[i?'lineTo':'moveTo'](n*(.5+x*h/5.6),n*(cy+(y-.5)*h/5.6));
-                    ctx.closePath();
-                }
-                ctx.fill('evenodd');
-            }
-            const a=ctx.getImageData(0,0,n,n).data;
-            for(let j=0;j<a.length;j+=4)data[j+ch]=a[j+3];
+        ctx.filter='blur(2.3px)';
+        ctx.beginPath();
+        for(const rings of window.SIGN105.word.s) for(const ring of rings) {
+            for(const [i,[x,y]] of ring.entries())
+                ctx[i?'lineTo':'moveTo'](n*(.5+x*.86/5.6),n*(.25+(y-.5)*.86/5.6));
+            ctx.closePath();
         }
+        ctx.fill('evenodd');
+        const a=ctx.getImageData(0,0,n,n).data;
+        for(let j=0;j<a.length;j+=4)data[j]=a[j+3];
         const tex=new T.DataTexture(data,n,n);
         tex.magFilter=T.LinearFilter; tex.minFilter=T.LinearMipmapLinearFilter;
         tex.generateMipmaps=true; tex.needsUpdate=true;
@@ -68,50 +63,31 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
     }
     const wall=walls.get(kit.mat.wall);
     const exterior=`
-        if(cut105.z>100. && faNear>0. && pos105.y>=-.35) {
+        if(cut105.z>100. && pos105.y>=-.35) {
             vec3 q=pos105, n=normalize((vec4(normal,0.)*viewMatrix).xyz);
             float y=max(q.y,0.), x=abs(q.x), z=q.z;
-            bool entry=z>6.23 && z<7.96 && x<2.65 && y<5.16 && (x>=2.079 || y>=2.949);
-            bool postF=z>6.18 && abs(x-2.35)<.27 && abs(n.y)<.1;
+            bool postF=z>4.74 && abs(x-2.35)<.20 && abs(n.y)<.1;
             bool soffit=z>5.18 && n.y<-.9 && y>2.9;
-            if(x>7.93 || abs(z)>7.90 || y>=14.899 || (x>7.44 && z>6.43) || entry || postF || soffit || (z< -7.8 && y<2.3)) {
-                // 入口側牆的正面修正不可套到女兒牆頂面。
-                if(y<15.99 && z>7.75 && x>7.44 && x<7.65)n=vec3(0.,0.,1.);
-                else if(x>7.985 && x>=abs(z) && y<15.99)n=vec3(sign(q.x),0.,0.);
-                else if(abs(z)>7.985 && y<15.99)n=vec3(0.,0.,sign(z));
-                // 底面不到一個像素時，內插座標會超出原本的三角形，z 的範圍要放寬。
-                bool lip=z>7. && x<7.97 && abs(y-5.15)<.03;
-                if(lip || (entry && z>7.6 && y>3. && x<2.3))n=vec3(0.,0.,1.);
+            if(x>7.72 || z< -7.72 || z>7.90 || y>=14.899 || (x>7.44 && z>6.43) || postF || soffit || (z>6.41 && y<.39)) {
                 bool rearDoor=z< -7.8 && y<2.3 && (
                     (q.x> -2.5 && q.x< -1.3) || (q.x>1.75 && q.x<2.75) || (q.x>5.95 && q.x<7.05));
                 float beam=dot(n,faSun);
                 float diffuse=.79+.21*smoothstep(-.5,.75,beam);
                 float shade=mix(.87+.065*n.y,diffuse,faDirect);
                 shade*=1.-.24*max(0.,-n.y);
-                float ao=.10*exp(-y*5.);
-                float recess=lip?0.:smoothstep(0.,1.65,8.-z)*smoothstep(4.7,5.2,z)*(1.-smoothstep(7.6,7.93,x));
-                float head=min(abs(5.15-y),min(abs(9.85-y),abs(14.55-y)));
-                // 白牆的陰影只留一點點，太重或出現橫帶會像髒污（擁有者 2027-01-01）。
-                ao+=recess*(.04+.08*exp(-head*3.));
-                if(entry && x<2.09)ao+=.08*recess*exp(-abs(y-2.95)*3.);
-                float grain=faGrain(q);
-                vec3 paint=faSkin*shade*(1.-ao+.082*grain);
-                float foot=1.-smoothstep(.175-fwidth(y)*.5,.175+max(.0001,fwidth(y)*.5),y);
+                float recess=smoothstep(0.,1.65,8.-z)*smoothstep(4.7,5.2,z)*(1.-smoothstep(7.6,7.93,x));
+                vec3 paint=faSkin*shade*(1.-.045*recess);
                 if(rearDoor)paint*=vec3(.78,.80,.82);
-                else if(abs(n.y)<.5 && foot>0.)
-                    paint=mix(paint,faStone(q,vec2(x+abs(z),y))*(1.-ao),foot);
-                // 一樓向上衰減，入口兩側與門楣底面承接室內漫射光。
-                float wash=.365*exp(-.29*y);
-                float porch=smoothstep(5.9,6.6,z)*(1.-smoothstep(2.55,4.2,x));
-                wash+=.055*porch*exp(-.22*y*y);
-                paint+=faLamp*vec3(1.,.97,.93)*wash*(1.-ao);
-                if(n.z>.99 && x<2.78 && ((y>14.55 && z>7.99) || (entry && z>7.93 && y>=2.95))) {
-                    vec2 uv=vec2(.5+q.x/5.6,y>14.55?.25+(y-15.35)/5.6:.75+(y-4.05)/5.6);
+                float edge=min(abs(x-7.55),min(abs(y-5.15),min(abs(y-9.85),abs(y-14.55))));
+                paint+=faLamp*vec3(1.,.84,.66)*(.055*exp(-.29*y)+recess*(.09+.14*exp(-edge*2.)));
+                if(y<.151 && !rearDoor && max(x,abs(z))<7.91)
+                    paint=faSkin*.18+faLamp*vec3(.055,.041,.028);
+                if(n.z>.99 && x<2.78 && y>14.55 && z>7.99) {
+                    vec2 uv=vec2(.5+q.x/5.6,.25+(y-15.35)/5.6);
                     float shadow=texture2D(faSigns,uv+vec2(faSun.x*.008,.009)).r;
-                    float halo=texture2D(faSigns,uv).g;
-                    paint=paint*(1.-.33*shadow*faDay)+vec3(1.,.98,.94)*halo*1.4*faLamp;
+                    paint*=1.-.33*shadow*faDay;
                 }
-                outgoingLight=mix(outgoingLight,paint,faNear);
+                outgoingLight=paint;
             }
         }`;
     // 直接在原有平台上換石材，門檻、通道和地坪高度完全不動。
@@ -131,25 +107,20 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
     for(const m of [wall,walls.get(kit.mat.white)])patch(m,'wall',exterior+(m===wall?ledge:''),'uniform sampler2D faSigns;\n');
     patch(walls.get(kit.mat.floor),'floor','vec3 q=pos105;'+platform+`
         // 板緣只有 32 mm，門楣上方另露出 28 mm 的樓板底面。
+        // 牆腳內縮後露出的樓板頂面，避開正門平台和三個後門。
+        if(cut105.z>100. && abs(q.y)<.001 && (abs(q.x)>7.87 || (q.z< -7.87 &&
+            !(q.x> -2.5 && q.x< -1.3 || q.x>1.75 && q.x<2.75 || q.x>5.95 && q.x<7.05))))
+            outgoingLight=faSkin*.18+faLamp*vec3(.055,.041,.028);
         if(faNear>0. && q.z>7. && abs(q.x)<7.97 && abs(q.y-5.15)<.01)
             outgoingLight=mix(outgoingLight,faSkin*mix(.87,.79+.21*smoothstep(-.5,.75,faSun.z),faDirect)
                 +faLamp*vec3(1.,.97,.93)*.082,faNear);`);
     patch(paving,'paving','vec3 q=vSurface105;'+platform);
-    // 原開口三邊的燈條在外觀模式併入抹面。
-    patch(walls.get(kit.mat.light),'trim',`
-        if(faNear>0. && pos105.z>7.65 && pos105.y>=0.) {
-            // 牆內側原有兩條直燈槽，建築視角不讓它們穿過石材與抹面。
-            if(abs(pos105.x)>7.54 && pos105.z<7.91 && cut105.z>100.)discard;
-            float shade=mix(.87,.79+.21*smoothstep(-.5,.75,faSun.z),faDirect);
-            vec3 trim=faSkin*shade+vec3(1.,.97,.93)*faLamp*.365*exp(-.29*pos105.y);
-            outgoingLight=mix(outgoingLight,trim,faNear);
-        }`);
     // 只處理前窗外側的陽台底和簷下。室內天花板、剖面仍走原本的照明。
     patch(walls.get(kit.mat.ceil),'overhang',`
         float setback=pos105.y>5.2 && pos105.y<10.?5.23:6.48;
         if(faNear>0. && pos105.z>setback && pos105.y>4.9) {
             float depth=smoothstep(0.,1.6,7.95-pos105.z);
-            vec3 underside=faSkin*(.69-.24*depth)+faLamp*vec3(.15,.13,.11)*depth;
+            vec3 underside=faSkin*(.69-.24*depth)+faLamp*vec3(.24,.18,.12)*depth;
             outgoingLight=mix(outgoingLight,underside,faNear*smoothstep(0.,.12,pos105.z-setback));
         }`);
     const outside=`
@@ -158,22 +129,23 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         bool storefront=abs(faZ-6.45)<.085 || (abs(faZ-5.22)<.07 && faPos.y>5.49 && faPos.y<9.86);
     `;
     patch(walls.get(kit.mat.steel),'frames',outside+`
-        if(faNear>0. && (storefront || faZ< -7.88 || faX>7.79))
-            outgoingLight=mix(outgoingLight,faSilver((vec4(normal,0.)*viewMatrix).xyz),faNear);`);
-    // 側窗與背窗玻璃退入 16 公分。用洞口四邊的距離近似內縮鋁框投在玻璃上的柔影。
+        if(faNear>0. && (storefront || faZ< -7.88 || faX>7.70))
+            outgoingLight=mix(outgoingLight,faSilver((vec4(normal,0.)*viewMatrix).xyz)*(storefront?.46:1.),faNear);`);
+    // 側窗與背窗玻璃退入 25 公分。用洞口四邊的距離近似內縮鋁框投在玻璃上的柔影。
     const reveal=`
         float baseY=faPos.y<5.49?0.:(faPos.y<10.19?5.5:10.2);
         float localY=faPos.y-baseY;
         vec2 span=vec2(baseY==0.?5.15:4.35,0.);
         float sideGap;
-        if(faZ< -7.79) {
+        if(faZ< -7.70) {
+            if(baseY==0.) span.y=.3;
             sideGap=min(faPos.x+7.2,-2.7-faPos.x);
             if(faPos.x>-.56) {
                 sideGap=min(faPos.x+.55,5.-faPos.x);
                 float sill=baseY==0.?3.4:2.7;
                 span=vec2(sill+.8,sill);
             }
-        } else if(faX>7.79) {
+        } else if(faX>7.70) {
             sideGap=min(faZ+4.5,-3.15-faZ);
             span.y=baseY==0.?.3:0.;
             if(faZ> -2.01) {
@@ -185,12 +157,12 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         }
         float lintel=max(0.,span.x-localY);
         float gap=max(0.,min(sideGap,localY-span.y));
-        float occlusion=.58*exp(-lintel*9.)+.32*exp(-gap*14.);
+        float occlusion=.28*exp(-lintel*9.)+.16*exp(-gap*14.);
         outgoingLight*=1.-faNear*occlusion;
         diffuseColor.a+=faNear*occlusion*(1.-diffuseColor.a)*.52;
     `;
     patch(walls.get(kit.mat.frost),'frost',outside+`
-        if(faNear>0. && faZ< -7.79){
+        if(faNear>0. && faZ< -7.70){
             // 霧面只透漫射光，避免隔間與人物剪影穿出。
             outgoingLight=vec3(.69,.79,.84)*(.10+.76*faDay+.54*faLamp);
             diffuseColor.a=1.;
@@ -198,7 +170,7 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         }`);
     // 原玻璃只加視角反光，遠方樹冠用反射方向和高度近似，不再疊透明面。
     patch(walls.get(kit.mat.glass),'glass',outside+`
-        if(faNear>0. && (storefront || faX>7.79 || faZ< -7.79 || faZ>7.87)) {
+        if(faNear>0. && (storefront || faX>7.70 || faZ< -7.70 || faZ>7.87)) {
             vec3 N=normalize((vec4(normal,0.)*viewMatrix).xyz);
             vec3 V=normalize(cameraPosition-faPos), R=reflect(-V,N);
             float a=dot(R.xz,vec2(19.,27.))+dot(faPos.xz,vec2(.72,.86));
@@ -208,7 +180,15 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
             float weight=faNear*(.045+.955*faDay);
             outgoingLight=mix(outgoingLight,env,weight*(.20+.48*edge));
             diffuseColor.a=mix(diffuseColor.a,.125+weight*(.022+.18*edge),faNear);
+            if(storefront) outgoingLight+=vec3(.76,.42,.16)*faLamp;
             if(faZ<7.87){${reveal}}
+            // 上亮玻璃局部霧化作為標誌背襯，讓黑字和室內菜單分開，不疊第二張透明面。
+            if(abs(faZ-6.4)<.018 && abs(faPos.y-4.05)<.84 && faX<1.) {
+                vec2 p=vec2(faX,abs(faPos.y-4.05));
+                float backing=1.-smoothstep(.0,.10,max(p.x-.86,p.y-.73));
+                outgoingLight=mix(outgoingLight,faSkin*.88+faLamp*vec3(.38,.29,.21),backing);
+                diffuseColor.a=mix(diffuseColor.a,.70,backing);
+            }
             // 點帶跟著活動扇的局部座標走，開門時不留在原地。
             #ifdef USE_INSTANCING
                 if(storefront && faPos.y<2.68) {
@@ -232,94 +212,66 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         }
     }
     // 四面共用型材。深度從外牆向室內量，正面則以玻璃中心為零。
-    function bar(l,r,b,t,z,q,tone=1) {
+    function bar(l,r,b,t,z,q,tone=1,ends=true,caps=true) {
         quad(metal,[l,b,z],[r,b,z],[r,t,z],[l,t,z],tone);
-        for(const x of [l,r]) quad(metal,[x,b,z],[x,t,z],[x,t,q],[x,b,q],tone*.78);
-        for(const y of [b,t]) quad(metal,[l,y,z],[r,y,z],[r,y,q],[l,y,q],tone*.87);
+        if(ends) for(const x of [l,r]) quad(metal,[x,b,z],[x,t,z],[x,t,q],[x,b,q],tone*.78);
+        if(caps) for(const y of [b,t]) quad(metal,[l,y,z],[r,y,z],[r,y,q],[l,y,q],tone*.87);
     }
-    function surround(l,r,b,t,w,z,q,tone,bottom=true) {
-        bar(l,l+w,b,t,z,q,tone);
-        bar(r-w,r,b,t,z,q,tone);
-        bar(l+w,r-w,t-w,t,z,q,tone);
-        if(bottom)bar(l+w,r-w,b,b+w,z,q,tone);
+    // 門框不封住貼地和接合面，橫框只留底面。
+    function surround(l,r,b,t,w,z,q,tone) {
+        bar(l,l+w,b,t,z,q,tone,true,false);
+        bar(r-w,r,b,t,z,q,tone,true,false);
+        bar(l+w,r-w,t-w,t,z,q,tone,false,false);
+        quad(metal,[l+w,t-w,z],[r-w,t-w,z],[r-w,t-w,q],[l+w,t-w,q],tone*.87);
     }
-    function revealSides(l,r,b,t,end) {
-        for(const x of [l+.004,r-.004]) {
-            for(const [y,h,a,c] of [[b,t-.18,.87,.79],[t-.18,t-.045,.79,.67],[t-.045,t,.67,.55]])
-                quad(paint,[x,y,0],[x,y,end],[x,h,end],[x,h,0],a,c,.11,true);
-        }
-        quad(paint,[l,t-.005,0],[r,t-.005,0],[r,t-.005,end],[l,t-.005,end],.67,.39,.055);
-    }
-    function windowFrame(l,r,b,t,cols,split,lever=false) {
-        revealSides(l,r,b,t,.16);
-        // 披水板向外下降 16 mm，外緣折下並回勾，滴水離牆 35 mm。
-        quad(metal,[l,b+.024,-.045],[r,b+.024,-.045],[r,b+.04,.16],[l,b+.04,.16],1.18,.84);
-        bar(l,r,b+.002,b+.024,-.045,-.035,.91);
-        surround(l,r,b+.04,t,.055,.092,.18,1.08);
-        const xs=Array.from({length:cols+1},(_,j)=>l+(r-l)*j/cols);
-        const ys=split?[b+.095,split,t-.055]:[b+.095,t-.055];
-        for(const x of xs.slice(1,-1))bar(x-.032,x+.032,b+.095,t-.055,.102,.18,1.04);
-        for(let i=0;i<cols;i++) {
-            const a=xs[i]+(i?.032:.055), c=xs[i+1]-(i===cols-1?.055:.032);
-            if(split)bar(a,c,split-.03,split+.03,.105,.18,1.04);
-            for(let j=1;j<ys.length;j++) {
-                const y=ys[j-1]+(j>1?.03:0), h=ys[j]-(j<ys.length-1?.03:0);
-                surround(a,c,y,h,.027,.132,.17,.69);
-                if(lever && !i && j===1) {
-                    const mid=(a+c)/2;
-                    bar(mid-.024,mid+.024,y+.004,y+.038,.082,.132,.65);
-                    bar(mid-.018,mid+.132,y+.012,y+.033,.067,.085,1.22);
-                }
+    // 藏框窗洞的 24 mm 斜邊，四角以對角線收口。
+    function windowFrame(l,r,b,t,entry=false) {
+        const w=.024;
+        const ring=(a,d)=>[[l+a,b+a,d],[r-a,b+a,d],[r-a,t-a,d],[l+a,t-a,d]];
+        const outer=ring(0,-.001), inner=ring(w,w);
+        for(let i=0;i<4;i++) {
+            const j=(i+1)%4;
+            if(entry && !i) {
+                for(const [a,c] of [[l,5.9],[10.1,r]])
+                    quad(paint,[a,b,-.001],[c,b,-.001],[c,b+w,w],[a,b+w,w],.96,1.12,.025);
+                continue;
             }
+            quad(paint,outer[i],outer[j],inner[j],inner[i],.96,1.12,.025);
         }
     }
     const handles=[];
     function fireDoor(l,r) {
-        revealSides(l,r,0,2.3,.11);
-        surround(l,r,0,2.3,.052,.026,.11,1.09,false);
-        surround(l+.052,r-.052,.006,2.248,.011,.096,.11,.34,false);
-        // 齊平壓條、三節鉸鏈與離門面的橫把。
-        bar(l+.052,r-.052,.001,.004,-.012,.11,.85);
-        for(const y of [.24,1.12,1.94])bar(l+.037,l+.071,y,y+.135,.012,.097,.68);
+        surround(l,r,0,2.3,.026,-.006,0,1.09);
+        for(const y of [.24,1.12,1.94])bar(l+.037,l+.071,y,y+.135,-.018,.001,.68);
         const start=metal.length/5;
         const a=l===5.5?l+.18:r-.32, c=r-.15;
-        for(const x of [a,c])bar(x-.024,x+.024,.98,1.056,.046,.11,.58);
-        bar(a-.025,c+.025,.995,1.043,.014,.048,1.16);
+        for(const x of [a,c])bar(x-.024,x+.024,.98,1.056,-.064,0,.58);
+        bar(a-.025,c+.025,.995,1.043,-.096,-.062,1.16);
         handles.push({l,start,end:metal.length/5,last:0});
     }
     for(const [i,y,h] of [[1,0,5.15],[2,5.5,4.35],[3,10.2,4.35]]) {
         point=(u,v,d)=>[u-8,v,d-8];
-        windowFrame(.8,5.3,y,y+h,3,y+2.7);
+        windowFrame(.8,5.3,y+(i===1?.3:0),y+h);
         const sill=y+(i===1?3.4:2.7);
-        windowFrame(7.45,13,sill,sill+.8,4,null,true);
+        windowFrame(7.45,13,sill,sill+.8);
         if(i===1) for(const [l,r] of [[5.5,6.7],[9.75,10.75],[13.95,15.05]])fireDoor(l,r);
         for(const sign of [-1,1]) {
             point=(u,v,d)=>[sign*(8-d),v,u-8];
-            windowFrame(3.5,4.85,y+(i===1?.3:0),y+h,1,y+2.7);
+            windowFrame(3.5,4.85,y+(i===1?.3:0),y+h);
             if(i>1) {
                 const high=i===3&&sign===1;
-                windowFrame(6,13.05,y+(high?2.8:.9),y+3.8,3,high?null:y+2.7);
+                windowFrame(6,13.05,y+(high?2.8:.9),y+3.8);
             }
         }
         const z=i===2?5.2:6.45;
+        point=(u,v,d)=>[u-8,v,8-d];
+        windowFrame(.45,15.55,y+(i===1?.38:0),y+h+(i===3?0:.10),i===1);
         point=(u,v,d)=>[u-8,v,z-d];
-        const glassDepth=i===1?.035:-.015;
-        surround(.4,15.6,y,y+h,.055,-.096,glassDepth+.02,1.04,false);
-        surround(.455,15.545,y,y+h-.055,.026,-.038,glassDepth+.01,.71,false);
-        // 固定片下槽收住玻璃與室內地坪的交界，避開圓柱與所有滑門淨寬。
-        const bays=i===2?[[.481,3.034],[4.666,11.334],[12.966,15.519]]:
-            [[.481,5.4],[5.9,6.704],[9.296,10.1],[10.6,15.519]];
-        for(const [a,b] of bays)bar(a,b,y+.001,y+.046,-.041,glassDepth+.016,.96);
-        if(i===3)bar(6.704,9.296,y+.001,y+.046,-.041,glassDepth+.016,.96);
-        for(const x of [2.08,3.85,6.75,9.25,12.15,13.92]) {
-            const low=(i===2 && (x===3.85 || x===12.15)) || (i===1 && (x===6.75 || x===9.25));
-            bar(x-.025,x+.025,y+(low?2.82:.046),y+h-.081,-.068,glassDepth,.95);
-        }
         for(const l of i===1?[6.75]:i===2?[3.08,11.38]:[]) {
             const r=l+(i===1?2.5:1.54);
-            surround(l-.046,r+.046,y,y+2.7,.046,-.106,-.025,.93,false);
+            surround(l-.046,r+.046,y,y+2.7,.046,-.106,-.025,.93);
             // 一樓機箱背板收到門楣底，從街上不露出室內出口燈的背面。
-            if(i===1)bar(l-.055,r+.055,2.82,2.95,-.085,.018,.89);
+            if(i===1)bar(l-.055,r+.055,2.82,2.95,-.085,.018,.89,true,false);
             bar(l-.055,r+.055,y+2.68,y+2.82,-.149,-.021,1.16);
             bar(l-.04,r+.04,y+2.68,y+2.701,-.153,-.149,.52);
         }
@@ -359,7 +311,7 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
             const open=h.d?.open || 0;
             if(open===h.last) continue;
             h.last=open;
-            const a=open*Math.PI/2,c=Math.cos(a),s=Math.sin(a),x=h.l+.054-8,z=.096-8;
+            const a=open*Math.PI/2,c=Math.cos(a),s=Math.sin(a),x=h.l+.054-8,z=-.014-8;
             for(let i=h.start;i<h.end;i++) {
                 const u=metal[i*5]-x,v=metal[i*5+2]-z;
                 pos.setX(i,x+c*u+s*v); pos.setZ(i,z-s*u+c*v);
@@ -376,7 +328,7 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
         day.value=1-night;
         direct.value=(1-cloud)*day.value;
         spill.value+=((open?night:0)-spill.value)*k;
-        // 近景夜色轉為中性灰，保持原全景和日照。
+        // 遠近共用中性牆色，僅細部五金依距離淡出。
         coating.value.copy(skin.value).addScalar(.143*spill.value);
         coating.value.r+=night*.060;
         coating.value.g+=night*.051;

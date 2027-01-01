@@ -112,7 +112,7 @@ window.Front105 = function (T, k, out, shell, park) {
     const BASE = {1:0, 2:5.5, 3:10.2, R:14.9};
     const group = f => typeof f === 'string' ? shell[f] : shell['F'+f];
     const seq = (n, fn) => Array.from({length:n}, (_, i) => fn(i));
-    // 霧黑字共用原輪廓，背面離牆 3 公分。光暈直接算在承接的牆面。
+    // 霧黑字共用原輪廓，屋頂字背面離牆 3 公分。
     const ink = new T.MeshStandardMaterial({color:0x202125, roughness:.88, metalness:.04});
     ink.name='signInk';
     /* ---------- 店招：立體字與標誌 ---------- */
@@ -128,17 +128,9 @@ window.Front105 = function (T, k, out, shell, park) {
         return mesh;
     }
     function entrance() {
-        const b = k.builder('入口門框');
-        // 兩側門柱包住一樓黑柱，門楣往外推，入口自然退縮、不淋雨。
-        for (const x of [-2.36, 2.36]) {
-            b.box('wall', x, 0, 7.09, .56, 5.15, 1.7);
-        }
-        b.box('wall', 0, 2.95, 7.2, 4.16, 2.2, 1.48);
-        const g = b.done();
-        g.traverse(o => { o.castShadow = false; });
-        shell.F1.add(g);
+        // 標誌以背面夾座固定在門上玻璃，避開滑門機箱。
         const mark = sign('mark', 1.3);
-        mark.position.set(0, 3.4, 7.97);
+        mark.position.set(0, 3.4, 6.43);
         shell.F1.add(mark);
         const top = sign('word', .86, .06);
         top.position.set(0, .02, 8.03);
@@ -153,7 +145,7 @@ window.Front105 = function (T, k, out, shell, park) {
     // 門板、防撞板沿用樓層門的實例。園區四片門共用白、鋼、紅三批。
     const metal=[];
     for (const d of doors.filter(d=>d.swing)) {
-        const part=(m,x,y,z,w,h,t,pivot=d.a+.054,sign=1,axis=.096)=>metal.push({d,m,x,y,z,w,h,t,pivot,sign,axis});
+        const part=(m,x,y,z,w,h,t,pivot=d.a+.054,sign=1,axis=-.014)=>metal.push({d,m,x,y,z,w,h,t,pivot,sign,axis});
         if (d.swing===2) for (const side of [-1,1]) {
             const mid=(d.a+d.z)/2, pivot=mid+side*.86;
             const add=(m,u,y,z,w,h,t)=>part(m,mid+side*u,y,z,w,h,t,pivot,side,8);
@@ -162,14 +154,14 @@ window.Front105 = function (T, k, out, shell, park) {
             add('red',.44,1.42,8.045,.30,.30,.02);
             add('white',.44,1.54,8.06,.22,.06,.02);
         } else if (d.f==='B1') {
-            const add=(m,x,y,z,w,h,t)=>part(m,x,y,z,w,h,t,-3,-1,5.65);
-            add('white',-2.5,.01,5.615,1,2.29,.07);
-            add('steel',-2.5,1,5.71,.8,.05,.04);
-            for (const x of [-2.86,-2.14]) add('steel',x,1.01,5.67,.04,.03,.06);
+            const add=(m,x,y,z,w,h,t)=>part(m,x,y,z,w,h,t,-3,-1,5.6);
+            add('white',-2.5,.01,5.565,1,2.29,.07);
+            add('steel',-2.5,1,5.66,.8,.05,.04);
+            for (const x of [-2.86,-2.14]) add('steel',x,1.01,5.62,.04,.03,.06);
         } else {
             const x=(d.a+d.z)/2,w=d.z-d.a;
-            part('white',x,0,.15,w-.108,2.248,.08);
-            part('steel',x,.038,.1065,w-.15,.247,.007);
+            part('white',x,0,.04,w-.108,2.248,.08);
+            part('steel',x,.038,-.0035,w-.15,.247,.007);
         }
     }
     for (const f of [1, 2, 3, 'B1','park']) for (const m of f==='park'?['white','steel','red']:['glass','white','steel']) {
@@ -226,9 +218,9 @@ window.Front105 = function (T, k, out, shell, park) {
     /* ---------- 窗簾：打烊從上面捲下來，開店前升起（擁有者 2026-12-25：正面和側邊，一樓二樓都要） ---------- */
     const blinds = [];
     for (const [f, list] of [
-        [1, [[.45, 5.4, 14.33, .02, 4.9], [5.9, 6.7, 14.33, .02, 4.9], [6.74, 9.26, 14.27, .02, 2.72], [9.3, 10.1, 14.33, .02, 4.9], [10.6, 15.55, 14.33, .02, 4.9], [6.55, 9.35, 15.56, .7, 2.65, 1]]],
-        [2, [[.45, 3.05, 13.08, .02, 4.2], [3.08, 4.62, 13.08, .02, 4.2], [4.65, 8, 13.08, .02, 4.2], [8.03, 11.35, 13.08, .02, 4.2], [11.38, 12.92, 13.08, .02, 4.2], [12.95, 15.55, 13.08, .02, 4.2], [5.95, 13, .44, .85, 3.85, 1], [5.95, 13, 15.56, .85, 3.85, 1]]],
-        [3, [[.45, 5.4, 14.33, .02, 4.2], [5.9, 10.1, 14.33, .02, 4.2], [10.6, 15.55, 14.33, .02, 4.2], [5.95, 13.1, .44, .85, 3.85, 1], [5.95, 13.1, 15.56, 2.75, 3.85, 1]]]
+        [1, [[.45, 6.72, 14.37, .02, 4.9], [6.74, 9.26, 14.27, .02, 4.9], [9.28, 15.55, 14.37, .02, 4.9], [6.55, 9.35, 15.56, .7, 2.65, 1]]],
+        [2, [[.45, 3.05, 13.08, .02, 4.2], [3.08, 4.62, 13.08, .02, 4.2], [4.65, 5.50, 13.08, .02, 4.2], [5.80, 10.20, 13.08, .02, 4.2], [10.50, 11.35, 13.08, .02, 4.2], [11.38, 12.92, 13.08, .02, 4.2], [12.95, 15.55, 13.08, .02, 4.2], [5.95, 13, .44, .85, 3.85, 1], [5.95, 13, 15.56, .85, 3.85, 1]]],
+        [3, [[.45, 5.49, 14.33, .02, 4.2], [5.81, 10.19, 14.33, .02, 4.2], [10.51, 15.55, 14.33, .02, 4.2], [5.95, 13.1, .44, .85, 3.85, 1], [5.95, 13.1, 15.56, 2.75, 3.85, 1]]]
     ]) for (const [m, bar] of [['white', 0], ['steel', 1]]) {
         const mesh = new T.InstancedMesh(box, k.mat[m], list.length);
         mesh.name = '窗簾'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.visible = false;
@@ -359,7 +351,8 @@ window.Front105 = function (T, k, out, shell, park) {
         const exits = f === 'B1' ? [[6.25, 2.5, 3.365, 0, 1], [-2.5, 2.5, 5.615, 0, 1]] : [[6.25, 2.5, 3.4, 0, 1], ...(f === 1 ? [[8, 2.85, 14.36, 0, -1], [6.1, 2.51, -.045, 0, -1]] : [])];
         for (const [px, py, pz, arrow, face] of exits) {
             const h = arrow ? .38 : .3, w = h*(arrow ? 2.5 : 1.5), z = pz - 8;
-            b.box('green', px - 8, py - .02, z, w + .04, h + .04, .025); art(arrow ? 'left' : 'exit', px - 8, py + h/2, z + face*.0145, w, h, face);
+            // 正門燈牌朝店內發光，外側只露出淺灰殼。
+            b.box(f === 1 && pz === 14.36 ? 'grey' : 'green', px - 8, py - .02, z, w + .04, h + .04, .025); art(arrow ? 'left' : 'exit', px - 8, py + h/2, z + face*.0145, w, h, face);
         }
         geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
         const face = new T.Mesh(geo, artMat), back = b.done(); face.name = '燈牌面'; back.name = '燈牌底'; back.traverse(o => { o.castShadow = false; });

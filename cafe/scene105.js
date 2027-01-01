@@ -316,8 +316,7 @@ function start() {
     // 只切朝向鏡頭的外殼，室內設備不受影響。
     const cut = new T.Vector4();
     const walls = new Map(), garage = new Map();
-    for (const key of [...names.filter(Boolean),'car','R']) shell[key].traverse(o => {
-        if (!o.isMesh || (key==='R' && o.material.name!=='wall')) return;
+    function cutMaterial(key,o) {
         // 地下室的照明獨立於店內營業時間。
         const materials=key==='B1'?garage:walls;
         if (!materials.has(o.material)) {
@@ -379,7 +378,12 @@ function start() {
             materials.set(o.material,m);
         }
         o.material = materials.get(o.material);
+    }
+    for (const key of [...names.filter(Boolean),'car','R']) shell[key].traverse(o => {
+        if (o.isMesh && (key!=='R' || o.material.name==='wall')) cutMaterial(key,o);
     });
+    // 細緻模型才有客梯螢幕。剖面切走電梯牆時，螢幕背面也要一起切掉。
+    if(!walls.has(kit.mat.screen)) cutMaterial('F1',{material:kit.mat.screen});
     for (const m of [...walls.values(), ...garage.values()]) if (ENV_BASE[m.name]) {
         m.envMap = envRT.texture;
         m.envMapIntensity = ENV_BASE[m.name];
@@ -416,7 +420,7 @@ function start() {
         if (glow) { const k = floor === 4 && !desktopGarage ? null : room();
             if (k && !glowAsked.has(k)) { glowAsked.add(k); glow.load(k, 'build105/real/'+k.toLowerCase()+'.light.gz?v=10').then(() => { dirty = true; }); }
             glow.show(k); }
-        if (fine) { fine.swap(room()==='F1',n===3); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
+        if (fine) { fine.swap(room()==='F1'); stock.forEach(o => o.visible = open && !(room()==='F1' && !o.userData.fine)); }
         for (const [key,g] of Object.entries(inside)) g.visible = key===room() || (n===0 && distance<95*base);
         park.visible = n!==4;
         backing.visible = !!room() && n!==4;

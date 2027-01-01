@@ -15,6 +15,7 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
             const g = new T.BufferGeometry(), m = kit.mat[B1 && d.g === 'shell' && d.m === 'floor' ? 'stone' : d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]], out = d.g === 'shell';
             g.setAttribute('position', new T.BufferAttribute(P,3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(buf, at + d.n, d.nv*3),3,true));
             if (d.grain !== undefined) g.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at + d.grain, d.nv*3),3));
+            if(out && !B1) kit.fitStorefront(P,keep,d.m,key==='F2'?2:3);
             g.setIndex(new T.BufferAttribute(keep,1));
             if(out) kit.joinPanels(g,d.m,B1?-3.8:key==='F2'?5.5:10.2);
             g.computeBoundingSphere();
@@ -47,6 +48,7 @@ window.Real23 = function (T, {kit, shell, inside, walls, garage, cars, on, chang
         // 樓層群組本身有高度，模型是整棟座標，放進去前先扣掉
         const put = (o, to) => { to.updateWorldMatrix(true, false); o.position.y = -to.matrixWorld.elements[13]; to.add(o); };
         for (const o of fresh) put(o, skin);
+        kit.addStorefront(skin,key==='F2'?2:3,walls);
         const trim=kit.builder(key+' 收邊與隔板');
         kit.serviceTrim(trim,key);
         near.add(trim.done());

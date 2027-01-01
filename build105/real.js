@@ -20,6 +20,7 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     const bare = (P, I) => { for (let i=0;i<I.length;i+=3) { let top = 0, all = true; for (let k=0;k<3;k++) { const j = I[i+k]*3, y = P[j+1]; top = Math.max(top, y); all = all && P[j] > 2.8 && P[j] < 5.4 && y > .848 && y < 1.4 && P[j+2] > 2.78 && P[j+2] < 3; } if (all && top > .852) I[i+1] = I[i+2] = I[i]; } };
     for (const d of list) if (d.g !== 'goods') { const {P,N,I} = read(d); if (d.g === 'inside') bare(P, I); const m = kit.mat[d.m] || kit.mat[({fabric:'grey', fabricDark:'matte', ceramic:'white'})[d.m]];
         const out = d.g === 'shell';
+        if (out) kit.fitStorefront(P,I,d.m,1);
         const o = mesh(P, N, I, out ? walls.get(m) || m : m, (out ? '細緻外殼-' : '細緻設備-') + d.m);
         if (out) kit.joinPanels(o.geometry,d.m,0);
         if (d.grain !== undefined) o.geometry.setAttribute('grain105', new T.BufferAttribute(new Uint8Array(buf, at0 + d.grain, d.nv*3),3));
@@ -27,7 +28,7 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     // 名牌往外移，貼在比較厚的層板外面
     const card = inside.F1.getObjectByName('麵包名牌'); if (card) { const p = card.geometry.attributes.position, n = card.geometry.attributes.normal; for (let i=0;i<p.array.length;i++) p.array[i] += n.array[i]*.022; p.needsUpdate = true; }
     // 門口立牌的 Project.CD 金屬筆畫（和 shell.js 同一份）
-    { const b = kit.builder('門口立牌字'), at = (u,w) => [3.18+u*.014, .45-w*.018, 7.306];
+    { const b = kit.builder('門口立牌字'), at = (u,w) => [3.18+u*.014, .83-w*.018, 7.306];
         ['06 00 20 31 32 23 03','06 02 /03 12 22','12 22 33 35 26 16 05 03 12','10 11 /12 17 08','04 34 33 22 12 03 05 16 36','32 12 03 05 16 36','10 15 26 36 /02 32','05 06','31 20 10 01 05 16 26 35','00 06 26 35 31 20 00']
             .forEach((path,i) => { for (const line of path.split('/')) b.tube('black', line.trim().split(' ').map(([u,w]) => at(i*5+ +u, +w)), .005, true); });
         const g = b.done(); g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = walls.get(o.material) || o.material; } }); skin.add(g); }
@@ -50,6 +51,7 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     const goods = mesh(P, N, I, goodsMat, '商品-細緻'); goods.geometry.setAttribute('color', new T.BufferAttribute(C,3,true)); goods.userData.full = I.slice();
     near.add(goods);
     for (const [it, from, n] of ranges) { it.parts.push([goods, from, n]); if (it.off) I.fill(0, from, from + n); }
+    kit.addStorefront(skin,1,walls);
     shell.F1.add(skin);
     // 包裝台、後檯、收銀螢幕（inside.js 同一份），和原本外帶窗的位置補成整面牆
     { const c = kit.builder('包裝台'); kit.packing(c); kit.backbar(c); kit.register(c); near.add(c.done());
@@ -58,9 +60,9 @@ window.Real105 = async function (T, {kit, shell, inside, walls, show, changed}) 
     { const g = new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-.05,-.035), new T.Vector2(.05,-.035), new T.Vector2(0,.05)]), {depth:.012, bevelEnabled:false});
         for (const [x,z] of [[-5.72,-2.366],[7.32,-4.616]]) { const a = new T.Mesh(g, kit.mat.dark); a.position.set(x, 1.14, z); a.scale.setScalar(1.35); a.name = '叫車鈕'; skin.add(a); } }
     inside.F1.add(near);
-    const swap = (on, panorama=false) => {
+    const swap = on => {
         near.visible = on;
-        skin.visible = on || panorama;
+        skin.visible = on;
         for (const o of gone) o.visible = !skin.visible;
         for (const o of oldIn) o.visible = !on;
     };

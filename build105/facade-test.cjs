@@ -80,6 +80,8 @@ for(const y of [.025,.17,1.35,2.18]) {
     for(const x of [6.1,10.25,14.5])for(const shift of [-.43,0,.43])check(x-8+shift,y,-9,0,1);
 }
 const frame=new T.Box3().setFromObject(group.children[1]);
-assert(frame.min.z< -7.99 && frame.max.x>7.8);
+assert(frame.min.z< -8.09 && frame.max.x<7.55);
+const reveals=new T.Box3().setFromObject(group.children[0]);
+assert(reveals.max.x>=8 && reveals.min.x<=-8 && reveals.min.z<=-8);
 assert(group.children[0].geometry.attributes.shade.getX(0)<1);
 console.log({triangles,calls,maxY:bounds.max.y,rays});

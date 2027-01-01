@@ -8,6 +8,15 @@ window.Shell105 = (T, k) => {
     // 外皮：樓板邊改用牆的材質，整棟從上到下同一個顏色、沒有分層線。
     const inset = pts => pts.map(([x,y]) => [x*.996,y*.996]);
     function plate(b,outline,holes) {
+        // 懸挑前緣厚 25 公分，室內樓板不變。
+        if(['F2','F3'].includes(b.group.name)) {
+            const edge=rect(0,0,16,15.55);
+            b.slab('floor',inset(edge),-.35,.35,holes);
+            b.slab('wall',edge,-.35,.35,[inset(edge)]);
+            b.plan('wall',0,15.55,16,16,-.25,.25);
+            for(const x of [0,15.55]) b.plan('wall',x,15.55,x+.45,16,-.35,.10);
+            return;
+        }
         b.slab('floor',inset(outline),-.35,.35,holes);
         b.slab('wall',outline,-.35,.35,[inset(outline)]);
     }
@@ -22,6 +31,12 @@ window.Shell105 = (T, k) => {
         return (a,z,c,d,holes=[],m='wall',vertical=false) => {
             const put = (mat,l,r,h,t,p=c,q=d) => {
                 if(r<=l || t<=h) return;
+                // 一樓外牆下緣實際退 12 公分，門洞及完成面不動。
+                if(b.group.name==='F1' && mat==='wall' && h===0 && t>.15 && (p===0 || q===16)) {
+                    if(vertical) b.plan(mat,p===0?.12:p,Math.max(.12,l),q===16?15.88:q,Math.min(15.88,r),0,.15);
+                    else b.plan(mat,l,.12,r,q,0,.15);
+                    h=.15;
+                }
                 if(vertical) b.plan(mat,p,l,q,r,h,t-h);
                 else b.plan(mat,l,p,r,q,h,t-h);
             };
@@ -35,9 +50,9 @@ window.Shell105 = (T, k) => {
                     const depth=mat==='white' ? .04 : .012;
                     if(door && mat==='white' && p===.15) {
                         // 門框後方留止口，中央的門板和防撞板由 front.js 轉動。
-                        put(mat,l,l+.054,h,t,.11,.19);
-                        put(mat,r-.054,r,h,t,.11,.19);
-                        put(mat,l+.054,r-.054,2.248,t,.11,.19);
+                        put(mat,l,l+.054,h,t,.0,.08);
+                        put(mat,r-.054,r,h,t,.0,.08);
+                        put(mat,l+.054,r-.054,2.248,t,.0,.08);
                         start=r; continue;
                     }
                     put(mat,l,r,h,t,p-depth,p+depth);
@@ -67,7 +82,7 @@ window.Shell105 = (T, k) => {
         } else b.plan(guest?'glass':b.group.name==='B1'?'steel':'mirror',x+.03,y,u-.03,y+.03,0,2.48);
         b.plan(guest?'steel':'dark',u-.06,v-.35,u-.03,v-.15,1,.46);
     }
-    // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、9.9（只有兩側）、14.44。
+    // 柱線 x=0.2、5.65、10.35、15.8；y=0.2、5.4、14.44。
     // 店面梁柱沿用同一個牆色，從玻璃看得到完整骨架。僅示意，實際斷面要由結構技師計算。
     const COLS=[5.65,10.35];
     // 後排右柱從地下室到三樓整根在 x=11.3，讓開車道（擁有者 2026-12-31），藏在隔牆裡。前後大樑仍在 10.35，搭在後排大樑上。
@@ -78,11 +93,9 @@ window.Shell105 = (T, k) => {
             b.many('暗柱',c=>c.box('grey',0,0,0,.35,H,.35),[5.65,13.3].map(x=>[x-8,0,-2.625]));
             return;
         }
-        b.many('前柱',c=>c.cyl('wall',0,0,0,.25,H,.25,32),COLS.map(x=>[x-8,0,6.44]));
         b.many('核心柱',c=>c.box('wall',0,0,0,.5,H,.46),BACK.map(x=>[x-8,0,-2.62]));
         // 角柱和側柱略凸出牆面
         b.many('側柱',c=>c.box('wall',0,0,0,.14,H,.5),[-1,1].flatMap(s=>[5.4,14.6].map(y=>[s*7.53,0,y-8])));
-        if(b.group.name!=='F1') for(const x of [.2,15.68]) b.plan('wall',x,9.65,x+.12,10.05,0,H);   // 長窗中間的柱
     }
     // 梁跟著天花板一起收起，俯看室內時不會擋住。
     function beams(c,H) {
@@ -188,31 +201,86 @@ window.Shell105 = (T, k) => {
         }
     }
     const recessed=()=>rect(0,0,16,16);
+    // 外觀、全景與細緻剖面共用同一份柱、玻璃、門楣及基座。
+    function storefront(b,i) {
+        const first=i===1, second=i===2, H=first?5.15:4.35;
+        // 避開一樓貨架及二樓陽台桌椅。三樓設備到 14.2，柱心貼玻璃線。
+        const line=[0,14.18,12.96,14.4][i];
+        for(const x of COLS) b.cyl('wall',x-8,0,line-8,.18,H,.18,32);
+        const doors=second?[[3.08,4.62],[11.38,12.92]]:[];
+        const cuts=first?[[6.75,9.25,0,2.775,null]]:doors.map(([l,r])=>[l,r,0,2.7,null]);
+        if(i===3) for(const x of COLS) cuts.push([x-.164,x+.164,0,H,null]);
+        // 一樓固定片退到滑軌內側，開門時兩層玻璃不共面。
+        const fixed=first?14.4:second?13.2:14.45;
+        const jamb=second?.4:.54; // 一、三樓固定片止於側柱內緣
+        panels(b,H)(jamb,16-jamb,fixed-.015,fixed+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
+        // 等距豎梃退在玻璃室內側；活動扇範圍只做上亮。
+        for(let j=-5;j<=5;j+=2) {
+            const x=8+j*1.25, low=(first && Math.abs(j)===1 || second && Math.abs(j)===3)?2.78:0;
+            b.plan('steel',x-.014,fixed-.044,x+.014,fixed-.015,low,H-low);
+        }
+        if(first) {
+            // 正門保留 4.2 公尺寬的平坦平台。
+            for(const [l,r] of [[.4,5.9],[10.1,15.6]]) {
+                // 柱腳佔去靠牆的 14 公分，基座沿柱邊折回。
+                const a=Math.max(l,.54), d=Math.min(r,15.46);
+                b.plan('wall',a,14.42,d,14.85,0,.38);
+                b.plan('wall',l,14.85,r,15.88,0,.15);
+                b.plan('wall',l,14.85,r,16,.15,.23);
+            }
+            for(const x of [-.65,.65]) b.box('steel',x,3.91,6.422,.045,.28,.02);
+            b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
+        }
+    }
+    // 細緻檔保留牆內飾面、設備與原頂點編號，只移除已由共用店面取代的三角形。
+    k.fitStorefront=(P,I,m,f)=>{
+        if(!['wall','glass','steel','white','frost'].includes(m)) return;
+        const first=f===1, z0=f===2?5.2:6.45;
+        for(let j=0;j<I.length;j+=3) {
+            let front=true, oldPost=true, trim=true;
+            for(let n=j;n<j+3;n++) {
+                const a=3*I[n], x=Math.abs(P[a]), z=P[a+2];
+                front=front && Math.abs(z-z0)<.09 && x<7.61;
+                oldPost=oldPost && z>6.18 && z<(first?7.96:6.70) && x<2.67 && (first || x>2.08);
+                trim=trim && (x>7.95 && z> -4.55 && z<5.11 || z< -7.82 && (P[a]<-2.68 || P[a+1]>2.68));
+            }
+            if((front && (m==='glass'||m==='steel')) || (oldPost && (first || m==='wall')) || (trim && m==='steel'))
+                I[j+1]=I[j+2]=I[j];
+        }
+        for(let a=0;a<P.length;a+=3) {
+            const x=P[a], z=P[a+2];
+            if(m==='glass'||m==='frost') {
+                if(Math.abs(x)>7.95) P[a]-=Math.sign(x)*.25;
+                if(z< -7.83) P[a+2]+=z< -7.95?.25:.13;
+            }
+            if(first && m==='steel' && x>3.09 && x<3.91 && z>7.23 && z<7.31) P[a+1]+=.38;
+        }
+    };
+    k.addStorefront=(skin,i,walls)=>{
+        const b=k.builder('店面');
+        storefront(b,i);
+        const front=b.done();
+        front.traverse(o=>{ if(o.isMesh) o.material=walls.get(o.material)||o.material; });
+        skin.add(front);
+    };
     function storey(i,Y,rise) {
         const b=k.builder('F'+i), H=rise-.35, wall=panels(b,H);
-        const first=i===1, second=i===2, front=second?13.2:14.45;
-        // 只退縮玻璃前的板邊，室內樓板仍厚 35 公分。
+        const first=i===1, second=i===2;
+        // 室內樓板仍厚 35 公分。
         const outline=first?rect(0,0,16,16):recessed();
         plate(b,outline,first?wells:upper);
-        if(!first) {
-            b.plan('wall',.8,0,5.3,.19,-.06,.06);
-            b.plan('glass',.8,.12,5.3,.144,-.35,.29);
-            for(const x of [0,15.6]) {
-                // 直窗止於實心樓板，不在板緣重疊玻璃。
-                b.plan('wall',x,3.5,x+.19,4.85,-.06,.06);
-            }
-        }
         const ceiling=k.builder('ceiling');
         ceiling.slab('ceil',rect(.4,.4,15.6,15.6),H-.025,.025,i===3?[hatch]:upper);
         beams(ceiling,H);
         lighting(ceiling,i,H);
         b.group.add(ceiling.done());
         structure(b,H,false);
+        storefront(b,i);
         stair(b,rise,i===3);
         landing(b,i===3?H:rise,first,i===3);
         lift(b,false,first);
         // 背面與兩側窗洞
-        const rear=[[.8,5.3,0,H,'glass',.172]];
+        const rear=[[.8,5.3,first?.3:0,H,'glass',.262]];
         if(first) rear.push([5.5,6.7,0,2.3,'white',.15],[13.95,15.05,0,2.3,'white',.15]);
         const windows=first?[[7.45,8.75],[11.5,12.8]]:second?
             [[7.45,8.65],[9.75,10.45],[10.9,11.6],[12.05,13]]:[[7.45,8.65],[9.8,10.85]];
@@ -220,47 +288,37 @@ window.Shell105 = (T, k) => {
         // 同一跨的門和高窗分高度切，避免窗台牆把門封住。
         rear.push([7.45,13,0,sill+.8,null]);
         panels(b,sill)(7.45,13,0,.4,first?[[9.75,10.75,0,2.3,'white',.15]]:[]);
-        b.plan('frost',7.45,.16,13,.184,sill,.8);
+        b.plan('frost',7.45,.25,13,.274,sill,.8);
         // 霧面帶後方僅在圖示窗位透光。
         let edge=7.45;
         for(const [l,r] of [...windows,[13,13]]) {
-            if(l>edge) b.plan('dark',edge,.19,l,.4,sill,.8);
+            if(l>edge) b.plan('dark',edge,.28,l,.4,sill,.8);
             edge=r;
         }
         wall(.4,15.6,0,.4,rear.sort((a,b)=>a[0]-b[0]));
         for(const x of [0,15.6]) {
-            const p=x?15.828:.172;
+            const p=x?15.738:.262;
             const gaps=[[3.5,4.85,first ? .3:0,H,'glass',p]];
             if(!first) gaps.push([6,13.05,i===3&&x?2.8:.9,3.8,'glass',p]);
             wall(0,16,x,x+.4,gaps,'wall',true);
-            b.plan('light',x ? 15.57 : .4,15.83,x?15.6:.43,15.88,0,H);
+            const a=x?15.55:.4;
+            b.plan('wall',a,14.9,a+.05,16,first?.38:0,H-(first?.38:0));
         }
-        b.plan('light',.43,15.83,15.57,15.88,H-.03,.03);
         if(first) {
-            b.plan('steel',11.1,15.24,11.9,15.3,0,.75);
+            b.plan('steel',11.1,15.24,11.9,15.3,.38,.75);
             // 以細金屬筆畫拼出 Project.CD，局部座標由左上往下。
-            const stroke=(u,v)=>[3.18+u*.014,.45-v*.018,7.305];
+            const stroke=(u,v)=>[3.18+u*.014,.83-v*.018,7.305];
             const paths=['06 00 20 31 32 23 03','06 02 /03 12 22','12 22 33 35 26 16 05 03 12','10 11 /12 17 08','04 34 33 22 12 03 05 16 36','32 12 03 05 16 36','10 15 26 36 /02 32','05 06','31 20 10 01 05 16 26 35','00 06 26 35 31 20 00'];
             paths.forEach((path,i)=>{
                 for(const line of path.split('/')) b.tube('black',line.trim().split(' ').map(([u,v])=>stroke(i*5+Number(u),Number(v))),.005,true);
             });
         }
-        const doors=second?[[3.08,4.62],[11.38,12.92]]:first?[[6.75,9.25]]:[];
-        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,second?2.7:2.3,null]);
-        // 正面玻璃在圓柱處斷開
-        const cuts=first?[[6.75,9.25,0,2.7,null]]:glassDoors(doors);
-        if(!second) for(const x of [5.65,10.35]) cuts.push([x-.22,x+.22,0,H,null]);
-        // 一樓固定片退到滑軌內側，開門時兩層玻璃不共面。
-        const fixed=first?front-.05:front;
-        wall(.4,15.6,fixed-.015,fixed+.015,cuts.sort((a,b)=>a[0]-b[0]),'glass');
-        if(first) {
-            b.plan('steel',6.72,14.39,9.28,14.51,2.7,.075);
-        }
         if(second) {
-            b.plan('glass',.4,15.88,15.6,15.92,0,1.1);
+            b.plan('glass',.45,15.88,15.55,15.92,.025,1.075);
             // 欄杆底座前緣與板緣齊平，封住原本露出的 6 公分亮地坪。
-            b.plan('wall',.4,15.86,15.6,16,0,.065);
+            b.plan('steel',.45,15.87,15.55,15.93,0,.025);
         }
+        const glassDoors=arr=>arr.map(([l,r])=>[l,r,0,2.3,null]);
         // 核心區及衛浴
         const partitions=[[6.8,.4,7.05,3.1],[2.5,3.35,2.7,5.3],[13.2,.4,13.4,3.1]];
         if(second) partitions.push([10.65,.4,10.75,3.1],[11.8,.4,11.9,3.1],[13.2,3.35,13.4,5.15]);
@@ -271,8 +329,8 @@ window.Shell105 = (T, k) => {
         const rooms=first?[[7.3,8.3,0,2.3,null],[10.13,11,0,2.3,null],[12.25,13.1]]:
             second?[[7.3,8.3,0,2.3,null],[9.72,10.52,0,2.3,null],[10.87,11.67],[12.1,12.95,0,2.3,null]]:[[7.75,8.75,0,2.3,null],[9.8,10.7,0,2.3,null],[11.75,12.7,0,2.3,null]];
         wall(.4,15.6,3.1,3.35,[[first?5.7:5.8,6.7],...rooms,[13.95,15.05,0,2.3,null]]);
-        wall(.4,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
-        wall(4.2,15.6,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,null]]);
+        wall(.54,2.7,5.3,5.6,[[.9,2,0,2.3,null]]);
+        wall(4.2,15.46,5.15,5.6,first?[[12.25,13.35,0,2.3,null]]:[[13.65,14.65,0,2.3,null]]);
         if(first) {
             // 補貨門上方與兩側同軸。框深 54 mm，直框只做到上下橫框內緣。
             wall(11.75,15.6,8.78,8.82,glassDoors([[11.95,12.95]]),'glass');
@@ -359,8 +417,8 @@ window.Shell105 = (T, k) => {
         wall(-4,.4,5.2,5.6,[[-3,-2,0,2.3,null]]);          // 第二座逃生梯的門，梯子在左後方
         // 自成一組，換成細緻模型時也留著：逃生門、坡道底截水溝（雨天車子帶進來的水在這裡排掉）、上貨暫放區白框
         k.garageNew=c=>{
-            for(const x of [-3.05,-2]) c.plan('steel',x,5.55,x+.05,5.62,0,2.35);
-            c.plan('steel',-3,5.55,-2,5.62,2.3,.05);
+            for(const x of [-3.026,-2]) c.plan('steel',x,5.53,x+.026,5.603,0,2.326);
+            c.plan('steel',-3,5.53,-2,5.603,2.3,.026);
             c.plan('stone',-3,4,-2,5.2,-.12,.12);
             for(const x of [-3.1,-2]) c.plan('wall',x,4,x+.1,5.2,0,2.3);
             c.plan('dark',-3,3.95,-2,4,0,2.3);
@@ -429,12 +487,6 @@ window.Shell105 = (T, k) => {
     function roof() {
         const b=k.builder('R');
         plate(b,recessed(),[hatch]);
-        b.plan('glass',.8,.12,5.3,.144,-.35,.15);
-        b.plan('wall',.8,0,5.3,.19,-.2,.2);
-        for(const x of [0,15.6]) {
-            // 直窗止於實心樓板，不在板緣重疊玻璃。
-            b.plan('wall',x,3.5,x+.19,4.85,-.3,.3);
-        }
         // 一圈共用內外角點，頂面四片梯形沿 45 度斜接，角內沒有封口面。
         const outer=rect(0,0,16,16), inner=rect(.4,.4,15.6,15.6), vertices=[];
         const corner=([x,z],h)=>[x,h,z];
@@ -476,7 +528,8 @@ window.Shell105 = (T, k) => {
         // 右後角一個方箱收齊排氣、煙口（前半）和空調進風（後半），格柵凹在箱頂，最高 1.1。
         b.plan('wall',11.3,.8,14.9,4.4,0,.96);
         for(const z of [.8,2.54,4.28]) b.plan('wall',11.3,z,14.9,z+.12,.96,.14);
-        for(const x of [11.3,14.78]) b.plan('wall',x,.92,x+.12,4.28,.96,.14);
+        for(const x of [11.3,14.78]) for(const [a,d] of [[.92,2.54],[2.66,4.28]])
+            b.plan('wall',x,a,x+.12,d,.96,.14);
         for(const [a,d] of [[.92,2.54],[2.66,4.28]]) {
             b.plan('dark',11.42,a,14.78,d,.96,.02);
             for(let i=0;i<22;i++) b.plan('wall',11.46+i*.15,a,11.55+i*.15,d,1,.07);
