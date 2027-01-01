@@ -17,7 +17,10 @@ window.Goods105 = k => {
     const T = window.THREE, tube = (c,m,pts,r) => c.tube(m,pts,r,true);
     const ring = (c,m,r,t,y,sy=1,arc) => c.geo(m,new T.TorusGeometry(r,t,6,arc?12:16,arc).rotateX(Math.PI/2).scale(1,sy,1).translate(0,y,0));
     const dome = (c,m,rx,h,rz,y=0,x=0,z=0,top=1) => c.geo(m,new T.SphereGeometry(1,14,4,0,Math.PI*2,0,Math.PI/2*top).scale(rx,h,rz).translate(x,y,z));
-    const gift = (a,b,d) => c => { c.box(a,0,0,0,.32,.1,.22); c.box(b,0,.1,0,.33,.025,.23); c.box(d,0,.125,0,.05,.012,.23); c.box(d,0,0,.112,.05,.1,.004); };
+    const gift = (a,b,d) => (c,x=0,y=0,z=0,s=1) => {
+        c.box(a,x,y,z,.32,.1*s,.22); c.box(b,x,y+.1*s,z,.33,.025*s,.23);
+        c.box(d,x,y+.125*s,z,.05,.012*s,.23); c.box(d,x,y,z+.112,.05,.1*s,.004);
+    };
     const bean = (a,b,d) => c => { c.box(a,0,0,0,.156,.224,.094); c.box(b,0,.224,0,.16,.032,.045); c.box(d,0,.075,.05,.095,.093,.012); c.box(a,0,.112,.058,.053,.014,.004); };
     return {
         '麵包-可頌': c => { tube(c,'crust',[[-.034,.045,.012],[.034,.045,.012]],.045); for (const s of [-1,1]) {
@@ -288,15 +291,39 @@ window.Inside105 = (T, k) => {
             cyl('black',x,6.0,.13,.035,1.26);
             box('black',x,6.15,.044,.065,.04,1.04);
         }
-        // 右邊角落：沿牆一座包裝台，上面只放一台封口機，其他清空（三個 AI 一起評估，擁有者 2027-01-01）。細緻版共用同一份
+        // 兩版共用。檯面整片成形，踢腳分兩段讓接地影沿著 L 形走。
         k.packing=c=>{
-            c.plan('dark',15.08,6.64,15.58,8.56,0,.09); c.plan('white',15.02,6.6,15.6,8.6,.09,.76); c.plan('grey',15,6.58,15.6,8.62,.85,.05);
-            for(const y of [7.1,7.6,8.1]) c.plan('dark',15.012,y-.003,15.02,y+.003,.12,.7);
-            c.plan('dark',15.012,6.6,15.02,8.6,.60,.006);
+            c.plan('dark',13.71,5.62,15.58,6.12,0,.09);
+            c.plan('dark',15.08,6.12,15.58,8.56,0,.09);
+            c.plan('white',13.67,5.6,15.6,6.18,.09,.76);
+            c.plan('white',15.02,6.18,15.6,8.6,.09,.76);
+            c.slab('grey',[[13.65,5.6],[15.6,5.6],[15.6,8.62],[15,8.62],[15,6.2],[13.65,6.2]].map(([x,z])=>[x-8,z-8]),.85,.05);
+            for(const x of [14.12,14.57]) c.plan('dark',x-.003,6.18,x+.003,6.188,.12,.7);
+            c.plan('dark',13.67,6.18,15.02,6.188,.60,.006);
+            for(const z of [6.6,7.1,7.6,8.1]) c.plan('dark',15.012,z-.003,15.02,z+.003,.12,.7);
+            c.plan('dark',15.012,6.188,15.02,8.6,.60,.006);
+            // 外帶袋轉向 +z，和 crew.js 一樣用品牌輪廓，不另載圖片。
+            const mark = new T.ShapeGeometry(window.SIGN105.mark.s.map(rings=>{
+                const pts=r=>r.map(([x,y])=>new T.Vector2(x*.095,y*.095));
+                const shape=new T.Shape(pts(rings[0]));
+                for(const r of rings.slice(1)) shape.holes.push(new T.Path(pts(r)));
+                return shape;
+            }));
+            const paperBag=(x,y,z)=>{
+                c.box('white',x,y,z,.25,.28,.12);
+                c.box('grey',x,y+.279,z,.23,.004,.1);
+                for(const v of [z-.045,z+.045]) c.tube('black',[[x-.06,y+.27,v],[x-.035,y+.355,v],[x+.035,y+.355,v],[x+.06,y+.27,v]],.007,true);
+                c.geo('black',mark.clone().translate(x,y+.135,z+.0615));
+            };
+            for(const h of [1.4,1.85]) c.plan('white',13.8,5.6,15.45,5.9,h-.03,.03);
+            for(const x of [14.125,14.625,15.125]) paperBag(x-8,1.4,5.75-8);
+            for(const [i,x] of [14.125,14.625,15.125].entries()) goods['禮盒'+(i%2)](c,x-8,1.85,5.75-8);
+            for(let i=0;i<4;i++) goods['禮盒0'](c,14.125-8,.9+i*.0137,5.89-8,.1);
+            paperBag(14.625-8,.9,5.89-8);
             c.plan('black',15.16,7.4,15.5,7.84,.9,.11); c.plan('steel',15.2,7.43,15.27,7.81,1.01,.012); c.plan('black',15.19,7.42,15.26,7.82,1.075,.035);
             for(const y of [7.41,7.8]) c.plan('black',15.2,y,15.48,y+.03,1.01,.085);
         };
-        k.packing({plan:(m,x0,y0,x1,y1,y,h)=>box(m,(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,h,y)});
+        k.packing(b);
         // 取餐和結帳是同一座櫃檯（左取餐、右結帳），直接接到蛋糕櫃
         counter(5.725,8.375,2.75,.79,.85,'white',.14);
         // 短線離地 1.2 公分，對齊 crew.js F1_QUEUE.
