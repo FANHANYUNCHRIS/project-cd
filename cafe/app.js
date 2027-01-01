@@ -166,7 +166,10 @@
     if (r.dataset.theme !== t) { r.dataset.theme = r.style.colorScheme = t; Site.theme(); } if (bar) bar.content = s.dark ? '#000000' : '#FFFFFF'; themeLabel();
     window.cafeWeather = air && Date.now() - air.t < 108e5 ? air : null; if (window.cafeMonth && !TRY) window.cafeWeather = YEAR[window.cafeMonth - 1]; const w = window.cafeWeather, far = window.cafeMonth;   // 超過三小時的觀測不用
     const g = new Date(s.now + 288e5), two = n => String(n).padStart(2, '0');   // 台北的年月日、星期、時間、天氣、溫度（擁有者 2026-12-25）；按月亮換白天晚上時也要看得到
-    $('#day').textContent = far ? `模擬 ${far}月・${'冬冬春春春夏夏夏秋秋秋冬'[far - 1]}天` : `${g.getUTCFullYear()}年${g.getUTCMonth() + 1}月${g.getUTCDate()}日 週${'日一二三四五六'[g.getUTCDay()]}`; $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
+    const day = $('#day');
+    if (far) day.textContent = `模擬 ${far}月・${'冬冬春春春夏夏夏秋秋秋冬'[far - 1]}天`;
+    else day.innerHTML = `<span class="year">${g.getUTCFullYear()}年</span><span>${g.getUTCMonth() + 1}月${g.getUTCDate()}日</span><span class="weekday"> 週${'日一二三四五六'[g.getUTCDay()]}</span>`;
+    $('#air').textContent = `台北 ${two(g.getUTCHours())}:${two(g.getUTCMinutes())}` + (w ? `　${w.kind}${w.temp === null ? '' : ' ' + Math.round(w.temp) + '°'}` : '');
     $('#sky').hidden = false; $('#source').hidden = !w || !!far; if (w) { $('#from-cwa').hidden = !!w.met; $('#from-both').hidden = !w.both; $('#from-met').hidden = !w.met && !w.both; }
     if (window.CafeScene) window.CafeScene.light();
   }

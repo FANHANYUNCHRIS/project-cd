@@ -299,6 +299,7 @@ function start() {
         target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : floor===3 ? 200 : 0);        // 全景：遠處正面，店在正中間，看得到整條山路（擁有者 2026-12-31）
         base = Math.max(1,1/camera.aspect);
         distance = floor===3 ? 900*Math.min(1.35,Math.max(1,1.66/camera.aspect)) : 66*base;
+        if (!floor && camera.aspect<1) distance=Math.min(distance,110);
         if (room()) {
             // 以最靠近鏡頭的前緣計算透視寬度。地下室含兩側車位與前方坡道。
             const garage = floor===4, halfWidth = garage ? 12 : 8, depth = garage ? 10.6 : 8;
@@ -847,6 +848,8 @@ function start() {
             if(dirty){
                 camera.near=Math.max(.2,Math.min(16,distance*.04,1.8+14.2*T.MathUtils.smoothstep(el,0,.12)));
                 camera.fov=floor===3?T.MathUtils.lerp(22,36,clamp((distance-145*base)/400)):22;
+                // 直向外觀保持原本的取景寬度，鏡頭停在前景樹木之前。
+                if (!floor && 66*base>110) camera.fov=360/Math.PI*Math.atan(Math.tan(11*Math.PI/180)*66*base/110);
                 camera.updateProjectionMatrix();
                 const x=Math.sin(az),z=Math.cos(az);
                 viewCenter.copy(target);

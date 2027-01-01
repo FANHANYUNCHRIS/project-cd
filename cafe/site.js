@@ -51,6 +51,46 @@ window.CafeSite = (() => {
     d.querySelectorAll('.modal-container.hsheet').forEach(e => [['inset', '0'], ['width', '100%'], ['height', '100%'], ['border', '0'], ['border-radius', '0'], ['box-shadow', 'none']].forEach(([k, v]) => e.style.setProperty(k, v, 'important')));
     d.querySelectorAll('.modal-container.hsheet').forEach(e => e.style.setProperty('padding-bottom', innerHeight < 800 ? '10px' : '24px', 'important'));   // 原本是讓給導覽列的空間
     d.head.append(css); theme();
+    // 以外層判斷手機直向，再依內嵌視窗實際可用高度排版。
+    const portrait = matchMedia('(max-width:767px) and (orientation:portrait)');
+    const compact = d.createElement('style');
+    compact.textContent = `
+      @media (max-height:600px) {
+        :is(#x#x#x#x#x,html) body .hsheet {
+          padding:6px 14px 10px!important; gap:4px!important;
+          .modal-close { top:6px!important; right:10px!important; }
+          .hs-eyebrow { margin:0!important; }
+          .contact-glass-card,.contact-form,.form-grid,.auth-form { gap:4px!important; }
+          .contact-visual-sub { font-size:14px!important; line-height:20px!important; }
+          .form-group { gap:2px!important; min-height:0!important; margin:0!important; }
+          .form-group label { margin:0!important; line-height:17px!important; }
+          .form-group :is(input,textarea,.password-input-wrap) { height:44px!important; min-height:44px!important; padding-block:4px!important; }
+          .contact-privacy-note { font-size:13px!important; line-height:18px!important; margin:0!important; }
+          .form-group .password-input-wrap { padding:0!important; }
+          .btn-submit { height:44px!important; min-height:44px!important; }
+          .auth-remember-row { height:32px!important; min-height:32px!important; }
+          .auth-tabs { padding-block:0!important; min-height:44px!important; height:44px!important; }
+          .game-card,#game-face-0 { gap:4px!important; }
+          .mv2-info { min-height:0!important; height:auto!important; grid-template-rows:repeat(4,1fr)!important; }
+          .mv2-info > div { min-height:0!important; padding:0!important; }
+          .mv2-info :is(dt,dd) { font-size:14px!important; }
+          .mv2-actions { margin:0!important; }
+          .mcard-wrap,.mcard,.mv2-hero { min-height:0!important; height:104px!important; }
+          .mcard { padding:4px 12px!important; gap:2px 8px!important; }
+          .mcard svg { width:32px!important; }
+          .mcard-stats { padding-top:2px!important; }
+          .account-history-empty { padding-block:0!important; }
+          #cart-body,#checkout-form,.cart-checkout-foot { gap:2px!important; }
+          .cart-summary { padding-block:0!important; min-height:0!important; }
+          #cart-subtotal { font-size:20px!important; }
+          .cart-ship { display:inline!important; margin-left:4px!important; }
+          .cart-checkout-foot { margin-inline:0!important; padding:2px 0 0!important; }
+          .cart-checkout-fields { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:0 8px!important; }
+          .cf-row,.cf-row>input,.checkout-chain,#pickup-trigger { min-height:30px!important; height:30px!important; }
+        }
+      }`;
+    const syncPortrait = () => { compact.media = portrait.matches ? 'all' : 'not all'; };
+    syncPortrait(); portrait.addEventListener('change', syncPortrait); d.head.append(compact);
     let wait; const state = new w.MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => { const ids = active().map(m => m.id); api.onState(!ids.length ? null : ids.includes('cart-modal') ? 'cart' : ids.some(i => i === 'auth-modal' || i === 'account-modal') ? 'account' : 'policy'); }, 30); });
     d.querySelectorAll('.modal-overlay').forEach(m => state.observe(m, { attributes: true, attributeFilter: ['class'] }));
     const badge = d.getElementById('cart-badge'), who = d.querySelector('.nav-account-btn');
