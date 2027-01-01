@@ -81,11 +81,12 @@ window.Facade105 = function(T, {kit, walls, paving, sun={value:new T.Vector3(0,1
                 float diffuse=.79+.21*smoothstep(-.5,.75,beam);
                 float shade=mix(.87+.065*n.y,diffuse,faDirect);
                 shade*=1.-.24*max(0.,-n.y);
-                float ao=.24*exp(-y*5.);
+                float ao=.10*exp(-y*5.);
                 float recess=lip?0.:smoothstep(0.,1.65,8.-z)*smoothstep(4.7,5.2,z)*(1.-smoothstep(7.6,7.93,x));
                 float head=min(abs(5.15-y),min(abs(9.85-y),abs(14.55-y)));
-                ao+=recess*(.12+.28*exp(-head*3.));
-                if(entry)ao+=.24*recess*exp(-abs(y-2.95)*3.);
+                // 白牆的陰影只留一點點，太重或出現橫帶會像髒污（擁有者 2027-01-01）。
+                ao+=recess*(.04+.08*exp(-head*3.));
+                if(entry && x<2.09)ao+=.08*recess*exp(-abs(y-2.95)*3.);
                 float grain=faGrain(q);
                 vec3 paint=faSkin*shade*(1.-ao+.082*grain);
                 float foot=1.-smoothstep(.175-fwidth(y)*.5,.175+max(.0001,fwidth(y)*.5),y);
