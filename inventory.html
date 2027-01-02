@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#000000">
+    <title>材料庫存 | Project.CD</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/app/admin-apple-touch-icon.png?v=2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CD 材料">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/admin.css?v=20261224-ask">
+    <link rel="stylesheet" href="css/recipes.css?v=20270102">
+    <link rel="stylesheet" href="css/inventory.css?v=20270102">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous" defer></script>
+    <script src="js/firebase-config.js" defer></script>
+    <script src="js/inventory.js?v=20270102" defer></script>
+</head>
+<body>
+<header class="ad-bar">
+    <div class="ad-brand"><span class="ad-logo">PROJECT.CD</span><h1>材料</h1></div>
+    <div class="rc-bar-actions">
+        <a href="admin.html" class="ad-ghost rc-link">訂單</a>
+        <a href="recipes.html" class="ad-ghost rc-link">食譜</a>
+        <button type="button" id="ad-logout" class="ad-ghost" hidden>登出</button>
+    </div>
+</header>
+<main class="ad-main">
+    <section id="ad-login" class="ad-login" hidden>
+        <form id="ad-login-form" class="ad-card ad-login-card" novalidate>
+            <h2>登入</h2>
+            <label class="ad-field"><span>信箱</span><input type="email" id="ad-email" required autocomplete="username" inputmode="email"></label>
+            <label class="ad-field"><span>密碼</span><input type="password" id="ad-password" required autocomplete="current-password"></label>
+            <p class="ad-error" id="ad-login-error" role="alert" hidden></p>
+            <button type="submit" class="ad-primary" id="ad-login-btn">登入</button>
+        </form>
+        <div id="ad-denied" class="ad-card ad-denied" hidden><h2>沒有權限</h2><p>請改用店主帳號登入</p></div>
+    </section>
+    <section id="iv-view" hidden>
+        <p class="iv-summary" id="iv-summary"></p>
+        <div class="iv-tools">
+            <label class="ad-search"><span class="sr-only">搜尋材料</span><input type="search" id="iv-search" placeholder="搜尋材料或品牌" autocomplete="off"></label>
+            <button type="button" id="iv-new" class="ad-primary">新增</button>
+        </div>
+        <div id="iv-list"></div>
+        <p id="iv-empty" class="ad-empty" hidden></p>
+        <div class="rc-import">
+            <button type="button" id="iv-import" class="ad-ghost">從檔案匯入庫存</button>
+            <input type="file" id="iv-import-file" accept=".json,application/json" hidden>
+        </div>
+    </section>
+    <section id="iv-edit" hidden>
+        <div class="rc-nav"><button type="button" id="iv-cancel" class="ad-ghost">‹ 返回材料</button><button type="button" id="iv-delete" class="ad-ghost rc-danger" hidden>刪除</button></div>
+        <form id="iv-form" class="ad-card rc-form" novalidate>
+            <label class="ad-field"><span>材料名稱</span><input type="text" id="iv-name" maxlength="100" required></label>
+            <label class="ad-field"><span>品牌／來源</span><input type="text" id="iv-brand" maxlength="160"></label>
+            <label class="ad-field"><span>規格／目前數量</span><input type="text" id="iv-quantity" maxlength="180" placeholder="實秤請寫明是否含包裝"></label>
+            <label class="ad-field"><span>有效期限（未知可留空）</span><input type="date" id="iv-expiry"></label>
+            <label class="ad-field"><span>備註</span><textarea id="iv-note" rows="4" maxlength="600"></textarea></label>
+            <p id="iv-error" class="ad-error" role="alert" hidden></p>
+            <button type="submit" id="iv-save" class="ad-primary">儲存</button>
+        </form>
+    </section>
+    <p id="ad-loading" class="ad-empty">載入中…</p>
+</main>
+<div id="ad-toast" class="ad-toast" role="status" hidden></div>
+</body>
+</html>

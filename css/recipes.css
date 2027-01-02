@@ -2,7 +2,7 @@
    私人食譜（recipes.html）— 2026-12-10
    沿用訂單後台 admin.css 的深色 iOS 樣式，這裡只放食譜專用的部分。
    ========================================= */
-.rc-bar-actions { display: flex; gap: 8px; }
+.rc-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .rc-link { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
 
 textarea {

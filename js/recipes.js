@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let first = true;
             unsubscribe = col.onSnapshot({ includeMetadataChanges: true }, snap => {
                 if (snap.empty && snap.metadata.fromCache) return; // 本機還沒有資料：等網路那份
-                recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                recipes = snap.docs.filter(d => d.id !== 'inventory-stock').map(d => ({ id: d.id, ...d.data() }));
                 renderList();
                 if (first) { first = false; show('list'); }
             }, err => {
