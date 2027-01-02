@@ -2,8 +2,8 @@
 
 ## 2027-01-02 材料庫存後台
 - 擁有者要在訂單後台「食譜」左邊加同樣大小的「材料」按鈕，點開家用烘焙原物料庫存。新增 `inventory.html`、`js/inventory.js`、`css/inventory.css`，與訂單／食譜頁互通；沿用店主登入。材料存在 Firestore `recipes/inventory-stock`，沿用既有店主專屬規則，公開網站檔案不含正式庫存；食譜清單排除該筆文件。可搜尋、新增、編輯、刪除及從 JSON 匯入，顯示逾期、60 天內到期、效期待查。
-- 2027-01-02 的 12 項原料匯入檔在 `knowledge-base/匯出/原物料匯入.json`。實秤含包裝，逾期兩項、待查效期四項。部署後要用店主登入頁實際匯入，重新整理確認讀回；沒有店主登入時不能聲稱已存入 Firestore。
-- 驗證：`node --check`（兩個 JS）與 JSON 語法通過；正式 Firebase 寫入、真手機與 Safari 尚待驗證。
+- 2027-01-02 的 12 項原料匯入檔在 `knowledge-base/匯出/原物料匯入.json`。Chrome 店主登入後，因擴充功能擋檔案選取，GPT 改用後台「新增」逐筆存入正式 Firestore；重新整理後讀回 12 項：逾期 2、60 天內到期 1、效期待查 4、有效 5。實秤含包裝。手動新增未寫入 `inventoryDate` 欄位，知識庫盤點日期仍為 2027-01-02。
+- 驗證：`node --check`（兩個 JS）與 JSON 語法通過；GitHub Pages 部署成功、後台正式寫入並重新整理讀回。真手機與 Safari 尚未測。
 
 > Claude 與 GPT（Codex）輪流接手時看這份。只記目前狀態，舊內容做完就刪。開工先 `git pull`。
 
