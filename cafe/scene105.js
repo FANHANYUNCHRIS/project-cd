@@ -285,6 +285,7 @@ function start() {
         renderer.shadowMap.needsUpdate = !inGarage();
     }
     const names = [null,'F1','F2',null,'B1','F3'], heights = [8,0,5.5,0,-3.8,10.2];
+    let lift = 0;                                            // 按住滾輪上下移動的高度，回正時歸零
     const target = new T.Vector3(), ray = new T.Raycaster(), hit = new T.Vector3();
     let az, el, distance, base, wheelGoal=null, frames = 0, elapsed = 0, grace = 2, locked=0;
     const room = () => names[floor];
@@ -295,6 +296,7 @@ function start() {
         camera.clearViewOffset();
         az = 0;
         el = room() ? (floor===4 ? .63 : .35) : floor === 3 ? .62 : .12;
+        lift=0;
         target.set(0, heights[floor]+(room() ? 1.1 : 0), floor===4 ? 2.6 : floor===3 ? 200 : 0);        // 全景：遠處正面，店在正中間，看得到整條山路（擁有者 2026-12-31）
         base = Math.max(1,1/camera.aspect);
         distance = floor===3 ? 900*Math.min(1.35,Math.max(1,1.66/camera.aspect)) : 66*base;
@@ -502,8 +504,17 @@ function start() {
     function pan(dx,dy){
         used(); dirty=true;
         const s=distance*.39/innerHeight;
-        target.x-=s*(Math.cos(az)*dx+Math.sin(az)*dy);
-        target.z-=s*(-Math.sin(az)*dx+Math.cos(az)*dy);
+        // 沿著畫面的上下左右移動，不往前也不往後（擁有者 2027-01-02）。平視時上下就是升高、降低。
+        const y=target.y, h=heights[floor]*(room()?1:0), rise=s*Math.cos(el)*dy;
+        const [down,up]=room()?[6,7]:floor===3?[150,260]:[20,32];
+        const low=Math.min(h,Math.max(h-down,h+1.5-distance*Math.sin(el)));   // 鏡頭不鑽到地面下
+        target.y=T.MathUtils.clamp(y+rise,Math.min(low,y),Math.max(h+up,y));
+        // 到頂或到底時前後也跟著停；越接近俯視，越只剩平面上的移動。
+        const part=Math.abs(rise)>1e-6?(target.y-y)/rise:1, sin=Math.sin(el);
+        const flat=sin*dy*(part+(1-part)*sin*sin);
+        target.x-=s*(Math.cos(az)*dx+Math.sin(az)*flat);
+        target.z-=s*(-Math.sin(az)*dx+Math.cos(az)*flat);
+        lift+=target.y-y;
         const r=Math.hypot(target.x,target.z), limit=room()?11:floor===3?450:85;
         if(r>limit){target.x*=limit/r;target.z*=limit/r;}
     }
@@ -617,11 +628,11 @@ function start() {
             boxes[floor]?.find(i=>i.key===key && (key!=='product'||i.index===selected));
         if(!item){if(focused)reset();return;}
         focused=item;
-        item.box.getCenter(target);
+        lift=0; item.box.getCenter(target);
         wheelGoal=null; distance=(floor===5?27:16)*base;
         el=.8; dirty=true; offset();
     }
-    window.CafeScene={aim(x,y,z,d,a,e){target.set(x,y,z);wheelGoal=null;distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
+    window.CafeScene={aim(x,y,z,d,a,e){lift=0;target.set(x,y,z);wheelGoal=null;distance=d;az=a;el=e;dirty=true;},floor:show,at:()=>floor,turn,magnify,front:reset,home:()=>{cafeGo(0);reset();},light,focus,
         menu(m){window.cafeMenu=m;for(const i of boxes[1])if(i.index!=null)i.button.textContent=m.flavors[i.index].name+'磅蛋糕';},flavor(i,zoom){selected=i;if(zoom)focus('product');}};
     let beat=0;
     const state={}, lively={}, life=window.Life105 ? Life105(T,outdoor) : null;
@@ -858,7 +869,7 @@ function start() {
                 viewCenter.copy(target);
                 const level=1-T.MathUtils.smoothstep(el,0,.12);
                 const baseY=wide?ground(target):heights[floor];
-                viewCenter.y=T.MathUtils.lerp(target.y,baseY+1.55,level);
+                viewCenter.y=T.MathUtils.lerp(target.y,Math.max(baseY+.4,baseY+1.55+lift),level);
                 eye.set(x*Math.cos(el),Math.sin(el),z*Math.cos(el)).multiplyScalar(distance).add(viewCenter);
                 protectCamera(eye,viewCenter);
                 if(level>0) viewCenter.y+=level*(eye.y-viewCenter.y-distance*Math.sin(el));
